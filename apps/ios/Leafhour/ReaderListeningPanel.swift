@@ -136,8 +136,8 @@ struct ReaderListeningPanel: View {
             guard let request else { return }
             changeChapter(request.chapterIndex, anchor: request.anchor)
         }
-        .task(id: "\(activity):\(isActive):\(speech.playing):\(sheet?.id ?? ""): \(selectedLines.isEmpty):\(followsTranscript):\(voiceOver):\(speech.boosting):\(controlsFocused):\(quickCapture?.isCapturing == true)") {
-            guard isActive, quickCapture?.isCapturing != true, speech.playing, sheet == nil, selectedLines.isEmpty, followsTranscript, !voiceOver, !speech.boosting, !controlsFocused else { return }
+        .task(id: "\(activity):\(isActive):\(speech.playing):\(sheet?.id ?? ""): \(selectedLines.isEmpty):\(followsTranscript):\(voiceOver):\(speech.boosting):\(controlsFocused):\(quickCapture?.isCapturing == true):\(quickCapture?.isPressed == true)") {
+            guard isActive, quickCapture?.isCapturing != true, quickCapture?.isPressed != true, speech.playing, sheet == nil, selectedLines.isEmpty, followsTranscript, !voiceOver, !speech.boosting, !controlsFocused else { return }
             do { try await Task.sleep(for: .seconds(5)) } catch { return }
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { controls.sleepNavigation() }

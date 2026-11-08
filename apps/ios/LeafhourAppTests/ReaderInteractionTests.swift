@@ -8,6 +8,87 @@ import LeafhourCore
 
 @MainActor
 final class ReaderInteractionTests: XCTestCase {
+    func testFinalRecognitionCannotDeactivateANewerChatAudioOwner() {
+        let audio = SpeechAudioSessionProbe()
+        let finishing = ChatAudioSessionLease(session: audio)
+        let newer = ChatAudioSessionLease(session: audio)
+        finishing.release()
+        XCTAssertFalse(audio.activations.contains(false), "Finishing an older capture must not deactivate a newer capture or message playback")
+        newer.release(); newer.release()
+        XCTAssertEqual(audio.activations, [false], "Only the current owner may deactivate the session, once")
+    }
+
+    func testFinalRecognitionCannotResumeBookOverANewerChatAudioOwner() async throws {
+        let session = try await session(), audio = SpeechAudioSessionProbe()
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: audio)
+        speech.start(session)
+        let revision = try XCTUnwrap(speech.suspendForQuickQuestion())
+        let newer = ChatAudioSessionLease(session: audio)
+        speech.resumeAfterQuickQuestion(revision: revision, session: session)
+        XCTAssertFalse(speech.playing, "An old capture's completion must not restart the book over a newer microphone/playback owner")
+        newer.release(); speech.stop()
+    }
+
+    func testChatAudioClaimPausesBookAndRetiredBookCannotCloseItsAudio() async throws {
+        let session = try await session(), audio = SpeechAudioSessionProbe()
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: audio)
+        speech.start(session)
+        let voice = ChatAudioSessionLease(session: audio)
+        XCTAssertFalse(speech.playing, "Replaying a voice message must take audio focus from the book")
+        XCTAssertTrue(speech.paused)
+        audio.activations.removeAll()
+        speech.stop()
+        XCTAssertTrue(audio.activations.isEmpty, "The retired reader cannot deactivate a voice message's session")
+        voice.release()
+        XCTAssertEqual(audio.activations, [false])
+    }
+
+    func testRetiredChatAudioCannotDeactivateANewerReader() async throws {
+        let session = try await session(), audio = SpeechAudioSessionProbe()
+        let voice = ChatAudioSessionLease(session: audio)
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: audio)
+        speech.start(session); audio.activations.removeAll()
+        voice.release()
+        XCTAssertTrue(audio.activations.isEmpty)
+        XCTAssertTrue(speech.playing)
+        speech.stop()
+    }
+
+    func testFinalRecognitionCannotResumeAfterNewerChatAudioOwnerHasRetired() async throws {
+        let session = try await session(), audio = SpeechAudioSessionProbe()
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: audio)
+        speech.start(session)
+        let revision = try XCTUnwrap(speech.suspendForQuickQuestion())
+        let finishing = ChatAudioSessionLease(session: audio)
+        let newer = ChatAudioSessionLease(session: audio)
+        newer.release(); finishing.release()
+        speech.resumeAfterQuickQuestion(revision: revision, session: session)
+        XCTAssertFalse(speech.playing, "A newer explicit audio intent must remain authoritative after its lease ends")
+        speech.stop()
+    }
+
+    func testSupersededPreparationCannotActivateSharedAudio() {
+        let audio = SpeechAudioSessionProbe()
+        let preparing = ChatAudioSessionLease(session: audio)
+        let newer = ChatAudioSessionLease(session: audio)
+        XCTAssertThrowsError(try preparing.activate(category: .playAndRecord, mode: .measurement, options: []))
+        XCTAssertTrue(audio.activations.isEmpty)
+        XCTAssertTrue(audio.categoryOptions.isEmpty)
+        preparing.release(); newer.release()
+    }
+
+    func testOwnQuickCaptureIntentStillResumesUnchangedBook() async throws {
+        let session = try await session(), audio = SpeechAudioSessionProbe()
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: audio)
+        speech.start(session)
+        let revision = try XCTUnwrap(speech.suspendForQuickQuestion())
+        let capture = ChatAudioSessionLease(session: audio)
+        capture.release()
+        speech.resumeAfterQuickQuestion(revision: revision, session: session, audioIntent: capture.intentRevision)
+        XCTAssertTrue(speech.playing)
+        speech.stop()
+    }
+
     func testQuickRecordingCannotStealAReplacementAudioOwner() async throws {
         let session = try await session(), sharedAudio = SpeechAudioSessionProbe()
         let first = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: sharedAudio)

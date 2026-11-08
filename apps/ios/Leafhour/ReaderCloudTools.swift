@@ -86,6 +86,7 @@ private struct ReaderConversationDraft: Codable {
     var quickTargetID: String? = nil
     var quickReadID: String? = nil
     var quickVoice: ReaderQuickVoiceDraft? = nil
+    var quickVoiceOutbox: [ReaderQuickVoiceDraft]? = nil
 }
 
 /// Read-only loading is separate from the explicitly confirmed generation path.
@@ -104,20 +105,36 @@ final class ReaderCloudTools {
     var quickTargetID: String? { didSet { queueDraftSave() } }
     private var quickReadID: String?
     private(set) var quickVoiceDraft: ReaderQuickVoiceDraft?
+    private(set) var quickVoiceOutbox: [ReaderQuickVoiceDraft] = []
+    var queuedVoiceMessages: [ReaderQuickVoiceDraft] { quickVoiceOutbox.filter { draft in !turns.contains { $0.id == draft.id } } }
     private(set) var pendingQuickRecording: ReaderPendingQuickRecording?
     var captureOwnerID: String? { draftBook?.ownerID }
     private(set) var quickSubmitting = false
     private var quickRetaining = false
+    @ObservationIgnored private var quickVoiceCloud: CloudLibraryClient?
+    @ObservationIgnored private var quickVoiceSourceIsValid: (() -> Bool)?
+    func configureQuickVoiceSource(_ session: ReaderSession) {
+        let bookID = session.book.id, version = session.book.sourceVersion
+        let verified = !session.packageVerificationPending && session.packageVerificationError == nil
+        quickVoiceSourceIsValid = { [weak session] in
+            // A verified, frozen message outlives its screen. Server/local
+            // request checks still bind it to this exact source version.
+            guard let session else { return verified }
+            return session.book.id == bookID && session.book.sourceVersion == version && !session.packageVerificationPending && session.packageVerificationError == nil
+        }
+    }
+    func invalidateQuickVoiceSource() { quickVoiceSourceIsValid = { false } }
     var quickQuestionStatus: ReaderQuickQuestionStatus {
         if quickSubmitting || quickRetaining { return .pending }
         if pendingQuickRecording != nil { return .attention }
         guard let id = quickTargetID else { return .idle }
-        if quickVoiceDraft != nil { return .attention }
+        if let queued = quickVoiceOutbox.first(where: { $0.id == id }) { return queued.sendAfterRetention == true && (retry == nil || generating) ? .pending : .attention }
+        if quickVoiceDraft?.id == id { return .attention }
         guard let turn = turns.first(where: { $0.id == id }) else { return retry?.id == id ? .pending : .attention }
         if turn.status == "completed", let answer = turn.answer, !answer.isEmpty { return quickReadID == id ? .idle : .ready }
         return turn.status == "running" && generating && error == nil ? .pending : .attention
     }
-    var canStartQuickQuestion: Bool { !loading && !generating && !quickSubmitting && !quickRetaining && retry == nil && quickVoiceDraft == nil && pendingQuickRecording == nil }
+    var canStartQuickQuestion: Bool { !quickRetaining && pendingQuickRecording == nil && draftError == nil }
     func markQuickAnswerRead(_ id: String) {
         guard quickTargetID == id, quickReadID != id, let turn = turns.first(where: { $0.id == id }),
               turn.status == "completed", turn.answer?.isEmpty == false else { return }
@@ -168,7 +185,13 @@ final class ReaderCloudTools {
     var scope = "book"
     var scopeRevision = 0
     var conversationAvailable = false
-    var loading = false
+    var loading = false {
+        didSet {
+            if oldValue && !loading, quickVoiceOutbox.contains(where: { $0.sendAfterRetention == true }) {
+                Task { await self.sendQuickVoiceDraft(cloud: self.quickVoiceCloud, includeRetainedDraft: false) }
+            }
+        }
+    }
     var generating = false
     var responseText = ""
     var responseStatus: String?
@@ -276,6 +299,11 @@ final class ReaderCloudTools {
                           voice.voice.isValid else { throw LibraryError.invalid("已有录音的账号或书籍归属无法核对，原文件已保留。") }
                     if quickVoiceDraft == nil { quickVoiceDraft = voice }
                 }
+                for voice in draft.quickVoiceOutbox ?? [] {
+                    guard voice.context.identity.ownerID == identity.ownerID, voice.context.identity.bookID == identity.bookID,
+                          voice.voice.isValid else { throw LibraryError.invalid("待发送语音的账号或书籍归属无法核对，原文件已保留。") }
+                    if !quickVoiceOutbox.contains(where: { $0.id == voice.id }) { quickVoiceOutbox.append(voice) }
+                }
                 if retry == nil { retry = draft.retry }
                 if pendingVoice == nil { pendingVoice = draft.voice }
             }
@@ -292,7 +320,7 @@ final class ReaderCloudTools {
     }
     private func queueDraftSave() {
         guard draftReady, let identity = draftBook, let library else { return }
-        let snapshot = ReaderConversationDraft(question: question, retry: retry?.action == "conversation" ? retry : nil, context: chatContext, voice: pendingVoice, contextPinned: contextPinned, quoteRemoved: chatQuoteRemoved, pendingContext: pendingChatContext, turns: turns, messageReference: pendingMessageReference, likedMessages: likedMessages, messageReactions: messageReactions, quickTargetID: quickTargetID, quickReadID: quickReadID, quickVoice: quickVoiceDraft), previous = draftWriting
+        let snapshot = ReaderConversationDraft(question: question, retry: retry?.action == "conversation" ? retry : nil, context: chatContext, voice: pendingVoice, contextPinned: contextPinned, quoteRemoved: chatQuoteRemoved, pendingContext: pendingChatContext, turns: turns, messageReference: pendingMessageReference, likedMessages: likedMessages, messageReactions: messageReactions, quickTargetID: quickTargetID, quickReadID: quickReadID, quickVoice: quickVoiceDraft, quickVoiceOutbox: quickVoiceOutbox), previous = draftWriting
         let storageBookID = draftNamespace ?? identity.bookID
         draftWriting = Task {
             await previous?.value
@@ -545,6 +573,7 @@ final class ReaderCloudTools {
         return receipt
     }
     func restoreQuickQuestion(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?) async {
+        configureQuickVoiceSource(session); quickVoiceCloud = cloud
         guard let cloud, let owner = await cloud.activeAccount()?.id else { return }
         let identity = session.book.cloud ?? CloudBookIdentity(ownerID: owner, bookID: session.book.id, contentVersion: session.book.sourceVersion, sourceFormat: "local")
         guard identity.ownerID == owner else { return }
@@ -559,7 +588,7 @@ final class ReaderCloudTools {
                 guard pending.context.ownerID == owner, pending.context.book.id == session.book.id,
                       pending.recording.id == row.id else { continue }
                 let captureID = row.id.uuidString.lowercased()
-                let retainedVoice = quickVoiceDraft?.id == captureID ? quickVoiceDraft?.voice : turns.first(where: { $0.id == captureID })?.voice
+                let retainedVoice = quickVoiceDraft?.id == captureID ? quickVoiceDraft?.voice : quickVoiceOutbox.first(where: { $0.id == captureID })?.voice ?? turns.first(where: { $0.id == captureID })?.voice
                 if let retainedVoice, (try? await library.chatVoiceURL(retainedVoice, ownerID: owner)) != nil {
                     try await library.removeStagedChatVoiceCapture(id: row.id, ownerID: owner); continue
                 }
@@ -597,13 +626,18 @@ final class ReaderCloudTools {
                     status: status, voice: turns[index].voice, quote: turns[index].quote, replyTo: turns[index].replyTo, contentVersion: turns[index].contentVersion,
                     sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), followUps: Self.suppliedFollowUps(answer?["followUps"]))
             }
-            if status == "completed" { retry = nil; quickVoiceDraft = nil; error = nil }
+            if status == "completed" {
+                retry = nil; error = nil
+                if quickVoiceDraft?.id == id { quickVoiceDraft = nil }
+                quickVoiceOutbox.removeAll { $0.id == id }
+            }
             queueDraftSave()
         } catch { /* Preserve the original request. The marker offers explicit recovery. */ }
     }
 
     func submitQuickVoice(_ recording: ChatRecordedVoice, context: ReaderQuickQuestionContext, cloud: CloudLibraryClient?, library: OfflineLibrary?, send: Bool = true) async {
-        guard !quickSubmitting, !quickRetaining else { error = "上一条语音仍在送出，原录音已保留。"; return }
+        quickVoiceCloud = cloud
+        guard !quickRetaining else { error = "上一条语音仍在保存，请稍后重试。"; return }
         guard pendingQuickRecording == nil || pendingQuickRecording?.recording.id == recording.id else { error = "请先恢复已有录音。"; return }
         // Own the value before ANY await/auth/draft operation. Even disk failure
         // leaves an explicit export/retry action backed by this original URL.
@@ -627,8 +661,7 @@ final class ReaderCloudTools {
         await restoreConversationDraft(identity: identity, library: library)
         let captureID = recording.id.uuidString.lowercased()
         let target = ReaderChatContext(identity: identity, passageID: context.passageID, chapterTitle: context.chapterTitle, original: context.original, selection: context.quote)
-        guard draftBook?.ownerID == owner, draftBook?.bookID == identity.bookID,
-              quickVoiceDraft == nil || (quickVoiceDraft?.id == captureID && quickVoiceDraft?.context == target) else {
+        guard draftBook?.ownerID == owner, draftBook?.bookID == identity.bookID else {
             error = "已有语音或草稿需要先恢复，本次原录音已单独保留。"; return
         }
         // A previous write may have retained the voice before its draft save
@@ -641,37 +674,86 @@ final class ReaderCloudTools {
         do {
             guard let pending = pendingQuickRecording else { return }
             let voice = try await library.retainChatVoice(pending.recording.url, id: recording.id, ownerID: owner, durationMs: recording.durationMs)
-            if let saved = quickVoiceDraft {
-                guard saved.voice == voice else { throw LibraryError.invalid("已有录音回执不一致，原件仍保留。") }
+            let automatic = send && !recording.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let newDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: recording.transcript, sendAfterRetention: automatic)
+            if let saved = quickVoiceOutbox.first(where: { $0.id == captureID }) ?? (quickVoiceDraft?.id == captureID ? quickVoiceDraft : nil) {
+                guard saved.voice == voice, saved.context == target else { throw LibraryError.invalid("已有录音回执不一致，原件仍保留。") }
+                if automatic, !quickVoiceOutbox.contains(where: { $0.id == captureID }) {
+                    quickVoiceOutbox.append(newDraft); quickVoiceDraft = nil
+                }
+            } else if automatic {
+                quickVoiceOutbox.append(newDraft)
+            } else if quickVoiceDraft != nil {
+                quickVoiceOutbox.append(newDraft)
             } else {
-                quickVoiceDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: recording.transcript)
+                quickVoiceDraft = newDraft
             }
-            quickTargetID = quickVoiceDraft?.id; queueDraftSave()
+            quickTargetID = captureID; queueDraftSave()
             guard await flushConversationDraft() else { error = draftError; return }
             try await library.removeStagedChatVoiceCapture(id: recording.id, ownerID: owner)
             pendingQuickRecording = nil; quickRetaining = false
             if retry == nil { error = nil }
-            if send && !recording.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { await sendQuickVoiceDraft(cloud: cloud) }
+            if automatic { await sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
         } catch { self.error = error.localizedDescription }
     }
 
-    func sendQuickVoiceDraft(cloud: CloudLibraryClient?) async {
-        guard let draft = quickVoiceDraft, let cloud, !quickSubmitting, !generating, !loading,
-              retry == nil, !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        guard draftBook?.contentVersion == draft.context.identity.contentVersion else { error = "原文版本已变化，录音仍保留，请核对引用后再发送。"; return }
-        guard await cloud.activeAccount()?.id == draft.context.identity.ownerID else { error = "账号已变化，语音尚未提交。"; return }
+    func sendQueuedVoice(_ id: String, cloud: CloudLibraryClient?) async {
+        if let index = quickVoiceOutbox.firstIndex(where: { $0.id == id }), !quickVoiceOutbox[index].text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            quickVoiceOutbox[index].sendAfterRetention = true; queueDraftSave()
+            guard await flushConversationDraft() else { return }
+        }
+        await sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: quickVoiceDraft?.id == id)
+    }
+
+    func sendQuickVoiceDraft(cloud: CloudLibraryClient?, includeRetainedDraft: Bool = true) async {
+        guard let cloud, !quickSubmitting, !generating, !loading, retry == nil else { return }
+        guard quickVoiceSourceIsValid?() != false else { return }
+        guard quickVoiceOutbox.contains(where: { $0.sendAfterRetention == true }) ||
+                (includeRetainedDraft && quickVoiceDraft?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false) else { return }
         quickSubmitting = true
         let lease = ReaderQuickBackgroundLease(); lease.begin()
         defer { quickSubmitting = false; lease.end(); queueDraftSave() }
-        if localConversationBook == nil {
-            do {
-                let value = try object(await cloud.data(path: bookPath(draft.context.identity.bookID) + "/chat?passageId=" + component(draft.context.passageID), ownerID: draft.context.identity.ownerID))
-                readConversation(value)
-            } catch { self.error = error.localizedDescription; return }
+        while !Task.isCancelled, !generating, !loading, retry == nil,
+              let draft = quickVoiceOutbox.first(where: { $0.sendAfterRetention == true }) ?? (includeRetainedDraft ? quickVoiceDraft : nil),
+              !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            guard draftBook?.ownerID == draft.context.identity.ownerID, draftBook?.bookID == draft.context.identity.bookID,
+                  draftBook?.contentVersion == draft.context.identity.contentVersion else {
+                error = "原文版本已变化，语音尚未发送。"; pauseQueuedVoice(draft.id); return
+            }
+            guard await cloud.activeAccount()?.id == draft.context.identity.ownerID else { error = "账号已变化，语音尚未提交。"; return }
+            var knownTurn = turns.first { $0.id == draft.id && $0.status == "completed" }
+            if knownTurn == nil, localConversationBook == nil {
+                do { knownTurn = try await loadQuickVoiceHistory(draft, cloud: cloud) }
+                catch { self.error = error.localizedDescription; pauseQueuedVoice(draft.id); return }
+            }
+            if let knownTurn, !["completed", "failed", "cancelled"].contains(knownTurn.status) {
+                error = "回答仍在处理中，可稍后查看。"; pauseQueuedVoice(draft.id); return
+            }
+            if knownTurn == nil {
+                guard quickVoiceSourceIsValid?() != false, !generating, !loading, retry == nil else { return }
+                await prepareRequest("conversation", identity: draft.context.identity, passageID: draft.context.passageID, original: draft.context.original,
+                                     selection: draft.context.selection, cloud: cloud, frozenText: draft.text, frozenVoice: draft.voice, quickRequestID: draft.id, preserveComposer: true)
+                guard let completed = turns.first(where: { $0.id == draft.id }), completed.status == "completed" || completed.status == "cancelled" else {
+                    pauseQueuedVoice(draft.id); return
+                }
+            }
+            quickVoiceOutbox.removeAll { $0.id == draft.id }
+            if quickVoiceDraft?.id == draft.id { quickVoiceDraft = nil }
+            queueDraftSave()
+            guard await flushConversationDraft() else { return }
         }
-        await prepareRequest("conversation", identity: draft.context.identity, passageID: draft.context.passageID, original: draft.context.original,
-                             selection: draft.context.selection, cloud: cloud, frozenText: draft.text, frozenVoice: draft.voice, quickRequestID: draft.id, preserveComposer: true)
-        if turns.contains(where: { $0.id == draft.id }) { quickVoiceDraft = nil }
+    }
+    private func pauseQueuedVoice(_ id: String) {
+        if let index = quickVoiceOutbox.firstIndex(where: { $0.id == id }) { quickVoiceOutbox[index].sendAfterRetention = false }
+        queueDraftSave()
+    }
+    private func loadQuickVoiceHistory(_ draft: ReaderQuickVoiceDraft, cloud: CloudLibraryClient) async throws -> ReaderConversationTurn? {
+        // Share the existing preparation lock with ordinary typed Chat sends.
+        loading = true; preparingConversation = true
+        defer { preparingConversation = false; loading = false }
+        let value = try object(await cloud.data(path: bookPath(draft.context.identity.bookID) + "/chat?passageId=" + component(draft.context.passageID), ownerID: draft.context.identity.ownerID))
+        readConversation(value)
+        return turns.first { $0.id == draft.id }
     }
 
     func attachVoice(_ recording: ChatRecordedVoice) async throws {
@@ -681,6 +763,14 @@ final class ReaderCloudTools {
         question = recording.transcript
         guard await flushConversationDraft() else { throw LibraryError.invalid("录音已保留，文字草稿尚未保存，请重试。") }
         try? FileManager.default.removeItem(at: recording.url)
+    }
+    func retainUnrecognizedVoice() async {
+        guard let voice = pendingVoice, let identity = draftBook else { return }
+        guard let context = chatContext ?? (identity.bookID == Self.libraryChatID ? ReaderChatContext(identity: identity, passageID: Self.libraryChatPassage, chapterTitle: "", original: "") : nil) else { return }
+        let draft = ReaderQuickVoiceDraft(id: voice.id, context: context, voice: voice, text: "", sendAfterRetention: false)
+        if quickVoiceDraft == nil { quickVoiceDraft = draft }
+        else if !quickVoiceOutbox.contains(where: { $0.id == draft.id }) { quickVoiceOutbox.append(draft) }
+        pendingVoice = nil; queueDraftSave(); _ = await flushConversationDraft()
     }
     func voiceURL(_ receipt: ChatVoiceReceipt, cloud: CloudLibraryClient?) async throws -> URL {
         guard let identity = draftBook, let library else { throw LibraryError.invalid("请先进入自己的书房。") }
@@ -893,7 +983,10 @@ final class ReaderCloudTools {
         }
         let recovering = retry?.id == intent.id && retry?.preparing != true
         consent = nil; retry = intent; error = nil; generating = true; completedTranslation = nil; generationTerminalStatus = nil
-        defer { generating = false; responseStatus = nil; queueDraftSave() }
+        defer {
+            generating = false; responseStatus = nil; queueDraftSave()
+            Task { await self.sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
+        }
         progressSequence = 0; responseText = ""; responseStatus = "正在回答…"
         if intent.action == "conversation", !(await flushConversationDraft()) { error = draftError; return }
         do {
@@ -957,6 +1050,10 @@ final class ReaderCloudTools {
                 }
             }
             retry = nil
+            if intent.action == "conversation", let turn = turns.first(where: { $0.id == intent.id }), ["completed", "cancelled"].contains(turn.status) {
+                quickVoiceOutbox.removeAll { $0.id == intent.id }
+                if quickVoiceDraft?.id == intent.id { quickVoiceDraft = nil }
+            }
         } catch is CancellationError { }
         catch {
             if let index = turns.firstIndex(where: { $0.id == intent.id }) { turns[index].status = "failed" }

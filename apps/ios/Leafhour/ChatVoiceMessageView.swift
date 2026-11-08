@@ -13,25 +13,31 @@ private final class ChatVoicePlayback: NSObject, AVAudioPlayerDelegate {
     var loading = false
     var error: String?
     @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var audioLease: ChatAudioSessionLease?
     @ObservationIgnored private var generation = UUID()
     var elapsed: TimeInterval { player?.currentTime ?? 0 }
     func toggle(resolve: () async throws -> URL) async {
         if playing { player?.pause(); playing = false; return }
         guard !loading else { return }
         let marker = generation; loading = true; error = nil
+        audioLease = ChatAudioSessionLease()
         defer { if marker == generation { loading = false } }
         do {
             if player == nil {
                 let url = try await resolve()
-                guard marker == generation, !Task.isCancelled else { return }
-                player = try AVAudioPlayer(contentsOf: url); player?.delegate = self; player?.prepareToPlay()
+                guard marker == generation else { return }
+                try Task.checkCancellation()
+                guard audioLease?.isCurrent == true else { throw CancellationError() }
+                player = try AVAudioPlayer(contentsOf: url); player?.delegate = self
             }
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-            try AVAudioSession.sharedInstance().setActive(true)
+            try audioLease?.activate(category: .playback, mode: .spokenAudio, options: [])
+            player?.prepareToPlay()
             playing = player?.play() == true
-        } catch { if marker == generation { self.error = "语音暂时无法播放，可稍后重试。" } }
+            if !playing { audioLease?.release(); audioLease = nil }
+        } catch is CancellationError { if marker == generation { stop() } }
+        catch { if marker == generation { audioLease?.release(); audioLease = nil; self.error = "语音暂时无法播放，可稍后重试。" } }
     }
-    func stop() { generation = UUID(); player?.stop(); player = nil; playing = false; loading = false }
+    func stop() { generation = UUID(); player?.stop(); player = nil; audioLease?.release(); audioLease = nil; playing = false; loading = false }
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { Task { @MainActor [weak self] in self?.playing = false } }
 }
 

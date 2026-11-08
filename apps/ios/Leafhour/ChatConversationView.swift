@@ -103,7 +103,8 @@ private struct ChatScrollTracking: ViewModifier {
             content.onScrollPhaseChange { _, phase, context in
                 let layout = ChatScrollLayout(container: context.geometry.containerSize, insets: context.geometry.contentInsets)
                 switch phase {
-                case .interacting: position.beginBrowsing(layout: layout)
+                case .tracking: position.beginBrowsing(layout: layout)
+                case .interacting: break
                 case .idle: position.endBrowsing(layout: layout)
                 default: break
                 }
@@ -177,7 +178,7 @@ private struct ChatScrollAnchoring: ViewModifier {
         if #available(iOS 18, *) {
             content.defaultScrollAnchor(marginal ? .top : .bottom, for: .initialOffset)
                 .defaultScrollAnchor(marginal ? .top : .bottom, for: .alignment)
-                .defaultScrollAnchor(followsLatest ? .bottom : .top, for: .sizeChanges)
+                .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
         } else {
             content.defaultScrollAnchor(followsLatest && !marginal ? .bottom : .top)
         }
@@ -235,6 +236,7 @@ struct ChatConversationView: View {
     var localOnly = false
     var isLibraryConversation = false
     var isMarginalNote = false
+    var startsAtLatest = false
     var readingGuide: ReadingGuideController? = nil
     var targetTurnID: String? = nil
     var onTargetDisplayed: ((String) -> Void)? = nil
@@ -293,8 +295,8 @@ struct ChatConversationView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         ForEach(tools.turns.suffix(2)) { turn in conversationTurn(turn) }
                         status
-                        Color.clear.frame(height: 1).modifier(ChatBottomMarker(position: scrollPosition))
-                    }.id("chat-bottom")
+                        Color.clear.frame(height: 1).modifier(ChatBottomMarker(position: scrollPosition)).id("chat-bottom")
+                    }
                 }.frame(maxWidth: 680).padding(.horizontal, 20).padding(.vertical, 20).frame(maxWidth: .infinity)
                     .background(ChatHistoryScrollBoundary())
             }.modifier(ChatReadingEdges()).accessibilityIdentifier("reader-conversation-history")
@@ -309,9 +311,6 @@ struct ChatConversationView: View {
                 .onChange(of: tools.turns.count) { _, _ in placeTarget(proxy) }
                 .modifier(ChatScrollTracking(position: scrollPosition))
                 .modifier(ChatScrollAnchoring(followsLatest: scrollPosition.followsLatest, marginal: isMarginalNote))
-                .onChange(of: scrollPosition.followsLatest) { _, follows in
-                    if !follows && !focused { composerAwake = false }
-                }
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom, spacing: 0) { if selectingMessages { selectionBar } else { composer } }
                 .onChange(of: latestRequest) { _, _ in scroll(proxy) }
@@ -339,6 +338,8 @@ struct ChatConversationView: View {
                     if targetTurnID != nil { placeTarget(proxy) }
                     else if readingGuide != nil {
                         scrollPosition.pauseFollowing(); proxy.scrollTo("reading-guide-top", anchor: .top)
+                    } else if startsAtLatest {
+                        scrollPosition.resumeFollowing(); scroll(proxy, animated: false)
                     } else if !placeCompletedMarginalReply(proxy), scrollPosition.followsLatest { scroll(proxy, animated: false) }
                 }
         }.background(Color(uiColor: .systemBackground))
@@ -377,7 +378,7 @@ struct ChatConversationView: View {
             responding: turn.id == activeTurnID && turn.status == "running" && (tools.generating || tools.loading),
             responseStatus: tools.responseStatus,
             error: turn.id == failedTurnID ? tools.error : nil,
-            retry: tools.retry?.id == turn.id ? { retryRequest() } : nil,
+            retry: retryAction(for: turn),
             followUpsEnabled: !localOnly && tools.canSendFollowUps && !speech.isActive && !sendingVoice && !selectingMessages,
             onFollowUp: { item in
                 guard !speech.isActive, !sendingVoice, !selectingMessages else { return }
@@ -405,6 +406,13 @@ struct ChatConversationView: View {
                 if expanded { scrollPosition.pauseFollowing(); expandedQuestions.insert(turn.id) } else { expandedQuestions.remove(turn.id) }
             }))
             .id(turn.id)
+    }
+    private func retryAction(for turn: ReaderConversationTurn) -> (() -> Void)? {
+        if tools.retry?.id == turn.id { return { retryRequest() } }
+        if turn.status != "completed", tools.quickVoiceOutbox.contains(where: { $0.id == turn.id }) {
+            return { Task { await tools.sendQueuedVoice(turn.id, cloud: cloud) } }
+        }
+        return nil
     }
     private var chosenMessages: [ChatShareMessage] { ChatShareMessage.ordered(tools.turns).filter { selectedMessages.contains($0.id) } }
     private var selectionBar: some View {
@@ -548,31 +556,24 @@ struct ChatConversationView: View {
             .accessibilityElement(children: .contain).accessibilityIdentifier("chat-source-context")
     }
     @ViewBuilder private var status: some View {
+        ForEach(tools.queuedVoiceMessages, id: \.id) { draft in
+            outgoingVoice(draft, status: draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : tools.retry?.id == draft.id ? "回复未完成" : draft.sendAfterRetention == true && tools.error == nil ? "等待发送…" : "未发送")
+        }
         if let pending = tools.pendingQuickRecording {
             VStack(alignment: .leading, spacing: 8) {
-                Text("原录音尚未归档").font(.subheadline)
                 if !pending.recording.transcript.isEmpty { Text(pending.recording.transcript).font(.footnote).textSelection(.enabled) }
                 HStack {
-                    Button(pending.sendAfterRetention == true ? "重试保存并送出" : "重试保留录音") { Task { await tools.retryQuickRecording(cloud: cloud) } }.disabled(tools.quickSubmitting)
+                    Text("未发送").font(.caption).foregroundStyle(.secondary)
+                    Button("重试") { Task { await tools.retryQuickRecording(cloud: cloud) } }.disabled(tools.quickSubmitting)
                     Spacer()
-                    ShareLink(item: pending.recording.url) { Label("导出原录音", systemImage: "square.and.arrow.up") }
+                    ShareLink(item: pending.recording.url) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel("导出原录音")
                 }.frame(minHeight: 44)
-                Button("取消这条录音") { Task { await tools.discardQuickRecording() } }.frame(minHeight: 44)
             }.accessibilityIdentifier("quick-recording-recovery")
         }
 
         if let draft = tools.quickVoiceDraft {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("语音已保留").font(.subheadline)
-                TextField("补充转写文字后发送", text: Binding(get: { tools.quickVoiceDraft?.text ?? "" }, set: { tools.editQuickTranscript($0) }), axis: .vertical)
-                    .textFieldStyle(.roundedBorder).accessibilityIdentifier("quick-voice-transcript")
-                HStack {
-                    Button("发送这条语音") { Task { await tools.sendQuickVoiceDraft(cloud: cloud) } }
-                        .disabled(draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || tools.generating || tools.quickSubmitting)
-                    Spacer()
-                    Button("取消这条语音") { tools.discardQuickVoice() }.disabled(tools.generating || tools.quickSubmitting)
-                }.frame(minHeight: 44)
-            }.padding(.vertical, 8).accessibilityIdentifier("quick-voice-recovery")
+            outgoingVoice(draft, status: draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : "未发送")
+                .accessibilityIdentifier("quick-voice-recovery")
         }
 
         if tools.generating && tools.turns.isEmpty { ProgressView(tools.responseStatus ?? "正在回答…").font(.caption).accessibilityIdentifier("chat-generating") }
@@ -593,7 +594,7 @@ struct ChatConversationView: View {
                 if tools.retry == nil { Button("重试") { Task { await reload() } }.font(.subheadline).frame(minHeight: 44).disabled(tools.loading) }
             }.accessibilityIdentifier("reader-conversation-error")
         }
-        if tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
+        if tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.queuedVoiceMessages.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
             Button("重试", systemImage: "arrow.clockwise") { retryRequest() }
                 .font(.subheadline).frame(minHeight: 44).disabled(tools.loading)
         }
@@ -601,6 +602,22 @@ struct ChatConversationView: View {
             Text(error).font(.footnote).foregroundStyle(Color.primary.opacity(0.64))
             Button("重试保存与恢复草稿", systemImage: "arrow.clockwise") { Task { await tools.retryConversationDraftSave(); await reload() } }.frame(minHeight: 44)
         }
+    }
+    private func outgoingVoice(_ draft: ReaderQuickVoiceDraft, status: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ChatVoiceMessageView(voice: draft.voice, resolve: { try await tools.voiceURL(draft.voice, cloud: cloud) }, playbackAllowed: !speech.isActive)
+            if !draft.text.isEmpty { Text(draft.text).font(.subheadline).textSelection(.enabled) }
+            HStack(spacing: 12) {
+                Text(status).font(.caption).foregroundStyle(.secondary)
+                if ["未发送", "回复未完成"].contains(status), !draft.text.isEmpty {
+                    Button("重试") {
+                        if tools.retry?.id == draft.id { retryRequest() }
+                        else { Task { await tools.sendQueuedVoice(draft.id, cloud: cloud) } }
+                    }
+                        .font(.caption).frame(minHeight: 44).disabled(tools.generating || tools.quickSubmitting)
+                }
+            }
+        }.padding(.vertical, 8).accessibilityIdentifier("chat-outgoing-voice-" + draft.id)
     }
     @ViewBuilder private var composer: some View {
         if composerIsCompact {
@@ -751,7 +768,7 @@ struct ChatConversationView: View {
             try await tools.attachVoice(recording)
             sendingVoice = false
             if sendAfter && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { await submit() }
-            else if sendAfter { speech.error = "录音已保留，可以补充文字后发送。" }
+            else if sendAfter { await tools.retainUnrecognizedVoice() }
         } catch is CancellationError { }
         catch { speech.error = error.localizedDescription }
     }
@@ -790,7 +807,6 @@ private struct ChatTurnView: View {
                 Text("你问").font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
                 if let voice = turn.voice {
                     ChatVoiceMessageView(voice: voice, resolve: { try await resolveVoice(voice) }, playbackAllowed: playbackAllowed)
-                    Text("转写文字").font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
                 }
                 if let reference = turn.replyTo { ChatMessageReferenceView(reference: reference) }
                 if let guide = turn.guideContext, guide.isResolved {

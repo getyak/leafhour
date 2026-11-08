@@ -1388,6 +1388,178 @@ extension ReaderToolsTests {
         XCTAssertEqual(read.quickQuestionStatus, .idle)
     }
 
+    func testImplicitVoicePositionKeepsSourceContextWithoutInventingAUserQuotation() async throws {
+        let fixture = try await fixture(persistCloud: true)
+        let position = SelectedQuote(anchor: .init(chapterID: fixture.session.chapter.id, passageID: fixture.passage.id), text: fixture.passage.text)
+        let implicit = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: position, includeQuote: false))
+        XCTAssertEqual(implicit.passageID, position.anchor.passageID)
+        XCTAssertEqual(implicit.original, fixture.passage.text)
+        XCTAssertNil(implicit.quote)
+        let explicit = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: position))
+        XCTAssertEqual(explicit.quote, position)
+    }
+
+    func testVoiceReleasedDuringAnAnswerSurvivesRelaunchAndSendsWithoutAnEditor() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil))
+        tools.generating = true
+        probe.respond = { _, _ in XCTFail("A queued voice waits for the current answer"); return (500, [:]) }
+        ReaderToolsURLProtocol.install(probe)
+        for words in ["First spoken question", "Second spoken question"] {
+            let source = fixture.session.directory.appendingPathComponent(UUID().uuidString + ".caf")
+            try Data("caff-synthetic-queued-original".utf8).write(to: source)
+            await tools.submitQuickVoice(ChatRecordedVoice(id: UUID(), url: source, durationMs: 1200, transcript: words), context: context, cloud: fixture.cloud, library: fixture.library)
+            XCTAssertNil(tools.quickVoiceDraft, "A released message belongs in Chat, not a supplementary-text editor")
+            XCTAssertTrue(tools.canStartQuickQuestion)
+        }
+        let queueSaved = await tools.flushConversationDraft(); XCTAssertTrue(queueSaved)
+        let restored = ReaderCloudTools()
+        await restored.restoreConversationDraft(identity: try XCTUnwrap(fixture.session.book.cloud), library: fixture.library)
+        var sent: [String] = [], uploaded: [String: Any] = [:], savedTurns: [[String: Any]] = []
+        probe.respond = { [self] request, body in
+            if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
+            if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
+            if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
+            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": savedTurns]) }
+            sent.append(body["text"] as? String ?? "")
+            let turn: [String: Any] = ["id": body["id"]!, "text": body["text"]!, "contentVersion": "source-v1", "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Synthetic answer"]]
+            savedTurns.append(turn); return (200, turn)
+        }
+        await restored.sendQuickVoiceDraft(cloud: fixture.cloud)
+        await restored.sendQuickVoiceDraft(cloud: fixture.cloud)
+        XCTAssertEqual(sent, ["First spoken question", "Second spoken question"], "Restore and repeated drains must submit each released message once, in order")
+        XCTAssertEqual(restored.turns.count, 2)
+        XCTAssertEqual(restored.quickQuestionStatus, .ready)
+    }
+
+    func testRejectedVoiceStaysRecoverableAfterHistoryReloadAndRetriesWithTheSameID() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil)), id = UUID()
+        let source = fixture.session.directory.appendingPathComponent("rejected-voice.caf")
+        try Data("caff-synthetic-rejected-original".utf8).write(to: source)
+        var reject = true, submitted: [String] = [], uploaded: [String: Any] = [:]
+        probe.respond = { [self] request, body in
+            if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
+            if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
+            if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
+            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            submitted.append(body["id"] as? String ?? "")
+            if reject { return (403, ["error": "Synthetic rejection before generation"]) }
+            return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Recovered answer"]])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        await tools.submitQuickVoice(ChatRecordedVoice(id: id, url: source, durationMs: 1200, transcript: "Keep this rejected question"), context: context, cloud: fixture.cloud, library: fixture.library)
+        XCTAssertEqual(submitted, [id.uuidString.lowercased()])
+        XCTAssertEqual(tools.quickVoiceOutbox.first?.id, id.uuidString.lowercased(), "A local failed row is not a server receipt")
+        await tools.loadConversation(fixture.session, cloud: fixture.cloud)
+        XCTAssertEqual(tools.queuedVoiceMessages.first?.text, "Keep this rejected question", "History reload cannot erase an unsent message")
+        reject = false
+        await tools.sendQueuedVoice(id.uuidString.lowercased(), cloud: fixture.cloud)
+        XCTAssertEqual(submitted, [id.uuidString.lowercased(), id.uuidString.lowercased()])
+        XCTAssertEqual(tools.turns.last?.answer, "Recovered answer")
+    }
+
+    func testFinishingHistoryLoadWakesAnAlreadyReleasedVoice() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil))
+        let source = fixture.session.directory.appendingPathComponent("loading-voice.caf")
+        try Data("caff-synthetic-loading-original".utf8).write(to: source)
+        let sent = expectation(description: "Queued question sent after loading")
+        var uploaded: [String: Any] = [:]
+        probe.respond = { [self] request, body in
+            if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
+            if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
+            if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
+            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            sent.fulfill(); return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Synthetic answer"]])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        tools.loading = true
+        await tools.submitQuickVoice(ChatRecordedVoice(id: UUID(), url: source, durationMs: 1200, transcript: "Send after load"), context: context, cloud: fixture.cloud, library: fixture.library)
+        tools.loading = false
+        await fulfillment(of: [sent], timeout: 3)
+        for _ in 0..<40 { await Task.yield() }
+    }
+
+    func testRestoredQueueRecognizesAServerReceiptWithoutSubmittingAgain() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil)), id = UUID()
+        let source = fixture.session.directory.appendingPathComponent("accepted-voice.caf")
+        try Data("caff-synthetic-accepted-original".utf8).write(to: source)
+        tools.generating = true
+        await tools.submitQuickVoice(ChatRecordedVoice(id: id, url: source, durationMs: 1200, transcript: "Already accepted"), context: context, cloud: fixture.cloud, library: fixture.library)
+        let restored = ReaderCloudTools()
+        await restored.restoreConversationDraft(identity: try XCTUnwrap(fixture.session.book.cloud), library: fixture.library)
+        probe.respond = { request, _ in
+            if request.httpMethod != "GET" { XCTFail("The server already owns this request; do not rebuild or upload it"); return (409, [:]) }
+            return (200, ["available": true, "scope": ["mode": "book", "revision": 9], "turns": [["id": id.uuidString.lowercased(), "text": "Already accepted", "status": "completed", "answer": ["summary": "Already saved answer"]]]])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        await restored.sendQuickVoiceDraft(cloud: fixture.cloud)
+        XCTAssertEqual(restored.turns.last?.answer, "Already saved answer")
+        XCTAssertTrue(restored.quickVoiceOutbox.isEmpty)
+    }
+
+    func testInvalidBookCannotAutomaticallyDrainARestoredVoice() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil))
+        let source = fixture.session.directory.appendingPathComponent("invalid-book-voice.caf")
+        try Data("caff-synthetic-invalid-source".utf8).write(to: source)
+        tools.generating = true
+        await tools.submitQuickVoice(ChatRecordedVoice(id: UUID(), url: source, durationMs: 1200, transcript: "Do not submit invalid source"), context: context, cloud: fixture.cloud, library: fixture.library)
+        fixture.session.failPackageVerification("Synthetic source verification failure")
+        probe.respond = { _, _ in XCTFail("Source verification must gate queued model work"); return (500, [:]) }
+        ReaderToolsURLProtocol.install(probe)
+        let restored = ReaderCloudTools()
+        await restored.restoreQuickQuestion(fixture.session, cloud: fixture.cloud, library: fixture.library)
+        await restored.sendQuickVoiceDraft(cloud: fixture.cloud, includeRetainedDraft: false)
+        XCTAssertFalse(restored.quickVoiceOutbox.isEmpty)
+    }
+
+    func testAnOldSourceQueueCannotBlockANewVoiceFromTheCurrentVersion() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        var context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil))
+        let old = fixture.session.directory.appendingPathComponent("old-source-voice.caf")
+        try Data("caff-synthetic-old-source".utf8).write(to: old)
+        tools.generating = true
+        await tools.submitQuickVoice(ChatRecordedVoice(id: UUID(), url: old, durationMs: 1200, transcript: "Old source question"), context: context, cloud: fixture.cloud, library: fixture.library)
+        let restored = ReaderCloudTools()
+        let identity = CloudBookIdentity(ownerID: owner, bookID: "cloud-book", contentVersion: "source-v2", sourceFormat: "txt")
+        await restored.restoreConversationDraft(identity: identity, library: fixture.library)
+        probe.respond = { _, _ in XCTFail("Do not submit an older source"); return (500, [:]) }
+        ReaderToolsURLProtocol.install(probe)
+        await restored.sendQuickVoiceDraft(cloud: fixture.cloud)
+        var uploaded: [String: Any] = [:], questions: [String] = []
+        probe.respond = { [self] request, body in
+            if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
+            if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
+            if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
+            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            questions.append(body["text"] as? String ?? "")
+            XCTAssertEqual(body["contentVersion"] as? String, "source-v2")
+            return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Current source answer"]])
+        }
+        context.book.cloud = identity
+        let current = fixture.session.directory.appendingPathComponent("current-source-voice.caf")
+        try Data("caff-synthetic-current-source".utf8).write(to: current)
+        await restored.submitQuickVoice(ChatRecordedVoice(id: UUID(), url: current, durationMs: 1200, transcript: "Current source question"), context: context, cloud: fixture.cloud, library: fixture.library)
+        XCTAssertEqual(questions, ["Current source question"])
+        XCTAssertEqual(restored.quickVoiceOutbox.first?.text, "Old source question", "An obsolete source must remain retained without blocking new input")
+    }
+
+    func testOlderUnrecognizedVoiceDoesNotHideANewerSavedAnswer() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil))
+        let source = fixture.session.directory.appendingPathComponent("unrecognized-voice.caf")
+        try Data("caff-synthetic-unrecognized-original".utf8).write(to: source)
+        await tools.submitQuickVoice(ChatRecordedVoice(id: UUID(), url: source, durationMs: 1200, transcript: ""), context: context, cloud: fixture.cloud, library: fixture.library, send: false)
+        XCTAssertTrue(tools.canStartQuickQuestion)
+        tools.quickTargetID = "newer-answer"
+        tools.turns = [ReaderConversationTurn(id: "newer-answer", question: "A newer question", answer: "A saved answer", status: "completed")]
+        XCTAssertEqual(tools.quickQuestionStatus, .ready)
+        XCTAssertNotNil(tools.quickVoiceDraft, "Acknowledging a later answer must not delete an earlier original")
+    }
+
     func testInterruptedQuickVoiceRetainsSeparateDraftWithoutNetworkSubmission() async throws {
         let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
         probe.respond = { _, _ in XCTFail("Retaining an interrupted recording must not submit or load a model request"); return (500, [:]) }

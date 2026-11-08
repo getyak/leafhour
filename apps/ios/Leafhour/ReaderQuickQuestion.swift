@@ -7,11 +7,13 @@ import LeafhourCore
     var recording: Bool { get }
     var error: String? { get }
     var inputLevel: Double { get }
+    var audioIntentRevision: UInt? { get }
     func start(draft: String, update: @escaping (String) -> Void) async
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async
     func finish() async throws -> ChatRecordedVoice
     @discardableResult func cancel() -> String
 }
+extension ReaderVoiceRecording { var audioIntentRevision: UInt? { nil } }
 
 extension ReaderVoiceRecording {
     var inputLevel: Double { 0 }
@@ -31,11 +33,17 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     private(set) var error: String?
     private(set) var cancellationArmed = false
     private(set) var startedAt: Date?
+    private(set) var isPressed = false
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
     var inputLevel: Double { phase == .recording ? recorder.inputLevel : 0 }
     var recognitionNotice: String? { phase == .recording || phase == .finishing ? recorder.error : nil }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
+    @ObservationIgnored private var intentBeforeStart: UInt?
+    var audioIntentRevision: UInt? {
+        guard let current = recorder.audioIntentRevision, current != intentBeforeStart else { return nil }
+        return current
+    }
     @ObservationIgnored private var identity = UUID()
     @ObservationIgnored private var completion: ((ChatRecordedVoice, Bool) async -> Void)?
     init(recorder: (any ReaderVoiceRecording)? = nil) {
@@ -52,6 +60,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     func start(contextualStrings: [String] = [], beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
         guard phase == .idle else { return }
         let marker = UUID(); identity = marker
+        intentBeforeStart = recorder.audioIntentRevision
         phase = .preparing; error = nil; transcript = ""; completion = onFinish
         cancellationArmed = false; startedAt = nil
         beforeStart()
@@ -107,6 +116,11 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         guard isCapturing else { return }
         cancellationArmed = armed
     }
+    func setPressed(_ pressed: Bool) { isPressed = pressed }
+    func reportUnavailable(_ message: String) {
+        guard phase == .idle else { return }
+        transcript = ""; error = message
+    }
     func cancel() {
         // Once idle, the original may already belong to the retention service.
         guard phase != .idle else { return }
@@ -138,12 +152,12 @@ struct ReaderQuickQuestionContext: Codable {
         try values.encode(passageID, forKey: .passageID); try values.encode(original, forKey: .original)
         try values.encodeIfPresent(quote, forKey: .quote); try values.encode(ownerID, forKey: .ownerID)
     }
-    @MainActor init?(session: ReaderSession, quote: SelectedQuote?, ownerID: String? = nil) {
+    @MainActor init?(session: ReaderSession, quote: SelectedQuote?, ownerID: String? = nil, includeQuote: Bool = true) {
         guard let owner = session.book.cloud?.ownerID ?? ownerID else { return nil }
         guard let passage = ReaderCloudTools.currentPassage(session, selection: quote),
               let chapter = session.book.chapters.first(where: { $0.passages.contains { $0.id == passage.id } }) else { return nil }
         book = session.book; chapterID = chapter.id; chapterTitle = chapter.title
-        passageID = passage.id; original = passage.text; self.quote = quote
+        passageID = passage.id; original = passage.text; self.quote = includeQuote ? quote : nil
         self.ownerID = owner
     }
 }
@@ -161,6 +175,7 @@ struct ReaderQuickVoiceDraft: Codable {
     let context: ReaderChatContext
     let voice: ChatVoiceReceipt
     var text: String
+    var sendAfterRetention: Bool? = nil
 }
 
 enum ReaderQuickQuestionStatus: Equatable { case idle, pending, ready, attention }
