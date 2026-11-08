@@ -61,6 +61,26 @@ final class ChatVoiceTranscriptionTests: XCTestCase {
         let available = try await cloud.chatVoiceTranscriptionAvailable(ownerID: owner)
         XCTAssertFalse(available)
     }
+    func testMissingCapabilityRouteKeepsLegacyServerVoiceInputAvailable() async throws {
+        let cloud = client { [self] request, _ in
+            XCTAssertEqual(request.url?.path, "/api/library/voice-transcription-capabilities")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), owner)
+            return (404, ["error": "Unknown route"])
+        }
+        let available = try await cloud.chatVoiceTranscriptionAvailable(ownerID: owner)
+        XCTAssertFalse(available, "An older server can still use explicit local file recognition")
+    }
+    func testCapabilityAuthorizationAndServiceFailuresNeverSelectLocalFallback() async throws {
+        for status in [401, 409, 500] {
+            let cloud = client { _, _ in (status, ["error": "Synthetic capability failure"]) }
+            do {
+                _ = try await cloud.chatVoiceTranscriptionAvailable(ownerID: owner)
+                XCTFail("Only an absent route or explicit unconfigured response can select local recognition")
+            } catch let error as CloudRequestError {
+                XCTAssertEqual(error.status, status)
+            }
+        }
+    }
     func testConversionProducesMono16kPCM16WAVWithoutChangingOriginal() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
         defer { try? FileManager.default.removeItem(at: url) }

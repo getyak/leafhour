@@ -145,8 +145,14 @@ extension OfflineLibrary {
 
 extension CloudLibraryClient {
     public func chatVoiceTranscriptionAvailable(ownerID: String) async throws -> Bool {
-        let value = try JSONDecoder().decode(CloudChatVoiceTranscription.self, from: await data(path: "/api/library/voice-transcription-capabilities", ownerID: ownerID, timeout: 15))
-        return value.available
+        do {
+            let value = try JSONDecoder().decode(CloudChatVoiceTranscription.self, from: await data(path: "/api/library/voice-transcription-capabilities", ownerID: ownerID, timeout: 15))
+            return value.available
+        } catch let error as CloudRequestError where error.status == 404 {
+            // Existing self-hosted/rolling-release servers lack this GET route.
+            // Only absence selects local recognition; auth/service failures stay errors.
+            return false
+        }
     }
     public func transcribeChatVoice(_ receipt: ChatVoiceReceipt, wav: Data, ownerID: String) async throws -> CloudChatVoiceTranscription {
         let marker = try readingDownloadGeneration(ownerID: ownerID)
