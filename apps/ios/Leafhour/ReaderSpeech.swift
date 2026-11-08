@@ -69,7 +69,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private var unavailableChapters: Set<Int> = []
     @ObservationIgnored private var content: ReaderSpeechContent?
     @ObservationIgnored private var visible: ReaderSpeechLocation?
-    @ObservationIgnored private var manuallyMoved = false
+    private var manuallyMoved = false
     @ObservationIgnored var readerIsInteracting = false
     @ObservationIgnored private var variant: ReaderTranslationVariant?
     @ObservationIgnored private var markdown: (chapter: Int, layout: MarkdownChapterLayout)?
@@ -145,6 +145,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     var displayOffset: Int { spokenWordRange?.location ?? spokenOffset }
     var layer: String { content?.layer ?? "original" }
     var requestedLayer: String { variant?.rawValue ?? "original" }
+    var allowsPositionResume: Bool { !manuallyMoved }
     func beginSpeedBoost() {
         guard playing, speedBeforeBoost == nil else { return }
         speedBeforeBoost = speed; boosting = true; speed = min(5, max(2, speed + 0.5))

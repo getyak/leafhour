@@ -36,8 +36,7 @@ struct ReaderListeningPanel: View {
     @State private var controlsFocused = false
     @State private var activity = UUID()
     @State private var selectedLines: Set<String> = []
-    @State private var rows: [ReaderListeningPassage] = []
-    @State private var projectedKey: String?
+    @State private var projection = ReaderListeningProjection()
     @State private var browsingChapterID: String?
     @State private var visiblePassageID: String?
     @State private var comparisonPassageID: String?
@@ -48,16 +47,14 @@ struct ReaderListeningPanel: View {
     @State private var selectionDismissalID = UUID()
     private var paper: Color { Color(uiColor: session.state.preferences.paperColor) }
     private var hasPlayback: Bool { speech.playing || speech.paused }
-    private var chapter: BookChapter {
-        session.book.chapters.first { $0.id == (browsingChapterID ?? (hasPlayback ? speech.chapterID : idleResumePosition?.chapterID)) } ?? session.chapter
-    }
-    private var chapterIndex: Int { session.book.chapters.firstIndex { $0.id == chapter.id } ?? session.chapterIndex }
-    private var projectionKey: String {
-        "\(chapter.id):\(session.contentRevision):\(session.state.preferences.viewMode.rawValue):\(session.state.preferences.translationVariant.rawValue):\(hasPlayback ? speech.requestedLayer : "idle")"
-    }
+    private var rows: [ReaderListeningPassage] { projection.rows }
+    private var chapterIndex: Int { projection.chapterIndex ?? session.chapterIndex }
+    private var chapter: BookChapter { session.book.chapters[chapterIndex] }
+    private var projectionRequest: ReaderListeningProjectionRequest { ReaderListeningProjectionRequest(session: session, speech: speech, browsingChapterID: browsingChapterID) }
+    private var projectionReady: Bool { projection.isCurrent(projectionRequest.key) }
     private var idleResumePosition: ReaderListeningPosition? {
-        guard !hasPlayback, browsingChapterID == nil, speech.hasResumePosition(session) else { return nil }
-        return session.state.listeningPosition
+        guard !hasPlayback, browsingChapterID == nil else { return nil }
+        return projection.resumePosition
     }
     private var activeID: String? { hasPlayback ? rows.first { $0.id == speech.passageID }?.id : nil }
     private var focusID: String? {
@@ -81,13 +78,7 @@ struct ReaderListeningPanel: View {
     private func chapterTarget(_ delta: Int) -> String? {
         guard delta == -1 || delta == 1 else { return nil }
         if hasPlayback { return speech.chapterID(adjacentTo: chapter.id, delta: delta) }
-        var index = chapterIndex + delta
-        while session.book.chapters.indices.contains(index) {
-            let candidate = session.book.chapters[index]
-            if candidate.passages.contains(where: { $0.resourcePath == nil && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { return candidate.id }
-            index += delta
-        }
-        return nil
+        return delta == -1 ? projection.previousChapterID : projection.nextChapterID
     }
     private var playerContent: some View {
         VStack(spacing: 0) {
@@ -119,21 +110,25 @@ struct ReaderListeningPanel: View {
         }
         .background(paper.ignoresSafeArea())
     }
-    var body: some View {
-        Group {
-            if isPresented { playerContent }
-            else { Color.clear }
-        }
+    @ViewBuilder var body: some View {
+        // A hidden player must not construct task IDs or observation arguments.
+        // Saves in the reading surface otherwise repeatedly re-enter its parser.
+        if isPresented { presentedPlayer }
+        else { Color.clear }
+    }
+    private var presentedPlayer: some View {
+        playerContent
         .navigationTitle("听书").navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $sheet) { destination in sheetContent(destination) }
-        .task(id: "\(isActive):\(projectionKey)") {
-            guard isActive, projectedKey != projectionKey else { return }
-            projectChapter(); projectedKey = projectionKey
+        .task(id: isActive ? projectionRequest.key : nil) {
+            guard isActive else { projection.cancel(); return }
+            await projection.project(projectionRequest)
         }
         .onChange(of: isActive) { _, active in
             if active { wake() }
             else {
+                projection.cancel()
                 speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID()
             }
         }
@@ -156,11 +151,17 @@ struct ReaderListeningPanel: View {
             if !followsTranscript, selectedLines.isEmpty, let id { comparisonPassageID = id }
         }
         .onChange(of: voiceOver, initial: true) { _, enabled in
-            if enabled { browsingChapterID = chapter.id; followsTranscript = false; wake() }
+            if enabled {
+                if projection.hasProjection { browsingChapterID = chapter.id }
+                followsTranscript = false; wake()
+            }
+        }
+        .onChange(of: projection.chapterIndex) { _, _ in
+            if voiceOver, browsingChapterID == nil { browsingChapterID = chapter.id }
         }
         .onChange(of: speech.voiceID) { _, _ in speech.restartVoice() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { speech.endSpeedBoost() } }
-        .onDisappear { speech.endSpeedBoost() }
+        .onDisappear { projection.cancel(); speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID() }
     }
     private var navigationHeader: some View {
         HStack(spacing: 12) {
@@ -178,6 +179,7 @@ struct ReaderListeningPanel: View {
             .background(paper).accessibilityElement(children: .contain)
     }
     private func returnToReading() {
+        VideoAcceptanceFixture.traceReaderNavigation("listening-bar.read")
         speech.pause()
         if let onRead { onRead() } else { dismiss() }
     }
@@ -212,7 +214,7 @@ struct ReaderListeningPanel: View {
         requestedScrollID = passageID; followsTranscript = true; followRevision = UUID(); wake()
     }
     private func moveChapter(_ delta: Int) {
-        guard selectedLines.isEmpty, let target = chapterTarget(delta) else { return }
+        guard projectionReady, selectedLines.isEmpty, let target = chapterTarget(delta) else { return }
         if hasPlayback {
             guard speech.selectChapter(target) else { wake(); return }
             browsingChapterID = nil; comparisonPassageID = nil; chosenStartAnchor = nil; browsedAway = false
@@ -242,7 +244,7 @@ struct ReaderListeningPanel: View {
             Button(action: togglePlayback) {
                 Image(systemName: speech.playing ? "pause.fill" : "play.fill").frame(width: 44, height: 44).contentShape(Rectangle())
             }.accessibilityLabel(speech.playing ? "暂停朗读" : "继续朗读").accessibilityIdentifier("reader-listening-mini-play")
-                .disabled(quickCapture?.canBegin == false)
+                .disabled(quickCapture?.canBegin == false || (!speech.playing && !projectionReady))
             Image(systemName: "waveform").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
             Spacer(minLength: 0)
             Button { controls.expandTransport() } label: { Image(systemName: "chevron.up").frame(width: 44, height: 44).contentShape(Rectangle()) }
@@ -250,23 +252,12 @@ struct ReaderListeningPanel: View {
         }.buttonStyle(.plain).padding(.horizontal, 8).background(Color.primary.opacity(0.035), in: Capsule())
             .accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-mini-transport")
     }
-    private func projectChapter() {
-        let chapter = chapter, preferences = session.state.preferences
-        let usesMarkdown = session.book.rendersMarkdown && (preferences.viewMode == .source || !chapter.passages.contains { session.translations[$0.id]?.text(preferences.translationVariant) != nil })
-        let markdown = usesMarkdown ? MarkdownChapterLayout(book: session.book, chapter: chapter, original: session.original) : nil
-        let variant: ReaderTranslationVariant? = hasPlayback ? ReaderTranslationVariant(rawValue: speech.requestedLayer)
-            : idleResumePosition.map { ReaderTranslationVariant(rawValue: $0.layer) } ?? (preferences.viewMode == .translation ? preferences.translationVariant : nil)
-        rows = chapter.passages.enumerated().compactMap { index, passage in
-            guard passage.resourcePath == nil, !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            return ReaderListeningPassage(chapterID: chapter.id, passage: passage, variant: variant, translation: session.translations[passage.id], comparisonVariant: preferences.translationVariant, markdown: markdown, passageIndex: index)
-        }
-    }
     private var transcript: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 26) {
                     if rows.isEmpty {
-                        if projectedKey == nil { ProgressView("正在准备本章听书…").padding(.vertical, 24) }
+                        if !projection.hasProjection { ProgressView("正在准备本章听书…").padding(.vertical, 24) }
                         else { ContentUnavailableView("此处暂无可朗读文字", systemImage: "text.magnifyingglass", description: Text("扫描页可返回书页继续阅读。")) }
                     }
                     ForEach(rows) { row in
@@ -280,7 +271,7 @@ struct ReaderListeningPanel: View {
                             followRevision: followRevision,
                             selectionDismissalID: selectionDismissalID,
                             onSeek: { offset in
-                                guard selectedLines.isEmpty else { return }
+                                guard projectionReady, selectedLines.isEmpty else { return }
                                 if speech.seek(session, to: row.content.location(at: offset)) { chosenStartAnchor = nil; resumeFollowing() }; wake()
                             }, onSelection: { selected in
                                 if selected { browsingChapterID = chapter.id; comparisonPassageID = row.id; selectedLines.insert(row.id); browsedAway = true; followsTranscript = false; wake() }
@@ -326,7 +317,7 @@ struct ReaderListeningPanel: View {
     }
     private var commonBar: some View {
         ReaderBottomBar(paper: paper, mode: .listening, chapterAccessibilityValue: chapter.title,
-            onContents: { wake(); if let onContents { onContents() } else { sheet = .contents } },
+            onContents: { VideoAcceptanceFixture.traceReaderNavigation("listening-bar.contents"); wake(); if let onContents { onContents() } else { sheet = .contents } },
             onRead: returnToReading, onListen: { wake() },
             onAppearance: { wake(); sheet = .appearance }, onTypography: { wake(); sheet = .typography },
             onInteraction: wake, onFocusChange: { controlsFocused = $0; if $0 { wake() } }, controlsVisible: controls.navigationVisible)
@@ -356,13 +347,14 @@ struct ReaderListeningPanel: View {
                 else { Spacer(minLength: 0) }
                 Button { moveChapter(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 44, height: 44) }
                     .accessibilityLabel("上一章").accessibilityIdentifier("reader-speech-previous-chapter")
-                    .disabled(!selectedLines.isEmpty || chapterTarget(-1) == nil)
+                    .disabled(!projectionReady || !selectedLines.isEmpty || chapterTarget(-1) == nil)
                 Button(action: togglePlayback) { Image(systemName: speech.playing ? "pause.fill" : "play.fill").font(.system(size: 20, weight: .medium)).frame(width: 48, height: 48)
                         .background(Color.primary.opacity(0.035), in: Circle()).overlay { Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) } }
                     .accessibilityLabel(speech.playing ? "暂停朗读" : speech.paused ? "继续朗读" : idleResumePosition != nil ? "继续上次朗读" : "从当前句开始朗读").accessibilityIdentifier("reader-speech-play")
+                    .disabled(!speech.playing && !projectionReady)
                 Button { moveChapter(1) } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44) }
                     .accessibilityLabel("下一章").accessibilityIdentifier("reader-speech-next-chapter")
-                    .disabled(!selectedLines.isEmpty || chapterTarget(1) == nil)
+                    .disabled(!projectionReady || !selectedLines.isEmpty || chapterTarget(1) == nil)
                 if hasComparison {
                     Button { var prefs = session.state.preferences; prefs.listeningShowsComparison.toggle(); session.changePreferences(prefs); wake() } label: {
                         Image(systemName: "character.bubble").frame(minWidth: 44, maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
@@ -373,6 +365,8 @@ struct ReaderListeningPanel: View {
         }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-transport")
     }
     private func togglePlayback() {
+        VideoAcceptanceFixture.traceReaderNavigation("listening.toggle-playback")
+        guard speech.playing || projectionReady else { return }
         // Directory intent is captured before following clears the browse state.
         let explicit = chosenStartAnchor.flatMap { anchor in rows.first { $0.id == anchor.passageID && $0.content.chapterID == anchor.chapterID } }
         let chapterStart = !hasPlayback || browsingChapterID != speech.chapterID

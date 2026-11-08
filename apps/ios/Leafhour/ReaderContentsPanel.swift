@@ -221,7 +221,7 @@ struct ReaderContentsOverlay: View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Color.black.opacity(0.22).ignoresSafeArea()
-                    .contentShape(Rectangle()).onTapGesture(perform: onClose)
+                    .contentShape(Rectangle()).onTapGesture { VideoAcceptanceFixture.traceReaderNavigation("contents.backdrop"); onClose() }
                     .accessibilityLabel("收起目录").accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("reader-contents-backdrop")
                 NavigationStack {
@@ -230,7 +230,7 @@ struct ReaderContentsOverlay: View {
                         .toolbar(.visible, for: .navigationBar)
                         .toolbar {
                             ToolbarItem(placement: .topBarLeading) {
-                                Button("收起目录", systemImage: "xmark") { onClose() }
+                                Button("收起目录", systemImage: "xmark") { VideoAcceptanceFixture.traceReaderNavigation("contents.close-button"); onClose() }
                                     .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                                     .accessibilityIdentifier("reader-contents-close")
                             }
@@ -243,7 +243,7 @@ struct ReaderContentsOverlay: View {
                 .shadow(color: .black.opacity(0.1), radius: 12, x: 4)
                 .accessibilityAction(.escape, onClose)
                 .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
-                    if value.translation.width < -64 && abs(value.translation.height) < abs(value.translation.width) { onClose() }
+                    if value.translation.width < -64 && abs(value.translation.height) < abs(value.translation.width) { VideoAcceptanceFixture.traceReaderNavigation("contents.swipe"); onClose() }
                 })
                 .transition(.identity)
             }

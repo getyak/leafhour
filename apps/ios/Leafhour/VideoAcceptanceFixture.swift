@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import Observation
+import OSLog
 import LeafhourCore
 #if DEBUG
 import ZIPFoundation
@@ -8,10 +9,26 @@ import ZIPFoundation
 
 /// Synthetic local acceptance only. Production bundles cannot opt into this factory.
 enum VideoAcceptanceFixture {
+    static func traceReaderNavigation(_ event: String) {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        guard Bundle.main.bundleIdentifier == "org.leafhour.reader.voice.testing",
+              arguments.contains("--get317-acceptance"), arguments.contains("--reader-navigation-trace") else { return }
+        Logger(subsystem: "org.leafhour.reader.acceptance", category: "navigation")
+            .notice("READER_NAV_TRACE \(ProcessInfo.processInfo.systemUptime, privacy: .public) \(event, privacy: .public)")
+        #endif
+    }
+
     @MainActor static func makeModelIfRequested() -> LibraryModel? {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         let bundleIdentifier = Bundle.main.bundleIdentifier ?? ""
+        let hostedUnitTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil
+        if bundleIdentifier == "org.leafhour.reader.voice.testing" {
+            print("READER_FIXTURE_START pid=\(ProcessInfo.processInfo.processIdentifier) opted=\(arguments.contains("--get317-acceptance")) hosted=\(hostedUnitTest) trace=\(arguments.contains("--reader-navigation-trace"))")
+            precondition(arguments.contains("--get317-acceptance") || hostedUnitTest, "Isolated reader acceptance requires explicit fixture arguments")
+        }
         let currentAcceptance = bundleIdentifier == "org.leafhour.get328.acceptance20261107"
         if currentAcceptance || arguments.contains("--get328-current-acceptance") {
             // This task identity must fail closed, never falling through to a
@@ -22,10 +39,8 @@ enum VideoAcceptanceFixture {
             }
         }
         if let selected = SelectedSourceAcceptanceFixture.makeModelIfRequested() { return selected }
-        guard ["org.leafhour.get328.acceptance20261107", "org.leafhour.experience.testing", "org.leafhour.get317.testing", "org.leafhour.get341.testing", "org.leafhour.get352.testing", "org.leafhour.readingchat.testing", "org.leafhour.shelf-refinement", "org.leafhour.get358.testing", "org.leafhour.quiet.testing", "org.leafhour.craft.testing", "org.leafhour.get385.testing", "org.leafhour.get407.testing", "org.leafhour.get417.testing", "org.leafhour.get427.testing", "org.leafhour.local.get408", "org.leafhour.readingtest20261105", "com.cubxxw.leafhour.chat20261102"].contains(bundleIdentifier) else { return nil }
+        guard ["org.leafhour.get328.acceptance20261107", "org.leafhour.experience.testing", "org.leafhour.get317.testing", "org.leafhour.get341.testing", "org.leafhour.get352.testing", "org.leafhour.readingchat.testing", "org.leafhour.shelf-refinement", "org.leafhour.get358.testing", "org.leafhour.quiet.testing", "org.leafhour.craft.testing", "org.leafhour.get385.testing", "org.leafhour.get407.testing", "org.leafhour.get417.testing", "org.leafhour.get427.testing", "org.leafhour.reader.voice.testing", "org.leafhour.local.get408", "org.leafhour.readingtest20261105", "com.cubxxw.leafhour.chat20261102"].contains(bundleIdentifier) else { return nil }
         guard !arguments.contains("--get385-live") else { return nil }
-        let hostedUnitTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-            || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil
         guard arguments.contains("--get317-acceptance") || hostedUnitTest else { return nil }
         do {
             let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)

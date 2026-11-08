@@ -11,9 +11,9 @@ import LeafhourCore
     let comparison: String?
     let comparisonLabel: String
     init(chapterID: String, passage: Passage, variant: ReaderTranslationVariant?, translation: ReadingTranslation?,
-         comparisonVariant: ReaderTranslationVariant = .literal, markdown: MarkdownChapterLayout? = nil, passageIndex: Int = 0) {
+         comparisonVariant: ReaderTranslationVariant = .literal, markdown: MarkdownChapterLayout? = nil, markdownDocument: MarkdownChapterDocument? = nil, passageIndex: Int = 0) {
         id = passage.id
-        makeContent = { ReaderSpeechContent(chapterID: chapterID, passage: passage, variant: variant, translation: translation, markdown: markdown, passageIndex: passageIndex) }
+        makeContent = { ReaderSpeechContent(chapterID: chapterID, passage: passage, variant: variant, translation: translation, markdown: markdown, markdownDocument: markdownDocument, passageIndex: passageIndex) }
         if !passage.heading, let variant, translation?.original == passage.text, translation?.text(variant) != nil {
             comparison = passage.text
             comparisonLabel = "原文 · 段落对照"

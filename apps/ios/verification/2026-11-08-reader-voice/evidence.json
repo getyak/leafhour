@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-08",
+  "baseline": "7bc78e1c037a55cef054b05519510e3cad723991",
+  "environment": {
+    "xcode": "26.4",
+    "simulatorOS": "26.4",
+    "devices": [
+      "Leafhour Navigation QA / iPhone 17 Pro",
+      "Leafhour Baseline QA / iPhone 17 Pro"
+    ],
+    "bundle": "org.leafhour.reader.voice.testing",
+    "syntheticOnly": true
+  },
+  "checks": {
+    "core": {
+      "tests": 426,
+      "skipped": 2,
+      "failed": 0
+    },
+    "nativeContracts": {
+      "passed": 246,
+      "failed": 0
+    },
+    "completeAppTests": {
+      "tests": 471,
+      "skipped": 2,
+      "failed": 0
+    },
+    "initialFinalUIMatrix": {
+      "tests": 9,
+      "passed": 8,
+      "failed": 1
+    },
+    "strengthenedMatrixRepeats": {
+      "navigationQA": 3,
+      "baselineQA": 3,
+      "finalNoAutoplay": 1,
+      "failed": 0
+    },
+    "finalLongHold": {
+      "seconds": 7.2,
+      "passed": true
+    },
+    "allNineFlowsHavePassingEvidence": true,
+    "allGreenConsolidatedUIMatrixClaim": false
+  },
+  "metrics": {
+    "chapters": 12000,
+    "passages": 288000,
+    "logicalUTF8BytesForPlaybackBenchmark": 114048000,
+    "coldChapterProjectionSeconds": 0.000125125,
+    "hiddenTwentyBodiesSeconds": 9.625e-06,
+    "hiddenFiftyBodiesSeconds": {
+      "oneChapter": 9.333e-06,
+      "twelveThousandChapters": 9.208e-06
+    },
+    "existingFirstStartMainThreadSeconds": 0.202816917,
+    "existingFirstSeekMainThreadSeconds": 0.171414292
+  },
+  "reviewScores": {
+    "scope": "engineering/interaction judgments for this implementation and local simulator evidence; not probabilities or physical-device certification",
+    "navigation": {
+      "engineering": 96,
+      "interaction": 97
+    },
+    "listeningSwitch": {
+      "engineering": 97,
+      "interaction": 96
+    },
+    "shelfReturn": {
+      "engineering": 98,
+      "interaction": 97
+    },
+    "heldVoice": {
+      "engineering": 97,
+      "interaction": 96
+    }
+  },
+  "boundaries": [
+    "The extra-route event in the original matrix recording was not causally explained; failures remain preserved.",
+    "No real microphone/provider accuracy, physical tactile quality or device acceptance is claimed.",
+    "Existing whole-book first start/seek metadata scans remain.",
+    "No production or Apple distribution state is established by these local receipts."
+  ],
+  "sourceSHA256": {
+    "apps/ios/Leafhour.xcodeproj/project.pbxproj": "186466fa8e35c2d2b4353b928a1f687da88552034b0e06a558748f4554032a41",
+    "apps/ios/Leafhour/ChatConversationView.swift": "2f1101ac1b358d771f4f1434008ca4aaf916e189439b644b36b6aef8cb2b718b",
+    "apps/ios/Leafhour/ChatSpeechRecorder.swift": "639f7e17825f0f02159559a86e9039a37cfa1102e05c5981f6dcb6eb394b0104",
+    "apps/ios/Leafhour/ReaderBottomBar.swift": "5129e8848bc18f25766fbb4820666c81c457c3144442bf168cd5397bf40e986c",
+    "apps/ios/Leafhour/ReaderContentsPanel.swift": "ac9fb6a33fb67f9de52e2d029440b90831fdf6b4e5c197f77e84ae32e217feb6",
+    "apps/ios/Leafhour/ReaderListeningPanel.swift": "2c54ce7c2c3562440351ee03df68ebce8beb6e112e8fdcb91c30ffdfbd1cf619",
+    "apps/ios/Leafhour/ReaderListeningProjection.swift": "735a9473c52962c0a8475650d0fcdf8bea73c93575021aceeffec22f49caea3c",
+    "apps/ios/Leafhour/ReaderListeningTranscript.swift": "bad9ba1d89ea1dbf8ba858e698c475813f825e3542727236a874aa1fd47bc6bd",
+    "apps/ios/Leafhour/ReaderQuickAIButton.swift": "1d1b35a93f8e5998afd96ceeba1265c171551f5246243918daab1289c164be87",
+    "apps/ios/Leafhour/ReaderQuickQuestion.swift": "09a0afd1df63400fc5998b107d7b91e2ef86a19939c5b51840a1f6e742a80cb4",
+    "apps/ios/Leafhour/ReaderScreen.swift": "63c5ab0e2185b4d2586a36026784eae958fe520151ca7821fd75937a48fa454d",
+    "apps/ios/Leafhour/ReaderSpeech.swift": "afa9dc693875945697687c0beef9dd7536f2550a8c78ddb6aca9f2ac00cf2a99",
+    "apps/ios/Leafhour/ReaderSpeechPosition.swift": "ac4b12f1388d4f4bb91d0ce29d41ba2f00282248e7498b20a92dbd14ee1affb8",
+    "apps/ios/Leafhour/ReaderVoiceAcceptanceFixture.swift": "61bfc85f4275b591ac620b7f2884789570646cb0790007330c699e53be814210",
+    "apps/ios/Leafhour/ReaderVoiceCaptureBar.swift": "379dd92fa0ce4344f34d3f240158ebf91a0c20f0e79af53e0c77920d0cdf586d",
+    "apps/ios/Leafhour/VideoAcceptanceFixture.swift": "d8c4e17a679f74bcda57a1be786f5b339cdd41b0ab8010934d13b41d883ddcaf",
+    "apps/ios/LeafhourAppTests/ReaderBookmarkAppTests.swift": "0d5eaef7e030cc771c0dc3fc7c56d374baaa91371f5454ec6f8041af23dc007f",
+    "apps/ios/LeafhourAppTests/ReaderListeningPerformanceTests.swift": "caa75f6835625dc73263cf537fa67a4a71d5c298d4fb7504f922a2538588a045",
+    "apps/ios/LeafhourAppTests/ReaderQuickQuestionTests.swift": "c2c3e8ee0f5c2f48a5caa881a5b2225fb8d718ba1c655018dcad4dae3aae4d8a",
+    "apps/ios/LeafhourUITests/ImmersiveReaderUITests.swift": "a62b3f98d73ff9035475304e4000cd9bf8116987a1cd31827110d43f84a0e8f8"
+  },
+  "imageSHA256": {
+    "navigation-after.png": "6fe98d8a9839424496f6a0a5721d6fdad9cee29614a4e6087b22f4cda95ae359",
+    "navigation-before.png": "aa7b974ae0f44d1ca2dc289c22363d8277a856f37c14c95a7221e8f2f230c285",
+    "voice-accessibility-landscape.webp": "2ccf56fa2458a5e3dd605cf0cc37e537df2772ff50b547f57c797942440ff455",
+    "voice-cancel-armed.webp": "fde6e8605aebf58eeaa039ce955f812edb933403df21b62ca23770075344b4fa",
+    "voice-error-accessibility-landscape.webp": "d869b70f8cf0655e669ee8c9e1945d1643da185bad9c8aa05902aec18cedb194",
+    "voice-recording.webp": "b75a142524b1813f407329c887cdfa359db1250bd09870f878bc2e4c10b0ce4e",
+    "voice-recovered-draft.webp": "ce7269ffac71896a3c5d0cfd4c074fe65be89634f639cfa4787e8743b6b85410"
+  }
+}

@@ -694,44 +694,50 @@ struct ChatConversationView: View {
                 }
             }
             if showsLatest && !shortHeight { HStack { Spacer(minLength: 0); latestButton(compact: false) } }
-            HStack(alignment: .bottom, spacing: 8) {
-                if shortHeight && focused && hasComposerAttachments {
-                    compactAttachmentButton
-                } else {
-                Button {
-                    if speech.isActive { tools.question = speech.cancel() }
-                    else { focused = false; Task { await speech.start(draft: tools.question) { tools.question = $0 } } }
-                } label: {
-                    Image(systemName: speech.isActive ? "xmark" : "mic.fill").font(.system(size: 17, weight: .medium))
-                        .frame(width: 44, height: 44).contentShape(Rectangle()).foregroundStyle(speech.isActive ? Color.red : Color.secondary)
-                }.buttonStyle(.plain).disabled(localOnly || tools.loading || tools.generating || tools.retry != nil || tools.pendingVoice != nil || sendingVoice)
-                    .accessibilityLabel(speech.isActive ? "取消本次录音" : "语音输入").accessibilityIdentifier("chat-microphone")
-                }
-                if focused {
-                    Button { focused = false } label: {
-                        Image(systemName: "keyboard.chevron.compact.down").font(.system(size: 18)).frame(width: 44, height: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityLabel("收起键盘")
-                        .accessibilityIdentifier("chat-dismiss-keyboard")
-                } else if shortHeight && showsLatest {
-                    latestButton(compact: true)
-                }
-                TextField(isLibraryConversation ? "和松鼠聊聊…" : "写下此刻的问题", text: $tools.question, axis: .vertical)
-                    .lineLimit(composerLines).focused($focused).padding(.vertical, shortHeight ? 0 : 12)
-                    .disabled(speech.isActive || sendingVoice)
-                    .accessibilityAction(named: Text("收起键盘")) { focused = false }
-                    .accessibilityIdentifier("reader-question").layoutPriority(1)
-                Button { Task { if tools.generating { await tools.cancelConversation(cloud: cloud) } else if speech.recording { await captureVoice(sendAfter: true) } else { await submit() } } } label: {
-                    Group { if sendingVoice || speech.finishing { ProgressView() } else { Image(systemName: tools.generating ? "stop.fill" : "arrow.up").font(.system(size: tools.generating ? 14 : 17, weight: .semibold)) } }
-                        .frame(width: 44, height: 44)
-                        .foregroundStyle(canAsk || speech.recording || tools.generating ? Color.primary : Color.secondary)
-                        .background(canAsk || speech.recording || tools.generating ? Color.primary.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10))
-                        .contentShape(Rectangle())
-                }.buttonStyle(.plain).disabled((!canAsk && !speech.recording && !tools.generating) || speech.preparing || speech.finishing || sendingVoice)
-                    .accessibilityLabel(tools.generating ? "停止回答" : speech.recording ? "发送语音和文字" : "发送消息").accessibilityIdentifier("reader-question-send")
-            }.padding(.leading, 3).padding(.trailing, 6).padding(.vertical, 4)
-                .background(Color(uiColor: .secondarySystemBackground).opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
-                .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
-            if speech.isActive { Text(speech.preparing ? "正在打开麦克风…" : speech.finishing ? "正在整理语音…" : "正在录音 · 点麦克风取消，点箭头发送").font(.caption).foregroundStyle(Color.primary.opacity(0.64)).padding(.horizontal, 8) }
+            if speech.isActive {
+                VoiceCaptureBar(phase: speech.preparing ? .preparing : speech.finishing ? .finishing : .recording,
+                                transcript: speech.transcript, startedAt: speech.startedAt,
+                                cancellationArmed: false, paper: Color(uiColor: .systemBackground), releaseToSend: false,
+                                onCancel: { tools.question = speech.cancel() },
+                                onSend: { Task { await captureVoice(sendAfter: true) } })
+            } else {
+                HStack(alignment: .bottom, spacing: 8) {
+                    if shortHeight && focused && hasComposerAttachments {
+                        compactAttachmentButton
+                    } else {
+                    Button {
+                        focused = false; Task { await speech.start(draft: tools.question) { tools.question = $0 } }
+                    } label: {
+                        Image(systemName: "mic.fill").font(.system(size: 17, weight: .medium))
+                            .frame(width: 44, height: 44).contentShape(Rectangle()).foregroundStyle(Color.secondary)
+                    }.buttonStyle(.plain).disabled(localOnly || tools.loading || tools.generating || tools.retry != nil || tools.pendingVoice != nil || sendingVoice)
+                        .accessibilityLabel("语音输入").accessibilityIdentifier("chat-microphone")
+                    }
+                    if focused {
+                        Button { focused = false } label: {
+                            Image(systemName: "keyboard.chevron.compact.down").font(.system(size: 18)).frame(width: 44, height: 44).contentShape(Rectangle())
+                        }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityLabel("收起键盘")
+                            .accessibilityIdentifier("chat-dismiss-keyboard")
+                    } else if shortHeight && showsLatest {
+                        latestButton(compact: true)
+                    }
+                    TextField(isLibraryConversation ? "和松鼠聊聊…" : "写下此刻的问题", text: $tools.question, axis: .vertical)
+                        .lineLimit(composerLines).focused($focused).padding(.vertical, shortHeight ? 0 : 12)
+                        .disabled(sendingVoice)
+                        .accessibilityAction(named: Text("收起键盘")) { focused = false }
+                        .accessibilityIdentifier("reader-question").layoutPriority(1)
+                    Button { Task { if tools.generating { await tools.cancelConversation(cloud: cloud) } else { await submit() } } } label: {
+                        Group { if sendingVoice { ProgressView() } else { Image(systemName: tools.generating ? "stop.fill" : "arrow.up").font(.system(size: tools.generating ? 14 : 17, weight: .semibold)) } }
+                            .frame(width: 44, height: 44)
+                            .foregroundStyle(canAsk || tools.generating ? Color.primary : Color.secondary)
+                            .background(canAsk || tools.generating ? Color.primary.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(Rectangle())
+                    }.buttonStyle(.plain).disabled((!canAsk && !tools.generating) || sendingVoice)
+                        .accessibilityLabel(tools.generating ? "停止回答" : "发送消息").accessibilityIdentifier("reader-question-send")
+                }.padding(.leading, 3).padding(.trailing, 6).padding(.vertical, 4)
+                    .background(Color(uiColor: .secondarySystemBackground).opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
+            }
             if let error = speech.error { Text(error).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).padding(.horizontal, 8) }
         }.frame(maxWidth: 680).padding(.horizontal, 16).padding(.vertical, shortHeight ? 2 : 10).frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemBackground))

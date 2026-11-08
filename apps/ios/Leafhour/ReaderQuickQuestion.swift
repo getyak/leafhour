@@ -20,26 +20,44 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     private(set) var phase = Phase.idle
     private(set) var transcript = ""
     private(set) var error: String?
+    private(set) var cancellationArmed = false
+    private(set) var startedAt: Date?
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
     @ObservationIgnored private var identity = UUID()
     @ObservationIgnored private var completion: ((ChatRecordedVoice, Bool) async -> Void)?
-    init(recorder: (any ReaderVoiceRecording)? = nil) { self.recorder = recorder ?? ChatSpeechRecorder() }
+    init(recorder: (any ReaderVoiceRecording)? = nil) {
+        if let recorder { self.recorder = recorder }
+        else {
+            #if DEBUG
+            self.recorder = ReaderVoiceAcceptanceFixture.recorderIfRequested() ?? ChatSpeechRecorder()
+            #else
+            self.recorder = ChatSpeechRecorder()
+            #endif
+        }
+    }
 
     func start(beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
         guard phase == .idle else { return }
         let marker = UUID(); identity = marker
         phase = .preparing; error = nil; transcript = ""; completion = onFinish
+        cancellationArmed = false; startedAt = nil
         beforeStart()
         Task { [self] in
             guard identity == marker, phase == .preparing else { return }
             await recorder.start(draft: "") { [weak self] text in
-                guard self?.identity == marker else { return }
-                if !text.isEmpty { self?.transcript = text }
+                guard let self, self.identity == marker, self.phase != .idle else { return }
+                self.transcript = text
+                if self.phase != .finishing, !self.recorder.recording, let error = self.recorder.error {
+                    self.phase = .idle; self.startedAt = nil; self.cancellationArmed = false
+                    self.completion = nil; self.error = error
+                }
             }
             guard identity == marker else { return }
             phase = recorder.recording ? .recording : .idle
+            startedAt = recorder.recording ? Date() : nil
+            if phase == .idle { cancellationArmed = false }
             error = recorder.error
             if phase == .idle { completion = nil }
         }
@@ -50,26 +68,45 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
             return
         }
         guard recorder.recording else {
-            phase = .idle; completion = nil
+            phase = .idle; completion = nil; cancellationArmed = false; startedAt = nil
             error = recorder.error ?? "录音已中断，尚未送出，请重试。"
             return
         }
         let marker = identity, callback = completion
-        phase = .finishing; completion = nil
+        phase = .finishing; completion = nil; cancellationArmed = false
         Task { [self] in
+            guard identity == marker, phase == .finishing else { return }
             do {
                 let voice = try await recorder.finish()
-                guard identity == marker else { return }
-                phase = .idle
+                guard identity == marker else {
+                    // The recorder may complete after its cancellation callback.
+                    // Ownership never reached retention, so discard its temp file.
+                    try? FileManager.default.removeItem(at: voice.url)
+                    return
+                }
+                transcript = voice.transcript
+                phase = .idle; startedAt = nil
                 await callback?(voice, send)
-            } catch { if identity == marker { phase = .idle; self.error = error.localizedDescription } }
+            } catch {
+                if identity == marker { phase = .idle; startedAt = nil; self.error = error.localizedDescription }
+            }
         }
     }
+    func setCancellationArmed(_ armed: Bool) {
+        guard isCapturing else { return }
+        cancellationArmed = armed
+    }
     func cancel() {
-        guard phase != .finishing else { return }
+        // Once idle, the original may already belong to the retention service.
+        guard phase != .idle else { return }
         identity = UUID(); completion = nil; _ = recorder.cancel(); phase = .idle; transcript = ""
+        cancellationArmed = false; startedAt = nil
     }
     func dismissError() { error = nil }
+    func editRecoveredTranscript(_ text: String) {
+        guard phase == .idle, error != nil else { return }
+        transcript = text
+    }
 }
 
 /// Value snapshot taken at touch/hold entry, before permission or network awaits.

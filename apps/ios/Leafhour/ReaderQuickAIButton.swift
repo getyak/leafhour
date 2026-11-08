@@ -15,19 +15,15 @@ struct ReaderQuickAIButton: View {
     private var waiting: Bool { tools.quickQuestionStatus == .pending }
     var body: some View {
         HStack(spacing: 8) {
-            if capture.isCapturing || capture.phase == .finishing {
-                Text(capture.phase == .preparing ? "正在开启麦克风" : capture.phase == .finishing ? "正在保留录音" : "松开发送 · 上滑取消")
-                    .font(.caption).padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(paper, in: Capsule()).allowsHitTesting(false)
-            }
-            if !capture.isCapturing, let error = capture.error {
-                Text(error + (capture.transcript.isEmpty ? "" : "\n转写草稿（未发送）：" + capture.transcript))
-                    .font(.caption).lineLimit(3).frame(maxWidth: 220, alignment: .leading).textSelection(.enabled)
-                    .padding(10).background(paper, in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityIdentifier("quick-recording-error")
-            }
             NativeQuickAIControl(capturing: capture.isCapturing, status: capture.error == nil && (tools.error == nil || tools.quickQuestionStatus != .idle) ? tools.quickQuestionStatus : .attention,
-                                 canRecord: tools.canStartQuickQuestion && capture.canBegin, onOpen: onOpen, onStart: onStart, onRelease: onRelease)
+                                 canRecord: tools.canStartQuickQuestion && capture.canBegin, onOpen: onOpen, onStart: onStart,
+                                 onRelease: { cancelled in
+                                     // A system interruption may already be retaining this
+                                     // original. A late finger event cannot undo that intent.
+                                     guard capture.isCapturing else { return }
+                                     onRelease(cancelled)
+                                 }, onCancellationChanged: { capture.setCancellationArmed($0) },
+                                 onInterrupted: { capture.finish(send: false) }, preparing: capture.phase == .preparing)
                 .frame(width: 48, height: 48)
                 .modifier(ReaderGlassSurface(paper: paper, cornerRadius: 24))
                 .opacity(waiting && breathing && !reduceMotion ? 0.58 : 1)
@@ -44,6 +40,9 @@ struct NativeQuickAIControl: UIViewRepresentable {
     let onOpen: () -> Void
     let onStart: () -> Void
     let onRelease: (Bool) -> Void
+    var onCancellationChanged: (Bool) -> Void = { _ in }
+    var onInterrupted: (() -> Void)? = nil
+    var preparing = false
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
@@ -60,22 +59,24 @@ struct NativeQuickAIControl: UIViewRepresentable {
         configuration.image = UIImage(systemName: capturing ? "mic.fill" : "leaf")
         configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 21, weight: .medium)
         configuration.baseForegroundColor = UIColor(Color.leafInk)
-        if status == .ready || status == .attention {
+        if !capturing && (status == .ready || status == .attention) {
             configuration.image = UIImage(systemName: status == .ready ? "leaf.fill" : "exclamationmark.bubble")
         }
         button.configuration = configuration
-        button.accessibilityLabel = capturing ? "结束录音并发送" : "与 AI 聊这本书"
-        button.accessibilityValue = capturing ? "正在录音" : status == .ready ? "有新回复" : status == .pending ? "问题已送出" : status == .attention ? "有消息需要恢复" : ""
-        button.accessibilityHint = "点按打开全屏 AI，长按说话，松开发送，上滑取消"
+        button.accessibilityLabel = preparing ? "取消开启麦克风" : capturing ? "结束录音并发送" : "与 AI 聊这本书"
+        button.accessibilityValue = preparing ? "正在开启麦克风" : capturing ? "正在录音" : status == .ready ? "有新回复" : status == .pending ? "问题已送出" : status == .attention ? "有消息需要恢复" : ""
+        button.accessibilityHint = preparing ? "准备好后再说话，随时可以取消" : capturing ? "点按结束并发送，也可选择取消录音" : "点按打开全屏 AI，长按说话，松开发送，上滑取消"
         button.accessibilityCustomActions = [UIAccessibilityCustomAction(name: capturing ? "取消录音" : "开始语音输入", target: context.coordinator, selector: #selector(Coordinator.accessibleRecord))]
     }
     static func dismantleUIView(_ button: UIButton, coordinator: Coordinator) {
-        if coordinator.holding { coordinator.parent.onRelease(true); coordinator.holding = false }
+        coordinator.interruptHold()
     }
     @MainActor final class Coordinator: NSObject {
         var parent: NativeQuickAIControl
         var holding = false
         private var origin = CGPoint.zero
+        private var cancellationArmed = false
+        private var cancellationFeedbackSent = false
         init(_ parent: NativeQuickAIControl) { self.parent = parent }
         @objc func tap() {
             if parent.capturing { parent.onRelease(false) } else { parent.onOpen() }
@@ -90,13 +91,32 @@ struct NativeQuickAIControl: UIViewRepresentable {
             case .began:
                 guard parent.canRecord, !parent.capturing else { return }
                 holding = true; origin = gesture.location(in: gesture.view?.window)
+                cancellationFeedbackSent = false; updateCancellation(false)
                 UIImpactFeedbackGenerator(style: .light).impactOccurred(); parent.onStart()
+            case .changed:
+                guard holding else { return }
+                updateCancellation(gesture.location(in: gesture.view?.window).y < origin.y - 60)
             case .ended:
                 guard holding else { return }; holding = false
-                parent.onRelease(gesture.location(in: gesture.view?.window).y < origin.y - 60)
+                let cancelled = gesture.location(in: gesture.view?.window).y < origin.y - 60
+                updateCancellation(false); parent.onRelease(cancelled)
             case .cancelled, .failed:
-                if holding { holding = false; parent.onRelease(true) }
+                interruptHold()
             default: break
+            }
+        }
+        func interruptHold() {
+            guard holding else { return }
+            holding = false; updateCancellation(false)
+            if let interrupted = parent.onInterrupted { interrupted() }
+            else { parent.onRelease(true) }
+        }
+        private func updateCancellation(_ armed: Bool) {
+            guard cancellationArmed != armed else { return }
+            cancellationArmed = armed; parent.onCancellationChanged(armed)
+            if armed, !cancellationFeedbackSent {
+                cancellationFeedbackSent = true
+                UISelectionFeedbackGenerator().selectionChanged()
             }
         }
     }
