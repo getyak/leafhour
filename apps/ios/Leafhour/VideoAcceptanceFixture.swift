@@ -200,6 +200,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private static var arguments: [String] = []
     private static var downloadGateOpen = true
     private static var pendingDownloads: [ObjectIdentifier: PendingDownload] = [:]
+    private static var syntheticVoices: [String: [String: Any]] = [:]
     private let completionLock = NSLock()
     private var stopped = false
 
@@ -208,6 +209,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         self.root = root; self.arguments = arguments
         downloadGateOpen = !arguments.contains("--get317-gated-download")
         pendingDownloads.removeAll()
+        syntheticVoices.removeAll()
     }
 
     // Intercept every URL in this dedicated session, including unexpected hosts.
@@ -284,6 +286,20 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         }
         let path = request.url!.path
         let method = request.httpMethod ?? "GET"
+        if arguments.contains("--reader-voice-ui"), path.hasPrefix("/api/library/chat-voice/") {
+            let parts = path.split(separator: "/")
+            guard parts.count == 5, method == "POST" else { return reply(["error": "Synthetic voice route unavailable"], status: 404) }
+            let id = String(parts[3])
+            switch parts[4] {
+            case "start":
+                let body = bodyObject(request); syntheticVoices[id] = body
+                let count = ((body["bytes"] as? Int ?? 0) + 2097151) / 2097152
+                return reply(["count": count, "partBytes": 2097152, "received": []])
+            case "part": return reply(["ok": true])
+            case "complete": return reply(syntheticVoices[id] ?? [:])
+            default: return reply(["error": "Synthetic voice route unavailable"], status: 404)
+            }
+        }
         if arguments.contains("--get344-cover-fixtures"), path.hasPrefix("/book-covers/") {
             let name = request.url!.lastPathComponent
             guard ["alice-640.webp", "walden-640.webp", "meditations-640.webp"].contains(name),
@@ -318,6 +334,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 turn["guideContext"] = context
             }
             turn["contentVersion"] = body["contentVersion"]
+            if let voice = body["voice"] { turn["voice"] = voice }
             if let reference = body["replyTo"] as? [String: String], let target = turns.first(where: { $0["id"] as? String == reference["turnId"] }) {
                 let text = reference["role"] == "assistant" ? (target["answer"] as? [String: Any])?["summary"] as? String : target["text"] as? String
                 turn["replyTo"] = ["turnId": reference["turnId"] ?? "", "role": reference["role"] ?? "", "text": text ?? ""]
@@ -453,6 +470,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 turn["guideContext"] = context
             }
             turn["contentVersion"] = body["contentVersion"]
+            if let voice = body["voice"] { turn["voice"] = voice }
             if !turns.contains(where: { $0["id"] as? String == turn["id"] as? String }) { turns.append(turn) }
             records["syntheticTurns"] = turns; persist(records, bookID: bookID)
             return reply(turn)

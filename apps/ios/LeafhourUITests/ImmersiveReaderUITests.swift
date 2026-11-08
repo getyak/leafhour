@@ -788,26 +788,33 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("listening-hold-cancelled")
     }
 
-    func testHeldVoiceShowsLiveWordsAndCanCancelWhileFinalizing() {
+    func testReleasedVoiceAppearsInChatWithoutAConfirmationOrSupplementaryEditor() {
         open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译"); wake()
         let ai = app.buttons["reader-ai"]; require(ai)
         ai.press(forDuration: 1.6)
-        let cancel = app.buttons["voice-capture-cancel"]; require(cancel, timeout: 1)
-        let bar = app.otherElements["voice-capture-bar"]; require(bar, timeout: 1)
-        XCTAssertLessThan(bar.frame.height, 260, "Normal-size voice capture is a bottom bar, not a full-screen cover")
-        XCTAssertGreaterThan(bar.frame.minY, app.frame.midY)
-        let transcript = app.staticTexts["voice-capture-transcript"]
-        require(transcript, timeout: 1)
-        XCTAssertTrue(transcript.label.contains("合成语音：我想知道"), "The real capture adapter must render its current partial/final words")
-        capture("voice-real-adapter-live-transcript")
-        cancel.tap()
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            !self.app.buttons["voice-capture-cancel"].exists
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 2), .completed)
+        XCTAssertFalse(app.buttons["voice-capture-cancel"].exists, "Release commits the message; final recognition must not present a second cancel workflow")
+        XCTAssertFalse(app.otherElements["voice-capture-bar"].exists)
         require(reader)
-        XCTAssertFalse(app.navigationBars["旁注"].exists, "Cancelling a held voice must not open or submit a conversation")
-        capture("voice-finalization-cancelled")
+        XCTAssertFalse(app.navigationBars["旁注"].exists, "An asynchronous question leaves the reader in place")
+        ai.tap(); require(app.navigationBars["旁注"])
+        let voice = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-voice-")).firstMatch
+        require(voice, timeout: 15)
+        let answer = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-assistant-message-")).firstMatch
+        require(answer, timeout: 15)
+        XCTAssertFalse(app.textFields["quick-voice-transcript"].exists)
+        XCTAssertFalse(app.buttons["取消这条语音"].exists)
+        XCTAssertFalse(app.buttons["发送这条语音"].exists)
+        XCTAssertFalse(app.staticTexts["转写文字"].exists)
+        XCTAssertFalse(app.otherElements["reader-reading-guide-content"].exists)
+        XCTAssertFalse(app.otherElements["chat-saved-quote"].exists, "Implicit reading position is context, not a quotation the user selected")
+        let history = app.scrollViews["reader-conversation-history"]
+        history.swipeDown(); history.swipeDown()
+        let user = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-user-message-")).firstMatch
+        require(user)
+        XCTAssertTrue(user.frame.intersects(history.frame), "Capture the actual user's words, not only the later answer")
+        XCTAssertTrue(voice.frame.intersects(history.frame))
+        XCTAssertTrue(voice.isHittable)
+        capture("voice-ordinary-chat-message")
     }
 
     func testVoiceFailureDraftCanBeClearedAndRewrittenInAccessibilityLandscape() {
@@ -832,20 +839,18 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("voice-recovered-draft-rewritten")
     }
 
-    func testVoiceCaptureRemainsReachableAtAccessibilitySizeInLandscape() {
+    func testVoiceReleaseAtAccessibilitySizeInLandscapeReturnsToReading() {
         open(extra: ["--reader-voice-ui", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
              title: "GET317 合成验收 · 双译"); wake()
         XCUIDevice.shared.orientation = .landscapeLeft
         let ai = app.buttons["reader-ai"]; require(ai)
         ai.press(forDuration: 1.4)
-        let cancel = app.buttons["voice-capture-cancel"]; require(cancel, timeout: 1)
-        let bar = app.otherElements["voice-capture-bar"]; require(bar, timeout: 1)
-        XCTAssertGreaterThanOrEqual(bar.frame.minY, app.frame.minY)
-        XCTAssertLessThanOrEqual(bar.frame.maxY, app.frame.maxY + 1)
-        XCTAssertTrue(cancel.isHittable)
-        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
-        capture("voice-accessibility-landscape")
-        cancel.tap(); require(reader)
+        XCTAssertFalse(app.otherElements["voice-capture-bar"].exists)
+        XCTAssertFalse(app.buttons["voice-capture-cancel"].exists)
+        require(reader)
+        XCTAssertTrue(ai.isHittable)
+        XCTAssertGreaterThanOrEqual(ai.frame.height, 44)
+        capture("voice-release-accessibility-landscape")
     }
 
     func testHeldVoiceSlidingUpCancelsWithoutSending() {
@@ -944,6 +949,27 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("pdf-local-mode-return")
     }
 
+    func testBrowsingChatDoesNotCollapseTheComposerOrCreateAnEmptyTail() {
+        open(extra: ["--quiet-ai-saved-answer"], title: "GET317 合成验收 · 双译"); wake()
+        app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
+        let history = app.scrollViews["reader-conversation-history"]; require(history)
+        let wakeComposer = app.buttons["chat-wake-composer"]; require(wakeComposer); wakeComposer.tap()
+        let dismissKeyboard = app.buttons["chat-dismiss-keyboard"]; require(dismissKeyboard); dismissKeyboard.tap()
+        let input = app.descendants(matching: .any)["reader-question"].firstMatch; require(input)
+        let height = history.frame.height
+        history.swipeDown()
+        XCTAssertTrue(input.exists, "Browsing must not remove or resize the expanded composer")
+        XCTAssertEqual(history.frame.height, height, accuracy: 2)
+        let latest = app.buttons["chat-latest"]; require(latest); latest.tap()
+        let last = app.descendants(matching: .any)["chat-assistant-message-quiet-target-15"].firstMatch; require(last)
+        for _ in 0..<3 { history.swipeUp() }
+        let settled = last.frame
+        history.swipeUp()
+        XCTAssertEqual(last.frame.minY, settled.minY, accuracy: 3, "The final message must stop moving when the history reaches its end")
+        XCTAssertTrue(last.frame.intersects(history.frame), "The last message must not scroll away into an empty tail")
+        capture("chat-stable-composer-and-bottom")
+    }
+
     func testQuietAIOnlyShowsWithChromeAndOpensFullScreen() throws {
         open(title: "GET317 合成验收 · 双译")
         let before = try settledBody()
@@ -957,6 +983,27 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertEqual(try settledBody(), before)
         XCTAssertFalse(app.buttons["reader-ai"].exists)
         wake(); XCTAssertTrue(app.buttons["reader-ai"].isHittable)
+    }
+
+    func testListeningIslandExpandsBelowTheCameraAndKeepsPlaybackActionsReachable() {
+        open(); wake(); app.buttons["reader-listen"].tap()
+        let play = app.buttons["reader-speech-play"]; require(play)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in play.isEnabled && play.isHittable }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 3), .completed)
+        play.tap()
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in play.label == "暂停朗读" }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 3), .completed)
+        XCUIDevice.shared.press(.home)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        capture("listening-island-compact")
+        system.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 28)).press(forDuration: 1.2)
+        let stop = system.buttons["结束听书"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 5), system.debugDescription)
+        XCTAssertGreaterThan(stop.frame.minY, 60, "Expanded playback controls must sit below the camera")
+        XCTAssertLessThanOrEqual(stop.frame.maxY, system.frame.maxY)
+        XCTAssertTrue(stop.isHittable)
+        capture("listening-island-expanded")
+        stop.tap()
     }
 
     func testListeningNavigationSleepsButPlayerStaysAvailable() {

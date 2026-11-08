@@ -22,6 +22,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     private(set) var error: String?
     private(set) var cancellationArmed = false
     private(set) var startedAt: Date?
+    private(set) var isPressed = false
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
@@ -96,6 +97,11 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         guard isCapturing else { return }
         cancellationArmed = armed
     }
+    func setPressed(_ pressed: Bool) { isPressed = pressed }
+    func reportUnavailable(_ message: String) {
+        guard phase == .idle else { return }
+        transcript = ""; error = message
+    }
     func cancel() {
         // Once idle, the original may already belong to the retention service.
         guard phase != .idle else { return }
@@ -127,12 +133,12 @@ struct ReaderQuickQuestionContext: Codable {
         try values.encode(passageID, forKey: .passageID); try values.encode(original, forKey: .original)
         try values.encodeIfPresent(quote, forKey: .quote); try values.encode(ownerID, forKey: .ownerID)
     }
-    @MainActor init?(session: ReaderSession, quote: SelectedQuote?, ownerID: String? = nil) {
+    @MainActor init?(session: ReaderSession, quote: SelectedQuote?, ownerID: String? = nil, includeQuote: Bool = true) {
         guard let owner = session.book.cloud?.ownerID ?? ownerID else { return nil }
         guard let passage = ReaderCloudTools.currentPassage(session, selection: quote),
               let chapter = session.book.chapters.first(where: { $0.passages.contains { $0.id == passage.id } }) else { return nil }
         book = session.book; chapterID = chapter.id; chapterTitle = chapter.title
-        passageID = passage.id; original = passage.text; self.quote = quote
+        passageID = passage.id; original = passage.text; self.quote = includeQuote ? quote : nil
         self.ownerID = owner
     }
 }
@@ -150,6 +156,7 @@ struct ReaderQuickVoiceDraft: Codable {
     let context: ReaderChatContext
     let voice: ChatVoiceReceipt
     var text: String
+    var sendAfterRetention: Bool? = nil
 }
 
 enum ReaderQuickQuestionStatus: Equatable { case idle, pending, ready, attention }

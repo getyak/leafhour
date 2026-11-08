@@ -1,5 +1,7 @@
 # Reader navigation, listening latency and held voice capture
 
+Historical baseline record for PR #349. The later [ordinary voice Chat design](../superpowers/specs/2026-11-08-voice-chat-island.md) supersedes the release/finalization UI described here: releasing now closes the capture bar and submits asynchronously; the historical cancellation-during-finalization UI test below is no longer a current acceptance claim. Earlier results remain recorded without retroactively reclassifying them.
+
 Date: 2026-11-08. Baseline: `7bc78e1c`. All local runtime books, transcripts and audio in this record are synthetic. No real account, uploaded novel, paid model call or production deployment was used for local acceptance.
 
 ## Root cause and resulting behavior

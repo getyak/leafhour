@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-08",
+  "baseCommit": "3eb38d8898038258a4e92b4e7f7d4a02b37a980c",
+  "runtime": {
+    "xcode": "26.4",
+    "iosSimulator": "26.4",
+    "device": "iPhone 17 Pro",
+    "identity": "org.leafhour.reader.voice.testing",
+    "synthetic": true
+  },
+  "finalReceipt": {
+    "bundle": "complete-final.xcresult",
+    "result": "Passed",
+    "total": 481,
+    "passed": 479,
+    "skipped": 2,
+    "failed": 0,
+    "appTests": 480,
+    "strengthenedVoiceUI": 1,
+    "explicitTestHostOptIn": true
+  },
+  "uiMatrix": {
+    "bundle": "verified-final.xcresult",
+    "uiPassed": 6,
+    "uiFailed": 0,
+    "overallBundleResult": "Failed",
+    "reason": "Hosted unit target failed its isolated-app opt-in assertion before connecting; final receipt explicitly opts in.",
+    "precededFinalQueueErrorGuardRefinements": true
+  },
+  "contracts": {
+    "tests": 157,
+    "failed": 0
+  },
+  "physicalDeviceAccepted": false,
+  "liveChecks": {
+    "authorizedTestWorkspaceOnly": true,
+    "login": 200,
+    "accountShelf": 200,
+    "absentVoice": 404,
+    "modelRequests": 0,
+    "voiceUploads": 0
+  },
+  "sourceSHA256": {
+    "apps/ios/Leafhour/ChatConversationView.swift": "543df1fc0331482c347c8f0343a8f8270b3a6403344ccfe9688b386e6c12ecd3",
+    "apps/ios/Leafhour/ReaderCloudTools.swift": "297f9700942eb443f984c0f5ecf3e215b81f56c10df820902690cba71d845708",
+    "apps/ios/Leafhour/ReaderListeningPanel.swift": "7057fc0d853c29ac927b4ea7c960816afb7dc05a8cacce8e7818f3274185a859",
+    "apps/ios/Leafhour/ReaderQuickAIButton.swift": "b2b09b512283fc96079bd2ba9d28c2bf21d5a75f43e166a02b58316818dd55d6",
+    "apps/ios/Leafhour/ReaderQuickQuestion.swift": "faa71cc8e613a08a5ec96aaf292fb88ddff6242d125e7f721418ca79f6de84b7",
+    "apps/ios/Leafhour/ReaderScreen.swift": "2304eba191e502f5cc8ea1064850235d0fe03411a0925aeb9b4d15a7a0d604f7",
+    "apps/ios/Leafhour/ReaderToolPanels.swift": "5b52fb4ae86f4ad298d50ada7395ac675e35a089b3b943c5b8c19e822e675e30",
+    "apps/ios/Leafhour/ReaderVoiceAcceptanceFixture.swift": "3f1777406406568e31785791bf28b4bd0daeecde920caba8252287e0cb946f15",
+    "apps/ios/Leafhour/ReaderVoiceCaptureBar.swift": "ec8cfb74e9108ce3f6e7c5247e2e97827c1ecbe35f47abd2a017c66c255783a2",
+    "apps/ios/Leafhour/VideoAcceptanceFixture.swift": "8d8ee5b683b773b4a744067f4053546bbcf493d7cccf19a6685a49afbc84e404",
+    "apps/ios/LeafhourAppTests/ReaderQuickQuestionTests.swift": "0f4dd90ffb86bbbb08bb3acb038aec152a332fe6ba43d7962c762cb6bbb645b2",
+    "apps/ios/LeafhourAppTests/ReaderToolsTests.swift": "bf9829d92cf345bb0a7131af2ade253e4dcde421154ee5f40fa1f3b0be9fe829",
+    "apps/ios/LeafhourUITests/ImmersiveReaderUITests.swift": "ebf27b39cb485854956dc015812b6f42a6f94ce8917d779e140e4a04524b73c4",
+    "apps/ios/ListeningWidget/ListeningWidget.swift": "16dd0471d4e17f417e3be31c9278b77b3c83301d6c467a68e70dd68d5628e131"
+  },
+  "assetSHA256": {
+    "chat-bottom.webp": "d5e6f44a5f11e4409347a0138e2d01ac35062da4feae8280671b75a17b7b1db0",
+    "island-expanded-full.webp": "060544bc2b01987356fa32326fe4521b9b359ae4aa90f571757e3bf0edcc3208",
+    "island-expanded.webp": "a249ac07dbe11240d06645b250e02dbf20e72ae6625ce240d9e85d87a31a33de",
+    "voice-chat.webp": "017de9ef58e281cb7710f312c202248ae9b53751f489b5ad0ed008ce26345665"
+  }
+}

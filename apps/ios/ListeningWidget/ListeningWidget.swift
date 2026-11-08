@@ -14,25 +14,25 @@ struct ListeningLiveActivity: Widget {
                 .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { stateSymbol(context.state).padding(.top, 8) }
-                DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 3) {
-                        Text(context.state.phase.label)
-                        ListeningElapsedTime(state: context.state)
-                    }.font(.caption.weight(.medium)).padding(.top, 8)
-                }
+                // Keep all expanded text below the camera. Side regions have
+                // device-dependent width and cannot host a growing timer.
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 10) {
-                        identity(context.state)
+                        HStack(spacing: 10) {
+                            stateSymbol(context.state).frame(width: 24)
+                            identity(context.state).frame(maxWidth: .infinity, alignment: .leading)
+                            ListeningElapsedTime(state: context.state)
+                                .font(.caption.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+                                .frame(width: 52, alignment: .trailing)
+                        }
                         ListeningActivityActions(sessionID: context.attributes.sessionID, state: context.state)
-                    }.padding(.top, 6)
+                    }.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
-            } compactLeading: { stateSymbol(context.state) }
+            } compactLeading: { stateSymbol(context.state).frame(width: 18, height: 18) }
               compactTrailing: {
-                if context.state.phase == .playing {
-                    ListeningElapsedTime(state: context.state)
-                } else { Image(systemName: context.state.phase == .paused ? "pause.fill" : "ellipsis") }
-            } minimal: { stateSymbol(context.state) }
+                Image(systemName: context.state.phase == .playing ? "waveform" : context.state.phase == .paused ? "pause.fill" : "ellipsis")
+                    .font(.caption).frame(width: 18, height: 18).accessibilityLabel(context.state.phase.label)
+            } minimal: { stateSymbol(context.state).frame(width: 18, height: 18) }
                 .keylineTint(.green.opacity(0.5))
         }
     }

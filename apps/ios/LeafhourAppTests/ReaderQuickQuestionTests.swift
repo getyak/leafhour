@@ -4,6 +4,12 @@ import UIKit
 @testable import Leafhour
 
 @MainActor final class ReaderQuickQuestionTests: XCTestCase {
+    func testOutstandingAnswerDoesNotDisableAnotherVoiceCapture() {
+        let tools = ReaderCloudTools()
+        tools.generating = true
+        XCTAssertTrue(tools.canStartQuickQuestion, "AI execution must not own the microphone entry point")
+    }
+
     func testSleepingChromeMovingTheButtonDoesNotLookLikeAnUpwardCancel() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
         let button = UIButton(frame: CGRect(x: 300, y: 400, width: 48, height: 48))

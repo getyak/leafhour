@@ -107,6 +107,7 @@ struct ReaderScreen: View {
     @State private var fullScreenAI = false
     @State private var aiQuote: SelectedQuote?
     @State private var aiTargetID: String?
+    @State private var aiVoiceEntry = false
     @State private var recordingResumeRevision: UInt?
 
     @State private var bookmarkRanges: [ReaderBookmarkVisibleRange] = []
@@ -374,7 +375,8 @@ struct ReaderScreen: View {
         }) {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, library: library,
-                                        readingGuide: aiTargetID == nil && tools.pendingQuickRecording == nil && tools.quickVoiceDraft == nil ? guide : nil, targetTurnID: aiTargetID)
+                                        readingGuide: !aiVoiceEntry && aiTargetID == nil && tools.pendingQuickRecording == nil && tools.quickVoiceDraft == nil ? guide : nil, targetTurnID: aiTargetID,
+                                        startsAtLatest: aiVoiceEntry)
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button { fullScreenAI = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                             .accessibilityLabel("继续读").accessibilityIdentifier("reader-chat-return")
@@ -484,16 +486,21 @@ struct ReaderScreen: View {
             guard !Task.isCancelled else { return }; bookmarkMessage = nil
         }
         .onAppear { configureReading() }
-        .task(id: session.book.id) {
+        .task(id: "\(session.book.id):\(session.book.sourceVersion):\(session.packageVerificationPending):\(session.packageVerificationError ?? "")") {
             await tools.restoreQuickQuestion(session, cloud: cloud, library: library)
             await tools.reconcileQuickQuestion(cloud: cloud)
+            guard !Task.isCancelled, !session.packageVerificationPending, session.packageVerificationError == nil else { return }
+            await tools.sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false)
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
             if notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue {
                 recordingResumeRevision = nil; quickCapture.finish(send: false)
             }
         }
-        .onDisappear { if !fullScreenAI { quickCapture.finish(send: false); recordingResumeRevision = nil; releaseReadingResources() } }
+        .onDisappear {
+            if session.packageVerificationPending || session.packageVerificationError != nil { tools.invalidateQuickVoiceSource() }
+            if !fullScreenAI { quickCapture.finish(send: false); recordingResumeRevision = nil; releaseReadingResources() }
+        }
     }
     private func recoveryNotice(_ error: String) -> some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -544,7 +551,7 @@ struct ReaderScreen: View {
         guard chrome != .asleep, surfaceMode == .reading else { return }
         do { try await Task.sleep(for: .seconds(6)) } catch { return }
         guard !Task.isCancelled, !returningToLibrary, !bottomBarFocused, focusedControl == nil, panel == nil,
-              session.selection == nil, !hasNativeTextSelection, quickCapture.canBegin, !UIAccessibility.isVoiceOverRunning else { return }
+              session.selection == nil, !hasNativeTextSelection, !quickCapture.isPressed, quickCapture.canBegin, !UIAccessibility.isVoiceOverRunning else { return }
         sleepChrome()
     }
     private func configureReading() {
@@ -845,12 +852,18 @@ struct ReaderScreen: View {
                                     resumeAfterQuickCapture()
                                 } else { quickCapture.finish() }
                             })
+            .onChange(of: quickCapture.isPressed) { _, _ in clockID = UUID() }
     }
     private func beginQuickCapture() {
         guard quickCapture.canBegin else { return }
+        tools.configureQuickVoiceSource(session)
+        guard !session.packageVerificationPending, session.packageVerificationError == nil else {
+            quickCapture.reportUnavailable("书籍文件尚未通过校验，请稍后再试。"); return
+        }
         guard cloud != nil, library != nil, tools.canStartQuickQuestion,
-              let context = ReaderQuickQuestionContext(session: session, quote: quickQuote, ownerID: tools.captureOwnerID) else {
+              let context = ReaderQuickQuestionContext(session: session, quote: quickQuote, ownerID: tools.captureOwnerID, includeQuote: session.selection != nil) else {
             tools.error = cloud == nil ? "请先登录自己的书房，再使用语音提问。" : "此页暂时无法录音提问，点开 AI 查看已有消息。"
+            quickCapture.reportUnavailable(tools.error ?? "语音暂不可用，请稍后再试。")
             return
         }
         autoPage.pause(.interaction); clockID = UUID()
@@ -880,10 +893,12 @@ struct ReaderScreen: View {
         return currentQuote
     }
     private func showCompanion(_ quote: SelectedQuote?) {
-        guard quickCapture.canBegin else { return }
+        guard !quickCapture.isCapturing else { return }
         session.setReadingVisible(false); autoPage.pause(.panel)
-        aiTargetID = tools.quickQuestionStatus == .idle ? nil : tools.quickTargetID
-        aiQuote = aiTargetID == nil ? quote : nil
+        let finishing = quickCapture.phase == .finishing
+        aiVoiceEntry = finishing || tools.quickQuestionStatus != .idle
+        aiTargetID = finishing || tools.quickQuestionStatus == .idle ? nil : tools.quickTargetID
+        aiQuote = aiVoiceEntry ? nil : quote
         quickCapture.dismissError()
         hasNativeTextSelection = false; session.selection = nil; selectionDismissalID = UUID()
         focusedControl = nil; chrome = .asleep; fullScreenAI = true
