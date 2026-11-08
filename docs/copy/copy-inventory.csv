@@ -2052,7 +2052,7 @@ audio.editable,catalogue,app/ui-catalogs/en.mjs,2020,unknown,unknown,unknown,unk
 audio.startGuide,catalogue,app/ui-catalogs/en.mjs,2021,unknown,unknown,unknown,unknown,unreviewed,Start listening,开始听,開始聽,聞き始める
 audio.restore,catalogue,app/ui-catalogs/en.mjs,2022,unknown,unknown,unknown,unknown,unreviewed,Restore backup,恢复备份,還原備份,バックアップを復元
 audio.previous,catalogue,app/ui-catalogs/en.mjs,2023,unknown,unknown,unknown,unknown,unreviewed,Previous clip,上一段,上一段,前の音声
-audio.empty,catalogue,app/ui-catalogs/en.mjs,2024,listening records,empty listening history,C+D,preserve,reviewed,No listening records yet.,还没有听读记录。,還沒有聽讀記錄。,音声の記録はまだありません。
+audio.empty,catalogue,app/ui-catalogs/en.mjs,2024,unknown,unknown,unknown,unknown,unreviewed,No listening records yet.,还没有听读记录。,還沒有聽讀記錄。,音声の記録はまだありません。
 audio.pricePolicy,catalogue,app/ui-catalogs/en.mjs,2025,unknown,unknown,unknown,unknown,unreviewed,Estimates use verified public prices and expected duration. Actual charges may differ; cached audio needs no regeneration.,金额按已核对的公开单价和预计时长估算，实际费用可能不同；缓存命中时无需重新生成。,金額按已核對的公開單價和預計時長估算，實際費用可能不同；快取命中時無需重新生成。,公開料金と予想時間による概算です。実際の料金は異なる場合があります。保存済みの音声は再生成しません。
 audio.bookPolicy,catalogue,app/ui-catalogs/en.mjs,2026,unknown,unknown,unknown,unknown,unreviewed,"Explore the book's questions chapter by chapter, avoiding spoilers by default. Initial preparation may take time; you can stop anytime.",逐章整理这本书的问题与线索，默认避开剧情揭示。首次准备可能需要一些时间，随时可以停止。,逐章整理這本書的問題與線索，預設避開劇情揭示。首次準備可能需要一些時間，隨時可以停止。,章ごとに本の問いや手がかりを整理します。標準ではネタバレを避けます。準備には時間がかかる場合があり、いつでも停止できます。
 audio.setup,catalogue,app/ui-catalogs/en.mjs,2027,unknown,unknown,unknown,unknown,unreviewed,Configure text and speech services first.,请先完成文字与声音服务配置。,請先完成文字與聲音服務設定。,先にテキストと音声サービスを設定してください。

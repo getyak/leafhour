@@ -74,8 +74,13 @@ public actor CloudLibraryClient {
     }
     private var nativeStartingID: UUID?
     private var nativePending: NativePending?
-    public init(baseURL: URL = URL(string: "https://leafhour.com")!, credential: CloudCredential? = nil, configuration: URLSessionConfiguration = .ephemeral) {
+    var naturalNarrationJournal: NaturalNarrationRequestJournal
+    var naturalNarrationOwnersInFlight: [String: UUID] = [:]
+    var naturalNarrationRetiredRequests = Set<UUID>()
+    public init(baseURL: URL = URL(string: "https://leafhour.com")!, credential: CloudCredential? = nil, configuration: URLSessionConfiguration = .ephemeral,
+                naturalNarrationJournalDirectory: URL? = nil) {
         self.baseURL = baseURL; self.credential = credential
+        naturalNarrationJournal = NaturalNarrationRequestJournal(directory: naturalNarrationJournalDirectory, origin: baseURL)
         let preview = configuration.copy() as! URLSessionConfiguration
         preview.httpShouldSetCookies = false; preview.httpCookieStorage = nil; preview.urlCredentialStorage = nil
         preview.httpAdditionalHeaders = nil; preview.urlCache = nil

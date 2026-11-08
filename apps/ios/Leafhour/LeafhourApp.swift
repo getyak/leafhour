@@ -141,12 +141,12 @@ final class LibraryModel {
     init(root: URL? = nil, cloud: CloudLibraryClient? = nil, credential: CloudCredential? = nil, monitorNetwork: Bool = true) {
         persistCredential = cloud == nil
         let saved = credential ?? (cloud == nil ? AccountCredentialStore.read() : nil)
-        let client = cloud ?? CloudLibraryClient(credential: saved)
+        let base = root ?? URL.applicationSupportDirectory.appendingPathComponent("Leafhour", isDirectory: true)
+        let client = cloud ?? CloudLibraryClient(credential: saved, naturalNarrationJournalDirectory: base.appendingPathComponent("natural-audio-requests", isDirectory: true))
         self.cloud = client
         foregroundSessionActivity = ForegroundSessionActivity(client: client)
         self.account = saved?.account
         do {
-            let base = try root ?? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true).appendingPathComponent("Leafhour", isDirectory: true)
             self.root = base
             try configureLibrary()
         } catch { message = error.localizedDescription }

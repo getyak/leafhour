@@ -351,6 +351,7 @@ struct ReaderListeningPanel: View {
                 Button(action: togglePlayback) { Image(systemName: speech.playing ? "pause.fill" : "play.fill").font(.system(size: 20, weight: .medium)).frame(width: 48, height: 48)
                         .background(Color.primary.opacity(0.035), in: Circle()).overlay { Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) } }
                     .accessibilityLabel(speech.playing ? "暂停朗读" : speech.paused ? "继续朗读" : idleResumePosition != nil ? "继续上次朗读" : "从当前句开始朗读").accessibilityIdentifier("reader-speech-play")
+                    .accessibilityHint(NaturalNarrationVoice.isNatural(speech.voiceID) ? "将当前片段发送给语音服务朗读；声音设置中可改用离线系统声音。" : "使用此设备的系统声音朗读。")
                     .disabled(!speech.playing && !projectionReady)
                 Button { moveChapter(1) } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44) }
                     .accessibilityLabel("下一章").accessibilityIdentifier("reader-speech-next-chapter")
@@ -361,7 +362,19 @@ struct ReaderListeningPanel: View {
                     }.accessibilityLabel("对照").accessibilityValue(session.state.preferences.listeningShowsComparison ? "开启" : "关闭").accessibilityIdentifier("reader-listening-comparison-toggle")
                 } else { Spacer(minLength: 0) }
             }.buttonStyle(.plain).disabled(quickCapture?.canBegin == false)
-            if let message = speech.message { Text(message).font(.caption).foregroundStyle(.secondary) }
+            if NaturalNarrationVoice.isNatural(speech.voiceID) {
+                HStack(spacing: 6) {
+                    if speech.playing && !speech.isOutputPlaying { ProgressView().controlSize(.mini) }
+                    Text(speech.voiceLabel + " · 联网发送当前片段" + (speech.playing && !speech.isOutputPlaying ? " · 正在准备" : ""))
+                }.font(.caption2).foregroundStyle(.secondary).accessibilityIdentifier("reader-natural-voice-status")
+            }
+            if let message = speech.message {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+                if NaturalNarrationVoice.isNatural(speech.voiceID) {
+                    Button("改用系统声音") { speech.chooseVoice(""); speech.restartVoice() }
+                        .font(.caption).frame(minHeight: 44).accessibilityIdentifier("reader-natural-use-system")
+                }
+            }
         }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-transport")
     }
     private func togglePlayback() {
@@ -415,10 +428,14 @@ struct ReaderListeningPanel: View {
         Form {
             Section("声音与语速") {
                 ReaderSpeechSpeedControl(session: session, speech: speech)
-                Picker("朗读声音", selection: $speech.voiceID) {
-                    Text("自动匹配原文语言").tag("")
+                Picker("朗读声音", selection: Binding(get: { speech.voiceID }, set: { speech.chooseVoice($0) })) {
+                    ForEach(speech.naturalVoices) { voice in Text(voice.label).tag(voice.id) }
+                    Text("系统声音 · 自动匹配语言").tag("")
                     ForEach(speech.voices, id: \.identifier) { voice in Text("\(voice.name) · \(voice.language)").tag(voice.identifier) }
                 }
+                if !speech.naturalVoices.isEmpty {
+                    Text("自然朗读需要联网，只准备当前播放片段；系统声音可离线使用。").font(.footnote).foregroundStyle(.secondary)
+                } else if let notice = speech.naturalVoiceNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                 Text("播放时长按倍速，逐步加速；松开恢复原速。").font(.footnote).foregroundStyle(.secondary)
             }
             Section(hasComparison ? "对照与跟随" : "逐句跟随") {
@@ -429,7 +446,9 @@ struct ReaderListeningPanel: View {
                     .accessibilityIdentifier("reader-speech-start-here")
                 if hasPlayback { Button("结束听书", systemImage: "stop.fill") { speech.stop(); sheet = nil } }
             }
-            Section { Text("使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。")
+            Section { Text(NaturalNarrationVoice.isNatural(speech.voiceID)
+                ? "当前播放片段会发送给所选语音服务，需要联网。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。"
+                : "使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。")
                 .font(.footnote).foregroundStyle(.secondary) }
         }.navigationTitle("声音与语速")
     }

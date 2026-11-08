@@ -59,10 +59,69 @@ function assertSafeEntryName(name){
   }
 }
 
-async function fetchArchive(url){
-  const response=await fetch(url);
-  if(!response.ok)throw Error('Upstream download failed with status '+response.status+' for '+url);
-  return Buffer.from(await response.arrayBuffer());
+const releaseApi='https://api.github.com/repos/vale-cli/vale/releases/tags/v'+RELEASE_VERSION;
+const assetApi='https://api.github.com/repos/vale-cli/vale/releases/assets/';
+const maxArchiveBytes=32*1024*1024;
+const unavailable=(message,status)=>Object.assign(Error(message),{downloadUnavailable:status===undefined||[404,408,429].includes(status)||status>=500});
+
+// Do not include redirected URLs or provider response text in errors: GitHub
+// blob redirects contain signed query parameters. No authentication is needed
+// to read these public release assets.
+async function request(url,options){
+  try{return await fetch(url,options);}
+  catch{throw unavailable('Upstream download connection failed or timed out');}
+}
+async function readResponse(response,limit){
+  const declared=Number(response.headers.get('content-length'));
+  if(declared>limit){await response.body?.cancel();throw Error('Upstream response exceeds the download size limit');}
+  const chunks=[];let total=0;
+  try{
+    for await(const chunk of response.body||[]){
+      total+=chunk.length;if(total>limit)throw Object.assign(Error('Upstream response exceeds the download size limit'),{sizeLimit:true});
+      chunks.push(Buffer.from(chunk));
+    }
+  }catch(error){if(error.sizeLimit)throw error;throw unavailable('Upstream download was interrupted or timed out');}
+  return Buffer.concat(chunks);
+}
+function trustedArchiveUrl(value){
+  let url;try{url=new URL(value);}catch{throw Error('Invalid upstream download redirect');}
+  if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash||!['github.com','api.github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'].includes(url.hostname))throw Error('Untrusted upstream download redirect host');
+  return url.href;
+}
+async function downloadArchive(url,timeoutMs){
+  const signal=AbortSignal.timeout(timeoutMs),headers={Accept:'application/octet-stream','Cache-Control':'no-cache'};
+  // At most two redirects per download; all requests share the same deadline.
+  for(let redirects=0;redirects<=2;redirects++){
+    const response=await request(url,{signal,headers,redirect:'manual'});
+    if([301,302,303,307,308].includes(response.status)){
+      const location=response.headers.get('location');await response.body?.cancel();
+      if(redirects===2)throw Error('Upstream download exceeded the redirect limit');
+      url=trustedArchiveUrl(location);continue;
+    }
+    if(!response.ok){await response.body?.cancel();throw unavailable('Upstream download failed with status '+response.status,response.status);}
+    return readResponse(response,maxArchiveBytes);
+  }
+}
+async function releaseAsset(asset){
+  const response=await request(releaseApi,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+  if(!response.ok){await response.body?.cancel();throw Error('Official release metadata failed with status '+response.status);}
+  const bytes=await readResponse(response,2*1024*1024);let release;
+  try{release=JSON.parse(bytes.toString('utf8'));}catch{throw Error('Invalid official release metadata');}
+  if(release?.tag_name!=='v'+RELEASE_VERSION||release.draft!==false||release.prerelease!==false||!Array.isArray(release.assets))throw Error('Official release metadata does not match the pinned release');
+  const candidates=release.assets.filter(row=>row?.name===asset.file),row=candidates[0];
+  if(candidates.length!==1||!Number.isSafeInteger(row.id)||row.id<=0||row.state!=='uploaded'||!Number.isSafeInteger(row.size)||row.size<=0||row.size>maxArchiveBytes||row.url!==assetApi+row.id||row.browser_download_url!==asset.url)throw Error('Official asset metadata does not match the pinned release asset');
+  return {url:assetApi+row.id,size:row.size};
+}
+async function fetchArchive(asset){
+  try{return {bytes:await downloadArchive(asset.url,30000),source:asset.url};}
+  catch(error){if(!error.downloadUnavailable)throw error;}
+  // Official API fallback only: never use metadata-provided mirrors or a new
+  // token. A fresh query avoids a cached, expired signed blob redirect.
+  // https://docs.github.com/en/rest/releases/assets#get-a-release-asset
+  const fallback=await releaseAsset(asset),fresh=fallback.url+'?download=1&request='+Date.now();
+  const bytes=await downloadArchive(fresh,600000);
+  if(bytes.length!==fallback.size)throw Error('Official asset size does not match release metadata');
+  return {bytes,source:fallback.url};
 }
 
 export async function installVale({dest,platform,arch,archive,sha256}={}){
@@ -75,11 +134,11 @@ export async function installVale({dest,platform,arch,archive,sha256}={}){
   }
   const expected=sha256||asset.sha256;
   if(!/^[a-f0-9]{64}$/.test(String(expected)))throw Error('A full upstream SHA256 checksum is required');
-  let bytes;
+  let bytes,source=archive?'local archive':asset.url;
   if(archive){
     bytes=await readFile(archive);
   }else{
-    bytes=await fetchArchive(asset.url);
+    ({bytes,source}=await fetchArchive(asset));
   }
   const actual=createHash('sha256').update(bytes).digest('hex');
   if(actual!==expected)throw Error('Checksum mismatch for '+asset.file+': expected '+expected+' got '+actual);
@@ -92,7 +151,7 @@ export async function installVale({dest,platform,arch,archive,sha256}={}){
   await writeFile(target,executable.data);
   await chmod(target,0o755);
   await access(target);
-  return {file:target,bytes:executable.size,sha256:actual,source:archive?'local archive':asset.url};
+  return {file:target,bytes:executable.size,sha256:actual,source};
 }
 
 async function main(argv){

@@ -5023,7 +5023,7 @@ candidate:app/reader-audio.js:85:95,js-attribute,app/reader-audio.js,85,aria-cur
 candidate:app/reader-audio.js:105:88,js-attribute,app/reader-audio.js,105,aria-busy,unknown,reviewable,,true
 candidate:app/reader-audio.js:106:562,js-attribute,app/reader-audio.js,106,aria-busy,unknown,reviewable,,false
 candidate:app/reader-audio.js:146:225,js-attribute,app/reader-audio.js,146,aria-hidden,unknown,reviewable,,true
-candidate:app/reader-audio.js:231:187,js-cjk-literal,app/reader-audio.js,231,,unknown,reviewable,,读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。
+candidate:app/reader-audio.js:235:285,js-cjk-literal,app/reader-audio.js,235,,unknown,reviewable,,读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。
 candidate:app/reader-book-actions.mjs:46:178,js-attribute,app/reader-book-actions.mjs,46,lang,unknown,reviewable,,und
 candidate:app/reader-book-actions.mjs:57:123,js-attribute,app/reader-book-actions.mjs,57,aria-describedby,unknown,protected,identifier,book-intro-scope
 candidate:app/reader-book-actions.mjs:72:93,js-attribute,app/reader-book-actions.mjs,72,aria-hidden,unknown,reviewable,,true
@@ -5707,52 +5707,54 @@ candidate:server/account-ui-preferences.mjs:59:81,js-cjk-literal,server/account-
 candidate:server/account-ui-preferences.mjs:60:72,js-cjk-literal,server/account-ui-preferences.mjs,60,,unknown,reviewable,,界面语言格式不正确，尚未保存
 candidate:server/account-ui-preferences.mjs:96:51,js-cjk-literal,server/account-ui-preferences.mjs,96,,unknown,reviewable,,界面语言已在另一处更新，请刷新后重新保存
 candidate:server/account-ui-preferences.mjs:97:55,js-cjk-literal,server/account-ui-preferences.mjs,97,,unknown,reviewable,,界面语言版本已超过可保存范围
-candidate:server/audio-backup.mjs:8:177,js-cjk-literal,server/audio-backup.mjs,8,,unknown,reviewable,,导听候选历史格式无效。
-candidate:server/audio-backup.mjs:13:408,js-cjk-literal,server/audio-backup.mjs,13,,unknown,reviewable,,听读备份格式、版本或大小不一致。
-candidate:server/audio-backup.mjs:14:127,js-cjk-literal,server/audio-backup.mjs,14,,unknown,reviewable,,讲稿标识无效。
-candidate:server/audio-backup.mjs:15:116,js-cjk-literal,server/audio-backup.mjs,15,,unknown,reviewable,,导听候选历史过多或格式无效。
-candidate:server/audio-backup.mjs:17:78,js-cjk-literal,server/audio-backup.mjs,17,,unknown,reviewable,,导听候选历史包含重复标识。
-candidate:server/audio-backup.mjs:18:147,js-cjk-literal,server/audio-backup.mjs,18,,unknown,reviewable,,备份包含重复标识。
-candidate:server/audio-backup.mjs:19:211,js-cjk-literal,server/audio-backup.mjs,19,,unknown,reviewable,,声音备份格式无效。
-candidate:server/audio-backup.mjs:19:354,js-cjk-literal,server/audio-backup.mjs,19,,unknown,reviewable,,声音备份校验失败，未恢复任何记录。
-candidate:server/audio-backup.mjs:21:136,js-cjk-literal,server/audio-backup.mjs,21,,unknown,reviewable,,听读会话无效。
-candidate:server/audio-backup.mjs:23:219,js-cjk-literal,server/audio-backup.mjs,23,,unknown,reviewable,,声音无法对应讲稿版本。
-candidate:server/audio-backup.mjs:23:456,js-cjk-literal,server/audio-backup.mjs,23,,unknown,reviewable,,声音场景版本不一致。
-candidate:server/audio-backup.mjs:23:590,js-cjk-literal,server/audio-backup.mjs,23,,unknown,reviewable,,声音场景版本不一致。
-candidate:server/audio-backup.mjs:24:141,js-cjk-literal,server/audio-backup.mjs,24,,unknown,reviewable,,回答朗读无效。
-candidate:server/audio-backup.mjs:27:93,js-cjk-literal,server/audio-backup.mjs,27,,unknown,reviewable,,备份文字与当前原文不一致。
-candidate:server/audio-backup.mjs:28:152,js-cjk-literal,server/audio-backup.mjs,28,,unknown,reviewable,,声音片段无效。
-candidate:server/audio-backup.mjs:28:249,js-cjk-literal,server/audio-backup.mjs,28,,unknown,reviewable,,声音格式不一致。
-candidate:server/audio-backup.mjs:30:205,js-cjk-literal,server/audio-backup.mjs,30,,unknown,reviewable,,声音场景声线无效。
-candidate:server/audio-backup.mjs:32:69,js-cjk-literal,server/audio-backup.mjs,32,,unknown,reviewable,,声音场景的语气或出处不一致。
-candidate:server/audio-backup.mjs:35:234,js-cjk-literal,server/audio-backup.mjs,35,,unknown,reviewable,,听读位置无效。
-candidate:server/audio-backup.mjs:47:325,js-cjk-literal,server/audio-backup.mjs,47,,unknown,reviewable,,听读备份超过 32 MB，请先仅导出讲稿，分别下载音频。
-candidate:server/audio-backup.mjs:50:330,js-cjk-literal,server/audio-backup.mjs,50,,unknown,reviewable,,备份声音偏好无效。
-candidate:server/audio-backup.mjs:51:194,js-cjk-literal,server/audio-backup.mjs,51,,unknown,reviewable,,现有修改稿与备份不同，未覆盖。
-candidate:server/audio-backup.mjs:52:366,js-cjk-literal,server/audio-backup.mjs,52,,unknown,reviewable,,这是从备份恢复的候选讲稿，尚未核验；恢复不会继续生成声音。
-candidate:server/audio-backup.mjs:53:127,js-cjk-literal,server/audio-backup.mjs,53,,unknown,reviewable,,导听候选历史过多，请分开保留备份。
-candidate:server/audio-content.mjs:14:34,js-cjk-literal,server/audio-content.mjs,14,,unknown,reviewable,,听读分段版本不受支持。
-candidate:server/audio-content.mjs:29:78,js-cjk-literal,server/audio-content.mjs,29,,unknown,reviewable,,选文中连续空白过长，请缩短朗读范围。
-candidate:server/audio-content.mjs:34:37,js-cjk-literal,server/audio-content.mjs,34,,unknown,reviewable,,选文中连续空白过长，请缩短朗读范围。
-candidate:server/audio-content.mjs:41:73,js-cjk-literal,server/audio-content.mjs,41,,unknown,reviewable,,正文版本已变化，请重新选择。
-candidate:server/audio-content.mjs:42:69,js-cjk-literal,server/audio-content.mjs,42,,unknown,reviewable,,找不到这一章。
-candidate:server/audio-content.mjs:44:101,js-cjk-literal,server/audio-content.mjs,44,,unknown,reviewable,,请选择原文或一种译法。
-candidate:server/audio-content.mjs:47:76,js-cjk-literal,server/audio-content.mjs,47,,unknown,reviewable,,请选择较短的章节范围，最多 80 段。
-candidate:server/audio-content.mjs:51:103,js-cjk-literal,server/audio-content.mjs,51,,unknown,reviewable,,选文顺序或出处不一致，请只选择正文的一侧。
-candidate:server/audio-content.mjs:53:60,js-cjk-literal,server/audio-content.mjs,53,,unknown,reviewable,,这份译文尚未准备好，可以改听原文。
-candidate:server/audio-content.mjs:55:212,js-cjk-literal,server/audio-content.mjs,55,,unknown,reviewable,,选文已变化，请重新选择。
-candidate:server/audio-content.mjs:56:52,js-cjk-literal,server/audio-content.mjs,56,,unknown,reviewable,,朗读范围过长，请选择较短小节。
-candidate:server/audio-content.mjs:67:84,js-cjk-literal,server/audio-content.mjs,67,,unknown,reviewable,,请先选择从哪一段开始朗读。
-candidate:server/audio-content.mjs:71:60,js-cjk-literal,server/audio-content.mjs,71,,unknown,reviewable,,这份译文尚未准备好，可以改听原文。
-candidate:server/audio-content.mjs:83:160,js-cjk-literal,server/audio-content.mjs,83,,unknown,reviewable,,章节范围无效。
-candidate:server/audio-content.mjs:85:94,js-cjk-literal,server/audio-content.mjs,85,,unknown,reviewable,,本章范围较大，请选择一个较短的小节。
-candidate:server/audio-content.mjs:90:107,js-cjk-literal,server/audio-content.mjs,90,,unknown,reviewable,,讲稿轮次未通过检查。
-candidate:server/audio-content.mjs:93:225,js-cjk-literal,server/audio-content.mjs,93,,unknown,reviewable,,讲稿内容未通过检查。
-candidate:server/audio-content.mjs:94:58,js-cjk-literal,server/audio-content.mjs,94,,unknown,reviewable,,讲稿过长。
-candidate:server/audio-content.mjs:95:180,js-cjk-literal,server/audio-content.mjs,95,,unknown,reviewable,,讲稿出处未通过检查，请重新生成。
+candidate:server/audio-backup.mjs:9:370,js-cjk-literal,server/audio-backup.mjs,9,,unknown,reviewable,,备份声音偏好无效。
+candidate:server/audio-backup.mjs:13:177,js-cjk-literal,server/audio-backup.mjs,13,,unknown,reviewable,,导听候选历史格式无效。
+candidate:server/audio-backup.mjs:18:408,js-cjk-literal,server/audio-backup.mjs,18,,unknown,reviewable,,听读备份格式、版本或大小不一致。
+candidate:server/audio-backup.mjs:20:127,js-cjk-literal,server/audio-backup.mjs,20,,unknown,reviewable,,讲稿标识无效。
+candidate:server/audio-backup.mjs:21:116,js-cjk-literal,server/audio-backup.mjs,21,,unknown,reviewable,,导听候选历史过多或格式无效。
+candidate:server/audio-backup.mjs:23:78,js-cjk-literal,server/audio-backup.mjs,23,,unknown,reviewable,,导听候选历史包含重复标识。
+candidate:server/audio-backup.mjs:24:147,js-cjk-literal,server/audio-backup.mjs,24,,unknown,reviewable,,备份包含重复标识。
+candidate:server/audio-backup.mjs:25:211,js-cjk-literal,server/audio-backup.mjs,25,,unknown,reviewable,,声音备份格式无效。
+candidate:server/audio-backup.mjs:25:354,js-cjk-literal,server/audio-backup.mjs,25,,unknown,reviewable,,声音备份校验失败，未恢复任何记录。
+candidate:server/audio-backup.mjs:27:136,js-cjk-literal,server/audio-backup.mjs,27,,unknown,reviewable,,听读会话无效。
+candidate:server/audio-backup.mjs:29:219,js-cjk-literal,server/audio-backup.mjs,29,,unknown,reviewable,,声音无法对应讲稿版本。
+candidate:server/audio-backup.mjs:29:456,js-cjk-literal,server/audio-backup.mjs,29,,unknown,reviewable,,声音场景版本不一致。
+candidate:server/audio-backup.mjs:29:590,js-cjk-literal,server/audio-backup.mjs,29,,unknown,reviewable,,声音场景版本不一致。
+candidate:server/audio-backup.mjs:30:141,js-cjk-literal,server/audio-backup.mjs,30,,unknown,reviewable,,回答朗读无效。
+candidate:server/audio-backup.mjs:33:93,js-cjk-literal,server/audio-backup.mjs,33,,unknown,reviewable,,备份文字与当前原文不一致。
+candidate:server/audio-backup.mjs:34:126,js-cjk-literal,server/audio-backup.mjs,34,,unknown,reviewable,,声音片段无效。
+candidate:server/audio-backup.mjs:34:223,js-cjk-literal,server/audio-backup.mjs,34,,unknown,reviewable,,声音格式不一致。
+candidate:server/audio-backup.mjs:35:118,js-cjk-literal,server/audio-backup.mjs,35,,unknown,reviewable,,声音文件摘要不一致。
+candidate:server/audio-backup.mjs:36:527,js-cjk-literal,server/audio-backup.mjs,36,,unknown,reviewable,,自然声音的模型或出处无效。
+candidate:server/audio-backup.mjs:38:205,js-cjk-literal,server/audio-backup.mjs,38,,unknown,reviewable,,声音场景声线无效。
+candidate:server/audio-backup.mjs:40:69,js-cjk-literal,server/audio-backup.mjs,40,,unknown,reviewable,,声音场景的语气或出处不一致。
+candidate:server/audio-backup.mjs:43:234,js-cjk-literal,server/audio-backup.mjs,43,,unknown,reviewable,,听读位置无效。
+candidate:server/audio-backup.mjs:55:325,js-cjk-literal,server/audio-backup.mjs,55,,unknown,reviewable,,听读备份超过 32 MB，请先仅导出讲稿，分别下载音频。
+candidate:server/audio-backup.mjs:59:194,js-cjk-literal,server/audio-backup.mjs,59,,unknown,reviewable,,现有修改稿与备份不同，未覆盖。
+candidate:server/audio-backup.mjs:60:366,js-cjk-literal,server/audio-backup.mjs,60,,unknown,reviewable,,这是从备份恢复的候选讲稿，尚未核验；恢复不会继续生成声音。
+candidate:server/audio-backup.mjs:61:127,js-cjk-literal,server/audio-backup.mjs,61,,unknown,reviewable,,导听候选历史过多，请分开保留备份。
+candidate:server/audio-content.mjs:15:34,js-cjk-literal,server/audio-content.mjs,15,,unknown,reviewable,,听读分段版本不受支持。
+candidate:server/audio-content.mjs:30:78,js-cjk-literal,server/audio-content.mjs,30,,unknown,reviewable,,选文中连续空白过长，请缩短朗读范围。
+candidate:server/audio-content.mjs:35:37,js-cjk-literal,server/audio-content.mjs,35,,unknown,reviewable,,选文中连续空白过长，请缩短朗读范围。
+candidate:server/audio-content.mjs:43:73,js-cjk-literal,server/audio-content.mjs,43,,unknown,reviewable,,正文版本已变化，请重新选择。
+candidate:server/audio-content.mjs:44:69,js-cjk-literal,server/audio-content.mjs,44,,unknown,reviewable,,找不到这一章。
+candidate:server/audio-content.mjs:46:101,js-cjk-literal,server/audio-content.mjs,46,,unknown,reviewable,,请选择原文或一种译法。
+candidate:server/audio-content.mjs:49:76,js-cjk-literal,server/audio-content.mjs,49,,unknown,reviewable,,请选择较短的章节范围，最多 80 段。
+candidate:server/audio-content.mjs:53:103,js-cjk-literal,server/audio-content.mjs,53,,unknown,reviewable,,选文顺序或出处不一致，请只选择正文的一侧。
+candidate:server/audio-content.mjs:56:60,js-cjk-literal,server/audio-content.mjs,56,,unknown,reviewable,,这份译文尚未准备好，可以改听原文。
+candidate:server/audio-content.mjs:58:212,js-cjk-literal,server/audio-content.mjs,58,,unknown,reviewable,,选文已变化，请重新选择。
+candidate:server/audio-content.mjs:59:52,js-cjk-literal,server/audio-content.mjs,59,,unknown,reviewable,,朗读范围过长，请选择较短小节。
+candidate:server/audio-content.mjs:70:84,js-cjk-literal,server/audio-content.mjs,70,,unknown,reviewable,,请先选择从哪一段开始朗读。
+candidate:server/audio-content.mjs:74:60,js-cjk-literal,server/audio-content.mjs,74,,unknown,reviewable,,这份译文尚未准备好，可以改听原文。
+candidate:server/audio-content.mjs:86:160,js-cjk-literal,server/audio-content.mjs,86,,unknown,reviewable,,章节范围无效。
+candidate:server/audio-content.mjs:88:94,js-cjk-literal,server/audio-content.mjs,88,,unknown,reviewable,,本章范围较大，请选择一个较短的小节。
+candidate:server/audio-content.mjs:93:107,js-cjk-literal,server/audio-content.mjs,93,,unknown,reviewable,,讲稿轮次未通过检查。
+candidate:server/audio-content.mjs:96:225,js-cjk-literal,server/audio-content.mjs,96,,unknown,reviewable,,讲稿内容未通过检查。
+candidate:server/audio-content.mjs:97:58,js-cjk-literal,server/audio-content.mjs,97,,unknown,reviewable,,讲稿过长。
+candidate:server/audio-content.mjs:98:180,js-cjk-literal,server/audio-content.mjs,98,,unknown,reviewable,,讲稿出处未通过检查，请重新生成。
 candidate:server/audio-provider.mjs:6:35,js-cjk-literal,server/audio-provider.mjs,6,,unknown,reviewable,,声音格式无效，没有开始播放。
 candidate:server/audio-provider.mjs:22:28,js-cjk-literal,server/audio-provider.mjs,22,,unknown,reviewable,,声音服务尚未配置，请填写 GEMINI_API_KEY。
-candidate:server/audio-provider.mjs:23:325,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,朗读文字或声音无效。
+candidate:server/audio-provider.mjs:23:355,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,朗读文字或声音无效。
 candidate:server/audio-provider.mjs:24:88,js-cjk-literal,server/audio-provider.mjs,24,,unknown,reviewable,,一次最多使用两个声音。
 candidate:server/audio-provider.mjs:31:65,js-cjk-literal,server/audio-provider.mjs,31,,unknown,reviewable,,Gemini 声音服务连接失败或超时，请稍后重试。
 candidate:server/audio-provider.mjs:34:34,js-cjk-literal,server/audio-provider.mjs,34,,unknown,reviewable,,Gemini 声音服务额度不足，请检查 Google 配置。
@@ -5765,50 +5767,53 @@ candidate:server/audio-routes.mjs:9:221,js-cjk-literal,server/audio-routes.mjs,9
 candidate:server/audio-routes.mjs:10:33,js-cjk-literal,server/audio-routes.mjs,10,,unknown,reviewable,,请先进入自己的书房，再准备声音。
 candidate:server/audio-routes.mjs:11:65,js-cjk-literal,server/audio-routes.mjs,11,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
 candidate:server/audio-scenes.mjs:6:72,js-cjk-literal,server/audio-scenes.mjs,6,,unknown,reviewable,,讲稿中的空白过长，请缩短这一轮。
-candidate:server/audio-service.mjs:8:55,js-cjk-literal,server/audio-service.mjs,8,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/audio-service.mjs:9:29,js-cjk-literal,server/audio-service.mjs,9,,unknown,reviewable,,找不到这次听读。
-candidate:server/audio-service.mjs:11:99,js-cjk-literal,server/audio-service.mjs,11,,unknown,reviewable,,声音任务时限无效。
-candidate:server/audio-service.mjs:14:489,js-cjk-literal,server/audio-service.mjs,14,,unknown,reviewable,,上次准备声音已中断，请明确重新开始。
-candidate:server/audio-service.mjs:20:206,js-cjk-literal,server/audio-service.mjs,20,,unknown,reviewable,,这次导听已经停止，未继续准备声音。
-candidate:server/audio-service.mjs:27:174,js-cjk-literal,server/audio-service.mjs,27,,unknown,reviewable,,讲稿已经更新，请重新选择。
-candidate:server/audio-service.mjs:27:310,js-cjk-literal,server/audio-service.mjs,27,,unknown,reviewable,,正文版本已变化。
-candidate:server/audio-service.mjs:27:449,js-cjk-literal,server/audio-service.mjs,27,,unknown,reviewable,,讲稿依据已变化，请重新生成。
-candidate:server/audio-service.mjs:28:127,js-cjk-literal,server/audio-service.mjs,28,,unknown,reviewable,,"回答朗读最多 4,000 字。"
-candidate:server/audio-service.mjs:32:194,js-cjk-literal,server/audio-service.mjs,32,,unknown,reviewable,,文字已经变化，请重新准备声音。
-candidate:server/audio-service.mjs:40:67,js-cjk-literal,server/audio-service.mjs,40,,unknown,reviewable,,声音准备超时，请明确重新开始。
-candidate:server/audio-service.mjs:48:282,js-cjk-literal,server/audio-service.mjs,48,,unknown,reviewable,,上次声音请求已中断，请明确重新开始。
-candidate:server/audio-service.mjs:58:81,js-cjk-literal,server/audio-service.mjs,58,,unknown,reviewable,,声音额度暂时无法核验。
-candidate:server/audio-service.mjs:66:162,js-cjk-literal,server/audio-service.mjs,66,,unknown,reviewable,,声音格式无效。
-candidate:server/audio-service.mjs:70:477,js-cjk-literal,server/audio-service.mjs,70,,unknown,reviewable,,声音未能准备好，文字已保留。
-candidate:server/audio-service.mjs:74:192,js-cjk-literal,server/audio-service.mjs,74,,unknown,reviewable,,声音服务已关闭。
-candidate:server/audio-service.mjs:74:331,js-cjk-literal,server/audio-service.mjs,74,,unknown,reviewable,,请求标识无效。
-candidate:server/audio-service.mjs:75:403,js-cjk-literal,server/audio-service.mjs,75,,unknown,reviewable,,请求标识已用于其他文字。
-candidate:server/audio-service.mjs:76:67,js-cjk-literal,server/audio-service.mjs,76,,unknown,reviewable,,取消请求记录较多，请在本机继续。
-candidate:server/audio-service.mjs:77:50,js-cjk-literal,server/audio-service.mjs,77,,unknown,reviewable,,声音服务尚未配置。
-candidate:server/audio-service.mjs:81:194,js-cjk-literal,server/audio-service.mjs,81,,unknown,reviewable,,请求标识冲突。
-candidate:server/audio-service.mjs:82:65,js-cjk-literal,server/audio-service.mjs,82,,unknown,reviewable,,取消请求记录较多，请在本机继续。
-candidate:server/audio-service.mjs:83:105,js-cjk-literal,server/audio-service.mjs,83,,unknown,reviewable,,已有声音正在准备，请先取消或等它完成。
-candidate:server/audio-service.mjs:83:197,js-cjk-literal,server/audio-service.mjs,83,,unknown,reviewable,,听读记录较多，请先导出。
-candidate:server/audio-service.mjs:84:88,js-cjk-literal,server/audio-service.mjs,84,,unknown,reviewable,,请选择可用的声音。
-candidate:server/audio-service.mjs:85:207,js-cjk-literal,server/audio-service.mjs,85,,unknown,reviewable,,一次最多使用两个声音。
-candidate:server/audio-service.mjs:94:95,js-cjk-literal,server/audio-service.mjs,94,,unknown,reviewable,,请求标识无效。
-candidate:server/audio-service.mjs:100:48,js-cjk-literal,server/audio-service.mjs,100,,unknown,reviewable,,取消请求记录较多，请在本机继续。
-candidate:server/audio-service.mjs:109:266,js-cjk-literal,server/audio-service.mjs,109,,unknown,reviewable,,这一段声音尚未准备好。
-candidate:server/audio-service.mjs:109:385,js-cjk-literal,server/audio-service.mjs,109,,unknown,reviewable,,声音文件校验失败，请重新生成。
-candidate:server/audio-service.mjs:110:268,js-cjk-literal,server/audio-service.mjs,110,,unknown,reviewable,,声音不可用。
-candidate:server/audio-service.mjs:110:414,js-cjk-literal,server/audio-service.mjs,110,,unknown,reviewable,,播放速度无效。
-candidate:server/audio-service.mjs:110:531,js-cjk-literal,server/audio-service.mjs,110,,unknown,reviewable,,跟随设置无效。
-candidate:server/audio-service.mjs:111:357,js-cjk-literal,server/audio-service.mjs,111,,unknown,reviewable,,播放位置无效。
-candidate:server/audio-service.mjs:112:96,js-cjk-literal,server/audio-service.mjs,112,,unknown,reviewable,,请使用章节导听，先确认范围后再准备讲解。
-candidate:server/audio-service.mjs:112:249,js-cjk-literal,server/audio-service.mjs,112,,unknown,reviewable,,正文版本已变化。
-candidate:server/audio-service.mjs:112:364,js-cjk-literal,server/audio-service.mjs,112,,unknown,reviewable,,讲稿服务尚未配置。
-candidate:server/audio-service.mjs:112:464,js-cjk-literal,server/audio-service.mjs,112,,unknown,reviewable,,讲稿正在准备，请稍后。
-candidate:server/audio-service.mjs:112:847,js-cjk-literal,server/audio-service.mjs,112,,unknown,reviewable,,讲稿记录较多，请先导出。
-candidate:server/audio-service.mjs:115:202,js-cjk-literal,server/audio-service.mjs,115,,unknown,reviewable,,讲稿请求标识已用于其他内容。
-candidate:server/audio-service.mjs:115:284,js-cjk-literal,server/audio-service.mjs,115,,unknown,reviewable,,讲稿记录较多，请先导出。
-candidate:server/audio-service.mjs:117:231,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,讲稿的正文版本已变化。
-candidate:server/audio-service.mjs:117:369,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,讲稿依据已变化。
-candidate:server/audio-service.mjs:118:314,js-cjk-literal,server/audio-service.mjs,118,,unknown,reviewable,,讲稿已在别处修改，请重新打开。
+candidate:server/audio-service.mjs:9:55,js-cjk-literal,server/audio-service.mjs,9,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/audio-service.mjs:10:29,js-cjk-literal,server/audio-service.mjs,10,,unknown,reviewable,,找不到这次听读。
+candidate:server/audio-service.mjs:12:99,js-cjk-literal,server/audio-service.mjs,12,,unknown,reviewable,,声音任务时限无效。
+candidate:server/audio-service.mjs:15:489,js-cjk-literal,server/audio-service.mjs,15,,unknown,reviewable,,上次准备声音已中断，请明确重新开始。
+candidate:server/audio-service.mjs:21:206,js-cjk-literal,server/audio-service.mjs,21,,unknown,reviewable,,这次导听已经停止，未继续准备声音。
+candidate:server/audio-service.mjs:30:174,js-cjk-literal,server/audio-service.mjs,30,,unknown,reviewable,,讲稿已经更新，请重新选择。
+candidate:server/audio-service.mjs:30:310,js-cjk-literal,server/audio-service.mjs,30,,unknown,reviewable,,正文版本已变化。
+candidate:server/audio-service.mjs:30:449,js-cjk-literal,server/audio-service.mjs,30,,unknown,reviewable,,讲稿依据已变化，请重新生成。
+candidate:server/audio-service.mjs:31:127,js-cjk-literal,server/audio-service.mjs,31,,unknown,reviewable,,"回答朗读最多 4,000 字。"
+candidate:server/audio-service.mjs:35:194,js-cjk-literal,server/audio-service.mjs,35,,unknown,reviewable,,文字已经变化，请重新准备声音。
+candidate:server/audio-service.mjs:43:67,js-cjk-literal,server/audio-service.mjs,43,,unknown,reviewable,,声音准备超时，请明确重新开始。
+candidate:server/audio-service.mjs:51:282,js-cjk-literal,server/audio-service.mjs,51,,unknown,reviewable,,上次声音请求已中断，请明确重新开始。
+candidate:server/audio-service.mjs:61:81,js-cjk-literal,server/audio-service.mjs,61,,unknown,reviewable,,声音额度暂时无法核验。
+candidate:server/audio-service.mjs:69:162,js-cjk-literal,server/audio-service.mjs,69,,unknown,reviewable,,声音格式无效。
+candidate:server/audio-service.mjs:70:141,js-cjk-literal,server/audio-service.mjs,70,,unknown,reviewable,,声音配置已变化，请重新选择。
+candidate:server/audio-service.mjs:74:477,js-cjk-literal,server/audio-service.mjs,74,,unknown,reviewable,,声音未能准备好，文字已保留。
+candidate:server/audio-service.mjs:78:228,js-cjk-literal,server/audio-service.mjs,78,,unknown,reviewable,,声音服务已关闭。
+candidate:server/audio-service.mjs:78:367,js-cjk-literal,server/audio-service.mjs,78,,unknown,reviewable,,请求标识无效。
+candidate:server/audio-service.mjs:79:403,js-cjk-literal,server/audio-service.mjs,79,,unknown,reviewable,,请求标识已用于其他文字。
+candidate:server/audio-service.mjs:80:67,js-cjk-literal,server/audio-service.mjs,80,,unknown,reviewable,,取消请求记录较多，请在本机继续。
+candidate:server/audio-service.mjs:81:50,js-cjk-literal,server/audio-service.mjs,81,,unknown,reviewable,,声音服务尚未配置。
+candidate:server/audio-service.mjs:82:303,js-cjk-literal,server/audio-service.mjs,82,,unknown,reviewable,,自然朗读需要明确的原文或译文选区。
+candidate:server/audio-service.mjs:86:194,js-cjk-literal,server/audio-service.mjs,86,,unknown,reviewable,,请求标识冲突。
+candidate:server/audio-service.mjs:87:65,js-cjk-literal,server/audio-service.mjs,87,,unknown,reviewable,,取消请求记录较多，请在本机继续。
+candidate:server/audio-service.mjs:88:105,js-cjk-literal,server/audio-service.mjs,88,,unknown,reviewable,,已有声音正在准备，请先取消或等它完成。
+candidate:server/audio-service.mjs:88:197,js-cjk-literal,server/audio-service.mjs,88,,unknown,reviewable,,听读记录较多，请先导出。
+candidate:server/audio-service.mjs:89:88,js-cjk-literal,server/audio-service.mjs,89,,unknown,reviewable,,请选择可用的声音。
+candidate:server/audio-service.mjs:90:207,js-cjk-literal,server/audio-service.mjs,90,,unknown,reviewable,,一次最多使用两个声音。
+candidate:server/audio-service.mjs:90:390,js-cjk-literal,server/audio-service.mjs,90,,unknown,reviewable,,自然声音配置尚未准备好。
+candidate:server/audio-service.mjs:99:95,js-cjk-literal,server/audio-service.mjs,99,,unknown,reviewable,,请求标识无效。
+candidate:server/audio-service.mjs:105:48,js-cjk-literal,server/audio-service.mjs,105,,unknown,reviewable,,取消请求记录较多，请在本机继续。
+candidate:server/audio-service.mjs:114:266,js-cjk-literal,server/audio-service.mjs,114,,unknown,reviewable,,这一段声音尚未准备好。
+candidate:server/audio-service.mjs:114:385,js-cjk-literal,server/audio-service.mjs,114,,unknown,reviewable,,声音文件校验失败，请重新生成。
+candidate:server/audio-service.mjs:115:234,js-cjk-literal,server/audio-service.mjs,115,,unknown,reviewable,,声音不可用。
+candidate:server/audio-service.mjs:115:380,js-cjk-literal,server/audio-service.mjs,115,,unknown,reviewable,,播放速度无效。
+candidate:server/audio-service.mjs:115:497,js-cjk-literal,server/audio-service.mjs,115,,unknown,reviewable,,跟随设置无效。
+candidate:server/audio-service.mjs:116:357,js-cjk-literal,server/audio-service.mjs,116,,unknown,reviewable,,播放位置无效。
+candidate:server/audio-service.mjs:117:96,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,请使用章节导听，先确认范围后再准备讲解。
+candidate:server/audio-service.mjs:117:249,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,正文版本已变化。
+candidate:server/audio-service.mjs:117:364,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,讲稿服务尚未配置。
+candidate:server/audio-service.mjs:117:464,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,讲稿正在准备，请稍后。
+candidate:server/audio-service.mjs:117:847,js-cjk-literal,server/audio-service.mjs,117,,unknown,reviewable,,讲稿记录较多，请先导出。
+candidate:server/audio-service.mjs:120:202,js-cjk-literal,server/audio-service.mjs,120,,unknown,reviewable,,讲稿请求标识已用于其他内容。
+candidate:server/audio-service.mjs:120:284,js-cjk-literal,server/audio-service.mjs,120,,unknown,reviewable,,讲稿记录较多，请先导出。
+candidate:server/audio-service.mjs:122:231,js-cjk-literal,server/audio-service.mjs,122,,unknown,reviewable,,讲稿的正文版本已变化。
+candidate:server/audio-service.mjs:122:369,js-cjk-literal,server/audio-service.mjs,122,,unknown,reviewable,,讲稿依据已变化。
+candidate:server/audio-service.mjs:123:314,js-cjk-literal,server/audio-service.mjs,123,,unknown,reviewable,,讲稿已在别处修改，请重新打开。
 candidate:server/audio-store.mjs:8:108,js-cjk-literal,server/audio-store.mjs,8,,unknown,reviewable,,云端声音存储尚未配置。
 candidate:server/audio-store.mjs:16:71,js-cjk-literal,server/audio-store.mjs,16,,unknown,reviewable,,声音标识无效。
 candidate:server/audio-store.mjs:20:96,js-cjk-literal,server/audio-store.mjs,20,,unknown,reviewable,,声音额度无法核验。
@@ -6567,14 +6572,14 @@ candidate:server/mcp.mjs:75:323,js-cjk-literal,server/mcp.mjs,75,,unknown,review
 candidate:server/mcp.mjs:78:122,js-cjk-literal,server/mcp.mjs,78,,unknown,reviewable,,指定书籍的有界来源、版本和目录。nextUri 可继续读取；知道 URI 不等于有权访问。
 candidate:server/mcp.mjs:79:171,js-cjk-literal,server/mcp.mjs,79,,unknown,reviewable,,授权章节的有界正文和来源。原样跟随 nextUri 续读，私人评论需要额外授权。
 candidate:server/mcp.mjs:80:148,js-cjk-literal,server/mcp.mjs,80,,unknown,reviewable,,指定授权段落的原文、独立译文状态与来源；原样跟随 nextUri，无损续读长段。
-candidate:server/media-config.mjs:4:203,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,温暖
-candidate:server/media-config.mjs:4:220,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,平静地读，适合长一些的段落
-candidate:server/media-config.mjs:4:256,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,清晰
-candidate:server/media-config.mjs:4:273,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,条理清楚，适合讲解
-candidate:server/media-config.mjs:4:303,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,轻快
-candidate:server/media-config.mjs:4:320,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,语气轻松，适合对话
-candidate:server/media-config.mjs:4:350,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,沉稳
-candidate:server/media-config.mjs:4:367,js-cjk-literal,server/media-config.mjs,4,,unknown,reviewable,,声音坚定，节奏从容
+candidate:server/media-config.mjs:5:243,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,温暖
+candidate:server/media-config.mjs:5:260,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,平静地读，适合长一些的段落
+candidate:server/media-config.mjs:5:296,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,清晰
+candidate:server/media-config.mjs:5:313,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,条理清楚，适合讲解
+candidate:server/media-config.mjs:5:343,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,轻快
+candidate:server/media-config.mjs:5:360,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,语气轻松，适合对话
+candidate:server/media-config.mjs:5:390,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,沉稳
+candidate:server/media-config.mjs:5:407,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,声音坚定，节奏从容
 candidate:server/model-config.mjs:12:34,js-cjk-literal,server/model-config.mjs,12,,unknown,reviewable,,已配置，待验证
 candidate:server/model-config.mjs:12:44,js-cjk-literal,server/model-config.mjs,12,,unknown,reviewable,,未配置（可填写 DEEPSEEK_API_KEY）
 candidate:server/model-config.mjs:13:51,js-cjk-literal,server/model-config.mjs,13,,unknown,reviewable,,已配置，待验证
@@ -6611,42 +6616,42 @@ candidate:server/narration-providers.mjs:47:20,js-cjk-literal,server/narration-p
 candidate:server/narration-providers.mjs:66:26,js-cjk-literal,server/narration-providers.mjs,66,,unknown,reviewable,,ElevenLabs API key 未配置。
 candidate:server/narration-providers.mjs:70:26,js-cjk-literal,server/narration-providers.mjs,70,,unknown,reviewable,,场景至少需要一轮对话。
 candidate:server/narration-providers.mjs:76:26,js-cjk-literal,server/narration-providers.mjs,76,,unknown,reviewable,,"ElevenLabs 场景文本超过 2,000 字符限制，请分段处理。"
-candidate:server/narration-providers.mjs:108:26,js-cjk-literal,server/narration-providers.mjs,108,,unknown,reviewable,,ElevenLabs 连接失败或超时。
-candidate:server/narration-providers.mjs:116:28,js-cjk-literal,server/narration-providers.mjs,116,,unknown,reviewable,,ElevenLabs API key 无效。
-candidate:server/narration-providers.mjs:119:28,js-cjk-literal,server/narration-providers.mjs,119,,unknown,reviewable,,ElevenLabs 额度不足。
-candidate:server/narration-providers.mjs:122:28,js-cjk-literal,server/narration-providers.mjs,122,,unknown,reviewable,,ElevenLabs 请求过于频繁。
-candidate:server/narration-providers.mjs:125:26,js-cjk-literal,server/narration-providers.mjs,125,,unknown,reviewable,,ElevenLabs 生成失败。
-candidate:server/narration-providers.mjs:131:69,js-cjk-literal,server/narration-providers.mjs,131,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
-candidate:server/narration-providers.mjs:134:26,js-cjk-literal,server/narration-providers.mjs,134,,unknown,reviewable,,ElevenLabs 返回音频格式无效。
-candidate:server/narration-providers.mjs:139:26,js-cjk-literal,server/narration-providers.mjs,139,,unknown,reviewable,,ElevenLabs 返回的不是有效 MP3。
-candidate:server/narration-providers.mjs:166:26,js-cjk-literal,server/narration-providers.mjs,166,,unknown,reviewable,,Qwen API key 未配置。
-candidate:server/narration-providers.mjs:170:26,js-cjk-literal,server/narration-providers.mjs,170,,unknown,reviewable,,单段文本超过 600 字符。
-candidate:server/narration-providers.mjs:195:26,js-cjk-literal,server/narration-providers.mjs,195,,unknown,reviewable,,Qwen 连接失败或超时。
-candidate:server/narration-providers.mjs:203:28,js-cjk-literal,server/narration-providers.mjs,203,,unknown,reviewable,,Qwen API key 无效。
-candidate:server/narration-providers.mjs:206:28,js-cjk-literal,server/narration-providers.mjs,206,,unknown,reviewable,,Qwen 请求过于频繁。
-candidate:server/narration-providers.mjs:209:26,js-cjk-literal,server/narration-providers.mjs,209,,unknown,reviewable,,Qwen 生成失败。
-candidate:server/narration-providers.mjs:215:26,js-cjk-literal,server/narration-providers.mjs,215,,unknown,reviewable,,Qwen 返回数据格式无效。
-candidate:server/narration-providers.mjs:220:168,js-cjk-literal,server/narration-providers.mjs,220,,unknown,reviewable,,Qwen 音频地址无效。
-candidate:server/narration-providers.mjs:223:47,js-cjk-literal,server/narration-providers.mjs,223,,unknown,reviewable,,Qwen 音频下载失败。
-candidate:server/narration-providers.mjs:226:69,js-cjk-literal,server/narration-providers.mjs,226,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
-candidate:server/narration-providers.mjs:253:26,js-cjk-literal,server/narration-providers.mjs,253,,unknown,reviewable,,MiniMax API 配置不完整。
-candidate:server/narration-providers.mjs:257:26,js-cjk-literal,server/narration-providers.mjs,257,,unknown,reviewable,,"单段文本超过 4,000 字符。"
-candidate:server/narration-providers.mjs:290:26,js-cjk-literal,server/narration-providers.mjs,290,,unknown,reviewable,,MiniMax 连接失败或超时。
-candidate:server/narration-providers.mjs:298:28,js-cjk-literal,server/narration-providers.mjs,298,,unknown,reviewable,,MiniMax API key 无效。
-candidate:server/narration-providers.mjs:301:28,js-cjk-literal,server/narration-providers.mjs,301,,unknown,reviewable,,MiniMax 请求过于频繁。
-candidate:server/narration-providers.mjs:304:26,js-cjk-literal,server/narration-providers.mjs,304,,unknown,reviewable,,MiniMax 生成失败。
-candidate:server/narration-providers.mjs:310:26,js-cjk-literal,server/narration-providers.mjs,310,,unknown,reviewable,,MiniMax 返回数据格式无效。
-candidate:server/narration-providers.mjs:315:69,js-cjk-literal,server/narration-providers.mjs,315,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
-candidate:server/narration-providers.mjs:343:26,js-cjk-literal,server/narration-providers.mjs,343,,unknown,reviewable,,Fish Audio API key 未配置。
-candidate:server/narration-providers.mjs:347:26,js-cjk-literal,server/narration-providers.mjs,347,,unknown,reviewable,,场景至少需要一轮对话。
-candidate:server/narration-providers.mjs:372:26,js-cjk-literal,server/narration-providers.mjs,372,,unknown,reviewable,,"Fish Audio 场景文本超过 10,000 字节。"
-candidate:server/narration-providers.mjs:402:26,js-cjk-literal,server/narration-providers.mjs,402,,unknown,reviewable,,Fish Audio 连接失败或超时。
-candidate:server/narration-providers.mjs:411:28,js-cjk-literal,server/narration-providers.mjs,411,,unknown,reviewable,,Fish Audio 模型配置错误，请确认使用 drama-3。
-candidate:server/narration-providers.mjs:415:28,js-cjk-literal,server/narration-providers.mjs,415,,unknown,reviewable,,Fish Audio API key 无效。
-candidate:server/narration-providers.mjs:418:28,js-cjk-literal,server/narration-providers.mjs,418,,unknown,reviewable,,Fish Audio 请求过于频繁。
-candidate:server/narration-providers.mjs:421:26,js-cjk-literal,server/narration-providers.mjs,421,,unknown,reviewable,,Fish Audio 生成失败。
-candidate:server/narration-providers.mjs:426:69,js-cjk-literal,server/narration-providers.mjs,426,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
-candidate:server/narration-providers.mjs:444:51,js-cjk-literal,server/narration-providers.mjs,444,,unknown,reviewable,,音频拼接尚未实现，请分别播放片段。
+candidate:server/narration-providers.mjs:109:26,js-cjk-literal,server/narration-providers.mjs,109,,unknown,reviewable,,ElevenLabs 连接失败或超时。
+candidate:server/narration-providers.mjs:117:28,js-cjk-literal,server/narration-providers.mjs,117,,unknown,reviewable,,ElevenLabs API key 无效。
+candidate:server/narration-providers.mjs:120:28,js-cjk-literal,server/narration-providers.mjs,120,,unknown,reviewable,,ElevenLabs 额度不足。
+candidate:server/narration-providers.mjs:123:28,js-cjk-literal,server/narration-providers.mjs,123,,unknown,reviewable,,ElevenLabs 请求过于频繁。
+candidate:server/narration-providers.mjs:126:26,js-cjk-literal,server/narration-providers.mjs,126,,unknown,reviewable,,ElevenLabs 生成失败。
+candidate:server/narration-providers.mjs:132:69,js-cjk-literal,server/narration-providers.mjs,132,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
+candidate:server/narration-providers.mjs:135:26,js-cjk-literal,server/narration-providers.mjs,135,,unknown,reviewable,,ElevenLabs 返回音频格式无效。
+candidate:server/narration-providers.mjs:140:26,js-cjk-literal,server/narration-providers.mjs,140,,unknown,reviewable,,ElevenLabs 返回的不是有效 MP3。
+candidate:server/narration-providers.mjs:167:26,js-cjk-literal,server/narration-providers.mjs,167,,unknown,reviewable,,Qwen API key 未配置。
+candidate:server/narration-providers.mjs:171:26,js-cjk-literal,server/narration-providers.mjs,171,,unknown,reviewable,,单段文本超过 600 字符。
+candidate:server/narration-providers.mjs:197:26,js-cjk-literal,server/narration-providers.mjs,197,,unknown,reviewable,,Qwen 连接失败或超时。
+candidate:server/narration-providers.mjs:205:28,js-cjk-literal,server/narration-providers.mjs,205,,unknown,reviewable,,Qwen API key 无效。
+candidate:server/narration-providers.mjs:208:28,js-cjk-literal,server/narration-providers.mjs,208,,unknown,reviewable,,Qwen 请求过于频繁。
+candidate:server/narration-providers.mjs:211:26,js-cjk-literal,server/narration-providers.mjs,211,,unknown,reviewable,,Qwen 生成失败。
+candidate:server/narration-providers.mjs:217:26,js-cjk-literal,server/narration-providers.mjs,217,,unknown,reviewable,,Qwen 返回数据格式无效。
+candidate:server/narration-providers.mjs:222:168,js-cjk-literal,server/narration-providers.mjs,222,,unknown,reviewable,,Qwen 音频地址无效。
+candidate:server/narration-providers.mjs:225:47,js-cjk-literal,server/narration-providers.mjs,225,,unknown,reviewable,,Qwen 音频下载失败。
+candidate:server/narration-providers.mjs:228:69,js-cjk-literal,server/narration-providers.mjs,228,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
+candidate:server/narration-providers.mjs:254:26,js-cjk-literal,server/narration-providers.mjs,254,,unknown,reviewable,,MiniMax API 配置不完整。
+candidate:server/narration-providers.mjs:258:26,js-cjk-literal,server/narration-providers.mjs,258,,unknown,reviewable,,"单段文本超过 4,000 字符。"
+candidate:server/narration-providers.mjs:292:26,js-cjk-literal,server/narration-providers.mjs,292,,unknown,reviewable,,MiniMax 连接失败或超时。
+candidate:server/narration-providers.mjs:300:28,js-cjk-literal,server/narration-providers.mjs,300,,unknown,reviewable,,MiniMax API key 无效。
+candidate:server/narration-providers.mjs:303:28,js-cjk-literal,server/narration-providers.mjs,303,,unknown,reviewable,,MiniMax 请求过于频繁。
+candidate:server/narration-providers.mjs:306:26,js-cjk-literal,server/narration-providers.mjs,306,,unknown,reviewable,,MiniMax 生成失败。
+candidate:server/narration-providers.mjs:312:26,js-cjk-literal,server/narration-providers.mjs,312,,unknown,reviewable,,MiniMax 返回数据格式无效。
+candidate:server/narration-providers.mjs:317:69,js-cjk-literal,server/narration-providers.mjs,317,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
+candidate:server/narration-providers.mjs:345:26,js-cjk-literal,server/narration-providers.mjs,345,,unknown,reviewable,,Fish Audio API key 未配置。
+candidate:server/narration-providers.mjs:349:26,js-cjk-literal,server/narration-providers.mjs,349,,unknown,reviewable,,场景至少需要一轮对话。
+candidate:server/narration-providers.mjs:374:26,js-cjk-literal,server/narration-providers.mjs,374,,unknown,reviewable,,"Fish Audio 场景文本超过 10,000 字节。"
+candidate:server/narration-providers.mjs:405:26,js-cjk-literal,server/narration-providers.mjs,405,,unknown,reviewable,,Fish Audio 连接失败或超时。
+candidate:server/narration-providers.mjs:414:28,js-cjk-literal,server/narration-providers.mjs,414,,unknown,reviewable,,Fish Audio 模型配置错误，请确认使用 drama-3。
+candidate:server/narration-providers.mjs:418:28,js-cjk-literal,server/narration-providers.mjs,418,,unknown,reviewable,,Fish Audio API key 无效。
+candidate:server/narration-providers.mjs:421:28,js-cjk-literal,server/narration-providers.mjs,421,,unknown,reviewable,,Fish Audio 请求过于频繁。
+candidate:server/narration-providers.mjs:424:26,js-cjk-literal,server/narration-providers.mjs,424,,unknown,reviewable,,Fish Audio 生成失败。
+candidate:server/narration-providers.mjs:429:69,js-cjk-literal,server/narration-providers.mjs,429,,unknown,reviewable,,声音文件超过存储上限，请缩短范围。
+candidate:server/narration-providers.mjs:447:51,js-cjk-literal,server/narration-providers.mjs,447,,unknown,reviewable,,音频拼接尚未实现，请分别播放片段。
 candidate:server/narration-service.mjs:61:26,js-cjk-literal,server/narration-service.mjs,61,,unknown,reviewable,,找不到这本书。
 candidate:server/narration-service.mjs:71:26,js-cjk-literal,server/narration-service.mjs,71,,unknown,reviewable,,这一章没有可朗读的内容。
 candidate:server/narration-service.mjs:127:26,js-cjk-literal,server/narration-service.mjs,127,,unknown,reviewable,,声音配置无效。
@@ -6655,6 +6660,9 @@ candidate:server/narration-service.mjs:228:67,js-cjk-literal,server/narration-se
 candidate:server/narration-service.mjs:268:9,js-cjk-literal,server/narration-service.mjs,268,,unknown,reviewable,,低声
 candidate:server/narration-service.mjs:269:9,js-cjk-literal,server/narration-service.mjs,269,,unknown,reviewable,,大声
 candidate:server/narration-service.mjs:270:9,js-cjk-literal,server/narration-service.mjs,270,,unknown,reviewable,,轻声
+candidate:server/native-audio-text.mjs:18:23,js-cjk-literal,server/native-audio-text.mjs,18,,unknown,reviewable,,[插图：
+candidate:server/native-audio-text.mjs:28:99,js-cjk-literal,server/native-audio-text.mjs,28,,unknown,reviewable,,原生朗读格式无效。
+candidate:server/native-audio-text.mjs:29:180,js-cjk-literal,server/native-audio-text.mjs,29,,unknown,reviewable,,原生朗读需要明确的原文或译文选区。
 candidate:server/native-reading-copy.mjs:14:22,js-cjk-literal,server/native-reading-copy.mjs,14,,unknown,reviewable,,书籍内容已更新，请重新下载阅读副本
 candidate:server/native-reading-copy.mjs:15:24,js-cjk-literal,server/native-reading-copy.mjs,15,,unknown,reviewable,,阅读副本无法核验，请重新下载
 candidate:server/native-reading-copy.mjs:27:134,js-cjk-literal,server/native-reading-copy.mjs,27,,unknown,reviewable,,云端阅读副本暂时不可用
@@ -6667,6 +6675,22 @@ candidate:server/native-reading-copy.mjs:52:99,js-cjk-literal,server/native-read
 candidate:server/native-reading-copy.mjs:67:121,js-cjk-literal,server/native-reading-copy.mjs,67,,unknown,reviewable,,阅读副本分段位置无效
 candidate:server/native-reading-copy.mjs:74:40,js-cjk-literal,server/native-reading-copy.mjs,74,,unknown,reviewable,,阅读副本已过期，请重新下载
 candidate:server/native-reading-copy.mjs:79:40,js-cjk-literal,server/native-reading-copy.mjs,79,,unknown,reviewable,,阅读副本已过期，请重新下载
+candidate:server/natural-speech-config.mjs:12:35,js-cjk-literal,server/natural-speech-config.mjs,12,,unknown,reviewable,,自然朗读 · 自动选择
+candidate:server/natural-speech-config.mjs:12:148,js-cjk-literal,server/natural-speech-config.mjs,12,,unknown,reviewable,,自然朗读 · Qwen
+candidate:server/natural-speech-config.mjs:12:170,js-cjk-literal,server/natural-speech-config.mjs,12,,unknown,reviewable,,自然朗读 · MiniMax
+candidate:server/natural-speech-config.mjs:12:198,js-cjk-literal,server/natural-speech-config.mjs,12,,unknown,reviewable,,自然朗读 · ElevenLabs
+candidate:server/natural-speech-provider.mjs:9:84,js-cjk-literal,server/natural-speech-provider.mjs,9,,unknown,reviewable,,自然声音文件无效。
+candidate:server/natural-speech-provider.mjs:15:19,js-cjk-literal,server/natural-speech-provider.mjs,15,,unknown,reviewable,,自然声音文件格式无效。
+candidate:server/natural-speech-provider.mjs:17:87,js-cjk-literal,server/natural-speech-provider.mjs,17,,unknown,reviewable,,ElevenLabs 额度不足。
+candidate:server/natural-speech-provider.mjs:17:135,js-cjk-literal,server/natural-speech-provider.mjs,17,,unknown,reviewable,,ElevenLabs 凭据无法使用。
+candidate:server/natural-speech-provider.mjs:17:156,js-cjk-literal,server/natural-speech-provider.mjs,17,,unknown,reviewable,,ElevenLabs 声音未能准备好，请稍后重试。
+candidate:server/natural-speech-provider.mjs:24:28,js-cjk-literal,server/natural-speech-provider.mjs,24,,unknown,reviewable,,ElevenLabs 尚未配置。
+candidate:server/natural-speech-provider.mjs:25:114,js-cjk-literal,server/natural-speech-provider.mjs,25,,unknown,reviewable,,朗读文字或声音无效。
+candidate:server/natural-speech-provider.mjs:26:82,js-cjk-literal,server/natural-speech-provider.mjs,26,,unknown,reviewable,,当前 ElevenLabs 模型不支持对话声音连接。
+candidate:server/natural-speech-provider.mjs:27:58,js-cjk-literal,server/natural-speech-provider.mjs,27,,unknown,reviewable,,当前运行环境不支持自然声音连接。
+candidate:server/natural-speech-provider.mjs:60:65,js-cjk-literal,server/natural-speech-provider.mjs,60,,unknown,reviewable,,指定的自然声音服务未配置。
+candidate:server/natural-speech-provider.mjs:66:60,js-cjk-literal,server/natural-speech-provider.mjs,66,,unknown,reviewable,,朗读文字或声音无效。
+candidate:server/natural-speech-provider.mjs:69:157,js-cjk-literal,server/natural-speech-provider.mjs,69,,unknown,reviewable,,自然朗读只支持一段来源文字。
 candidate:server/paddleocr.mjs:18:175,js-cjk-literal,server/paddleocr.mjs,18,,unknown,reviewable,,识别结果缺少页面结构，未发布不完整书籍
 candidate:server/paddleocr.mjs:22:51,js-cjk-literal,server/paddleocr.mjs,22,,unknown,reviewable,,识别结果文字格式无效
 candidate:server/pdf-native.mjs:7:127,js-cjk-literal,server/pdf-native.mjs,7,,unknown,reviewable,,这份 PDF 已加密，请先提供解锁后的副本。

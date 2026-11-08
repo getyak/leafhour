@@ -59,6 +59,7 @@ final class ChatSpeechRecorder {
     private(set) var preparing = false
     private(set) var finishing = false
     private(set) var transcript = ""
+    private(set) var inputLevel: Double = 0
     private(set) var startedAt: Date?
     private(set) var audioIntentRevision: UInt?
     var error: String?
@@ -72,15 +73,18 @@ final class ChatSpeechRecorder {
     @ObservationIgnored private var identity = UUID()
     @ObservationIgnored private var composition = ChatVoiceComposition()
     @ObservationIgnored private var started = Date()
-    @ObservationIgnored private var finalWaiter: CheckedContinuation<Void, Never>?
-    @ObservationIgnored private var finalTimeout: Task<Void, Never>?
-    @ObservationIgnored private var finalized = false
+    @ObservationIgnored private var finalizer: VoiceRecognitionFinalizer?
+    @ObservationIgnored private var inputMeter: VoiceInputLevelMeter?
     @ObservationIgnored private var audioLease: ChatAudioSessionLease?
     @ObservationIgnored private var update: ((String) -> Void)?
 
     func start(draft: String, update: @escaping (String) -> Void) async {
+        await start(draft: draft, contextualStrings: [], update: update)
+    }
+
+    func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
         guard !isActive else { return }
-        let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil
+        let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil; inputLevel = 0
         audioLease = ChatAudioSessionLease()
         audioIntentRevision = audioLease?.intentRevision
         NotificationCenter.default.post(name: .leafhourChatMicrophoneWillStart, object: nil)
@@ -97,7 +101,12 @@ final class ChatSpeechRecorder {
         guard identity == marker else { return }
         guard audioLease?.isCurrent == true else { _ = cancel(); return }
         guard permitted else { fail("请在系统设置中允许使用麦克风，仍可继续打字。", marker: marker); return }
-        guard let recognizer = SFSpeechRecognizer(locale: Locale.current), recognizer.isAvailable else {
+        // Locale.current may be en-SG while the user's effective App language
+        // is Chinese. Locale.preferredLanguages also respects per-App overrides.
+        let preferredLanguages = Locale.preferredLanguages + Bundle.main.preferredLocalizations
+        guard let localeID = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferredLanguages,
+                  supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
+              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeID)), recognizer.isAvailable else {
             fail("系统语音识别暂不可用，请稍后再试。", marker: marker); return
         }
         do {
@@ -105,17 +114,26 @@ final class ChatSpeechRecorder {
             let engine = AVAudioEngine(), request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true; request.addsPunctuation = true
             request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
+            request.taskHint = .dictation
+            request.contextualStrings = VoiceRecognitionSettings.contextualStrings(contextualStrings)
             let input = engine.inputNode, format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else { throw LibraryError.invalid("麦克风暂不可用。") }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-voice-" + marker.uuidString + ".caf")
             let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            let meter = VoiceInputLevelMeter(), finalizer = VoiceRecognitionFinalizer()
             self.engine = engine; self.request = request; self.file = file; self.url = url
+            self.inputMeter = meter; self.finalizer = finalizer
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
                 request.append(buffer)
                 do { try file.write(from: buffer) }
                 catch { Task { @MainActor [weak self] in self?.fail("录音未能保存，已识别文字留在草稿中，尚未发送。", marker: marker) } }
+                if let level = meter.sample(rootMeanSquare: Self.rootMeanSquare(buffer), at: ProcessInfo.processInfo.systemUptime) {
+                    Task { @MainActor [weak self] in
+                        guard let self, self.identity == marker, self.recording else { return }
+                        self.inputLevel = level
+                    }
+                }
             }
-            finalized = false
             task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
                 Task { @MainActor in
                     guard let self, self.identity == marker else { return }
@@ -124,7 +142,7 @@ final class ChatSpeechRecorder {
                         self.update?(self.composition.transcribe(self.transcript))
                     }
                     if result?.isFinal == true || failure != nil {
-                        self.finalized = true; self.finalWaiter?.resume(); self.finalWaiter = nil
+                        finalizer.complete()
                         if failure != nil && self.recording { self.error = "文字识别暂时中断，录音仍在继续。" }
                     }
                 }
@@ -140,23 +158,15 @@ final class ChatSpeechRecorder {
         let marker = identity, duration = max(1, Int(Date().timeIntervalSince(started) * 1000))
         recording = false; finishing = true
         stopCapture(); request?.endAudio(); task?.finish()
-        if !finalized {
-            await withCheckedContinuation { continuation in
-                finalWaiter = continuation
-                // Apple's final recognition callback can be absent after an interruption.
-                // The retained original and latest transcript remain sendable.
-                finalTimeout = Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(3))
-                    guard !Task.isCancelled, let self, self.identity == marker else { return }
-                    self.finalWaiter?.resume(); self.finalWaiter = nil
-                }
-            }
+        do { try await finalizer?.wait() }
+        catch {
+            if identity == marker { _ = cancel() }
+            throw error
         }
-        // A cancelled A may resume after B has installed its own waiter/timeout.
-        // Validate generation before touching any shared finalization fields.
+        // A cancelled A may resume after B has begun. It cannot touch B's state.
         guard identity == marker else { throw CancellationError() }
         guard !Task.isCancelled else { _ = cancel(); throw CancellationError() }
-        finalTimeout?.cancel(); finalTimeout = nil
+        finalizer = nil
         let transcript = composition.finish()
         // Cancelling Speech while releasing its resources can itself schedule a
         // final callback. It no longer owns the composer's draft after handoff.
@@ -167,7 +177,7 @@ final class ChatSpeechRecorder {
 
     @discardableResult func cancel() -> String {
         let draft = composition.cancel(); identity = UUID()
-        finalTimeout?.cancel(); finalTimeout = nil; finalWaiter?.resume(); finalWaiter = nil
+        finalizer?.cancel(); finalizer = nil
         stopCapture(); releaseAudio()
         if let url { try? FileManager.default.removeItem(at: url) }; url = nil
         recording = false; preparing = false; finishing = false; update = nil; error = nil; transcript = ""; startedAt = nil
@@ -181,7 +191,24 @@ final class ChatSpeechRecorder {
         _ = cancel()
         transcript = recognized; error = message; notify?(recovered)
     }
-    private func stopCapture() { engine?.stop(); engine?.inputNode.removeTap(onBus: 0); engine = nil; file = nil }
+    private func stopCapture() {
+        inputMeter?.invalidate(); inputMeter = nil; inputLevel = 0
+        engine?.stop(); engine?.inputNode.removeTap(onBus: 0); engine = nil; file = nil
+    }
+
+    private nonisolated static func rootMeanSquare(_ buffer: AVAudioPCMBuffer) -> Double {
+        guard let channels = buffer.floatChannelData, buffer.frameLength > 0, buffer.format.channelCount > 0 else { return 0 }
+        let frames = Int(buffer.frameLength), channelCount = Int(buffer.format.channelCount), stride = buffer.stride
+        var squared = 0.0
+        for channel in 0..<channelCount {
+            let samples = buffer.format.isInterleaved ? channels[0].advanced(by: channel) : channels[channel]
+            for frame in 0..<frames {
+                let sample = Double(samples[frame * stride])
+                squared += sample * sample
+            }
+        }
+        return sqrt(squared / Double(frames * channelCount))
+    }
     private func releaseAudio() {
         task?.cancel(); task = nil; request = nil
         audioLease?.release(); audioLease = nil

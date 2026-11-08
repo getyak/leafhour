@@ -11,6 +11,8 @@ struct VoiceCaptureBar: View {
     let paper: Color
     var releaseToSend = true
     var maximumHeight: CGFloat? = nil
+    var inputLevel: Double = 0
+    var recognitionNotice: String? = nil
     let onCancel: () -> Void
     let onSend: () -> Void
     @ScaledMetric(relativeTo: .body) private var transcriptHeight: CGFloat = 76
@@ -24,11 +26,12 @@ struct VoiceCaptureBar: View {
         switch phase {
         case .preparing: return "正在开启麦克风"
         case .recording: return "正在录音"
-        case .finishing: return "正在整理最后一句…"
+        case .finishing: return "正在接收最后一句…"
         }
     }
     private var hint: String {
         if cancellationArmed { return "向下移回，继续说话" }
+        if phase == .recording, let recognitionNotice { return recognitionNotice }
         switch phase {
         case .preparing: return releaseToSend ? "松手取消，准备好后再说话" : "准备好后再说话，随时可以取消"
         case .recording: return releaseToSend ? "松开发送 · 上滑取消" : "原录音与文字一起发送"
@@ -123,11 +126,24 @@ struct VoiceCaptureBar: View {
             if phase == .preparing || phase == .finishing {
                 ProgressView().controlSize(.small).accessibilityHidden(true)
             } else {
-                Image(systemName: cancellationArmed ? "xmark.circle.fill" : "mic.fill")
-                    .foregroundStyle(cancellationArmed ? Color.red : Color.leafInk).accessibilityHidden(true)
+                VStack(spacing: 3) {
+                    Image(systemName: cancellationArmed ? "xmark.circle.fill" : "mic.fill")
+                    // A single real level indicator leaves the transcript's
+                    // width intact and does not simulate a waveform in silence.
+                    if !cancellationArmed {
+                        Capsule().fill(Color.leafInk.opacity(0.15))
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(Color.leafInk)
+                                    .frame(width: 22 * (inputLevel.isFinite ? min(1, max(0, inputLevel)) : 0))
+                            }
+                            .frame(width: 22, height: 3)
+                    }
+                }
+                .foregroundStyle(cancellationArmed ? Color.red : Color.leafInk).accessibilityHidden(true)
             }
             Text(status).font(.subheadline.weight(.semibold))
                 .foregroundStyle(cancellationArmed ? Color.red : Color.primary)
+                .accessibilityValue(phase == .recording && !cancellationArmed ? (recognitionNotice ?? (inputLevel > 0.02 ? "检测到声音" : "等待声音")) : "")
                 .accessibilityIdentifier("voice-capture-status")
             Spacer(minLength: 4)
             if phase == .recording, let startedAt {
@@ -219,6 +235,7 @@ struct ReaderVoiceCaptureBar: View {
                             transcript: capture.transcript, startedAt: capture.startedAt,
                             cancellationArmed: capture.cancellationArmed, paper: paper,
                             maximumHeight: maximumHeight,
+                            inputLevel: capture.inputLevel, recognitionNotice: capture.recognitionNotice,
                             onCancel: { capture.cancel() }, onSend: { capture.finish() })
         } else if let error = capture.error {
             VoiceCaptureRecoveryBar(error: error,

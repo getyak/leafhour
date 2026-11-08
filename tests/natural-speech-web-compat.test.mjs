@@ -1,0 +1,23 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';
+import {audioBoundaryFixture,flush,locale} from './audio-boundary-fixture.mjs';import {createAudioStore} from '../server/audio-store.mjs';import {createAudioService} from '../server/audio-service.mjs';import {createAudioBackup,validateAudioBackup} from '../server/audio-backup.mjs';import {audioBook} from './audio-fixture.mjs';
+const legacy=[{id:'Sulafat',label:'温暖'},{id:'Charon',label:'清晰'},{id:'Puck',label:'轻快'},{id:'Kore',label:'沉稳'}],natural=[{id:'natural-auto',label:'自然自动',provider:'auto',model:'language-routed'},{id:'natural-qwen',label:'自然Qwen',provider:'qwen',model:'qwen3-tts-flash'}];
+for(const persisted of [false,true])test('web three-role controls and actual preview keep legacy voices with natural capabilities'+(persisted?' and stale stored preferences':''),async t=>{
+ await locale.requestUiRoute('en');const f=await audioBoundaryFixture({request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:true,voices:[...legacy,...natural],naturalVoices:natural}):url.endsWith('/preferences')?Response.json({narrator:persisted?'natural-auto':'Sulafat',guide:persisted?'natural-qwen':'Charon',questioner:persisted?'natural-auto':'Puck',speed:1,follow:true}):undefined});t.after(()=>f.close());await flush();f.$('open-voice-settings').click();await flush();const dialog=f.$('audio-dialog'),roleSelects=dialog.querySelectorAll('select').filter(s=>s.options.some(o=>o.value==='Sulafat'));
+ assert.equal(roleSelects.length,3);for(const select of roleSelects)assert.deepEqual(select.options.map(o=>o.value),legacy.map(v=>v.id));assert.deepEqual(roleSelects.map(s=>s.value),['Sulafat','Charon','Puck']);
+ const preview=dialog.querySelectorAll('button').find(b=>b.textContent===locale.t('audio.preview'));assert.ok(preview);preview.click();await flush();const submitted=f.calls.find(c=>c.url.endsWith('/sessions'));assert.ok(submitted);const input=JSON.parse(submitted.options.body);assert.equal(input.mode,'ai-response');assert.equal(input.voice,'Sulafat');
+});
+async function serviceFixture(t){const dir=await mkdtemp(path.join(tmpdir(),'natural-web-')),store=await createAudioStore({dataDir:dir}),book=audioBook(),owner={id:'web-owner'},audio=await createAudioService({store,getBook:async()=>book,speechProvider:{available:true,model:'fixture'},env:{QWEN_API_KEY:'fixture'}});t.after(async()=>{await audio.close();await rm(dir,{recursive:true,force:true});});return {audio,store,book,owner,backup:createAudioBackup({audio,store,getBook:async()=>book})};}
+test('persistent role preferences reject natural voices without modifying existing defaults or native capabilities',async t=>{
+ const {audio,owner}=await serviceFixture(t);for(const key of ['narrator','guide','questioner'])await assert.rejects(audio.savePreferences(owner,{[key]:'natural-qwen'}),{code:'invalid_audio_request'});
+ assert.deepEqual(await audio.getPreferences(owner),{narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true});assert.ok(audio.capabilities().naturalVoices.some(v=>v.id==='natural-qwen'));
+ await audio.savePreferences(owner,{narrator:'Kore',guide:'Puck',questioner:'Charon'});assert.equal((await audio.getPreferences(owner)).narrator,'Kore');
+});
+test('stale stored natural role preferences read as legacy defaults before dialogue or preview can use them',async t=>{
+ const {audio,store,owner}=await serviceFixture(t);await store.mutate(owner.id,'__preferences__',d=>{d.preferences={narrator:'natural-auto',guide:'natural-qwen',questioner:'natural-qwen',speed:1.25,follow:false};});
+ assert.deepEqual(await audio.getPreferences(owner),{narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1.25,follow:false});
+});
+test('backup validation and restore reject natural persistent role preferences before any writes',async t=>{
+ const {audio,owner,book,store,backup}=await serviceFixture(t),pack=await backup.exportAudio({owner,bookId:book.bookId,includeAudio:true}),target={id:'target-owner'};
+ for(const key of ['narrator','guide','questioner']){const invalid=structuredClone(pack);invalid.preferences[key]='natural-qwen';assert.throws(()=>validateAudioBackup(book,invalid),{code:'invalid_audio_request'});await assert.rejects(backup.restoreAudio({owner:target,bookId:book.bookId,backup:invalid}),{code:'invalid_audio_request'});}
+ assert.deepEqual((await store.read(target.id,book.bookId)).sessions,[]);assert.deepEqual(await audio.getPreferences(target),{narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true});
+});

@@ -20,7 +20,7 @@ export function createSpeechProvider({env=process.env,fetcher=fetch}={}){
  const config=mediaConfiguration(env),key=config.credentials.geminiKey;
  return {available:!!key,model:config.public.speechModel,async synthesize({turns,signal}){
   if(!key)throw audioError('声音服务尚未配置，请填写 GEMINI_API_KEY。',503,'not_configured');
-  if(!Array.isArray(turns)||!turns.length||turns.length>24||turns.reduce((n,t)=>n+(t?.text?.length||0),0)>4000||turns.some(t=>typeof t?.text!=='string'||!t.text.trim()||!config.public.voices.some(v=>v.id===t.voice)||t.instructions!==undefined&&(typeof t.instructions!=='string'||t.instructions.length>500)))throw audioError('朗读文字或声音无效。');
+  if(!Array.isArray(turns)||!turns.length||turns.length>24||turns.reduce((n,t)=>n+(t?.text?.length||0),0)>4000||turns.some(t=>typeof t?.text!=='string'||!t.text.trim()||!config.public.voices.some(v=>v.id===t.voice&&!v.id.startsWith('natural-'))||t.instructions!==undefined&&(typeof t.instructions!=='string'||t.instructions.length>500)))throw audioError('朗读文字或声音无效。');
   const voices=[...new Set(turns.map(t=>t.voice))];if(voices.length>2)throw audioError('一次最多使用两个声音。');
   const speakers=voices.map((voice,i)=>({voice,speaker:'speaker_'+(i+1)}));
   const content=turns.map(t=>({type:'text',text:t.text,annotations:[{type:'speech_metadata',...(t.instructions?{style:t.instructions}:{}),...(voices.length>1?{speaker:speakers.find(s=>s.voice===t.voice).speaker}:{})}]}));
