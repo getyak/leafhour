@@ -702,7 +702,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "1ad92de34e5132717bc2caa94ee23b1690f0122f2e70ae9460d30a1853753024"
+        "sha256": "295ac2a22778de6fb5cadfc09b66304b5f646566439f043befd28bdc45ee8eae"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -1134,11 +1134,11 @@
       },
       {
         "file": "server/audio-backup.mjs",
-        "sha256": "2472706deb92fbdda8f953f47dd6b9361e65ed110cb95d4295823ce8757514b7"
+        "sha256": "ba692bc3dfc3aae5a9b7f3594d1e530af2d68aa989968d6d69232dc45f4813d9"
       },
       {
         "file": "server/audio-content.mjs",
-        "sha256": "94be758c1aaf484c0926df16039c6ee27e7fc368cf2bf16d4241e40cb04d3e87"
+        "sha256": "09c0408c5e20287aa502a0807dcd36fbc0e746fa298b0a13eab8cfb24b6bc5a2"
       },
       {
         "file": "server/audio-estimate.mjs",
@@ -1146,7 +1146,7 @@
       },
       {
         "file": "server/audio-provider.mjs",
-        "sha256": "c4f2d3333f5ab55ae9b58aed2c41b5bf110ea113d7c52d67be5a42bed9e7daa6"
+        "sha256": "03906cc1ab86aefaf2e49a2f70a703616ed2acb6b6aa898a52884ec55305cb94"
       },
       {
         "file": "server/audio-routes.mjs",
@@ -1158,7 +1158,7 @@
       },
       {
         "file": "server/audio-service.mjs",
-        "sha256": "5c631b9448ee1b5e55eda47af47391a3eb278f961576a02a978382aabcf9dc2c"
+        "sha256": "f13ae4002f549c047296c25171a6f87cd31e20ef0dd71ba8843ce978f03489a7"
       },
       {
         "file": "server/audio-store.mjs",
@@ -1402,7 +1402,7 @@
       },
       {
         "file": "server/media-config.mjs",
-        "sha256": "70b7bcdf4f9a9c1028114b28903acd979f75960198988e7592de2315b868e7a7"
+        "sha256": "5e470e4d201639c2db85fa28d8d6e21e32355b02681ccf74e50223e86eb473ac"
       },
       {
         "file": "server/model-config.mjs",
@@ -1414,15 +1414,27 @@
       },
       {
         "file": "server/narration-providers.mjs",
-        "sha256": "f379686ab467e8a553207476cf9adb46110a26654ecf8fecf40977890556c180"
+        "sha256": "af8fc2a68e344fce321a33ea949dcff6475e1f060dfcc95b5e3cd25d6a0e0327"
       },
       {
         "file": "server/narration-service.mjs",
         "sha256": "4dce49c81a70bb756c120c535e576723cc1862699f28e426f8a91d91cc86d057"
       },
       {
+        "file": "server/native-audio-text.mjs",
+        "sha256": "b07eb768755b12a6d47af16f7b6208676ad401f6a5a1a59d81dd2481b1ff9dc1"
+      },
+      {
         "file": "server/native-reading-copy.mjs",
         "sha256": "0647c8058e363dec388ab8300514cc9f6829d971a379a62cd8011c16bfa347f4"
+      },
+      {
+        "file": "server/natural-speech-config.mjs",
+        "sha256": "55a82adfd5c098a14356ddca8166941d51288eb58432485f832dc6d05a125973"
+      },
+      {
+        "file": "server/natural-speech-provider.mjs",
+        "sha256": "8f1d9976ec9a1466dc5c899d1dc01799cda2d6a6d691936a4b78332f292bc5c9"
       },
       {
         "file": "server/observability.mjs",
@@ -1490,7 +1502,7 @@
       },
       {
         "file": "server/portal.mjs",
-        "sha256": "767cc3479050042c95babf58607dc05a77fa1a6c3a32c7a554883faad4d0db94"
+        "sha256": "ba70f056cacca63a5b1b6ec6aeca7a3ceebde87b1b230bd5a58e5bdde4107a2e"
       },
       {
         "file": "server/preference-memory.mjs",
@@ -1613,7 +1625,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "3c35cc82c846cb0fb0bdd552e3ecefccec9f9b24db6e26b1169396cdc5d9b78e"
+    "inputDigest": "d035a3bfdd8c3b57934fb89a636d87fe8aa8dc0940ed6a1f160dd817a382494c"
   },
   "locales": [
     "en",
@@ -19468,6 +19480,16 @@
           "column": 239
         },
         {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 32,
+          "column": 107
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 51,
+          "column": 74
+        },
+        {
           "file": "server/reading-workspace-service.mjs",
           "line": 31,
           "column": 131
@@ -19778,6 +19800,16 @@
           "file": "server/mcp-http.mjs",
           "line": 111,
           "column": 66
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 32,
+          "column": 163
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 51,
+          "column": 130
         },
         {
           "file": "server/portal.mjs",
@@ -22138,7 +22170,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 234,
+          "line": 238,
           "column": 255
         },
         {
@@ -115993,130 +116025,40 @@
         }
       ],
       "review": {
-        "state": "reviewed",
-        "by": "agent",
-        "classification": "C+D",
-        "surface": "listening records",
-        "trigger": "empty listening history",
-        "decision": "preserve",
-        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
       },
       "localeReviews": {
         "en": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "listening records",
-          "trigger": "empty listening history",
-          "classifications": [
-            "C",
-            "D"
-          ],
-          "decision": "preserve",
-          "rationale": "Remove generic encouragement; creation action remains in the listening controls.",
-          "exposure": "source-inspected; historical GET-218 browser evidence only",
-          "evidence": {
-            "file": "docs/verification/get-218/copy-decisions.json",
-            "index": 68,
-            "recordSha256": "8099c1b3e90327c20fd04e63a579fa4df65f785ce78edb7040ed01906f77a52a"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-audio.js",
-                "sha256": "1ad92de34e5132717bc2caa94ee23b1690f0122f2e70ae9460d30a1853753024"
-              }
-            ]
-          },
-          "valueSha256": "5ade781917c4a8625596d7fa10753fdfcaed88e4ca5ef79dd66d927b1f77867b",
-          "file": "app/ui-catalogs/en.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         },
         "zh-Hans": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "listening records",
-          "trigger": "empty listening history",
-          "classifications": [
-            "C",
-            "D"
-          ],
-          "decision": "preserve",
-          "rationale": "Remove generic encouragement; creation action remains in the listening controls.",
-          "exposure": "source-inspected; historical GET-218 browser evidence only",
-          "evidence": {
-            "file": "docs/verification/get-218/copy-decisions.json",
-            "index": 69,
-            "recordSha256": "a91a0e99876600d2d792c9440d2a6486be4a69ffdd219a1a64f0da1443585001"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-audio.js",
-                "sha256": "1ad92de34e5132717bc2caa94ee23b1690f0122f2e70ae9460d30a1853753024"
-              }
-            ]
-          },
-          "valueSha256": "3fff4394290c1c7fcceec4131cb4f085cd835ebd2d24b9b67d90a9a9d725b952",
-          "file": "app/ui-catalogs/zh-Hans.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         },
         "zh-Hant": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "listening records",
-          "trigger": "empty listening history",
-          "classifications": [
-            "C",
-            "D"
-          ],
-          "decision": "preserve",
-          "rationale": "Remove generic encouragement; creation action remains in the listening controls.",
-          "exposure": "source-inspected; historical GET-218 browser evidence only",
-          "evidence": {
-            "file": "docs/verification/get-218/copy-decisions.json",
-            "index": 70,
-            "recordSha256": "3bc4eaacaa8f82d5dc5070894d909c05ee149c764e82dcc6107fde7cc25fb525"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-audio.js",
-                "sha256": "1ad92de34e5132717bc2caa94ee23b1690f0122f2e70ae9460d30a1853753024"
-              }
-            ]
-          },
-          "valueSha256": "0fbfaeecf8ff6ed9e5e75173b92e0fe77c5f0838ef888973741ae8193351900d",
-          "file": "app/ui-catalogs/zh-Hant.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "listening records",
-          "trigger": "empty listening history",
-          "classifications": [
-            "C",
-            "D"
-          ],
-          "decision": "preserve",
-          "rationale": "Remove generic encouragement; creation action remains in the listening controls.",
-          "exposure": "source-inspected; historical GET-218 browser evidence only",
-          "evidence": {
-            "file": "docs/verification/get-218/copy-decisions.json",
-            "index": 71,
-            "recordSha256": "cd5d9939e4e5153f5d72e75090037d05a64580ff29c3e521eb6bb79b46730488"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-audio.js",
-                "sha256": "1ad92de34e5132717bc2caa94ee23b1690f0122f2e70ae9460d30a1853753024"
-              }
-            ]
-          },
-          "valueSha256": "48fa2f2bedce100281fb96e9442c2d18eb95bf7886ddd0ff9636107f4ea0ca72",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -124853,7 +124795,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 229,
+          "line": 233,
           "column": 184
         }
       ],
@@ -249012,10 +248954,10 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:231:187",
+      "id": "candidate:app/reader-audio.js:235:285",
       "file": "app/reader-audio.js",
-      "line": 231,
-      "column": 187,
+      "line": 235,
+      "column": 285,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。",
@@ -264640,9 +264582,29 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:8:177",
+      "id": "candidate:server/audio-backup.mjs:9:370",
       "file": "server/audio-backup.mjs",
-      "line": 8,
+      "line": 9,
+      "column": 370,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "备份声音偏好无效。",
+      "sha256": "7315edde5fc384ed45254618b5efcbdb10e4f69987bc97a3e8a53a19c8b53190",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-backup.mjs:13:177",
+      "file": "server/audio-backup.mjs",
+      "line": 13,
       "column": 177,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264660,9 +264622,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:13:408",
+      "id": "candidate:server/audio-backup.mjs:18:408",
       "file": "server/audio-backup.mjs",
-      "line": 13,
+      "line": 18,
       "column": 408,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264680,9 +264642,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:14:127",
+      "id": "candidate:server/audio-backup.mjs:20:127",
       "file": "server/audio-backup.mjs",
-      "line": 14,
+      "line": 20,
       "column": 127,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264700,9 +264662,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:15:116",
+      "id": "candidate:server/audio-backup.mjs:21:116",
       "file": "server/audio-backup.mjs",
-      "line": 15,
+      "line": 21,
       "column": 116,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264720,9 +264682,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:17:78",
+      "id": "candidate:server/audio-backup.mjs:23:78",
       "file": "server/audio-backup.mjs",
-      "line": 17,
+      "line": 23,
       "column": 78,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264740,9 +264702,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:18:147",
+      "id": "candidate:server/audio-backup.mjs:24:147",
       "file": "server/audio-backup.mjs",
-      "line": 18,
+      "line": 24,
       "column": 147,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264760,9 +264722,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:19:211",
+      "id": "candidate:server/audio-backup.mjs:25:211",
       "file": "server/audio-backup.mjs",
-      "line": 19,
+      "line": 25,
       "column": 211,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264780,9 +264742,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:19:354",
+      "id": "candidate:server/audio-backup.mjs:25:354",
       "file": "server/audio-backup.mjs",
-      "line": 19,
+      "line": 25,
       "column": 354,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264800,9 +264762,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:21:136",
+      "id": "candidate:server/audio-backup.mjs:27:136",
       "file": "server/audio-backup.mjs",
-      "line": 21,
+      "line": 27,
       "column": 136,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264820,9 +264782,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:23:219",
+      "id": "candidate:server/audio-backup.mjs:29:219",
       "file": "server/audio-backup.mjs",
-      "line": 23,
+      "line": 29,
       "column": 219,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264840,9 +264802,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:23:456",
+      "id": "candidate:server/audio-backup.mjs:29:456",
       "file": "server/audio-backup.mjs",
-      "line": 23,
+      "line": 29,
       "column": 456,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264860,9 +264822,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:23:590",
+      "id": "candidate:server/audio-backup.mjs:29:590",
       "file": "server/audio-backup.mjs",
-      "line": 23,
+      "line": 29,
       "column": 590,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264880,9 +264842,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:24:141",
+      "id": "candidate:server/audio-backup.mjs:30:141",
       "file": "server/audio-backup.mjs",
-      "line": 24,
+      "line": 30,
       "column": 141,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264900,9 +264862,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:27:93",
+      "id": "candidate:server/audio-backup.mjs:33:93",
       "file": "server/audio-backup.mjs",
-      "line": 27,
+      "line": 33,
       "column": 93,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264920,10 +264882,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:28:152",
+      "id": "candidate:server/audio-backup.mjs:34:126",
       "file": "server/audio-backup.mjs",
-      "line": 28,
-      "column": 152,
+      "line": 34,
+      "column": 126,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "声音片段无效。",
@@ -264940,10 +264902,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:28:249",
+      "id": "candidate:server/audio-backup.mjs:34:223",
       "file": "server/audio-backup.mjs",
-      "line": 28,
-      "column": 249,
+      "line": 34,
+      "column": 223,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "声音格式不一致。",
@@ -264960,9 +264922,49 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:30:205",
+      "id": "candidate:server/audio-backup.mjs:35:118",
       "file": "server/audio-backup.mjs",
-      "line": 30,
+      "line": 35,
+      "column": 118,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "声音文件摘要不一致。",
+      "sha256": "cc4e81fb96d9d62cfa65fa55797a65be3b3216ba8c7b3fe6a225d65d4bbc0db6",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-backup.mjs:36:527",
+      "file": "server/audio-backup.mjs",
+      "line": 36,
+      "column": 527,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然声音的模型或出处无效。",
+      "sha256": "4877c5df0e5c9039437fbf249801088090efd10e97a6f9c96303f9d68906b264",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-backup.mjs:38:205",
+      "file": "server/audio-backup.mjs",
+      "line": 38,
       "column": 205,
       "kind": "js-cjk-literal",
       "property": null,
@@ -264980,9 +264982,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:32:69",
+      "id": "candidate:server/audio-backup.mjs:40:69",
       "file": "server/audio-backup.mjs",
-      "line": 32,
+      "line": 40,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265000,9 +265002,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:35:234",
+      "id": "candidate:server/audio-backup.mjs:43:234",
       "file": "server/audio-backup.mjs",
-      "line": 35,
+      "line": 43,
       "column": 234,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265020,9 +265022,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:47:325",
+      "id": "candidate:server/audio-backup.mjs:55:325",
       "file": "server/audio-backup.mjs",
-      "line": 47,
+      "line": 55,
       "column": 325,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265040,29 +265042,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:50:330",
+      "id": "candidate:server/audio-backup.mjs:59:194",
       "file": "server/audio-backup.mjs",
-      "line": 50,
-      "column": 330,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "备份声音偏好无效。",
-      "sha256": "7315edde5fc384ed45254618b5efcbdb10e4f69987bc97a3e8a53a19c8b53190",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/audio-backup.mjs:51:194",
-      "file": "server/audio-backup.mjs",
-      "line": 51,
+      "line": 59,
       "column": 194,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265080,9 +265062,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:52:366",
+      "id": "candidate:server/audio-backup.mjs:60:366",
       "file": "server/audio-backup.mjs",
-      "line": 52,
+      "line": 60,
       "column": 366,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265100,9 +265082,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-backup.mjs:53:127",
+      "id": "candidate:server/audio-backup.mjs:61:127",
       "file": "server/audio-backup.mjs",
-      "line": 53,
+      "line": 61,
       "column": 127,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265120,9 +265102,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:14:34",
+      "id": "candidate:server/audio-content.mjs:15:34",
       "file": "server/audio-content.mjs",
-      "line": 14,
+      "line": 15,
       "column": 34,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265140,9 +265122,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:29:78",
+      "id": "candidate:server/audio-content.mjs:30:78",
       "file": "server/audio-content.mjs",
-      "line": 29,
+      "line": 30,
       "column": 78,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265160,9 +265142,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:34:37",
+      "id": "candidate:server/audio-content.mjs:35:37",
       "file": "server/audio-content.mjs",
-      "line": 34,
+      "line": 35,
       "column": 37,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265180,9 +265162,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:41:73",
+      "id": "candidate:server/audio-content.mjs:43:73",
       "file": "server/audio-content.mjs",
-      "line": 41,
+      "line": 43,
       "column": 73,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265200,9 +265182,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:42:69",
+      "id": "candidate:server/audio-content.mjs:44:69",
       "file": "server/audio-content.mjs",
-      "line": 42,
+      "line": 44,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265220,9 +265202,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:44:101",
+      "id": "candidate:server/audio-content.mjs:46:101",
       "file": "server/audio-content.mjs",
-      "line": 44,
+      "line": 46,
       "column": 101,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265240,9 +265222,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:47:76",
+      "id": "candidate:server/audio-content.mjs:49:76",
       "file": "server/audio-content.mjs",
-      "line": 47,
+      "line": 49,
       "column": 76,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265260,9 +265242,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:51:103",
+      "id": "candidate:server/audio-content.mjs:53:103",
       "file": "server/audio-content.mjs",
-      "line": 51,
+      "line": 53,
       "column": 103,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265280,9 +265262,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:53:60",
+      "id": "candidate:server/audio-content.mjs:56:60",
       "file": "server/audio-content.mjs",
-      "line": 53,
+      "line": 56,
       "column": 60,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265300,9 +265282,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:55:212",
+      "id": "candidate:server/audio-content.mjs:58:212",
       "file": "server/audio-content.mjs",
-      "line": 55,
+      "line": 58,
       "column": 212,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265320,9 +265302,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:56:52",
+      "id": "candidate:server/audio-content.mjs:59:52",
       "file": "server/audio-content.mjs",
-      "line": 56,
+      "line": 59,
       "column": 52,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265340,9 +265322,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:67:84",
+      "id": "candidate:server/audio-content.mjs:70:84",
       "file": "server/audio-content.mjs",
-      "line": 67,
+      "line": 70,
       "column": 84,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265360,9 +265342,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:71:60",
+      "id": "candidate:server/audio-content.mjs:74:60",
       "file": "server/audio-content.mjs",
-      "line": 71,
+      "line": 74,
       "column": 60,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265380,9 +265362,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:83:160",
+      "id": "candidate:server/audio-content.mjs:86:160",
       "file": "server/audio-content.mjs",
-      "line": 83,
+      "line": 86,
       "column": 160,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265400,9 +265382,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:85:94",
+      "id": "candidate:server/audio-content.mjs:88:94",
       "file": "server/audio-content.mjs",
-      "line": 85,
+      "line": 88,
       "column": 94,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265420,9 +265402,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:90:107",
+      "id": "candidate:server/audio-content.mjs:93:107",
       "file": "server/audio-content.mjs",
-      "line": 90,
+      "line": 93,
       "column": 107,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265440,9 +265422,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:93:225",
+      "id": "candidate:server/audio-content.mjs:96:225",
       "file": "server/audio-content.mjs",
-      "line": 93,
+      "line": 96,
       "column": 225,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265460,9 +265442,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:94:58",
+      "id": "candidate:server/audio-content.mjs:97:58",
       "file": "server/audio-content.mjs",
-      "line": 94,
+      "line": 97,
       "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265480,9 +265462,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-content.mjs:95:180",
+      "id": "candidate:server/audio-content.mjs:98:180",
       "file": "server/audio-content.mjs",
-      "line": 95,
+      "line": 98,
       "column": 180,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265540,10 +265522,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:23:325",
+      "id": "candidate:server/audio-provider.mjs:23:355",
       "file": "server/audio-provider.mjs",
       "line": 23,
-      "column": 325,
+      "column": 355,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "朗读文字或声音无效。",
@@ -265800,9 +265782,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:8:55",
+      "id": "candidate:server/audio-service.mjs:9:55",
       "file": "server/audio-service.mjs",
-      "line": 8,
+      "line": 9,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265820,9 +265802,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:9:29",
+      "id": "candidate:server/audio-service.mjs:10:29",
       "file": "server/audio-service.mjs",
-      "line": 9,
+      "line": 10,
       "column": 29,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265840,9 +265822,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:11:99",
+      "id": "candidate:server/audio-service.mjs:12:99",
       "file": "server/audio-service.mjs",
-      "line": 11,
+      "line": 12,
       "column": 99,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265860,9 +265842,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:14:489",
+      "id": "candidate:server/audio-service.mjs:15:489",
       "file": "server/audio-service.mjs",
-      "line": 14,
+      "line": 15,
       "column": 489,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265880,9 +265862,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:20:206",
+      "id": "candidate:server/audio-service.mjs:21:206",
       "file": "server/audio-service.mjs",
-      "line": 20,
+      "line": 21,
       "column": 206,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265900,9 +265882,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:27:174",
+      "id": "candidate:server/audio-service.mjs:30:174",
       "file": "server/audio-service.mjs",
-      "line": 27,
+      "line": 30,
       "column": 174,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265920,9 +265902,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:27:310",
+      "id": "candidate:server/audio-service.mjs:30:310",
       "file": "server/audio-service.mjs",
-      "line": 27,
+      "line": 30,
       "column": 310,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265940,9 +265922,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:27:449",
+      "id": "candidate:server/audio-service.mjs:30:449",
       "file": "server/audio-service.mjs",
-      "line": 27,
+      "line": 30,
       "column": 449,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265960,9 +265942,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:28:127",
+      "id": "candidate:server/audio-service.mjs:31:127",
       "file": "server/audio-service.mjs",
-      "line": 28,
+      "line": 31,
       "column": 127,
       "kind": "js-cjk-literal",
       "property": null,
@@ -265980,9 +265962,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:32:194",
+      "id": "candidate:server/audio-service.mjs:35:194",
       "file": "server/audio-service.mjs",
-      "line": 32,
+      "line": 35,
       "column": 194,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266000,9 +265982,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:40:67",
+      "id": "candidate:server/audio-service.mjs:43:67",
       "file": "server/audio-service.mjs",
-      "line": 40,
+      "line": 43,
       "column": 67,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266020,9 +266002,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:48:282",
+      "id": "candidate:server/audio-service.mjs:51:282",
       "file": "server/audio-service.mjs",
-      "line": 48,
+      "line": 51,
       "column": 282,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266040,9 +266022,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:58:81",
+      "id": "candidate:server/audio-service.mjs:61:81",
       "file": "server/audio-service.mjs",
-      "line": 58,
+      "line": 61,
       "column": 81,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266060,9 +266042,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:66:162",
+      "id": "candidate:server/audio-service.mjs:69:162",
       "file": "server/audio-service.mjs",
-      "line": 66,
+      "line": 69,
       "column": 162,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266080,9 +266062,29 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:70:477",
+      "id": "candidate:server/audio-service.mjs:70:141",
       "file": "server/audio-service.mjs",
       "line": 70,
+      "column": 141,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "声音配置已变化，请重新选择。",
+      "sha256": "f582af2413ea71c548af4717a196a7aca51e2a1fd7dc0faf2cd833ba1c24eea3",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-service.mjs:74:477",
+      "file": "server/audio-service.mjs",
+      "line": 74,
       "column": 477,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266100,10 +266102,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:74:192",
+      "id": "candidate:server/audio-service.mjs:78:228",
       "file": "server/audio-service.mjs",
-      "line": 74,
-      "column": 192,
+      "line": 78,
+      "column": 228,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "声音服务已关闭。",
@@ -266120,10 +266122,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:74:331",
+      "id": "candidate:server/audio-service.mjs:78:367",
       "file": "server/audio-service.mjs",
-      "line": 74,
-      "column": 331,
+      "line": 78,
+      "column": 367,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "请求标识无效。",
@@ -266140,9 +266142,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:75:403",
+      "id": "candidate:server/audio-service.mjs:79:403",
       "file": "server/audio-service.mjs",
-      "line": 75,
+      "line": 79,
       "column": 403,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266160,9 +266162,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:76:67",
+      "id": "candidate:server/audio-service.mjs:80:67",
       "file": "server/audio-service.mjs",
-      "line": 76,
+      "line": 80,
       "column": 67,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266180,9 +266182,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:77:50",
+      "id": "candidate:server/audio-service.mjs:81:50",
       "file": "server/audio-service.mjs",
-      "line": 77,
+      "line": 81,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266200,9 +266202,29 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:81:194",
+      "id": "candidate:server/audio-service.mjs:82:303",
       "file": "server/audio-service.mjs",
-      "line": 81,
+      "line": 82,
+      "column": 303,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然朗读需要明确的原文或译文选区。",
+      "sha256": "10376cd53e1018d18660e5e20fcb43269b71879aa5cf432f2dd6e20af8ca20b5",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-service.mjs:86:194",
+      "file": "server/audio-service.mjs",
+      "line": 86,
       "column": 194,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266220,9 +266242,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:82:65",
+      "id": "candidate:server/audio-service.mjs:87:65",
       "file": "server/audio-service.mjs",
-      "line": 82,
+      "line": 87,
       "column": 65,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266240,9 +266262,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:83:105",
+      "id": "candidate:server/audio-service.mjs:88:105",
       "file": "server/audio-service.mjs",
-      "line": 83,
+      "line": 88,
       "column": 105,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266260,9 +266282,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:83:197",
+      "id": "candidate:server/audio-service.mjs:88:197",
       "file": "server/audio-service.mjs",
-      "line": 83,
+      "line": 88,
       "column": 197,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266280,9 +266302,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:84:88",
+      "id": "candidate:server/audio-service.mjs:89:88",
       "file": "server/audio-service.mjs",
-      "line": 84,
+      "line": 89,
       "column": 88,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266300,9 +266322,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:85:207",
+      "id": "candidate:server/audio-service.mjs:90:207",
       "file": "server/audio-service.mjs",
-      "line": 85,
+      "line": 90,
       "column": 207,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266320,9 +266342,29 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:94:95",
+      "id": "candidate:server/audio-service.mjs:90:390",
       "file": "server/audio-service.mjs",
-      "line": 94,
+      "line": 90,
+      "column": 390,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然声音配置尚未准备好。",
+      "sha256": "16975f63d6196b596ed9eb85dcaaba82330ab0dd3d51650cef6200c818f1b500",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-service.mjs:99:95",
+      "file": "server/audio-service.mjs",
+      "line": 99,
       "column": 95,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266340,9 +266382,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:100:48",
+      "id": "candidate:server/audio-service.mjs:105:48",
       "file": "server/audio-service.mjs",
-      "line": 100,
+      "line": 105,
       "column": 48,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266360,9 +266402,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:109:266",
+      "id": "candidate:server/audio-service.mjs:114:266",
       "file": "server/audio-service.mjs",
-      "line": 109,
+      "line": 114,
       "column": 266,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266380,9 +266422,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:109:385",
+      "id": "candidate:server/audio-service.mjs:114:385",
       "file": "server/audio-service.mjs",
-      "line": 109,
+      "line": 114,
       "column": 385,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266400,10 +266442,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:110:268",
+      "id": "candidate:server/audio-service.mjs:115:234",
       "file": "server/audio-service.mjs",
-      "line": 110,
-      "column": 268,
+      "line": 115,
+      "column": 234,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "声音不可用。",
@@ -266420,10 +266462,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:110:414",
+      "id": "candidate:server/audio-service.mjs:115:380",
       "file": "server/audio-service.mjs",
-      "line": 110,
-      "column": 414,
+      "line": 115,
+      "column": 380,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "播放速度无效。",
@@ -266440,10 +266482,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:110:531",
+      "id": "candidate:server/audio-service.mjs:115:497",
       "file": "server/audio-service.mjs",
-      "line": 110,
-      "column": 531,
+      "line": 115,
+      "column": 497,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "跟随设置无效。",
@@ -266460,9 +266502,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:111:357",
+      "id": "candidate:server/audio-service.mjs:116:357",
       "file": "server/audio-service.mjs",
-      "line": 111,
+      "line": 116,
       "column": 357,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266480,9 +266522,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:112:96",
+      "id": "candidate:server/audio-service.mjs:117:96",
       "file": "server/audio-service.mjs",
-      "line": 112,
+      "line": 117,
       "column": 96,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266500,9 +266542,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:112:249",
+      "id": "candidate:server/audio-service.mjs:117:249",
       "file": "server/audio-service.mjs",
-      "line": 112,
+      "line": 117,
       "column": 249,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266520,9 +266562,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:112:364",
+      "id": "candidate:server/audio-service.mjs:117:364",
       "file": "server/audio-service.mjs",
-      "line": 112,
+      "line": 117,
       "column": 364,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266540,9 +266582,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:112:464",
+      "id": "candidate:server/audio-service.mjs:117:464",
       "file": "server/audio-service.mjs",
-      "line": 112,
+      "line": 117,
       "column": 464,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266560,9 +266602,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:112:847",
+      "id": "candidate:server/audio-service.mjs:117:847",
       "file": "server/audio-service.mjs",
-      "line": 112,
+      "line": 117,
       "column": 847,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266580,9 +266622,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:115:202",
+      "id": "candidate:server/audio-service.mjs:120:202",
       "file": "server/audio-service.mjs",
-      "line": 115,
+      "line": 120,
       "column": 202,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266600,9 +266642,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:115:284",
+      "id": "candidate:server/audio-service.mjs:120:284",
       "file": "server/audio-service.mjs",
-      "line": 115,
+      "line": 120,
       "column": 284,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266620,9 +266662,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:117:231",
+      "id": "candidate:server/audio-service.mjs:122:231",
       "file": "server/audio-service.mjs",
-      "line": 117,
+      "line": 122,
       "column": 231,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266640,9 +266682,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:117:369",
+      "id": "candidate:server/audio-service.mjs:122:369",
       "file": "server/audio-service.mjs",
-      "line": 117,
+      "line": 122,
       "column": 369,
       "kind": "js-cjk-literal",
       "property": null,
@@ -266660,9 +266702,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:118:314",
+      "id": "candidate:server/audio-service.mjs:123:314",
       "file": "server/audio-service.mjs",
-      "line": 118,
+      "line": 123,
       "column": 314,
       "kind": "js-cjk-literal",
       "property": null,
@@ -281840,10 +281882,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:203",
+      "id": "candidate:server/media-config.mjs:5:243",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 203,
+      "line": 5,
+      "column": 243,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "温暖",
@@ -281860,10 +281902,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:220",
+      "id": "candidate:server/media-config.mjs:5:260",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 220,
+      "line": 5,
+      "column": 260,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "平静地读，适合长一些的段落",
@@ -281880,10 +281922,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:256",
+      "id": "candidate:server/media-config.mjs:5:296",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 256,
+      "line": 5,
+      "column": 296,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "清晰",
@@ -281900,10 +281942,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:273",
+      "id": "candidate:server/media-config.mjs:5:313",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 273,
+      "line": 5,
+      "column": 313,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "条理清楚，适合讲解",
@@ -281920,10 +281962,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:303",
+      "id": "candidate:server/media-config.mjs:5:343",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 303,
+      "line": 5,
+      "column": 343,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "轻快",
@@ -281940,10 +281982,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:320",
+      "id": "candidate:server/media-config.mjs:5:360",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 320,
+      "line": 5,
+      "column": 360,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "语气轻松，适合对话",
@@ -281960,10 +282002,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:350",
+      "id": "candidate:server/media-config.mjs:5:390",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 350,
+      "line": 5,
+      "column": 390,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "沉稳",
@@ -281980,10 +282022,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:4:367",
+      "id": "candidate:server/media-config.mjs:5:407",
       "file": "server/media-config.mjs",
-      "line": 4,
-      "column": 367,
+      "line": 5,
+      "column": 407,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "声音坚定，节奏从容",
@@ -282720,9 +282762,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:108:26",
+      "id": "candidate:server/narration-providers.mjs:109:26",
       "file": "server/narration-providers.mjs",
-      "line": 108,
+      "line": 109,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282740,9 +282782,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:116:28",
+      "id": "candidate:server/narration-providers.mjs:117:28",
       "file": "server/narration-providers.mjs",
-      "line": 116,
+      "line": 117,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282760,9 +282802,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:119:28",
+      "id": "candidate:server/narration-providers.mjs:120:28",
       "file": "server/narration-providers.mjs",
-      "line": 119,
+      "line": 120,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282780,9 +282822,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:122:28",
+      "id": "candidate:server/narration-providers.mjs:123:28",
       "file": "server/narration-providers.mjs",
-      "line": 122,
+      "line": 123,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282800,9 +282842,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:125:26",
+      "id": "candidate:server/narration-providers.mjs:126:26",
       "file": "server/narration-providers.mjs",
-      "line": 125,
+      "line": 126,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282820,9 +282862,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:131:69",
+      "id": "candidate:server/narration-providers.mjs:132:69",
       "file": "server/narration-providers.mjs",
-      "line": 131,
+      "line": 132,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282840,9 +282882,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:134:26",
+      "id": "candidate:server/narration-providers.mjs:135:26",
       "file": "server/narration-providers.mjs",
-      "line": 134,
+      "line": 135,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282860,9 +282902,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:139:26",
+      "id": "candidate:server/narration-providers.mjs:140:26",
       "file": "server/narration-providers.mjs",
-      "line": 139,
+      "line": 140,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282880,9 +282922,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:166:26",
+      "id": "candidate:server/narration-providers.mjs:167:26",
       "file": "server/narration-providers.mjs",
-      "line": 166,
+      "line": 167,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282900,9 +282942,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:170:26",
+      "id": "candidate:server/narration-providers.mjs:171:26",
       "file": "server/narration-providers.mjs",
-      "line": 170,
+      "line": 171,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282920,9 +282962,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:195:26",
+      "id": "candidate:server/narration-providers.mjs:197:26",
       "file": "server/narration-providers.mjs",
-      "line": 195,
+      "line": 197,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282940,9 +282982,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:203:28",
+      "id": "candidate:server/narration-providers.mjs:205:28",
       "file": "server/narration-providers.mjs",
-      "line": 203,
+      "line": 205,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282960,9 +283002,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:206:28",
+      "id": "candidate:server/narration-providers.mjs:208:28",
       "file": "server/narration-providers.mjs",
-      "line": 206,
+      "line": 208,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -282980,9 +283022,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:209:26",
+      "id": "candidate:server/narration-providers.mjs:211:26",
       "file": "server/narration-providers.mjs",
-      "line": 209,
+      "line": 211,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283000,9 +283042,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:215:26",
+      "id": "candidate:server/narration-providers.mjs:217:26",
       "file": "server/narration-providers.mjs",
-      "line": 215,
+      "line": 217,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283020,9 +283062,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:220:168",
+      "id": "candidate:server/narration-providers.mjs:222:168",
       "file": "server/narration-providers.mjs",
-      "line": 220,
+      "line": 222,
       "column": 168,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283040,9 +283082,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:223:47",
+      "id": "candidate:server/narration-providers.mjs:225:47",
       "file": "server/narration-providers.mjs",
-      "line": 223,
+      "line": 225,
       "column": 47,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283060,9 +283102,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:226:69",
+      "id": "candidate:server/narration-providers.mjs:228:69",
       "file": "server/narration-providers.mjs",
-      "line": 226,
+      "line": 228,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283080,9 +283122,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:253:26",
+      "id": "candidate:server/narration-providers.mjs:254:26",
       "file": "server/narration-providers.mjs",
-      "line": 253,
+      "line": 254,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283100,9 +283142,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:257:26",
+      "id": "candidate:server/narration-providers.mjs:258:26",
       "file": "server/narration-providers.mjs",
-      "line": 257,
+      "line": 258,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283120,9 +283162,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:290:26",
+      "id": "candidate:server/narration-providers.mjs:292:26",
       "file": "server/narration-providers.mjs",
-      "line": 290,
+      "line": 292,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283140,9 +283182,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:298:28",
+      "id": "candidate:server/narration-providers.mjs:300:28",
       "file": "server/narration-providers.mjs",
-      "line": 298,
+      "line": 300,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283160,9 +283202,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:301:28",
+      "id": "candidate:server/narration-providers.mjs:303:28",
       "file": "server/narration-providers.mjs",
-      "line": 301,
+      "line": 303,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283180,9 +283222,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:304:26",
+      "id": "candidate:server/narration-providers.mjs:306:26",
       "file": "server/narration-providers.mjs",
-      "line": 304,
+      "line": 306,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283200,9 +283242,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:310:26",
+      "id": "candidate:server/narration-providers.mjs:312:26",
       "file": "server/narration-providers.mjs",
-      "line": 310,
+      "line": 312,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283220,9 +283262,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:315:69",
+      "id": "candidate:server/narration-providers.mjs:317:69",
       "file": "server/narration-providers.mjs",
-      "line": 315,
+      "line": 317,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283240,9 +283282,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:343:26",
+      "id": "candidate:server/narration-providers.mjs:345:26",
       "file": "server/narration-providers.mjs",
-      "line": 343,
+      "line": 345,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283260,9 +283302,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:347:26",
+      "id": "candidate:server/narration-providers.mjs:349:26",
       "file": "server/narration-providers.mjs",
-      "line": 347,
+      "line": 349,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283280,9 +283322,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:372:26",
+      "id": "candidate:server/narration-providers.mjs:374:26",
       "file": "server/narration-providers.mjs",
-      "line": 372,
+      "line": 374,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283300,9 +283342,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:402:26",
+      "id": "candidate:server/narration-providers.mjs:405:26",
       "file": "server/narration-providers.mjs",
-      "line": 402,
+      "line": 405,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283320,34 +283362,14 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:411:28",
+      "id": "candidate:server/narration-providers.mjs:414:28",
       "file": "server/narration-providers.mjs",
-      "line": 411,
+      "line": 414,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "Fish Audio 模型配置错误，请确认使用 drama-3。",
       "sha256": "e582c6f79f18d5f25043602b69d5e261e42e7dee97dabf8f22d168227cdaa29e",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/narration-providers.mjs:415:28",
-      "file": "server/narration-providers.mjs",
-      "line": 415,
-      "column": 28,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "Fish Audio API key 无效。",
-      "sha256": "7c331c181378bb49ebc189111631da5e091ae4408fa1afe91a4f77c942f875b7",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -283366,6 +283388,26 @@
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "Fish Audio API key 无效。",
+      "sha256": "7c331c181378bb49ebc189111631da5e091ae4408fa1afe91a4f77c942f875b7",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/narration-providers.mjs:421:28",
+      "file": "server/narration-providers.mjs",
+      "line": 421,
+      "column": 28,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "Fish Audio 请求过于频繁。",
       "sha256": "eb662b9e9033692d219aa549b880de8bee6636bcf9033f43681d208887e7ad10",
       "protected": false,
@@ -283380,9 +283422,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:421:26",
+      "id": "candidate:server/narration-providers.mjs:424:26",
       "file": "server/narration-providers.mjs",
-      "line": 421,
+      "line": 424,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283400,9 +283442,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:426:69",
+      "id": "candidate:server/narration-providers.mjs:429:69",
       "file": "server/narration-providers.mjs",
-      "line": 426,
+      "line": 429,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283420,9 +283462,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:444:51",
+      "id": "candidate:server/narration-providers.mjs:447:51",
       "file": "server/narration-providers.mjs",
-      "line": 444,
+      "line": 447,
       "column": 51,
       "kind": "js-cjk-literal",
       "property": null,
@@ -283588,6 +283630,66 @@
       "property": null,
       "value": "轻声",
       "sha256": "67436511c30542f0caa80c5e487d97d60c7463e78dd3fb6541cb654b46959214",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/native-audio-text.mjs:18:23",
+      "file": "server/native-audio-text.mjs",
+      "line": 18,
+      "column": 23,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "[插图：",
+      "sha256": "ca6d57c07c96fdd34df56e49d594250822db06ef157d9ab80123410f21b7a176",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/native-audio-text.mjs:28:99",
+      "file": "server/native-audio-text.mjs",
+      "line": 28,
+      "column": 99,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "原生朗读格式无效。",
+      "sha256": "52090f69c9b5b76d375760361308e2bdccbe9b4bec82b299091530ddfd94bfbd",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/native-audio-text.mjs:29:180",
+      "file": "server/native-audio-text.mjs",
+      "line": 29,
+      "column": 180,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "原生朗读需要明确的原文或译文选区。",
+      "sha256": "f1997f0a9a3b289d94c55048a30728d15dc393d857718f35b60700f2d3da7b01",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -283828,6 +283930,326 @@
       "property": null,
       "value": "阅读副本已过期，请重新下载",
       "sha256": "64bc84e266a97f68d56568123ba1a844146002b364de5f236b0431925b762573",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-config.mjs:12:35",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "column": 35,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然朗读 · 自动选择",
+      "sha256": "8fbe87fca5a5bb124d1e9c17598865745e06dc2ec17dd96bfbe50c1a0d89943b",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-config.mjs:12:148",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "column": 148,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然朗读 · Qwen",
+      "sha256": "d1800f8a2b7c7f9851096073a0943bc002360048b9be8c157761b1d329d94042",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-config.mjs:12:170",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "column": 170,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然朗读 · MiniMax",
+      "sha256": "605c427e7c2dabe2acb8edfd6968024e7ffbee6904330e01c0336d5651efe9c2",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-config.mjs:12:198",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "column": 198,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然朗读 · ElevenLabs",
+      "sha256": "d5c6d8159b95a99bd7bde408fe503dd24adc780f3e3b70019368c4c525c0410c",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:9:84",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 9,
+      "column": 84,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然声音文件无效。",
+      "sha256": "a3bec4daca3018f7d25316247a03b4e60a0f27493c27ba4032942edfd91b0701",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:15:19",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 15,
+      "column": 19,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然声音文件格式无效。",
+      "sha256": "c370eb1ea11430c330640d10f172d6f6d434244ea615b83b9eebcb173d0ce9b0",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:17:87",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 17,
+      "column": 87,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "ElevenLabs 额度不足。",
+      "sha256": "016ccbe6de1049c00d31a48d98cb537b9008b46c7b032be142c85b528247e40d",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:17:135",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 17,
+      "column": 135,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "ElevenLabs 凭据无法使用。",
+      "sha256": "305e4d4ade8558c9ac69ee843dd064b0abe57c8df35e9a2826dd11eb38e9f5e7",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:17:156",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 17,
+      "column": 156,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "ElevenLabs 声音未能准备好，请稍后重试。",
+      "sha256": "b36ead79d0ae08a14a6d370b8f52f63d8f729175819c258f09694599c667f28c",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:24:28",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 24,
+      "column": 28,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "ElevenLabs 尚未配置。",
+      "sha256": "a6e9f1eb7fce17397bf44e617c4f9f4d92c9e31877d973228dcc011d13520baf",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:25:114",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 25,
+      "column": 114,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "朗读文字或声音无效。",
+      "sha256": "a7f43f916731d912a613e662ea9f1c789e0e1fdaf418318a573b736085da60dd",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:26:82",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 26,
+      "column": 82,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "当前 ElevenLabs 模型不支持对话声音连接。",
+      "sha256": "f751d2ab09db413cec3990fa1a956b0fa06a71c6299adfb6db44fd220a0103e9",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:27:58",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 27,
+      "column": 58,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "当前运行环境不支持自然声音连接。",
+      "sha256": "7221c16907352a7baa8faec7c088d39effc25f62821efd1dd37144b03d3cf6bf",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:60:65",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 60,
+      "column": 65,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "指定的自然声音服务未配置。",
+      "sha256": "a69952f577392c60e1bfa3064488876de014fc6da77430dcb090b74be29e13c8",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:66:60",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 66,
+      "column": 60,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "朗读文字或声音无效。",
+      "sha256": "a7f43f916731d912a613e662ea9f1c789e0e1fdaf418318a573b736085da60dd",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/natural-speech-provider.mjs:69:157",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 69,
+      "column": 157,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "自然朗读只支持一段来源文字。",
+      "sha256": "5f23dece891b268b3890289c9cd7c7620dde19e8dca8f76f81e5382e32653ed7",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -311809,7 +312231,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 212,
+      "line": 211,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -311817,7 +312239,31 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 212,
+      "line": 211,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 215,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 216,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 216,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -311825,7 +312271,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 235,
+      "line": 239,
       "expression": "'sessions/'+id",
       "fragments": [
         "sessions/"
@@ -311835,7 +312281,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 235,
+      "line": 239,
       "expression": "s.position?.clipIndex||0",
       "fragments": [],
       "unresolved": true
@@ -311843,7 +312289,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 236,
+      "line": 240,
       "expression": "'guides/'+job.id",
       "fragments": [
         "guides/"
@@ -311853,7 +312299,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 236,
+      "line": 240,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -311863,7 +312309,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 247,
+      "line": 251,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -311871,7 +312317,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 252,
+      "line": 256,
       "expression": "'/api/audio/clips/'+active.clips[index].id",
       "fragments": [
         "/api/audio/clips/"
@@ -311881,7 +312327,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 252,
+      "line": 256,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -311889,7 +312335,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 252,
+      "line": 256,
       "expression": "'leafhour-'+(index+1)",
       "fragments": [
         "leafhour-"
@@ -311899,7 +312345,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 252,
+      "line": 256,
       "expression": "'dialogues/'+active.dialogueId",
       "fragments": [
         "dialogues/"
@@ -311909,7 +312355,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 273,
+      "line": 277,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -320465,48 +320911,24 @@
     {
       "kind": "computed-member",
       "file": "server/audio-backup.mjs",
-      "line": 23,
+      "line": 9,
+      "expression": "k",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 9,
+      "expression": "k",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 29,
       "expression": "0",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/audio-backup.mjs",
-      "line": 28,
-      "expression": "i",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/audio-backup.mjs",
-      "line": 30,
-      "expression": "i",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/audio-backup.mjs",
-      "line": 32,
-      "expression": "i",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/audio-backup.mjs",
-      "line": 32,
-      "expression": "i",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/audio-backup.mjs",
-      "line": 32,
-      "expression": "index",
       "fragments": [],
       "unresolved": true
     },
@@ -320519,25 +320941,59 @@
       "unresolved": true
     },
     {
+      "kind": "concatenation",
+      "file": "server/audio-backup.mjs",
+      "line": 36,
+      "expression": "'natural-'+c.provider",
+      "fragments": [
+        "natural-"
+      ],
+      "unresolved": true
+    },
+    {
       "kind": "computed-member",
       "file": "server/audio-backup.mjs",
-      "line": 50,
-      "expression": "k",
+      "line": 38,
+      "expression": "i",
       "fragments": [],
       "unresolved": true
     },
     {
       "kind": "computed-member",
       "file": "server/audio-backup.mjs",
-      "line": 50,
-      "expression": "k",
+      "line": 40,
+      "expression": "i",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 40,
+      "expression": "i",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 40,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 42,
+      "expression": "i",
       "fragments": [],
       "unresolved": true
     },
     {
       "kind": "concatenation",
       "file": "server/audio-backup.mjs",
-      "line": 52,
+      "line": 60,
       "expression": "'imported-guide-'+audioHash([bookId,row.transcript,row.createdAt]).slice(0,40)",
       "fragments": [
         "imported-guide-"
@@ -320546,8 +321002,24 @@
     },
     {
       "kind": "computed-member",
-      "file": "server/audio-content.mjs",
-      "line": 6,
+      "file": "server/audio-backup.mjs",
+      "line": 63,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 63,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-backup.mjs",
+      "line": 63,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -320555,7 +321027,15 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 28,
+      "line": 7,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-content.mjs",
+      "line": 29,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -320563,7 +321043,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 50,
+      "line": 52,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -320571,7 +321051,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 52,
+      "line": 54,
       "expression": "variant",
       "fragments": [],
       "unresolved": true
@@ -320579,7 +321059,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 70,
+      "line": 73,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -320587,7 +321067,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 70,
+      "line": 73,
       "expression": "variant",
       "fragments": [],
       "unresolved": true
@@ -320595,7 +321075,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 75,
+      "line": 78,
       "expression": "i+1",
       "fragments": [],
       "unresolved": true
@@ -320603,7 +321083,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-content.mjs",
-      "line": 75,
+      "line": 78,
       "expression": "i+1",
       "fragments": [],
       "unresolved": true
@@ -320611,7 +321091,7 @@
     {
       "kind": "concatenation",
       "file": "server/audio-content.mjs",
-      "line": 96,
+      "line": 99,
       "expression": "'turn-'+(i+1)",
       "fragments": [
         "turn-"
@@ -320788,7 +321268,31 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 27,
+      "line": 25,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-service.mjs",
+      "line": 25,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-service.mjs",
+      "line": 25,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-service.mjs",
+      "line": 30,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -320796,7 +321300,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 56,
+      "line": 59,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -320804,7 +321308,7 @@
     {
       "kind": "concatenation",
       "file": "server/audio-service.mjs",
-      "line": 58,
+      "line": 61,
       "expression": "id+':'",
       "fragments": [
         ":"
@@ -320814,7 +321318,7 @@
     {
       "kind": "concatenation",
       "file": "server/audio-service.mjs",
-      "line": 64,
+      "line": 67,
       "expression": "id+':'",
       "fragments": [
         ":"
@@ -320824,7 +321328,23 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 68,
+      "line": 70,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-service.mjs",
+      "line": 70,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-service.mjs",
+      "line": 72,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -320832,7 +321352,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 85,
+      "line": 90,
       "expression": "c.speaker",
       "fragments": [],
       "unresolved": true
@@ -320840,7 +321360,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 85,
+      "line": 90,
       "expression": "t.speaker",
       "fragments": [],
       "unresolved": true
@@ -320848,7 +321368,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 110,
+      "line": 115,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -320856,7 +321376,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 110,
+      "line": 115,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -320864,7 +321384,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 110,
+      "line": 115,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -320872,7 +321392,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-service.mjs",
-      "line": 110,
+      "line": 115,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -327509,7 +328029,7 @@
     {
       "kind": "computed-member",
       "file": "server/narration-providers.mjs",
-      "line": 138,
+      "line": 139,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -327517,7 +328037,7 @@
     {
       "kind": "computed-member",
       "file": "server/narration-providers.mjs",
-      "line": 138,
+      "line": 139,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -327525,7 +328045,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 187,
+      "line": 189,
       "expression": "`Bearer ${key}`",
       "fragments": [
         "Bearer "
@@ -327535,7 +328055,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 279,
+      "line": 280,
       "expression": "`${env.MINIMAX_API_BASE || 'https://api.minimax.io/v1'}/t2a_v2`",
       "fragments": [
         "/t2a_v2"
@@ -327545,7 +328065,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 282,
+      "line": 284,
       "expression": "`Bearer ${key}`",
       "fragments": [
         "Bearer "
@@ -327555,7 +328075,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 363,
+      "line": 365,
       "expression": "` [${t.audioTag}]`",
       "fragments": [
         " [",
@@ -327566,7 +328086,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 364,
+      "line": 366,
       "expression": "`<|speaker:${speakerIndex}|>${t.text}${direction}`",
       "fragments": [
         "<|speaker:",
@@ -327577,7 +328097,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 394,
+      "line": 397,
       "expression": "`Bearer ${key}`",
       "fragments": [
         "Bearer "
@@ -327587,7 +328107,7 @@
     {
       "kind": "computed-member",
       "file": "server/narration-providers.mjs",
-      "line": 445,
+      "line": 448,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -327676,6 +328196,16 @@
       "unresolved": true
     },
     {
+      "kind": "concatenation",
+      "file": "server/native-audio-text.mjs",
+      "line": 21,
+      "expression": "number+'. '",
+      "fragments": [
+        ". "
+      ],
+      "unresolved": true
+    },
+    {
       "kind": "computed-member",
       "file": "server/native-reading-copy.mjs",
       "line": 17,
@@ -327737,6 +328267,128 @@
       "file": "server/native-reading-copy.mjs",
       "line": 73,
       "expression": "offset/NATIVE_COPY_PART_BYTES",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 10,
+      "expression": "k",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "expression": "'natural-'+provider",
+      "fragments": [
+        "natural-"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 12,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 7,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 7,
+      "expression": "1",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 61,
+      "expression": "k",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 61,
+      "expression": "id",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 69,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 69,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 69,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 69,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 70,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 70,
+      "expression": "selected.provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-provider.mjs",
+      "line": 70,
+      "expression": "0",
       "fragments": [],
       "unresolved": true
     },
@@ -334392,17 +335044,17 @@
     "itemsComplete": 2516,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
-    "reviewedItems": 8,
-    "unreviewedItems": 2508,
-    "candidates": 7122,
-    "candidatesUnreviewed": 7121,
+    "reviewedItems": 7,
+    "unreviewedItems": 2509,
+    "candidates": 7146,
+    "candidatesUnreviewed": 7145,
     "candidatesProtected": 147,
     "itemsProtected": 9,
-    "dynamicConsumers": 4341,
-    "consumerReferences": 2173,
+    "dynamicConsumers": 4369,
+    "consumerReferences": 2177,
     "keysWithoutStaticConsumers": 1356,
-    "reviewedLocaleValues": 32,
-    "unreviewedLocaleValues": 10032,
+    "reviewedLocaleValues": 28,
+    "unreviewedLocaleValues": 10036,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
@@ -334900,6 +335552,42 @@
       {
         "index": 67,
         "key": "giftCompose.help",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 68,
+        "key": "audio.empty",
+        "locale": "en",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 69,
+        "key": "audio.empty",
+        "locale": "zh-Hans",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 70,
+        "key": "audio.empty",
+        "locale": "zh-Hant",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 71,
+        "key": "audio.empty",
         "locale": "ja",
         "state": "unknown",
         "reasons": [

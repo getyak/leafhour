@@ -52,11 +52,49 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         didSet {
             let valid = speed.isFinite ? min(5, max(0.5, speed)) : 1
             if speed != valid { speed = valid }
-            synthesizer.playbackRate = Float(valid)
+            outputSynthesizer.playbackRate = Float(valid)
             refreshNowPlaying()
         }
     }
     var voiceID = ""
+    private(set) var naturalVoices: [NaturalNarrationVoice] = []
+    private(set) var naturalVoiceNotice: String?
+    private(set) var activeNaturalProvider: String?
+    private var voiceChoiceMade = false
+    @ObservationIgnored private let naturalPlayer = ReaderNaturalSpeechPlayer()
+    @ObservationIgnored private var cloudPlaybackActive = false
+    @ObservationIgnored private var naturalIdentity: CloudBookIdentity?
+    @ObservationIgnored private var naturalConfiguration = UUID()
+    @ObservationIgnored private var utteranceEnd = 0
+    private var outputSynthesizer: any ReaderSpeechSynthesizing { cloudPlaybackActive ? naturalPlayer : synthesizer }
+    var voiceLabel: String {
+        if voiceID == "natural-auto", let activeNaturalProvider {
+            return "自然朗读 · " + (["qwen": "Qwen", "minimax": "MiniMax", "elevenlabs": "ElevenLabs"][activeNaturalProvider] ?? activeNaturalProvider)
+        }
+        return naturalVoices.first { $0.id == voiceID }?.label ?? "系统声音"
+    }
+    func chooseVoice(_ id: String) { voiceChoiceMade = true; voiceID = id }
+
+    func prepareNaturalVoices(_ session: ReaderSession, cloud: CloudLibraryClient?) async {
+        let marker = UUID(); naturalConfiguration = marker
+        guard let identity = session.book.cloud, let cloud, await cloud.activeAccount()?.id == identity.ownerID else {
+            naturalVoices = []; naturalIdentity = nil
+            naturalVoiceNotice = "本机书籍可使用离线系统声音。"
+            if NaturalNarrationVoice.isNatural(voiceID) { voiceID = ""; restartVoice() }
+            return
+        }
+        do {
+            let voices = try await cloud.naturalNarrationVoices(identity: identity)
+            guard !Task.isCancelled, naturalConfiguration == marker, session.book.cloud == identity,
+                  await cloud.activeAccount()?.id == identity.ownerID else { return }
+            naturalIdentity = identity; naturalPlayer.client = cloud; naturalVoices = voices
+            naturalVoiceNotice = voices.isEmpty ? "自然朗读暂不可用，系统声音可继续使用。" : nil
+            if !voiceChoiceMade, voiceID.isEmpty, !playing, !paused, voices.contains(where: { $0.id == "natural-auto" }) { voiceID = "natural-auto" }
+        } catch {
+            guard naturalConfiguration == marker else { return }
+            naturalVoices = []; naturalVoiceNotice = "联网后可选择自然朗读；系统声音可离线使用。"
+        }
+    }
     var message: String?
     @ObservationIgnored private let synthesizer: any ReaderSpeechSynthesizing
     @ObservationIgnored private let audioSession: any ReaderSpeechAudioSession
@@ -102,6 +140,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         self.coverLoader = coverLoader ?? ReaderListeningCoverLoader()
         super.init(); synthesizer.delegate = self
         synthesizer.onOutputStateChange = { [weak self] value in self?.outputChanged(value) }
+        naturalPlayer.delegate = self
+        naturalPlayer.onOutputStateChange = { [weak self] value in self?.outputChanged(value) }
+        naturalPlayer.onProviderChange = { [weak self] provider, _ in self?.activeNaturalProvider = provider }
         interruption = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] notification in
             let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             guard type == nil || type == AVAudioSession.InterruptionType.began.rawValue else { return }
@@ -265,7 +306,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         do {
             claimAudioSession()
             try audioSession.setActive(true, options: [])
-            if synthesizer.continueSpeaking() { playing = true; paused = false; message = nil; isOutputPlaying = synthesizer.isOutputPlaying; refreshNowPlaying() }
+            if outputSynthesizer.continueSpeaking() { playing = true; paused = false; message = nil; isOutputPlaying = outputSynthesizer.isOutputPlaying; refreshNowPlaying() }
             else { speakCurrent(sourceOffset: content?.sourceOffset(at: spokenOffset) ?? 0) }
         } catch { deactivateAudioSession(); message = "声音暂时无法继续，请检查音频设备后重试。" }
     }
@@ -274,8 +315,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         endSpeedBoost()
         guard playing else { return }
         checkpoint(force: true); paused = true; playing = false
-        if !synthesizer.pauseSpeaking(at: .immediate) {
-            utterance = nil; synthesizer.stopSpeaking(at: .immediate); voiceChangePending = true
+        if !outputSynthesizer.pauseSpeaking(at: .immediate) {
+            utterance = nil; outputSynthesizer.stopSpeaking(at: .immediate); voiceChangePending = true
         }
         isOutputPlaying = false; refreshNowPlaying()
         deactivateAudioSession()
@@ -286,7 +327,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         checkpoint(force: true)
         utterance = nil; voiceChangePending = false
         playing = false; paused = false; isOutputPlaying = false; highlight = nil; spokenWordRange = nil
-        synthesizer.stopSpeaking(at: .immediate)
+        outputSynthesizer.stopSpeaking(at: .immediate)
         nowPlaying?.clear(); nowPlaying = nil
         deactivateAudioSession()
     }
@@ -318,7 +359,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         // A paused destination owns no audio output. Discard the previous
         // chapter's buffer and prepare the new cursor for explicit resume.
         utterance = nil; voiceChangePending = true
-        synthesizer.stopSpeaking(at: .immediate)
+        outputSynthesizer.stopSpeaking(at: .immediate)
         content = makeContent()
         guard let content, let sentence = content.sentences.first else { return false }
         text = content.text; passageID = content.passageID
@@ -398,11 +439,11 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         return ReaderSpeechContent(chapterID: chapter.id, passage: passage, variant: variant,
             translation: session.translations[passage.id], markdown: layout, passageIndex: ref.passage)
     }
-    private func speakCurrent(sourceOffset: Int) {
-        utterance = nil; isOutputPlaying = false; synthesizer.stopSpeaking(at: .immediate)
+    private func speakCurrent(sourceOffset: Int, exactSpokenOffset: Int? = nil) {
+        utterance = nil; isOutputPlaying = false; outputSynthesizer.stopSpeaking(at: .immediate)
         content = makeContent()
         while let current = content, current.sentences.isEmpty, canNext { position += 1; content = makeContent() }
-        guard let content, let sentence = content.sentence(at: content.spokenOffset(at: sourceOffset)) else {
+        guard let content, let sentence = content.sentence(at: exactSpokenOffset ?? content.spokenOffset(at: sourceOffset)) else {
             self.content = nil; stop(); message = "当前位置之后没有可朗读的正文。"; return
         }
         do {
@@ -413,20 +454,36 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             try audioSession.setCategory(.playback, mode: .spokenAudio, options: [])
             try audioSession.setActive(true, options: [])
         } catch { message = "声音暂时无法播放，请检查当前音频设备后重试。"; playing = false; paused = false; nowPlaying?.clear(); nowPlaying = nil; deactivateAudioSession(); return }
+        cloudPlaybackActive = NaturalNarrationVoice.isNatural(voiceID)
+        activeNaturalProvider = nil
         message = nil; text = content.text; passageID = content.passageID
-        utteranceStart = sentence.location; spokenOffset = utteranceStart
+        utteranceStart = exactSpokenOffset ?? sentence.location
+        spokenOffset = utteranceStart
+        utteranceEnd = cloudPlaybackActive ? Self.naturalWindowEnd(text, start: utteranceStart) : text.utf16.count
         activeSentence = (text as NSString).substring(with: sentence)
         highlight = nil; spokenWordRange = nil
-        let value = AVSpeechUtterance(string: (text as NSString).substring(from: utteranceStart))
+        let value = AVSpeechUtterance(string: (text as NSString).substring(with: NSRange(location: utteranceStart, length: utteranceEnd - utteranceStart)))
+        if cloudPlaybackActive {
+            guard let session, let identity = session.book.cloud, identity == naturalIdentity,
+                  naturalVoices.contains(where: { $0.id == voiceID }) else {
+                message = "请联网确认自然朗读，或在声音设置中选择系统声音。"
+                playing = false; paused = true; deactivateAudioSession(); return
+            }
+            naturalPlayer.selection = NaturalNarrationSelection(identity: identity, chapterID: content.chapterID,
+                passageID: content.passageID,
+                sourceRange: NSRange(location: utteranceStart, length: utteranceEnd - utteranceStart),
+                expectedText: value.speechString, nativePlainText: session.book.rendersMarkdown && content.layer == "original")
+            naturalPlayer.voiceID = voiceID; naturalPlayer.layer = content.layer
+        }
         // Synthesize at one stable baseline. AVAudioUnitTimePitch applies the
         // actual multiplier without hitting AVSpeechUtterance's rate ceiling.
         value.rate = AVSpeechUtteranceDefaultSpeechRate
-        synthesizer.playbackRate = Float(speed)
+        outputSynthesizer.playbackRate = Float(speed)
         let recognizer = NLLanguageRecognizer(); recognizer.processString(String(value.speechString.prefix(4000)))
         value.voice = voiceID.isEmpty ? recognizer.dominantLanguage.flatMap { AVSpeechSynthesisVoice(language: $0.rawValue) } : AVSpeechSynthesisVoice(identifier: voiceID)
         utterance = value; voiceChangePending = false; paused = false; playing = true
-        synthesizer.speak(value)
-        isOutputPlaying = synthesizer.isOutputPlaying; refreshNowPlaying()
+        outputSynthesizer.speak(value)
+        isOutputPlaying = outputSynthesizer.isOutputPlaying; refreshNowPlaying()
     }
     static var systemAudioGeneration: UInt { ReaderSpeechAudioOwnership.generation(AVAudioSession.sharedInstance()) }
     func suspendForQuickQuestion() -> UInt? {
@@ -447,7 +504,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         pause()
         wasSuperseded = true
         utterance = nil; voiceChangePending = true
-        synthesizer.stopSpeaking(at: .immediate)
+        outputSynthesizer.stopSpeaking(at: .immediate)
         nowPlaying?.clear(); nowPlaying = nil
     }
     private func claimAudioSession() {
@@ -549,6 +606,27 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         highlight = ReaderSpeechHighlight(location: content.location(at: word.location), sentenceRange: content.sourceRange(sentence), wordRange: content.sourceRange(word))
         checkpoint()
     }
+    static func naturalContinuation(in text: String, after end: Int) -> Int? {
+        guard end >= 0, end < text.utf16.count,
+              !(text as NSString).substring(from: end).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        // Rendered entity expansions can share a raw source anchor. Continue in
+        // this unchanged spoken text; a raw/display round trip would repeat it.
+        return end
+    }
+    static func naturalWindowEnd(_ text: String, start: Int) -> Int {
+        let count = text.utf16.count, limit = min(count, start + 1000)
+        guard limit < count else { return count }
+        if let sentence = ReaderSpeechContent.sentenceRanges(text).last(where: { NSMaxRange($0) > start && NSMaxRange($0) <= limit }) {
+            return NSMaxRange(sentence)
+        }
+        let raw = text as NSString
+        var end = limit
+        if end > start, (0xDC00...0xDFFF).contains(raw.character(at: end)) { end -= 1 }
+        let window = raw.substring(with: NSRange(location: start, length: end - start)) as NSString
+        let space = window.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards)
+        if space.location != NSNotFound, space.location > 500 { end = start + NSMaxRange(space) }
+        return end
+    }
     static func spokenText(_ source: String, kind: BookKind) -> String { kind == .markdown ? MarkdownDocument(source: source).text : source }
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
         Task { @MainActor [weak self] in self?.spoken(characterRange, utterance: utterance) }
@@ -558,7 +636,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             guard let self, self.utterance === utterance, self.playing else { return }
             self.checkpoint(force: true); self.utterance = nil; self.playing = false; self.paused = true; self.voiceChangePending = true
             self.endSpeedBoost(); self.isOutputPlaying = false; self.refreshNowPlaying()
-            self.message = "系统朗读已中断，可从当前句继续。"
+            self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? "自然朗读已中断，可重试或切换系统声音。") : "系统朗读已中断，可从当前句继续。"
             self.deactivateAudioSession()
         }
     }
@@ -568,6 +646,11 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             if self.paused { self.utterance = nil; self.voiceChangePending = true; return }
             guard self.playing else { return }
             self.checkpoint(force: true)
+            if self.cloudPlaybackActive, let content = self.content,
+               let next = Self.naturalContinuation(in: content.text, after: self.utteranceEnd) {
+                self.speakCurrent(sourceOffset: 0, exactSpokenOffset: next)
+                return
+            }
             if self.canNext { self.position += 1; self.content = nil; self.speakCurrent(sourceOffset: 0) }
             else { self.stop() }
         }

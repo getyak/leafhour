@@ -4,7 +4,7 @@ Reviewed on 2026-11-07. This PR supplies internal parsing, voice-casting and pro
 
 ## Current product behavior
 
-Native iOS uses Apple `AVSpeechSynthesizer`, writes temporary PCM audio, and plays it with `AVAudioEngine`. `NLLanguageRecognizer` selects a system voice from the spoken text unless the reader selects an installed voice. The native app does not send narration text to these adapters. Existing web audio uses the model configured by `READER_SPEECH_MODEL` (default `gemini-3.8-flash-tts`), with Gemini credentials; dialogue scripts use DeepSeek.
+Native iOS uses Apple `AVSpeechSynthesizer`, writes temporary PCM audio, and plays it with `AVAudioEngine`. `NLLanguageRecognizer` selects a system voice from the spoken text unless the reader selects an installed voice. The experimental multi-character orchestration remains separate. Since 2026-11-08, native iOS also integrates source-bound single-voice [natural narration](natural-narration.md) through the existing authenticated audio sessions, with Qwen, MiniMax and ElevenLabs v4 Turbo. Installed system voices remain available for offline listening. Existing web audio uses the model configured by `READER_SPEECH_MODEL` (default `gemini-3.8-flash-tts`), with Gemini credentials; dialogue scripts use DeepSeek.
 
 ## Experimental adapters
 
@@ -15,9 +15,9 @@ Native iOS uses Apple `AVSpeechSynthesizer`, writes temporary PCM audio, and pla
 | MiniMax | `MINIMAX_API_KEY`; `MINIMAX_API_BASE` defaults to `https://api.minimax.io/v1` | `/t2a_v2`, `voice_setting.voice_id`, `output_format: hex`; checks `base_resp.status_code` before decoding MP3 |
 | Fish | `FISH_API_KEY` | Unverified standalone experiment; no casting table or product integration. Do not enable for users. |
 
-Qwen Beijing and Singapore keys are region-specific. Change the endpoint to match the key. MiniMax Group ID is not required by the current synchronous API. No provider configuration changes the existing iOS or web speech provider.
+Qwen Beijing and Singapore keys are region-specific. Change the endpoint to match the key. MiniMax Group ID is not required by the current synchronous API. The experimental narration service is not instantiated. The separate natural-speech router exposes configured providers to native iOS; existing web narrator/guide/questioner preferences remain restricted to their supported Gemini voices.
 
-Eleven v4 Turbo is a realtime WebSocket model; this experiment uses the documented HTTP dialogue default. Changing the environment variable alone does not implement realtime streaming. A future integration must choose the matching transport rather than inventing a model ID.
+Eleven v4 Turbo is a realtime WebSocket model; this experiment uses the documented HTTP dialogue default. Changing the environment variable alone does not implement realtime streaming. The separate native natural-speech router now implements that WebSocket transport; its real bounded generation is recorded in the November 8 verification. This experimental HTTP adapter retains its own model setting.
 
 Provider choice is based on configured credentials: Chinese prefers Qwen, then MiniMax, then ElevenLabs. This is configuration selection, **not** automatic retry after a failed or potentially billed request.
 
@@ -31,7 +31,7 @@ Cost figures in the prototype are illustrative historical constants, not quotes 
 
 ## Integration work required before exposure
 
-Use the existing audio service's owner checks, current-source verification, bounded selection, durable sessions, generation quota, cancellation, idempotency and unknown-result handling. Generate from server-owned prepared content. Persist an owner/book scoped clip record, MIME type and checksum before providing a download URL. Reuse that authorized record for downloads and exports. The native app then needs a separate remote-audio client and a reader-visible choice of system speech versus cloud processing.
+Use the existing audio service's owner checks, current-source verification, bounded selection, durable sessions, generation quota, cancellation, idempotency and unknown-result handling. Generate from server-owned prepared content. Persist an owner/book scoped clip record, MIME type and checksum before providing a download URL. Reuse that authorized record for downloads and exports. The native single-voice integration now supplies the remote-audio client and system/cloud choice; multi-character orchestration still needs these production boundaries before exposure.
 
 ## Verification
 

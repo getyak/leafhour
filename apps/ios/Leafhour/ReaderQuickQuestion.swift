@@ -6,9 +6,18 @@ import LeafhourCore
 @MainActor protocol ReaderVoiceRecording: AnyObject {
     var recording: Bool { get }
     var error: String? { get }
+    var inputLevel: Double { get }
     func start(draft: String, update: @escaping (String) -> Void) async
+    func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async
     func finish() async throws -> ChatRecordedVoice
     @discardableResult func cancel() -> String
+}
+
+extension ReaderVoiceRecording {
+    var inputLevel: Double { 0 }
+    func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
+        await start(draft: draft, update: update)
+    }
 }
 
 extension ChatSpeechRecorder: ReaderVoiceRecording { }
@@ -24,6 +33,8 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     private(set) var startedAt: Date?
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
+    var inputLevel: Double { phase == .recording ? recorder.inputLevel : 0 }
+    var recognitionNotice: String? { phase == .recording || phase == .finishing ? recorder.error : nil }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
     @ObservationIgnored private var identity = UUID()
     @ObservationIgnored private var completion: ((ChatRecordedVoice, Bool) async -> Void)?
@@ -38,7 +49,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         }
     }
 
-    func start(beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
+    func start(contextualStrings: [String] = [], beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
         guard phase == .idle else { return }
         let marker = UUID(); identity = marker
         phase = .preparing; error = nil; transcript = ""; completion = onFinish
@@ -46,7 +57,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         beforeStart()
         Task { [self] in
             guard identity == marker, phase == .preparing else { return }
-            await recorder.start(draft: "") { [weak self] text in
+            await recorder.start(draft: "", contextualStrings: VoiceRecognitionSettings.contextualStrings(contextualStrings)) { [weak self] text in
                 guard let self, self.identity == marker, self.phase != .idle else { return }
                 self.transcript = text
                 if self.phase != .finishing, !self.recorder.recording, let error = self.recorder.error {

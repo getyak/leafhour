@@ -96,6 +96,7 @@ export function createElevenLabsProvider({env = process.env, fetcher = fetch} = 
       try {
         response = await fetcher('https://api.elevenlabs.io/v1/text-to-dialogue', {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'xi-api-key': key,
             'Content-Type': 'application/json'
@@ -183,6 +184,7 @@ export function createQwenProvider({env = process.env, fetcher = fetch} = {}) {
       try {
         response = await fetcher(endpoint, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'Authorization': `Bearer ${key}`,
             'Content-Type': 'application/json'
@@ -240,8 +242,7 @@ export function createQwenProvider({env = process.env, fetcher = fetch} = {}) {
  */
 export function createMiniMaxProvider({env = process.env, fetcher = fetch} = {}) {
   const key = env.MINIMAX_API_KEY;
-  const groupId = env.MINIMAX_GROUP_ID;
-  const model = 'speech-2.8-hd';
+  const model = env.READER_NARRATION_MINIMAX_MODEL || 'speech-2.8-hd';
 
   return {
     available: !!key,
@@ -278,6 +279,7 @@ export function createMiniMaxProvider({env = process.env, fetcher = fetch} = {})
       try {
         response = await fetcher(`${env.MINIMAX_API_BASE || 'https://api.minimax.io/v1'}/t2a_v2`, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'Authorization': `Bearer ${key}`,
             'Content-Type': 'application/json'
@@ -310,7 +312,7 @@ export function createMiniMaxProvider({env = process.env, fetcher = fetch} = {})
         throw audioError('MiniMax 返回数据格式无效。', 502, 'invalid_response');
       }
 
-      // Audio is base64 encoded
+      // Audio is hex encoded
       const bytes = Buffer.from(result.data.audio, 'hex');
       if (!bytes.length || bytes.length > 4000000) throw audioError('声音文件超过存储上限，请缩短范围。', 502, 'invalid_audio');
 
@@ -390,6 +392,7 @@ export function createFishProvider({env = process.env, fetcher = fetch} = {}) {
       try {
         response = await fetcher('https://api.fish.audio/v1/tts', {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'Authorization': `Bearer ${key}`,
             'Content-Type': 'application/json'

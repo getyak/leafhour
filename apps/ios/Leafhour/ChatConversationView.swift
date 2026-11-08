@@ -698,6 +698,7 @@ struct ChatConversationView: View {
                 VoiceCaptureBar(phase: speech.preparing ? .preparing : speech.finishing ? .finishing : .recording,
                                 transcript: speech.transcript, startedAt: speech.startedAt,
                                 cancellationArmed: false, paper: Color(uiColor: .systemBackground), releaseToSend: false,
+                                inputLevel: speech.inputLevel, recognitionNotice: speech.error,
                                 onCancel: { tools.question = speech.cancel() },
                                 onSend: { Task { await captureVoice(sendAfter: true) } })
             } else {

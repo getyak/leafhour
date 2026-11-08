@@ -469,6 +469,9 @@ struct ReaderScreen: View {
         .onChange(of: session.packageVerificationError) { _, error in
             if error != nil { releaseReadingResources(); panel = nil; session.setReadingVisible(false) }
         }
+        .task(id: "natural:\(session.book.id):\(session.book.cloud?.contentVersion ?? "device"):\(session.book.cloud?.ownerID ?? "device")") {
+            await speech.prepareNaturalVoices(session, cloud: cloud)
+        }
         .task(id: speechArtworkKey) {
             guard !returningToLibrary, session.packageVerificationError == nil else { return }
             let scheme = session.state.preferences.colorScheme(following: systemColorScheme)
@@ -855,7 +858,7 @@ struct ReaderScreen: View {
         }
         autoPage.pause(.interaction); clockID = UUID()
         let cloud = cloud, library = library, tools = tools
-        quickCapture.start(beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
+        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
             resumeAfterQuickCapture()
             await tools.submitQuickVoice(recording, context: context, cloud: cloud, library: library, send: submit)
         }

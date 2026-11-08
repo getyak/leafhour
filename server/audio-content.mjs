@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {nativeAudioText,validateNativeAudioSelection} from './native-audio-text.mjs';
 export const audioError=(message,status=400,code='invalid_audio_request')=>Object.assign(new Error(message),{status,code});
 export const audioHash=value=>createHash('sha256').update(typeof value==='string'?value:JSON.stringify(value)).digest('hex');
 // JSONB preserves values and array order, but may reorder object fields.
@@ -38,6 +39,7 @@ export function chunkAudio(prepared,version=2){
  })};
 }
 export function prepareReading(book,input,{chunkingVersion=1}={}){
+ validateNativeAudioSelection(input);
  if(!input||input.contentVersion!==book.contentVersion)throw audioError('正文版本已变化，请重新选择。',409,'stale_source');
  if(!book.chapters.some(c=>c.id===input.chapterId))throw audioError('找不到这一章。');
  const rows=audioPassages(book),variant=input.variant||'interpretive',language=input.language||'en';
@@ -49,7 +51,8 @@ export function prepareReading(book,input,{chunkingVersion=1}={}){
  for(const part of parts){
   const index=rows.findIndex(p=>p.id===part.passageId),p=rows[index],lang=part.language||language;
   if(!p||p.chapterId!==input.chapterId||index<=previous||!['en','zh'].includes(lang))throw audioError('选文顺序或出处不一致，请只选择正文的一侧。');previous=index;
-  const text=lang==='en'?p.original:p.translations?.[variant]?.text;
+  const rawText=lang==='en'?p.original:p.translations?.[variant]?.text;
+  const rendered=input.nativePlainText===true&&lang==='en',text=rendered&&typeof rawText==='string'?nativeAudioText(rawText):rawText;
   if(typeof text!=='string'||!text.trim())throw audioError('这份译文尚未准备好，可以改听原文。',409,'missing_translation');
   const start=part.start??0,end=part.end??text.length;
   if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||end>text.length||!boundary(text,start)||!boundary(text,end)||part.text!==undefined&&part.text!==text.slice(start,end))throw audioError('选文已变化，请重新选择。',409,'selection_changed');
@@ -58,7 +61,7 @@ export function prepareReading(book,input,{chunkingVersion=1}={}){
   // Version 2 is segmented later from each complete selection, so an old
   // 1,200-character cut cannot break a word before the shorter WAV cuts run.
   for(let at=start;at<end;){let stop=Math.min(at+(chunkingVersion===2?30000:1200),end);if(stop<end){if(!boundary(text,stop))stop--;const slice=text.slice(at,stop),matches=[...slice.matchAll(/[。！？.!?；;\n]/g)];if(matches.length&&matches.at(-1).index>600)stop=at+matches.at(-1).index+1;}
-   const value=text.slice(at,stop);clips.push({passageId:p.id,start:at,end:stop,text:value,textHash:audioHash(value),language:lang,variant,sourceHash:audioHash(text)});at=stop;}
+   const value=text.slice(at,stop);clips.push({passageId:p.id,start:at,end:stop,text:value,textHash:audioHash(value),language:lang,variant,sourceHash:audioHash(rawText),...(rendered?{textRepresentation:'native-plain-v1'}:{})});at=stop;}
  }
  return {bookId:book.bookId,contentVersion:book.contentVersion,chapterId:input.chapterId,language,variant,clips};
 }

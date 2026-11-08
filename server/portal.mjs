@@ -30,7 +30,7 @@ import {documentByteLimit} from '../app/import-limits.mjs';
 import {audioHash} from './audio-content.mjs';
 import {createAudioStore} from './audio-store.mjs';
 import {createAudioService} from './audio-service.mjs';
-import {createSpeechProvider} from './audio-provider.mjs';
+import {createNaturalSpeechProvider} from './natural-speech-provider.mjs';
 import {createDialogueGenerator} from './dialogue-generator.mjs';
 import {createGuideGenerator} from './listening-guide-generator.mjs';
 import {createAudioRoutes} from './audio-routes.mjs';
@@ -142,7 +142,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   let legacyBook=null;
   const audioLibrary={getBook:(owner,id)=>owner?.id==='legacy-local'&&legacyBook?.bookId===id?Promise.resolve(legacyBook):library.getBook(owner,id)};
   const durableAudio=dataStore&&['read','mutate','putBlob','blob'].every(k=>typeof dataStore[k]==='function');
-  const audio=durableAudio||allowLocal&&!publicOrigin&&!dataStore?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,speechProvider:speechProvider===undefined?createSpeechProvider({env}):speechProvider,dialogueGenerator:dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator,schedule,durable:!!durableAudio,env}):null;
+  const audio=durableAudio||allowLocal&&!publicOrigin&&!dataStore?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,speechProvider:speechProvider===undefined?createNaturalSpeechProvider({env}):speechProvider,dialogueGenerator:dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator,schedule,durable:!!durableAudio,env}):null;
   const audioRoutes=createAudioRoutes({audio,library:audioLibrary,guideGenerator:guideGenerator===undefined?createGuideGenerator({env}):guideGenerator});
   async function handleRequest({req,res,url,send,requestState}){
     // Keep the JSON contract for native clients while streaming large histories
