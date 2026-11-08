@@ -18,8 +18,6 @@ struct VoiceCaptureBar: View {
     @ScaledMetric(relativeTo: .body) private var transcriptHeight: CGFloat = 76
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @State private var preferredLayout: VoiceCaptureBarHeightMeasurement? = nil
-    @State private var measuredWidth: CGFloat = 0
 
     private var status: String {
         if cancellationArmed { return "松开取消" }
@@ -48,23 +46,10 @@ struct VoiceCaptureBar: View {
     private var availableContentHeight: CGFloat? {
         (maximumHeight ?? (verticalSizeClass == .compact ? 280 : nil)).map { max(88, $0 - 28) }
     }
-    private var heightContext: VoiceCaptureBarHeightContext {
-        VoiceCaptureBarHeightContext(phase: phase, cancellationArmed: cancellationArmed,
-                                     dynamicTypeSize: dynamicTypeSize, verticalSizeClass: verticalSizeClass,
-                                     maximumContentHeight: availableContentHeight, width: measuredWidth,
-                                     releaseToSend: releaseToSend)
-    }
-    private var contentHeight: CGFloat? {
-        guard let preferredLayout, preferredLayout.context == heightContext else { return availableContentHeight }
-        return min(preferredLayout.height, availableContentHeight ?? preferredLayout.height)
-    }
     var body: some View {
+        VoiceCaptureIntrinsicLayout(maximumHeight: availableContentHeight) {
         ViewThatFits(in: .vertical) {
             regularContent.fixedSize(horizontal: false, vertical: true)
-                .background { GeometryReader { geometry in
-                    Color.clear.preference(key: VoiceCaptureBarIdealHeightKey.self,
-                                           value: VoiceCaptureBarHeightMeasurement(context: heightContext, height: geometry.size.height))
-                } }
             VStack(alignment: .leading, spacing: 10) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
@@ -76,26 +61,13 @@ struct VoiceCaptureBar: View {
                 actions.frame(maxWidth: .infinity, alignment: .trailing).layoutPriority(1)
             }
         }
-        // An upper bound alone adopts the reader's full-screen proposal.
-        // Use the measured ideal height when it fits, and the available height
-        // only for the scrolling fallback. The fallback itself stays flexible.
-        .frame(height: contentHeight)
+        }
         .padding(14)
-        .background { GeometryReader { geometry in
-            Color.clear.preference(key: VoiceCaptureBarWidthKey.self, value: (geometry.size.width * 2).rounded() / 2)
-        } }
         .background(paper, in: RoundedRectangle(cornerRadius: 20))
         .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(cancellationArmed ? Color.red.opacity(0.65) : Color.primary.opacity(0.16), lineWidth: cancellationArmed ? 1.5 : 0.5) }
         .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voice-capture-bar")
-        .onPreferenceChange(VoiceCaptureBarIdealHeightKey.self) { measurement in
-            guard let measurement, measurement.context == heightContext, measurement.height > 0 else { return }
-            preferredLayout = measurement
-        }
-        .onPreferenceChange(VoiceCaptureBarWidthKey.self) { width in
-            if abs(width - measuredWidth) >= 0.5 { measuredWidth = width }
-        }
     }
     private var regularContent: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -185,33 +157,25 @@ struct VoiceCaptureBar: View {
     }
 }
 
-/// Measurement belongs to one layout proposal. A different phase, size or
-/// Dynamic Type level must not inherit a smaller previous proposal and clip.
-private struct VoiceCaptureBarHeightContext: Equatable {
-    let phase: VoiceCaptureBar.Phase
-    let cancellationArmed: Bool
-    let dynamicTypeSize: DynamicTypeSize
-    let verticalSizeClass: UserInterfaceSizeClass?
-    let maximumContentHeight: CGFloat?
-    let width: CGFloat
-    let releaseToSend: Bool
-}
+/// Measure and place within one layout pass. Publishing the measured height
+/// into State feeds it back into the same ViewThatFits during keyboard updates.
+private struct VoiceCaptureIntrinsicLayout: Layout {
+    let maximumHeight: CGFloat?
 
-private struct VoiceCaptureBarHeightMeasurement: Equatable {
-    let context: VoiceCaptureBarHeightContext
-    let height: CGFloat
-}
-
-private struct VoiceCaptureBarIdealHeightKey: PreferenceKey {
-    static var defaultValue: VoiceCaptureBarHeightMeasurement? = nil
-    static func reduce(value: inout VoiceCaptureBarHeightMeasurement?, nextValue: () -> VoiceCaptureBarHeightMeasurement?) {
-        if let next = nextValue() { value = next }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let width = proposal.width.flatMap { $0.isFinite ? max(0, $0) : nil }
+        guard width != 0 else { return .zero }
+        let ideal = content.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        let height = ideal.height.isFinite ? max(0, ideal.height) : 0
+        let limit = maximumHeight.flatMap { $0.isFinite ? max(0, $0) : nil }
+        return CGSize(width: width ?? (ideal.width.isFinite ? max(0, ideal.width) : 0), height: min(height, limit ?? height))
     }
-}
 
-private struct VoiceCaptureBarWidthKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard bounds.width.isFinite, bounds.height.isFinite else { return }
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+    }
 }
 
 /// Attached once to the reader root, independently of the held button's frame.
