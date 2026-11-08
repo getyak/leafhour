@@ -10,6 +10,47 @@ struct ChatRecordedVoice: Codable {
     let transcript: String
 }
 
+/// Session retirement belongs to the latest explicit Chat audio intent.
+/// A late Speech callback must never deactivate a newer microphone or player.
+@MainActor final class ChatAudioSessionLease {
+    private final class Owner {
+        weak var lease: ChatAudioSessionLease?
+        init(_ lease: ChatAudioSessionLease) { self.lease = lease }
+    }
+    private static var owners: [ObjectIdentifier: Owner] = [:]
+    private static var intents: [ObjectIdentifier: UInt] = [:]
+    private let session: any ReaderSpeechAudioSession
+    private let readerGeneration: UInt
+    let intentRevision: UInt
+    private var released = false
+    init(session: any ReaderSpeechAudioSession = AVAudioSession.sharedInstance()) {
+        self.session = session
+        ReaderSpeech.prepareExternalAudio(session)
+        readerGeneration = ReaderSpeech.audioGeneration(for: session)
+        let key = ObjectIdentifier(session)
+        Self.intents[key, default: 0] &+= 1
+        intentRevision = Self.intents[key]!
+        Self.owners[key] = Owner(self)
+    }
+    var isCurrent: Bool { !released && Self.owners[ObjectIdentifier(session)]?.lease === self && readerGeneration == ReaderSpeech.audioGeneration(for: session) }
+    static func hasOwner(_ session: any ReaderSpeechAudioSession) -> Bool { owners[ObjectIdentifier(session)]?.lease?.isCurrent == true }
+    static func latestIntent(for session: any ReaderSpeechAudioSession) -> UInt { intents[ObjectIdentifier(session)] ?? 0 }
+    func activate(category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws {
+        guard isCurrent else { throw CancellationError() }
+        try session.setCategory(category, mode: mode, options: options)
+        guard isCurrent else { throw CancellationError() }
+        try session.setActive(true, options: [])
+    }
+    func release() {
+        guard !released else { return }; released = true
+        let key = ObjectIdentifier(session)
+        guard Self.owners[key]?.lease === self else { return }
+        Self.owners[key] = nil
+        guard readerGeneration == ReaderSpeech.audioGeneration(for: session) else { return }
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+    }
+}
+
 /// One microphone capture feeds both the original audio file and Speech.
 /// Source: https://developer.apple.com/documentation/speech/recognizing-speech-in-live-audio
 @MainActor @Observable
@@ -19,6 +60,7 @@ final class ChatSpeechRecorder {
     private(set) var finishing = false
     private(set) var transcript = ""
     private(set) var startedAt: Date?
+    private(set) var audioIntentRevision: UInt?
     var error: String?
     var isActive: Bool { recording || preparing || finishing }
     var needsCaptureRecovery: Bool { recording && engine?.isRunning != true }
@@ -33,32 +75,33 @@ final class ChatSpeechRecorder {
     @ObservationIgnored private var finalWaiter: CheckedContinuation<Void, Never>?
     @ObservationIgnored private var finalTimeout: Task<Void, Never>?
     @ObservationIgnored private var finalized = false
-    @ObservationIgnored private var audioGeneration: UInt?
+    @ObservationIgnored private var audioLease: ChatAudioSessionLease?
     @ObservationIgnored private var update: ((String) -> Void)?
 
     func start(draft: String, update: @escaping (String) -> Void) async {
         guard !isActive else { return }
         let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil
+        audioLease = ChatAudioSessionLease()
+        audioIntentRevision = audioLease?.intentRevision
         NotificationCenter.default.post(name: .leafhourChatMicrophoneWillStart, object: nil)
         composition.begin(draft: draft); self.update = update
         let authorization = await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
         guard identity == marker else { return }
+        guard audioLease?.isCurrent == true else { _ = cancel(); return }
         guard authorization == .authorized else { fail("请在系统设置中允许语音识别，仍可继续打字。", marker: marker); return }
         let permitted = await withCheckedContinuation { continuation in
             AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
         }
         guard identity == marker else { return }
+        guard audioLease?.isCurrent == true else { _ = cancel(); return }
         guard permitted else { fail("请在系统设置中允许使用麦克风，仍可继续打字。", marker: marker); return }
         guard let recognizer = SFSpeechRecognizer(locale: Locale.current), recognizer.isAvailable else {
             fail("系统语音识别暂不可用，请稍后再试。", marker: marker); return
         }
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
-            try session.setActive(true)
-            audioGeneration = ReaderSpeech.systemAudioGeneration
+            try audioLease?.activate(category: .playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
             let engine = AVAudioEngine(), request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true; request.addsPunctuation = true
             request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
@@ -88,7 +131,8 @@ final class ChatSpeechRecorder {
             }
             engine.prepare(); try engine.start()
             started = Date(); startedAt = started; preparing = false; recording = true
-        } catch { fail(error.localizedDescription, marker: marker) }
+        } catch is CancellationError { _ = cancel() }
+        catch { fail(error.localizedDescription, marker: marker) }
     }
 
     func finish() async throws -> ChatRecordedVoice {
@@ -140,9 +184,6 @@ final class ChatSpeechRecorder {
     private func stopCapture() { engine?.stop(); engine?.inputNode.removeTap(onBus: 0); engine = nil; file = nil }
     private func releaseAudio() {
         task?.cancel(); task = nil; request = nil
-        if let audioGeneration, audioGeneration == ReaderSpeech.systemAudioGeneration {
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        }
-        audioGeneration = nil
+        audioLease?.release(); audioLease = nil
     }
 }

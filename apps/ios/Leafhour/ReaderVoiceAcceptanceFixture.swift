@@ -63,7 +63,7 @@ import AVFoundation
         recording = false
         updates?.cancel(); updates = nil
         update?("合成语音：我想知道这段话的意思，也想对照原文。")
-        // Keep a visible finalization interval for the explicit cancel UI test.
+        // Exercise asynchronous final recognition after the reader bar closes.
         try await Task.sleep(for: .seconds(6))
         guard marker == identity else { throw CancellationError() }
         self.original = nil; update = nil

@@ -203,7 +203,7 @@ struct ReaderVoiceCaptureBar: View {
     @Bindable var capture: ReaderQuickCapture
     let paper: Color
     @ViewBuilder var body: some View {
-        if capture.phase != .idle || capture.error != nil {
+        if capture.isCapturing || capture.error != nil {
             GeometryReader { geometry in
                 VStack {
                     Spacer(minLength: 0)

@@ -43,7 +43,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var spokenWordRange: NSRange?
     private(set) var highlight: ReaderSpeechHighlight?
     private(set) var playbackCommandRevision: UInt = 0
-    private var quickResumeOwnership: (revision: UInt, generation: UInt)?
+    private var quickResumeOwnership: (revision: UInt, generation: UInt, audioIntent: UInt)?
     private(set) var position = 0
     private(set) var count = 0
     var following = true
@@ -429,14 +429,21 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         isOutputPlaying = synthesizer.isOutputPlaying; refreshNowPlaying()
     }
     static var systemAudioGeneration: UInt { ReaderSpeechAudioOwnership.generation(AVAudioSession.sharedInstance()) }
+    static func audioGeneration(for session: any ReaderSpeechAudioSession) -> UInt { ReaderSpeechAudioOwnership.generation(session) }
+    static func prepareExternalAudio(_ session: any ReaderSpeechAudioSession) {
+        // Detach before pausing so an old reader cannot deactivate the claimant.
+        ReaderSpeechAudioOwnership.takeReader(for: session)?.microphoneWillStart()
+    }
     func suspendForQuickQuestion() -> UInt? {
         guard playing else { return nil }
         microphoneWillStart()
-        quickResumeOwnership = (playbackCommandRevision, ReaderSpeechAudioOwnership.generation(audioSession))
+        quickResumeOwnership = (playbackCommandRevision, ReaderSpeechAudioOwnership.generation(audioSession), ChatAudioSessionLease.latestIntent(for: audioSession))
         return playbackCommandRevision
     }
-    func resumeAfterQuickQuestion(revision: UInt, session: ReaderSession) {
+    func resumeAfterQuickQuestion(revision: UInt, session: ReaderSession, audioIntent: UInt? = nil) {
         guard revision == playbackCommandRevision, paused, !playing, self.session === session,
+              !ChatAudioSessionLease.hasOwner(audioSession),
+              (audioIntent ?? quickResumeOwnership?.audioIntent) == ChatAudioSessionLease.latestIntent(for: audioSession),
               quickResumeOwnership?.revision == revision,
               quickResumeOwnership?.generation == ReaderSpeechAudioOwnership.generation(audioSession) else { return }
         quickResumeOwnership = nil
@@ -585,6 +592,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private static var owners: [ObjectIdentifier: Entry] = [:]
     private static var generations: [ObjectIdentifier: UInt] = [:]
     static func generation(_ session: any ReaderSpeechAudioSession) -> UInt { generations[ObjectIdentifier(session)] ?? 0 }
+    static func takeReader(for session: any ReaderSpeechAudioSession) -> ReaderSpeech? {
+        owners.removeValue(forKey: ObjectIdentifier(session))?.reader
+    }
 
     static func claim(_ session: any ReaderSpeechAudioSession, owner: UUID, reader: ReaderSpeech) -> ReaderSpeech? {
         let key = ObjectIdentifier(session)

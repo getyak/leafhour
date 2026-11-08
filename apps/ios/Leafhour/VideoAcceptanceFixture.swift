@@ -19,6 +19,17 @@ enum VideoAcceptanceFixture {
         #endif
     }
 
+    #if DEBUG
+    @MainActor static func closedVoiceHost(root: URL) -> LibraryModel {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ReaderVoiceHostClosedTransport.self]
+        configuration.urlCache = nil; configuration.httpCookieStorage = nil; configuration.urlCredentialStorage = nil
+        let client = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, configuration: configuration)
+        // Supplying a client bypasses AccountCredentialStore.read/persistence.
+        return LibraryModel(root: root, cloud: client, monitorNetwork: false)
+    }
+    #endif
+
     @MainActor static func makeModelIfRequested() -> LibraryModel? {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
@@ -27,7 +38,14 @@ enum VideoAcceptanceFixture {
             || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil
         if bundleIdentifier == "org.leafhour.reader.voice.testing" {
             print("READER_FIXTURE_START pid=\(ProcessInfo.processInfo.processIdentifier) opted=\(arguments.contains("--get317-acceptance")) hosted=\(hostedUnitTest) trace=\(arguments.contains("--reader-navigation-trace"))")
-            precondition(arguments.contains("--get317-acceptance") || hostedUnitTest, "Isolated reader acceptance requires explicit fixture arguments")
+            if !arguments.contains("--get317-acceptance"), !hostedUnitTest {
+                // Xcode may prelaunch the host before injecting XCTest/arguments.
+                // Keep that launch offline and separate from real credentials.
+                do {
+                    let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                    return closedVoiceHost(root: support.appendingPathComponent("ReaderVoiceHostBootstrap", isDirectory: true))
+                } catch { preconditionFailure("Isolated reader bootstrap storage unavailable") }
+            }
         }
         let currentAcceptance = bundleIdentifier == "org.leafhour.get328.acceptance20261107"
         if currentAcceptance || arguments.contains("--get328-current-acceptance") {
@@ -193,6 +211,13 @@ enum VideoAcceptanceFixture {
 }
 
 #if DEBUG
+final class ReaderVoiceHostClosedTransport: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() { client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)) }
+    override func stopLoading() { }
+}
+
 private final class GET317Transport: URLProtocol, @unchecked Sendable {
     static let owner = "00000000-0000-4000-8000-000000000317"
     private static let lock = NSLock()
@@ -200,6 +225,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private static var arguments: [String] = []
     private static var downloadGateOpen = true
     private static var pendingDownloads: [ObjectIdentifier: PendingDownload] = [:]
+    private static var syntheticVoices: [String: [String: Any]] = [:]
     private let completionLock = NSLock()
     private var stopped = false
 
@@ -208,6 +234,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         self.root = root; self.arguments = arguments
         downloadGateOpen = !arguments.contains("--get317-gated-download")
         pendingDownloads.removeAll()
+        syntheticVoices.removeAll()
     }
 
     // Intercept every URL in this dedicated session, including unexpected hosts.
@@ -284,6 +311,20 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         }
         let path = request.url!.path
         let method = request.httpMethod ?? "GET"
+        if arguments.contains("--reader-voice-ui"), path.hasPrefix("/api/library/chat-voice/") {
+            let parts = path.split(separator: "/")
+            guard parts.count == 5, method == "POST" else { return reply(["error": "Synthetic voice route unavailable"], status: 404) }
+            let id = String(parts[3])
+            switch parts[4] {
+            case "start":
+                let body = bodyObject(request); syntheticVoices[id] = body
+                let count = ((body["bytes"] as? Int ?? 0) + 2097151) / 2097152
+                return reply(["count": count, "partBytes": 2097152, "received": []])
+            case "part": return reply(["ok": true])
+            case "complete": return reply(syntheticVoices[id] ?? [:])
+            default: return reply(["error": "Synthetic voice route unavailable"], status: 404)
+            }
+        }
         if arguments.contains("--get344-cover-fixtures"), path.hasPrefix("/book-covers/") {
             let name = request.url!.lastPathComponent
             guard ["alice-640.webp", "walden-640.webp", "meditations-640.webp"].contains(name),
@@ -318,6 +359,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 turn["guideContext"] = context
             }
             turn["contentVersion"] = body["contentVersion"]
+            if let voice = body["voice"] { turn["voice"] = voice }
             if let reference = body["replyTo"] as? [String: String], let target = turns.first(where: { $0["id"] as? String == reference["turnId"] }) {
                 let text = reference["role"] == "assistant" ? (target["answer"] as? [String: Any])?["summary"] as? String : target["text"] as? String
                 turn["replyTo"] = ["turnId": reference["turnId"] ?? "", "role": reference["role"] ?? "", "text": text ?? ""]
@@ -453,6 +495,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 turn["guideContext"] = context
             }
             turn["contentVersion"] = body["contentVersion"]
+            if let voice = body["voice"] { turn["voice"] = voice }
             if !turns.contains(where: { $0["id"] as? String == turn["id"] as? String }) { turns.append(turn) }
             records["syntheticTurns"] = turns; persist(records, bookID: bookID)
             return reply(turn)
