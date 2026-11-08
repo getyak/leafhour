@@ -41,7 +41,7 @@ struct VoiceCaptureBar: View {
     private var emptyTranscript: String {
         switch phase {
         case .preparing: return "语音转写会显示在这里"
-        case .recording: return "正在听，说话后会显示文字…"
+        case .recording: return "正在录音，结束后识别文字…"
         case .finishing: return "正在等待最后的转写结果…"
         }
     }
