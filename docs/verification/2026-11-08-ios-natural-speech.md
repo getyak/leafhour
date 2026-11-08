@@ -30,6 +30,10 @@ Local logs and `.xcresult` bundles remain outside Git under the task's temporary
 
 ## Remaining acceptance
 
-The Mac was locked when the computer-use tool attempted visual inspection; manual unlock is required to continue that view. No visual/physical microphone, Bluetooth route, lock-screen hardware or long-session subjective voice acceptance is claimed. Existing generated samples are audible artifacts, not a claim that every book or voice is universally best. GFM/retained-source mismatches and the existing platform generation quota can require system speech.
+After manual Mac unlock, the actual account-backed Alice reading/listening screens and the microphone-preparation panel were inspected. The Apple Speech authorization sheet was observed and allowed for the user-approved bounded test. The simulator was subsequently switched to another application, so live transcription was stopped without claiming a successful transcript. Physical microphone, Bluetooth route, lock-screen hardware and long-session subjective voice acceptance remain separate. Existing generated samples are audible artifacts, not a claim that every book or voice is universally best. GFM/retained-source mismatches and the existing platform generation quota can require system speech.
 
 The installed development app still uses the canonical hosted backend. Production natural voice availability depends on the same-version hosted release and its configured provider keys. This change does not bypass the production-only/hourly publishing contract, advance `production` directly, enable a disabled publisher, or upload to TestFlight.
+
+## CI download recovery
+
+The first two PR CI attempts stopped before application tests because the pinned Vale release URL returned HTTP 504. The installer now retains the original URL as its first choice and uses a bounded GitHub-official release-metadata/asset-API fallback for upstream unavailability. It verifies the exact version, asset metadata and fixed archive SHA-256 before extraction, without mirrors, new credentials or skipped checks. A complete 13,052,499-byte official Linux asset matched the existing pin; 15 installer and 78 real-tool copy checks passed locally.

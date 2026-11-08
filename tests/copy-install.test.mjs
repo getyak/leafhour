@@ -124,3 +124,35 @@ test('the CLI rejects an unsupported host platform before touching the archive',
   assert.match(result.stderr,/Unsupported platform/i,'an unsupported host must be rejected by the CLI default');
   assert.doesNotMatch(result.stderr,/ENOENT/i,'the rejection must happen before any archive access');
 });
+
+const releaseApi='https://api.github.com/repos/vale-cli/vale/releases/tags/v3.24.0';
+const assetApi='https://api.github.com/repos/vale-cli/vale/releases/assets/603879404';
+function releaseMetadata(bytes){return {tag_name:'v3.24.0',draft:false,prerelease:false,assets:[{id:603879404,name:RELEASE_ASSETS['linux/x64'].file,state:'uploaded',size:bytes.length,url:assetApi,browser_download_url:RELEASE_ASSETS['linux/x64'].url}]};}
+async function remoteFixture(t){const root=await tempDir(t),archive=tarArchive([{name:'vale',data:'verified binary',mode:0o755}]);return {root,archive,options:{dest:path.join(root,'bin'),platform:'linux',arch:'x64',sha256:createHash('sha256').update(archive).digest('hex')}};}
+
+test('a 504 release download falls back once to the exact official asset API and keeps checksum verification',async t=>{
+ const f=await remoteFixture(t),calls=[];t.mock.method(globalThis,'fetch',async(url,options)=>{calls.push({url,options});if(calls.length===1)return new Response(null,{status:504});if(calls.length===2)return Response.json(releaseMetadata(f.archive));return new Response(f.archive);});
+ const result=await installVale(f.options);assert.equal(await readFile(result.file,'utf8'),'verified binary');assert.equal(calls.length,3);assert.equal(calls[0].url,RELEASE_ASSETS['linux/x64'].url);assert.equal(calls[1].url,releaseApi);const actualApi=new URL(calls[2].url);assert.equal(actualApi.origin+actualApi.pathname,assetApi);assert.equal(calls[2].options.headers.Accept,'application/octet-stream');assert.equal(calls[2].options.headers['Cache-Control'],'no-cache');assert.ok(calls.every(c=>c.options.signal instanceof AbortSignal));assert.ok(calls.every(c=>c.options.headers?.Authorization===undefined));assert.equal(result.source,assetApi);
+});
+test('a primary network interruption uses the same bounded official API fallback',async t=>{
+ const f=await remoteFixture(t);let calls=0;t.mock.method(globalThis,'fetch',async()=>{if(++calls===1)throw TypeError('network unavailable');if(calls===2)return Response.json(releaseMetadata(f.archive));return new Response(f.archive);});assert.equal((await installVale(f.options)).sha256,f.options.sha256);assert.equal(calls,3);
+});
+test('successful primary downloads do not call fallback and corrupt bytes do not get a second download',async t=>{
+ const f=await remoteFixture(t);let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return new Response(f.archive);});assert.equal((await installVale(f.options)).source,RELEASE_ASSETS['linux/x64'].url);assert.equal(calls,1);calls=0;await assert.rejects(installVale({...f.options,dest:path.join(f.root,'corrupt'),sha256:'a'.repeat(64)}),/checksum/i);assert.equal(calls,1);
+});
+test('authorization and client errors never switch download sources',async t=>{
+ const f=await remoteFixture(t);for(const status of [400,401,403]){let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return new Response(null,{status});});await assert.rejects(installVale(f.options),new RegExp(String(status)));assert.equal(calls,1);t.mock.restoreAll();}
+});
+test('fallback refuses untrusted release and asset metadata before downloading a binary',async t=>{
+ const f=await remoteFixture(t),cases=[m=>m.tag_name='v99.0.0',m=>m.draft=true,m=>m.prerelease=true,m=>m.assets[0].name='different.tar.gz',m=>m.assets.push({...m.assets[0]}),m=>m.assets[0].id='603879404',m=>m.assets[0].id=-1,m=>m.assets[0].state='new',m=>m.assets[0].size=1000000000,m=>m.assets[0].url='https://evil.example/archive?secret=not-for-logs',m=>m.assets[0].browser_download_url='https://github.com/other/repo/releases/download/v3.24.0/file.tar.gz'];
+ for(const alter of cases){const metadata=releaseMetadata(f.archive);alter(metadata);let calls=0;t.mock.method(globalThis,'fetch',async()=>{if(++calls===1)return new Response(null,{status:504});if(calls===2)return Response.json(metadata);assert.fail('untrusted metadata must never select a binary download');});await assert.rejects(installVale(f.options),/release|asset|metadata/i);assert.equal(calls,2);t.mock.restoreAll();}await assert.rejects(readFile(path.join(f.options.dest,'vale')));
+});
+test('fallback archive checksum mismatch and path traversal remain fatal before extraction',async t=>{
+ const f=await remoteFixture(t);for(const traversal of [false,true]){const archive=traversal?tarArchive([{name:'vale',data:'binary'},{name:'../escape',data:'bad'}]):f.archive;let calls=0;t.mock.method(globalThis,'fetch',async()=>{if(++calls===1)return new Response(null,{status:504});if(calls===2)return Response.json(releaseMetadata(archive));return new Response(archive);});const sha256=traversal?createHash('sha256').update(archive).digest('hex'):'a'.repeat(64);await assert.rejects(installVale({...f.options,sha256}),traversal?/traversal|path/i:/checksum/i);assert.equal(calls,3);t.mock.restoreAll();}await assert.rejects(readFile(path.join(f.options.dest,'vale')));
+});
+test('official binary redirects are bounded and untrusted redirect URLs are neither fetched nor disclosed',async t=>{
+ const f=await remoteFixture(t);let calls=0;const privateUrl='https://evil.example/archive?secret=must-not-appear';t.mock.method(globalThis,'fetch',async()=>{calls++;return new Response(null,{status:302,headers:{Location:privateUrl}});});await assert.rejects(installVale(f.options),e=>/redirect|host|download/i.test(e.message)&&!e.message.includes('must-not-appear'));assert.equal(calls,1);
+});
+test('asset API follows one fresh official blob redirect without exposing its signed URL in provenance',async t=>{
+ const f=await remoteFixture(t),calls=[],signed='https://release-assets.githubusercontent.com/github-production-release-asset/fixture?secret=must-not-appear';t.mock.method(globalThis,'fetch',async(url,options)=>{calls.push({url,options});if(calls.length===1)return new Response(null,{status:504});if(calls.length===2)return Response.json(releaseMetadata(f.archive));if(calls.length===3)return new Response(null,{status:302,headers:{Location:signed}});return new Response(f.archive);});const result=await installVale(f.options);assert.equal(calls.length,4);assert.equal(calls[3].url,signed);assert.equal(result.source,assetApi);assert.ok(!JSON.stringify(result).includes('must-not-appear'));assert.ok(calls.every(c=>c.options.redirect==='manual'||c.options.redirect==='error'));
+});
