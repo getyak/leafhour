@@ -351,6 +351,7 @@ struct ReaderListeningPanel: View {
                 Button(action: togglePlayback) { Image(systemName: speech.playing ? "pause.fill" : "play.fill").font(.system(size: 20, weight: .medium)).frame(width: 48, height: 48)
                         .background(Color.primary.opacity(0.035), in: Circle()).overlay { Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) } }
                     .accessibilityLabel(speech.playing ? "暂停朗读" : speech.paused ? "继续朗读" : idleResumePosition != nil ? "继续上次朗读" : "从当前句开始朗读").accessibilityIdentifier("reader-speech-play")
+                    .accessibilityHint(NaturalNarrationVoice.isNatural(speech.voiceID) ? "将当前片段发送给语音服务朗读；声音设置中可改用离线系统声音。" : "使用此设备的系统声音朗读。")
                     .disabled(!speech.playing && !projectionReady)
                 Button { moveChapter(1) } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44) }
                     .accessibilityLabel("下一章").accessibilityIdentifier("reader-speech-next-chapter")
@@ -364,7 +365,7 @@ struct ReaderListeningPanel: View {
             if NaturalNarrationVoice.isNatural(speech.voiceID) {
                 HStack(spacing: 6) {
                     if speech.playing && !speech.isOutputPlaying { ProgressView().controlSize(.mini) }
-                    Text(speech.voiceLabel + (speech.playing && !speech.isOutputPlaying ? " · 正在准备" : ""))
+                    Text(speech.voiceLabel + " · 联网发送当前片段" + (speech.playing && !speech.isOutputPlaying ? " · 正在准备" : ""))
                 }.font(.caption2).foregroundStyle(.secondary).accessibilityIdentifier("reader-natural-voice-status")
             }
             if let message = speech.message {
