@@ -200,6 +200,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       const row=node('article','library-chat-turn');row.setAttribute('data-message-id',turn.id);if(turn.kind!=='companion'){const question=node('div','library-chat-question');question.append(ui('p','library-chat-attribution','mq'));if(turn.quote)decorations.renderSelectedSnapshot({quote:turn.quote,question,node,ui,sourceLink,marginal:isMarginalNote()});question.append(node('p','library-chat-text',turn.text));row.append(question);}
       if(turn.answer?.summary){
         const answer=node('div','library-chat-answer'),answerHeading=node('div','library-chat-answer-heading'),copy=ui('button','library-chat-text-button library-chat-copy','cp');const answerText=markdownRenderer(document,turn.answer.summary,{sourceRefs:turn.answer.sourceRefs||[],onInternalLinkCreated:sourceHref,onInternalLink:(event,ref)=>{if(disposed)return;if(ref&&ref.bookId===currentBookId()&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&!(event.button>0)&&onNavigateToPassage?.(ref.bookId,ref.passageId)===true){event.preventDefault();finishSourceNavigation();}}});uiAttr(copy,'aria-label','copyAnswer');live(copy,'click',()=>decorations.copyAnswer({text:turn.answer.summary,element:answerText,control:copy,answer,isDisposed:()=>disposed,t}));answerHeading.append(turn.kind==='companion'?ui('p','library-chat-attribution','cm'):node('p','library-chat-attribution','AI'));answer.append(answerHeading,answerText);
+
         decorations.renderEvidence({parent:answer,turn,node,ui,t,sourceLink,createUiMessage,paintFor,ownerRow:row,bookId:selectedBook});renderRecommendations(answer,turn.answer);answer.append(copy);
         decorations.addAnswerFold({answer,heading:answerHeading,copy,summary:turn.answer.summary,ui,live,t,marginal:isMarginalNote()});row.append(answer);if(cached?.status==='running'&&turn.status==='completed')completedAnswer=answer;
       }else{
@@ -210,6 +211,10 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
           live(edit,'click',()=>{const now=state.view();if(now.pending||now.retry?.uncertain)return;state.setDraft(turn.text);render();input.focus();});row.append(edit);
         }renderActivity(row,turn,turn.status!=='running');if(turn.status==='running')updatePrefix(row,turn);
       }
+        for(const image of (turn.images||turn.answer?.images||[]).slice(0,1)){
+          if(typeof image.id!=='string'||!/^[-a-f0-9]{36}$/.test(image.id)||image.url!=='/api/library/chat-images/'+image.id)continue;
+          const figure=node('figure','library-chat-generated-image'),picture=node('img');picture.src=image.url;picture.alt=String(image.title||'AI');picture.loading='lazy';picture.referrerPolicy='no-referrer';figure.append(picture,node('figcaption','','AI · '+String(image.title||'')));row.append(figure);
+        }
       desired.push(row);nextNodes.set(key,{signature:rowSignature,node:row,status:turn.status});
     }
     // Leave unchanged nodes in place, retaining text selection and open references.

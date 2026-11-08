@@ -10,6 +10,7 @@ import LeafhourCore
     var audioIntentRevision: UInt? { get }
     func start(draft: String, update: @escaping (String) -> Void) async
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async
+    func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async
     func finish() async throws -> ChatRecordedVoice
     @discardableResult func cancel() -> String
 }
@@ -19,6 +20,9 @@ extension ReaderVoiceRecording {
     var inputLevel: Double { 0 }
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
         await start(draft: draft, update: update)
+    }
+    func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async {
+        await start(draft: draft, contextualStrings: contextualStrings, update: update)
     }
 }
 
@@ -57,7 +61,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         }
     }
 
-    func start(contextualStrings: [String] = [], beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
+    func start(contextualStrings: [String] = [], cloud: CloudLibraryClient? = nil, beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
         guard phase == .idle else { return }
         let marker = UUID(); identity = marker
         intentBeforeStart = recorder.audioIntentRevision
@@ -66,7 +70,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         beforeStart()
         Task { [self] in
             guard identity == marker, phase == .preparing else { return }
-            await recorder.start(draft: "", contextualStrings: VoiceRecognitionSettings.contextualStrings(contextualStrings)) { [weak self] text in
+            await recorder.start(draft: "", contextualStrings: VoiceRecognitionSettings.contextualStrings(contextualStrings), cloud: cloud) { [weak self] text in
                 guard let self, self.identity == marker, self.phase != .idle else { return }
                 self.transcript = text
                 if self.phase != .finishing, !self.recorder.recording, let error = self.recorder.error {
@@ -176,6 +180,7 @@ struct ReaderQuickVoiceDraft: Codable {
     let voice: ChatVoiceReceipt
     var text: String
     var sendAfterRetention: Bool? = nil
+    var transcription: ChatVoiceTranscription? = nil
 }
 
 enum ReaderQuickQuestionStatus: Equatable { case idle, pending, ready, attention }

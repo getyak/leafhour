@@ -2,6 +2,16 @@ import XCTest
 @testable import Leafhour
 
 @MainActor final class NaturalSpeechWindowTests: XCTestCase {
+    func testShortFirstWindowPreservesTheNextWordAndUnicodeBoundary() {
+        let text = String(repeating: "读", count: 119) + "😀 later words."
+        let end = ReaderSpeech.naturalWindowEnd(text, start: 0, maxLength: 120)
+        XCTAssertEqual(end, 119)
+        XCTAssertEqual((text as NSString).substring(from: end), "😀 later words.")
+        let sentence = "Hello. Later text."
+        let sentenceEnd = ReaderSpeech.naturalWindowEnd(sentence, start: 0, maxLength: 12)
+        XCTAssertEqual(sentenceEnd, 6)
+        XCTAssertEqual((sentence as NSString).substring(from: sentenceEnd), " Later text.")
+    }
     func testWindowEndsAtAnActualSentenceAndPreservesAllFollowingText() {
         let sentence = String(repeating: "A", count: 300) + ". "
         let text = String(repeating: sentence, count: 8)

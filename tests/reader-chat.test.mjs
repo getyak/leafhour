@@ -380,6 +380,49 @@ test('voice history exports original assets and validates every asset before res
  assert.equal((await service.restoreHistory(bob,f.book,backup,[f.book])).restored,1);assert.deepEqual(writes,[bob.id]);assert.deepEqual((await service.view(bob,'chat-book')).turns[0].voice,voice);
 });
 
+test('paid image receipts survive later answer failure, retry and portable restore',async t=>{
+ const id='12345678-1234-4234-8234-123456789abc',image={id,title:'场景插画',prompt:'An imagined reading scene.',model:'isolated-image-fixture',mimeType:'image/png',bytes:8,sha256:'b'.repeat(64),width:2,height:2,url:'/api/library/chat-images/'+id};
+ const f=await fixture(t);let calls=0;
+ const service=await f.create({
+  generator:async job=>{const result=await job.tools.execute('reader_generate_image',{prompt:image.prompt,title:image.title});assert.ok(result.image);throw Error('Text failed after the paid image completed');},
+  generateImage:async(user,turn,args,{onSaved,authorize})=>{assert.equal(await authorize(),true);calls++;await onSaved(image);return image;},
+  exportImage:async(user,receipt)=>({receipt,parts:['verified-png']}),
+  restoreImage:async(user,asset)=>asset.receipt
+ });
+ const request=input({text:'请把这段场景画出来。'}),failed=await service.send(alice,'chat-book',request,{authorizeImage:async()=>true});
+ assert.equal(failed.status,'failed');assert.equal(failed.answer,null);assert.deepEqual(failed.images,[image]);
+ assert.deepEqual((await service.send(alice,'chat-book',request)).images,[image]);assert.equal(calls,1);
+ const backup=await service.exportHistory(alice,'chat-book');assert.deepEqual(backup.imageAssets,[{receipt:image,parts:['verified-png']}]);
+ await f.seed(bob);await service.restoreHistory(bob,f.book,backup,[f.book]);assert.deepEqual((await service.view(bob,'chat-book')).turns[0].images,[image]);
+});
+
+test('image provider authorization includes the current authenticated session',async t=>{
+ const f=await fixture(t);let calls=0;
+ const service=await f.create({generator:async job=>{const result=await job.tools.execute('reader_generate_image',{prompt:'A riverbank scene.',title:'Riverbank'});assert.ok(result.error);return validAnswer();},generateImage:async(user,turn,args,{authorize})=>{if(!await authorize())throw Error('Revoked session');calls++;}});
+ await service.send(alice,'chat-book',input({text:'请生成一张场景插画'}),{authorizeImage:async()=>false});assert.equal(calls,0);
+});
+
+test('illustrated chat exports every image and validates originals before restoring history without generation',async t=>{
+ const id='12345678-1234-4234-8234-123456789abc',image={id,title:'场景插画',prompt:'An imagined reading scene.',model:'isolated-image-fixture',mimeType:'image/png',bytes:8,sha256:'b'.repeat(64),width:2,height:2,url:'/api/library/chat-images/'+id};
+ const writes=[];let generations=0;
+ const f=await fixture(t),service=await f.create({
+  generator:async job=>{await job.tools.execute('reader_generate_image',{prompt:image.prompt,title:image.title});return validAnswer();},
+  generateImage:async()=>{generations++;return image;},
+  exportImage:async(user,receipt)=>({receipt,parts:['verified-png']}),
+  restoreImage:async(user,asset,{validateOnly})=>{if(asset.parts[0]!=='verified-png')throw Object.assign(Error('Invalid PNG checksum'),{status:422});if(!validateOnly)writes.push(user.id);return asset.receipt;}
+ });
+ const turn=await service.send(alice,'chat-book',input({text:'请把这段场景画出来。'}));assert.deepEqual(turn.answer.images,[image]);
+ const backup=await service.exportHistory(alice,'chat-book');assert.deepEqual(backup.imageAssets,[{receipt:image,parts:['verified-png']}]);
+ await f.seed(bob);
+ for(const mutate of [value=>{delete value.imageAssets;},value=>{value.imageAssets[0].parts[0]='corrupt';},value=>{value.imageAssets.push(value.imageAssets[0]);}]){
+  const damaged=structuredClone(backup);mutate(damaged);await assert.rejects(service.restoreHistory(bob,f.book,damaged,[f.book]));
+  assert.deepEqual(writes,[]);assert.deepEqual((await service.view(bob,'chat-book')).turns,[]);
+ }
+ assert.equal((await service.restoreHistory(bob,f.book,backup,[f.book])).restored,1);
+ assert.deepEqual(writes,[bob.id]);assert.deepEqual((await service.view(bob,'chat-book')).turns[0].answer.images,[image]);assert.equal(generations,1);
+ const missingService=await f.create();await assert.rejects(missingService.exportHistory(alice,'chat-book'),status(503));
+});
+
 test('a full redundant questions mirror does not block canonical conversation history',async t=>{
  let calls=0;const f=await fixture(t,{generator:async()=>{calls++;return validAnswer();}});
  f.library.addComment=async()=>{throw Object.assign(Error('Personal record capacity reached'),{status:413,code:'PERSONAL_RECORD_CAPACITY'});};

@@ -29,6 +29,15 @@ export function normalizeChatVoiceReceipt(value){
  if(!plain(value)||Object.keys(value).some(k=>!keys.includes(k))||!id(value.id)||!['audio/x-caf','audio/mp4','audio/wav'].includes(value.mimeType)||!Number.isSafeInteger(value.bytes)||value.bytes<1||typeof value.sha256!=='string'||!/^[a-f0-9]{64}$/.test(value.sha256)||!Number.isSafeInteger(value.durationMs)||value.durationMs<1)fail('备份语音信息无法核对');
  return Object.fromEntries(keys.map(k=>[k,value[k]]));
 }
+export function normalizeChatImageReceipt(value){
+ const keys=['id','title','prompt','model','mimeType','bytes','sha256','width','height','url'];
+ if(!plain(value)||Object.keys(value).some(k=>!keys.includes(k))||typeof value.id!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/).test(value.id)||!text(value.title,120)||!text(value.prompt,4000)||!text(value.model,200)||value.mimeType!=='image/png'||!Number.isSafeInteger(value.bytes)||value.bytes<1||value.bytes>12*1024*1024||typeof value.sha256!=='string'||!/^[a-f0-9]{64}$/.test(value.sha256)||![value.width,value.height].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=4096)||value.width*value.height>12e6||value.url!=='/api/library/chat-images/'+value.id)fail('备份图片信息无法核对');
+ return Object.fromEntries(keys.map(k=>[k,value[k]]));
+}
+function imageReceipts(value){
+ if(!Array.isArray(value)||value.length>1)fail('备份图片数量不正确');
+ return value.map(normalizeChatImageReceipt);
+}
 function recommendations(value,sources){
  return value.map(row=>{
   if(!plain(row)||!text(row.title,500)||typeof row.owned!=='boolean'||!['library','catalog','openlibrary'].includes(row.source)||row.author!==undefined&&(typeof row.author!=='string'||row.author.length>500||!row.author.isWellFormed()))fail('备份推荐书目格式不正确');
@@ -75,9 +84,9 @@ export function portableChatTurns(chat,book,books=[book]){
     if(!source||source.contentVersion!==(r.contentVersion??(companion?t.contentVersion:null))||!section||section.chapterId!==(r.chapterId??(companion?section?.chapterId:null))||!['original','literal','interpretive'].includes(layer)||!text(r.quote,12000)||!(layer==='original'?p.original:p.translations?.[layer]?.text||'').includes(r.quote))fail('备份对话引用无法对应来源原文');
     return {bookId:r.bookId,chapterId:section.chapterId,...(r.chapterTitle!==undefined?{chapterTitle:structuredClone(r.chapterTitle)}:{}),contentVersion:source.contentVersion,passageId:r.passageId,quote:r.quote,layer,url:'/read?book='+encodeURIComponent(r.bookId)+'&passage='+encodeURIComponent(r.passageId),...(layer!=='original'?{translationStatus:p.translations[layer].status}:{})};
    });
-   if(companion&&new TextEncoder().encode(JSON.stringify(a)).length>96000)fail('备份 AI 回答超过容量限制');answer={kind:a.kind,summary:a.summary,origin:'ai',sourceRefs:refs,recommendations:recommendations(a.recommendations,sources),...(a.personSources!==undefined?{personSources:personCitations(a.personSources)}:{})};
+   if(companion&&new TextEncoder().encode(JSON.stringify(a)).length>96000)fail('备份 AI 回答超过容量限制');answer={kind:a.kind,summary:a.summary,origin:'ai',sourceRefs:refs,recommendations:recommendations(a.recommendations,sources),...(a.personSources!==undefined?{personSources:personCitations(a.personSources)}:{}),...(a.images!==undefined?{images:imageReceipts(a.images)}:{})};
   }else if(t.answer!==null&&t.answer!==undefined)fail('未完成对话不能携带回答');
-  return {...(t.reactions!==undefined?{reactions:normalizeResolvedChatReactions(t.reactions),reactionTargets:normalizeChatReactionTargets(t.reactionTargets)}:{}),id:t.id,passageId:t.passageId,contentVersion:t.contentVersion,...(t.scopeRevision!==undefined?{scopeRevision:t.scopeRevision}:{}),text:companion?null:t.text,...(guideContext?{guideContext}:{}),...(t.voice!==undefined?{voice:normalizeChatVoiceReceipt(t.voice)}:{}),...(quote?{quote}:{}),...(t.replyTo!==undefined?{replyTo:normalizeChatReplyReference(t.replyTo)}:{}),origin:companion?'ai':'user',...(companion?{kind:'companion'}:{}),createdAt:t.createdAt,status:t.status==='running'?'failed':t.status,answer,activity:[],...(t.status==='running'?{error:'导入前的回答已中断，未恢复生成。'}:t.error?{error:String(t.error).slice(0,2000)}:{})};
+  return {...(t.reactions!==undefined?{reactions:normalizeResolvedChatReactions(t.reactions),reactionTargets:normalizeChatReactionTargets(t.reactionTargets)}:{}),id:t.id,...(t.images!==undefined?{images:imageReceipts(t.images)}:{}),passageId:t.passageId,contentVersion:t.contentVersion,...(t.scopeRevision!==undefined?{scopeRevision:t.scopeRevision}:{}),text:companion?null:t.text,...(guideContext?{guideContext}:{}),...(t.voice!==undefined?{voice:normalizeChatVoiceReceipt(t.voice)}:{}),...(quote?{quote}:{}),...(t.replyTo!==undefined?{replyTo:normalizeChatReplyReference(t.replyTo)}:{}),origin:companion?'ai':'user',...(companion?{kind:'companion'}:{}),createdAt:t.createdAt,status:t.status==='running'?'failed':t.status,answer,activity:[],...(t.status==='running'?{error:'导入前的回答已中断，未恢复生成。'}:t.error?{error:String(t.error).slice(0,2000)}:{})};
  });
  const byId=new Map(turns.map(t=>[t.id,t]));
  for(const turn of turns)if(turn.reactions){

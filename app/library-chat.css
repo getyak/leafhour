@@ -139,3 +139,5 @@ body:has(#reader-conversation + .library-chat-launcher) .reading-tools-panel{rig
  .library-chat-turn:hover .library-chat-copy,.library-chat-turn:focus-within .library-chat-copy{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.library-chat-copy{transition:none}}
+
+.library-chat-generated-image{margin:16px 0}.library-chat-generated-image img{display:block;max-width:100%;height:auto}.library-chat-generated-image figcaption{margin-top:6px;font:12px/1.6 var(--chat-font);color:var(--chat-muted)}
