@@ -60,8 +60,8 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         loadingID = requestID; reloadOnResume = false
         task = Task { [weak self] in
             do {
-                // A rapid resume/voice change waits for the old request's
-                // cancellation acknowledgement before starting another one.
+                // Retire local work first. The client separately reconciles
+                // durable pending requests before any replacement generation.
                 await previous?.value
                 try Task.checkCancellation()
                 try await client.streamNaturalNarration(selection, voiceID: voice, requestID: requestID, layer: layer) { [weak self] clip in

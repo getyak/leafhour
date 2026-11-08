@@ -55,8 +55,28 @@ extension CloudLibraryClient {
         return voices.filter { NaturalNarrationVoice.isNatural($0.id) }
     }
 
-    public func cancelNaturalNarration(_ selection: NaturalNarrationSelection, requestID: UUID) async {
-        _ = try? await data(path: selection.path + "requests/" + requestID.uuidString.lowercased() + "/cancel", method: "POST", body: Data("{}".utf8), ownerID: selection.identity.ownerID)
+    @discardableResult public func cancelNaturalNarration(_ selection: NaturalNarrationSelection, requestID: UUID) async -> NaturalNarrationCancellation {
+        do {
+            _ = try readingDownloadGeneration(ownerID: selection.identity.ownerID)
+            let request = try NaturalNarrationPendingRequest(ownerID: selection.identity.ownerID, bookID: selection.identity.bookID, requestID: requestID)
+            guard try naturalNarrationJournal.pending(ownerID: request.ownerID) == request else { return .unknown }
+            return await cancelNaturalNarrationRequest(request, authenticatedOwnerID: selection.identity.ownerID)
+        } catch { return .unknown }
+    }
+
+    private func cancelNaturalNarrationRequest(_ request: NaturalNarrationPendingRequest, authenticatedOwnerID owner: String) async -> NaturalNarrationCancellation {
+        do {
+            let marker = try readingDownloadGeneration(ownerID: owner)
+            guard UUID(uuidString: owner)?.uuidString.lowercased() == request.ownerID else { return .unknown }
+            if naturalNarrationOwnersInFlight[request.ownerID] == request.requestID { naturalNarrationRetiredRequests.insert(request.requestID) }
+            let receipt = try CloudJSON.decode(await data(path: request.cancellationPath, method: "POST", body: Data("{}".utf8), ownerID: owner))
+            try validateReadingDownload(ownerID: owner, generation: marker)
+            guard receipt["status"].string == "cancelled", receipt["idempotencyKey"].string == request.requestID.uuidString.lowercased() else { return .unknown }
+            // A duplicate acknowledgement may arrive after the first one. It
+            // must never remove a newer request installed during the await.
+            if try naturalNarrationJournal.pending(ownerID: owner) == request { try naturalNarrationJournal.remove(request) }
+            return .confirmed
+        } catch { return .unknown }
     }
 
     public func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID,
@@ -65,6 +85,16 @@ extension CloudLibraryClient {
         guard NaturalNarrationVoice.isNatural(voiceID), ["original", "literal", "interpretive"].contains(layer),
               !selection.expectedText.isEmpty, selection.expectedText.utf16.count <= 1200,
               selection.sourceRange.location >= 0, selection.sourceRange.length > 0 else { throw LibraryError.invalid("请选择一小段正文开始自然朗读。") }
+        let request = try NaturalNarrationPendingRequest(ownerID: owner, bookID: selection.identity.bookID, requestID: requestID)
+        // Hold this gate across all awaits. Taking one pending snapshot alone
+        // would let two reentrant streams both submit a paid session.
+        guard naturalNarrationOwnersInFlight[request.ownerID] == nil else { throw NaturalNarrationRequestJournal.unavailable() }
+        naturalNarrationOwnersInFlight[request.ownerID] = requestID
+        defer { naturalNarrationOwnersInFlight.removeValue(forKey: request.ownerID); naturalNarrationRetiredRequests.remove(requestID) }
+        if let pending = try naturalNarrationJournal.pending(ownerID: owner) {
+            guard await cancelNaturalNarrationRequest(pending, authenticatedOwnerID: owner) == .confirmed else { throw NaturalNarrationRequestJournal.unavailable() }
+            try validateReadingDownload(ownerID: owner, generation: marker)
+        }
         var input = selection.input
         if layer != "original" { input["language"] = .string("zh"); input["variant"] = .string(layer) }
         let prepared = try CloudJSON.decode(await data(path: selection.path + "prepare", method: "POST", body: CloudJSON.encode(input), ownerID: owner))
@@ -83,13 +113,23 @@ extension CloudLibraryClient {
         guard sourceEnd == NSMaxRange(selection.sourceRange) else { throw LibraryError.invalid("自然朗读的选文范围发生变化。") }
         input["voice"] = .string(voiceID); input["idempotencyKey"] = .string(requestID.uuidString.lowercased())
         let submitted = input
+        try validateReadingDownload(ownerID: owner, generation: marker)
+        try naturalNarrationJournal.record(request)
         try await withTaskCancellationHandler {
+            var cancellationRequired = true
             do {
                 var value = try CloudJSON.decode(await data(path: selection.path + "sessions", method: "POST", body: CloudJSON.encode(submitted), ownerID: owner))
                 var next = 0, lastProgress = Date()
+                try validateReadingDownload(ownerID: owner, generation: marker)
+                if value["status"].string == "cancelled", value["idempotencyKey"].string == requestID.uuidString.lowercased() {
+                    if try naturalNarrationJournal.pending(ownerID: owner) == request { try naturalNarrationJournal.remove(request) }
+                    cancellationRequired = false
+                    throw CancellationError()
+                }
                 guard let sessionID = value["id"].string, Self.naturalComponent(sessionID) else { throw LibraryError.invalid("自然朗读回执尚未确认。") }
                 while true {
                     try validateReadingDownload(ownerID: owner, generation: marker)
+                    guard !naturalNarrationRetiredRequests.contains(requestID) else { throw CancellationError() }
                     guard value["bookId"].string == selection.identity.bookID, value["contentVersion"].string == selection.identity.contentVersion else {
                         throw LibraryError.invalid("书籍版本已变化，请重新选择朗读位置。")
                     }
@@ -116,7 +156,12 @@ extension CloudLibraryClient {
                         try validateReadingDownload(ownerID: owner, generation: marker)
                         next += 1; lastProgress = Date()
                     }
-                    if next == clips.count { return }
+                    if next == clips.count, value["status"].string == "ready" {
+                        guard value["idempotencyKey"].string == requestID.uuidString.lowercased() else { throw LibraryError.invalid("自然朗读的完成回执尚未确认。") }
+                        try naturalNarrationJournal.remove(request)
+                        cancellationRequired = false
+                        return
+                    }
                     guard value["status"].string == "generating", Date().timeIntervalSince(lastProgress) < 90 else {
                         throw CloudRequestError(status: 503, message: value["error"]["message"].string ?? "自然朗读尚未准备好，可重试或使用系统声音。")
                     }
@@ -125,8 +170,10 @@ extension CloudLibraryClient {
                 }
             } catch {
                 // A separate task can finish the tombstone even when this task is cancelled.
-                let cancellation = Task { await self.cancelNaturalNarration(selection, requestID: requestID) }
-                await cancellation.value
+                if cancellationRequired {
+                    let cancellation = Task { await self.cancelNaturalNarration(selection, requestID: requestID) }
+                    _ = await cancellation.value
+                }
                 throw error
             }
         } onCancel: {

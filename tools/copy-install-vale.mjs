@@ -119,7 +119,7 @@ async function fetchArchive(asset){
   // token. A fresh query avoids a cached, expired signed blob redirect.
   // https://docs.github.com/en/rest/releases/assets#get-a-release-asset
   const fallback=await releaseAsset(asset),fresh=fallback.url+'?download=1&request='+Date.now();
-  const bytes=await downloadArchive(fresh,180000);
+  const bytes=await downloadArchive(fresh,600000);
   if(bytes.length!==fallback.size)throw Error('Official asset size does not match release metadata');
   return {bytes,source:fallback.url};
 }

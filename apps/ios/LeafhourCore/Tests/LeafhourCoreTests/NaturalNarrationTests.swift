@@ -3,7 +3,7 @@ import CryptoKit
 @testable import LeafhourCore
 
 final class NaturalNarrationTests: XCTestCase {
-    private let owner = "isolated-natural-owner"
+    private let owner = "8d18d846-32a1-4f8e-a430-8e9dc4c83568"
     private func client() -> CloudLibraryClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [NaturalSpeechProtocol.self]
@@ -33,7 +33,8 @@ final class NaturalNarrationTests: XCTestCase {
             let path = request.url!.path
             if path.hasSuffix("/prepare") { return (200, try JSONSerialization.data(withJSONObject: ["clips": [clip]])) }
             if path.hasSuffix("/clips/clip-1") { return (200, bytes) }
-            return (202, try JSONSerialization.data(withJSONObject: ["id": "session-1", "bookId": "sample", "contentVersion": "v1", "status": "ready", "clips": [clip]]))
+            let input = try JSONSerialization.jsonObject(with: NaturalNarrationTestTransport.body(request)) as! [String: Any]
+            return (202, try JSONSerialization.data(withJSONObject: ["id": "session-1", "bookId": "sample", "contentVersion": "v1", "idempotencyKey": input["idempotencyKey"]!, "status": "ready", "clips": [clip]]))
         }
         defer { NaturalSpeechProtocol.handler = nil }
         try await client().streamNaturalNarration(selection(), voiceID: "natural-auto", requestID: UUID()) { clip in await collector.append(clip) }
@@ -45,9 +46,11 @@ final class NaturalNarrationTests: XCTestCase {
     func testTamperedAudioDoesNotReachPlayback() async throws {
         let clip: [String: Any] = ["id": "clip-1", "text": "Read 😀.", "passageId": "p1", "start": 0, "end": 8, "voice": "natural-auto", "status": "ready", "bytes": 4, "sha256": String(repeating: "a", count: 64), "mimeType": "audio/wav"]
         NaturalSpeechProtocol.handler = { request in
+            if request.url!.path.hasSuffix("/cancel") { return (200, try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!])) }
             if request.url!.path.hasSuffix("/clips/clip-1") { return (200, Data([1, 2, 3, 4])) }
             if request.url!.path.hasSuffix("/prepare") { return (200, try JSONSerialization.data(withJSONObject: ["clips": [clip]])) }
-            return (202, try JSONSerialization.data(withJSONObject: ["id": "session-1", "bookId": "sample", "contentVersion": "v1", "status": "ready", "clips": [clip]]))
+            let input = try JSONSerialization.jsonObject(with: NaturalNarrationTestTransport.body(request)) as! [String: Any]
+            return (202, try JSONSerialization.data(withJSONObject: ["id": "session-1", "bookId": "sample", "contentVersion": "v1", "idempotencyKey": input["idempotencyKey"]!, "status": "ready", "clips": [clip]]))
         }
         defer { NaturalSpeechProtocol.handler = nil }
         do {
@@ -71,7 +74,7 @@ final class NaturalNarrationTests: XCTestCase {
                 notificationLock.lock()
                 if !cancellationNotified { cancellationNotified = true; cancelled.fulfill() }
                 notificationLock.unlock()
-                return (200, Data(#"{"status":"cancelled"}"#.utf8))
+                return (200, try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": requestID.uuidString.lowercased()]))
             }
             if request.url!.path.hasSuffix("/prepare") { return (200, try JSONSerialization.data(withJSONObject: ["clips": [clip]])) }
             created.fulfill()
