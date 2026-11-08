@@ -11,6 +11,12 @@ The user clarified that reader voice is asynchronous Chat input. Releasing a suc
 - Keep a single history scroll surface and a one-point end marker. Browsing history must not resize its composer. Touch tracking pauses automatic following before a drag competes with a streamed answer. Returning to latest explicitly resumes it. Retain selectable text.
 - The compact listening island uses bounded symbols. Expanded identity and actions belong below the camera, with no text in the camera-side regions. Actual system playback and widget actions remain unchanged.
 
+## Audio handoff
+
+Allowing Chat to open during final recognition must not let that old recognition task deactivate a newer microphone or voice-message player. Chat capture and message playback claim an audio-session lease before authorization or file-download awaits. Shared-session activation and retirement both verify current ownership and the reader's generation. A pending task that loses ownership cancels before changing the audio category or starting I/O.
+
+An explicit Chat audio claim suspends the previous reader before changing the session. Its monotonic intent revision survives lease release, so an older capture cannot auto-resume the book after a newer audio action has ended. The reader's automatic resume is bound to that capture's own intent; cancellation before native capture starts uses the pre-capture snapshot. These process-local revisions do not enter voice receipts, transcripts or cloud records.
+
 ## Evidence and limits
 
 Baseline main is `3eb38d88`. Apple-validated TestFlight receipt: 0.1.0 / 1.1.5, source `3eb38d88`, run 42444609621. This proves uploaded/processed code, not installation on the user's phone. PUA discovery found no connected iPhone in this session. Native synthetic tests do not prove microphone recognition or a physical camera-cutout layout.

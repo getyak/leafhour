@@ -20,3 +20,12 @@ Keep account/book/version isolation, original audio, source quotes and unrelated
 - [x] Run affected native tests, native build and source contracts; inspect actual screenshots and review the complete diff.
 
 Remote delivery follows the repository's existing authorized PR/CI/merge workflow. The PR and workflow receipts are the authoritative remote state; source merge, TestFlight processing and device acceptance are reported separately. Local implementation evidence is in `docs/verification/2026-11-08-voice-chat-island.md`.
+
+## Audio-handoff follow-up
+
+- [x] Reproduce old recognition cleanup deactivating newer Chat audio and old book cleanup affecting a voice player.
+- [x] Reproduce a retired newer intent allowing old auto-resume, and a superseded preparation activating the session.
+- [x] Bind recorder/player activation and cleanup to a lease, persist the intent revision after release, and bind book resume to the originating capture.
+- [x] Run the complete native and scoped UI regression receipts on the isolated task simulator; retain every failed/interrupted candidate separately from the final results.
+
+The same authorized remote-delivery workflow above publishes this follow-up to the existing PR.

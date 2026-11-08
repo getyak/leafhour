@@ -996,7 +996,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         capture("listening-island-compact")
-        system.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 28)).press(forDuration: 1.2)
+        let island = system.images.matching(NSPredicate(format: "label == %@", "听书中")).firstMatch
+        XCTAssertTrue(island.waitForExistence(timeout: 5), system.debugDescription)
+        island.press(forDuration: 1.2)
         let stop = system.buttons["结束听书"]
         XCTAssertTrue(stop.waitForExistence(timeout: 5), system.debugDescription)
         XCTAssertGreaterThan(stop.frame.minY, 60, "Expanded playback controls must sit below the camera")

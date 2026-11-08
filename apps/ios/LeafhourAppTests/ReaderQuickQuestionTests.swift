@@ -4,6 +4,40 @@ import UIKit
 @testable import Leafhour
 
 @MainActor final class ReaderQuickQuestionTests: XCTestCase {
+    func testColdVoiceTestHostRemainsOfflineAndUnauthenticated() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let model = VideoAcceptanceFixture.closedVoiceHost(root: root)
+        XCTAssertNil(model.account)
+        let account = await model.cloud.activeAccount(), base = await model.cloud.baseURL
+        XCTAssertNil(account); XCTAssertEqual(base.host, "fixture.invalid")
+    }
+
+    func testColdVoiceHostTransportBlocksEvenARealServiceURL() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ReaderVoiceHostClosedTransport.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        do {
+            _ = try await session.data(from: URL(string: "https://leafhour.com/api/auth/session")!)
+            XCTFail("The closed bootstrap must never reach a real service")
+        } catch { XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet) }
+    }
+
+    func testCaptureIntentDoesNotReuseThePreviousRecordingBeforeStart() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        recorder.audioIntentRevision = 10
+        capture.start { _, _ in }
+        XCTAssertNil(capture.audioIntentRevision)
+        await Task.yield()
+        recorder.audioIntentRevision = 11
+        XCTAssertEqual(capture.audioIntentRevision, 11)
+        capture.cancel()
+        XCTAssertEqual(capture.audioIntentRevision, 11)
+        capture.start { _, _ in }
+        XCTAssertNil(capture.audioIntentRevision)
+        capture.cancel(); recorder.completePreparation()
+    }
     func testOutstandingAnswerDoesNotDisableAnotherVoiceCapture() {
         let tools = ReaderCloudTools()
         tools.generating = true
@@ -311,6 +345,7 @@ import UIKit
 }
 
 @MainActor private final class SuspendedQuickRecorder: ReaderVoiceRecording {
+    var audioIntentRevision: UInt?
     var recording = false
     var error: String?
     private var continuation: CheckedContinuation<Void, Never>?

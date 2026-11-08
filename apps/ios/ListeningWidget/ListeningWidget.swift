@@ -28,11 +28,11 @@ struct ListeningLiveActivity: Widget {
                         ListeningActivityActions(sessionID: context.attributes.sessionID, state: context.state)
                     }.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
-            } compactLeading: { stateSymbol(context.state).frame(width: 18, height: 18) }
+            } compactLeading: { stateSymbol(context.state).frame(width: 28, height: 28) }
               compactTrailing: {
                 Image(systemName: context.state.phase == .playing ? "waveform" : context.state.phase == .paused ? "pause.fill" : "ellipsis")
-                    .font(.caption).frame(width: 18, height: 18).accessibilityLabel(context.state.phase.label)
-            } minimal: { stateSymbol(context.state).frame(width: 18, height: 18) }
+                    .font(.caption).frame(width: 28, height: 28).accessibilityLabel(context.state.phase.label)
+            } minimal: { stateSymbol(context.state).frame(width: 28, height: 28) }
                 .keylineTint(.green.opacity(0.5))
         }
     }

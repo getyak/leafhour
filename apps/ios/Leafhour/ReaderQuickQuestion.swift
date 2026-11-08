@@ -6,10 +6,12 @@ import LeafhourCore
 @MainActor protocol ReaderVoiceRecording: AnyObject {
     var recording: Bool { get }
     var error: String? { get }
+    var audioIntentRevision: UInt? { get }
     func start(draft: String, update: @escaping (String) -> Void) async
     func finish() async throws -> ChatRecordedVoice
     @discardableResult func cancel() -> String
 }
+extension ReaderVoiceRecording { var audioIntentRevision: UInt? { nil } }
 
 extension ChatSpeechRecorder: ReaderVoiceRecording { }
 
@@ -26,6 +28,11 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
+    @ObservationIgnored private var intentBeforeStart: UInt?
+    var audioIntentRevision: UInt? {
+        guard let current = recorder.audioIntentRevision, current != intentBeforeStart else { return nil }
+        return current
+    }
     @ObservationIgnored private var identity = UUID()
     @ObservationIgnored private var completion: ((ChatRecordedVoice, Bool) async -> Void)?
     init(recorder: (any ReaderVoiceRecording)? = nil) {
@@ -42,6 +49,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     func start(beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
         guard phase == .idle else { return }
         let marker = UUID(); identity = marker
+        intentBeforeStart = recorder.audioIntentRevision
         phase = .preparing; error = nil; transcript = ""; completion = onFinish
         cancellationArmed = false; startedAt = nil
         beforeStart()

@@ -19,6 +19,17 @@ enum VideoAcceptanceFixture {
         #endif
     }
 
+    #if DEBUG
+    @MainActor static func closedVoiceHost(root: URL) -> LibraryModel {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ReaderVoiceHostClosedTransport.self]
+        configuration.urlCache = nil; configuration.httpCookieStorage = nil; configuration.urlCredentialStorage = nil
+        let client = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, configuration: configuration)
+        // Supplying a client bypasses AccountCredentialStore.read/persistence.
+        return LibraryModel(root: root, cloud: client, monitorNetwork: false)
+    }
+    #endif
+
     @MainActor static func makeModelIfRequested() -> LibraryModel? {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
@@ -27,7 +38,14 @@ enum VideoAcceptanceFixture {
             || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil
         if bundleIdentifier == "org.leafhour.reader.voice.testing" {
             print("READER_FIXTURE_START pid=\(ProcessInfo.processInfo.processIdentifier) opted=\(arguments.contains("--get317-acceptance")) hosted=\(hostedUnitTest) trace=\(arguments.contains("--reader-navigation-trace"))")
-            precondition(arguments.contains("--get317-acceptance") || hostedUnitTest, "Isolated reader acceptance requires explicit fixture arguments")
+            if !arguments.contains("--get317-acceptance"), !hostedUnitTest {
+                // Xcode may prelaunch the host before injecting XCTest/arguments.
+                // Keep that launch offline and separate from real credentials.
+                do {
+                    let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                    return closedVoiceHost(root: support.appendingPathComponent("ReaderVoiceHostBootstrap", isDirectory: true))
+                } catch { preconditionFailure("Isolated reader bootstrap storage unavailable") }
+            }
         }
         let currentAcceptance = bundleIdentifier == "org.leafhour.get328.acceptance20261107"
         if currentAcceptance || arguments.contains("--get328-current-acceptance") {
@@ -193,6 +211,13 @@ enum VideoAcceptanceFixture {
 }
 
 #if DEBUG
+final class ReaderVoiceHostClosedTransport: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() { client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)) }
+    override func stopLoading() { }
+}
+
 private final class GET317Transport: URLProtocol, @unchecked Sendable {
     static let owner = "00000000-0000-4000-8000-000000000317"
     private static let lock = NSLock()

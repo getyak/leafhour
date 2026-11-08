@@ -874,7 +874,7 @@ struct ReaderScreen: View {
         }
     }
     private func resumeAfterQuickCapture() {
-        if let revision = recordingResumeRevision { speech.resumeAfterQuickQuestion(revision: revision, session: session) }
+        if let revision = recordingResumeRevision { speech.resumeAfterQuickQuestion(revision: revision, session: session, audioIntent: quickCapture.audioIntentRevision) }
         recordingResumeRevision = nil
     }
     private var quickQuote: SelectedQuote? {
