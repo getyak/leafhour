@@ -17,6 +17,8 @@ final class ChatSpeechRecorder {
     private(set) var recording = false
     private(set) var preparing = false
     private(set) var finishing = false
+    private(set) var transcript = ""
+    private(set) var startedAt: Date?
     var error: String?
     var isActive: Bool { recording || preparing || finishing }
     var needsCaptureRecovery: Bool { recording && engine?.isRunning != true }
@@ -36,7 +38,7 @@ final class ChatSpeechRecorder {
 
     func start(draft: String, update: @escaping (String) -> Void) async {
         guard !isActive else { return }
-        let marker = UUID(); identity = marker; preparing = true; error = nil
+        let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil
         NotificationCenter.default.post(name: .leafhourChatMicrophoneWillStart, object: nil)
         composition.begin(draft: draft); self.update = update
         let authorization = await withCheckedContinuation { continuation in
@@ -68,13 +70,16 @@ final class ChatSpeechRecorder {
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
                 request.append(buffer)
                 do { try file.write(from: buffer) }
-                catch { Task { @MainActor [weak self] in self?.fail("录音暂时无法保存，文字仍保留。", marker: marker) } }
+                catch { Task { @MainActor [weak self] in self?.fail("录音未能保存，已识别文字留在草稿中，尚未发送。", marker: marker) } }
             }
             finalized = false
             task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
                 Task { @MainActor in
                     guard let self, self.identity == marker else { return }
-                    if let result { self.update?(self.composition.transcribe(result.bestTranscription.formattedString)) }
+                    if let result {
+                        self.transcript = result.bestTranscription.formattedString
+                        self.update?(self.composition.transcribe(self.transcript))
+                    }
                     if result?.isFinal == true || failure != nil {
                         self.finalized = true; self.finalWaiter?.resume(); self.finalWaiter = nil
                         if failure != nil && self.recording { self.error = "文字识别暂时中断，录音仍在继续。" }
@@ -82,7 +87,7 @@ final class ChatSpeechRecorder {
                 }
             }
             engine.prepare(); try engine.start()
-            started = Date(); preparing = false; recording = true
+            started = Date(); startedAt = started; preparing = false; recording = true
         } catch { fail(error.localizedDescription, marker: marker) }
     }
 
@@ -90,7 +95,7 @@ final class ChatSpeechRecorder {
         guard recording, let url else { throw LibraryError.invalid("录音尚未准备好。") }
         let marker = identity, duration = max(1, Int(Date().timeIntervalSince(started) * 1000))
         recording = false; finishing = true
-        stopCapture(); request?.endAudio()
+        stopCapture(); request?.endAudio(); task?.finish()
         if !finalized {
             await withCheckedContinuation { continuation in
                 finalWaiter = continuation
@@ -103,10 +108,16 @@ final class ChatSpeechRecorder {
                 }
             }
         }
+        // A cancelled A may resume after B has installed its own waiter/timeout.
+        // Validate generation before touching any shared finalization fields.
+        guard identity == marker else { throw CancellationError() }
+        guard !Task.isCancelled else { _ = cancel(); throw CancellationError() }
         finalTimeout?.cancel(); finalTimeout = nil
-        guard identity == marker, !Task.isCancelled else { throw CancellationError() }
         let transcript = composition.finish()
-        releaseAudio(); finishing = false; self.url = nil
+        // Cancelling Speech while releasing its resources can itself schedule a
+        // final callback. It no longer owns the composer's draft after handoff.
+        identity = UUID(); update = nil
+        releaseAudio(); finishing = false; self.url = nil; startedAt = nil
         return ChatRecordedVoice(id: marker, url: url, durationMs: duration, transcript: transcript)
     }
 
@@ -115,12 +126,16 @@ final class ChatSpeechRecorder {
         finalTimeout?.cancel(); finalTimeout = nil; finalWaiter?.resume(); finalWaiter = nil
         stopCapture(); releaseAudio()
         if let url { try? FileManager.default.removeItem(at: url) }; url = nil
-        recording = false; preparing = false; finishing = false; update = nil; error = nil
+        recording = false; preparing = false; finishing = false; update = nil; error = nil; transcript = ""; startedAt = nil
         return draft
     }
     private func fail(_ message: String, marker: UUID) {
         guard identity == marker else { return }
-        let notify = update, restore = cancel(); notify?(restore); error = message
+        // System/file failures keep actual recognized words. Only the user's
+        // explicit cancellation should restore the pre-recording draft.
+        let notify = update, recognized = transcript, recovered = composition.finish()
+        _ = cancel()
+        transcript = recognized; error = message; notify?(recovered)
     }
     private func stopCapture() { engine?.stop(); engine?.inputNode.removeTap(onBus: 0); engine = nil; file = nil }
     private func releaseAudio() {

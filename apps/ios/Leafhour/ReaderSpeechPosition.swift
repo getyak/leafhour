@@ -31,19 +31,21 @@ struct ReaderSpeechContent {
     private let documentStart: Int
     private let sourceStart: Int
 
-    init(chapterID: String, passage: Passage, variant: ReaderTranslationVariant?, translation: ReadingTranslation?, markdown: MarkdownChapterLayout? = nil, passageIndex: Int = 0) {
+    init(chapterID: String, passage: Passage, variant: ReaderTranslationVariant?, translation: ReadingTranslation?, markdown: MarkdownChapterLayout? = nil, markdownDocument: MarkdownChapterDocument? = nil, passageIndex: Int = 0) {
         self.chapterID = chapterID; passageID = passage.id
         if !passage.heading, let variant, let translation, translation.original == passage.text, let translated = translation.text(variant) {
             layer = variant.rawValue; source = translated; text = translated
             document = nil; documentStart = 0; sourceStart = 0
         } else {
             layer = "original"; source = passage.text
-            if let markdown, markdown.sourceRanges.indices.contains(passageIndex) {
-                let raw = markdown.sourceRanges[passageIndex]
-                let start = markdown.document.displayedUTF16Offset(forSourceUTF16Offset: raw.location)
-                let end = markdown.document.displayedUTF16Offset(forSourceUTF16Offset: NSMaxRange(raw))
-                text = (markdown.document.text as NSString).substring(with: NSRange(location: start, length: max(0, end - start)))
-                document = markdown.document; documentStart = start; sourceStart = raw.location
+            let parsed = markdownDocument?.document ?? markdown?.document
+            let ranges = markdownDocument?.sourceRanges ?? markdown?.sourceRanges
+            if let parsed, let ranges, ranges.indices.contains(passageIndex) {
+                let raw = ranges[passageIndex]
+                let start = parsed.displayedUTF16Offset(forSourceUTF16Offset: raw.location)
+                let end = parsed.displayedUTF16Offset(forSourceUTF16Offset: NSMaxRange(raw))
+                text = (parsed.text as NSString).substring(with: NSRange(location: start, length: max(0, end - start)))
+                document = parsed; documentStart = start; sourceStart = raw.location
             } else {
                 text = passage.text; document = nil; documentStart = 0; sourceStart = 0
             }

@@ -146,7 +146,7 @@ struct ReaderScreen: View {
         UIEdgeInsets(top: 4, left: 22, bottom: session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8, right: 22)
     }
     private var presentedReader: some View {
-        ReaderBackgroundSurface(isCovered: panel != nil || surfaceMode == .listening || fullScreenAI || scenePhase != .active) { readingSurface }.equatable()
+        ReaderBackgroundSurface(isCovered: returningToLibrary || panel != nil || surfaceMode == .listening || fullScreenAI || scenePhase != .active) { readingSurface }.equatable()
         .preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
         .statusBarHidden(true)
         .interactiveDismissDisabled(panel?.isCompanion != true && (session.saving || session.saveError != nil))
@@ -225,8 +225,8 @@ struct ReaderScreen: View {
                                             paper: paper, mode: .reading,
                                             chapterAccessibilityValue: progressDescription,
                                             listeningAccessibilityHint: speech.playing ? "正在朗读，打开听书控制" : speech.paused ? "听书已暂停，打开后可继续" : "打开听书控制，点击播放后才开始",
-                                            onContents: { present(.contents) },
-                                            onRead: { autoPage.pause(.interaction); speech.pause(); chrome = .asleep },
+                                            onContents: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.contents"); present(.contents) },
+                                            onRead: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.read"); autoPage.pause(.interaction); speech.pause(); chrome = .asleep },
                                             onListen: { present(.listening) },
                                             onAppearance: { present(.appearance) },
                                             onTypography: { present(.preferences) },
@@ -273,7 +273,7 @@ struct ReaderScreen: View {
                 if quote != nil { speech.userNavigated() }
             }, onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
-                isReadingSurfaceActive: surfaceMode == .reading && panel == nil && !fullScreenAI && scenePhase == .active,
+                isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading,
                 pageRequest: autoPage.pageRequest, onPageRequestResult: autoPage.receive, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 })
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -295,7 +295,7 @@ struct ReaderScreen: View {
                 onSelectionChange: { quote, active in session.selection = quote; hasNativeTextSelection = active; if active { speech.userNavigated() } },
                 onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
-                isReadingSurfaceActive: surfaceMode == .reading && panel == nil && !fullScreenAI && scenePhase == .active,
+                isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations,
                 pageRequest: autoPage.pageRequest, onPageRequestResult: autoPage.receive, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 }, onBookmarkCapture: { addBookmark(capture: $0) })
         }
@@ -312,18 +312,18 @@ struct ReaderScreen: View {
         }
     }
     private var readingRefreshKey: String {
-        let visible = scenePhase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI
+        let visible = !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI
         return "\(session.chapter.id):\(session.state.preferences.viewMode.rawValue):\(session.translationSettings):\(session.packageVerificationPending):\(visible)"
     }
     private var navigationReader: some View {
         NavigationStack {
             ZStack {
                 presentedReader
-                    .allowsHitTesting(surfaceMode == .reading && panel == nil)
+                    .allowsHitTesting(!returningToLibrary && surfaceMode == .reading && panel == nil)
                     .accessibilityHidden(surfaceMode != .reading || panel?.id == "contents")
                 if hasOpenedListening {
                     ReaderListeningPanel(session: session, speech: speech, quickAI: AnyView(quickAIControl), quickCapture: quickCapture,
-                        isActive: surfaceMode == .listening && panel == nil && !fullScreenAI,
+                        isActive: !returningToLibrary && surfaceMode == .listening && panel == nil && !fullScreenAI,
                         isPresented: surfaceMode == .listening, contentsTarget: listeningContentsTarget,
                         onRead: returnToReading, onContents: { present(.contents) })
                         .allowsHitTesting(surfaceMode == .listening && panel == nil)
@@ -349,13 +349,19 @@ struct ReaderScreen: View {
                 }, onClose: closeContents, cloud: cloud, library: library)
             }
         }
+        .overlay(alignment: .bottom) {
+            ReaderVoiceCaptureBar(capture: quickCapture, paper: paper)
+        }
     }
     private func returnToReading() {
+        VideoAcceptanceFixture.traceReaderNavigation("reader.return-to-reading")
+        guard !returningToLibrary else { return }
         speech.pause(); surfaceMode = .reading; panel = nil; chrome = .tools; clockID = UUID()
         session.setReadingVisible(scenePhase == .active && !fullScreenAI)
         reading.setForeground(scenePhase == .active && !fullScreenAI)
     }
     private func closeContents() {
+        VideoAcceptanceFixture.traceReaderNavigation("reader.close-contents")
         panel = nil; chrome = .tools; clockID = UUID()
         session.setReadingVisible(scenePhase == .active && surfaceMode == .reading && !speech.playing && !fullScreenAI)
     }
@@ -363,8 +369,8 @@ struct ReaderScreen: View {
         navigationReader
         .fullScreenCover(isPresented: $fullScreenAI, onDismiss: {
             chrome = .asleep
-            session.setReadingVisible(scenePhase == .active && surfaceMode == .reading && panel == nil && !speech.playing)
-            reading.setForeground(scenePhase == .active && surfaceMode == .reading && panel == nil)
+            session.setReadingVisible(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !speech.playing)
+            reading.setForeground(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil)
         }) {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, library: library,
@@ -376,7 +382,7 @@ struct ReaderScreen: View {
             }.preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
                 .environment(\.readerContinueReading, { fullScreenAI = false })
         }
-        .modifier(ReaderTimeTracking(session: session, visible: scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing))
+        .modifier(ReaderTimeTracking(session: session, visible: !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing))
         .safeAreaInset(edge: .top, spacing: 0) { remotePositionNotice }
         .onChange(of: autoPageConditions, initial: true) { _, conditions in autoPage.update(conditions, navigationID: session.navigationID) }
         .onChange(of: session.navigationID) { _, id in
@@ -443,13 +449,13 @@ struct ReaderScreen: View {
             if let row { session.updateTranslations(ReaderReadingContent.translations([row], targetLanguage: session.translationSettings.targetLanguage)) }
         }
         .onChange(of: panel?.isCompanion) { _, active in
-            reading.setForeground(scenePhase == .active && surfaceMode == .reading && active != true && !fullScreenAI)
+            reading.setForeground(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && active != true && !fullScreenAI)
             if active == true { speech.pause() }
         }
         .sensoryFeedback(.selection, trigger: panel?.id)
         .task(id: clockID) { await settleChrome() }
         .onChange(of: scenePhase) { _, phase in
-            reading.setForeground(phase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI)
+            reading.setForeground(!returningToLibrary && phase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI)
             if phase != .active { quickCapture.finish(send: false); recordingResumeRevision = nil }
             else { Task { await tools.reconcileQuickQuestion(cloud: cloud) } }
             if phase != .active { readerIsTouching = false; speech.readerIsInteracting = false; speech.applicationDidBackground(); session.save(); chrome = .asleep }
@@ -464,12 +470,12 @@ struct ReaderScreen: View {
             if error != nil { releaseReadingResources(); panel = nil; session.setReadingVisible(false) }
         }
         .task(id: speechArtworkKey) {
-            guard session.packageVerificationError == nil else { return }
+            guard !returningToLibrary, session.packageVerificationError == nil else { return }
             let scheme = session.state.preferences.colorScheme(following: systemColorScheme)
             await speech.prepareArtwork(session, cloud: cloud, library: library, traits: UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light))
         }
-        .task(id: "\(session.book.sourceVersion):\(session.packageVerificationPending):\(scenePhase)") {
-            guard scenePhase == .active, !session.packageVerificationPending, session.packageVerificationError == nil else { guide.cancel(); return }
+        .task(id: "\(session.book.sourceVersion):\(session.packageVerificationPending):\(scenePhase):\(returningToLibrary)") {
+            guard !returningToLibrary, scenePhase == .active, !session.packageVerificationPending, session.packageVerificationError == nil else { guide.cancel(); return }
             await guide.prepare(session: session, library: library, cloud: cloud)
         }
         .task(id: bookmarkMessage) {
@@ -542,7 +548,7 @@ struct ReaderScreen: View {
         sleepChrome()
     }
     private func configureReading() {
-        guard session.packageVerificationError == nil else { return }
+        guard !returningToLibrary, session.packageVerificationError == nil else { return }
         speech.speed = session.state.preferences.speechSpeed
         autoPage.setInterval(session.state.preferences.autoPageInterval)
         tools.configure(library: library, localBookID: session.book.id)
@@ -560,7 +566,7 @@ struct ReaderScreen: View {
         reading.confirmPreparation = { [weak reading] run in reading?.confirm(run, session: session, cloud: cloud, library: library) }
     }
     private func refreshReadingContent() async {
-        guard !session.packageVerificationPending, session.packageVerificationError == nil, scenePhase == .active, surfaceMode == .reading, !fullScreenAI, panel?.isCompanion != true else { return }
+        guard !returningToLibrary, !session.packageVerificationPending, session.packageVerificationError == nil, scenePhase == .active, surfaceMode == .reading, !fullScreenAI, panel?.isCompanion != true else { return }
         await reading.refresh(session, cloud: cloud, library: library)
         guard !Task.isCancelled else { return }
         guard panel?.id != "page-translation", reading.offerFirstPassage, session.state.preferences.viewMode != .source else { return }
@@ -570,7 +576,7 @@ struct ReaderScreen: View {
         }
     }
     private func followSpeechChapter() {
-        guard speech.following, speech.playing || speech.paused, !hasNativeTextSelection, !speech.readerIsInteracting,
+        guard !returningToLibrary, speech.following, speech.playing || speech.paused, !hasNativeTextSelection, !speech.readerIsInteracting,
               let highlight = speech.highlight, highlight.location.chapterID != session.chapter.id,
               let index = session.book.chapters.firstIndex(where: { $0.id == highlight.location.chapterID }) else { return }
         let offset = highlight.location.layer == "original" ? SourceTextOffsets(highlight.location.snapshot).scalarOffset(forUTF16Offset: highlight.location.utf16Offset) : 0
@@ -675,8 +681,17 @@ struct ReaderScreen: View {
     private func finishAndDismiss() async {
         guard !returningToLibrary else { return }
         returningToLibrary = true
-        defer { returningToLibrary = false }
+        var didDismiss = false
+        defer {
+            if !didDismiss {
+                returningToLibrary = false
+                session.setReadingVisible(scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing)
+                reading.setForeground(scenePhase == .active && surfaceMode == .reading && !fullScreenAI)
+            }
+        }
         autoPage.pause(.panel)
+        quickCapture.finish(send: false); recordingResumeRevision = nil
+        reading.setForeground(false); guide.cancel(); session.setReadingVisible(false)
         session.finishReadingTime()
         async let savedTime = session.flushReadingTime()
         async let savedState = session.flush()
@@ -685,7 +700,7 @@ struct ReaderScreen: View {
             session.message = session.readingTimeError ?? "阅读时间尚未保存，请打开阅读工具重试。"
             return
         }
-        if session.isCurrent(receipt) { dismiss() }
+        if session.isCurrent(receipt) { didDismiss = true; dismiss() }
     }
     private func bookTitleButton(compact: Bool) -> some View {
         Button { present(.bookInformation) } label: {
@@ -732,9 +747,10 @@ struct ReaderScreen: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { chrome = .asleep }
     }
     private var speechArtworkKey: String {
-        "\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? "device"):\(session.state.preferences.theme):\(session.state.preferences.fontStyle.rawValue):\(session.state.preferences.latinFont.rawValue):\(systemColorScheme == .dark)"
+        "\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? "device"):\(session.state.preferences.theme):\(session.state.preferences.fontStyle.rawValue):\(session.state.preferences.latinFont.rawValue):\(systemColorScheme == .dark):\(returningToLibrary)"
     }
     private func receiveVisiblePage(_ page: ReaderVisiblePage?) {
+        guard !returningToLibrary else { return }
         if let page, page.isCurrent(session) {
             visiblePage = page
             let marker = readingNavigationID
@@ -750,7 +766,7 @@ struct ReaderScreen: View {
         hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); chrome = .tools; clockID = UUID()
     }
     private func revealProgress() { progressVisible = true; progressPulse = UUID() }
-    private func readingDidScroll() { reading.suspendForUserNavigation(); readingNavigationID = UUID(); revealProgress(); autoPage.pause(.interaction); session.recordReadingInteraction(); speech.userNavigated(); hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); sleepChrome() }
+    private func readingDidScroll() { guard !returningToLibrary else { return }; reading.suspendForUserNavigation(); readingNavigationID = UUID(); revealProgress(); autoPage.pause(.interaction); session.recordReadingInteraction(); speech.userNavigated(); hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); sleepChrome() }
     private func wake(_: ReaderChrome) { session.recordReadingInteraction(); withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { chrome = chrome == .tools ? .asleep : .tools } }
     private func revealTools() {
         autoPage.pause(.interaction)
@@ -758,6 +774,10 @@ struct ReaderScreen: View {
         clockID = UUID()
     }
     private func present(_ value: ReaderPanel) {
+        if value.id == "contents" || value.id == "listening" {
+            VideoAcceptanceFixture.traceReaderNavigation("reader.present.\(value.id)")
+        }
+        guard !returningToLibrary else { return }
         conversationAutoLoad = true; session.setReadingVisible(false); autoPage.pause(.panel)
         if value.id == "listening" {
             session.clearTransientSelection(); hasNativeTextSelection = false; selectionDismissalID = UUID()

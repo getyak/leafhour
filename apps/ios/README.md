@@ -145,6 +145,16 @@ The Listen action opens a full-screen native destination. Portrait stacks book i
 
 Reader controls tint native iOS 26 Liquid Glass with the selected paper when built with SDK 26. Compiler guards retain material for older SDK builds; earlier systems also use material; Reduce Transparency or Increased Contrast uses a solid matching paper. White, colored and dark papers share this mechanism. Temporary selection chrome is excluded from the persistent scroll-inset budget. See [implementation and acceptance](../../docs/verification/2026-11-02-immersive-reader/README.md).
 
+## Responsive listening and visible voice capture (November 8)
+
+The shared bottom bar retains paper-tinted glass as a noninteractive container. Each button provides its own bounded press fill. Holding or changing reading/listening mode no longer requests a full-width interactive-glass highlight.
+
+A hidden listening destination does not evaluate transcript/resume modifiers. Visible listening prepares its selected chapter away from the main actor, reuses unchanged projections and rejects cancelled or superseded results. Playback/seek actions wait for the matching projection; pause remains available. Returning to the shelf stops foreground preparation before waiting for the existing durable state and reading-time receipts.
+
+Held reader voice questions show a bottom capture bar with the recognizer's current words, elapsed time, clear release-to-send guidance and explicit cancel. Sliding up previews cancellation immediately; sliding back restores the send intent. Final recognition can be cancelled before original ownership transfers. Ordinary Chat shares this presentation and keeps its tap-to-record interaction. Errors retain actual recognized text as an editable draft; a failed original is never presented as successfully saved audio.
+
+The [verification record](../../docs/verification/2026-11-08-reader-voice-responsiveness.md) distinguishes synthetic gesture/UI evidence, real state-machine tests, simulator measurements and physical microphone/TestFlight acceptance.
+
 ## Quiet reader interactions (November 3)
 
 The GET-375 follow-up restores book conversations to a half-height margin note with optional expansion. Message selection menus offer reply, like/unlike and whole-message copy alongside native selection. Replies preserve an authenticated conversation reference; likes stay in the profile/book's local conversation draft. The composer rests as “继续问…” while reading an answer. Source excerpts appear only when attached. Reading progress floats at the lower right as a source-based estimate instead of a chapter screen count. Reading-time persistence reuses the invalidatable index cache, and queued full state snapshots coalesce without discarding an in-flight write. See [verification and release boundaries](../../docs/verification/2026-11-03-get375-reading-margins.md).

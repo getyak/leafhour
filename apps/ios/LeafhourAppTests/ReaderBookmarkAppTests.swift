@@ -32,7 +32,9 @@ import LeafhourCore
     }
 
     func testPagedTextHasAnIndependentVerticalPanAndPreservesPageAccessibilityActions() async throws {
-        let session = try await fixture(), reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {}, onBookmark: { _ in })
+        let session = try await fixture()
+        var preferences = session.state.preferences; preferences.navigationMode = .paged; session.changePreferences(preferences)
+        let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {}, onBookmark: { _ in })
         let coordinator = reading.makeCoordinator(), text = UITextView(usingTextLayoutManager: false)
         coordinator.view = text; host(text); coordinator.configureBookmarkGesture(text); coordinator.updateContent(text)
         await settle(); defer { coordinator.invalidate() }
@@ -41,7 +43,7 @@ import LeafhourCore
         XCTAssertTrue(try XCTUnwrap(independent).isEnabled)
         let names = text.accessibilityCustomActions?.map(\.name) ?? []
         XCTAssertEqual(names.filter { $0 == "添加当前位置书签" }.count, 1)
-        XCTAssertTrue(names.contains("下一屏")); XCTAssertTrue(names.contains("上一屏"))
+        XCTAssertTrue(names.contains("下一页")); XCTAssertTrue(names.contains("上一页"))
         coordinator.configureNavigation(text)
         XCTAssertEqual(text.accessibilityCustomActions?.filter { $0.name == "添加当前位置书签" }.count, 1)
     }
@@ -62,6 +64,8 @@ import LeafhourCore
         let selection = NSRange(location: 12, length: 20)
         text.selectedRange = selection; coordinator.configureNavigation(text)
         XCTAssertEqual(text.selectedRange, selection)
+        let names = text.accessibilityCustomActions?.map(\.name) ?? []
+        XCTAssertTrue(names.contains("下一屏")); XCTAssertTrue(names.contains("上一屏"))
         XCTAssertTrue(text.accessibilityCustomActions?.contains { $0.name == "添加当前位置书签" } == true)
     }
 
@@ -152,7 +156,7 @@ import LeafhourCore
         XCTAssertTrue(session.message?.contains("待核对") == true)
     }
 
-    func testMissingMarkdownTranslationAddsNonSourceCaptionAndKeepsFormattedQuoteMapping() async throws {
+    func testMissingMarkdownTranslationKeepsParagraphStatusesOutsideSourceQuoteMapping() async throws {
         let session = try await fixture(filename: "fixture.md", source: "# Synthetic heading\n\nA **bold** source 😀 remains selectable.\n\nAnother source paragraph.")
         var preferences = session.state.preferences
         preferences.viewMode = .parallel; preferences.parallelSourceOpacity = 0.75; preferences.parallelSourceScale = 0.8; preferences.parallelSpacing = 28
@@ -162,9 +166,19 @@ import LeafhourCore
         text.isSelectable = true; text.isEditable = false
         coordinator.view = text; host(text); coordinator.updateContent(text); await settle()
         defer { coordinator.invalidate() }
-        XCTAssertTrue(text.text.hasPrefix("译文尚未准备 · 原文"))
-        XCTAssertGreaterThan(coordinator.markdownDisplayPrefix, 0)
-        XCTAssertNil(coordinator.selectedQuote(in: text, range: NSRange(location: 0, length: 2)), "Status caption must not become an author-source quote")
+        let rendered = try XCTUnwrap(text.text), status = "译文未准备　重试\n"
+        XCTAssertEqual(rendered.components(separatedBy: status).count - 1, 2, "Each untranslated body paragraph keeps its own missing-translation status")
+        for source in ["A **bold** source 😀 remains selectable.", "Another source paragraph."] {
+            let combined = NSRange(try XCTUnwrap(rendered.range(of: status + source)), in: rendered)
+            let statusRange = NSRange(location: combined.location, length: status.utf16.count)
+            XCTAssertNil(coordinator.selectedQuote(in: text, range: statusRange), "A real paragraph status must not become an author-source quote")
+            let sourceRange = NSRange(location: NSMaxRange(statusRange), length: source.utf16.count)
+            let sourceQuote = try XCTUnwrap(coordinator.selectedQuote(in: text, range: sourceRange))
+            let passage = try XCTUnwrap(session.chapter.passages.first { $0.text.hasPrefix(source) })
+            XCTAssertEqual(sourceQuote.text, source); XCTAssertEqual(sourceQuote.sourceText, source)
+            XCTAssertEqual(sourceQuote.anchor.passageID, passage.id); XCTAssertEqual(sourceQuote.anchor.characterOffset, 0)
+            XCTAssertNil(sourceQuote.origin, "Missing translation must retain author-source provenance")
+        }
         let displayed = (text.text as NSString).range(of: "bold")
         XCTAssertNotEqual(displayed.location, NSNotFound)
         let quote = try XCTUnwrap(coordinator.selectedQuote(in: text, range: displayed))
@@ -176,6 +190,31 @@ import LeafhourCore
         XCTAssertEqual(ink.cgColor.alpha, 0.75, accuracy: 0.01)
         let style = try XCTUnwrap(text.attributedText.attribute(.paragraphStyle, at: displayed.location, effectiveRange: nil) as? NSParagraphStyle)
         XCTAssertEqual(style.paragraphSpacing, 28, accuracy: 0.01)
+    }
+
+    func testFormattedMarkdownSourceKeepsBoldAndUnicodeQuoteAnchors() async throws {
+        let session = try await fixture(filename: "fixture.md", source: "# Synthetic heading\n\nA **bold** source 😀 remains selectable.\n\nAnother source paragraph.")
+        var preferences = session.state.preferences; preferences.viewMode = .source; session.changePreferences(preferences)
+        let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {})
+        let coordinator = reading.makeCoordinator(), text = UITextView(usingTextLayoutManager: false)
+        text.isSelectable = true; text.isEditable = false
+        coordinator.view = text; host(text); coordinator.updateContent(text); await settle()
+        defer { coordinator.invalidate() }
+        let rendered = try XCTUnwrap(text.text)
+        XCTAssertFalse(rendered.contains("# Synthetic heading")); XCTAssertFalse(rendered.contains("**bold**"))
+        let passage = try XCTUnwrap(session.chapter.passages.first { $0.text.hasPrefix("A **bold** source") })
+        for word in ["bold", "😀", "remains"] {
+            let displayed = NSRange(try XCTUnwrap(rendered.range(of: word)), in: rendered)
+            let quote = try XCTUnwrap(coordinator.selectedQuote(in: text, range: displayed))
+            let sourceRange = (passage.text as NSString).range(of: word)
+            XCTAssertEqual(quote.text, word); XCTAssertEqual(quote.sourceText, word)
+            XCTAssertEqual(quote.anchor.passageID, passage.id)
+            XCTAssertEqual(quote.anchor.characterOffset, (passage.text as NSString).substring(to: sourceRange.location).unicodeScalars.count)
+            XCTAssertNil(quote.origin)
+        }
+        let bold = NSRange(try XCTUnwrap(rendered.range(of: "bold")), in: rendered)
+        let font = try XCTUnwrap(text.attributedText.attribute(.font, at: bold.location, effectiveRange: nil) as? UIFont)
+        XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitBold), "The source template renders emphasis while quotes retain original Markdown offsets")
     }
 
     private func fixture(pdf: Bool = false, filename: String = "fixture.txt", source: String? = nil) async throws -> ReaderSession {

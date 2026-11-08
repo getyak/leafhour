@@ -748,18 +748,131 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("menus-and-ai-visible-together")
     }
 
-    func testReadingListeningAndContentsSwitchWithoutBlankWaitOrLostMenus() throws {
+    func testListeningRoundTripReturnsToShelfPromptlyAndKeepsPosition() throws {
         open(title: "GET317 合成验收 · 双译"); wake()
+        let expected = try settledBody()
+        for iteration in 0..<3 {
+            let began = Date()
+            app.buttons["reader-listen"].tap()
+            require(app.buttons["reader-speech-play"], timeout: 3)
+            XCTAssertLessThan(Date().timeIntervalSince(began), 5)
+            app.buttons["reader-read"].tap(); require(reader)
+            XCTAssertEqual(try settledBody(), expected)
+            let back = app.buttons["返回书房"]; require(back)
+            let leaving = Date()
+            back.tap(); require(app.buttons["书房显示与排序"], timeout: 3)
+            XCTAssertLessThan(Date().timeIntervalSince(leaving), 5,
+                              "A local save must not wake the hidden listening transcript")
+            capture("prompt-shelf-return-\(iteration)")
+            let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，GET317 合成验收 · 双译")).firstMatch
+            require(book); book.tap(); require(reader); wake()
+            XCTAssertEqual(try settledBody(), expected, "The durable viewport must survive leaving and reopening")
+        }
+    }
+
+    func testNavigationHoldAndDragOutDoNotFlashOrChangeMode() {
+        open(title: "GET317 合成验收 · 双译"); wake()
+        let read = app.buttons["reader-read"]; require(read)
+        // The full press interval is captured in the external simulator video;
+        // a screenshot after release cannot establish absence of a press flash.
+        let source = read.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        source.press(forDuration: 7.2, thenDragTo: source.withOffset(CGVector(dx: 0, dy: -100)),
+                     withVelocity: .slow, thenHoldForDuration: 0.6)
+        require(reader); XCTAssertTrue(app.buttons["reader-contents"].isHittable)
+        capture("navigation-hold-cancelled")
+        app.buttons["reader-listen"].tap(); require(app.buttons["reader-speech-play"])
+        let listen = app.buttons["reader-listen"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        listen.press(forDuration: 1.2, thenDragTo: listen.withOffset(CGVector(dx: 0, dy: -100)),
+                     withVelocity: .slow, thenHoldForDuration: 0.6)
+        require(app.buttons["reader-speech-play"])
+        capture("listening-hold-cancelled")
+    }
+
+    func testHeldVoiceShowsLiveWordsAndCanCancelWhileFinalizing() {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译"); wake()
+        let ai = app.buttons["reader-ai"]; require(ai)
+        ai.press(forDuration: 1.6)
+        let cancel = app.buttons["voice-capture-cancel"]; require(cancel, timeout: 1)
+        let bar = app.otherElements["voice-capture-bar"]; require(bar, timeout: 1)
+        XCTAssertLessThan(bar.frame.height, 260, "Normal-size voice capture is a bottom bar, not a full-screen cover")
+        XCTAssertGreaterThan(bar.frame.minY, app.frame.midY)
+        let transcript = app.staticTexts["voice-capture-transcript"]
+        require(transcript, timeout: 1)
+        XCTAssertTrue(transcript.label.contains("合成语音：我想知道"), "The real capture adapter must render its current partial/final words")
+        capture("voice-real-adapter-live-transcript")
+        cancel.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !self.app.buttons["voice-capture-cancel"].exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 2), .completed)
+        require(reader)
+        XCTAssertFalse(app.navigationBars["旁注"].exists, "Cancelling a held voice must not open or submit a conversation")
+        capture("voice-finalization-cancelled")
+    }
+
+    func testVoiceFailureDraftCanBeClearedAndRewrittenInAccessibilityLandscape() {
+        open(extra: ["--reader-voice-ui", "--reader-voice-ui-failure", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+             title: "GET317 合成验收 · 双译"); wake()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let ai = app.buttons["reader-ai"]; require(ai)
+        ai.press(forDuration: 1.4)
+        let dismiss = app.buttons["voice-capture-dismiss-error"]; require(dismiss, timeout: 2)
+        XCTAssertTrue(dismiss.isHittable)
+        XCTAssertGreaterThanOrEqual(dismiss.frame.minY, app.frame.minY)
+        capture("voice-failure-accessibility-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        let draft = app.textViews["voice-capture-recovered-transcript"].exists
+            ? app.textViews["voice-capture-recovered-transcript"] : app.textFields["voice-capture-recovered-transcript"]
+        require(draft); draft.tap()
+        let text = draft.value as? String ?? ""
+        draft.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count))
+        XCTAssertTrue(draft.exists, "Clearing the recovered words must keep their editor available")
+        draft.typeText("A rewritten question")
+        XCTAssertTrue((draft.value as? String ?? "").contains("A rewritten question"))
+        capture("voice-recovered-draft-rewritten")
+    }
+
+    func testVoiceCaptureRemainsReachableAtAccessibilitySizeInLandscape() {
+        open(extra: ["--reader-voice-ui", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+             title: "GET317 合成验收 · 双译"); wake()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let ai = app.buttons["reader-ai"]; require(ai)
+        ai.press(forDuration: 1.4)
+        let cancel = app.buttons["voice-capture-cancel"]; require(cancel, timeout: 1)
+        let bar = app.otherElements["voice-capture-bar"]; require(bar, timeout: 1)
+        XCTAssertGreaterThanOrEqual(bar.frame.minY, app.frame.minY)
+        XCTAssertLessThanOrEqual(bar.frame.maxY, app.frame.maxY + 1)
+        XCTAssertTrue(cancel.isHittable)
+        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+        capture("voice-accessibility-landscape")
+        cancel.tap(); require(reader)
+    }
+
+    func testHeldVoiceSlidingUpCancelsWithoutSending() {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译"); wake()
+        let ai = app.buttons["reader-ai"]; require(ai)
+        let source = ai.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        source.press(forDuration: 1.5, thenDragTo: source.withOffset(CGVector(dx: 0, dy: -140)),
+                     withVelocity: .slow, thenHoldForDuration: 0.7)
+        require(reader)
+        XCTAssertFalse(app.buttons["voice-capture-cancel"].exists)
+        XCTAssertFalse(app.navigationBars["旁注"].exists)
+        capture("voice-slide-cancelled")
+    }
+
+    func testReadingListeningAndContentsSwitchWithoutBlankWaitOrLostMenus() throws {
+        open(extra: ["--reader-navigation-trace"], title: "GET317 合成验收 · 双译"); wake()
         capture("navigation-before-listening")
         let originalBody = try settledBody()
         let started = Date()
         app.buttons["reader-listen"].tap()
         let play = app.buttons["reader-speech-play"]; require(play, timeout: 3)
+        XCTAssertFalse(play.label.contains("暂停"), "Opening the player must not start playback")
         XCTAssertLessThan(Date().timeIntervalSince(started), 5, "Bounded readiness includes XCTest event and polling overhead")
         capture("navigation-listening-ready")
         let read = app.buttons["reader-read"]; require(read); read.tap(); require(reader)
         let returnedMenu = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            self.app.buttons["reader-contents"].exists && self.app.buttons["reader-contents"].isHittable
+            self.reader.exists && self.reader.isEnabled && self.app.buttons["reader-read"].isSelected && self.app.buttons["reader-contents"].exists && self.app.buttons["reader-contents"].isHittable
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [returnedMenu], timeout: 2), .completed, "Explicitly returning to reading must preserve the navigation controls")
         XCTAssertTrue(app.buttons["reader-ai"].isHittable)
@@ -772,6 +885,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         app.buttons["reader-contents-close"].tap(); require(reader)
         XCTAssertTrue(app.buttons["reader-contents"].isHittable)
         app.buttons["reader-listen"].tap(); require(play)
+        XCTAssertFalse(play.label.contains("暂停"), "Switching local modes must not start playback")
         app.buttons["reader-contents"].tap(); require(app.navigationBars["目录"])
         app.buttons["reader-contents-close"].tap(); require(play)
         XCTAssertTrue(app.buttons["reader-read"].isHittable)

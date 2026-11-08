@@ -23,6 +23,46 @@ import UIKit
         XCTAssertEqual(cancellations, [false, true], "Chrome movement is not finger movement; an actual upward slide still cancels")
     }
 
+    func testSlidingUpPreviewsCancellationBeforeReleaseAndSlidingBackKeepsTheQuestion() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let button = UIButton(frame: CGRect(x: 300, y: 400, width: 48, height: 48))
+        window.addSubview(button)
+        let gesture = WindowPositionHold(target: nil, action: nil)
+        gesture.coordinateWindow = window; button.addGestureRecognizer(gesture)
+        var previews: [Bool] = [], releases: [Bool] = [], opens = 0
+        let input = NativeQuickAIControl(capturing: false, status: .idle, canRecord: true,
+            onOpen: { opens += 1 }, onStart: { button.frame.origin.y += 150 },
+            onRelease: { releases.append($0) }, onCancellationChanged: { previews.append($0) })
+        let coordinator = NativeQuickAIControl.Coordinator(input)
+        gesture.windowPoint = CGPoint(x: 324, y: 424); gesture.inputState = .began; coordinator.hold(gesture)
+        for y in [344.0, 342.0, 410.0, 340.0, 410.0] {
+            gesture.windowPoint.y = y; gesture.inputState = .changed; coordinator.hold(gesture)
+        }
+        XCTAssertEqual(previews, [true, false, true, false], "Preview updates once per threshold crossing, not for every audio or drag update")
+        XCTAssertTrue(releases.isEmpty, "Crossing the cancel threshold cannot discard the recording before release")
+        gesture.inputState = .ended; coordinator.hold(gesture)
+        XCTAssertEqual(releases, [false])
+        XCTAssertEqual(opens, 0, "Releasing a hold cannot also open Chat")
+    }
+
+    func testSystemCancelledHoldRetainsTheOriginalWithoutSending() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        var submissions: [Bool] = []
+        let input = NativeQuickAIControl(capturing: false, status: .idle, canRecord: true, onOpen: {},
+            onStart: { capture.start { _, send in submissions.append(send) } },
+            onRelease: { _ in XCTFail("A system cancellation must use the interrupted retention path") },
+            onInterrupted: { capture.finish(send: false) })
+        let coordinator = NativeQuickAIControl.Coordinator(input)
+        let gesture = WindowPositionHold(target: nil, action: nil)
+        gesture.inputState = .began; coordinator.hold(gesture)
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        gesture.inputState = .cancelled; coordinator.hold(gesture)
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(submissions, [false])
+        XCTAssertEqual(recorder.finishes, 1)
+    }
+
     func testReleaseOrCancelInTheStartTurnNeverStartsTheMicrophone() async {
         for cancel in [false, true] {
             let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
@@ -97,6 +137,24 @@ import UIKit
         XCTAssertEqual(capture.error, "The microphone stopped saving")
     }
 
+    func testSavingFailureExposesAnEditableRealTranscriptWithoutWaitingForRelease() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        var submissions = 0
+        capture.start { _, _ in submissions += 1 }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.emitTranscript("The actual partial")
+        recorder.recording = false; recorder.error = "The original could not be saved"
+        recorder.emitTranscript("The actual partial")
+        XCTAssertEqual(capture.phase, .idle)
+        XCTAssertEqual(capture.transcript, "The actual partial")
+        capture.editRecoveredTranscript("The corrected partial")
+        XCTAssertEqual(capture.transcript, "The corrected partial")
+        capture.finish()
+        XCTAssertEqual(submissions, 0, "A failed original cannot be presented as a sent voice message")
+        XCTAssertEqual(capture.error, "The original could not be saved")
+    }
+
     func testRepeatedHoldWhileFinalizingDoesNotReplaceThePlaybackHandoff() async {
         let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
         var handoffs = 0
@@ -110,6 +168,28 @@ import UIKit
         for _ in 0..<10 { await Task.yield() }
     }
 
+    func testCancelledQueuedFinishCannotTouchTheNextRecording() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        var firstHandoffs = 0, secondHandoffs = 0
+        capture.start { _, _ in firstHandoffs += 1 }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        // Queue A's finalization, then cancel and begin B without yielding.
+        capture.finish(); capture.cancel()
+        capture.start { _, _ in secondHandoffs += 1 }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(recorder.finishes, 0, "An invalidated queued task cannot call the shared recorder after a new capture starts")
+        XCTAssertEqual(firstHandoffs, 0)
+        XCTAssertEqual(capture.phase, .recording)
+        XCTAssertTrue(recorder.recording)
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(recorder.finishes, 1)
+        XCTAssertEqual(firstHandoffs, 0)
+        XCTAssertEqual(secondHandoffs, 1)
+    }
+
     func testInterruptedRecordingRetainsOriginalWithoutSubmitting() async {
         let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
         var submissions: [Bool] = []
@@ -120,6 +200,77 @@ import UIKit
         for _ in 0..<10 { await Task.yield() }
         XCTAssertEqual(submissions, [false])
         XCTAssertEqual(recorder.finishes, 1)
+    }
+
+    func testARevisedEmptyPartialDoesNotKeepWordsTheRecognizerRemoved() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        capture.start { _, _ in XCTFail("Updating the transcript cannot submit a question") }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.emitTranscript("A tentative phrase")
+        XCTAssertEqual(capture.transcript, "A tentative phrase")
+        recorder.emitTranscript("")
+        XCTAssertEqual(capture.transcript, "", "The live panel must show the current result, including a cleared partial")
+        capture.cancel()
+    }
+
+    func testCancellationDuringFinalRecognitionCannotSubmitALateOriginal() async throws {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        let original = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
+        try Data("caff-isolated-cancelled-original".utf8).write(to: original)
+        defer { try? FileManager.default.removeItem(at: original) }
+        recorder.deferredFinish = true; recorder.finishURL = original
+        var submissions = 0
+        capture.start { _, _ in submissions += 1 }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.emitTranscript("Do not send this")
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(capture.phase, .finishing)
+        capture.cancel()
+        XCTAssertEqual(capture.phase, .idle, "Cancel must remain available while the final words are being recognized")
+        recorder.completeFinish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(submissions, 0, "Late final recognition must not cross the original ownership handoff after cancellation")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: original.path), "A cancelled late original must not become an unowned temporary file")
+        XCTAssertEqual(capture.transcript, "")
+    }
+
+    func testFinalWordsRemainVisibleAndReachTheSingleOriginalHandoff() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        recorder.deferredFinish = true
+        var received: [String] = []
+        capture.start { voice, _ in received.append(voice.transcript) }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.emitTranscript("Explain")
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.emitTranscript("Explain the final word")
+        XCTAssertEqual(capture.transcript, "Explain the final word")
+        recorder.finishTranscript = "Explain the final word"
+        recorder.completeFinish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(received, ["Explain the final word"])
+        XCTAssertEqual(recorder.finishes, 1)
+    }
+
+    func testCancellationAfterOriginalOwnershipHandoffCannotDeleteTheRetainedVoice() async throws {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        let original = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
+        try Data("caff-isolated-handed-off-original".utf8).write(to: original)
+        defer { try? FileManager.default.removeItem(at: original) }
+        recorder.finishURL = original
+        var received: URL?
+        capture.start { voice, _ in received = voice.url }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(received, original)
+        capture.cancel()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: original.path), "The capture controller cannot cancel a voice after the retention service owns it")
     }
 
     func testNavigationSleepsWithoutRemovingPlaybackAndManualCollapseSurvivesWake() {
@@ -157,19 +308,28 @@ import UIKit
     var recording = false
     var error: String?
     private var continuation: CheckedContinuation<Void, Never>?
+    private var finishContinuation: CheckedContinuation<Void, Never>?
+    private var update: ((String) -> Void)?
     private var cancelled = false
+    var deferredFinish = false
+    var finishURL = URL(fileURLWithPath: "/tmp/synthetic-quiet-voice.caf")
+    var finishTranscript = "Explain this sentence"
     var finishes = 0
     var starts = 0
     func start(draft: String, update: @escaping (String) -> Void) async {
         starts += 1; cancelled = false
+        self.update = update
         await withCheckedContinuation { continuation = $0 }
         guard !cancelled else { return }
         recording = true
     }
     func completePreparation() { continuation?.resume(); continuation = nil }
+    func emitTranscript(_ text: String) { update?(text) }
+    func completeFinish() { finishContinuation?.resume(); finishContinuation = nil }
     func finish() async throws -> ChatRecordedVoice {
         finishes += 1; recording = false
-        return ChatRecordedVoice(id: UUID(), url: URL(fileURLWithPath: "/tmp/synthetic-quiet-voice.caf"), durationMs: 1500, transcript: "Explain this sentence")
+        if deferredFinish { await withCheckedContinuation { finishContinuation = $0 } }
+        return ChatRecordedVoice(id: UUID(), url: finishURL, durationMs: 1500, transcript: finishTranscript)
     }
     @discardableResult func cancel() -> String { cancelled = true; recording = false; return "" }
 }

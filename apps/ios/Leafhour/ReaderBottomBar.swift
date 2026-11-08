@@ -15,6 +15,7 @@ struct ReaderBottomBar: View {
     let onAppearance: () -> Void
     let onTypography: () -> Void
     var onInteraction: () -> Void = {}
+    /// Retain the chrome for keyboard focus and held buttons alike.
     var onFocusChange: (Bool) -> Void = { _ in }
     var controlsVisible = true
 
@@ -33,6 +34,7 @@ struct ReaderBottomBar: View {
         }
     }
     @FocusState private var focusedControl: Control?
+    @State private var pressedControls: Set<Control> = []
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -52,12 +54,15 @@ struct ReaderBottomBar: View {
             }
         }
         .padding(6)
-        .modifier(ReaderGlassSurface(paper: paper))
+        // The shell groups controls; only the touched button should react.
+        .modifier(ReaderGlassSurface(paper: paper, interactive: false))
         .frame(maxWidth: .infinity)
         .accessibilityHidden(!controlsVisible)
-        .onChange(of: focusedControl) { _, control in onFocusChange(control != nil) }
-        .onChange(of: controlsVisible) { _, visible in if !visible { focusedControl = nil } }
-        .onDisappear { onFocusChange(false) }
+        .onChange(of: focusedControl != nil || !pressedControls.isEmpty) { _, retained in onFocusChange(retained) }
+        .onChange(of: controlsVisible) { _, visible in
+            if !visible { focusedControl = nil; pressedControls = []; onFocusChange(false) }
+        }
+        .onDisappear { focusedControl = nil; pressedControls = []; onFocusChange(false) }
     }
 
     private func contentsButton(expanded: Bool, fillsWidth: Bool = false) -> some View {
@@ -74,7 +79,7 @@ struct ReaderBottomBar: View {
     }
 
     private func iconButton(_ title: String, symbol: String, control: Control, expanded: Bool, fillsWidth: Bool = false, action: @escaping () -> Void) -> some View {
-        Button { perform(action) } label: {
+        Button { perform(action, control: control) } label: {
             HStack(spacing: 12) {
                 Image(systemName: symbol).font(.system(size: iconSize, weight: .regular))
                 if expanded {
@@ -86,14 +91,14 @@ struct ReaderBottomBar: View {
             .frame(minWidth: 44, maxWidth: expanded || fillsWidth ? .infinity : nil, minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReaderBottomBarPressStyle { setPressed($0, control: control) })
         .focused($focusedControl, equals: control)
         .accessibilityLabel(title)
         .accessibilityIdentifier(control.identifier)
     }
 
     private func typographyButton(expanded: Bool, fillsWidth: Bool = false) -> some View {
-        Button { perform(onTypography) } label: {
+        Button { perform(onTypography, control: .typography) } label: {
             HStack(spacing: 12) {
                 Text("Aa").font(.system(.body, design: .serif).weight(.semibold))
                 if expanded {
@@ -105,7 +110,7 @@ struct ReaderBottomBar: View {
             .frame(minWidth: 44, maxWidth: expanded || fillsWidth ? .infinity : nil, minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReaderBottomBarPressStyle { setPressed($0, control: .typography) })
         .focused($focusedControl, equals: .typography)
         .accessibilityLabel("阅读设置")
         .accessibilityHint("调整字号与行间距")
@@ -126,7 +131,7 @@ struct ReaderBottomBar: View {
     }
 
     private func modeButton(_ title: String, control: Control, selected: Bool, expanded: Bool, action: @escaping () -> Void) -> some View {
-        Button { perform(action) } label: {
+        Button { perform(action, control: control) } label: {
             Text(title).font(.subheadline.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
@@ -134,15 +139,55 @@ struct ReaderBottomBar: View {
                 .background(selected ? Color.primary.opacity(colorScheme == .dark ? 0.16 : 0.08) : .clear, in: Capsule())
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).foregroundStyle(Color.primary)
+        .buttonStyle(ReaderBottomBarPressStyle { setPressed($0, control: control) }).foregroundStyle(Color.primary)
         .focused($focusedControl, equals: control)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(control.identifier)
     }
 
-    private func perform(_ action: () -> Void) {
+    private func perform(_ action: () -> Void, control: Control) {
+        VideoAcceptanceFixture.traceReaderNavigation("bar.\(mode == .reading ? "reading" : "listening").perform.\(control.identifier)")
         onInteraction()
         action()
+    }
+
+    private func setPressed(_ pressed: Bool, control: Control) {
+        guard controlsVisible, pressedControls.contains(control) != pressed else { return }
+        VideoAcceptanceFixture.traceReaderNavigation("bar.\(mode == .reading ? "reading" : "listening").pressed.\(control.identifier).\(pressed)")
+        if pressed { pressedControls.insert(control) } else { pressedControls.remove(control) }
+        // A cancelled drag is still an interaction. Restart the quiet interval
+        // on release, rather than dismissing the controls beneath a held finger.
+        onInteraction()
+    }
+}
+
+/// A bounded ink response keeps a held navigation button legible without
+/// turning the complete glass bar into a scaling, shimmering touch surface.
+private struct ReaderBottomBarPressStyle: ButtonStyle {
+    let onPressChange: (Bool) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var colorScheme
+
+    init(onPressChange: @escaping (Bool) -> Void) { self.onPressChange = onPressChange }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                Capsule()
+                    .fill(Color.primary.opacity(configuration.isPressed ? pressedOpacity : 0))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+                    .allowsHitTesting(false)
+            }
+            // The capsule is artwork, not a smaller rounded hit target.
+            .contentShape(Rectangle())
+            .onChange(of: configuration.isPressed) { _, pressed in onPressChange(pressed) }
+            .onDisappear { if configuration.isPressed { onPressChange(false) } }
+    }
+
+    private var pressedOpacity: Double {
+        if contrast == .increased { return colorScheme == .dark ? 0.26 : 0.20 }
+        return colorScheme == .dark ? 0.16 : 0.10
     }
 }
