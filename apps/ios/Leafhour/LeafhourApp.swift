@@ -823,7 +823,7 @@ final class LibraryModel {
         }
         let token = UUID(), sync = self.sync
         var presented = false
-        if let sync { await sync.claimReadingBook(book.id, token: token) }
+        if let sync { await sync.claimReadingBook(book.id, token: token, opening: true) }
         defer { if !presented, let sync { Task { await sync.releaseReadingBook(book.id, token: token) } } }
         do {
             let opening = try await library.readingOpening(book.id), verified = opening.book
@@ -836,6 +836,7 @@ final class LibraryModel {
             guard marker == contextID, !Task.isCancelled else { return }
             let session = ReaderSession(book: verified, state: opening.state, original: opening.original, directory: opening.directory,
                                         library: store, preferencesStore: library, preparation: opening.preparation)
+            let openingIntent = session.openingIntentRevision
             reader = session
             if let sync { readerOwnership = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
             presented = true
@@ -864,14 +865,40 @@ final class LibraryModel {
                 }
                 guard let identity = verified.cloud, let sync, marker == self.contextID, self.reader === session,
                       await self.cloud.activeAccount()?.id == identity.ownerID else { return }
-                do { try await sync.synchronize(book.id, pull: false) }
-                catch { /* The durable outbox and sync metadata retain offline/auth failures. */ }
-                guard !Task.isCancelled, marker == self.contextID, self.reader === session,
-                      await self.cloud.activeAccount()?.id == identity.ownerID else { return }
-                if let metadata = try? await library.requireDeferredPositionChoice(book.id) {
-                    guard marker == self.contextID, self.reader === session else { return }
-                    self.syncIssues[book.id] = metadata
+                var accepted: ReadingPositionRecovery?
+                do {
+                    if let position = try await sync.openingPosition(book.id, token: token, checkpoint: opening.state),
+                       !Task.isCancelled, marker == self.contextID, self.reader === session,
+                       session.canResumeOpening(opening.state, intent: openingIntent) {
+                        let deviceAnchor = session.currentAnchor
+                        if let anchor = deviceAnchor, anchor != position.anchor {
+                            try await library.retainPositionRecovery(ReadingPositionRecovery(anchor: anchor, activityAt: opening.state.lastActivityAt, revision: 0, origin: "device"), bookID: book.id)
+                        }
+                        guard !Task.isCancelled, marker == self.contextID, self.reader === session,
+                              session.canResumeOpening(opening.state, intent: openingIntent) else {
+                            try await sync.finishOpening(book.id, token: token); return
+                        }
+                        session.resumeOpening(position)
+                        let receipt = await session.flush()
+                        if marker == self.contextID, self.reader === session, session.isCurrent(receipt),
+                           session.currentAnchor == position.anchor, session.state.lastActivityAt == position.activityAt {
+                            accepted = position
+                            // Small differences need no announcement. The original
+                            // checkpoint remains recoverable even without a notice.
+                            if let anchor = deviceAnchor,
+                               anchor.chapterID != position.anchor.chapterID || anchor.passageID != position.anchor.passageID || abs(anchor.characterOffset - position.anchor.characterOffset) > 240 {
+                                session.openingPositionUndo = anchor
+                            }
+                        }
+                    }
+                    try await sync.finishOpening(book.id, token: token, accepted: accepted)
+                } catch {
+                    try? await sync.finishOpening(book.id, token: token)
+                    // Offline/auth/invalid responses leave the local page intact.
                 }
+                guard !Task.isCancelled, marker == self.contextID, self.reader === session else { return }
+                self.syncIssues[book.id] = try? await library.cloudMetadata(book.id)
+
             }
         } catch { if marker == contextID { message = "暂时无法打开这本书：\(error.localizedDescription) 可在书籍详情中校验或修复。" } }
     }

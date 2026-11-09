@@ -202,6 +202,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
     /// Validate a transcript's immutable source before interrupting live audio.
     @discardableResult func seek(_ session: ReaderSession, to location: ReaderSpeechLocation) -> Bool {
+        session.protectOpeningPosition()
         playbackCommandRevision &+= 1
         guard let chapterIndex = session.book.chapters.firstIndex(where: { $0.id == location.chapterID }),
               let passageIndex = session.book.chapters[chapterIndex].passages.firstIndex(where: { $0.id == location.passageID }),
@@ -254,6 +255,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     func start(_ session: ReaderSession, useSavedPosition: Bool = true) {
+        session.protectOpeningPosition()
         playbackCommandRevision &+= 1
         stop(); self.session = session; bindPresentation(session); message = nil; following = true; markdown = nil
         let anchor = session.currentAnchor

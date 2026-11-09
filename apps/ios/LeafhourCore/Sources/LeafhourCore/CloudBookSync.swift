@@ -210,14 +210,56 @@ public actor CloudBookSync {
     private var running: [String: Work] = [:]
     private var deferred: [String: Task<Void, Never>] = [:]
     private var readingBooks: [String: UUID] = [:]
+    private var openingBooks: [String: UUID] = [:]
     public init(client: CloudLibraryClient, library: OfflineLibrary) { self.client = client; self.library = library }
-    public func claimReadingBook(_ bookID: String, token: UUID) async {
+    public func claimReadingBook(_ bookID: String, token: UUID, opening: Bool = false) async {
         readingBooks[bookID] = token
+        if opening { openingBooks[bookID] = token }
         await library.claimReadingOwnership(bookID, token: token)
     }
     public func releaseReadingBook(_ bookID: String, token: UUID) async {
         if readingBooks[bookID] == token { readingBooks[bookID] = nil }
+        if openingBooks[bookID] == token { openingBooks[bookID] = nil }
         await library.releaseReadingOwnership(bookID, token: token)
+    }
+    /// Read only: local first presentation never waits for the network. Ordinary
+    /// workers may drain notes/time, but cannot publish an opening checkpoint.
+    public func openingPosition(_ bookID: String, token: UUID, checkpoint: ReaderState) async throws -> ReadingPositionRecovery? {
+        guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
+        let book = try await library.book(bookID)
+        guard let identity = book.cloud else { return nil }
+        let records = try CloudJSON.decode(await client.data(path: "/api/library/books/" + CloudJSON.component(identity.bookID) + "/records", ownerID: identity.ownerID))
+        guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
+        guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else { return nil }
+        let metadata = try await library.cloudMetadata(bookID), position = records["position"]
+        guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
+        guard metadata.explicitDeviceChoice != true, let anchor = Self.anchor(position, book: book),
+              let number = position["revision"].number, number.isFinite, number >= 0, number.rounded() == number, number < Double(Int.max) else { return nil }
+        let revision = Int(number)
+        guard revision >= metadata.positionRevision, revision >= (metadata.remotePositionRevision ?? 0) else { return nil }
+        let activity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
+        if let local = checkpoint.lastActivityAt, let activity, local >= activity { return nil }
+        if activity == nil, revision == metadata.positionRevision { return nil }
+        return ReadingPositionRecovery(anchor: anchor, activityAt: activity, revision: revision, origin: "remote")
+    }
+    /// Acknowledge only an exact locally persisted candidate, while this opening
+    /// still owns the book. New local work remains pending for the next CAS.
+    public func finishOpening(_ bookID: String, token: UUID, accepted: ReadingPositionRecovery? = nil) async throws {
+        while let current = running[bookID] { _ = try? await current.task.value }
+        guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return }
+        let marker = UUID()
+        let work = Task {
+            defer {
+                if openingBooks[bookID] == token { openingBooks[bookID] = nil }
+                finishWork(bookID, marker: marker)
+            }
+            try await library.acknowledgeOpeningPosition(bookID, token: token, accepted: accepted)
+            if openingBooks[bookID] == token { openingBooks[bookID] = nil }
+            try await drainSynchronization(bookID, marker: marker, firstPull: nextSynchronization(bookID, marker: marker))
+        }
+        running[bookID] = Work(id: marker, task: work, activePull: nil)
+        try await work.value
+        schedule(bookID)
     }
     public func schedule(_ bookID: String) {
         deferred[bookID]?.cancel()
@@ -283,8 +325,8 @@ public actor CloudBookSync {
             catch { metadata.readingTimeError = error.localizedDescription; canDrain = false }
             let records = try CloudJSON.decode(await client.data(path: path + "/records", ownerID: identity.ownerID))
             guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else { throw CloudRequestError(status: 409, message: "书籍内容已更新，旧副本与个人记录仍保留，请重新下载新版。") }
-            let awaitingPositionChoice = metadata.positionConflict && metadata.explicitDeviceChoice != true && !explicitDeviceResolution
-            let pull = pull && (explicitDeviceResolution || (readingBooks[bookID] == nil && !awaitingPositionChoice))
+            let pull = pull && (explicitDeviceResolution || readingBooks[bookID] == nil)
+            if metadata.explicitDeviceChoice != true { metadata.positionConflict = false }
             var state = try await library.state(bookID)
             let snapshot = state
             var byID: [String: (String, String)] = [:]
@@ -355,6 +397,7 @@ public actor CloudBookSync {
             // Opening can acquire ownership while an older pull awaits a note
             // POST. Re-read as push before adopting any remote records/position.
             if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false) }
+            if openingBooks[bookID] == nil {
             let position = records["position"]
             let remoteRevision = Int(position["revision"].number ?? 0)
             let remoteAnchor = Self.anchor(position, book: book)
@@ -365,14 +408,7 @@ public actor CloudBookSync {
             let changedAnchor = snapshot.anchor != metadata.lastSyncedAnchor && !untouchedStart
             var pendingPosition = changedAnchor || pendingPreferences || snapshot.lastActivityAt != metadata.lastSyncedActivityAt
             var deferredRemote = false
-            if awaitingPositionChoice {
-                // An unresolved reader-first choice survives queued pushes and
-                // the ordinary shelf pull after dismissal, even without dates.
-                if let remoteAnchor {
-                    metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
-                }
-                pendingPosition = false; deferredRemote = true
-            } else if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
+            if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
                 if pendingPosition, snapshot.anchor != nil, let localActivity = snapshot.lastActivityAt, let remoteActivity, localActivity > remoteActivity {
                     // A real newer offline reading event wins. Retain the displaced
                     // remote checkpoint before rebasing the CAS to this exact GET.
@@ -420,6 +456,7 @@ public actor CloudBookSync {
                 state.anchor = remoteAnchor; state.lastActivityAt = remoteActivity; metadata.lastSyncedAnchor = remoteAnchor; metadata.lastSyncedActivityAt = remoteActivity; metadata.positionRevision = remoteRevision; metadata.positionConflict = false
             } else if remoteRevision != metadata.positionRevision && !deferredRemote {
                 metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
+            }
             }
             // Pull is used only while no reader owns this book. Push never rewrites its live state.
             if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false) }
