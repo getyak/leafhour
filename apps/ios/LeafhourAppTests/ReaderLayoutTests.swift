@@ -235,6 +235,43 @@ final class ReaderLayoutTests: XCTestCase {
         XCTAssertNil(coordinator.markdown, "A partial Markdown fragment must not silently reinterpret code or unresolved references")
     }
 
+    func testCoveringNativeSelectionDefersResponderAffectingPresentationChanges() async throws {
+        let session = try await session(source: "A selected paragraph stays anchored while sharing.")
+        let (text, coordinator) = try await selectableText(session)
+        let selection = text.selectedRange, anchor = session.currentAnchor
+        coordinator.parent.isReadingSurfaceActive = false
+        coordinator.updatePresentation(in: text)
+        XCTAssertTrue(text.isUserInteractionEnabled, "Do not resign UIKit focus inside the active SwiftUI responder graph")
+        XCTAssertTrue(text.isFirstResponder)
+        await drainMainQueue()
+        XCTAssertFalse(text.isUserInteractionEnabled)
+        XCTAssertTrue(text.accessibilityElementsHidden)
+        XCTAssertFalse(text.isFirstResponder)
+        XCTAssertEqual(text.selectedRange, selection)
+        XCTAssertEqual(session.currentAnchor, anchor)
+        coordinator.parent.isReadingSurfaceActive = true
+        coordinator.updatePresentation(in: text)
+        await drainMainQueue()
+        XCTAssertTrue(text.isUserInteractionEnabled)
+        XCTAssertFalse(text.accessibilityElementsHidden)
+    }
+
+    func testLateCoveredPresentationCannotDisableAReopenedReader() async throws {
+        let session = try await session(source: "A reopened paragraph keeps its native view.")
+        let (text, coordinator) = try await selectableText(session)
+        coordinator.parent.isSurfaceVisible = false
+        coordinator.parent.isReadingSurfaceActive = false
+        coordinator.updatePresentation(in: text)
+        XCTAssertFalse(text.isHidden)
+        coordinator.parent.isSurfaceVisible = true
+        coordinator.parent.isReadingSurfaceActive = true
+        coordinator.updatePresentation(in: text)
+        await drainMainQueue()
+        XCTAssertFalse(text.isHidden)
+        XCTAssertTrue(text.isUserInteractionEnabled)
+        XCTAssertTrue(text.isFirstResponder)
+    }
+
     func testSelectionDismissalWaitsUntilTheNextMainTurnBeforeClearingAndResigning() async throws {
         let session = try await session(source: "First source paragraph keeps its position.")
         let (text, coordinator) = try await selectableText(session)

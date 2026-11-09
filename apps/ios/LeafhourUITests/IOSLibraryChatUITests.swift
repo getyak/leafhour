@@ -212,7 +212,7 @@ final class IOSLibraryChatUITests: XCTestCase {
         require(app.images["chat-share-preview"])
         let context = app.switches["chat-share-context"]
         require(context); context.tap()
-        for style in ["暖纸", "苔墨", "夜色"] {
+        for style in ["书页", "划线", "墨色"] {
             app.segmentedControls["chat-share-style"].buttons[style].tap()
             capture("Chat share · " + style + " · explicit adjacent context")
         }

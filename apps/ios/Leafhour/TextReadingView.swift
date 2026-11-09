@@ -91,11 +91,7 @@ struct TextReadingView: UIViewRepresentable {
         coordinator.parent = self
         coordinator.configureBookmarkGesture(view)
         if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns() }
-        let hidden = !isSurfaceVisible
-        let interactive = isSurfaceVisible && isReadingSurfaceActive
-        if view.isHidden != hidden { view.isHidden = hidden }
-        if view.isUserInteractionEnabled != interactive { view.isUserInteractionEnabled = interactive }
-        if view.accessibilityElementsHidden != !interactive { view.accessibilityElementsHidden = !interactive }
+        coordinator.updatePresentation(in: view)
         coordinator.updateContent(view)
         coordinator.dismissSelection(in: view, id: selectionDismissalID)
         coordinator.updateSpeech(view)
@@ -406,6 +402,7 @@ struct TextReadingView: UIViewRepresentable {
         private var indexedChapterIndex: Int?
         var restoring = false
         private(set) var isInvalidated = false
+        private var presentationRequest = UUID()
         var edgeTap: ReaderEdgeTapHandler?
         var pageTurn: ReaderPageTurnGestureHandler?
         private var bookmarkGesture: ReaderBookmarkGestureHandler?
@@ -451,6 +448,25 @@ struct TextReadingView: UIViewRepresentable {
             } }
         }
         deinit { delayed?.cancel(); if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) } }
+        func updatePresentation(in textView: UITextView) {
+            let request = UUID(); presentationRequest = request
+            let hidden = !parent.isSurfaceVisible
+            let interactive = parent.isSurfaceVisible && parent.isReadingSurfaceActive
+            guard textView.isHidden != hidden || textView.isUserInteractionEnabled != interactive || textView.accessibilityElementsHidden != !interactive else { return }
+            let owner = ObjectIdentifier(parent.session)
+            // Disabling or hiding a selected UITextView resigns focus, which
+            // asks SwiftUI for the next responder. Leave its active graph update
+            // before UIKit makes that request, just as selection dismissal does.
+            DispatchQueue.main.async { [weak self, weak textView] in
+                guard let self, !self.isInvalidated, let textView, self.view === textView,
+                      self.presentationRequest == request, ObjectIdentifier(self.parent.session) == owner,
+                      !self.parent.isSurfaceVisible == hidden,
+                      (self.parent.isSurfaceVisible && self.parent.isReadingSurfaceActive) == interactive else { return }
+                if textView.isHidden != hidden { textView.isHidden = hidden }
+                if textView.isUserInteractionEnabled != interactive { textView.isUserInteractionEnabled = interactive }
+                if textView.accessibilityElementsHidden != !interactive { textView.accessibilityElementsHidden = !interactive }
+            }
+        }
         func dismissSelection(in textView: UITextView, id: UUID) {
             guard !isInvalidated else { return }
             guard selectionDismissalID != id else { return }
