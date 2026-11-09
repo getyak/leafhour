@@ -41,6 +41,7 @@ struct ReaderSpeechSpeedControl: View {
 struct ReaderListeningBoostButton: UIViewRepresentable {
     @Bindable var speech: ReaderSpeech
     let onSettings: () -> Void
+    var onPressChange: (Bool) -> Void = { _ in }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
@@ -49,6 +50,8 @@ struct ReaderListeningBoostButton: UIViewRepresentable {
         button.accessibilityLabel = "倍速，长按临时加速"
         button.accessibilityHint = "松开恢复原速；轻点设置语速"
         button.addTarget(context.coordinator, action: #selector(Coordinator.open), for: .touchUpInside)
+        button.addTarget(context.coordinator, action: #selector(Coordinator.pressBegan), for: .touchDown)
+        button.addTarget(context.coordinator, action: #selector(Coordinator.pressEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         let hold = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.hold(_:)))
         hold.minimumPressDuration = 0.35; button.addGestureRecognizer(hold)
         return button
@@ -62,11 +65,18 @@ struct ReaderListeningBoostButton: UIViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
         CGSize(width: max(54, uiView.intrinsicContentSize.width), height: 44)
     }
-    static func dismantleUIView(_ uiView: UIButton, coordinator: Coordinator) { coordinator.cancel() }
+    static func dismantleUIView(_ uiView: UIButton, coordinator: Coordinator) { coordinator.cancel(); coordinator.pressEnded() }
     @MainActor final class Coordinator: NSObject {
         var parent: ReaderListeningBoostButton
         private var task: Task<Void, Never>?
+        private var pressed = false
         init(_ parent: ReaderListeningBoostButton) { self.parent = parent }
+        @objc func pressBegan() { setPressed(true) }
+        @objc func pressEnded() { setPressed(false) }
+        private func setPressed(_ value: Bool) {
+            guard pressed != value else { return }
+            pressed = value; parent.onPressChange(value)
+        }
         @objc func open() { parent.onSettings() }
         @objc func hold(_ hold: UILongPressGestureRecognizer) {
             if hold.state == .began {

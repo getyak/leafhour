@@ -895,12 +895,12 @@ final class VideoExperienceUITests: XCTestCase {
         launch(); openBook(textTitle); openTool("听书")
         let play = app.buttons["reader-speech-play"]; require(play); play.tap()
         require(app.buttons["暂停朗读"]); play.tap(); require(app.buttons["继续朗读"])
-        app.buttons["reader-listening-settings"].tap()
+        app.buttons["reader-listening-speed-open"].tap()
         let speed = app.sliders["reader-speech-speed"]; require(speed)
         speed.adjust(toNormalizedSliderPosition: 0.23)
         app.buttons["完成"].tap()
         require(app.buttons["继续朗读"]); XCTAssertFalse(app.buttons["暂停朗读"].exists)
-        app.buttons["reader-listening-settings"].tap()
+        app.buttons["reader-listening-speed-open"].tap()
         let stop = app.buttons["结束听书"]; scrollTo(stop, in: foregroundForm()); stop.tap()
         require(app.buttons["继续上次朗读"])
     }
@@ -2976,7 +2976,7 @@ final class VideoExperienceUITests: XCTestCase {
 
     func test103ListeningSpeedSliderKeepsBothEndpointsAndDoesNotAutoplay() {
         launch(); openBook(textTitle); openTool("听书")
-        app.buttons["reader-listening-settings"].tap()
+        app.buttons["reader-listening-speed-open"].tap()
         let slider = app.sliders["reader-speech-speed"]; require(slider)
         slider.adjust(toNormalizedSliderPosition: 1); app.buttons["设为5倍"].tap()
         XCTAssertEqual(app.staticTexts["reader-speech-speed-value"].label, "5×")
@@ -2985,7 +2985,7 @@ final class VideoExperienceUITests: XCTestCase {
         capture("immersive-draggable-listening-speed")
         app.buttons["完成"].tap(); require(app.buttons["从当前句开始朗读"])
         closePanel(); coldRelaunch(); resumeReaderIfOffered(); openTool("听书")
-        app.buttons["reader-listening-settings"].tap(); require(slider)
+        app.buttons["reader-listening-speed-open"].tap(); require(slider)
         XCTAssertEqual(app.staticTexts["reader-speech-speed-value"].label, "0.5×")
         app.buttons["完成"].tap(); require(app.buttons["从当前句开始朗读"])
     }

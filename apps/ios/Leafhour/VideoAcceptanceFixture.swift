@@ -139,7 +139,7 @@ enum VideoAcceptanceFixture {
                             }
                         }
                         _ = try await library.importFile(pdf)
-                        let remote = CloudShelfBook(id: "get317-translated", title: "GET317 合成验收 · 双译", author: "GET317 合成作者甲", contentVersion: "get317-v1")
+                        let remote = CloudShelfBook(id: "get317-translated", title: arguments.contains("--listening-design-preview") ? "河畔的一天" : "GET317 合成验收 · 双译", author: arguments.contains("--listening-design-preview") ? "听书排版示例 · 非真实书籍" : "GET317 合成作者甲", contentVersion: "get317-v1")
                         let copy = try await cloud.downloadReadingCopy(remote, ownerID: GET317Transport.owner)
                         let bilingual = try await library.importCloud(copy)
                         var bilingualState = try await library.state(bilingual.id)
@@ -560,6 +560,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             ["bookId": "get317-cloud", "title": "GET317 合成验收 · 云端未下载", "author": "GET317 合成作者乙", "contentVersion": "get317-v1"],
             ["bookId": "get317-slow", "title": "GET317 合成验收 · 慢速下载", "author": "GET317 合成作者丙", "contentVersion": "get317-v1"]
         ]
+        if arguments.contains("--listening-design-preview") {
+            rows[0]["title"] = "河畔的一天"
+            rows[0]["author"] = "听书排版示例 · 非真实书籍"
+        }
         if arguments.contains("--get460-shelf") {
             for index in rows.indices { rows[index]["readingStateReady"] = true }
             rows[0]["journey"] = ["status": "finished"]
@@ -575,7 +579,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         var value = metadata
         value["source"] = ["format": "txt"]
         value["description"] = "明确标注的合成验收资料，未使用真实用户书籍。"
-        value["chapters"] = (1...3).map { ["id": "c\($0)", "title": "GET317 合成第 \($0) 章"] }
+        value["chapters"] = (1...3).map { ["id": "c\($0)", "title": arguments.contains("--listening-design-preview") ? "第 \($0) 章 · 沿着河流" : "GET317 合成第 \($0) 章"] }
         // This isolated case exercises the normal downloaded-copy importer.
         // Default manifests and the six-book seed keep their existing content.
         if id == "get317-translated", arguments.contains("--get328-cloud-reading-start") {
@@ -591,6 +595,24 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     }
     private static func chapter(_ bookID: String, id: String) -> [String: Any]? {
         guard ["c1", "c2", "c3"].contains(id) else { return nil }
+        if arguments.contains("--listening-design-preview"), bookID == "get317-translated" {
+            // Original fictional prose for a local layout trial. No account data or model request.
+            let samples = [
+                ("The path followed the river through the trees. For a while, she walked without looking at the time. There was nowhere she needed to be, and nothing along the bank asked her to hurry.",
+                 "小路穿过树林，沿着河流向前延伸。她走了一会儿，没有再看时间。此刻没有什么地方非去不可，岸边的一切也都不催促她。"),
+                ("Across the water, someone was opening the windows of a small house. A curtain lifted in the morning air, then settled again. She stopped to watch the light move across the garden wall.",
+                 "河对岸，有人正推开一座小屋的窗。窗帘被晨风轻轻托起，又落了下来。她停下脚步，看阳光缓缓移过花园的围墙。"),
+                ("She had taken this road many times, but had never noticed the narrow steps leading down to the water. Today she sat there, close enough to hear the river moving over the stones.",
+                 "这条路她走过许多次，却从未留意过通往水边的窄窄石阶。今天，她在阶上坐下来，近得可以听清河水流过石头的声音。")
+            ]
+            let paragraphs: [[String: Any]] = samples.enumerated().map { index, sample in
+                ["id": "\(id)-p\(index + 1)", "original": sample.0,
+                 "source": ["review": "extracted_unreviewed"],
+                 "translations": ["literal": ["text": sample.1, "status": "draft"]]]
+            }
+            return ["bookId": bookID, "contentVersion": "get317-v1", "chapterId": id,
+                    "sections": [["id": "\(id)-section", "chapterId": id, "paragraphs": paragraphs]]]
+        }
         let generated = record(bookID)["syntheticTranslations"] as? [String: Any] ?? [:]
         let paragraphs: [[String: Any]] = (1...(arguments.contains("--get347-short-speech") ? 1 : 12)).map { number in
             var row: [String: Any] = ["id": "\(id)-p\(number)", "original": "GET317 SYNTHETIC \(id) paragraph \(number). This invented orchard is acceptance material written solely for the test. The stable search marker CLOUD_ORCHARD_\(id)_\(number) helps a reader return to exactly this passage. " + String(repeating: "The river stays beside the orchard while the tools open and close. ", count: 5), "source": ["review": "extracted_unreviewed"]]

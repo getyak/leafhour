@@ -7,6 +7,7 @@ struct ReaderBottomBar: View {
 
     var paper: Color = .readingPaper
     let mode: Mode
+    var framed = true
     let chapterAccessibilityValue: String
     var listeningAccessibilityHint = "打开听书控制，点击播放后才开始。"
     let onContents: () -> Void
@@ -55,7 +56,7 @@ struct ReaderBottomBar: View {
         }
         .padding(6)
         // The shell groups controls; only the touched button should react.
-        .modifier(ReaderGlassSurface(paper: paper, interactive: false))
+        .modifier(ReaderBottomBarSurface(paper: paper, framed: framed))
         .frame(maxWidth: .infinity)
         .accessibilityHidden(!controlsVisible)
         .onChange(of: focusedControl != nil || !pressedControls.isEmpty) { _, retained in onFocusChange(retained) }
@@ -162,9 +163,18 @@ struct ReaderBottomBar: View {
     }
 }
 
+private struct ReaderBottomBarSurface: ViewModifier {
+    let paper: Color
+    let framed: Bool
+    @ViewBuilder func body(content: Content) -> some View {
+        if framed { content.modifier(ReaderGlassSurface(paper: paper, interactive: false)) }
+        else { content }
+    }
+}
+
 /// A bounded ink response keeps a held navigation button legible without
 /// turning the complete glass bar into a scaling, shimmering touch surface.
-private struct ReaderBottomBarPressStyle: ButtonStyle {
+struct ReaderBottomBarPressStyle: ButtonStyle {
     let onPressChange: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast

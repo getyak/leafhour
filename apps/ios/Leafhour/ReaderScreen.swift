@@ -333,7 +333,7 @@ struct ReaderScreen: View {
                     .allowsHitTesting(!returningToLibrary && surfaceMode == .reading && panel == nil && !voiceDrawerPresented)
                     .accessibilityHidden(surfaceMode != .reading || panel?.id == "contents" || voiceDrawerPresented)
                 if hasOpenedListening {
-                    ReaderListeningPanel(session: session, speech: speech, quickAI: AnyView(quickAIControl), quickCapture: quickCapture,
+                    ReaderListeningPanel(session: session, speech: speech, quickAI: AnyView(quickAIControl(unframed: true)), quickCapture: quickCapture,
                         isActive: !returningToLibrary && surfaceMode == .listening && panel == nil && !fullScreenAI,
                         isPresented: surfaceMode == .listening, contentsTarget: listeningContentsTarget,
                         onRead: returnToReading, onContents: { present(.contents) })
@@ -886,8 +886,9 @@ struct ReaderScreen: View {
         let visible = session.book.rendersMarkdown ? MarkdownDocument(source: source).text.trimmingCharacters(in: .whitespacesAndNewlines) : source
         return SelectedQuote(anchor: ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id), text: visible, sourceText: source)
     }
-    private var quickAIControl: some View {
-        ReaderQuickAIButton(capture: quickCapture, tools: tools, paper: paper,
+    private var quickAIControl: some View { quickAIControl(unframed: false) }
+    private func quickAIControl(unframed: Bool) -> some View {
+        ReaderQuickAIButton(capture: quickCapture, tools: tools, paper: paper, unframed: unframed,
                             onOpen: { showCompanion(currentQuote) }, onStart: beginQuickCapture,
                             onRelease: { cancelled in
                                 if cancelled {
