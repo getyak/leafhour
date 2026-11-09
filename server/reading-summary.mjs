@@ -17,8 +17,8 @@ function clean({book,records}){
  const notes=field=>(records[field]||[]).filter(n=>!n.deletedAt&&n.origin==='user'&&typeof n.text==='string'&&anchors.has(n.passageId));
  return {book,records:{...records,readingSessions,comments:notes('comments'),questions:notes('questions')}};
 }
-export function buildReadingSummary(entries,query){
- const safe=entries.filter(({book,records})=>book?.bookId===records?.bookId).map(clean),calendar=buildReadingCalendar(safe,query);
+function summary(entries,query){
+ const safe=entries.filter(({book,records})=>book?.bookId===records?.bookId).map(clean),calendar=buildReadingCalendar(safe,{...query,includeIntervals:true});
  const intervals=[],bySource=sources(),days=new Set(),format=new Intl.DateTimeFormat('en-CA',{timeZone:query.timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
  const date=stamp=>format.format(stamp);
  const books=safe.map(({book,records})=>{
@@ -28,4 +28,14 @@ export function buildReadingSummary(entries,query){
  });
  for(const [start,end]of mergeReadingIntervals(intervals)){let cursor=start;while(cursor<end){const key=date(cursor);days.add(key);if(date(end-1)===key)break;let low=cursor+1,high=end;while(low<high){const mid=Math.floor((low+high)/2);if(date(mid)===key)low=mid+1;else high=mid;}cursor=low;}}
  return {...calendar,allTime:{durationSeconds:readingIntervalSeconds(intervals),readingDays:days.size,sourceDurationSeconds:totals(bySource)},books};
+}
+
+// Platform is provenance, separate from focus/estimate/manual time meanings.
+// Historical records without provenance stay in All; never guess from storage.
+export function buildReadingSummary(entries,query){
+ const result=summary(entries,query);
+ const fields=['readingSessions','comments','questions','readingMilestones'];
+ result.platforms=Object.fromEntries(['web','ios'].map(platform=>[platform,summary(entries.map(({book,records})=>({book,records:{...records,...Object.fromEntries(fields.map(field=>[field,(records[field]||[]).filter(row=>row.clientPlatform===platform)]))}})),query)]));
+ result.platformCoverage={complete:entries.every(({records})=>fields.every(field=>(records[field]||[]).every(row=>['web','ios'].includes(row.clientPlatform))))};
+ return result;
 }

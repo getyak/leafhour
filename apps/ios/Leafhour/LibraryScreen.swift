@@ -66,7 +66,7 @@ struct LibraryScreen: View {
             ? [GridItem(.flexible(), alignment: .top)]
             : Array(repeating: GridItem(.flexible(minimum: 0), spacing: 12, alignment: .top), count: 3)
     }
-    private var resumeItem: LibraryShelfItem? { model.recentShelfItem }
+    private var resumeItem: LibraryShelfItem? { model.continuingShelfItem }
     private var resumeLookupKey: String { (model.account?.id ?? "device") + ":" + (resumeItem?.id ?? "") + ":" + String(describing: resumeItem?.cloud?.activityAt) }
     private var activeItem: LibraryShelfItem? { allItems.first(where: isActive) }
 
@@ -303,12 +303,23 @@ struct LibraryScreen: View {
             ContentUnavailableView("没有已移除的书籍", systemImage: "archivebox", description: Text("移除的书籍会保留在这里，可随时恢复。"))
         } else {
             ContentUnavailableView {
-                Label("还没有离线书籍", systemImage: "arrow.down.circle")
+                Label(filterEmptyTitle, systemImage: filter == .favorites ? "star" : "book.closed")
             } description: {
-                Text("从全部书籍中下载一本，断网也能继续读。")
+                Text(filter == .favorites ? "长按封面可以收藏一本书。" : filter == .downloaded ? "下载一本书，断网也能继续读。" : "可以从全部书籍中继续选择。")
             } actions: {
                 Button("查看全部书籍") { filterRaw = LibraryShelfFilter.all.rawValue }
             }
+        }
+    }
+
+    private var filterEmptyTitle: String {
+        switch filter {
+        case .favorites: "还没有收藏的书"
+        case .reading: "还没有正在读的书"
+        case .finished: "还没有读完的书"
+        case .unread: "没有未读的书"
+        case .downloaded: "还没有离线书籍"
+        default: "还没有这类书籍"
         }
     }
 
@@ -375,7 +386,7 @@ struct LibraryScreen: View {
                     Text(item.title).font(.headline).foregroundStyle(.primary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
-                    if let label = item.cloud?.resume?.label ?? (item.local == nil ? nil : resumeChapter) {
+                    if let label = item.cloud?.resume?.label ?? (item.local?.id == resumeBookID && resumeOwnerKey == pinOwner ? resumeChapter : nil) {
                         Text(label).font(.subheadline).foregroundStyle(.secondary)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                             .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
@@ -397,13 +408,13 @@ struct LibraryScreen: View {
         resumeLoadID = requestID
         let owner = model.account?.id
         guard let library = model.library else { resumeBookID = nil; resumeChapter = nil; return }
-        let savedID = model.recentShelfItem?.local?.id
-        guard !Task.isCancelled, owner == model.account?.id, resumeLoadID == requestID else { return }
+        let savedID = resumeItem?.local?.id
+        guard !Task.isCancelled, owner == model.account?.id, resumeLoadID == requestID, savedID == resumeItem?.local?.id else { return }
         guard let savedID, let book = model.books.first(where: { $0.id == savedID }) else {
             resumeBookID = nil; resumeChapter = nil; return
         }
         let state = try? await library.state(book.id)
-        guard !Task.isCancelled, owner == model.account?.id, resumeLoadID == requestID else { return }
+        guard !Task.isCancelled, owner == model.account?.id, resumeLoadID == requestID, savedID == resumeItem?.local?.id else { return }
         resumeOwnerKey = owner ?? "device"
         resumeBookID = book.id
         resumeChapter = state?.anchor.flatMap { anchor in book.chapters.first(where: { $0.id == anchor.chapterID })?.title }
@@ -473,7 +484,7 @@ struct LibraryScreen: View {
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(selectedItems.isEmpty || model.busy).accessibilityIdentifier("library-selection-remove-restore")
         Button { setPins(selectedIDs, pinned: !selectionIsPinned) } label: {
-            Label(selectionIsPinned ? "取消置顶" : "置顶", systemImage: selectionIsPinned ? "pin.slash" : "pin")
+            Label(selectionIsPinned ? "取消收藏" : "收藏", systemImage: selectionIsPinned ? "star.slash" : "star")
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(selectedIDs.isEmpty)
         Button { sharing = ShelfShareSelection(items: selectedItems) } label: {

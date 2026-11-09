@@ -5,6 +5,68 @@ final class ReadingJournalTests: XCTestCase {
     private var calendar: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Shanghai")!; return c }
     private func date(_ value: String) -> Date { ISO8601DateFormatter().date(from: value)! }
 
+    func testPlatformAndUpdatedDateRemainExplicitAndCloudIntervalsCanBeUnioned() throws {
+        let record: CloudJSON = .object(["book": .object(["bookId": .string("book"), "title": .string("Book")]), "records": .object(["comments": .array([
+            .object(["id": .string("note"), "origin": .string("user"), "text": .string("Thought"), "clientPlatform": .string("ios"), "createdAt": .string("2026-11-01T00:00:00Z"), "updatedAt": .string("2026-11-02T00:00:00Z")]),
+            .object(["id": .string("legacy"), "origin": .string("user"), "text": .string("Kept without guessing")])
+        ])])])
+        let notes = ReadingJournal.cloudNotes([record])
+        XCTAssertEqual(notes.first(where: { $0.id.hasSuffix(":note") })?.platform, "ios")
+        XCTAssertEqual(notes.first(where: { $0.id.hasSuffix(":note") })?.date, date("2026-11-02T00:00:00Z"))
+        XCTAssertNil(notes.first(where: { $0.id.hasSuffix(":legacy") })?.platform)
+        let row: CloudJSON = .object(["intervals": .array([.object(["startedAt": .string("2026-11-02T00:00:00Z"), "endedAt": .string("2026-11-02T00:10:00Z")])])])
+        let cloud = try XCTUnwrap(ReadingJournal.cloudIntervals(row, bookID: "book"))
+        let local = ReadingJournal.Interval(bookID: "book", start: date("2026-11-02T00:05:00Z"), end: date("2026-11-02T00:15:00Z"))
+        XCTAssertEqual(ReadingJournal.seconds(cloud + [local], on: local.start, calendar: calendar), 900)
+        XCTAssertNil(ReadingJournal.cloudIntervals(.object([:]), bookID: "book"))
+    }
+
+    func testMergedNotesDeduplicateSyncedUUIDsWithoutLosingAnotherBookOrVersion() {
+        let uuid = UUID()
+        func note(book: String, version: String, local: Bool, date: Date, text: String) -> ReadingJournal.Note {
+            ReadingJournal.Note(id: book + ":note:" + (local ? uuid.uuidString : uuid.uuidString.lowercased()), bookID: book, title: book, text: text, quote: "", attribution: "我的笔记", quoteAttribution: "作者原文", date: date, anchor: nil, passageID: "p", contentVersion: version, kind: "note", platform: "ios", deviceLocal: local)
+        }
+        let cloud = note(book: "cloud", version: "v1", local: false, date: date("2026-11-01T00:00:00Z"), text: "Saved")
+        let local = note(book: "local", version: "hash", local: true, date: date("2026-11-02T00:00:00Z"), text: "Pending edit")
+        let merged = ReadingJournal.mergedNotes(cloud: [cloud], device: [local], bookIDs: ["local": "cloud"], bookVersions: ["local": "v1"])
+        XCTAssertEqual(merged.count, 1); XCTAssertEqual(merged.first?.text, "Pending edit"); XCTAssertTrue(merged.first?.deviceLocal == true)
+        XCTAssertEqual(ReadingJournal.mergedNotes(cloud: [cloud], device: [local], bookIDs: ["local": "other"], bookVersions: ["local": "v1"]).count, 2)
+        XCTAssertEqual(ReadingJournal.mergedNotes(cloud: [cloud], device: [local], bookIDs: ["local": "cloud"], bookVersions: ["local": "older"]).count, 2)
+    }
+
+    func testSyncedQuestionAndNonUUIDCommentUseTheRealCloudMapping() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = try OfflineLibrary(root: root, scope: .account(UUID()))
+        let input = root.appendingPathComponent("journal.txt")
+        try Data("Invented source paragraph for a read-only journal test.".utf8).write(to: input)
+        let book = try await library.importFile(input)
+        let passage = book.chapters[0].passages[0], anchor = ReadingAnchor(chapterID: book.chapters[0].id, passageID: passage.id)
+        for (kind, raw) in [("question", "chat-not-a-uuid"), ("note", "comment-not-a-uuid")] {
+            let id = CloudBookSync.noteID(kind == "question" ? "question:" + raw : raw)
+            var state = try await library.state(book.id)
+            state.notes = [ReaderNote(id: id, anchor: anchor, quote: passage.text, body: "Updated locally", modifiedAt: date("2026-11-02T00:00:00Z"), clientPlatform: "web")]
+            let local = ReadingJournal.localNotes(book: book, state: state, remoteNoteIDs: [id.uuidString: raw])
+            XCTAssertEqual(local.first?.kind, kind)
+            XCTAssertEqual(local.first?.attribution, kind == "question" ? "我的提问" : "我的笔记")
+            let cloud: CloudJSON = .object(["book": .object(["bookId": .string("cloud"), "title": .string("Book")]), "records": .object([
+                "contentVersion": .string("v1"), kind == "question" ? "questions" : "comments": .array([.object([
+                    "id": .string(raw), "origin": .string("user"), "text": .string("Saved"), "clientPlatform": .string("web"), "createdAt": .string("2026-11-01T00:00:00Z")])])])])
+            let merged = ReadingJournal.mergedNotes(cloud: ReadingJournal.cloudNotes([cloud]), device: local, bookIDs: [book.id: "cloud"], bookVersions: [book.id: "v1"])
+            XCTAssertEqual(merged.count, 1); XCTAssertEqual(merged.first?.kind, kind)
+            XCTAssertEqual(merged.first?.text, "Updated locally"); XCTAssertEqual(merged.first?.platform, "web")
+        }
+    }
+
+    func testIntervalProjectionCannotClaimACompleteDurationWithMissingIntervals() throws {
+        let month = date("2026-11-02T12:00:00Z")
+        let days = ReadingJournal.monthDays(month, calendar: calendar).map { value in
+            CloudJSON.object(["date": .string(ReadingJournal.dayKey(value, calendar: calendar)), "durationSeconds": .number(60), "books": .array([]), "intervals": .array([])])
+        }
+        let response: CloudJSON = .object(["month": .string("2026-11"), "timeZone": .string(calendar.timeZone.identifier), "days": .array(days)])
+        XCTAssertThrowsError(try ReadingJournal.validateMonth(response, month: "2026-11", calendar: calendar))
+    }
+
     func testSevenDaysCrossMonthAndKeepAnExplicitZeroDay() {
         let days = ReadingJournal.lastSevenDays(ending: date("2026-11-02T12:00:00Z"), calendar: calendar)
         XCTAssertEqual(days.map { ReadingJournal.dayKey($0, calendar: calendar) }, ["2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"])

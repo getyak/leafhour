@@ -21,6 +21,8 @@ public enum ReadingJournal {
         public let passageID: String?
         public let contentVersion: String?
         public let kind: String
+        public let platform: String?
+        public let deviceLocal: Bool
         public var isDraft: Bool { kind == "draft" }
         public func matches(_ query: String) -> Bool {
             let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -73,6 +75,22 @@ public enum ReadingJournal {
                       return seconds.isFinite && seconds >= 0 && seconds <= maximum
                   }
               }) else { throw LibraryError.invalid("阅读日历的时间记录尚未完整。") }
+        for day in value["days"].array {
+            guard let date = day["date"].string.flatMap(formatter.date) else { throw LibraryError.invalid("阅读日期暂时无法核对。") }
+            for row in [day] + day["books"].array where row["intervals"] != .null {
+                guard let intervals = cloudIntervals(row, bookID: row["bookId"].string ?? "all"),
+                      row["durationSeconds"].number == Double(seconds(intervals, on: date, calendar: calendar)) else {
+                    throw LibraryError.invalid("阅读时段尚未完整，请重新读取。")
+                }
+            }
+        }
+        if value["platforms"] != .null {
+            for platform in ["web", "ios"] {
+                let projection = value["platforms"][platform]
+                guard projection["platforms"] == .null else { throw LibraryError.invalid("阅读记录来源暂时无法核对。") }
+                try validateMonth(projection, month: month, calendar: calendar)
+            }
+        }
     }
     public static func cloudNotes(_ entries: [CloudJSON]) -> [Note] {
         var seen = Set<String>()
@@ -89,19 +107,57 @@ public enum ReadingJournal {
                     let attribution = origin == "assistant" ? "AI 内容" : origin == "user" ? (kind == "question" ? "我的提问" : kind == "highlight" ? "我的摘录" : "我的笔记") : "来源未标注"
                     let q = row["quoteOrigin"].string
                     let anchor: ReadingAnchor? = row["chapterId"].string.flatMap { chapter in row["passageId"].string.map { ReadingAnchor(chapterID: chapter, passageID: $0) } }
-                    return Note(id: id, bookID: bookID, title: CloudShelfBook.title(entry["book"]["title"]), text: text, quote: quote, attribution: attribution, quoteAttribution: q == "original" ? "作者原文" : q == "translation" ? "译文引用" : "引用 · 来源未标注", date: ReadingRecency.date(row["createdAt"].string), anchor: anchor, passageID: row["passageId"].string ?? row["parts"].array.first?["passageId"].string, contentVersion: row["contentVersion"].string ?? entry["records"]["contentVersion"].string ?? entry["book"]["contentVersion"].string, kind: kind)
+                    return Note(id: id, bookID: bookID, title: CloudShelfBook.title(entry["book"]["title"]), text: text, quote: quote, attribution: attribution, quoteAttribution: q == "original" ? "作者原文" : q == "translation" ? "译文引用" : "引用 · 来源未标注", date: ReadingRecency.date(row["updatedAt"].string ?? row["createdAt"].string), anchor: anchor, passageID: row["passageId"].string ?? row["parts"].array.first?["passageId"].string, contentVersion: row["contentVersion"].string ?? entry["records"]["contentVersion"].string ?? entry["book"]["contentVersion"].string, kind: kind, platform: ["web", "ios"].contains(row["clientPlatform"].string ?? "") ? row["clientPlatform"].string : nil, deviceLocal: false)
                 }
             }
         }.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
     }
-    public static func localNotes(book: LocalBook, state: ReaderState) -> [Note] {
+    public static func localNotes(book: LocalBook, state: ReaderState, remoteNoteIDs: [String: String] = [:]) -> [Note] {
         let notes = state.notes.map { note in
-            Note(id: book.id + ":note:" + note.id.uuidString, bookID: book.id, title: book.title, text: note.body, quote: note.quote, attribution: "我的笔记", quoteAttribution: note.quoteOrigin == "translation" ? "译文引用" : note.quoteOrigin == "original" ? "作者原文" : "引用 · 来源未标注", date: note.modifiedAt, anchor: note.anchor, passageID: note.anchor.passageID, contentVersion: book.sourceVersion, kind: "note")
+            let remoteID = remoteNoteIDs[note.id.uuidString]
+            let kind = remoteID.map { CloudBookSync.noteID("question:" + $0) == note.id } == true ? "question" : "note"
+            return Note(id: book.id + ":" + kind + ":" + note.id.uuidString, bookID: book.id, title: book.title, text: note.body, quote: note.quote, attribution: kind == "question" ? "我的提问" : "我的笔记", quoteAttribution: note.quoteOrigin == "translation" ? "译文引用" : note.quoteOrigin == "original" ? "作者原文" : "引用 · 来源未标注", date: note.modifiedAt, anchor: note.anchor, passageID: note.anchor.passageID, contentVersion: book.sourceVersion, kind: kind, platform: note.clientPlatform, deviceLocal: true)
         }
         let drafts = state.drafts.values.filter { !$0.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.map { draft in
-            Note(id: book.id + ":draft:" + draft.id, bookID: book.id, title: book.title, text: draft.body, quote: draft.quote, attribution: "未提交的草稿", quoteAttribution: draft.quoteOrigin == "translation" ? "译文引用" : draft.quoteOrigin == "original" ? "作者原文" : "引用 · 来源未标注", date: nil, anchor: draft.anchor, passageID: draft.anchor.passageID, contentVersion: book.sourceVersion, kind: "draft")
+            Note(id: book.id + ":draft:" + draft.id, bookID: book.id, title: book.title, text: draft.body, quote: draft.quote, attribution: "未提交的草稿", quoteAttribution: draft.quoteOrigin == "translation" ? "译文引用" : draft.quoteOrigin == "original" ? "作者原文" : "引用 · 来源未标注", date: nil, anchor: draft.anchor, passageID: draft.anchor.passageID, contentVersion: book.sourceVersion, kind: "draft", platform: "ios", deviceLocal: true)
         }
         return drafts.sorted { $0.id < $1.id } + notes.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+    }
+    public static func mergedNotes(cloud: [Note], device: [Note], bookIDs: [String: String], bookVersions: [String: String] = [:]) -> [Note] {
+        func key(_ note: Note) -> String {
+            let book = note.deviceLocal ? bookIDs[note.bookID] ?? note.bookID : note.bookID
+            let raw = String(note.id.dropFirst(note.bookID.count + note.kind.count + 2))
+            let identity = CloudBookSync.noteID(!note.deviceLocal && note.kind == "question" ? "question:" + raw : raw).uuidString.lowercased()
+            let kind = note.kind == "question" || note.kind == "note" ? "authored-note" : note.kind
+            let version = note.deviceLocal ? bookVersions[note.bookID] ?? note.contentVersion : note.contentVersion
+            return [book, version ?? "", kind, identity].map { "\($0.utf8.count):" + $0 }.joined()
+        }
+        var records: [String: Note] = [:]
+        for note in cloud + device {
+            let id = key(note)
+            if let previous = records[id], (previous.date ?? .distantPast) > (note.date ?? .distantPast) { continue }
+            if note.deviceLocal, let cloud = records[id], !cloud.deviceLocal {
+                records[id] = Note(id: note.id, bookID: note.bookID, title: note.title, text: note.text, quote: note.quote,
+                    attribution: cloud.attribution, quoteAttribution: note.quoteAttribution, date: note.date, anchor: note.anchor,
+                    passageID: note.passageID, contentVersion: note.contentVersion, kind: cloud.kind,
+                    platform: cloud.platform ?? note.platform, deviceLocal: true)
+            } else { records[id] = note }
+        }
+        return records.values.sorted {
+            let a = $0.isDraft ? Date.distantFuture : $0.date ?? .distantPast
+            let b = $1.isDraft ? Date.distantFuture : $1.date ?? .distantPast
+            return a == b ? $0.id < $1.id : a > b
+        }
+    }
+    /// Missing intervals are unknown, distinct from an explicit empty day.
+    public static func cloudIntervals(_ value: CloudJSON, bookID: String) -> [Interval]? {
+        guard case .array(let rows) = value["intervals"] else { return nil }
+        var result: [Interval] = []
+        for row in rows {
+            guard let start = ReadingRecency.date(row["startedAt"].string), let end = ReadingRecency.date(row["endedAt"].string), end > start else { return nil }
+            result.append(Interval(bookID: bookID, start: start, end: end))
+        }
+        return result
     }
     public static func duration(_ seconds: Int) -> String {
         if seconds <= 0 { return "0 分钟" }

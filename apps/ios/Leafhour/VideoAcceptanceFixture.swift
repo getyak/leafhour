@@ -72,6 +72,10 @@ enum VideoAcceptanceFixture {
                 try FileManager.default.removeItem(at: root)
             }
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            if arguments.contains("--get460-shelf") {
+                UserDefaults.standard.set("all", forKey: "leafhour.library.filter")
+                UserDefaults.standard.set("grid", forKey: "leafhour.library.layout")
+            }
             if currentAcceptance { GET328RuntimeTraitsRecorder.start(in: root) }
             try prepareSystemPickerDocuments(currentAcceptance: currentAcceptance)
             GET317Transport.configure(root: root, arguments: arguments)
@@ -89,6 +93,14 @@ enum VideoAcceptanceFixture {
                 tools.turns = (0..<16).map { index in
                     ReaderConversationTurn(id: "quiet-target-\(index)", question: "Synthetic question \(index)",
                         answer: "SAVED_QUICK_ANSWER_\(index)\n\n" + String(repeating: "This is synthetic saved evidence, not a model request. ", count: 12),
+                        status: "completed", contentVersion: "get317-v1")
+                }
+            }
+            if arguments.contains("--get461-marginal") {
+                let tools = model.conversationTools(bookID: "get317-translated")
+                tools.turns = (0..<16).map { index in
+                    ReaderConversationTurn(id: "get461-\(index)", question: "合成问题 \(index)：书页旁的这句话是什么意思？",
+                        answer: index == 15 ? "这是最新的一条合成旁注。\n\n问题和回答应该一起出现；这些文字仅用于界面验收。" : String(repeating: "较早的合成回答，保留向上查看。\n\n", count: 12),
                         status: "completed", contentVersion: "get317-v1")
                 }
             }
@@ -132,6 +144,10 @@ enum VideoAcceptanceFixture {
                         let bilingual = try await library.importCloud(copy)
                         var bilingualState = try await library.state(bilingual.id)
                         bilingualState.translationSettings = BookTranslationSettings(targetLanguage: .zh)
+                        if arguments.contains("--get358-journal") {
+                            bilingualState.bookmarks = [ReaderBookmark(sourceVersion: bilingual.sourceVersion, contentVersion: bilingual.cloud?.contentVersion,
+                                anchor: ReadingAnchor(chapterID: "c1", passageID: "c1-p1"), name: "开篇的书签")]
+                        }
                         try await library.saveState(bilingualState, bookID: bilingual.id)
                         try Data("Synthetic acceptance seeded through OfflineLibrary v1".utf8).write(to: marker, options: .atomic)
                     }
@@ -226,6 +242,8 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private static var downloadGateOpen = true
     private static var pendingDownloads: [ObjectIdentifier: PendingDownload] = [:]
     private static var syntheticVoices: [String: [String: Any]] = [:]
+    private static var syntheticPins: Set<String> = []
+    private static var syntheticShelfRevision = 0
     private let completionLock = NSLock()
     private var stopped = false
 
@@ -235,6 +253,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         downloadGateOpen = !arguments.contains("--get317-gated-download")
         pendingDownloads.removeAll()
         syntheticVoices.removeAll()
+        syntheticPins.removeAll(); syntheticShelfRevision = 0
     }
 
     // Intercept every URL in this dedicated session, including unexpected hosts.
@@ -422,6 +441,17 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             // provider can be started by this declared-capability test scenario.
             return reply(["error": "GET317 合成账号关联被拒绝，原书房与登录账号仍保留。"], status: 403)
         }
+        if arguments.contains("--get460-shelf"), path == "/api/library/pins", method == "POST" {
+            let input = bodyObject(request)
+            guard input["baseRevision"] as? Int == syntheticShelfRevision,
+                  let ids = input["bookIds"] as? [String], let pinned = input["pinned"] as? Bool,
+                  ids.allSatisfy({ id in shelf.contains { $0["bookId"] as? String == id } }) else {
+                return reply(["error": "Synthetic shelf revision or book identity did not match"], status: 409)
+            }
+            if pinned { syntheticPins.formUnion(ids) } else { syntheticPins.subtract(ids) }
+            syntheticShelfRevision += 1
+            return reply(["revision": syntheticShelfRevision, "pinned": syntheticPins.sorted()])
+        }
         if path == "/api/library" {
             if arguments.contains("--get317-cloud-error") { return reply(["error": "GET317 合成云书房读取失败"], status: 503) }
             var catalog = shelf
@@ -431,6 +461,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 // copy and reading manifest retain their actual v1 identity.
                 catalog[index]["contentVersion"] = "get317-v2"
             }
+            if arguments.contains("--get460-shelf") {
+                return reply(["kind": "leafhour-account-shelf-v1", "user": ["id": owner], "books": catalog, "archivedBooks": [],
+                    "shelf": ["revision": syntheticShelfRevision, "order": [], "archived": [:], "pinned": syntheticPins.sorted(), "pinsInitialized": true]])
+            }
             return reply(["user": ["id": owner], "books": catalog])
         }
         if path == "/api/library/notebook" || path == "/api/library/reading-summary" {
@@ -438,7 +472,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             if path.hasSuffix("notebook") {
                 if arguments.contains("--get358-journal") {
                     let stamp = ISO8601DateFormatter().string(from: Date())
-                    let note: [String: Any] = ["id": "get358-note", "origin": "user", "text": "慢下来，才开始看见生活里真正重要的东西。", "quote": "This invented orchard is acceptance material written solely for the test.", "quoteOrigin": "original", "createdAt": stamp, "passageId": "c1-p1", "chapterId": "c1", "contentVersion": "get317-v1"]
+                    let note: [String: Any] = ["id": "get358-note", "origin": "user", "clientPlatform": "web", "text": "慢下来，才开始看见生活里真正重要的东西。", "quote": "This invented orchard is acceptance material written solely for the test.", "quoteOrigin": "original", "createdAt": stamp, "passageId": "c1-p1", "chapterId": "c1", "contentVersion": "get317-v1"]
                     return reply(["entries": [["book": ["bookId": "get317-translated", "title": "合成阅读手账", "contentVersion": "get317-v1"], "records": ["contentVersion": "get317-v1", "comments": [note], "questions": []]]], "nextCursor": NSNull()])
                 }
                 let entries: [[String: Any]] = shelf.compactMap { book in
@@ -486,6 +520,12 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                      "answer": ["summary": "SAVED_QUICK_ANSWER_\(index)\n\n" + String(repeating: "This is synthetic saved evidence, not a model request. ", count: 12)]]
                 }
             }
+            if turns.isEmpty, arguments.contains("--get461-marginal"), bookID == "get317-translated" {
+                turns = (0..<16).map { index in
+                    ["id": "get461-\(index)", "text": "合成问题 \(index)：书页旁的这句话是什么意思？", "status": "completed", "contentVersion": "get317-v1",
+                     "answer": ["summary": index == 15 ? "这是最新的一条合成旁注。\n\n问题和回答应该一起出现；这些文字仅用于界面验收。" : String(repeating: "较早的合成回答，保留向上查看。\n\n", count: 12)]]
+                }
+            }
             if method == "GET" { return reply(["available": true, "bookId": bookID, "contentVersion": "get317-v1", "context": ["passageId": "c1-p1", "chapterTitle": "GET317 合成第一章", "original": "GET317 SYNTHETIC chat context. Invented acceptance text; no model was called."], "scope": ["mode": "book", "revision": 0], "turns": turns]) }
             var turn: [String: Any] = ["id": body["id"] as? String ?? "missing-id", "text": body["text"] as? String ?? "", "status": "completed", "answer": ["summary": "GET317 合成 AI 回答样本：这是离线网络夹具返回的固定测试文字，未调用任何模型。\n\n" + String(repeating: "输入框应继续可见，原文位置应保持稳定。 ", count: 18)]]
             if var context = body["guideContext"] as? [String: Any] {
@@ -520,6 +560,11 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             ["bookId": "get317-cloud", "title": "GET317 合成验收 · 云端未下载", "author": "GET317 合成作者乙", "contentVersion": "get317-v1"],
             ["bookId": "get317-slow", "title": "GET317 合成验收 · 慢速下载", "author": "GET317 合成作者丙", "contentVersion": "get317-v1"]
         ]
+        if arguments.contains("--get460-shelf") {
+            for index in rows.indices { rows[index]["readingStateReady"] = true }
+            rows[0]["journey"] = ["status": "finished"]
+            rows[1]["lastReadAt"] = "2026-11-01T11:00:00Z"
+        }
         if arguments.contains("--get344-cover-fixtures") {
             for (index, name) in ["alice", "walden", "meditations"].enumerated() { rows[index]["coverImage"] = "/book-covers/" + name + "-640.webp?v=get344" }
         }
@@ -586,10 +631,16 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         let days: [[String: Any]] = ReadingJournal.monthDays(start, calendar: calendar).map { date in
             let index = recent.firstIndex { calendar.isDate($0, inSameDayAs: date) }
             let seconds = index.map { samples[$0] * 60 } ?? 0
-            let book: [String: Any] = ["bookId": "get317-translated", "title": "合成阅读手账", "author": "合成验收资料", "durationSeconds": seconds, "source": ["chapterId": "c1", "passageId": "c1-p1"]]
-            return ["date": ReadingJournal.dayKey(date, calendar: calendar), "durationSeconds": seconds, "notes": calendar.isDateInToday(date) ? 1 : 0, "books": seconds > 0 ? [book] : [], "sourceDurationSeconds": ["reader_focus": seconds, "reader_estimate": 0]]
+            let a = calendar.startOfDay(for: date).addingTimeInterval(60), b = a.addingTimeInterval(Double(seconds))
+            let intervals: [[String: String]] = seconds > 0 ? [["startedAt": ISO8601DateFormatter().string(from: a), "endedAt": ISO8601DateFormatter().string(from: b)]] : []
+            let book: [String: Any] = ["bookId": "get317-translated", "title": "合成阅读手账", "author": "合成验收资料", "durationSeconds": seconds, "intervals": intervals, "source": ["chapterId": "c1", "passageId": "c1-p1"]]
+            return ["date": ReadingJournal.dayKey(date, calendar: calendar), "durationSeconds": seconds, "intervals": intervals, "notes": calendar.isDateInToday(date) ? 1 : 0, "books": seconds > 0 ? [book] : [], "sourceDurationSeconds": ["reader_focus": seconds, "reader_estimate": 0]]
         }
-        return ["month": month, "timeZone": zone, "days": days, "allTime": ["durationSeconds": 12240, "readingDays": 6], "books": []]
+        let value: [String: Any] = ["month": month, "timeZone": zone, "days": days, "allTime": ["durationSeconds": 12240, "readingDays": 6], "books": []]
+        let iosDays = days.map { row -> [String: Any] in
+            var row = row; row["durationSeconds"] = 0; row["intervals"] = []; row["books"] = []; row["notes"] = 0; return row
+        }
+        return value.merging(["platforms": ["web": value, "ios": ["month": month, "timeZone": zone, "days": iosDays]], "platformCoverage": ["complete": true]]) { _, new in new }
     }
     private static func record(_ bookID: String) -> [String: Any] {
         if let data = try? Data(contentsOf: stateURL(bookID)), let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { return value }

@@ -47,7 +47,7 @@ export function createReadingClock({now=Date.now,heartbeatGapMs=Infinity}={}){
     finish(){if(!current)return null;if(!current.finished){const at=limit(observe());if(!current.finished){close(at);current.finished=true;current.wanted=false;current.ended=at;}}return this.snapshot();},
     snapshot(){
       if(!current)return null;const at=limit(observe()),end=current.finished?current.ended:at,intervals=intervalsAt(end);
-      return {id:current.id,bookId:current.bookId,contentVersion:current.contentVersion,source:current.source,status:status(),sequence:++current.sequence,timeZone:current.timeZone,startedAt:new Date(current.started).toISOString(),endedAt:new Date(end).toISOString(),start:{...current.start},end:{...current.end},segments:intervals.map(([a,b])=>({startedAt:new Date(a).toISOString(),endedAt:new Date(b).toISOString()})),durationSeconds:readingIntervalSeconds(intervals)};
+      return {clientPlatform:'web',id:current.id,bookId:current.bookId,contentVersion:current.contentVersion,source:current.source,status:status(),sequence:++current.sequence,timeZone:current.timeZone,startedAt:new Date(current.started).toISOString(),endedAt:new Date(end).toISOString(),start:{...current.start},end:{...current.end},segments:intervals.map(([a,b])=>({startedAt:new Date(a).toISOString(),endedAt:new Date(b).toISOString()})),durationSeconds:readingIntervalSeconds(intervals)};
     },
     view(){if(!current)return {status:'idle',elapsedSeconds:0,id:null,reason:null};const at=limit(observe()),end=current.finished?current.ended:at;return {status:status(),elapsedSeconds:readingIntervalSeconds(intervalsAt(end)),id:current.id,reason:current.reason,source:current.source,idle:!current.finished&&current.wanted&&idleAt(at)};}
   };

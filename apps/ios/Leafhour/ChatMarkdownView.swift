@@ -6,6 +6,7 @@ import LeafhourCore
 struct ChatMarkdownView: UIViewRepresentable {
     let source: String
     var plainText = false
+    var marginalNote = false
     var copySource: String? = nil
     var onReference: (() -> Void)? = nil
     var onLike: (() -> Void)? = nil
@@ -47,17 +48,17 @@ struct ChatMarkdownView: UIViewRepresentable {
         // SwiftUI supplies the first useful width through sizeThatFits. Avoid
         // rendering a speculative narrow column before that measurement.
         guard view.bounds.width > 0 else { return }
-        context.coordinator.update(view, source: source, width: view.bounds.width, category: ReaderTypography.category(for: dynamicTypeSize), plainText: plainText)
+        context.coordinator.update(view, source: source, width: view.bounds.width, category: ReaderTypography.category(for: dynamicTypeSize), plainText: plainText, marginalNote: marginalNote)
     }
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width > 0 else { return nil }
-        return context.coordinator.size(uiView, source: source, width: width, category: ReaderTypography.category(for: dynamicTypeSize), plainText: plainText)
+        return context.coordinator.size(uiView, source: source, width: width, category: ReaderTypography.category(for: dynamicTypeSize), plainText: plainText, marginalNote: marginalNote)
     }
-    static func render(_ source: String, width: CGFloat, category: UIContentSizeCategory? = nil) -> NSAttributedString {
-        render(MarkdownDocument(source: source), width: width, category: category)
+    static func render(_ source: String, width: CGFloat, category: UIContentSizeCategory? = nil, marginalNote: Bool = false) -> NSAttributedString {
+        render(MarkdownDocument(source: source), width: width, category: category, marginalNote: marginalNote)
     }
-    private static func render(_ document: MarkdownDocument, width: CGFloat, category: UIContentSizeCategory?) -> NSAttributedString {
-        ChatMarkdownLayout(document: document, width: width, category: category ?? UITraitCollection.current.preferredContentSizeCategory).attributed()
+    private static func render(_ document: MarkdownDocument, width: CGFloat, category: UIContentSizeCategory?, marginalNote: Bool = false) -> NSAttributedString {
+        ChatMarkdownLayout(document: document, width: width, category: category ?? UITraitCollection.current.preferredContentSizeCategory, marginalNote: marginalNote).attributed()
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
     final class Coordinator: NSObject, UITextViewDelegate {
@@ -68,6 +69,7 @@ struct ChatMarkdownView: UIViewRepresentable {
         var onSelectMessage: (() -> Void)?
         var onShareMessage: (() -> Void)?
         var copySource: String?
+        private var marginalNote = false
         private var plainText = false
         private var source: String?
         private var document: MarkdownDocument?
@@ -80,30 +82,32 @@ struct ChatMarkdownView: UIViewRepresentable {
         /// updateUIView and sizeThatFits often receive the same answer many
         /// times during keyboard/navigation layout. Parse once per text value,
         /// then reuse the measured native layout until width/type changes.
-        func rendered(_ source: String, width: CGFloat, category: UIContentSizeCategory, plainText: Bool = false) -> NSAttributedString {
-            if self.source != source || self.plainText != plainText {
-                self.source = source; self.plainText = plainText; document = plainText ? nil : MarkdownDocument(source: source)
+        func rendered(_ source: String, width: CGFloat, category: UIContentSizeCategory, plainText: Bool = false, marginalNote: Bool = false) -> NSAttributedString {
+            if self.source != source || self.plainText != plainText || self.marginalNote != marginalNote {
+                self.source = source; self.plainText = plainText; self.marginalNote = marginalNote; document = plainText ? nil : MarkdownDocument(source: source)
                 attributed = nil
             }
             if attributed == nil || self.width != width || self.category != category {
                 self.width = width; self.category = category; measured = nil
                 if plainText {
-                    attributed = NSAttributedString(string: source, attributes: [.font: UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: UITraitCollection(preferredContentSizeCategory: category)), .foregroundColor: UIColor.label])
-                } else { attributed = ChatMarkdownView.render(document!, width: width, category: category) }
+                    let traits = UITraitCollection(preferredContentSizeCategory: category)
+                    let face = marginalNote ? ReaderTypography.font(style: .serif, size: 15, traits: traits) : UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+                    attributed = NSAttributedString(string: source, attributes: [.font: face, .foregroundColor: marginalNote ? UIColor.secondaryLabel : UIColor.label])
+                } else { attributed = ChatMarkdownView.render(document!, width: width, category: category, marginalNote: marginalNote) }
             }
             return attributed!
         }
-        func update(_ view: UITextView, source: String, width: CGFloat, category: UIContentSizeCategory, plainText: Bool = false) {
-            let result = rendered(source, width: width, category: category, plainText: plainText)
+        func update(_ view: UITextView, source: String, width: CGFloat, category: UIContentSizeCategory, plainText: Bool = false, marginalNote: Bool = false) {
+            let result = rendered(source, width: width, category: category, plainText: plainText, marginalNote: marginalNote)
             if installedView !== view || installedText !== result {
                 view.attributedText = result
                 view.accessibilityLabel = result.string
                 installedView = view; installedText = result
             }
         }
-        func size(_ view: UITextView, source: String, width: CGFloat, category: UIContentSizeCategory, plainText: Bool = false) -> CGSize {
+        func size(_ view: UITextView, source: String, width: CGFloat, category: UIContentSizeCategory, plainText: Bool = false, marginalNote: Bool = false) -> CGSize {
             if view.bounds.width != width { view.bounds.size.width = width }
-            update(view, source: source, width: width, category: category, plainText: plainText)
+            update(view, source: source, width: width, category: category, plainText: plainText, marginalNote: marginalNote)
             if let measured { return measured }
             let native = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
             // UITextView prefers the narrowest width that fits its current text.

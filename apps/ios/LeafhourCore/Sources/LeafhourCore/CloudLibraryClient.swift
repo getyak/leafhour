@@ -341,6 +341,7 @@ public actor CloudLibraryClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")), forHTTPHeaderField: "Origin")
         request.setValue(ownerID, forHTTPHeaderField: "X-Reader-Owner")
+        request.setValue("ios", forHTTPHeaderField: "X-Leafhour-Client-Platform")
         request.setValue("marginalia_session=" + (credential?.token ?? ""), forHTTPHeaderField: "Cookie")
         let (bytes, response) = try await session.bytes(for: request)
         guard marker == generation, credential?.account.id == ownerID else { throw Self.changed() }
@@ -400,6 +401,7 @@ public actor CloudLibraryClient {
         request.httpMethod = method; request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("ios", forHTTPHeaderField: "X-Leafhour-Client-Platform")
         request.setValue(baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")), forHTTPHeaderField: "Origin")
         if let credential { request.setValue("marginalia_session=" + credential.token, forHTTPHeaderField: "Cookie") }
         if let owner { request.setValue(owner, forHTTPHeaderField: "X-Reader-Owner") }

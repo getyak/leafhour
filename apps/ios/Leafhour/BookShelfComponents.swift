@@ -65,13 +65,13 @@ struct ShelfBookCover: View {
     }
 }
 
-struct ShelfBookAvailability: View {
+private struct ShelfBookCompletion: View {
     let item: LibraryShelfItem
     var body: some View {
-        if item.isDownloaded {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Color.leafInk)
+        if item.readingStatus == .finished {
+            Image(systemName: "leaf.fill").font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Color.leafInk).padding(6)
+                .background(.ultraThinMaterial, in: Circle()).padding(5)
                 .accessibilityHidden(true)
         }
     }
@@ -101,7 +101,7 @@ struct ShelfBookActivity: View {
 
 private extension LibraryShelfItem {
     var readingAccessibilityLabel: String {
-        (isDownloaded ? "阅读，" : "下载并阅读，") + title + (isAdditionalVersion ? "，其他离线版本，个人记录保留" : hasCloudUpdate ? "，已下载，云端有更新" : isDownloaded ? "，已下载可离线阅读" : "")
+        (isDownloaded ? "阅读，" : "下载并阅读，") + title + (isAdditionalVersion ? "，其他离线版本，个人记录保留" : hasCloudUpdate ? "，已下载，云端有更新" : isDownloaded ? "，已下载可离线阅读" : "") + (readingStatus == .finished ? "，已读完" : "")
     }
 }
 
@@ -125,24 +125,15 @@ struct LibraryShelfRow: View {
     let details: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var shelfActionsMenu: some View {
-        Menu {
-            ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details)
-        } label: {
-            Label("书籍操作", systemImage: "ellipsis").labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-        }.accessibilityLabel("书籍操作，" + item.title)
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button(action: open) {
                 HStack(spacing: 16) {
                     ShelfBookCover(title: item.title, author: item.author, compact: true, resource: resource)
                         .frame(width: dynamicTypeSize.isAccessibilitySize ? 48 : 58, height: dynamicTypeSize.isAccessibilitySize ? 68 : 84)
+                        .overlay(alignment: .topLeading) { ShelfBookCompletion(item: item) }
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            ShelfBookAvailability(item: item)
                             Text(item.title).font(.headline).foregroundStyle(.primary)
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -152,11 +143,10 @@ struct LibraryShelfRow: View {
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        ShelfReadingStatus(item: item)
                     }
                     Spacer(minLength: 0)
                     if selecting { ShelfSelectionMark(selected: selected) }
-                    else if pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true) }
+                    else if pinned { Image(systemName: "star.fill").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true) }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -167,10 +157,9 @@ struct LibraryShelfRow: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
             .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details) }
             .accessibilityAction(named: Text("选择多本")) { select?() }
-            .accessibilityAction(named: Text(pinned ? "取消置顶" : "置顶")) { togglePin?() }
+            .accessibilityAction(named: Text(pinned ? "取消收藏" : "收藏")) { togglePin?() }
             .accessibilityAction(named: Text("分享本书")) { share?() }
             .accessibilityAction(named: Text("书籍详情")) { if item.isDownloaded { details() } }
-            if !selecting { shelfActionsMenu.disabled(downloadUnavailable) }
             if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
         }
         .padding(.vertical, 8)
@@ -199,15 +188,6 @@ struct LibraryShelfTile: View {
     @ScaledMetric(relativeTo: .caption) private var titleSize = 13.0
     @ScaledMetric(relativeTo: .caption2) private var authorSize = 11.0
 
-    private var shelfActionsMenu: some View {
-        Menu {
-            ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details)
-        } label: {
-            Label("书籍操作", systemImage: "ellipsis").labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-        }.accessibilityLabel("书籍操作，" + item.title)
-    }
-
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
             LibraryShelfRow(item: item, downloadUnavailable: downloadUnavailable, isActive: isActive, progress: progress, status: status, resource: resource, cancel: cancel, selecting: selecting, selected: selected, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, open: open, details: details)
@@ -218,19 +198,18 @@ struct LibraryShelfTile: View {
                         ShelfBookCover(title: item.title, author: item.author, resource: resource)
                             .aspectRatio(2.0 / 3, contentMode: .fit)
                             .shadow(color: .black.opacity(0.07), radius: 5, x: 0, y: 3)
+                            .overlay(alignment: .topLeading) { ShelfBookCompletion(item: item) }
                             .overlay(alignment: .topTrailing) {
                                 if selecting { ShelfSelectionMark(selected: selected).padding(7) }
                                 else if pinned {
-                                    Image(systemName: "pin.fill").font(.caption).padding(6).background(.regularMaterial, in: Circle()).padding(6).accessibilityHidden(true)
+                                    Image(systemName: "star.fill").font(.caption).padding(6).background(.regularMaterial, in: Circle()).padding(6).accessibilityHidden(true)
                                 }
                             }
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            ShelfBookAvailability(item: item)
                             Text(item.title).font(.system(size: titleSize, weight: .medium)).foregroundStyle(.primary).lineLimit(2, reservesSpace: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if !item.author.isEmpty { Text(item.author).font(.system(size: authorSize)).foregroundStyle(.secondary).lineLimit(1) }
-                        ShelfReadingStatus(item: item)
                     }.contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -239,25 +218,13 @@ struct LibraryShelfTile: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details) }
                 .accessibilityAction(named: Text("选择多本")) { select?() }
-                .accessibilityAction(named: Text(pinned ? "取消置顶" : "置顶")) { togglePin?() }
+                .accessibilityAction(named: Text(pinned ? "取消收藏" : "收藏")) { togglePin?() }
                 .accessibilityAction(named: Text("分享本书")) { share?() }
                 .accessibilityAction(named: Text("书籍详情")) { if item.isDownloaded { details() } }
-                if !selecting { shelfActionsMenu.disabled(downloadUnavailable) }
-                if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
+                    if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-    }
-}
-
-private struct ShelfReadingStatus: View {
-    let item: LibraryShelfItem
-    private var label: String {
-        if item.isArchived { return item.isDownloaded ? "已移除 · 设备副本保留" : "已移除" }
-        switch item.readingStatus { case .unread: return "未读"; case .reading: return "在读"; case .finished: return "已读完"; case .pending: return "阅读状态待同步" }
-    }
-    var body: some View {
-        if item.cloud != nil || item.local?.cloud == nil { Text(label).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
     }
 }
 
@@ -281,7 +248,7 @@ private struct ShelfBookActions: View {
     let details: () -> Void
     var body: some View {
         if let select { Button("选择多本", systemImage: "checkmark.circle", action: select) }
-        if let togglePin { Button(pinned ? "取消置顶" : "置顶", systemImage: pinned ? "pin.slash" : "pin", action: togglePin) }
+        if let togglePin { Button(pinned ? "取消收藏" : "收藏", systemImage: pinned ? "star.slash" : "star", action: togglePin) }
         if let share { Button("分享本书", systemImage: "square.and.arrow.up", action: share) }
         if let visibilityAction {
             Button(item.isArchived ? "恢复到书架" : "从书架移除", systemImage: item.isArchived ? "arrow.uturn.backward" : "archivebox", action: visibilityAction)

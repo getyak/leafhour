@@ -34,6 +34,7 @@ const ownership=(input,book)=>{if(input.bookId!==undefined&&input.bookId!==book.
 export function normalizeReadingSession(input,book,now=Date.now()){
   if(!object(input)||!identifier(input.id)||input.source!==undefined&&!isReadingTimeSource(input.source)||!Number.isInteger(input.sequence)||input.sequence<1||input.sequence>10000000||!['active','paused','finished'].includes(input.status))bad('阅读时段标识或状态不正确');
   const source=input.source===undefined?'reader_focus':input.source;
+  if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))bad('阅读记录来源不正确');
   ownership(input,book);const started=readingTimestamp(input.startedAt),ended=readingTimestamp(input.endedAt);
   if(!Number.isFinite(started)||!Number.isFinite(ended)||ended<started||ended-started>86400000||ended>now+300000||started>now+300000)bad('阅读时段的时间不正确');
   if(!validReadingTimeZone(input.timeZone)||!Array.isArray(input.segments)||input.segments.length>120)bad('阅读时段的时区或区间不正确');
@@ -41,11 +42,13 @@ export function normalizeReadingSession(input,book,now=Date.now()){
   const merged=mergeReadingIntervals(intervals),ids=passages(book);
   if(source==='manual'&&(input.status!=='finished'||input.sequence!==1||ended<=started||ended>now||intervals.length!==1||intervals[0][0]!==started||intervals[0][1]!==ended))bad('手动补记须为已经结束的单个时段，最长24小时');
   let recordedAt;if(input.recordedAt!==undefined){const saved=readingTimestamp(input.recordedAt);if(!Number.isFinite(saved)||saved>now+300000)bad('阅读记录保存时间不正确');recordedAt=new Date(saved).toISOString();}
-  return {id:input.id,bookId:book.bookId,contentVersion:book.contentVersion,source,sequence:input.sequence,status:input.status,startedAt:new Date(started).toISOString(),endedAt:new Date(ended).toISOString(),timeZone:input.timeZone,start:anchor(input.start,ids),end:anchor(input.end,ids),segments:merged.map(([a,b])=>({startedAt:new Date(a).toISOString(),endedAt:new Date(b).toISOString()})),durationSeconds:readingIntervalSeconds(merged),...(recordedAt?{recordedAt}:{})};
+  return {id:input.id,bookId:book.bookId,contentVersion:book.contentVersion,source,sequence:input.sequence,status:input.status,startedAt:new Date(started).toISOString(),endedAt:new Date(ended).toISOString(),timeZone:input.timeZone,start:anchor(input.start,ids),end:anchor(input.end,ids),segments:merged.map(([a,b])=>({startedAt:new Date(a).toISOString(),endedAt:new Date(b).toISOString()})),durationSeconds:readingIntervalSeconds(merged),...(recordedAt?{recordedAt}:{}),...(input.clientPlatform?{clientPlatform:input.clientPlatform}:{})};
 }
 export function mergeReadingSession(previous,next){
   if(!previous)return next;
   if(previous.id!==next.id||previous.bookId!==next.bookId||previous.contentVersion!==next.contentVersion||previous.source!==next.source||previous.startedAt!==next.startedAt||previous.timeZone!==next.timeZone||previous.start?.chapterId!==next.start?.chapterId||previous.start?.passageId!==next.start?.passageId)bad('阅读时段标识冲突，原记录已保留',409);
+  if(previous.clientPlatform&&next.clientPlatform&&previous.clientPlatform!==next.clientPlatform)bad('阅读记录来源冲突，原记录已保留',409);
+  if(previous.clientPlatform&&!next.clientPlatform)next={...next,clientPlatform:previous.clientPlatform};
   if(previous.source==='manual'){
     if(previous.endedAt!==next.endedAt||previous.end?.chapterId!==next.end?.chapterId||previous.end?.passageId!==next.end?.passageId||!sameReadingSegments(previous.segments,next.segments))bad('手动补记标识冲突，原记录已保留',409);
     return previous;
@@ -58,10 +61,11 @@ export function mergeReadingSession(previous,next){
 }
 export function normalizeReadingMilestone(input,book,now=Date.now()){
   if(!object(input)||!identifier(input.id)||!['chapter_read','chapter_reopened','book_finished','book_reopened'].includes(input.type)||input.origin!==undefined&&input.origin!=='user')bad('请选择自己的阅读标记');
+  if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))bad('阅读记录来源不正确');
   ownership(input,book);const created=input.createdAt===undefined?now:readingTimestamp(input.createdAt);
   if(!Number.isFinite(created)||created>now+300000)bad('阅读标记的时间不正确');
   const chapter=input.type.startsWith('chapter_');if(chapter&&!book.chapters.some(c=>c.id===input.chapterId))bad('阅读标记无法对应章节');if(!chapter&&input.chapterId!==undefined)bad('全书标记不能附带其他章节');
-  return {id:input.id,type:input.type,bookId:book.bookId,contentVersion:book.contentVersion,...(chapter?{chapterId:input.chapterId}:{}),origin:'user',createdAt:new Date(created).toISOString()};
+  return {id:input.id,type:input.type,bookId:book.bookId,contentVersion:book.contentVersion,...(chapter?{chapterId:input.chapterId}:{}),origin:'user',createdAt:new Date(created).toISOString(),...(input.clientPlatform?{clientPlatform:input.clientPlatform}:{})};
 }
 export function normalizeReadingGoal(input,now=Date.now()){
   if(!object(input)||!Number.isInteger(input.minutes)||input.minutes<5||input.minutes>120)bad('每天的阅读时间请设为 5 到 120 分钟');
