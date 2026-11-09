@@ -10,7 +10,7 @@ export async function resolveOfflineReadingContext({store,bookId,session,network
  if(readSession){
   let failed=false;const live=bookId?await readSession({request:async(...args)=>{try{return await request(...args);}catch(error){failed=true;throw error;}}}):null;
   const context=await resolveOfflineReadingContext({store,bookId,session:live,networkFailed:failed});context.verified=live!==null;
-  context.transport=bookId?createOfflineReadingTransport({store,bookId,offline:context.offline,enabled:context.enabled,isCurrent,onOffline:onOffline||(()=>globalThis.document?.dispatchEvent(new Event('reader:offline'))),fetcher:(url,options={})=>fetcher(url,{...options,headers:{...options.headers,'X-Reader-Owner':context.owner||'guest'}})}):null;
+  context.transport=bookId?createOfflineReadingTransport({store,bookId,offline:context.offline,enabled:context.enabled,isCurrent,onOffline:onOffline||(()=>globalThis.document?.dispatchEvent(new Event('reader:offline'))),fetcher:(url,options={})=>fetcher(url,{...options,headers:{...options.headers,'X-Leafhour-Client-Platform':'web','X-Reader-Owner':context.owner||'guest'}})}):null;
   let warming=null;
   const canPrefetch=()=>!globalThis.document?.hidden&&!globalThis.navigator?.connection?.saveData&&!/^(slow-)?2g$/.test(globalThis.navigator?.connection?.effectiveType||'');
   const stopPrefetch=()=>{warming?.controller.abort();warming=null;};

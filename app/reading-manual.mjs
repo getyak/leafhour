@@ -8,7 +8,7 @@ export function localReadingTimestamp(value){
  return date.toISOString();
 }
 export function manualReadingSession({id,book,anchor,timeZone,startedAt,endedAt},now=Date.now()){
- return normalizeReadingSession({id,bookId:book.bookId,contentVersion:book.contentVersion,source:'manual',status:'finished',sequence:1,timeZone,startedAt,endedAt,start:anchor,end:anchor,segments:[{startedAt,endedAt}]},book,now);
+ return normalizeReadingSession({id,bookId:book.bookId,contentVersion:book.contentVersion,source:'manual',clientPlatform:'web',status:'finished',sequence:1,timeZone,startedAt,endedAt,start:anchor,end:anchor,segments:[{startedAt,endedAt}]},book,now);
 }
 // The frozen request also survives a failed local write in memory. The caller
 // includes pending() in its recovery export; only an exact receipt releases it.
