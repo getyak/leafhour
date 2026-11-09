@@ -3023,23 +3023,28 @@ final class VideoExperienceUITests: XCTestCase {
     func test97RealSystemSpeechHighlightsTheSentenceAndFollowsAcrossChapters() {
         executionTimeAllowance = 120
         launch(["--get347-short-speech"]); openBook(translatedTitle)
-        openTool("听书"); expandPanel()
+        wakeTools(); app.buttons["reader-listen"].tap()
         let play = app.buttons["reader-speech-play"]; require(play); play.tap()
-        closePanel(); require(reader)
-        XCTAssertFalse(app.navigationBars["听书"].exists, "Explicit return keeps actual speech running")
-        let status = app.buttons["reader-speech-status"]; require(status)
         let second = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            (status.value as? String)?.contains("Chapter one second sentence.") == true
+            (play.value as? String)?.contains("Chapter one second sentence.") == true
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [second], timeout: 20), .completed, "Only real willSpeak callbacks advance the sentence within an utterance")
-        capture("GET347-real-system-sentence-highlight")
+        XCTAssertEqual(XCTWaiter.wait(for: [second], timeout: 20), .completed, "Real speech callbacks advance the sentence")
+        capture("GET471-real-system-sentence-highlight")
         let next = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            (self.reader.value as? String)?.contains("Chapter two first sentence.") == true
+            let active = self.app.textViews["reader-listening-active-sentence"]
+            return active.exists && (active.value as? String ?? active.label).contains("Chapter two first sentence.") && active.isHittable
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [next], timeout: 15), .completed, "Continuous speech must bring the next source chapter onto the screen")
-        let toggle = app.buttons["reader-speech-toggle"]; require(toggle); toggle.tap()
-        require(app.buttons["继续朗读"])
-        capture("GET347-cross-chapter-speech-paused")
+        XCTAssertEqual(XCTWaiter.wait(for: [next], timeout: 20), .completed, "Continuous speech brings the next paragraph into view")
+        let comparison = app.textViews["reader-listening-comparison"].firstMatch
+        require(comparison)
+        XCTAssertTrue(comparison.isHittable, "The matching paragraph translation follows the original")
+        capture("GET471-cross-chapter-pair")
+        play.tap()
+        let paused = app.textViews["reader-listening-active-sentence"].value as? String
+        _ = XCTWaiter.wait(for: [expectation(description: "Paused narration stays at its current paragraph")], timeout: 1)
+        XCTAssertEqual(app.textViews["reader-listening-active-sentence"].value as? String, paused)
+        XCTAssertEqual(play.label, "继续朗读")
+        capture("GET471-cross-chapter-speech-paused")
     }
 
     func test104PagePresentationAndSwipeOnlyChoiceSurviveColdResume() {

@@ -11,6 +11,8 @@ struct ReaderListeningText: UIViewRepresentable {
     var active = false
     var sentenceRange: NSRange? = nil
     var follows = false
+    var paragraphHeight: CGFloat? = nil
+    var bottomClearance: CGFloat = 0
     var followRevision: UUID? = nil
     var selectionDismissalID: UUID? = nil
     var secondary = false
@@ -19,7 +21,10 @@ struct ReaderListeningText: UIViewRepresentable {
     @Environment(\.dynamicTypeSize) private var typeSize
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+        let view = ListeningTextView()
+        view.onLayout = { [weak coordinator = context.coordinator, weak view] in
+            guard let view else { return }; coordinator?.requestFollow(in: view)
+        }
         view.isEditable = false; view.isSelectable = true; view.isScrollEnabled = false
         view.backgroundColor = .clear; view.textContainerInset = .zero; view.textContainer.lineFragmentPadding = 0
         view.adjustsFontForContentSizeCategory = true
@@ -54,6 +59,12 @@ struct ReaderListeningText: UIViewRepresentable {
         private var updating = false
         private var followedRange: NSRange?
         private var followedRevision: UUID?
+        private struct FollowGeometry: Equatable {
+            let width: CGFloat, height: CGFloat, paragraph: CGFloat, clearance: CGFloat
+            let insets: UIEdgeInsets
+        }
+        private var followedGeometry: FollowGeometry?
+        private var followScheduled = false
         private var selectionDismissalID: UUID?
         init(_ parent: ReaderListeningText) { self.parent = parent; selectionDismissalID = parent.selectionDismissalID }
         func install(_ view: UITextView) {
@@ -105,25 +116,43 @@ struct ReaderListeningText: UIViewRepresentable {
             refreshGestures(view)
             if followedRevision != parent.followRevision { followedRange = nil; followedRevision = parent.followRevision }
             if !parent.follows { followedRange = nil }
-            else if let sentence = parent.sentenceRange, sentence != followedRange {
-                followedRange = sentence
-                DispatchQueue.main.async { [weak self, weak view] in
-                    guard let self, let view, self.parent.follows, view.selectedRange.length == 0, !UIAccessibility.isVoiceOverRunning,
-                          self.parent.sentenceRange == sentence else { return }
-                    self.follow(sentence, in: view)
-                }
+            else { requestFollow(in: view) }
+        }
+        func requestFollow(in view: UITextView) {
+            guard !followScheduled, parent.follows else { return }
+            followScheduled = true
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self else { return }
+                self.followScheduled = false
+                guard let view, self.parent.follows, view.selectedRange.length == 0, !UIAccessibility.isVoiceOverRunning,
+                      let sentence = self.parent.sentenceRange else { return }
+                self.follow(sentence, in: view)
             }
         }
         private func follow(_ range: NSRange, in view: UITextView) {
             var ancestor = view.superview
             while let node = ancestor, !(node is UIScrollView) { ancestor = node.superview }
-            guard let scroll = ancestor as? UIScrollView, !scroll.isDragging, !scroll.isDecelerating else { return }
+            guard let scroll = ancestor as? UIScrollView, !scroll.isDragging, !scroll.isDecelerating,
+                  view.bounds.width > 0, view.bounds.height > 0, scroll.bounds.height > 0,
+                  NSMaxRange(range) <= view.textStorage.length else { return }
+            let geometry = FollowGeometry(width: scroll.bounds.width, height: scroll.bounds.height, paragraph: parent.paragraphHeight ?? view.bounds.height, clearance: parent.bottomClearance, insets: scroll.adjustedContentInset)
+            guard followedRange != range || followedGeometry != geometry else { return }
             view.layoutManager.ensureLayout(for: view.textContainer)
             let glyphs = view.layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
             let rect = view.layoutManager.boundingRect(forGlyphRange: glyphs, in: view.textContainer)
-            let target = view.convert(rect, to: scroll)
+            guard !rect.isEmpty else { return }
+            let usableHeight = max(44, scroll.bounds.height - parent.bottomClearance)
+            let sentence = view.convert(rect, to: scroll)
+            let pair = view.convert(CGRect(x: 0, y: 0, width: view.bounds.width, height: geometry.paragraph), to: scroll)
+            let shortPair = parent.paragraphHeight != nil && pair.height <= usableHeight * 0.78
+            let target = shortPair ? pair : sentence
             let maximum = max(-scroll.adjustedContentInset.top, scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom)
-            let y = min(maximum, max(-scroll.adjustedContentInset.top, target.minY - scroll.bounds.height * 0.22))
+            let y = min(maximum, max(-scroll.adjustedContentInset.top, target.minY - usableHeight * 0.18))
+            // Consume only after native layout and the owning scroll view exist.
+            followedRange = range; followedGeometry = geometry
+            let safeTop = scroll.contentOffset.y + usableHeight * 0.12
+            let safeBottom = scroll.contentOffset.y + usableHeight * 0.88
+            if target.minY >= safeTop && target.maxY <= safeBottom { return }
             scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: y), animated: !UIAccessibility.isReduceMotionEnabled)
         }
         private func refreshGestures(_ view: UITextView) {
@@ -158,4 +187,9 @@ struct ReaderListeningText: UIViewRepresentable {
             parent.onSeek?(view.layoutManager.characterIndexForGlyph(at: glyph))
         }
     }
+}
+
+private final class ListeningTextView: UITextView {
+    var onLayout: (() -> Void)?
+    override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
 }
