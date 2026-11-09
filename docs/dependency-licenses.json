@@ -3,7 +3,7 @@
   "kind": "leafhour-dependency-license-inventory",
   "lockfile": {
     "path": "package-lock.json",
-    "sha256": "fc1086b08e6412f7f4edd7ebadadd4d88797776733f030c523eb5f9d5e95bacb",
+    "sha256": "13f2fa561d892eeabf3d899c99b82735b3110eb040b3f26ec188b75dd8ff423e",
     "lockfileVersion": 3,
     "name": "leafhour",
     "version": "0.3.0"
