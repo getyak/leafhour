@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import CoreText
 import SwiftUI
 import Vision
 import Observation
@@ -338,6 +339,46 @@ import LeafhourCore
         let result = ChatMarkdownView.render("A quiet reply.", width: 280)
         let body = try XCTUnwrap(result.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
         XCTAssertEqual(body.pointSize, UIFont.preferredFont(forTextStyle: .body).pointSize)
+    }
+
+    func testMarginalChineseGlyphsUseTheActualReadingSerif() {
+        let text = ChatMarkdownView.render("页边的旁注 beside the page.", width: 280, marginalNote: true)
+        let runs = CTLineGetGlyphRuns(CTLineCreateWithAttributedString(text)) as! [CTRun]
+        let faces = runs.map { run -> String in
+            let attributes = CTRunGetAttributes(run) as NSDictionary
+            return CTFontCopyPostScriptName(attributes[kCTFontAttributeName] as! CTFont) as String
+        }
+        XCTAssertTrue(faces.contains(where: { $0.hasPrefix("NotoSerifSC") }), "A Latin serif must not silently use sans-serif Chinese glyphs: \(faces)")
+    }
+
+    func testHistoryBrowsingIsDistinguishableFromGuidePlacementDuringReload() {
+        let position = ChatScrollState()
+        position.pauseFollowing()
+        XCTAssertEqual(position.browsingRevision, 0, "Opening a guide is presentation intent, not history browsing")
+        position.beginBrowsing()
+        position.endBrowsing()
+        XCTAssertEqual(position.browsingRevision, 1, "A delayed initial placement can now preserve the user's history position")
+        position.resumeFollowing()
+        XCTAssertEqual(position.browsingRevision, 1, "Programmatic placement does not erase the earlier gesture")
+    }
+
+    func testMarginalNotesUseLighterSerifTypeAndInvalidateMeasurementWhenStyleChanges() throws {
+        let coordinator = ChatMarkdownView.Coordinator()
+        let source = String(repeating: "A small note beside the reading page.\n\n", count: 8)
+        let normal = coordinator.rendered(source, width: 280, category: .large)
+        let marginal = coordinator.rendered(source, width: 280, category: .large, marginalNote: true)
+        let body = try XCTUnwrap(marginal.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
+        let original = try XCTUnwrap(normal.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
+        XCTAssertLessThan(body.pointSize, original.pointSize)
+        XCTAssertFalse(body.fontDescriptor.symbolicTraits.contains(.traitBold))
+        XCTAssertNotEqual(body.familyName, original.familyName)
+        let spacing = try XCTUnwrap(marginal.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)
+        XCTAssertLessThan(spacing.paragraphSpacing, 12)
+        XCTAssertEqual(marginal.string, normal.string, "Typography must preserve every message character")
+        let restored = coordinator.rendered(source, width: 280, category: .large)
+        XCTAssertEqual(restored.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, original)
+        let accessible = ChatMarkdownView.render(source, width: 280, category: .accessibilityExtraExtraExtraLarge, marginalNote: true)
+        XCTAssertGreaterThan((accessible.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize ?? 0, body.pointSize)
     }
 
     func testNativeMessageNegotiationKeepsTheProposedWidthAndTextSelection() {

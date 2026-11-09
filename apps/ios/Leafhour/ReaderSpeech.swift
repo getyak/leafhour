@@ -616,6 +616,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             isPlaying: playing && isOutputPlaying, playbackRate: speed, artwork: lockScreenArtwork,
             canPreviousChapter: canPreviousChapter, canNextChapter: canNextChapter)
         snapshot.isPreparing = playing && !isOutputPlaying
+        if !content.text.isEmpty {
+            snapshot.passageProgress = min(1, max(0, Double(displayOffset) / Double(content.text.utf16.count)))
+        }
         if nowPlaying?.identity != identity {
             nowPlaying?.clear()
             let controller = ReaderNowPlayingController(identity: identity, center: center,
@@ -638,6 +641,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             layer: content.layer, utf16Offset: content.sourceOffset(at: spokenOffset), textFingerprint: content.fingerprint, viewport: session.currentAnchor)
         guard value != session.state.listeningPosition else { return }
         lastCheckpoint = Date(); session.state.listeningPosition = value; session.save()
+        refreshNowPlaying()
     }
     private func spoken(_ range: NSRange, utterance: AVSpeechUtterance) {
         guard self.utterance === utterance, playing, !paused, let content,

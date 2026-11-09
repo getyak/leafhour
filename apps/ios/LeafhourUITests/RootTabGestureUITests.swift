@@ -8,9 +8,9 @@ final class RootTabGestureUITests: XCTestCase {
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); image.name = name; image.lifetime = .keepAlways; add(image)
         app.terminate()
     }
-    private func launch() {
+    private func launch(_ extra: [String] = []) {
         XCUIDevice.shared.orientation = .portrait
-        app.launchArguments = ["--get317-acceptance", "--get317-reset", "--get358-journal", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments = ["--get317-acceptance", "--get317-reset", "--get358-journal", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
         app.launch()
         let portrait = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.app.frame.height > self.app.frame.width }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [portrait], timeout: 10), .completed)
@@ -30,6 +30,26 @@ final class RootTabGestureUITests: XCTestCase {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: left ? 0.82 : 0.18, dy: 0.40))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: left ? 0.18 : 0.82, dy: 0.40))
         start.press(forDuration: 0.05, thenDragTo: end)
+    }
+    func testCoverGridUsesLongPressFavoritesAndFinishedCoverMarks() {
+        launch(["--get460-shelf", "--get344-cover-fixtures"])
+        let grid = app.scrollViews["library-shelf-grid"]
+        XCTAssertTrue(grid.waitForExistence(timeout: 15))
+        XCTAssertEqual(grid.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "书籍操作，")).count, 0)
+        XCTAssertFalse(grid.staticTexts["在读"].exists)
+        XCTAssertFalse(grid.staticTexts["已读完"].exists)
+        let finished = grid.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，GET317 合成验收 · 双译")).firstMatch
+        for _ in 0..<4 { if finished.exists && finished.isHittable { break }; grid.swipeUp() }
+        XCTAssertTrue(finished.exists); XCTAssertTrue(finished.label.contains("已读完"))
+        capture("GET460-cover-grid-and-transparent-tabs")
+        finished.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["收藏"].waitForExistence(timeout: 5)); app.buttons["收藏"].tap()
+        for _ in 0..<5 { if app.buttons["书房范围"].isHittable { break }; grid.swipeDown() }
+        app.buttons["书房范围"].tap(); app.buttons["收藏"].tap()
+        XCTAssertTrue(finished.waitForExistence(timeout: 5))
+        capture("GET460-favorites")
+        finished.tap()
+        XCTAssertTrue(app.textViews["leafhour-epub-reader"].waitForExistence(timeout: 15))
     }
     func testHorizontalPagingUpdatesNativeTabsInBothDirections() {
         launch(); drag(left: true)

@@ -140,6 +140,14 @@ final class LibraryPresentationTests: XCTestCase {
         XCTAssertEqual(pins.ids(owner: "account-a"), ["cloud:b"])
     }
 
+    func testFavoritesFilterUsesOnlyTheCurrentOwnersSavedCollection() {
+        let books = [cloud("a", title: "A"), cloud("b", title: "B")]
+        var pins = LibraryShelfPins(); pins.set(["cloud:b"], pinned: true, owner: "first")
+        XCTAssertEqual(LibraryPresentation.items(local: [], cloud: books, filter: .favorites, pinnedIDs: pins.ids(owner: "first")).map(\.id), ["cloud:b"])
+        XCTAssertTrue(LibraryPresentation.items(local: [], cloud: books, filter: .favorites, pinnedIDs: pins.ids(owner: "other")).isEmpty)
+        XCTAssertEqual(LibraryPresentation.items(local: [], cloud: books).count, 2)
+    }
+
     func testBookRecommendationContainsOnlyTitleAndAuthor() throws {
         let book = try local("private-device-id", title: "Book title", author: "Book author", cloudID: "private-cloud-id")
         let item = try XCTUnwrap(LibraryPresentation.items(local: [book], cloud: []).first)

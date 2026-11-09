@@ -72,6 +72,10 @@ enum VideoAcceptanceFixture {
                 try FileManager.default.removeItem(at: root)
             }
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            if arguments.contains("--get460-shelf") {
+                UserDefaults.standard.set("all", forKey: "leafhour.library.filter")
+                UserDefaults.standard.set("grid", forKey: "leafhour.library.layout")
+            }
             if currentAcceptance { GET328RuntimeTraitsRecorder.start(in: root) }
             try prepareSystemPickerDocuments(currentAcceptance: currentAcceptance)
             GET317Transport.configure(root: root, arguments: arguments)
@@ -89,6 +93,14 @@ enum VideoAcceptanceFixture {
                 tools.turns = (0..<16).map { index in
                     ReaderConversationTurn(id: "quiet-target-\(index)", question: "Synthetic question \(index)",
                         answer: "SAVED_QUICK_ANSWER_\(index)\n\n" + String(repeating: "This is synthetic saved evidence, not a model request. ", count: 12),
+                        status: "completed", contentVersion: "get317-v1")
+                }
+            }
+            if arguments.contains("--get461-marginal") {
+                let tools = model.conversationTools(bookID: "get317-translated")
+                tools.turns = (0..<16).map { index in
+                    ReaderConversationTurn(id: "get461-\(index)", question: "合成问题 \(index)：书页旁的这句话是什么意思？",
+                        answer: index == 15 ? "这是最新的一条合成旁注。\n\n问题和回答应该一起出现；这些文字仅用于界面验收。" : String(repeating: "较早的合成回答，保留向上查看。\n\n", count: 12),
                         status: "completed", contentVersion: "get317-v1")
                 }
             }
@@ -230,6 +242,8 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private static var downloadGateOpen = true
     private static var pendingDownloads: [ObjectIdentifier: PendingDownload] = [:]
     private static var syntheticVoices: [String: [String: Any]] = [:]
+    private static var syntheticPins: Set<String> = []
+    private static var syntheticShelfRevision = 0
     private let completionLock = NSLock()
     private var stopped = false
 
@@ -239,6 +253,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         downloadGateOpen = !arguments.contains("--get317-gated-download")
         pendingDownloads.removeAll()
         syntheticVoices.removeAll()
+        syntheticPins.removeAll(); syntheticShelfRevision = 0
     }
 
     // Intercept every URL in this dedicated session, including unexpected hosts.
@@ -426,6 +441,17 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             // provider can be started by this declared-capability test scenario.
             return reply(["error": "GET317 合成账号关联被拒绝，原书房与登录账号仍保留。"], status: 403)
         }
+        if arguments.contains("--get460-shelf"), path == "/api/library/pins", method == "POST" {
+            let input = bodyObject(request)
+            guard input["baseRevision"] as? Int == syntheticShelfRevision,
+                  let ids = input["bookIds"] as? [String], let pinned = input["pinned"] as? Bool,
+                  ids.allSatisfy({ id in shelf.contains { $0["bookId"] as? String == id } }) else {
+                return reply(["error": "Synthetic shelf revision or book identity did not match"], status: 409)
+            }
+            if pinned { syntheticPins.formUnion(ids) } else { syntheticPins.subtract(ids) }
+            syntheticShelfRevision += 1
+            return reply(["revision": syntheticShelfRevision, "pinned": syntheticPins.sorted()])
+        }
         if path == "/api/library" {
             if arguments.contains("--get317-cloud-error") { return reply(["error": "GET317 合成云书房读取失败"], status: 503) }
             var catalog = shelf
@@ -434,6 +460,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 // Only the catalog advertises an update. The seeded offline
                 // copy and reading manifest retain their actual v1 identity.
                 catalog[index]["contentVersion"] = "get317-v2"
+            }
+            if arguments.contains("--get460-shelf") {
+                return reply(["kind": "leafhour-account-shelf-v1", "user": ["id": owner], "books": catalog, "archivedBooks": [],
+                    "shelf": ["revision": syntheticShelfRevision, "order": [], "archived": [:], "pinned": syntheticPins.sorted(), "pinsInitialized": true]])
             }
             return reply(["user": ["id": owner], "books": catalog])
         }
@@ -490,6 +520,12 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                      "answer": ["summary": "SAVED_QUICK_ANSWER_\(index)\n\n" + String(repeating: "This is synthetic saved evidence, not a model request. ", count: 12)]]
                 }
             }
+            if turns.isEmpty, arguments.contains("--get461-marginal"), bookID == "get317-translated" {
+                turns = (0..<16).map { index in
+                    ["id": "get461-\(index)", "text": "合成问题 \(index)：书页旁的这句话是什么意思？", "status": "completed", "contentVersion": "get317-v1",
+                     "answer": ["summary": index == 15 ? "这是最新的一条合成旁注。\n\n问题和回答应该一起出现；这些文字仅用于界面验收。" : String(repeating: "较早的合成回答，保留向上查看。\n\n", count: 12)]]
+                }
+            }
             if method == "GET" { return reply(["available": true, "bookId": bookID, "contentVersion": "get317-v1", "context": ["passageId": "c1-p1", "chapterTitle": "GET317 合成第一章", "original": "GET317 SYNTHETIC chat context. Invented acceptance text; no model was called."], "scope": ["mode": "book", "revision": 0], "turns": turns]) }
             var turn: [String: Any] = ["id": body["id"] as? String ?? "missing-id", "text": body["text"] as? String ?? "", "status": "completed", "answer": ["summary": "GET317 合成 AI 回答样本：这是离线网络夹具返回的固定测试文字，未调用任何模型。\n\n" + String(repeating: "输入框应继续可见，原文位置应保持稳定。 ", count: 18)]]
             if var context = body["guideContext"] as? [String: Any] {
@@ -524,6 +560,11 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             ["bookId": "get317-cloud", "title": "GET317 合成验收 · 云端未下载", "author": "GET317 合成作者乙", "contentVersion": "get317-v1"],
             ["bookId": "get317-slow", "title": "GET317 合成验收 · 慢速下载", "author": "GET317 合成作者丙", "contentVersion": "get317-v1"]
         ]
+        if arguments.contains("--get460-shelf") {
+            for index in rows.indices { rows[index]["readingStateReady"] = true }
+            rows[0]["journey"] = ["status": "finished"]
+            rows[1]["lastReadAt"] = "2026-11-01T11:00:00Z"
+        }
         if arguments.contains("--get344-cover-fixtures") {
             for (index, name) in ["alice", "walden", "meditations"].enumerated() { rows[index]["coverImage"] = "/book-covers/" + name + "-640.webp?v=get344" }
         }

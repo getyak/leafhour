@@ -2842,7 +2842,7 @@ final class VideoExperienceUITests: XCTestCase {
         app.buttons["选择多本"].tap()
         require(app.otherElements["library-selection-toolbar"])
         require(app.staticTexts["已选 1 本"])
-        app.buttons["置顶"].tap()
+        app.buttons["收藏"].tap()
         app.buttons["分享"].tap()
         require(app.navigationBars["分享本书"])
         require(app.buttons["分享书籍信息"])
@@ -2854,8 +2854,8 @@ final class VideoExperienceUITests: XCTestCase {
         searchShelf(textTitle)
         let restored = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，" + textTitle)).firstMatch
         require(restored); restored.press(forDuration: 1)
-        require(app.buttons["取消置顶"])
-        app.buttons["取消置顶"].tap()
+        require(app.buttons["取消收藏"])
+        app.buttons["取消收藏"].tap()
     }
 
     func test95ChoosingMissingTranslationOffersAndSavesOneParagraph() {
