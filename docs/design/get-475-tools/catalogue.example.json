@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "designOnly": true,
+  "documentationVerifiedAt": "2026-11-10",
+  "entries": [
+    {
+      "id": "notion",
+      "name": "Notion",
+      "icon": "notion-wordmark",
+      "purpose": "把选中的摘录整理到笔记页面。",
+      "endpoint": "https://mcp.notion.com/mcp",
+      "authenticationStrategy": "oauth-pkce-discovery",
+      "capabilityPolicy": "notion-selected-excerpt-create-preview-v1",
+      "capabilities": ["read.pages", "write.page.create.confirmed"],
+      "readiness": "candidate",
+      "enabled": false,
+      "compatibilityEvidence": null
+    },
+    {
+      "id": "linear-readonly",
+      "name": "Linear",
+      "icon": "linear-mark",
+      "purpose": "查找与你正在阅读的内容有关的任务。",
+      "endpoint": "https://mcp.linear.app/mcp/readonly",
+      "authenticationStrategy": "oauth-pkce-dcr",
+      "capabilityPolicy": "linear-readonly-v1",
+      "capabilities": ["read.issues"],
+      "readiness": "candidate",
+      "enabled": false,
+      "compatibilityEvidence": null
+    }
+  ]
+}
