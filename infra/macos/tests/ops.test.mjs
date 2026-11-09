@@ -1,11 +1,94 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, readFile, writeFile, mkdir, stat, symlink, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, writeFile, mkdir, stat, symlink, rm, readlink, realpath, rename} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 
 const temporary = async t => { const dir = await mkdtemp(path.join(os.tmpdir(), 'leafhour-ops-')); t.after(() => rm(dir, {recursive: true, force: true})); return dir; };
 const load = () => import('../operations.mjs');
+const runCli = (...args) => promisify(execFile)(process.execPath,
+  [fileURLToPath(new URL('../leafhourctl.mjs', import.meta.url)), ...args], {timeout: 5000});
+
+test('documented build checksum options reach the default dry-run without changing files', async t => {
+  const dir = await temporary(t), out = path.join(dir, 'build');
+  const {stdout} = await runCli('build', '--repo', dir, '--source-commit', 'a'.repeat(40),
+    '--out', out, '--node-archive', path.join(dir, 'node.tar.gz'), '--node-version', '22.23.2',
+    '--node-sha256', 'b'.repeat(64), '--caddy', path.join(dir, 'caddy'), '--caddy-sha256', 'c'.repeat(64));
+  assert.deepEqual(JSON.parse(stdout), {action: 'build', sourceCommit: 'a'.repeat(40), out, execution: 'requires --apply'});
+  await assert.rejects(stat(out), {code: 'ENOENT'});
+});
+
+test('CLI verifies the actual pinned manifest and still rejects a different checksum', async t => {
+  const {writeManifest} = await load(), dir = await temporary(t), sourceCommit = 'a'.repeat(40);
+  await writeFile(path.join(dir, 'server.mjs'), 'export {};');
+  await writeManifest(dir, {sourceCommit, target: 'darwin-arm64', protocol: 1, buildId: 'synthetic-cli-contract'});
+  const sha = createHash('sha256').update(await readFile(path.join(dir, 'manifest.json'))).digest('hex');
+  const args = ['verify', '--artifact', dir, '--expected-commit', sourceCommit, '--manifest-sha256'];
+  assert.deepEqual(JSON.parse((await runCli(...args, sha)).stdout), {verified: true, sourceCommit, buildId: 'synthetic-cli-contract'});
+  await assert.rejects(runCli(...args, '0'.repeat(64)), error => /Manifest digest mismatch/.test(error.stderr));
+});
+
+test('checksum option support retains named-option syntax checks', async () => {
+  for (const option of ['repo', '--node_sha256', '--node-sha256=value', '--Node-sha256']) {
+    await assert.rejects(runCli('build', option, 'value'), error => /Use named options only/.test(error.stderr));
+  }
+});
+
+test('a copied runtime survives artifact moves and removal of every earlier source', async t => {
+  const {copyArtifactTree, writeManifest, verifyArtifact} = await load();
+  const root = await realpath(await temporary(t)), runtime = path.join(root, 'downloaded-runtime');
+  await mkdir(path.join(runtime, 'bin'), {recursive: true}); await mkdir(path.join(runtime, 'lib'));
+  await writeFile(path.join(runtime, 'lib', 'npm-cli.mjs'), 'export const synthetic = true;');
+  await symlink('../lib/npm-cli.mjs', path.join(runtime, 'bin', 'npm'));
+  const artifact = path.join(root, 'artifact'); await mkdir(artifact);
+  await copyArtifactTree(runtime, path.join(artifact, 'runtime'));
+  await writeManifest(artifact, {sourceCommit: 'a'.repeat(40), target: 'darwin-arm64', protocol: 1});
+  const digest = createHash('sha256').update(await readFile(path.join(artifact, 'manifest.json'))).digest('hex');
+  const staged = path.join(root, 'staged'), partial = path.join(root, 'release.partial');
+  await copyArtifactTree(artifact, staged); await copyArtifactTree(staged, partial);
+  const installedRuntime = path.join(root, 'installed-runtime');
+  await copyArtifactTree(path.join(partial, 'runtime'), installedRuntime);
+  const release = path.join(root, 'release'); await rename(partial, release);
+  for (const old of [runtime, artifact, staged]) await rm(old, {recursive: true});
+  await verifyArtifact(release, 'a'.repeat(40), digest);
+  for (const current of [path.join(release, 'runtime'), installedRuntime]) {
+    assert.equal(await readlink(path.join(current, 'bin', 'npm')), '../lib/npm-cli.mjs');
+    assert.equal(await readFile(path.join(current, 'bin', 'npm'), 'utf8'), 'export const synthetic = true;');
+  }
+  await assert.rejects(copyArtifactTree(path.join(release, 'runtime'), installedRuntime));
+  assert.equal(await readFile(path.join(installedRuntime, 'bin', 'npm'), 'utf8'), 'export const synthetic = true;');
+});
+
+test('a legitimate artifact root alias retains the same verified internal relative link', async t => {
+  const {writeManifest, verifyArtifact} = await load(); const root = await realpath(await temporary(t));
+  const artifact = path.join(root, 'real-artifact'); await mkdir(artifact);
+  await writeFile(path.join(artifact, 'target'), 'synthetic'); await symlink('target', path.join(artifact, 'link'));
+  await writeManifest(artifact, {sourceCommit: 'a'.repeat(40), target: 'darwin-arm64', protocol: 1});
+  const alias = path.join(root, 'artifact-alias'); await symlink('real-artifact', alias);
+  assert.equal((await verifyArtifact(alias)).sourceCommit, 'a'.repeat(40));
+});
+
+test('tree copies preserve rejection of absolute, sibling-prefix and chained escapes', async t => {
+  const {copyArtifactTree, writeManifest} = await load(); const root = await realpath(await temporary(t));
+  const outside = path.join(root, 'artifact-sibling-prefix-other'); await mkdir(outside); await writeFile(path.join(outside, 'private'), 'retain');
+  for (const kind of ['absolute-inside', 'sibling-prefix', 'chained']) {
+    const source = path.join(root, 'artifact-' + kind), destination = source + '-copy'; await mkdir(source);
+    await writeFile(path.join(source, 'inside'), 'synthetic');
+    if (kind === 'absolute-inside') await symlink(path.join(source, 'inside'), path.join(source, 'bad'));
+    else {
+      await symlink('../artifact-sibling-prefix-other/private', path.join(source, 'bad'));
+      if (kind === 'chained') await symlink('bad', path.join(source, 'second'));
+    }
+    await assert.rejects(writeManifest(source, {sourceCommit: 'a'.repeat(40)}), /symlink/);
+    await copyArtifactTree(source, destination);
+    await assert.rejects(writeManifest(destination, {sourceCommit: 'a'.repeat(40)}), /symlink/);
+  }
+  assert.equal(await readFile(path.join(outside, 'private'), 'utf8'), 'retain');
+});
 
 test('Serve addition preserves every unrelated port, Funnel and unknown future setting', async t => {
   const {tailscaleAdd, tailscaleRemove} = await load();

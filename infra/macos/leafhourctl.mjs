@@ -7,7 +7,7 @@ import {bundle} from './bundle.mjs';
 function argumentsFor(args) {
   const options = {};
   for (let index = 0; index < args.length; index++) {
-    const key = args[index]; if (!/^--[a-z-]+$/.test(key)) throw Error('Use named options only');
+    const key = args[index]; if (!/^--[a-z][a-z0-9-]*$/.test(key)) throw Error('Use named options only');
     const camel = key.slice(2).replace(/-([a-z])/g, (_, char) => char.toUpperCase());
     if (['apply', 'dryRun'].includes(camel)) options[camel] = true;
     else { if (!args[index + 1] || args[index + 1].startsWith('--')) throw Error(`Missing ${key}`); options[camel] = args[++index]; }

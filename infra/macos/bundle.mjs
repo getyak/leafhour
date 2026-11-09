@@ -2,7 +2,7 @@ import {mkdtemp, mkdir, readFile, cp, rm, chmod} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import os from 'node:os';
-import {command, writeManifest, validId} from './operations.mjs';
+import {command, writeManifest, validId, copyArtifactTree} from './operations.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
 export async function verifiedInput(file, sha256) {
@@ -41,12 +41,12 @@ export async function bundle({repo, sourceCommit, out, nodeArchive, nodeSha256, 
     await cp(path.join(source, 'apps', 'web', 'Caddyfile'), path.join(source, 'web', 'Caddyfile'));
     // Build output/cache paths are not production inputs and may contain host-specific binaries.
     for (const name of ['.vercel', '.reader-runtime', 'build', '.ui-entry']) await rm(path.join(source, name), {recursive: true, force: true});
-    await cp(runtime, path.join(source, 'runtime'), {recursive: true});
+    await copyArtifactTree(runtime, path.join(source, 'runtime'));
     const runtimeId = validId(`node-${nodeVersion}-${nodeSha256.slice(0, 8)}-${caddySha256.slice(0, 8)}`);
     const manifest = await writeManifest(source, {sourceCommit, target: 'darwin-arm64', protocol: 1, buildId: `${sourceCommit}-${nodeSha256.slice(0, 8)}-${caddySha256.slice(0, 8)}`, runtime: {id: runtimeId, nodeVersion, nodeArchiveSha256: nodeSha256, caddySha256}});
     await mkdir(path.dirname(out), {recursive: true});
     // Exclusive publication: never overwrite an artifact bearing the same name.
-    await mkdir(out, {recursive: false}); await cp(source, out, {recursive: true, force: false, errorOnExist: true});
+    await copyArtifactTree(source, out);
     return {buildId: manifest.buildId, sourceCommit, runtimeId, manifestSha256: digest(await readFile(path.join(out, 'manifest.json')))};
   } finally { await rm(buildRoot, {recursive: true, force: true}); }
 }
