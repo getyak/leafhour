@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash, generateKeyPairSync, verify} from 'node:crypto';
-import {releaseDecision, releaseMetadata, trustedReceipt} from '../scripts/ios/release-policy.mjs';
+import {readFileSync} from 'node:fs';
+import {releaseDecision, releaseMetadata, trustedReceipt, validateSemanticRelease} from '../scripts/ios/release-policy.mjs';
 import {createToken, createClient, exactUpload, waitForBuild, PermanentError} from '../scripts/ios/app-store-connect.mjs';
 
 const sha = 'a'.repeat(40);
@@ -30,6 +31,29 @@ test('versions are strict and build numbers are monotonic, Apple-sized, and stab
   for (const input of [{version:'1.2.3;touch bad'}, {version:'01.2.3'}, {runNumber:'1e3'}, {offset:'-1'}, {runNumber:'9007199254740992'}, {runNumber:'9007199254740991',offset:'1'}, {sha:'short'}]) {
     assert.throws(() => releaseMetadata({version:'0.1.0',runNumber:'1',offset:'0',sha,...input}));
   }
+});
+test('semantic releases advance exactly the declared patch, minor or major component',()=>{
+  for(const [previousVersion,version,changeType] of [['0.2.0','0.2.1','patch'],['0.2.1','0.3.0','minor'],['0.2.1','1.0.0','major']])assert.equal(validateSemanticRelease({previousVersion,version,changeType}),changeType);
+  assert.equal(validateSemanticRelease({previousVersion:'0.1.0',version:'0.2.0'}),'minor');
+  for(const input of [
+    {previousVersion:'0.1.0',version:'0.1.0',changeType:'patch'},
+    {previousVersion:'0.2.0',version:'0.1.9',changeType:'patch'},
+    {previousVersion:'0.1.0',version:'0.1.1',changeType:'minor'},
+    {previousVersion:'0.1.0',version:'0.3.0',changeType:'minor'},
+    {previousVersion:'0.1.0',version:'0.1.1',changeType:'unknown'},
+    {previousVersion:'0.01.0',version:'0.1.1',changeType:'patch'},
+  ])assert.throws(()=>validateSemanticRelease(input));
+});
+test('native project defaults and release notes match the declared semantic version',()=>{
+  const config=JSON.parse(readFileSync(new URL('../apps/ios/release.json',import.meta.url),'utf8'));
+  validateSemanticRelease({previousVersion:config.previousMarketingVersion,version:config.marketingVersion,changeType:config.changeType});
+  const project=readFileSync(new URL('../apps/ios/Leafhour.xcodeproj/project.pbxproj',import.meta.url),'utf8');
+  const versions=[...project.matchAll(/MARKETING_VERSION = ([0-9.]+);/g)].map(match=>match[1]);
+  assert.ok(versions.length>0);assert.ok(versions.every(version=>version===config.marketingVersion));
+  const yaml=readFileSync(new URL('../apps/ios/project.yml',import.meta.url),'utf8');
+  assert.equal(yaml.match(/MARKETING_VERSION:\s*'([^']+)'/)[1],config.marketingVersion);
+  const notes=readFileSync(new URL(`../docs/releases/ios/${config.marketingVersion}.md`,import.meta.url),'utf8');
+  assert.ok(notes.startsWith(`# Leafhour iOS ${config.marketingVersion}\n`));
 });
 test('a trusted receipt binds source, artifact, workflow, Apple app and exact valid build', () => {
   const receipt={schemaVersion:2,repository:'getyak/leafhour',commitSha:sha,version:'0.1.0',buildNumber:'1.0.1',bundleId:'example.verified',appId:'123',ipaSha256:'b'.repeat(64),runId:'100',ciRunId:'99',apple:{appId:'123',bundleId:'example.verified',version:'0.1.0',buildNumber:'1.0.1',buildId:'abc',uploadId:'def',uploadState:'COMPLETE',processingState:'VALID'}};

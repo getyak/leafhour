@@ -90,7 +90,7 @@ async function runPrepare(options={}) {
   const previous=process.cwd();
   try {
     mkdirSync(join(directory,'apps/ios'),{recursive:true});
-    writeFileSync(join(directory,'apps/ios/release.json'),JSON.stringify({marketingVersion:'0.1.0'}));
+    writeFileSync(join(directory,'apps/ios/release.json'),JSON.stringify(options.releaseConfig??{marketingVersion:'0.1.1',previousMarketingVersion:'0.1.0',changeType:'patch'}));
     process.chdir(directory);
     let error;
     try {await prepare({github,context,core:{setOutput:(key,value)=>{outputs[key]=value;},summary},env});}catch(cause){error=cause;}
@@ -102,12 +102,12 @@ async function runPrepare(options={}) {
   }
 }
 
-function assertDecision(result,publish) {
+function assertDecision(result,publish,version='0.1.1') {
   assert.ifError(result.error);
   assert.equal(result.outputs.publish,String(publish));
   assert.equal(result.outputs.sha,headSha);
   assert.equal(result.planExists,publish);
-  if(publish)assert.deepEqual(result.plan,{version:'0.1.0',buildNumber:'300',commitSha:headSha,repository,...identity,runId:'200',ciRunId:'199'});
+  if(publish)assert.deepEqual(result.plan,{version,buildNumber:'300',commitSha:headSha,repository,...identity,runId:'200',ciRunId:'199'});
   else assert.equal(result.plan,undefined);
 }
 
@@ -117,6 +117,27 @@ test('automatic preparation skips the exact reviewed QA-only batch after a trust
 
 test('automatic preparation still writes a release plan when QA changes accompany product code',async()=>{
   assertDecision(await runPrepare({files:[...testOnlyFiles(),change('apps/ios/Leafhour/ReaderScreen.swift')]}),true);
+});
+test('new capability releases require the declared minor bump from the trusted Apple version',async()=>{
+  const result=await runPrepare({files:[change('apps/ios/Leafhour/ReaderScreen.swift')],releaseConfig:{marketingVersion:'0.2.0',previousMarketingVersion:'0.1.0',changeType:'minor'}});
+  assertDecision(result,true,'0.2.0');
+});
+test('stale, missing or inconsistent semantic release metadata cannot create an archive plan',async()=>{
+  for(const releaseConfig of [
+    {marketingVersion:'0.1.0'},
+    {marketingVersion:'0.1.0',previousMarketingVersion:'0.0.9',changeType:'minor'},
+    {marketingVersion:'0.1.1',previousMarketingVersion:'0.1.0',changeType:'minor'},
+    {marketingVersion:'0.2.0',previousMarketingVersion:'0.0.9',changeType:'minor'},
+  ]){
+    const result=await runPrepare({files:[change('apps/ios/Leafhour/ReaderScreen.swift')],releaseConfig});
+    assert.ok(result.error);assert.equal(result.planExists,false);
+  }
+});
+test('an explicitly requested manual version override must still be a semantic successor',async()=>{
+  const context={eventName:'workflow_dispatch'},env={PUBLISH_TESTFLIGHT:'true',VERSION_OVERRIDE:'0.2.0'};
+  assertDecision(await runPrepare({context,env}),true,'0.2.0');
+  const stale=await runPrepare({context,env:{...env,VERSION_OVERRIDE:'0.1.0'}});
+  assert.ok(stale.error);assert.equal(stale.planExists,false);
 });
 
 for(const filename of [
@@ -194,8 +215,23 @@ for(const [label,options] of [
   ['unsuccessful receipt workflow',{sourceRun:{conclusion:'failure'}}],
   ['foreign receipt CI provenance',{receiptCIRun:{head_repository:{full_name:'foreign/leafhour'}}}],
   ['mismatched receipt CI commit',{receiptCIRun:{head_sha:otherSha}}],
-])test(`automatic preparation never uses ${label} to skip a release`,async()=>{
-  assertDecision(await runPrepare({files:[docChange()],...options}),true);
+])test(`automatic preparation stops without a trusted semantic baseline: ${label}`,async()=>{
+  const result=await runPrepare({files:[docChange()],...options});
+  assert.ok(result.error);assert.match(result.error.message,/trusted.*receipt/i);
+  assert.notEqual(result.outputs.publish,'false','an unknown baseline must not be classified as an unnecessary release');
+  assert.equal(result.planExists,false);
+});
+test('manual publish and version override cannot bypass an untrusted release baseline',async()=>{
+  for(const options of [{artifact:{expired:true}},{artifact:{digest:'sha256:'+'0'.repeat(64)}},{sourceRun:{conclusion:'failure'}}])for(const VERSION_OVERRIDE of ['', '0.2.0']){
+    const result=await runPrepare({context:{eventName:'workflow_dispatch'},env:{PUBLISH_TESTFLIGHT:'true',VERSION_OVERRIDE},...options});
+    assert.ok(result.error);assert.match(result.error.message,/trusted.*receipt/i);assert.equal(result.planExists,false);
+  }
+});
+test('an explicit rebuild of the same trusted source preserves its semantic identity',async()=>{
+  assertDecision(await runPrepare({context:{eventName:'workflow_dispatch'},env:{PUBLISH_TESTFLIGHT:'true'},
+    receipt:{commitSha:headSha},sourceRun:{head_sha:headSha},receiptCIRun:{head_sha:headSha},
+    artifact:{workflow_run:{id:100,head_sha:headSha,head_branch:'main'}},
+    releaseConfig:{marketingVersion:'0.1.0',previousMarketingVersion:'0.0.9',changeType:'minor'}}),true,'0.1.0');
 });
 
 for(const [label,options] of [

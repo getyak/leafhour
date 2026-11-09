@@ -12,6 +12,20 @@ export function releaseDecision({event,ref,sha,tip,ci,repository,enabled=false,a
 }
 
 const versionPattern=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+export function validateSemanticRelease({previousVersion,version,changeType}) {
+  const parse=value=>{
+    if(typeof value!=='string'||value.length>18||!versionPattern.test(value))throw Error('Invalid semantic release version');
+    const parts=value.split('.').map(Number);
+    if(!parts.every(Number.isSafeInteger))throw Error('Unsafe semantic release version');
+    return parts;
+  };
+  const [major,minor,patch]=parse(previousVersion),next=parse(version);
+  const expected={patch:[major,minor,patch+1],minor:[major,minor+1,0],major:[major+1,0,0]};
+  const kinds=['patch','minor','major'];
+  const kind=changeType??kinds.find(key=>expected[key].every((part,index)=>part===next[index]));
+  if(!kinds.includes(kind)||!expected[kind].every((part,index)=>Number.isSafeInteger(part)&&part===next[index]))throw Error('Release version must advance exactly its declared patch, minor or major component');
+  return kind;
+}
 // New releases use positive integers; historical dotted plans and receipts
 // remain readable so their Apple/source provenance can still be reconciled.
 export function validBuildNumber(value) {
