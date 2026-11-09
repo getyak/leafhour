@@ -125,7 +125,9 @@ struct VoiceCaptureBar: View {
                     let seconds = max(0, Int(context.date.timeIntervalSince(startedAt)))
                     Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                         .accessibilityLabel("已录音 \(seconds) 秒")
+                        .accessibilityIdentifier("voice-capture-elapsed")
                 }
             }
         }

@@ -859,6 +859,8 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(portraitSend); require(portraitCancel)
         XCTAssertTrue(portraitSend.isHittable); XCTAssertTrue(portraitCancel.isHittable)
         XCTAssertGreaterThanOrEqual(portraitSend.frame.height, 44); XCTAssertGreaterThanOrEqual(portraitCancel.frame.height, 44)
+        let elapsed = app.staticTexts["voice-capture-elapsed"]; require(elapsed)
+        XCTAssertLessThan(elapsed.frame.height, elapsed.frame.width, "The elapsed time remains one readable line at maximum type")
         capture("GET454-portrait-maximum-type")
         XCUIDevice.shared.orientation = .landscapeLeft
         let send = app.buttons["voice-capture-send"], cancel = app.buttons["voice-capture-cancel"]

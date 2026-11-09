@@ -23,9 +23,24 @@ Actual UIKit then rejected every upward pan. A bounded synthetic trace showed sh
 
 Three hosted AX lookups failed: the new drawer test and two pre-existing capture refinements returned no public AX elements, even with windowScene attached and accessibilityElements inspected. No private AX enabling or fabricated/skip result was added. Host tests now assert actual frame, keyboard dismissal and layout stability; actual label, 44pt hit area and tap cancellation live in external XCUITest. This separates geometry regression from UI action verification. The former combined keyboard-dismissal-plus-virtual-AX-activation assertion and real VoiceOver activation remain unverified as a combination.
 
+## Integrated batch and small-screen follow-up
+
+The final stacked source includes GET-431 and GET-435 plus the already merged GET-458/459/460/461. The Compact iPhone run executed 184 App tests: 183 passed and one explicitly skipped for an unavailable private archive. Both voice UI flows passed, including exactly one synthetic original after explicit Send and maximum Dynamic Type across rotation. The additional excerpt UI initially failed: `isHittable` reported a theme below the fixed export bar as tappable. Targeting the named scroll view alone did not fix it. The test now scrolls until the whole control is between the actual foreground navigation bar and fixed export control before tapping. The corrected share flow passed, including actual theme selection and clipboard text/image.
+
+Manual screenshot inspection also caught the elapsed timer wrapping as `00:0` / `2` at maximum type. Only its real five-character elapsed value now keeps its horizontal ideal width; status text can still wrap. The follow-up passed two drawer App tests and both Compact UI tests. The elapsed-time frame regression and inspected portrait/landscape screenshots confirm a complete single-line timer, with both 44pt actions reachable.
+
+Release metadata is prepared as 0.3.0 following the trusted Apple VALID 0.2.0 build 110. All 135 selected release-policy and exact-source/version contract tests passed. This is preparation, not an upload receipt.
+
+Pinned raw follow-up results: `integration-compact.xcresult` and `compact-visible-controls.xcresult`. Some earlier default Xcode `Logs/Test` results were automatically expired by later test runs; their retained logs and exported attachments remain, and no claim is made that every earlier raw bundle survives. Subsequent runs use explicit result paths outside DerivedData.
+
+![Synthetic compact portrait at maximum type](images/compact-portrait-maximum-type.png)
+![Synthetic compact landscape at maximum type](images/compact-landscape-maximum-type.png)
+![Synthetic explicit-send response](images/compact-explicit-send.png)
+![Synthetic share controls above the fixed export button](images/compact-share-controls.png)
+
 ## Independent review
 
-Three requested implementation roles handled gesture, motion and voice state. A separate reviewer inspected the integrated contract and the later UIKit-onset fix. Confirmed issues were fixed: immediate owner/navigation revalidation after the credential actor hop, misleading Cancel after explicit Send, and retain-only finalization being labeled Sending.
+Three requested implementation roles handled gesture, motion and voice state. A separate reviewer inspected the integrated contract, UIKit-onset and pinch fixes, merged Xcode target membership, and final timer/visible-control corrections. No remaining confirmed P0/P1/P2 was identified in those reviews. Confirmed issues were fixed: immediate owner/navigation revalidation after the credential actor hop, misleading Cancel after explicit Send, and retain-only finalization being labeled Sending.
 
 Static contract rubric: engineering boundaries 40, state/ownership 30, verifiability 20, maintainability 10; interaction semantics 40, stable/reversible page 30, reachability 20, feedback 10. Gesture 96/96, drawer 96/96, voice 97/96 (engineering/interaction implementation). These scores describe code against the approved contract, not a physical-device usability score or substitute for the observed failed UIKit test.
 

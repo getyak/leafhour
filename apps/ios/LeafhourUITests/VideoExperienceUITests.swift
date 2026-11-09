@@ -3123,24 +3123,41 @@ extension VideoExperienceUITests {
     func test112ExcerptOffersCardStylesBeforeNativeSharing() {
         launch(); openBook(textTitle); openSelectedExcerptShare()
         expandPanel()
+        let form = app.scrollViews["book-share-scroll"]; require(form)
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<12 {
+                let bar = app.navigationBars["分享摘录"]
+                let export = app.buttons["book-share-image"]
+                let surface = form.frame.intersection(app.frame)
+                let top = max(surface.minY, bar.frame.maxY) + 8
+                let bottom = min(surface.maxY, export.frame.minY) - 8
+                let viewport = CGRect(x: surface.minX, y: top, width: surface.width, height: max(0, bottom - top))
+                if element.exists && viewport.contains(element.frame) && element.isHittable { return }
+                let delta: CGFloat = element.exists && element.frame.minY < top ? 180 : -180
+                nudgeContent(form, by: delta, inside: viewport)
+            }
+            XCTFail("Share control must be inside the visible scrolling area: \(element)")
+        }
         let night = app.buttons["share-style-night"]
-        scrollTo(night, in: app.scrollViews.firstMatch, direction: .up); require(night); night.tap()
-        XCTAssertTrue(night.isSelected)
+        reveal(night); require(night)
+        XCTAssertTrue(night.isHittable); night.tap()
+        let selected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in night.isSelected }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [selected], timeout: 5), .completed)
         require(app.buttons["book-share-image"])
         capture("GET357-night-share-card")
         app.buttons["share-style-ink"].tap(); capture("GET435-mark-card")
-        let form = app.scrollViews["book-share-scroll"]
         let mode = app.segmentedControls["book-share-export-mode"]
-        scrollTo(mode, in: form, direction: .up); require(mode); mode.buttons["内容"].tap()
+        reveal(mode); require(mode); mode.buttons["内容"].tap()
         let aa = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Aa")).firstMatch
-        scrollTo(aa, in: form, direction: .up); require(aa); aa.tap()
-        let size = app.sliders["share-font-size"]; scrollTo(size, in: form, direction: .up); require(size)
+        reveal(aa); require(aa); aa.tap()
+        let size = app.sliders["share-font-size"]; reveal(size); require(size)
         size.adjust(toNormalizedSliderPosition: 0.5)
         let copy = app.buttons["book-share-copy-text"]
-        scrollTo(copy, in: form, direction: .up); require(copy); copy.tap()
+        reveal(copy); require(copy); copy.tap()
         let status = app.staticTexts["book-share-status"]; require(status)
         XCTAssertEqual(status.label, "已复制完整文字。")
         let copyImage = app.buttons["book-share-copy-image"]
+        reveal(copyImage)
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in copyImage.isEnabled }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed)
         copyImage.tap()
