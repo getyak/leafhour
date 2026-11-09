@@ -72,9 +72,10 @@ public struct ReaderNote: Codable, Identifiable, Equatable, Sendable {
     public var modifiedAt: Date
     public var quoteOrigin: String? = nil
     public var quoteVariant: String? = nil
-    public init(id: UUID = UUID(), anchor: ReadingAnchor, quote: String, body: String, modifiedAt: Date = Date(), quoteOrigin: String? = nil, quoteVariant: String? = nil) {
+    public var clientPlatform: String? = nil
+    public init(id: UUID = UUID(), anchor: ReadingAnchor, quote: String, body: String, modifiedAt: Date = Date(), quoteOrigin: String? = nil, quoteVariant: String? = nil, clientPlatform: String? = "ios") {
         self.id = id; self.anchor = anchor; self.quote = quote; self.body = body; self.modifiedAt = modifiedAt
-        self.quoteOrigin = quoteOrigin; self.quoteVariant = quoteVariant
+        self.quoteOrigin = quoteOrigin; self.quoteVariant = quoteVariant; self.clientPlatform = clientPlatform
     }
 }
 public enum ReaderPageAnimation: String, Codable, CaseIterable, Sendable { case slide, curl, none }

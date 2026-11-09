@@ -4,137 +4,87 @@ import LeafhourCore
 struct ReaderBookLanguageChoices: View {
     @Bindable var session: ReaderSession
     var onValidityChange: (Bool) -> Void = { _ in }
-    @State private var intent = ""
-    @State private var languageError: String?
+    private var source: ReadingLanguage? { session.translationSettings.resolvedSource(detected: session.detectedSourceLanguage) }
     var body: some View {
-        Section {
-            TextField("翻译成 English", text: $intent)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                .submitLabel(.done).accessibilityLabel("翻译目标语言")
-                .accessibilityIdentifier("reader-target-language-intent")
-                .onSubmit { applyIntent() }
-            if let languageError {
-                Text(languageError).font(.footnote).foregroundStyle(.secondary)
-                    .accessibilityIdentifier("reader-target-language-error")
+        Section("翻译成") {
+            Picker("目标语言", selection: Binding(get: { session.translationSettings.targetLanguage }, set: { language in
+                var settings = session.translationSettings; settings.targetLanguage = language
+                session.changeTranslationSettings(settings)
+            })) {
+                ForEach(ReadingLanguage.allCases.filter { $0 != source }, id: \.self) { language in
+                    Text(language.title).tag(language)
+                }
+            }.accessibilityIdentifier("reader-target-language")
+            if source == nil {
+                Text("暂时无法识别原文语言，仍可阅读已有译文。")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
-        } header: { Text("翻译成") } footer: {
-            Text("直接写目标语言，例如 English 或日语。原文自动识别，选择目标不会开始翻译。")
         }
-        .onAppear { intent = session.translationSettings.targetLanguage.title; applyIntent() }
-        .onChange(of: intent) { _, _ in applyIntent() }
-        .onChange(of: session.translationSettings.targetLanguage) { _, language in
-            if (try? ReadingTargetIntent.parse(intent)) != language { intent = language.title }
+        .onAppear {
+            session.changeTranslationSettings(session.translationSettings.forReading(detected: session.detectedSourceLanguage))
+            onValidityChange(session.translationSettings.isValid(detected: session.detectedSourceLanguage))
         }
-    }
-    private func applyIntent() {
-        do {
-            let language = try ReadingTargetIntent.parse(intent)
-            var settings = session.translationSettings; settings.targetLanguage = language
-            session.changeTranslationSettings(settings)
-            if !settings.isValid(detected: session.detectedSourceLanguage) {
-                languageError = settings.resolvedSource(detected: session.detectedSourceLanguage) == nil
-                    ? "暂时无法识别原文语言，尚未提交翻译。"
-                    : "原文已是 \(language.title)，请修改目标语言。"
-                onValidityChange(false)
-            } else { languageError = nil; onValidityChange(true) }
-        } catch { languageError = error.localizedDescription; onValidityChange(false) }
+        .onChange(of: session.translationSettings) { _, settings in
+            onValidityChange(settings.isValid(detected: session.detectedSourceLanguage))
+        }
     }
 }
 
-/// Uses cached real text; changing these templates never prepares model work.
+/// Appearance-only everywhere except the explicit page-translation entry.
 struct TranslationDisplayChoices: View {
     @Bindable var session: ReaderSession
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var onModeSelected: (ReaderViewMode) -> Void = { _ in }
     private var preferences: Binding<ReaderPreferences> { Binding(get: { session.state.preferences }, set: { session.changePreferences($0) }) }
-    private var passage: Passage? {
-        session.chapter.passages.first { $0.id == session.currentAnchor?.passageID && !$0.heading && $0.resourcePath == nil }
-            ?? session.chapter.passages.first { !$0.heading && $0.resourcePath == nil }
-    }
     var body: some View {
-        Section("阅读内容") {
-            Picker("阅读内容", selection: Binding(get: { session.state.preferences.viewMode == .source ? ReaderViewMode.source : .translation }, set: { mode in
-                var value = session.state.preferences
-                value.viewMode = mode == .source ? .source : value.viewMode == .parallel ? .parallel : .translation
-                session.changePreferences(value)
-            })) {
-                Text("原文").tag(ReaderViewMode.source)
-                Text("译文").tag(ReaderViewMode.translation)
-            }.pickerStyle(.segmented).accessibilityIdentifier("reader-content-mode")
-            if session.state.preferences.viewMode != .source {
-                Toggle("原译文对照", isOn: Binding(get: { session.state.preferences.viewMode == .parallel }, set: { enabled in
-                    var value = session.state.preferences; value.viewMode = enabled ? .parallel : .translation; session.changePreferences(value)
-                })).accessibilityIdentifier("reader-parallel-display")
-            }
-            if session.state.preferences.viewMode != .source {
-                Picker("译文版本", selection: preferences.translationVariant) {
-                    Text("直译").tag(ReaderTranslationVariant.literal)
-                    Text("意译").tag(ReaderTranslationVariant.interpretive)
-                }.pickerStyle(.segmented).accessibilityIdentifier("reader-page-translation-variant")
-            }
+        Section("怎么读") {
+            HStack(spacing: 4) {
+                modeChoice(.source, title: "原文")
+                modeChoice(.translation, title: "译文")
+                modeChoice(.parallel, title: "对照")
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-content-mode")
         }
         if session.state.preferences.viewMode == .parallel {
-            Section("对照排版") {
-                HStack(spacing: 10) {
-                    orderChoice(.sourceFirst, title: "原文在前")
-                    orderChoice(.translationFirst, title: "译文在前")
-                }
-                VStack(alignment: .leading) {
-                    Text("原文字号 \(Int(session.state.preferences.parallelSourceScale * 100))%")
-                    Slider(value: preferences.parallelSourceScale, in: 0.8...1.2, step: 0.05)
-                        .accessibilityLabel("对照原文字号").accessibilityIdentifier("reader-parallel-source-scale")
-                }
-                VStack(alignment: .leading) {
-                    Text("原文深浅 \(Int(session.state.preferences.parallelSourceOpacity * 100))%")
-                    Slider(value: preferences.parallelSourceOpacity, in: 0.7...1, step: 0.05)
-                        .accessibilityLabel("对照原文深浅").accessibilityIdentifier("reader-parallel-source-opacity")
-                }
-                VStack(alignment: .leading) {
-                    Text("段间距 \(Int(session.state.preferences.parallelSpacing))")
-                    Slider(value: preferences.parallelSpacing, in: 8...40, step: 2)
-                        .accessibilityLabel("对照段间距").accessibilityIdentifier("reader-parallel-spacing")
-                }
+            Section {
+                Picker("顺序", selection: preferences.parallelOrder) {
+                    Text("原文在前").tag(ReaderParallelOrder.sourceFirst)
+                    Text("译文在前").tag(ReaderParallelOrder.translationFirst)
+                }.pickerStyle(.segmented).accessibilityIdentifier("reader-parallel-order")
+                Picker("译法", selection: preferences.translationVariant) {
+                    Text("直译").tag(ReaderTranslationVariant.literal)
+                    Text("意译").tag(ReaderTranslationVariant.interpretive)
+                }.accessibilityIdentifier("reader-page-translation-variant")
+                DisclosureGroup {
+                    VStack(alignment: .leading) {
+                        Text("原文字号")
+                        Slider(value: preferences.parallelSourceScale, in: 0.8...1.2, step: 0.05)
+                            .accessibilityLabel("对照原文字号").accessibilityIdentifier("reader-parallel-source-scale")
+                    }
+                    VStack(alignment: .leading) {
+                        Text("原文深浅")
+                        Slider(value: preferences.parallelSourceOpacity, in: 0.7...1, step: 0.05)
+                            .accessibilityLabel("对照原文深浅").accessibilityIdentifier("reader-parallel-source-opacity")
+                    }
+                    VStack(alignment: .leading) {
+                        Text("段间距")
+                        Slider(value: preferences.parallelSpacing, in: 8...40, step: 2)
+                            .accessibilityLabel("对照段间距").accessibilityIdentifier("reader-parallel-spacing")
+                    }
+                } label: { Text("Aa").accessibilityLabel("对照排版") }
             }
         }
     }
-    private func orderChoice(_ order: ReaderParallelOrder, title: String) -> some View {
-        Button {
-            var value = session.state.preferences; value.parallelOrder = order; session.changePreferences(value)
+    private func modeChoice(_ mode: ReaderViewMode, title: String) -> some View {
+        let selected = session.state.preferences.viewMode == mode
+        return Button {
+            var value = session.state.preferences; value.viewMode = mode; session.changePreferences(value)
+            onModeSelected(mode)
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                thumbnail(mode: .parallel, order: order).frame(maxHeight: 110)
-                Label(title, systemImage: session.state.preferences.parallelOrder == order ? "checkmark.circle.fill" : "circle")
-                    .font(.subheadline)
-            }.padding(10).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(session.state.preferences.parallelOrder == order ? Color.accentColor : Color.secondary.opacity(0.25)))
-        }.buttonStyle(.plain).accessibilityLabel(title)
-            .accessibilityValue(session.state.preferences.parallelOrder == order ? "已选择" : "未选择")
-            .accessibilityIdentifier("reader-parallel-order-" + order.rawValue)
+            Text(title).frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? Color.primary.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+            .accessibilityIdentifier("reader-content-mode-" + mode.rawValue)
     }
-    @ViewBuilder private func thumbnail(mode: ReaderViewMode, order: ReaderParallelOrder) -> some View {
-        let source = passage?.text ?? "暂无可预览正文"
-        let translation = passage.flatMap { session.translations[$0.id] }.flatMap { value in value.original == passage?.text ? value.text(session.state.preferences.translationVariant) : nil }
-        let translated = translation ?? source
-        VStack(alignment: .leading, spacing: mode == .parallel ? session.state.preferences.parallelSpacing / 3 : 4) {
-            if mode == .source { sample(source, translated: false, parallel: false) }
-            else if mode == .translation {
-                if translation == nil { Text("译文尚未准备 · 原文").font(.caption2).foregroundStyle(.secondary) }
-                sample(translated, translated: translation != nil, parallel: false)
-            } else if order == .sourceFirst {
-                sample(source, translated: false)
-                if translation == nil { Text("译文尚未准备").font(.caption2).foregroundStyle(.secondary) }
-                else { sample(translated, translated: true) }
-            } else {
-                if translation == nil { Text("译文尚未准备").font(.caption2).foregroundStyle(.secondary) }
-                else { sample(translated, translated: true) }
-                sample(source, translated: false)
-            }
-        }.frame(maxWidth: .infinity, alignment: .leading).clipped().accessibilityHidden(true)
-    }
-    private func sample(_ text: String, translated: Bool, parallel: Bool = true) -> some View {
-        Text(String(text.prefix(100))).font(.system(size: translated || !parallel ? 12 : 12 * session.state.preferences.parallelSourceScale))
-            .foregroundStyle(Color.primary.opacity(translated || !parallel ? 1 : session.state.preferences.parallelSourceOpacity))
-            .lineLimit(3).multilineTextAlignment(.leading)
-    }
+
 }
 
 struct ReaderThemeChoices: View {

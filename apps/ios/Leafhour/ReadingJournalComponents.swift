@@ -2,7 +2,7 @@ import SwiftUI
 import LeafhourCore
 
 enum JournalSection: String, CaseIterable, Identifiable {
-    case overview = "概览", calendar = "日历", notes = "笔记"
+    case overview = "概览", calendar = "日历", notes = "笔记", bookmarks = "书签"
     var id: Self { self }
 }
 

@@ -94,8 +94,8 @@ final class ImmersiveReaderUITests: XCTestCase {
     private func configureUnifiedReader(translated: Bool, vertical: Bool) {
         wake(); app.buttons["reader-typography"].tap()
         let categories = app.segmentedControls["reading-style-categories"]; require(categories); categories.buttons["阅读"].tap()
-        let content = app.segmentedControls["reader-content-mode"]; require(content)
-        content.buttons[translated ? "译文" : "原文"].tap()
+        let content = app.otherElements["reader-content-mode"]; require(content)
+        app.buttons[translated ? "reader-content-mode-translation" : "reader-content-mode-source"].tap()
         let navigation = app.segmentedControls["reader-navigation-mode"]
         for _ in 0..<8 where !navigation.isHittable { app.swipeUp() }
         require(navigation); navigation.buttons[vertical ? "上下翻页" : "左右翻页"].tap()
@@ -206,20 +206,30 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("translation-explicit-source")
     }
 
-    func testTranslationTemplatesAndLiveComparisonControlsRemainVisible() {
+    func testTranslationModeReturnsDirectlyAndComparisonAdjustmentsStayCollapsed() {
         open(title: "GET317 合成验收 · 双译"); wake(); app.buttons["reader-page-translation"].tap()
         require(app.navigationBars["阅读翻译"])
-        let content = app.segmentedControls["reader-content-mode"]; require(content)
-        content.buttons["译文"].tap()
-        let comparison = app.switches["reader-parallel-display"]; require(comparison)
-        comparison.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
-        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: comparison)
-        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed)
+        require(app.buttons["reader-target-language"])
+        XCTAssertFalse(app.textFields["reader-target-language-intent"].exists)
+        let content = app.otherElements["reader-content-mode"]; require(content)
+        XCTAssertEqual(content.buttons.count, 3)
+        XCTAssertFalse(app.switches["reader-parallel-display"].exists)
+        app.buttons["reader-content-mode-parallel"].tap(); require(reader)
+        XCTAssertFalse(app.navigationBars["阅读翻译"].exists)
+        wake(); app.buttons["reader-page-translation"].tap()
+        require(app.navigationBars["阅读翻译"])
+        XCTAssertFalse(app.sliders["reader-parallel-source-scale"].isHittable)
+        let typography = app.buttons["对照排版"]; require(typography); typography.tap()
         let scale = app.sliders["reader-parallel-source-scale"]
-        for _ in 0..<6 where !scale.isHittable { app.swipeUp() }
+        for _ in 0..<4 where !scale.isHittable { app.swipeUp() }
         require(scale); scale.adjust(toNormalizedSliderPosition: 0.25)
-        capture("translation-visual-templates-and-preview")
-        let close = app.buttons["reader-follow-translation-close"]; require(close); close.tap(); require(reader)
+        capture("translation-compact-comparison-controls")
+        app.buttons["reader-follow-translation-close"].tap(); require(reader)
+        wake(); app.buttons["reader-page-translation"].tap()
+        require(app.navigationBars["阅读翻译"])
+        // A selected mode is also an explicit restart action after closing.
+        app.buttons["reader-content-mode-parallel"].tap(); require(reader)
+        XCTAssertFalse(app.navigationBars["阅读翻译"].exists)
     }
     func testPullBookmarkCanChangeColorAndReturnToReading() {
         open(); let start = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))

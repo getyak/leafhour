@@ -528,7 +528,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         res.write(JSON.stringify(value)+'\n');
       };
       try{
-        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
+        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:req.headers['x-leafhour-client-platform'],...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
         if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'library',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'library-chat-failed:'+result.id});
         if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
       }catch(error){
@@ -686,7 +686,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
           res.write(JSON.stringify(value)+'\n');
         };
         try{
-          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
+          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:req.headers['x-leafhour-client-platform'],...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
           if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'reader',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'chat-failed:'+result.id});
           if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
         }catch(error){
@@ -738,13 +738,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(action==='original/info'&&req.method==='GET'){send(200,await library.originalInfo(user,id));return true;}
       if(action==='original'&&req.method==='GET'){if(dataStore?.signedBlob){const file=await library.originalDownload(user,id);res.statusCode=302;res.setHeader('Location',file.url+'&download=original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin'));res.setHeader('Cache-Control','private, no-store');res.end();return true;}const file=await library.getOriginal(user,id);res.statusCode=200;res.setHeader('Content-Type','application/octet-stream');res.setHeader('Content-Disposition','attachment; filename="original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin')+'"');res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Length',file.bytes.length);res.end(file.bytes);return true;}
       if(['records','records/export'].includes(action)&&req.method==='GET'){send(200,await library.records(user,id));return true;}
-      if(['comments','questions'].includes(action)&&req.method==='POST'){send(201,await library.addComment(user,id,body,action));return true;}
+      if(['comments','questions'].includes(action)&&req.method==='POST'){send(201,await library.addComment(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']},action));return true;}
       const editRecord=action?.match(/^(comments|questions)\/([^/]+)\/edit$/);if(editRecord&&req.method==='POST'){send(200,await library.editComment(user,id,decodePersonalRecordId(editRecord[2]),body,editRecord[1]));return true;}
-      if(action==='highlights'&&req.method==='POST'){send(201,await library.addHighlight(user,id,body));return true;}
+      if(action==='highlights'&&req.method==='POST'){send(201,await library.addHighlight(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}
       const removeHighlight=action?.match(/^highlights\/([A-Za-z0-9_-]{1,128})\/remove$/);if(removeHighlight&&req.method==='POST'){send(200,await library.removeHighlight(user,id,removeHighlight[1]));return true;}
       if(action==='progress'&&req.method==='POST'){send(200,await library.saveProgress(user,id,body));return true;}
-      if(action==='reading-sessions'&&req.method==='POST'){send(201,await library.saveReadingSession(user,id,body));return true;}
-      if(action==='reading-milestones'&&req.method==='POST'){send(201,await library.recordReadingMilestone(user,id,body));return true;}
+      if(action==='reading-sessions'&&req.method==='POST'){send(201,await library.saveReadingSession(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}
+      if(action==='reading-milestones'&&req.method==='POST'){send(201,await library.recordReadingMilestone(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}
       if(action==='reading-goal'&&req.method==='POST'){send(200,await library.setReadingGoal(user,id,body));return true;}
       // Legacy callers send only passageId and stay compatible; batch callers
       // may pin the optional expected content version.
