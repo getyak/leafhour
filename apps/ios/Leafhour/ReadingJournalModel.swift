@@ -159,7 +159,11 @@ struct JournalBookmark: Identifiable {
         }
         guard current() else { return }
         let available = wanted.contains { months[$0] != nil }
-        state = failed ? (available ? .cached("部分阅读日历暂未更新，保留已载入的记录。") : .failed("暂时无法读取阅读日历，请重试。")) : deviceFailed ? .partial("部分 iOS 记录暂未读取，已保留载入的内容。") : .ready
+        if deviceFailed {
+            state = .partial(failed ? "部分 iOS 与云端记录暂未读取，原文件与已载入内容仍保留。" : "部分 iOS 记录暂未读取，已保留载入的内容。")
+        } else {
+            state = failed ? (available ? .cached("部分阅读日历暂未更新，保留已载入的记录。") : .failed("暂时无法读取阅读日历，请重试。")) : .ready
+        }
         let kept = Dictionary(uniqueKeysWithValues: diskCache.keys.sorted().suffix(24).compactMap { key in diskCache[key].map { (key, $0) } })
         do { try await library.cacheCloudView("journal", data: JSONEncoder().encode(CloudJSON.object(kept))) }
         catch { if current(), !failed { state = .partial("记录已读取，此设备的离线副本暂未保存。") } }
@@ -175,6 +179,7 @@ struct JournalBookmark: Identifiable {
     func bookmarks(scope: JournalScope) -> [JournalBookmark] { scope == .account ? [] : savedBookmarks }
     func seconds(on date: Date, scope: JournalScope, bookID: String? = nil) -> Int? {
         if !hasAccount {
+            guard scope != .account else { return nil }
             let known = bookID.map { availableTimeBooks.contains($0) } ?? hasDeviceSnapshot
             return known ? ReadingJournal.seconds(intervals, on: date, bookID: bookID, calendar: calendar) : nil
         }

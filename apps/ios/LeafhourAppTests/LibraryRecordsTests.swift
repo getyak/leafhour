@@ -291,10 +291,27 @@ final class LibraryRecordsTests: XCTestCase {
         XCTAssertEqual(model.summaryState, .idle)
     }
 
-    private func journalMonth(date: Date = Date(), zone: TimeZone = .current, seconds: Double = 120) -> CloudJSON {
+    private func journalMonth(date: Date = Date(), zone: TimeZone = .current, seconds: Double = 120, includesPlatforms: Bool = true) -> CloudJSON {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
         let days = ReadingJournal.monthDays(date, calendar: calendar).map { date in CloudJSON.object(["date": .string(ReadingJournal.dayKey(date, calendar: calendar)), "durationSeconds": .number(seconds), "books": .array([])]) }
-        return .object(["month": .string(ReadingJournal.monthKey(date, calendar: calendar)), "timeZone": .string(calendar.timeZone.identifier), "days": .array(days)])
+        var value: [String: CloudJSON] = ["month": .string(ReadingJournal.monthKey(date, calendar: calendar)), "timeZone": .string(calendar.timeZone.identifier), "days": .array(days)]
+        if includesPlatforms {
+            // This synthetic calendar explicitly attributes its time to web.
+            let emptyDays = days.map { day in CloudJSON.object(["date": day["date"], "durationSeconds": .number(0), "books": .array([])]) }
+            var ios = value; ios["days"] = .array(emptyDays)
+            value["platforms"] = .object(["web": .object(value), "ios": .object(ios)])
+            value["platformCoverage"] = .object(["complete": .bool(true)])
+        }
+        return .object(value)
+    }
+    func testLegacyUnattributedMonthRemainsUnknownInPlatformFilters() async throws {
+        let (model, probe) = try fixture(); probe.summary = journalMonth(includesPlatforms: false)
+        let journal = ReadingJournalModel()
+        await journal.load(model, scope: .all, month: Date(), recent: false)
+        XCTAssertEqual(journal.seconds(on: Date(), scope: .all), 120)
+        XCTAssertNil(journal.seconds(on: Date(), scope: .account), "Legacy totals cannot be invented as web time")
+        XCTAssertNil(journal.seconds(on: Date(), scope: .device), "Legacy totals cannot be invented as iOS time")
+        XCTAssertTrue(journal.hasUnknownPlatformRecords)
     }
     func testJournalRejectsAnIncompleteMonthInsteadOfShowingZero() async throws {
         let (model, probe) = try fixture(); probe.summary = summary(120)
