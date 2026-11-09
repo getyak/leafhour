@@ -14,3 +14,11 @@ The measured bottom container includes progress and the AI control as well as tr
 The first UI run passed 2 and failed 1: collapsing the controls caused layout-driven progress to remain visible. This failed before the rapid contacts, and is not recorded as a double-tap failure. The product correction routes progress through actual navigation and includes all floating controls in measurement; the final 3-test run passed.
 
 Source merge, hosted CI, Apple processing and physical installation remain separate. All screenshots use explicit isolated synthetic text. This task also carries the 0.3.1 release declaration for the GET-470/471/472/473 patch batch; its final main source must include the complete batch before publication.
+
+## Combined patch batch
+
+The final integration includes GET-470, GET-471, GET-473 and the GET-459 journal correction. The complete native App suite executed 558 tests: 553 passed, 5 optional asset/provider-dependent tests skipped, zero failures. The selected 14 UI tests all passed, covering grouped conversation, quiet reading, accessible controls, translation, journal scopes and records, shelf gestures, and actual system speech following across chapters.
+
+The first combined App run exposed seven failed assertions in five existing journal tests. GET-459 corrects the signed-out Web scope and simultaneous local/cloud failure presentation; its fixtures now declare valid platform projections. The final complete run above includes that correction. Interrupted or lock-expired earlier native attempts are not counted as passes. No physical-device or external voice-provider acceptance is inferred from these Simulator results.
+
+Reading and listening both validate a retained listening checkpoint against the current viewport. An accepted newer opening anchor therefore does not restore an older listening checkpoint from a different viewport.
