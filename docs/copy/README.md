@@ -77,3 +77,7 @@ Maintenance rules:
 - retained warnings on a passing run: 1882 (T2/T3 evidence, never dropped)
 
 The full four-language audit, site-wide interaction/visual coverage, native-language review and human studies remain unfinished; see `docs/writing.md`.
+
+## First-use privacy review (2026-11-10)
+
+The [first-use review](../verification/get-202-first-use/README.md) adds twenty individually inspected decisions for five existing labels across four locales. These preserve the current wording and bind the actual translation trigger as well as the labels. The earlier GET-218 records remain historical evidence. Current generated counts, reopened contexts, unknown surfaces and nontechnical-reader feedback remain separate; this addition does not complete GET-202.
