@@ -8,7 +8,7 @@ The chooser keeps the supported formats. The introduction describes when reading
 
 The upload modal uses `app/portal.js` and `app/home.html`; the retry and receiving labels also appear in `app/book-import-shelf.mjs` and `app/chat-book-upload.mjs`. The review inspected the controller's two retry branches, ingestion and upload state. It excludes hidden legacy upload labels that are not in this modal.
 
-`copy-decisions.json` records before/after values, decisions and rationale for each locale. The ledger appends those 20 rows with exact value, consumer, source context and evidence hashes. Previous decisions remain in place, including 84 historical rows reopened by context drift. No human review is claimed. Independent language reviews accepted all 20 final entries; the final English and Japanese confirmation wording includes reviewer refinements.
+`copy-decisions.json` records before/after values, decisions and rationale for each locale. The ledger appends those 20 rows with exact value, consumer, source context and evidence hashes. Previous decisions remain in place, including 64 historical rows reopened by context drift. No human review is claimed. Independent language reviews accepted all 20 final entries; the final English and Japanese confirmation wording includes reviewer refinements.
 
 ## Verification
 

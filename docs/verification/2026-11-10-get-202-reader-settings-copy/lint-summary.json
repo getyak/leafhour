@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "counts": {
+    "alerts": 2651,
+    "rawAlerts": 2651,
+    "newErrors": 0,
+    "warnings": 2294,
+    "existingDebt": 357,
+    "appliedExceptions": 0,
+    "staleDebt": 0,
+    "staleAllowances": 0,
+    "problems": 0
+  },
+  "versions": {
+    "vale": "vale version 3.24.0",
+    "textlint": "v15.8.0"
+  },
+  "noDebtOrAllowanceChanges": true
+}

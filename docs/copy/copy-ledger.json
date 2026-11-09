@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "GET-218 historical decisions and GET-202 first-use privacy copy source review. A-F classify the issue addressed by each decision, not lint waivers. Human feedback and fresh browser acceptance remain separate. November 10 bounded upload-copy decisions cover five visible keys only; independent agent language review is separate from human feedback and global acceptance.",
+  "scope": "GET-218 historical decisions and GET-202 first-use privacy copy source review. A-F classify the issue addressed by each decision, not lint waivers. Human feedback and fresh browser acceptance remain separate. November 10 bounded upload-copy decisions cover five visible keys only; independent agent language review is separate from human feedback and global acceptance. November 10 reader typography decisions cover two visible keys only; the removed redundant helper is recorded separately and does not increase reviewed-key counts. Agent review is not human acceptance.",
   "catalogueReviews": [
     {
       "key": "sample.notice",
@@ -5556,6 +5556,450 @@
         "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
         "index": 19,
         "recordSha256": "8a3fb123e562c665ca60882e5fa51dd3f079352e6fb1700796a38ced7881c38a"
+      }
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "67fc3e0a4a0f07cb9d2156e18dbe9f6a4742f380b3f14289673cb3a408a422b8",
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "decision": "rewrite",
+        "classifications": [
+          "E",
+          "F"
+        ],
+        "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names."
+      },
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "774942073e38519e04d96ed83c7ef9325984819bc0a5e5399443c02ace5ca689"
+      }
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "49e1ab47baf4b30bd3ece2b1fdcbcd98e3eb4897ddce5039d4072c58b35f56ef",
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "decision": "preserve",
+        "classifications": [
+          "E",
+          "F"
+        ],
+        "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names."
+      },
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "1dae66dffa62c7ee885f6be1e367ff0f253af677b6d7463afe13896b2b1b2486"
+      }
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ed54d355ba72f434ed88bbc6dd06d1f4bb6d40b1c56b7489889f8a6c84f8e083",
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "decision": "preserve",
+        "classifications": [
+          "E",
+          "F"
+        ],
+        "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names."
+      },
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "fc196499ac85c1a5dd49c702e85982a09fb46ca7b7d42a938f8d0326632872bf"
+      }
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "d0f48b1ffc3b431bcd3e28ad68fa416d861f7e24e38ac60cd25f5502b32ba7bb",
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "decision": "preserve",
+        "classifications": [
+          "E",
+          "F"
+        ],
+        "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names."
+      },
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "1cb83ca06b05bef9d09222decb5ccd8a465139e9f9b8cc651b6234c0994a5c7a"
+      }
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f3c4cca6db29dd68e057aae815d560d6b4d29af1ffc807ff73eb16eb26a511f7",
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "decision": "rewrite",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly."
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "fe93dae38226a049dce3e18bd18252096d152a0f42c8419394909e7452743760"
+      }
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "3112a6c3669cc9264f1ced55e593153db0084f1ecb7a3603245986145c7e3711",
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly."
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "42fd1a54273dad96a644f8f96ce7de762cfde775809cbf2aee1902598d5bb6f9"
+      }
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "3112a6c3669cc9264f1ced55e593153db0084f1ecb7a3603245986145c7e3711",
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly."
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "7ad7842a5a5bcafbdec5a54aabcaf28e7c96238788162211a5c45ab629b7cb30"
+      }
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ee079a40ec550f88d2d8a2eb778d0f5814db05bf990f5e18ca3586611e6ba33b",
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly."
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "cb03b98b6b72f93e350d92c9afa95c5ed0e512cfe53ae811b712bbf5a5d924f4"
       }
     }
   ],

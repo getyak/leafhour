@@ -1350,7 +1350,6 @@ export default Object.freeze({
   "reader.shell.saveImage": "儲存圖片",
   "reader.shell.purpose": "閱讀目標",
   "reader.shell.startingView": "開啟時的閱讀方式",
-  "reader.shell.fontHelp": "拉丁字型由本站提供，中文使用本機字型；英文詞距僅作用於英文。",
   "reader.b1.sourceLabel.excerpt.en": "所選文字 · 英文原文",
   "reader.b1.sourceLabel.passage.interpretive": "目前段落 · 中文意譯",
   "reader.shell.pageNav": "閱讀翻頁",

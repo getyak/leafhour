@@ -1350,7 +1350,6 @@ export default Object.freeze({
   "reader.shell.saveImage": "保存图片",
   "reader.shell.purpose": "阅读目标",
   "reader.shell.startingView": "打开时的阅读方式",
-  "reader.shell.fontHelp": "宋体与文楷由本站提供，本机字库补充缺字；英文词距仅作用于英文。",
   "reader.b1.sourceLabel.excerpt.en": "所选文字 · 英文原文",
   "reader.b1.sourceLabel.passage.interpretive": "当前段落 · 中文意译",
   "reader.shell.pageNav": "阅读翻页",

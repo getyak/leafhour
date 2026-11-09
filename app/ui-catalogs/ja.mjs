@@ -1350,7 +1350,6 @@ export default Object.freeze({
   "reader.shell.saveImage": "画像を保存",
   "reader.shell.purpose": "読書の目的",
   "reader.shell.startingView": "開いたときの表示",
-  "reader.shell.fontHelp": "セリフと文楷は当サイトで提供し、未収録の文字には端末のフォントを使います。単語間隔は英語のみに適用します。",
   "reader.b1.sourceLabel.excerpt.en": "選択した文 · 英語原文",
   "reader.b1.sourceLabel.passage.interpretive": "現在の段落 · 中国語意訳",
   "reader.shell.pageNav": "ページ送り",

@@ -1,0 +1,126 @@
+[
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Regular (Kai)",
+    "after": "Kai script",
+    "decision": "rewrite",
+    "classifications": [
+      "E",
+      "F"
+    ],
+    "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "文楷",
+    "after": "文楷",
+    "decision": "preserve",
+    "classifications": [
+      "E",
+      "F"
+    ],
+    "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "楷體",
+    "after": "楷體",
+    "decision": "preserve",
+    "classifications": [
+      "E",
+      "F"
+    ],
+    "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "楷書体",
+    "after": "楷書体",
+    "decision": "preserve",
+    "classifications": [
+      "E",
+      "F"
+    ],
+    "rationale": "Name the Kai script style rather than confuse it with Regular font weight; retain the natural Chinese and Japanese typeface names.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "More typography",
+    "after": "More typography options",
+    "decision": "rewrite",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "その他の文字設定",
+    "after": "その他の文字設定",
+    "decision": "preserve",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Use a complete English options label; the existing Chinese and Japanese labels already describe the disclosure clearly.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  }
+]

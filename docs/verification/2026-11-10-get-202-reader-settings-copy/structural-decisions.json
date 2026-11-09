@@ -1,0 +1,37 @@
+[
+  {
+    "file": "app/index.html",
+    "key": "reader.shell.fontHelp",
+    "handling": "delete",
+    "beforeValues": {
+      "en": "Serif and WenKai fonts are hosted here; device fonts provide fallback. Word spacing applies only to English.",
+      "zh-Hans": "宋体与文楷由本站提供，本机字库补充缺字；英文词距仅作用于英文。",
+      "zh-Hant": "拉丁字型由本站提供，中文使用本機字型；英文詞距僅作用於英文。",
+      "ja": "セリフと文楷は当サイトで提供し、未収録の文字には端末のフォントを使います。単語間隔は英語のみに適用します。"
+    },
+    "after": null,
+    "removedCatalogueFiles": [
+      "app/ui-catalogs/en.mjs",
+      "app/ui-catalogs/zh-Hans.mjs",
+      "app/ui-catalogs/zh-Hant.mjs",
+      "app/ui-catalogs/ja.mjs"
+    ],
+    "existingControlLabels": {
+      "en": "English word spacing",
+      "zh-Hans": "英文词距",
+      "zh-Hant": "英文詞距",
+      "ja": "英語の単語間隔"
+    },
+    "surface": "reader advanced typography",
+    "trigger": "expand More typography options in the Text settings",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Every word-spacing control label already says English, so the helper repeats the same restriction. Typeface hosting and fallback infrastructure is irrelevant to this action; the old Traditional Chinese hosting statement was also inaccurate. Font delivery, license and privacy documents remain unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "ledgerAdmission": false
+  }
+]
