@@ -4,6 +4,18 @@ import CoreText
 @testable import LeafhourCore
 
 final class BookLanguageSettingsTests: XCTestCase {
+    func testReadingTargetAvoidsSourceAndPreservesValidSavedChoices() {
+        let english = BookTranslationSettings(targetLanguage: .en)
+        XCTAssertEqual(english.forReading(detected: .en, preferredLanguageCodes: ["zh-Hans-CN"]).targetLanguage, .zh)
+        XCTAssertEqual(english.forReading(detected: .en, preferredLanguageCodes: ["ja-JP"]).targetLanguage, .ja)
+        XCTAssertEqual(english.forReading(detected: .en, preferredLanguageCodes: ["en-US", "xx"]).targetLanguage, .zh)
+        let saved = BookTranslationSettings(sourceLanguage: .en, targetLanguage: .fr)
+        XCTAssertEqual(saved.forReading(detected: .zh, preferredLanguageCodes: ["ja"]), saved)
+        let chinese = BookTranslationSettings(targetLanguage: .zh)
+        XCTAssertEqual(chinese.forReading(detected: .zh, preferredLanguageCodes: ["zh-Hans", "en"]).targetLanguage, .en)
+        XCTAssertEqual(saved.forReading(detected: nil, preferredLanguageCodes: []), saved)
+    }
+
     private func makeLegacyPackage(_ book: LocalBook, library: OfflineLibrary) async throws -> (URL, Data, Data) {
         let folder = try await library.bookDirectory(book.id), indexURL = folder.appendingPathComponent("book.json")
         var index = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: indexURL)) as? [String: Any])

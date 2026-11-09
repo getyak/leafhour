@@ -13,6 +13,7 @@ test('reader actions retain canonical gift URLs and the authenticated owner head
   await readerFetch('/api/book-gifts/'+'A'.repeat(43)+'/revoke',{method:'POST',body:'{}'});
   assert.deepEqual(calls.filter(c=>c.url!=='/api/auth/session'&&c.url!=='/api/account/ui-preferences').map(c=>c.url),['/api/library/books/current-book/introduction','/api/library/books/current-book/gifts','/api/book-gifts/'+'A'.repeat(43)+'/revoke']);
   for(const call of calls.filter(c=>c.url!=='/api/auth/session'))assert.equal(call.options.headers['X-Reader-Owner'],'fixture-owner');
+  for(const call of calls.filter(c=>c.url!=='/api/auth/session'&&c.url!=='/api/account/ui-preferences'))assert.equal(call.options.headers['X-Leafhour-Client-Platform'],'web');
   assert.equal(calls.filter(c=>c.url==='/api/account/ui-preferences').length,1,'the verified session is reused for one read-only UI preference adoption');
   let replaced;
   globalThis.location.replace=url=>replaced=url;globalThis.fetch=async()=>new Response('{}',{status:409,headers:{'X-Reader-Session-Changed':'1'}});

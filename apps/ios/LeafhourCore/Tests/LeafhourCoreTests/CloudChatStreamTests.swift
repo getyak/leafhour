@@ -8,6 +8,7 @@ final class CloudChatStreamTests: XCTestCase {
         ChatStreamProtocol.handler = { request in
             XCTAssertEqual(request.value(forHTTPHeaderField: "Accept"), "application/x-ndjson")
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), self.owner)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Leafhour-Client-Platform"), "ios")
             return (200, "application/x-ndjson", ["{\"type\":\"progress\",\"id\":\"one\",\"sequence\":1,\"text\":\"你好\"}\n", "{\"type\":\"result\",\"turn\":{\"id\":\"one\",\"status\":\"completed\"}}\n"])
         }
         let collector = ChatFrameCollector()

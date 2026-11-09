@@ -27,6 +27,36 @@ final class JournalUITests: XCTestCase {
     private func snapshot(_ name: String) {
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); image.name = name; image.lifetime = .keepAlways; add(image)
     }
+    func testAllRecordsDefaultKeepsNotesAndBookmarksAheadOfExpandedStatistics() {
+        launch()
+        let scope = app.buttons["journal-scope"]
+        XCTAssertTrue(scope.waitForExistence(timeout: 10)); XCTAssertTrue(scope.label.contains("全部"))
+        XCTAssertFalse(app.staticTexts["读过的日子，留下的想法。"].exists)
+        let thought = app.staticTexts["慢下来，才开始看见生活里真正重要的东西。"]
+        XCTAssertTrue(thought.waitForExistence(timeout: 15)); XCTAssertTrue(thought.isHittable)
+        let statistics = app.buttons["journal-statistics-toggle"]
+        XCTAssertEqual(statistics.value as? String, "已收起")
+        XCTAssertTrue(app.buttons["journal-all-notes"].exists)
+        snapshot("GET459-default-notebook")
+        app.buttons["journal-all-bookmarks"].tap()
+        let bookmark = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "journal-bookmark-")).firstMatch
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 10))
+        snapshot("GET459-notebook-and-bookmarks")
+        bookmark.tap()
+        XCTAssertTrue(app.textViews["leafhour-epub-reader"].waitForExistence(timeout: 20))
+    }
+    func testPlatformSelectionFiltersNotesAndBookmarksTogether() {
+        launch()
+        let scope = app.buttons["journal-scope"]
+        scope.tap(); app.buttons["网页"].tap()
+        let thought = app.staticTexts["慢下来，才开始看见生活里真正重要的东西。"]
+        XCTAssertTrue(thought.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "journal-bookmark-")).firstMatch.exists)
+        scope.tap(); app.buttons["iOS"].tap()
+        XCTAssertFalse(thought.exists)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "journal-bookmark-")).firstMatch.waitForExistence(timeout: 10))
+        snapshot("GET459-ios-source")
+    }
     func testOverviewOpensADayAndCalendarNavigatesMonths() {
         launch()
         let total = app.staticTexts["journal-week-duration"]
@@ -36,6 +66,7 @@ final class JournalUITests: XCTestCase {
         var c = Calendar(identifier: .gregorian); c.timeZone = .current
         let date = c.dateComponents([.year, .month, .day], from: Date())
         let key = String(format: "%04d-%02d-%02d", date.year!, date.month!, date.day!)
+        app.buttons["journal-statistics-toggle"].tap()
         app.descendants(matching: .any)["journal-spine-" + key].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["journal-day-duration"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["journal-day-duration"].label, "42 分钟")

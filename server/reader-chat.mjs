@@ -191,7 +191,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
   async function finish(user,bookId,id,runId,changes){
     return mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===id);if(!turn)throw invalid('找不到这次提问',404);if(turn.status==='running'&&turn.runId===runId)Object.assign(turn,changes);return publicTurn(turn);});
   }
-  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage}={}){
+  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,clientPlatform}={}){
     const libraryChat=bookId===null;
     const book=libraryChat?(identity(user),null):await bookFor(user,bookId);
     if(!input||Object.keys(input).some(k=>!['id','text','passageId','contentVersion','scopeRevision','quote','replyTo','guideContext','reactions','preferenceWrites','peopleWrites','voice','billing'].includes(k))||!safeId(input.id)||!text(input.text,Number.MAX_SAFE_INTEGER)||!text(input.contentVersion,256)||!text(input.passageId,128))throw invalid('请提交有效消息');
@@ -230,7 +230,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       const previousImage=!!(previousTurn?.images||previousTurn?.answer?.images)?.length;
       data.turns.push(turn);return {created:true,turn:publicTurn(turn),history,scope,paused,location,imageRequested:chatImageIntent(input.text,{previousImage})};
     });
-    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage});}
+    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,clientPlatform});}
     if(!claimed.created)return claimed.turn;
     for(const run of active.values())if(run.user.id===user.id&&run.bookId===bookId&&claimed.paused.includes(run.id))run.controller.abort();
     const controller=new AbortController(),key=runId;
@@ -238,7 +238,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
     let timer,ticket=null,stopWatching=()=>{},phase='record-question';
     try{
       if(closed)return await finish(user,bookId,input.id,runId,{status:'cancelled',answer:null});
-      if(book)try{await library.addComment(user,bookId,{id:'chat-'+input.id,passageId:input.passageId,text:input.text,origin:'user',contentVersion:input.contentVersion},'questions');}
+      if(book)try{await library.addComment(user,bookId,{id:'chat-'+input.id,passageId:input.passageId,text:input.text,origin:'user',contentVersion:input.contentVersion,clientPlatform},'questions');}
       catch(error){
         // The claimed chat turn is the canonical original. A full redundant
         // notebook mirror must not impose a second dialogue storage quota.
