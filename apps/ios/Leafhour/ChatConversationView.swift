@@ -272,7 +272,7 @@ struct ChatConversationView: View {
         return 1...(focused || sourceExpanded || referenceExpanded ? 1 : 3)
     }
     private var canAsk: Bool {
-        !localOnly && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !localOnly && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     var body: some View {
         ScrollViewReader { proxy in
@@ -385,6 +385,7 @@ struct ChatConversationView: View {
                 scrollPosition.resumeFollowing(); focused = false; composerAwake = false
                 Task { await tools.sendFollowUp(item, parent: turn, cloud: cloud) }
             },
+            resolveImage: { try await tools.generatedImageData($0, cloud: cloud) }, imageOwnerID: tools.captureOwnerID,
             resolveVoice: { try await tools.voiceURL($0, cloud: cloud) }, playbackAllowed: !speech.isActive,
             onReference: { role in tools.referenceMessage(turn, role: role); referenceExpanded = false; composerAwake = true; focused = true },
             onLike: { role in tools.toggleMessageLike(turnID: turn.id, role: role) },
@@ -557,7 +558,7 @@ struct ChatConversationView: View {
     }
     @ViewBuilder private var status: some View {
         ForEach(tools.queuedVoiceMessages, id: \.id) { draft in
-            outgoingVoice(draft, status: draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : tools.retry?.id == draft.id ? "回复未完成" : draft.sendAfterRetention == true && tools.error == nil ? "等待发送…" : "未发送")
+            outgoingVoice(draft, status: draft.transcription?.canSend == false ? "识别未完成，未发送" : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : tools.retry?.id == draft.id ? "回复未完成" : draft.sendAfterRetention == true && tools.error == nil ? "等待发送…" : "未发送")
         }
         if let pending = tools.pendingQuickRecording {
             VStack(alignment: .leading, spacing: 8) {
@@ -572,7 +573,7 @@ struct ChatConversationView: View {
         }
 
         if let draft = tools.quickVoiceDraft {
-            outgoingVoice(draft, status: draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : "未发送")
+            outgoingVoice(draft, status: draft.transcription?.canSend == false ? "识别未完成，未发送" : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : "未发送")
                 .accessibilityIdentifier("quick-voice-recovery")
         }
 
@@ -609,7 +610,7 @@ struct ChatConversationView: View {
             if !draft.text.isEmpty { Text(draft.text).font(.subheadline).textSelection(.enabled) }
             HStack(spacing: 12) {
                 Text(status).font(.caption).foregroundStyle(.secondary)
-                if ["未发送", "回复未完成"].contains(status), !draft.text.isEmpty {
+                if draft.transcription?.canSend == false || (["未发送", "回复未完成"].contains(status) && !draft.text.isEmpty) {
                     Button("重试") {
                         if tools.retry?.id == draft.id { retryRequest() }
                         else { Task { await tools.sendQueuedVoice(draft.id, cloud: cloud) } }
@@ -706,6 +707,15 @@ struct ChatConversationView: View {
                             Spacer(minLength: 0)
                             Button("移除语音", systemImage: "xmark.circle.fill") { tools.pendingVoice = nil }
                                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).disabled(tools.generating || sendingVoice)
+                            if !tools.canSubmitVoice {
+                                Button("重试识别") {
+                                    Task {
+                                        sendingVoice = true; defer { sendingVoice = false }
+                                        do { try await tools.retryPendingVoiceTranscription(cloud: cloud); speech.error = nil }
+                                        catch { speech.error = error.localizedDescription }
+                                    }
+                                }.font(.caption).disabled(sendingVoice)
+                            }
                         }.foregroundStyle(Color.primary.opacity(0.64)).padding(.horizontal, shortHeight ? 0 : 12)
                     }
                 }
@@ -724,7 +734,7 @@ struct ChatConversationView: View {
                         compactAttachmentButton
                     } else {
                     Button {
-                        focused = false; Task { await speech.start(draft: tools.question) { tools.question = $0 } }
+                        focused = false; Task { await speech.start(draft: tools.question, contextualStrings: [], cloud: cloud) { tools.question = $0 } }
                     } label: {
                         Image(systemName: "mic.fill").font(.system(size: 17, weight: .medium))
                             .frame(width: 44, height: 44).contentShape(Rectangle()).foregroundStyle(Color.secondary)
@@ -765,7 +775,8 @@ struct ChatConversationView: View {
         guard !sendingVoice else { return }; sendingVoice = true; defer { sendingVoice = false }
         do {
             let recording = try await speech.finish()
-            try await tools.attachVoice(recording)
+            try await tools.attachVoice(recording, cloud: cloud)
+            speech.error = nil
             sendingVoice = false
             if sendAfter && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { await submit() }
             else if sendAfter { await tools.retainUnrecognizedVoice() }
@@ -784,6 +795,8 @@ private struct ChatTurnView: View {
     var retry: (() -> Void)?
     let followUpsEnabled: Bool
     let onFollowUp: (ChatFollowUp) -> Void
+    let resolveImage: (ChatGeneratedImage) async throws -> Data
+    let imageOwnerID: String?
     let resolveVoice: (ChatVoiceReceipt) async throws -> URL
     let playbackAllowed: Bool
     let onReference: (String) -> Void
@@ -851,11 +864,17 @@ private struct ChatTurnView: View {
                         .accessibilityIdentifier("chat-assistant-message-" + turn.id)
                         .accessibilityAction(named: Text("多选消息")) { onSelect("assistant") }
                         .accessibilityAction(named: Text("分享消息")) { onShare("assistant") }
+                } else if !responseText.isEmpty { ChatMarkdownView(source: responseText) }
+                ForEach(turn.generatedImages ?? []) { image in
+                    ChatGeneratedImageView(image: image, resolve: { try await resolveImage(image) })
+                        .id((imageOwnerID ?? "") + image.id)
+                }
+                if turn.answer?.isEmpty == false {
                     reactionBadge(role: "assistant")
                     if turn.status == "completed" {
                         ChatFollowUpButtons(items: turn.followUpSuggestions, enabled: followUpsEnabled, onSend: onFollowUp)
                     }
-                } else if !responseText.isEmpty { ChatMarkdownView(source: responseText) }
+                }
                 if responding {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.mini)

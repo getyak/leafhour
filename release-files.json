@@ -1628,5 +1628,16 @@
   "tests/share-bootstrap.test.mjs",
   "apps/ios/Leafhour.xcodeproj/xcshareddata/xcschemes/LeafhourShareCards.xcscheme",
   "server/beta-usage-store.mjs",
-  "tests/beta-usage-store.test.mjs"
+  "tests/beta-usage-store.test.mjs",
+  "server/doubao-transcription.mjs",
+  "server/chat-images.mjs",
+  "tests/chat-voice-transcription.test.mjs",
+  "tests/chat-voice-transcription-http.test.mjs",
+  "tests/doubao-transcription.test.mjs",
+  "docs/voice-transcription.md",
+  "server/chat-image-intent.mjs",
+  "tests/chat-image-intent.test.mjs",
+  "tests/chat-images.test.mjs",
+  "tests/chat-images-portability.test.mjs",
+  "tests/chat-images-http.test.mjs"
 ]

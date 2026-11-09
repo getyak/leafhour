@@ -871,7 +871,7 @@ struct ReaderScreen: View {
         }
         autoPage.pause(.interaction); clockID = UUID()
         let cloud = cloud, library = library, tools = tools
-        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
+        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
             resumeAfterQuickCapture()
             await tools.submitQuickVoice(recording, context: context, cloud: cloud, library: library, send: submit)
         }

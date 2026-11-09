@@ -3,6 +3,7 @@ import Foundation
 import UIKit
 import SwiftUI
 import Vision
+import AVFoundation
 import LeafhourCore
 @testable import Leafhour
 
@@ -995,6 +996,56 @@ final class ReaderToolsTests: XCTestCase {
         XCTAssertEqual(tools.question, "An unfinished thought"); XCTAssertNotNil(tools.error)
     }
 
+    func testFailedConversationKeepsPaidImageReceiptThroughReplyRefreshRecoveryAndRestart() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)
+        let image = ChatGeneratedImage(id: "00000000-0000-4000-8000-000000000813", title: "A quiet tree", prompt: "A quiet tree on a white page",
+            model: "isolated-image-test", mimeType: "image/png", bytes: 42, sha256: String(repeating: "a", count: 64), width: 64, height: 64,
+            url: "/api/library/chat-images/00000000-0000-4000-8000-000000000813")
+        let images = try JSONSerialization.jsonObject(with: JSONEncoder().encode([image]))
+        probe.respond = { [self] request, body in
+            if request.url?.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
+            XCTAssertEqual(request.url?.path, "/api/library/chat")
+            if request.httpMethod == "GET" {
+                return (200, ["bookId": ReaderCloudTools.libraryChatID, "contentVersion": ReaderCloudTools.libraryChatVersion,
+                    "scope": ["mode": "library", "revision": 0], "available": true,
+                    "turns": [["id": "failed-image", "text": "Draw a tree", "status": "failed", "images": images, "answer": NSNull()],
+                              ["id": "legacy-image", "text": "Earlier tree", "status": "completed", "answer": ["summary": "Earlier image", "images": images]]]])
+            }
+            return (200, ["id": body["id"]!, "text": body["text"]!, "status": "failed", "images": images,
+                "answer": NSNull(), "error": "The image is saved, but the text reply failed."])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        await tools.restoreConversationDraft(identity: identity, library: fixture.library)
+        tools.scope = "library"; tools.question = "Draw a tree"
+        await tools.prepareLibraryConversation(ownerID: owner, cloud: fixture.cloud)
+        XCTAssertEqual(tools.turns.last?.status, "failed"); XCTAssertNil(tools.turns.last?.answer)
+        XCTAssertEqual(tools.turns.last?.generatedImages, [image], "A failed text reply still owns its saved image receipt")
+        XCTAssertNotNil(tools.error)
+        let flushed = await tools.flushConversationDraft(); XCTAssertTrue(flushed)
+        let restored = ReaderCloudTools()
+        await restored.restoreConversationDraft(identity: identity, library: fixture.library)
+        XCTAssertEqual(restored.turns.last?.generatedImages, [image], "Relaunch must preserve the paid image independently of text status")
+
+        await restored.loadLibraryConversation(ownerID: owner, cloud: fixture.cloud)
+        XCTAssertEqual(restored.turns.first?.status, "failed")
+        XCTAssertEqual(restored.turns.first?.generatedImages, [image])
+        XCTAssertEqual(restored.turns.last?.generatedImages, [image], "Older answer.images receipts remain readable")
+        let refreshed = await restored.flushConversationDraft(); XCTAssertTrue(refreshed)
+
+        let intent = ReaderGenerationConsent(id: "failed-image", title: "Recover original request", explanation: "", path: "/api/library/chat",
+            ownerID: owner, body: Data("{}".utf8), action: "conversation", passageID: ReaderCloudTools.libraryChatPassage)
+        let recoveryDraft: [String: Any] = ["question": "", "retry": try JSONSerialization.jsonObject(with: JSONEncoder().encode(intent)),
+            "quickTargetID": intent.id, "turns": [["id": intent.id, "question": "Draw a tree", "status": "running"]]]
+        try await fixture.library.saveConversationDraft(JSONSerialization.data(withJSONObject: recoveryDraft), bookID: identity.bookID, ownerID: owner)
+        let recovering = ReaderCloudTools()
+        await recovering.restoreConversationDraft(identity: identity, library: fixture.library)
+        await recovering.reconcileQuickQuestion(cloud: fixture.cloud)
+        XCTAssertEqual(recovering.turns.first?.status, "failed")
+        XCTAssertEqual(recovering.turns.first?.generatedImages, [image], "Read-only recovery must retain the original successful image")
+        XCTAssertEqual(probe.posts(to: "/api/library/chat").count, 1, "Refreshing the receipt must never generate another image")
+    }
+
     func testAccountChatDraftAndUncertainRequestKeepTheirOwnIdentityAfterRestart() async throws {
         let fixture = try await fixture(), tools = ReaderCloudTools()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -1278,6 +1329,158 @@ extension ReaderToolsTests {
         let url = try await recreated.voiceURL(receipt, cloud: fixture.cloud)
         XCTAssertEqual(try Data(contentsOf: url), bytes)
         XCTAssertNil(recreated.consent)
+    }
+    func testCloudRecognitionFailureCannotSendWrongLanguagePreviewAndSurvivesRelaunch() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        probe.respond = { request, _ in
+            XCTAssertEqual(request.url!.path, "/api/library/voice-transcription-capabilities")
+            return (503, ["error": "识别服务暂不可用"])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)
+        await tools.restoreConversationDraft(identity: identity, library: fixture.library)
+        let source = fixture.session.directory.appendingPathComponent("cloud-recognition-failed.caf")
+        let bytes = Data("caff-recoverable-before-network".utf8); try bytes.write(to: source)
+        let recording = ChatRecordedVoice(id: UUID(), url: source, durationMs: 1000, transcript: "incorrect English preview", transcription: ChatVoiceTranscription(originalDraft: "原来的草稿"))
+        do { try await tools.attachVoice(recording, cloud: fixture.cloud); XCTFail("Unavailable service must stay recoverable") } catch { }
+        XCTAssertFalse(tools.canSubmitVoice)
+        XCTAssertEqual(tools.question, "原来的草稿")
+        let retained = try XCTUnwrap(tools.pendingVoice)
+        let url = try await fixture.library.chatVoiceURL(retained, ownerID: owner)
+        XCTAssertEqual(try Data(contentsOf: url), bytes)
+        let recreated = ReaderCloudTools(); await recreated.restoreConversationDraft(identity: identity, library: fixture.library)
+        XCTAssertEqual(recreated.pendingVoice, retained); XCTAssertFalse(recreated.canSubmitVoice)
+        XCTAssertEqual(recreated.question, "原来的草稿")
+        await recreated.prepareLibraryConversation(ownerID: owner, cloud: fixture.cloud)
+        XCTAssertTrue(recreated.turns.isEmpty)
+        XCTAssertTrue(probe.posts(to: "/api/library/chat").isEmpty)
+    }
+
+    func testFailedQuickCloudTranscriptKeepsSendIntentRecoverableWithoutAutomaticFallback() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        probe.respond = { request, _ in
+            XCTAssertEqual(request.url!.path, "/api/library/voice-transcription-capabilities")
+            return (503, ["error": "识别服务暂不可用"])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil))
+        let source = fixture.session.directory.appendingPathComponent("quick-cloud-recognition-failed.caf")
+        try Data("caff-recoverable-before-cloud-asr".utf8).write(to: source)
+        let recording = ChatRecordedVoice(id: UUID(), url: source, durationMs: 1000, transcript: "wrong English preview", transcription: ChatVoiceTranscription(originalDraft: ""))
+        await tools.submitQuickVoice(recording, context: context, cloud: fixture.cloud, library: fixture.library)
+        let draft = try XCTUnwrap(tools.quickVoiceOutbox.first)
+        XCTAssertEqual(draft.id, recording.id.uuidString.lowercased())
+        XCTAssertEqual(draft.text, ""); XCTAssertEqual(draft.sendAfterRetention, false)
+        XCTAssertEqual(draft.transcription?.status, .failed)
+        let recreated = ReaderCloudTools(); await recreated.restoreQuickQuestion(fixture.session, cloud: fixture.cloud, library: fixture.library)
+        await recreated.sendQuickVoiceDraft(cloud: fixture.cloud, includeRetainedDraft: false)
+        XCTAssertTrue(recreated.turns.isEmpty)
+        XCTAssertEqual(recreated.quickVoiceOutbox.first?.transcription?.status, .failed)
+    }
+    func testCloudRecognizedChineseReplacesEnglishPreviewOnlyAfterOriginalUpload() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)
+        await tools.restoreConversationDraft(identity: identity, library: fixture.library)
+        let source = fixture.session.directory.appendingPathComponent("synthetic-cloud-recognition.caf")
+        let format = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 1, interleaved: true))
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4800)); buffer.frameLength = 4800
+        for frame in 0..<4800 { buffer.floatChannelData![0][frame] = sin(Float(frame) * 0.1) * 0.25 }
+        do { let file = try AVAudioFile(forWriting: source, settings: format.settings); try file.write(from: buffer) }
+        var uploaded: [String: Any] = [:], complete = false
+        probe.respond = { request, body in
+            switch request.url!.lastPathComponent {
+            case "voice-transcription-capabilities": return (200, ["available": true])
+            case "start": uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]])
+            case "complete": complete = true; return (200, uploaded)
+            case "transcription":
+                XCTAssertTrue(complete, "The original must be uploaded before recognition")
+                XCTAssertEqual(body["sourceSha256"] as? String, uploaded["sha256"] as? String)
+                let wav = try XCTUnwrap(Data(base64Encoded: try XCTUnwrap(body["audio"] as? String)))
+                XCTAssertEqual(String(data: wav.prefix(4), encoding: .ascii), "RIFF")
+                return (200, ["available": true, "text": "请解释这句话。", "provider": "doubao", "model": "volc.seedasr.sauc.duration"])
+            default: XCTFail("Recognition must not submit a Chat turn"); return (500, [:])
+            }
+        }
+        ReaderToolsURLProtocol.install(probe)
+        let recording = ChatRecordedVoice(id: UUID(), url: source, durationMs: 100, transcript: "existing draft\nplease enter later", transcription: ChatVoiceTranscription(originalDraft: "existing draft"))
+        try await tools.attachVoice(recording, cloud: fixture.cloud)
+        XCTAssertEqual(tools.question, "existing draft\n请解释这句话。")
+        XCTAssertTrue(tools.canSubmitVoice); XCTAssertNotNil(tools.pendingVoice)
+        XCTAssertTrue(tools.turns.isEmpty)
+    }
+
+    func testUnconfiguredCloudKeepsAppleRecognitionWithoutUploadingOrSending() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        await tools.restoreConversationDraft(identity: ReaderCloudTools.libraryChatIdentity(ownerID: owner), library: fixture.library)
+        probe.respond = { request, _ in
+            XCTAssertEqual(request.url!.path, "/api/library/voice-transcription-capabilities")
+            return (200, ["available": false])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        let source = fixture.session.directory.appendingPathComponent("unconfigured-cloud.caf")
+        try Data("caff-actual-local-preview-original".utf8).write(to: source)
+        try await tools.attachVoice(ChatRecordedVoice(id: UUID(), url: source, durationMs: 1000, transcript: "系统实际识别的原话", transcription: ChatVoiceTranscription(originalDraft: "")), cloud: fixture.cloud)
+        XCTAssertEqual(tools.question, "系统实际识别的原话"); XCTAssertTrue(tools.canSubmitVoice)
+        XCTAssertEqual(tools.pendingVoiceTranscription?.status, .unavailable)
+    }
+
+    func testSignOutDuringVoiceCapabilityCheckKeepsOriginalAndCannotSubmitChat() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)
+        await tools.restoreConversationDraft(identity: identity, library: fixture.library)
+        let entered = expectation(description: "Recognition capability request in flight"), release = DispatchSemaphore(value: 0)
+        probe.respond = { request, _ in
+            if request.url!.path == "/api/auth/logout" { return (200, [:]) }
+            XCTAssertEqual(request.url!.path, "/api/library/voice-transcription-capabilities")
+            entered.fulfill(); _ = release.wait(timeout: .now() + 5)
+            return (200, ["available": true])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        let source = fixture.session.directory.appendingPathComponent("signed-out-voice.caf")
+        try Data("caff-signed-out-original".utf8).write(to: source)
+        let attachment = Task { try await tools.attachVoice(ChatRecordedVoice(id: UUID(), url: source, durationMs: 1000, transcript: "wrong preview", transcription: ChatVoiceTranscription(originalDraft: "旧账号草稿")), cloud: fixture.cloud) }
+        await fulfillment(of: [entered], timeout: 3)
+        let signOut = Task { await fixture.cloud.signOut() }
+        for _ in 0..<100 { if await fixture.cloud.activeAccount() == nil { break }; await Task.yield() }
+        let active = await fixture.cloud.activeAccount(); XCTAssertNil(active)
+        release.signal(); await signOut.value
+        do { try await attachment.value; XCTFail("A retired owner cannot finish recognition") } catch { }
+        XCTAssertEqual(tools.question, "旧账号草稿"); XCTAssertFalse(tools.canSubmitVoice)
+        let restored = ReaderCloudTools(); await restored.restoreConversationDraft(identity: identity, library: fixture.library)
+        XCTAssertEqual(restored.pendingVoice, tools.pendingVoice); XCTAssertFalse(restored.canSubmitVoice)
+        XCTAssertTrue(tools.turns.isEmpty); XCTAssertTrue(probe.posts(to: "/api/library/chat").isEmpty)
+    }
+
+    func testConcurrentVoiceRetriesTranscribeAndSendOnlyOneFrozenQuestion() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        let context = try XCTUnwrap(ReaderQuickQuestionContext(session: fixture.session, quote: nil)), id = UUID()
+        let source = fixture.session.directory.appendingPathComponent("concurrent-cloud-voice.caf")
+        let format = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 1, interleaved: true))
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4800)); buffer.frameLength = 4800
+        for frame in 0..<4800 { buffer.floatChannelData![0][frame] = sin(Float(frame) * 0.1) * 0.25 }
+        do { let file = try AVAudioFile(forWriting: source, settings: format.settings); try file.write(from: buffer) }
+        probe.respond = { _, _ in (503, ["error": "Temporary capability failure"]) }
+        ReaderToolsURLProtocol.install(probe)
+        await tools.submitQuickVoice(ChatRecordedVoice(id: id, url: source, durationMs: 100, transcript: "wrong preview", transcription: ChatVoiceTranscription(originalDraft: "")), context: context, cloud: fixture.cloud, library: fixture.library)
+        var uploaded: [String: Any] = [:]
+        let transcriptionPath = "/api/library/chat-voice/" + id.uuidString.lowercased() + "/transcription", chatPath = "/api/library/books/cloud-book/chat"
+        probe.respond = { [self] request, body in
+            if request.url!.path == "/api/library/voice-transcription-capabilities" { return (200, ["available": true]) }
+            if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
+            if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
+            if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
+            if request.url!.path == transcriptionPath { return (200, ["available": true, "text": "解释这段原文。", "provider": "doubao", "model": "volc.seedasr.sauc.duration"]) }
+            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            XCTAssertEqual(request.url!.path, chatPath); XCTAssertEqual(body["id"] as? String, id.uuidString.lowercased())
+            XCTAssertEqual(body["text"] as? String, "解释这段原文。")
+            return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "One answer"]])
+        }
+        let first = Task { await tools.sendQueuedVoice(id.uuidString.lowercased(), cloud: fixture.cloud) }
+        let second = Task { await tools.sendQueuedVoice(id.uuidString.lowercased(), cloud: fixture.cloud) }
+        await first.value; await second.value
+        XCTAssertEqual(probe.posts(to: transcriptionPath).count, 1)
+        XCTAssertEqual(probe.posts(to: chatPath).count, 1)
+        XCTAssertEqual(tools.turns.first?.id, id.uuidString.lowercased()); XCTAssertTrue(tools.quickVoiceOutbox.isEmpty)
     }
     func testInterruptedCaptureRecoveryNeverUpgradesRetentionIntoSending() async throws {
         let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()

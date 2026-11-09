@@ -7,8 +7,8 @@ protocol NaturalSpeechLoading: Sendable {
 }
 extension CloudLibraryClient: NaturalSpeechLoading { }
 
-/// Cloud clips retain real playback boundaries. Providers without alignment do
-/// not acquire invented per-word timestamps from text length or a wall clock.
+/// Downloaded clips are scheduled ahead on one player timeline. Only actual
+/// played-sample callbacks move the reading cursor; no word timing is invented.
 @MainActor final class ReaderNaturalSpeechPlayer: NSObject, ReaderSpeechSynthesizing {
     weak var delegate: (any AVSpeechSynthesizerDelegate)?
     var onOutputStateChange: (@MainActor (Bool) -> Void)?
@@ -26,129 +26,210 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
     private let pitch = AVAudioUnitTimePitch()
-    private var task: Task<Void, Never>?
+    private var connectedFormat: AVAudioFormat?
     private var retiredLoad: Task<Void, Never>?
+    private var loadTasks: [UUID: Task<Void, Never>] = [:]
     private var generation = UUID()
-    private var loadingID = UUID()
-    private var receivedRanges: Set<NSRange> = []
-    private var reloadOnResume = false
     private var utterance: AVSpeechUtterance?
-    private var queue: [NaturalNarrationClip] = []
-    private var current: NaturalNarrationClip?
-    private var file: AVAudioFile?
-    private var fileURL: URL?
+    private var active: Window?
+    private var next: Window?
+    private var scheduled: [AudioClip] = []
+    private var outputClip: AudioClip?
     private var paused = false
-    private var loadingFinished = false
-    private var firstSamplePlayed = false
 
-    override init() {
-        super.init(); engine.attach(player); engine.attach(pitch)
-    }
-    deinit {
-        task?.cancel()
-        if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
-    }
-    func speak(_ utterance: AVSpeechUtterance) {
-        _ = stopSpeaking(at: .immediate)
-        self.utterance = utterance; errorNotice = nil
-        guard let client, let selection else { fail("请先同步这本书，再使用自然朗读；系统声音可离线使用。"); return }
-        startLoading(client: client, selection: selection)
-    }
-    private func startLoading(client: any NaturalSpeechLoading, selection: NaturalNarrationSelection) {
-        let marker = generation, requestID = UUID(), voice = voiceID, layer = layer
-        let previous = retiredLoad; retiredLoad = nil
-        loadingID = requestID; reloadOnResume = false
-        task = Task { [weak self] in
-            do {
-                // Retire local work first. The client separately reconciles
-                // durable pending requests before any replacement generation.
-                await previous?.value
-                try Task.checkCancellation()
-                try await client.streamNaturalNarration(selection, voiceID: voice, requestID: requestID, layer: layer) { [weak self] clip in
-                    try Task.checkCancellation()
-                    await self?.enqueue(clip, generation: marker, loadingID: requestID)
-                }
-                guard let self, self.generation == marker, self.loadingID == requestID else { return }
-                self.loadingFinished = true; self.task = nil; self.finishIfNeeded()
-            } catch {
-                guard let self, self.generation == marker, self.loadingID == requestID, !Task.isCancelled else { return }
-                self.fail(error.localizedDescription)
-            }
+    @MainActor private final class Window {
+        let selection: NaturalNarrationSelection
+        let voice: String, layer: String
+        var task: Task<Void, Never>?
+        var loadingID = UUID()
+        var clips: [AudioClip] = []
+        var receivedRanges: Set<NSRange> = []
+        var finished = false
+        var error: String?
+        init(selection: NaturalNarrationSelection, voice: String, layer: String) {
+            self.selection = selection; self.voice = voice; self.layer = layer
+        }
+        func matches(_ other: NaturalNarrationSelection, voice: String, layer: String) -> Bool {
+            selection.identity == other.identity && selection.chapterID == other.chapterID
+                && selection.passageID == other.passageID && selection.sourceRange == other.sourceRange
+                && selection.expectedText == other.expectedText && selection.nativePlainText == other.nativePlainText
+                && self.voice == voice && self.layer == layer
         }
     }
+    private final class AudioClip {
+        let clip: NaturalNarrationClip
+        let file: AVAudioFile
+        let url: URL
+        var firstSamplePlayed = false
+        init(_ clip: NaturalNarrationClip) throws {
+            self.clip = clip
+            url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-natural-" + UUID().uuidString)
+                .appendingPathExtension(clip.mimeType == "audio/wav" ? "wav" : "mp3")
+            do {
+                try clip.bytes.write(to: url, options: .atomic)
+                file = try AVAudioFile(forReading: url)
+                guard file.length > 1, file.length <= AVAudioFramePosition(UInt32.max) else {
+                    throw LibraryError.invalid("声音文件尚未完整准备好。")
+                }
+            } catch { try? FileManager.default.removeItem(at: url); throw error }
+        }
+        deinit { try? FileManager.default.removeItem(at: url) }
+    }
+
+    override init() { super.init(); engine.attach(player); engine.attach(pitch) }
+    deinit { for task in loadTasks.values { task.cancel() } }
+
+    func speak(_ utterance: AVSpeechUtterance) { speak(utterance, continuing: false) }
+    func speak(_ utterance: AVSpeechUtterance, continuing: Bool) {
+        // Detach the exact prepared window before clearing any old playback.
+        // An in-progress request keeps its original identity on adoption.
+        let prepared = continuing && self.utterance == nil && scheduled.isEmpty
+            ? next.flatMap { window in selection.flatMap { window.matches($0, voice: voiceID, layer: layer) ? window : nil } } : nil
+        if prepared != nil { next = nil }
+        if let prepared {
+            retire(active); active = prepared; paused = false
+        } else {
+            _ = stopSpeaking(at: .immediate)
+        }
+        self.utterance = utterance; errorNotice = nil
+        guard let client, let selection, selection.expectedText == utterance.speechString else {
+            fail("请先同步这本书，再使用自然朗读；系统声音可离线使用。"); return
+        }
+        if active == nil { active = Window(selection: selection, voice: voiceID, layer: layer) }
+        guard let active else { return }
+        if let error = active.error { fail(error); return }
+        if active.task == nil, !active.finished { startLoading(active, client: client) }
+        scheduleAvailable(); finishIfNeeded()
+    }
+
+    /// One bounded lookahead is sufficient to overlap network preparation with
+    /// output. It starts only after the current stream releases its owner gate.
+    func prepareNext(_ selection: NaturalNarrationSelection, layer requestedLayer: String? = nil) {
+        let nextLayer = requestedLayer ?? layer
+        guard utterance != nil, !paused, let active,
+              !selection.expectedText.isEmpty, selection.expectedText.utf16.count <= 1000,
+              selection.identity == active.selection.identity else { return }
+        if next?.matches(selection, voice: voiceID, layer: nextLayer) != true {
+            retire(next); next = Window(selection: selection, voice: voiceID, layer: nextLayer)
+        }
+        prepareNextIfPossible()
+    }
+    func cancelPreparedNext() { retire(next); next = nil }
+
+    private func startLoading(_ window: Window, client: any NaturalSpeechLoading) {
+        let marker = generation, requestID = UUID(), previous = retiredLoad
+        retiredLoad = nil; window.loadingID = requestID
+        window.task = Task { [weak self] in
+            do {
+                // Cancelled work must settle first. The client then reconciles
+                // its durable unknown request before another paid submission.
+                await previous?.value
+                try Task.checkCancellation()
+                try await client.streamNaturalNarration(window.selection, voiceID: window.voice, requestID: requestID, layer: window.layer) { [weak self] clip in
+                    try Task.checkCancellation()
+                    try await self?.enqueue(clip, window: window, generation: marker, requestID: requestID)
+                }
+                guard let self, self.owns(window, generation: marker, requestID: requestID) else { return }
+                window.finished = true; window.task = nil; self.loadTasks[requestID] = nil
+                if self.active === window {
+                    self.prepareNextIfPossible(); self.finishIfNeeded()
+                }
+            } catch {
+                guard let self, self.owns(window, generation: marker, requestID: requestID), !Task.isCancelled else { return }
+                window.task = nil; self.loadTasks[requestID] = nil; window.error = error.localizedDescription
+                if self.active === window { self.fail(error.localizedDescription) }
+            }
+        }
+        loadTasks[requestID] = window.task
+    }
+    private func owns(_ window: Window, generation marker: UUID, requestID: UUID) -> Bool {
+        generation == marker && window.loadingID == requestID && (active === window || next === window)
+    }
+    private func prepareNextIfPossible() {
+        guard !paused, let active, active.finished, active.task == nil,
+              let next, next.task == nil, !next.finished, next.error == nil, let client else { return }
+        startLoading(next, client: client)
+    }
     @discardableResult func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool {
-        generation = UUID(); retirePreparation(); utterance = nil
+        generation = UUID(); retire(active); cancelPreparedNext(); active = nil; utterance = nil
         player.stop(); engine.stop(); engine.reset()
-        queue = []; receivedRanges = []; reloadOnResume = false; current = nil; file = nil; removeFile()
-        paused = false; loadingFinished = false; firstSamplePlayed = false; isOutputPlaying = false
+        scheduled = []; outputClip = nil; paused = false; isOutputPlaying = false
         return true
     }
     @discardableResult func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool {
         guard utterance != nil else { return false }
         paused = true; player.pause(); engine.pause(); isOutputPlaying = false
-        if !loadingFinished {
-            retirePreparation(); reloadOnResume = true
-        }
+        retire(active); retire(next)
         return true
     }
     func continueSpeaking() -> Bool {
         guard utterance != nil, paused else { return false }
         paused = false
-        if reloadOnResume, let client, let selection { startLoading(client: client, selection: selection) }
+        if let active, !active.finished, active.task == nil, let client { startLoading(active, client: client) }
         do {
-            if current != nil {
+            if !scheduled.isEmpty {
                 try engine.start(); player.play()
-                if firstSamplePlayed { publishCurrentBoundary() }
-            } else { startNext() }
+                if let outputClip, outputClip.firstSamplePlayed { publishBoundary(outputClip) }
+            }
+            scheduleAvailable(); prepareNextIfPossible(); finishIfNeeded()
             return true
         } catch { fail("自然朗读暂时无法播放，可切换系统声音继续。"); return false }
     }
-    private func enqueue(_ clip: NaturalNarrationClip, generation marker: UUID, loadingID requestID: UUID) {
-        guard generation == marker, loadingID == requestID, utterance != nil, receivedRanges.insert(clip.range).inserted else { return }
-        queue.append(clip)
-        if current == nil, !paused { startNext() }
+    private func enqueue(_ clip: NaturalNarrationClip, window: Window, generation marker: UUID, requestID: UUID) throws {
+        guard owns(window, generation: marker, requestID: requestID), !window.receivedRanges.contains(clip.range) else { return }
+        let prepared = try AudioClip(clip)
+        window.receivedRanges.insert(clip.range); window.clips.append(prepared)
+        if active === window { scheduleAvailable() }
     }
-    private func startNext() {
-        guard !paused, current == nil, utterance != nil else { return }
-        guard !queue.isEmpty else { finishIfNeeded(); return }
-        let clip = queue.removeFirst(), marker = generation
+    private func scheduleAvailable() {
+        guard !paused, let active, utterance != nil else { return }
         do {
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-natural-" + UUID().uuidString).appendingPathExtension(clip.mimeType == "audio/wav" ? "wav" : "mp3")
-            fileURL = url
-            try clip.bytes.write(to: url, options: .atomic)
-            let file = try AVAudioFile(forReading: url)
-            guard file.length > 1, file.length <= AVAudioFramePosition(UInt32.max) else { throw LibraryError.invalid("声音文件尚未完整准备好。") }
-            self.file = file; current = clip; firstSamplePlayed = false
-            engine.stop(); engine.disconnectNodeOutput(player); engine.disconnectNodeOutput(pitch)
-            engine.connect(player, to: pitch, format: file.processingFormat)
-            engine.connect(pitch, to: engine.mainMixerNode, format: file.processingFormat)
-            pitch.rate = playbackRate
-            player.scheduleSegment(file, startingFrame: 0, frameCount: 1, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self, self.generation == marker else { return }
-                    self.firstSamplePlayed = true
-                    if !self.paused { self.publishCurrentBoundary() }
+            while let item = active.clips.first {
+                let format = item.file.processingFormat
+                if connectedFormat?.isEqual(format) != true {
+                    // A route/provider format change is safe only after the
+                    // previous scheduled audio has actually finished.
+                    guard scheduled.isEmpty else { break }
+                    player.stop(); engine.stop()
+                    engine.disconnectNodeOutput(player); engine.disconnectNodeOutput(pitch)
+                    engine.connect(player, to: pitch, format: format)
+                    engine.connect(pitch, to: engine.mainMixerNode, format: format)
+                    connectedFormat = format
+                }
+                active.clips.removeFirst(); scheduled.append(item)
+                let marker = generation
+                pitch.rate = playbackRate
+                player.scheduleSegment(item.file, startingFrame: 0, frameCount: 1, at: nil, completionCallbackType: .dataPlayedBack) { [weak self, weak item] _ in
+                    Task { @MainActor [weak self, weak item] in
+                        guard let self, let item, self.generation == marker, self.scheduled.contains(where: { $0 === item }) else { return }
+                        item.firstSamplePlayed = true; self.outputClip = item
+                        if !self.paused { self.publishBoundary(item) }
+                    }
+                }
+                player.scheduleSegment(item.file, startingFrame: 1, frameCount: AVAudioFrameCount(item.file.length - 1), at: nil, completionCallbackType: .dataPlayedBack) { [weak self, weak item] _ in
+                    Task { @MainActor [weak self, weak item] in
+                        guard let self, let item, self.generation == marker else { return }
+                        self.scheduled.removeAll { $0 === item }
+                        if self.outputClip === item { self.outputClip = nil }
+                        if self.scheduled.isEmpty { self.isOutputPlaying = false }
+                        if !self.paused { self.scheduleAvailable(); self.finishIfNeeded() }
+                    }
                 }
             }
-            player.scheduleSegment(file, startingFrame: 1, frameCount: AVAudioFrameCount(file.length - 1), at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self, self.generation == marker else { return }
-                    self.current = nil; self.file = nil; self.isOutputPlaying = false; self.removeFile()
-                    if !self.paused { self.startNext() }
-                }
-            }
-            try engine.start(); player.play()
+            if !scheduled.isEmpty, !player.isPlaying { try engine.start(); player.play() }
         } catch { fail("自然朗读音频暂时无法播放，可重试或切换系统声音。") }
     }
-    private func publishCurrentBoundary() {
-        guard let current, let utterance else { return }
+    private func publishBoundary(_ item: AudioClip) {
+        guard let utterance else { return }
         isOutputPlaying = true
-        onProviderChange?(current.provider, current.model)
-        delegate?.speechSynthesizer?(callbackSynth, willSpeakRangeOfSpeechString: current.range, utterance: utterance)
+        onProviderChange?(item.clip.provider, item.clip.model)
+        delegate?.speechSynthesizer?(callbackSynth, willSpeakRangeOfSpeechString: item.clip.range, utterance: utterance)
     }
     private func finishIfNeeded() {
-        guard loadingFinished, queue.isEmpty, current == nil, !paused, let utterance else { return }
-        _ = stopSpeaking(at: .immediate)
+        guard let active, active.finished, active.clips.isEmpty, scheduled.isEmpty, !paused, let utterance else { return }
+        // Preserve the graph and one prepared window for automatic advance.
+        // Manual commands still stop both generation and queued output.
+        self.active = nil; self.utterance = nil; outputClip = nil; isOutputPlaying = false
         delegate?.speechSynthesizer?(callbackSynth, didFinish: utterance)
     }
     private func fail(_ message: String) {
@@ -156,14 +237,10 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         _ = stopSpeaking(at: .immediate); errorNotice = message
         delegate?.speechSynthesizer?(callbackSynth, didCancel: utterance)
     }
-    private func removeFile() {
-        if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
-        fileURL = nil
-    }
-    private func retirePreparation() {
-        loadingID = UUID()
-        guard let pending = task else { return }
-        task = nil; pending.cancel()
+    private func retire(_ window: Window?) {
+        guard let window, let pending = window.task else { return }
+        loadTasks[window.loadingID] = nil
+        window.loadingID = UUID(); window.task = nil; pending.cancel()
         let previous = retiredLoad
         retiredLoad = Task { await previous?.value; await pending.value }
     }

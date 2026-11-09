@@ -6,6 +6,51 @@ public struct PendingChatVoiceCapture: Sendable {
     public let metadata: Data
 }
 
+public struct CloudChatVoiceTranscription: Codable, Equatable, Sendable {
+    public let available: Bool
+    public let text: String?
+    public let provider: String?
+    public let model: String?
+    public init(available: Bool, text: String? = nil, provider: String? = nil, model: String? = nil) {
+        self.available = available; self.text = text; self.provider = provider; self.model = model
+    }
+}
+
+/// A local Speech preview is provisional until the configured cloud recognizer
+/// resolves. Persist this fence alongside the original, including across relaunch.
+public struct ChatVoiceTranscription: Codable, Equatable, Sendable {
+    public enum Status: String, Codable, Sendable { case pending, completed, unavailable, failed }
+    public private(set) var status: Status = .pending
+    public let originalDraft: String
+    public var fallbackText: String?
+    public private(set) var requiresCloud: Bool?
+    public private(set) var localFallbackSelected: Bool?
+    public let localFinalizationRequired: Bool?
+    public var canSend: Bool { status == .completed || status == .unavailable }
+    public init(originalDraft: String, requiresCloud: Bool = false, localFinalizationRequired: Bool = false) {
+        self.originalDraft = originalDraft; self.requiresCloud = requiresCloud; self.localFinalizationRequired = localFinalizationRequired
+    }
+    public mutating func requireCloud() { requiresCloud = true; localFallbackSelected = false }
+    public mutating func selectLocalFallback() throws {
+        guard requiresCloud != true else { throw LibraryError.invalid("在线识别暂不可用，原录音已保留，尚未发送。") }
+        localFallbackSelected = true
+    }
+    public mutating func markFailed() { status = .failed; if localFallbackSelected != true { requiresCloud = true } }
+    public mutating func retry() { status = .pending }
+    public mutating func resolve(_ result: CloudChatVoiceTranscription, fallback: String) throws -> String {
+        if !result.available {
+            guard requiresCloud != true else { throw LibraryError.invalid("在线识别暂不可用，原录音已保留，尚未发送。") }
+            status = .unavailable; return fallback
+        }
+        guard let text = result.text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              result.provider == "doubao", result.model == "volc.seedasr.sauc.duration" else {
+            throw LibraryError.invalid("语音识别回执无法核对，原录音已保留。")
+        }
+        status = .completed; requiresCloud = true
+        return [originalDraft, text.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+}
+
 /// The original recording and its editable transcript have separate identities.
 public struct ChatVoiceReceipt: Codable, Equatable, Sendable, Identifiable {
     public let id: String
@@ -99,6 +144,28 @@ extension OfflineLibrary {
 }
 
 extension CloudLibraryClient {
+    public func chatVoiceTranscriptionAvailable(ownerID: String) async throws -> Bool {
+        do {
+            let value = try JSONDecoder().decode(CloudChatVoiceTranscription.self, from: await data(path: "/api/library/voice-transcription-capabilities", ownerID: ownerID, timeout: 15))
+            return value.available
+        } catch let error as CloudRequestError where error.status == 404 {
+            // Existing self-hosted/rolling-release servers lack this GET route.
+            // Only absence selects local recognition; auth/service failures stay errors.
+            return false
+        }
+    }
+    public func transcribeChatVoice(_ receipt: ChatVoiceReceipt, wav: Data, ownerID: String) async throws -> CloudChatVoiceTranscription {
+        let marker = try readingDownloadGeneration(ownerID: ownerID)
+        guard receipt.isValid, !wav.isEmpty, wav.count <= 3 * 1024 * 1024 else { throw LibraryError.invalid("这段录音暂不支持自动识别，原录音已保留。") }
+        let body = try CloudJSON.encode(["sourceSha256": .string(receipt.sha256), "audio": .string(wav.base64EncodedString())])
+        let result = try JSONDecoder().decode(CloudChatVoiceTranscription.self, from: await data(path: "/api/library/chat-voice/" + receipt.id + "/transcription", method: "POST", body: body, ownerID: ownerID, timeout: 90))
+        try validateReadingDownload(ownerID: ownerID, generation: marker)
+        if result.available {
+            guard result.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
+                  result.provider == "doubao", result.model == "volc.seedasr.sauc.duration" else { throw LibraryError.invalid("语音识别回执无法核对，原录音已保留。") }
+        }
+        return result
+    }
     public func uploadChatVoice(_ receipt: ChatVoiceReceipt, source: URL, ownerID: String) async throws -> ChatVoiceReceipt {
         let marker = try readingDownloadGeneration(ownerID: ownerID)
         guard receipt.isValid, try Disk.size(source) == receipt.bytes, try Disk.hashFile(source) == receipt.sha256 else { throw LibraryError.invalid("语音原件无法核对。") }

@@ -8,6 +8,7 @@ struct ChatRecordedVoice: Codable {
     let url: URL
     let durationMs: Int
     let transcript: String
+    var transcription: ChatVoiceTranscription? = nil
 }
 
 /// Session retirement belongs to the latest explicit Chat audio intent.
@@ -77,24 +78,28 @@ final class ChatSpeechRecorder {
     @ObservationIgnored private var inputMeter: VoiceInputLevelMeter?
     @ObservationIgnored private var audioLease: ChatAudioSessionLease?
     @ObservationIgnored private var update: ((String) -> Void)?
+    @ObservationIgnored private var originalDraft = ""
+    @ObservationIgnored private var cloudRecognitionExpected = false
 
     func start(draft: String, update: @escaping (String) -> Void) async {
         await start(draft: draft, contextualStrings: [], update: update)
     }
 
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
+        await start(draft: draft, contextualStrings: contextualStrings, cloud: nil, update: update)
+    }
+
+    func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async {
         guard !isActive else { return }
         let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil; inputLevel = 0
         audioLease = ChatAudioSessionLease()
         audioIntentRevision = audioLease?.intentRevision
         NotificationCenter.default.post(name: .leafhourChatMicrophoneWillStart, object: nil)
-        composition.begin(draft: draft); self.update = update
-        let authorization = await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
-        }
-        guard identity == marker else { return }
-        guard audioLease?.isCurrent == true else { _ = cancel(); return }
-        guard authorization == .authorized else { fail("请在系统设置中允许语音识别，仍可继续打字。", marker: marker); return }
+        composition.begin(draft: draft); self.update = update; originalDraft = draft
+        // Capture never waits on network or Speech permission. Only an already
+        // authorized recognizer supplies an optional provisional preview.
+        cloudRecognitionExpected = cloud != nil
+        let authorization = SFSpeechRecognizer.authorizationStatus()
         let permitted = await withCheckedContinuation { continuation in
             AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
         }
@@ -104,16 +109,14 @@ final class ChatSpeechRecorder {
         // Locale.current may be en-SG while the user's effective App language
         // is Chinese. Locale.preferredLanguages also respects per-App overrides.
         let preferredLanguages = Locale.preferredLanguages + Bundle.main.preferredLocalizations
-        guard let localeID = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferredLanguages,
+        let localeID = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferredLanguages,
                   supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
-              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeID)), recognizer.isAvailable else {
-            fail("系统语音识别暂不可用，请稍后再试。", marker: marker); return
-        }
+            recognizer = localeID.flatMap { SFSpeechRecognizer(locale: Locale(identifier: $0)) }
         do {
             try audioLease?.activate(category: .playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
             let engine = AVAudioEngine(), request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true; request.addsPunctuation = true
-            request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
+            request.requiresOnDeviceRecognition = recognizer?.supportsOnDeviceRecognition == true
             request.taskHint = .dictation
             request.contextualStrings = VoiceRecognitionSettings.contextualStrings(contextualStrings)
             let input = engine.inputNode, format = input.outputFormat(forBus: 0)
@@ -121,10 +124,11 @@ final class ChatSpeechRecorder {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-voice-" + marker.uuidString + ".caf")
             let file = try AVAudioFile(forWriting: url, settings: format.settings)
             let meter = VoiceInputLevelMeter(), finalizer = VoiceRecognitionFinalizer()
-            self.engine = engine; self.request = request; self.file = file; self.url = url
+            let previewRequest = authorization == .authorized && recognizer?.isAvailable == true ? request : nil
+            self.engine = engine; self.request = previewRequest; self.file = file; self.url = url
             self.inputMeter = meter; self.finalizer = finalizer
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-                request.append(buffer)
+                previewRequest?.append(buffer)
                 do { try file.write(from: buffer) }
                 catch { Task { @MainActor [weak self] in self?.fail("录音未能保存，已识别文字留在草稿中，尚未发送。", marker: marker) } }
                 if let level = meter.sample(rootMeanSquare: Self.rootMeanSquare(buffer), at: ProcessInfo.processInfo.systemUptime) {
@@ -134,21 +138,27 @@ final class ChatSpeechRecorder {
                     }
                 }
             }
-            task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
-                Task { @MainActor in
-                    guard let self, self.identity == marker else { return }
-                    if let result {
-                        self.transcript = result.bestTranscription.formattedString
-                        self.update?(self.composition.transcribe(self.transcript))
-                    }
-                    if result?.isFinal == true || failure != nil {
-                        finalizer.complete()
-                        if failure != nil && self.recording { self.error = "文字识别暂时中断，录音仍在继续。" }
-                    }
-                }
-            }
             engine.prepare(); try engine.start()
             started = Date(); startedAt = started; preparing = false; recording = true
+            // Cloud capture never asks for or waits on Speech permission. An
+            // already-authorized Apple recognizer may provide provisional text.
+            if authorization == .authorized, let recognizer, recognizer.isAvailable {
+                task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
+                    Task { @MainActor in
+                        guard let self, self.identity == marker else { return }
+                        if let result {
+                            self.transcript = result.bestTranscription.formattedString
+                            self.update?(self.composition.transcribe(self.transcript))
+                        }
+                        if result?.isFinal == true || failure != nil {
+                            finalizer.complete()
+                            if failure != nil && self.recording { self.error = "文字识别暂时中断，录音仍在继续。" }
+                        }
+                    }
+                }
+            } else {
+                finalizer.complete()
+            }
         } catch is CancellationError { _ = cancel() }
         catch { fail(error.localizedDescription, marker: marker) }
     }
@@ -158,6 +168,7 @@ final class ChatSpeechRecorder {
         let marker = identity, duration = max(1, Int(Date().timeIntervalSince(started) * 1000))
         recording = false; finishing = true
         stopCapture(); request?.endAudio(); task?.finish()
+        if cloudRecognitionExpected { finalizer?.complete() }
         do { try await finalizer?.wait() }
         catch {
             if identity == marker { _ = cancel() }
@@ -172,7 +183,7 @@ final class ChatSpeechRecorder {
         // final callback. It no longer owns the composer's draft after handoff.
         identity = UUID(); update = nil
         releaseAudio(); finishing = false; self.url = nil; startedAt = nil
-        return ChatRecordedVoice(id: marker, url: url, durationMs: duration, transcript: transcript)
+        return ChatRecordedVoice(id: marker, url: url, durationMs: duration, transcript: transcript, transcription: ChatVoiceTranscription(originalDraft: originalDraft, localFinalizationRequired: true))
     }
 
     @discardableResult func cancel() -> String {
@@ -212,5 +223,60 @@ final class ChatSpeechRecorder {
     private func releaseAudio() {
         task?.cancel(); task = nil; request = nil
         audioLease?.release(); audioLease = nil
+    }
+
+    /// Used only after the server explicitly reports that cloud ASR is not
+    /// configured. Permission UI can no longer interrupt the original capture.
+    static func transcribeRetainedOriginal(_ original: URL) async throws -> String {
+        let authorization = await withCheckedContinuation { continuation in
+            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+        }
+        try Task.checkCancellation()
+        guard authorization == .authorized else { throw LibraryError.invalid("在线识别未配置，请在系统设置中允许语音识别后重试；原录音已保留。") }
+        let preferred = Locale.preferredLanguages + Bundle.main.preferredLocalizations
+        guard let locale = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferred,
+                  supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
+              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable else {
+            throw LibraryError.invalid("系统语音识别暂不可用，原录音已保留。")
+        }
+        return try await ChatAppleFileTranscription().recognize(original, with: recognizer)
+    }
+}
+
+/// File recognition has no microphone/audio-session ownership. Its single
+/// continuation retires on final text, failure, timeout or cancellation.
+/// Source: https://developer.apple.com/documentation/speech/sfspeechurlrecognitionrequest
+@MainActor private final class ChatAppleFileTranscription {
+    private var task: SFSpeechRecognitionTask?
+    private var waiter: CheckedContinuation<String, Error>?
+    private var timeout: Task<Void, Never>?
+    func recognize(_ original: URL, with recognizer: SFSpeechRecognizer) async throws -> String {
+        try Task.checkCancellation()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                waiter = continuation
+                let request = SFSpeechURLRecognitionRequest(url: original)
+                request.shouldReportPartialResults = false; request.addsPunctuation = true
+                request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition; request.taskHint = .dictation
+                task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+                    Task { @MainActor in
+                        if let result, result.isFinal {
+                            let text = result.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
+                            self?.complete(text.isEmpty ? .failure(LibraryError.invalid("未识别到内容，原录音已保留。")) : .success(text))
+                        } else if let error { self?.complete(.failure(error)) }
+                    }
+                }
+                timeout = Task { [weak self] in
+                    do { try await Task.sleep(for: .seconds(45)) }
+                    catch { return }
+                    self?.complete(.failure(LibraryError.invalid("系统识别尚未完成，原录音已保留，可稍后重试。")))
+                }
+            }
+        } onCancel: { Task { @MainActor [weak self] in self?.complete(.failure(CancellationError())) } }
+    }
+    private func complete(_ result: Result<String, Error>) {
+        guard let waiter else { return }; self.waiter = nil
+        timeout?.cancel(); timeout = nil; task?.cancel(); task = nil
+        waiter.resume(with: result)
     }
 }

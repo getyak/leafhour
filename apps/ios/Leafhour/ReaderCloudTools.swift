@@ -24,6 +24,7 @@ struct ReaderConversationTurn: Identifiable, Codable {
     var replyTo: ReaderMessageReference? = nil
     var contentVersion: String? = nil
     var sourceRefs: [CloudJSON]? = nil
+    var generatedImages: [ChatGeneratedImage]? = nil
     var followUps: [ChatFollowUp]? = nil
     var guideContext: ChatGuideContext? = nil
     var followUpSuggestions: [ChatFollowUp] {
@@ -87,6 +88,7 @@ private struct ReaderConversationDraft: Codable {
     var quickReadID: String? = nil
     var quickVoice: ReaderQuickVoiceDraft? = nil
     var quickVoiceOutbox: [ReaderQuickVoiceDraft]? = nil
+    var voiceTranscription: ChatVoiceTranscription? = nil
 }
 
 /// Read-only loading is separate from the explicitly confirmed generation path.
@@ -113,6 +115,7 @@ final class ReaderCloudTools {
     private var quickRetaining = false
     @ObservationIgnored private var quickVoiceCloud: CloudLibraryClient?
     @ObservationIgnored private var quickVoiceSourceIsValid: (() -> Bool)?
+    @ObservationIgnored private var voiceTranscriptionsInFlight = Set<String>()
     func configureQuickVoiceSource(_ session: ReaderSession) {
         let bookID = session.book.id, version = session.book.sourceVersion
         let verified = !session.packageVerificationPending && session.packageVerificationError == nil
@@ -181,7 +184,9 @@ final class ReaderCloudTools {
         setMessageReaction(turnID: turnID, role: role, emoji: "👍")
     }
     var question = "" { didSet { queueDraftSave() } }
-    var pendingVoice: ChatVoiceReceipt? { didSet { queueDraftSave() } }
+    var pendingVoice: ChatVoiceReceipt? { didSet { if pendingVoice == nil { pendingVoiceTranscription = nil }; queueDraftSave() } }
+    private(set) var pendingVoiceTranscription: ChatVoiceTranscription? { didSet { queueDraftSave() } }
+    var canSubmitVoice: Bool { pendingVoice == nil || pendingVoiceTranscription?.canSend != false }
     var scope = "book"
     var scopeRevision = 0
     var conversationAvailable = false
@@ -305,7 +310,7 @@ final class ReaderCloudTools {
                     if !quickVoiceOutbox.contains(where: { $0.id == voice.id }) { quickVoiceOutbox.append(voice) }
                 }
                 if retry == nil { retry = draft.retry }
-                if pendingVoice == nil { pendingVoice = draft.voice }
+                if pendingVoice == nil { pendingVoice = draft.voice; pendingVoiceTranscription = draft.voiceTranscription }
             }
             draftReady = true; draftError = nil; queueDraftSave()
         } catch { draftError = "草稿暂时无法读取，原文件已保留。" }
@@ -320,7 +325,7 @@ final class ReaderCloudTools {
     }
     private func queueDraftSave() {
         guard draftReady, let identity = draftBook, let library else { return }
-        let snapshot = ReaderConversationDraft(question: question, retry: retry?.action == "conversation" ? retry : nil, context: chatContext, voice: pendingVoice, contextPinned: contextPinned, quoteRemoved: chatQuoteRemoved, pendingContext: pendingChatContext, turns: turns, messageReference: pendingMessageReference, likedMessages: likedMessages, messageReactions: messageReactions, quickTargetID: quickTargetID, quickReadID: quickReadID, quickVoice: quickVoiceDraft, quickVoiceOutbox: quickVoiceOutbox), previous = draftWriting
+        let snapshot = ReaderConversationDraft(question: question, retry: retry?.action == "conversation" ? retry : nil, context: chatContext, voice: pendingVoice, contextPinned: contextPinned, quoteRemoved: chatQuoteRemoved, pendingContext: pendingChatContext, turns: turns, messageReference: pendingMessageReference, likedMessages: likedMessages, messageReactions: messageReactions, quickTargetID: quickTargetID, quickReadID: quickReadID, quickVoice: quickVoiceDraft, quickVoiceOutbox: quickVoiceOutbox, voiceTranscription: pendingVoiceTranscription), previous = draftWriting
         let storageBookID = draftNamespace ?? identity.bookID
         draftWriting = Task {
             await previous?.value
@@ -564,8 +569,20 @@ final class ReaderCloudTools {
         turns = (value["turns"] as? [[String: Any]] ?? []).compactMap { turn in
             guard let id = turn["id"] as? String else { return nil }
             let answer = turn["answer"] as? [String: Any]
-            return ReaderConversationTurn(id: id, question: turn["text"] as? String ?? "", answer: answer?["summary"] as? String, status: turn["status"] as? String ?? "failed", voice: Self.voiceReceipt(turn["voice"]), quote: Self.readTurnQuote(turn["quote"]), replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: turn["contentVersion"] as? String, sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]))
+            return ReaderConversationTurn(id: id, question: turn["text"] as? String ?? "", answer: answer?["summary"] as? String, status: turn["status"] as? String ?? "failed", voice: Self.voiceReceipt(turn["voice"]), quote: Self.readTurnQuote(turn["quote"]), replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: turn["contentVersion"] as? String, sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(turn["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]))
         }
+    }
+    private static func generatedImages(_ value: Any?) -> [ChatGeneratedImage]? {
+        guard let value, JSONSerialization.isValidJSONObject(value), let bytes = try? JSONSerialization.data(withJSONObject: value),
+              let images = try? JSONDecoder().decode([ChatGeneratedImage].self, from: bytes), images.count <= 1,
+              images.allSatisfy(\.isValid) else { return nil }
+        return images
+    }
+    func generatedImageData(_ image: ChatGeneratedImage, cloud: CloudLibraryClient?) async throws -> Data {
+        guard image.isValid, let owner = captureOwnerID, let cloud else { throw CancellationError() }
+        let bytes = try await cloud.data(path: image.url, ownerID: owner)
+        guard captureOwnerID == owner else { throw CancellationError() }
+        return try image.verified(bytes)
     }
     private static func voiceReceipt(_ value: Any?) -> ChatVoiceReceipt? {
         guard let value, JSONSerialization.isValidJSONObject(value), let data = try? JSONSerialization.data(withJSONObject: value),
@@ -594,7 +611,7 @@ final class ReaderCloudTools {
                 }
                 if pending.context.book.sourceVersion == session.book.sourceVersion,
                    pending.context.book.cloud?.contentVersion == session.book.cloud?.contentVersion { pending.context.book = session.book }
-                pending.recording = ChatRecordedVoice(id: row.id, url: row.source, durationMs: pending.recording.durationMs, transcript: pending.recording.transcript)
+                pending.recording = ChatRecordedVoice(id: row.id, url: row.source, durationMs: pending.recording.durationMs, transcript: pending.recording.transcript, transcription: pending.recording.transcription)
                 pendingQuickRecording = pending; break
             }
         } catch { self.error = "待归档的原录音尚未读取，请保留数据后重试。" }
@@ -624,7 +641,7 @@ final class ReaderCloudTools {
                 let answer = row["answer"] as? [String: Any]
                 turns[index] = ReaderConversationTurn(id: id, question: turns[index].question, answer: answer?["summary"] as? String,
                     status: status, voice: turns[index].voice, quote: turns[index].quote, replyTo: turns[index].replyTo, contentVersion: turns[index].contentVersion,
-                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), followUps: Self.suppliedFollowUps(answer?["followUps"]))
+                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(row["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]))
             }
             if status == "completed" {
                 retry = nil; error = nil
@@ -650,7 +667,7 @@ final class ReaderCloudTools {
         do {
             let pending = try JSONEncoder().encode(ReaderPendingQuickRecording(recording: recording, context: context, sendAfterRetention: send))
             let staged = try await library.stageChatVoiceCapture(recording.url, id: recording.id, ownerID: context.ownerID, metadata: pending)
-            pendingQuickRecording?.recording = ChatRecordedVoice(id: recording.id, url: staged, durationMs: recording.durationMs, transcript: recording.transcript)
+            pendingQuickRecording?.recording = ChatRecordedVoice(id: recording.id, url: staged, durationMs: recording.durationMs, transcript: recording.transcript, transcription: recording.transcription)
             if staged.standardizedFileURL != recording.url.standardizedFileURL { try? FileManager.default.removeItem(at: recording.url) }
         } catch { self.error = "原录音尚未归档，可点开 AI 导出后重试。"; return }
         guard let cloud, let owner = await cloud.activeAccount()?.id, owner == context.ownerID else { error = "账号已变化，原录音已保留，尚未提交。"; return }
@@ -674,8 +691,10 @@ final class ReaderCloudTools {
         do {
             guard let pending = pendingQuickRecording else { return }
             let voice = try await library.retainChatVoice(pending.recording.url, id: recording.id, ownerID: owner, durationMs: recording.durationMs)
-            let automatic = send && !recording.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            let newDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: recording.transcript, sendAfterRetention: automatic)
+            let automatic = send && (recording.transcription != nil || !recording.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            var transcription = recording.transcription
+            transcription?.fallbackText = recording.transcript
+            let newDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: transcription?.originalDraft ?? recording.transcript, sendAfterRetention: automatic, transcription: transcription)
             if let saved = quickVoiceOutbox.first(where: { $0.id == captureID }) ?? (quickVoiceDraft?.id == captureID ? quickVoiceDraft : nil) {
                 guard saved.voice == voice, saved.context == target else { throw LibraryError.invalid("已有录音回执不一致，原件仍保留。") }
                 if automatic, !quickVoiceOutbox.contains(where: { $0.id == captureID }) {
@@ -693,11 +712,18 @@ final class ReaderCloudTools {
             try await library.removeStagedChatVoiceCapture(id: recording.id, ownerID: owner)
             pendingQuickRecording = nil; quickRetaining = false
             if retry == nil { error = nil }
+            if recording.transcription != nil {
+                guard await resolveQuickVoiceTranscription(captureID, cloud: cloud) else { return }
+            }
             if automatic { await sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
         } catch { self.error = error.localizedDescription }
     }
 
     func sendQueuedVoice(_ id: String, cloud: CloudLibraryClient?) async {
+        let transcription = quickVoiceOutbox.first(where: { $0.id == id })?.transcription ?? (quickVoiceDraft?.id == id ? quickVoiceDraft?.transcription : nil)
+        if transcription?.canSend == false {
+            guard await resolveQuickVoiceTranscription(id, cloud: cloud) else { return }
+        }
         if let index = quickVoiceOutbox.firstIndex(where: { $0.id == id }), !quickVoiceOutbox[index].text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             quickVoiceOutbox[index].sendAfterRetention = true; queueDraftSave()
             guard await flushConversationDraft() else { return }
@@ -708,13 +734,14 @@ final class ReaderCloudTools {
     func sendQuickVoiceDraft(cloud: CloudLibraryClient?, includeRetainedDraft: Bool = true) async {
         guard let cloud, !quickSubmitting, !generating, !loading, retry == nil else { return }
         guard quickVoiceSourceIsValid?() != false else { return }
-        guard quickVoiceOutbox.contains(where: { $0.sendAfterRetention == true }) ||
-                (includeRetainedDraft && quickVoiceDraft?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false) else { return }
+        guard quickVoiceOutbox.contains(where: { $0.sendAfterRetention == true && $0.transcription?.canSend != false }) ||
+                (includeRetainedDraft && quickVoiceDraft?.transcription?.canSend != false && quickVoiceDraft?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false) else { return }
         quickSubmitting = true
         let lease = ReaderQuickBackgroundLease(); lease.begin()
         defer { quickSubmitting = false; lease.end(); queueDraftSave() }
         while !Task.isCancelled, !generating, !loading, retry == nil,
-              let draft = quickVoiceOutbox.first(where: { $0.sendAfterRetention == true }) ?? (includeRetainedDraft ? quickVoiceDraft : nil),
+              let draft = quickVoiceOutbox.first(where: { $0.sendAfterRetention == true && $0.transcription?.canSend != false }) ?? (includeRetainedDraft ? quickVoiceDraft : nil),
+              draft.transcription?.canSend != false,
               !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             guard draftBook?.ownerID == draft.context.identity.ownerID, draftBook?.bookID == draft.context.identity.bookID,
                   draftBook?.contentVersion == draft.context.identity.contentVersion else {
@@ -756,13 +783,106 @@ final class ReaderCloudTools {
         return turns.first { $0.id == draft.id }
     }
 
-    func attachVoice(_ recording: ChatRecordedVoice) async throws {
+    func attachVoice(_ recording: ChatRecordedVoice, cloud: CloudLibraryClient? = nil) async throws {
         guard let identity = draftBook, let library else { throw LibraryError.invalid("请先进入自己的书房，录音仍保留在此设备。") }
         let receipt = try await library.retainChatVoice(recording.url, id: recording.id, ownerID: identity.ownerID, durationMs: recording.durationMs)
+        guard draftBook == identity else { throw LibraryError.invalid("账号或书籍已变化，原录音已保留，尚未发送。") }
         pendingVoice = receipt
-        question = recording.transcript
+        pendingVoiceTranscription = recording.transcription
+        pendingVoiceTranscription?.fallbackText = recording.transcript
+        question = recording.transcription?.originalDraft ?? recording.transcript
         guard await flushConversationDraft() else { throw LibraryError.invalid("录音已保留，文字草稿尚未保存，请重试。") }
         try? FileManager.default.removeItem(at: recording.url)
+        if recording.transcription != nil { try await retryPendingVoiceTranscription(cloud: cloud) }
+    }
+
+    func retryPendingVoiceTranscription(cloud: CloudLibraryClient?) async throws {
+        guard let identity = draftBook, let voice = pendingVoice, var state = pendingVoiceTranscription,
+              !state.canSend, let library else { return }
+        guard !voiceTranscriptionsInFlight.contains(voice.id) else { throw LibraryError.invalid("正在识别这段录音，请稍候。") }
+        voiceTranscriptionsInFlight.insert(voice.id); defer { voiceTranscriptionsInFlight.remove(voice.id) }
+        state.retry(); pendingVoiceTranscription = state
+        guard await flushConversationDraft() else { throw LibraryError.invalid("录音已保留，识别状态尚未保存。") }
+        do {
+            let original = try await library.chatVoiceURL(voice, ownerID: identity.ownerID)
+            let (text, resolved) = try await transcribeRetainedVoice(voice, original: original, state: state, cloud: cloud, ownerID: identity.ownerID) { required in
+                guard self.draftBook == identity, self.pendingVoice == voice else { return false }
+                self.pendingVoiceTranscription = required
+                return await self.flushConversationDraft()
+            }
+            guard draftBook == identity, pendingVoice == voice else { throw CancellationError() }
+            question = text; pendingVoiceTranscription = resolved
+            guard await flushConversationDraft() else { throw LibraryError.invalid("识别文字尚未保存，原录音已保留。") }
+        } catch {
+            if draftBook == identity, pendingVoice == voice {
+                state = pendingVoiceTranscription ?? state; state.markFailed(); pendingVoiceTranscription = state; question = state.originalDraft
+                _ = await flushConversationDraft()
+            }
+            throw error
+        }
+    }
+
+    private func transcribeRetainedVoice(_ voice: ChatVoiceReceipt, original: URL, state: ChatVoiceTranscription, cloud: CloudLibraryClient?, ownerID: String, checkpoint: (ChatVoiceTranscription) async -> Bool) async throws -> (String, ChatVoiceTranscription) {
+        guard let cloud, await cloud.activeAccount()?.id == ownerID else { throw LibraryError.invalid("请连接原账号后重试识别，原录音已保留。") }
+        var resolved = state
+        let available = try await cloud.chatVoiceTranscriptionAvailable(ownerID: ownerID)
+        let result: CloudChatVoiceTranscription
+        var fallback = state.fallbackText ?? state.originalDraft
+        if available {
+            resolved.requireCloud()
+            guard await checkpoint(resolved) else { throw LibraryError.invalid("识别状态尚未保存，原录音已保留。") }
+            _ = try await cloud.uploadChatVoice(voice, source: original, ownerID: ownerID)
+            let wav = try await Task.detached(priority: .userInitiated) { try ChatVoiceWAV.convert(original) }.value
+            try Task.checkCancellation()
+            result = try await cloud.transcribeChatVoice(voice, wav: wav, ownerID: ownerID)
+        } else {
+            try resolved.selectLocalFallback()
+            guard await checkpoint(resolved) else { throw LibraryError.invalid("识别状态尚未保存，原录音已保留。") }
+            if resolved.localFinalizationRequired == true {
+                let text = try await ChatSpeechRecorder.transcribeRetainedOriginal(original)
+                fallback = [resolved.originalDraft, text].filter { !$0.isEmpty }.joined(separator: "\n")
+            }
+            result = CloudChatVoiceTranscription(available: false)
+        }
+        try Task.checkCancellation()
+        guard await cloud.activeAccount()?.id == ownerID else { throw LibraryError.invalid("账号已变化，原录音已保留，尚未发送。") }
+        let text = try resolved.resolve(result, fallback: fallback)
+        return (text, resolved)
+    }
+
+    private func resolveQuickVoiceTranscription(_ id: String, cloud: CloudLibraryClient?) async -> Bool {
+        guard !voiceTranscriptionsInFlight.contains(id), let library,
+              let draft = quickVoiceOutbox.first(where: { $0.id == id }) ?? (quickVoiceDraft?.id == id ? quickVoiceDraft : nil),
+              var state = draft.transcription else { return false }
+        guard !state.canSend else { return true }
+        voiceTranscriptionsInFlight.insert(id); defer { voiceTranscriptionsInFlight.remove(id) }
+        do {
+            let original = try await library.chatVoiceURL(draft.voice, ownerID: draft.context.identity.ownerID)
+            let (text, resolved) = try await transcribeRetainedVoice(draft.voice, original: original, state: state, cloud: cloud, ownerID: draft.context.identity.ownerID) { required in
+                guard self.draftBook == draft.context.identity else { return false }
+                if let index = self.quickVoiceOutbox.firstIndex(where: { $0.id == id }) { self.quickVoiceOutbox[index].transcription = required }
+                else if self.quickVoiceDraft?.id == id { self.quickVoiceDraft?.transcription = required }
+                else { return false }
+                self.queueDraftSave(); return await self.flushConversationDraft()
+            }
+            guard draftBook == draft.context.identity else { return false }
+            if let index = quickVoiceOutbox.firstIndex(where: { $0.id == id && $0.voice == draft.voice }) {
+                quickVoiceOutbox[index].text = text; quickVoiceOutbox[index].transcription = resolved
+                if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { quickVoiceOutbox[index].sendAfterRetention = false }
+            } else if quickVoiceDraft?.id == id { quickVoiceDraft?.text = text; quickVoiceDraft?.transcription = resolved }
+            else { return false }
+            queueDraftSave(); return await flushConversationDraft()
+        } catch {
+            if draftBook == draft.context.identity {
+                state = quickVoiceOutbox.first(where: { $0.id == id })?.transcription ?? (quickVoiceDraft?.id == id ? quickVoiceDraft?.transcription : nil) ?? state
+                state.markFailed()
+                if let index = quickVoiceOutbox.firstIndex(where: { $0.id == id }) {
+                    quickVoiceOutbox[index].transcription = state; quickVoiceOutbox[index].sendAfterRetention = false
+                } else if quickVoiceDraft?.id == id { quickVoiceDraft?.transcription = state; quickVoiceDraft?.sendAfterRetention = false }
+                self.error = "语音识别未完成，原录音已保留，尚未发送。"; queueDraftSave(); _ = await flushConversationDraft()
+            }
+            return false
+        }
     }
     func retainUnrecognizedVoice() async {
         guard let voice = pendingVoice, let identity = draftBook else { return }
@@ -801,6 +921,7 @@ final class ReaderCloudTools {
     }
     private func prepareRequest(_ action: String, identity: CloudBookIdentity, passageID: String, original: String, selection: SelectedQuote? = nil, cloud: CloudLibraryClient, languages: BookTranslationSettings? = nil, detectedSource: ReadingLanguage? = nil, resuming: ReaderGenerationConsent? = nil, frozenText: String? = nil, frozenVoice: ChatVoiceReceipt? = nil, quickRequestID: String? = nil, frozenReference: ReaderMessageReference? = nil, frozenGuide: ChatGuideContext? = nil, preserveComposer: Bool = false) async {
         guard !generating, !loading else { return }
+        guard action != "conversation" || preserveComposer || resuming != nil || canSubmitVoice else { error = "语音识别尚未完成，原录音已保留。"; return }
         guard retry == nil || retry?.id == resuming?.id else { error = "上一次请求的结果尚待确认，请先重试查看本次结果。"; return }
         error = nil; loading = true
         if action == "conversation" { preparingConversation = true }
@@ -1037,7 +1158,7 @@ final class ReaderCloudTools {
                     voice: Self.voiceReceipt(value["voice"]) ?? index.flatMap { turns[$0].voice }, quote: Self.readTurnQuote(value["quote"]) ?? index.flatMap { turns[$0].quote },
                     replyTo: Self.readMessageReference(value["replyTo"]) ?? index.flatMap { turns[$0].replyTo },
                     contentVersion: value["contentVersion"] as? String ?? submitted["contentVersion"] as? String ?? index.flatMap { turns[$0].contentVersion },
-                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]))
+                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]))
                 if let index { turns[index] = turn } else { turns.append(turn) }
                 responseText = ""
                 if status == "running" { error = "回答仍在处理中，可稍后重试查看本次结果。"; return }

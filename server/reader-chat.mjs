@@ -1,3 +1,4 @@
+import {chatImageIntent} from './chat-image-intent.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
 import {normalizeChatGuideTarget,chatGuideTarget} from '../app/chat-guide-context.mjs';
 import {normalizeChatReactionTargets,resolveChatReactions} from '../app/chat-reactions.mjs';
@@ -11,7 +12,7 @@ import path from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {sourceIndex,invalid} from './experience-validation.mjs';
-import {portableChatTurns,valueEqual,exportChatTurn,normalizeChatVoiceReceipt,normalizeChatReplyTarget,resolveChatReplyReference} from '../app/portable-chat.mjs';
+import {portableChatTurns,valueEqual,exportChatTurn,normalizeChatVoiceReceipt,normalizeChatImageReceipt,normalizeChatReplyTarget,resolveChatReplyReference} from '../app/portable-chat.mjs';
 
 import {createReaderCompanionService} from './reader-companion.mjs';
 import {createReaderAnnotationsService} from './reader-annotations.mjs';
@@ -29,7 +30,7 @@ const bytes=value=>Buffer.byteLength(JSON.stringify(value));
 const text=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&value.isWellFormed();
 const safeId=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(value);
 const identity=user=>{if(!text(user?.id,256)||user.is_anonymous)throw invalid('请先进入自己的书房',401);return user;};
-const publicTurn=turn=>structuredClone({...(turn.reactionTargets?{reactionTargets:turn.reactionTargets,reactions:turn.reactions}:{}),id:turn.id,passageId:turn.passageId,contentVersion:turn.contentVersion,...(turn.scopeRevision!==undefined?{scopeRevision:turn.scopeRevision}:{}),text:turn.text,...(turn.voice?{voice:turn.voice}:{}),...(turn.peopleWrites===true?{peopleWrites:true}:{}),...(turn.preferenceWrites===true?{preferenceWrites:true}:{}),...(turn.quote!==undefined?{quote:turn.quote}:{}),...(turn.replyTo?{replyTo:turn.replyTo}:{}),...(turn.guideContext?{guideContext:turn.guideContext}:{}),origin:turn.kind==='companion'?'ai':'user',...(turn.kind==='companion'?{kind:'companion'}:{}),createdAt:turn.createdAt,status:turn.status,answer:turn.answer,activity:safeActivity(turn.activity),...(turn.error?{error:turn.error}:{}),...(turn.status==='failed'&&FAILURE_CODES.has(turn.failureCode)?{failureCode:turn.failureCode}:{})});
+const publicTurn=turn=>structuredClone({...(turn.reactionTargets?{reactionTargets:turn.reactionTargets,reactions:turn.reactions}:{}),id:turn.id,...(turn.images?.length?{images:turn.images}:{}),passageId:turn.passageId,contentVersion:turn.contentVersion,...(turn.scopeRevision!==undefined?{scopeRevision:turn.scopeRevision}:{}),text:turn.text,...(turn.voice?{voice:turn.voice}:{}),...(turn.peopleWrites===true?{peopleWrites:true}:{}),...(turn.preferenceWrites===true?{preferenceWrites:true}:{}),...(turn.quote!==undefined?{quote:turn.quote}:{}),...(turn.replyTo?{replyTo:turn.replyTo}:{}),...(turn.guideContext?{guideContext:turn.guideContext}:{}),origin:turn.kind==='companion'?'ai':'user',...(turn.kind==='companion'?{kind:'companion'}:{}),createdAt:turn.createdAt,status:turn.status,answer:turn.answer,activity:safeActivity(turn.activity),...(turn.error?{error:turn.error}:{}),...(turn.status==='failed'&&FAILURE_CODES.has(turn.failureCode)?{failureCode:turn.failureCode}:{})});
 const safeActivity=value=>(Array.isArray(value)?value:[]).slice(-48).map(item=>Object.fromEntries(['tool','label','status','bookId','chapterId'].filter(key=>typeof item[key]==='string'&&item[key].length<=200).map(key=>[key,item[key]])));
 const empty=bookId=>bookId===null?{kind:'leafhour-library-chat',schemaVersion:1,scope:'library',conversationId:LIBRARY_CHAT_ID,turns:[]}:{kind:'marginalia-reader-chat',schemaVersion:1,bookId,turns:[]};
 
@@ -52,7 +53,7 @@ function conversationHistory(turns,scope={mode:'book'},contentVersion,bounded=fa
   return pairs.flat();
 }
 
-export async function createReaderChatService({statisticsOnly=false,library,people=null,dataDir,dataStore=null,generator=null,clock=Date.now,onError=()=>{},companionGenerator=null,searchWeb,annotationGenerator=null,onCompanionOutcome=()=>{},validateVoice=null,exportVoice=null,restoreVoice=null,resolveGuide=null,conversationTimeoutMs=chatRuntimeTimeout()+30000}){
+export async function createReaderChatService({statisticsOnly=false,library,people=null,dataDir,dataStore=null,generator=null,clock=Date.now,onError=()=>{},companionGenerator=null,searchWeb,annotationGenerator=null,onCompanionOutcome=()=>{},validateVoice=null,exportVoice=null,restoreVoice=null,resolveGuide=null,generateImage=null,exportImage=null,restoreImage=null,conversationTimeoutMs=chatRuntimeTimeout()+30000}){
   if(!library?.getBook||!library?.records||!library?.addComment||!dataDir)throw new TypeError('Reader chat requires a library and data directory');
   let closed=false;const queues=new Map(),active=new Map();
   const ownerDir=user=>path.join(dataDir,'users',digest(identity(user).id),'chat');
@@ -190,7 +191,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
   async function finish(user,bookId,id,runId,changes){
     return mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===id);if(!turn)throw invalid('找不到这次提问',404);if(turn.status==='running'&&turn.runId===runId)Object.assign(turn,changes);return publicTurn(turn);});
   }
-  async function sendSubject(user,bookId,input,{onProgress,authorizePeople}={}){
+  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage}={}){
     const libraryChat=bookId===null;
     const book=libraryChat?(identity(user),null):await bookFor(user,bookId);
     if(!input||Object.keys(input).some(k=>!['id','text','passageId','contentVersion','scopeRevision','quote','replyTo','guideContext','reactions','preferenceWrites','peopleWrites','voice','billing'].includes(k))||!safeId(input.id)||!text(input.text,Number.MAX_SAFE_INTEGER)||!text(input.contentVersion,256)||!text(input.passageId,128))throw invalid('请提交有效消息');
@@ -225,9 +226,11 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       const activeIds=new Set(data.turns.map(t=>t.id));
       const history=conversationHistory([...archived.filter(t=>!activeIds.has(t.id)),...data.turns],scope,contentVersion);
       const paused=data.turns.filter(t=>t.kind==='companion'&&t.status==='running').map(t=>{t.status='cancelled';t.answer=null;return t.id;});
-      data.turns.push(turn);return {created:true,turn:publicTurn(turn),history,scope,paused,location};
+      const previousTurn=[...archived,...data.turns].findLast(t=>t.kind!=='companion');
+      const previousImage=!!(previousTurn?.images||previousTurn?.answer?.images)?.length;
+      data.turns.push(turn);return {created:true,turn:publicTurn(turn),history,scope,paused,location,imageRequested:chatImageIntent(input.text,{previousImage})};
     });
-    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople});}
+    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage});}
     if(!claimed.created)return claimed.turn;
     for(const run of active.values())if(run.user.id===user.id&&run.bookId===bookId&&claimed.paused.includes(run.id))run.controller.abort();
     const controller=new AbortController(),key=runId;
@@ -264,7 +267,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
           turn.activity=activities.slice(-48);return null;
         });
       };
-      const tools=createReadingAgentTools({library,user,people,searchWeb,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:claimed.scope.mode,readOnly:libraryChat,allowPreferenceWrites:input.preferenceWrites===true,signal:controller.signal,onActivity});
+      const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:claimed.scope.mode,readOnly:libraryChat,allowPreferenceWrites:input.preferenceWrites===true,signal:controller.signal,onActivity});
       let sequence=0;
       const progress=typeof onProgress==='function'?async value=>{
         if(controller.signal.aborted||!Number.isSafeInteger(value?.sequence)||value.sequence<=sequence||typeof value.text!=='string'||!value.text.isWellFormed())return;
@@ -276,7 +279,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       phase='verify-source';
       if(candidate?.kind!=='conversation'||!text(candidate.summary,Number.MAX_SAFE_INTEGER))throw invalid('回答内容无效');
       await tools.verify();
-      const answer={kind:'conversation',summary:candidate.summary,sourceRefs:tools.sources(),recommendations:tools.recommendations(),...(tools.peopleSources?.().length?{personSources:tools.peopleSources()}:{}),origin:'ai'};
+      const answer={kind:'conversation',summary:candidate.summary,sourceRefs:tools.sources(),recommendations:tools.recommendations(),...(tools.images?.().length?{images:tools.images()}:{}),...(tools.peopleSources?.().length?{personSources:tools.peopleSources()}:{}),origin:'ai'};
       if(bytes(answer.sourceRefs)>32000)throw invalid('回答引用过长');
       phase='verify-version';if(book){const fresh=await bookFor(user,bookId);
       if(fresh.contentVersion!==book.contentVersion||sourceIndex(fresh).byId.get(input.passageId)?.original!==index.byId.get(input.passageId)?.original)throw invalid('原文版本已变化',409);
@@ -316,28 +319,64 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
   }
   async function withVoiceAssets(user,payload){
     const voices=new Map(payload.turns.filter(t=>t.voice).map(t=>[t.voice.id,t.voice]));
-    if(!voices.size)return payload;
-    if(typeof exportVoice!=='function')throw invalid('语音导出服务尚未配置，请保留原记录',503);
-    const voiceAssets=[];for(const receipt of voices.values()){
-      const asset=await exportVoice(user,receipt);
-      if(!valueEqual(asset?.receipt,receipt)||!Array.isArray(asset?.parts))throw invalid('语音导出无法核对',409);
-      voiceAssets.push(asset);
+    let result=payload;
+    if(voices.size){
+      if(typeof exportVoice!=='function')throw invalid('语音导出服务尚未配置，请保留原记录',503);
+      const voiceAssets=[];for(const receipt of voices.values()){
+        const asset=await exportVoice(user,receipt);
+        if(!valueEqual(asset?.receipt,receipt)||!Array.isArray(asset?.parts))throw invalid('语音导出无法核对',409);
+        voiceAssets.push(asset);
+      }
+      result={...result,voiceAssets};
     }
-    return {...payload,voiceAssets};
+    const images=historyImages(payload.turns);
+    if(images.size){
+      if(typeof exportImage!=='function')throw invalid('图片导出服务尚未配置，请保留原记录',503);
+      const imageAssets=[];for(const receipt of images.values()){
+        const asset=await exportImage(user,receipt);
+        if(!valueEqual(asset?.receipt,receipt)||!Array.isArray(asset?.parts))throw invalid('图片导出无法核对',409);
+        imageAssets.push(asset);
+      }
+      result={...result,imageAssets};
+    }
+    return result;
+  }
+  function historyImages(turns){
+    const images=new Map();
+    for(const turn of turns)for(const value of [...(turn.images||[]),...(turn.answer?.images||[])]){
+      const receipt=normalizeChatImageReceipt(value),previous=images.get(receipt.id);
+      if(previous&&!valueEqual(previous,receipt))throw invalid('图片回执与对话不一致',409);
+      images.set(receipt.id,receipt);
+    }
+    return images;
   }
   async function validateVoiceAssets(user,history,turns){
     const voices=new Map(turns.filter(t=>t.voice).map(t=>[t.voice.id,t.voice]));
     if(history.voiceAssets!==undefined&&!Array.isArray(history.voiceAssets))throw invalid('语音备份格式不正确');
     const assets=history.voiceAssets||[],seen=new Set();
-    if(!voices.size&&!assets.length)return [];
-    if(typeof restoreVoice!=='function')throw invalid('语音恢复服务尚未配置，原记录未覆盖',503);
-    for(const asset of assets){
-      const receipt=normalizeChatVoiceReceipt(asset?.receipt);
-      if(seen.has(receipt.id)||!valueEqual(voices.get(receipt.id),receipt))throw invalid('语音备份与对话不一致',409);
-      seen.add(receipt.id);const checked=await restoreVoice(user,asset,{validateOnly:true});
-      if(!valueEqual(checked,receipt))throw invalid('语音备份校验失败',409);
+    if(voices.size||assets.length){
+      if(typeof restoreVoice!=='function')throw invalid('语音恢复服务尚未配置，原记录未覆盖',503);
+      for(const asset of assets){
+        const receipt=normalizeChatVoiceReceipt(asset?.receipt);
+        if(seen.has(receipt.id)||!valueEqual(voices.get(receipt.id),receipt))throw invalid('语音备份与对话不一致',409);
+        seen.add(receipt.id);const checked=await restoreVoice(user,asset,{validateOnly:true});
+        if(!valueEqual(checked,receipt))throw invalid('语音备份校验失败',409);
+      }
+      if(seen.size!==voices.size)throw invalid('语音备份缺少原始音频，原记录未覆盖',409);
     }
-    if(seen.size!==voices.size)throw invalid('语音备份缺少原始音频，原记录未覆盖',409);
+    const images=historyImages(turns),imageSeen=new Set();
+    if(history.imageAssets!==undefined&&!Array.isArray(history.imageAssets))throw invalid('图片备份格式不正确');
+    const imageAssets=history.imageAssets||[];
+    if(images.size||imageAssets.length){
+      if(typeof restoreImage!=='function')throw invalid('图片恢复服务尚未配置，原记录未覆盖',503);
+      for(const asset of imageAssets){
+        const receipt=normalizeChatImageReceipt(asset?.receipt);
+        if(imageSeen.has(receipt.id)||!valueEqual(images.get(receipt.id),receipt))throw invalid('图片备份与对话不一致',409);
+        imageSeen.add(receipt.id);const checked=await restoreImage(user,asset,{validateOnly:true});
+        if(!valueEqual(checked,receipt))throw invalid('图片备份校验失败',409);
+      }
+      if(imageSeen.size!==images.size)throw invalid('图片备份缺少原始图片，原记录未覆盖',409);
+    }
     return assets;
   }
   async function exportHistory(user,bookId){
@@ -365,6 +404,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
   async function restoreHistory(user,book,history,books){
     const turns=await validateHistory(user,book,history,books),storedBook=await bookFor(user,book.bookId);
     for(const asset of history.voiceAssets||[]){const restored=await restoreVoice(user,asset,{validateOnly:false});if(!valueEqual(restored,asset.receipt))throw invalid('语音恢复校验失败',409);}
+    for(const asset of history.imageAssets||[]){const restored=await restoreImage(user,asset,{validateOnly:false});if(!valueEqual(restored,asset.receipt))throw invalid('图片恢复校验失败',409);}
     const archived=await historyFor(book.bookId).all(user);
     return mutateBook(user,book.bookId,data=>{const added=mergeHistory({turns:[...archived,...data.turns]},turns,book,books,storedBook);data.turns.push(...added);return {restored:added.length};});
   }
