@@ -59,7 +59,7 @@ public struct ReadingTimeSnapshot: Codable, Equatable, Sendable {
     func matches(_ row: Self) -> Bool { self == row }
     public func wireData() throws -> Data {
         func anchor(_ value: ReadingAnchor) -> CloudJSON { .object(["chapterId": .string(value.chapterID), "passageId": .string(value.passageID)]) }
-        return try CloudJSON.encode(["id": .string(id), "bookId": .string(bookId), "contentVersion": .string(contentVersion), "source": .string(source.rawValue), "sequence": .number(Double(sequence)), "status": .string(status.rawValue), "timeZone": .string(timeZone), "startedAt": .string(ReadingTimeDate.string(startedAt)), "endedAt": .string(ReadingTimeDate.string(endedAt)), "start": anchor(start), "end": anchor(end), "durationSeconds": .number(Double(durationSeconds)), "segments": .array(segments.map { .object(["startedAt": .string(ReadingTimeDate.string($0.startedAt)), "endedAt": .string(ReadingTimeDate.string($0.endedAt))]) })])
+        return try CloudJSON.encode(["clientPlatform": .string("ios"), "id": .string(id), "bookId": .string(bookId), "contentVersion": .string(contentVersion), "source": .string(source.rawValue), "sequence": .number(Double(sequence)), "status": .string(status.rawValue), "timeZone": .string(timeZone), "startedAt": .string(ReadingTimeDate.string(startedAt)), "endedAt": .string(ReadingTimeDate.string(endedAt)), "start": anchor(start), "end": anchor(end), "durationSeconds": .number(Double(durationSeconds)), "segments": .array(segments.map { .object(["startedAt": .string(ReadingTimeDate.string($0.startedAt)), "endedAt": .string(ReadingTimeDate.string($0.endedAt))]) })])
     }
     public init(wireData: Data) throws {
         let value = try CloudJSON.decode(wireData)

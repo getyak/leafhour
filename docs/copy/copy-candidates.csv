@@ -4842,7 +4842,7 @@ candidate:app/portable-chat.mjs:89:775,js-cjk-literal,app/portable-chat.mjs,89,,
 candidate:app/portable-chat.mjs:94:53,js-cjk-literal,app/portable-chat.mjs,94,,unknown,reviewable,,备份消息表情归属不一致
 candidate:app/portable-chat.mjs:95:306,js-cjk-literal,app/portable-chat.mjs,95,,unknown,reviewable,,备份消息表情无法对应原对话
 candidate:app/portable-chat.mjs:99:116,js-cjk-literal,app/portable-chat.mjs,99,,unknown,reviewable,,备份引用消息无法对应原对话
-candidate:app/portal.js:95:528,js-cjk-literal,app/portal.js,95,,unknown,reviewable,,网络暂时无法连接，请稍后重试。
+candidate:app/portal.js:95:563,js-cjk-literal,app/portal.js,95,,unknown,reviewable,,网络暂时无法连接，请稍后重试。
 candidate:app/portal.js:120:230,js-attribute,app/portal.js,120,role,unknown,reviewable,,status
 candidate:app/portal.js:214:111,js-attribute,app/portal.js,214,aria-hidden,unknown,reviewable,,true
 candidate:app/portal.js:224:160,js-cjk-literal,app/portal.js,224,,unknown,reviewable,,"第 "
@@ -5180,22 +5180,25 @@ candidate:app/reading-session-coordinator.mjs:5:97,js-cjk-literal,app/reading-se
 candidate:app/reading-session-record.mjs:31:94,js-cjk-literal,app/reading-session-record.mjs,31,,unknown,reviewable,,阅读记录无法对应原文
 candidate:app/reading-session-record.mjs:32:170,js-cjk-literal,app/reading-session-record.mjs,32,,unknown,reviewable,,阅读记录的原文版本或书籍不一致
 candidate:app/reading-session-record.mjs:35:244,js-cjk-literal,app/reading-session-record.mjs,35,,unknown,reviewable,,阅读时段标识或状态不正确
-candidate:app/reading-session-record.mjs:38:138,js-cjk-literal,app/reading-session-record.mjs,38,,unknown,reviewable,,阅读时段的时间不正确
-candidate:app/reading-session-record.mjs:39:107,js-cjk-literal,app/reading-session-record.mjs,39,,unknown,reviewable,,阅读时段的时区或区间不正确
-candidate:app/reading-session-record.mjs:40:72,js-cjk-literal,app/reading-session-record.mjs,40,,unknown,reviewable,,阅读时段的区间不正确
-candidate:app/reading-session-record.mjs:40:239,js-cjk-literal,app/reading-session-record.mjs,40,,unknown,reviewable,,阅读时段的区间超出实际时间
-candidate:app/reading-session-record.mjs:42:178,js-cjk-literal,app/reading-session-record.mjs,42,,unknown,reviewable,,手动补记须为已经结束的单个时段，最长24小时
-candidate:app/reading-session-record.mjs:43:147,js-cjk-literal,app/reading-session-record.mjs,43,,unknown,reviewable,,阅读记录保存时间不正确
-candidate:app/reading-session-record.mjs:48:315,js-cjk-literal,app/reading-session-record.mjs,48,,unknown,reviewable,,阅读时段标识冲突，原记录已保留
-candidate:app/reading-session-record.mjs:50:193,js-cjk-literal,app/reading-session-record.mjs,50,,unknown,reviewable,,手动补记标识冲突，原记录已保留
-candidate:app/reading-session-record.mjs:54:65,js-cjk-literal,app/reading-session-record.mjs,54,,unknown,reviewable,,这次阅读已经结束，请开始新的时段
-candidate:app/reading-session-record.mjs:56:31,js-cjk-literal,app/reading-session-record.mjs,56,,unknown,reviewable,,这次阅读的暂停次数较多，请结束后再开始
-candidate:app/reading-session-record.mjs:60:188,js-cjk-literal,app/reading-session-record.mjs,60,,unknown,reviewable,,请选择自己的阅读标记
-candidate:app/reading-session-record.mjs:62:56,js-cjk-literal,app/reading-session-record.mjs,62,,unknown,reviewable,,阅读标记的时间不正确
-candidate:app/reading-session-record.mjs:63:114,js-cjk-literal,app/reading-session-record.mjs,63,,unknown,reviewable,,阅读标记无法对应章节
-candidate:app/reading-session-record.mjs:63:173,js-cjk-literal,app/reading-session-record.mjs,63,,unknown,reviewable,,全书标记不能附带其他章节
-candidate:app/reading-session-record.mjs:67:95,js-cjk-literal,app/reading-session-record.mjs,67,,unknown,reviewable,,每天的阅读时间请设为 5 到 120 分钟
-candidate:app/reading-session-record.mjs:68:136,js-cjk-literal,app/reading-session-record.mjs,68,,unknown,reviewable,,阅读目标的时间不正确
+candidate:app/reading-session-record.mjs:37:90,js-cjk-literal,app/reading-session-record.mjs,37,,unknown,reviewable,,阅读记录来源不正确
+candidate:app/reading-session-record.mjs:39:138,js-cjk-literal,app/reading-session-record.mjs,39,,unknown,reviewable,,阅读时段的时间不正确
+candidate:app/reading-session-record.mjs:40:107,js-cjk-literal,app/reading-session-record.mjs,40,,unknown,reviewable,,阅读时段的时区或区间不正确
+candidate:app/reading-session-record.mjs:41:72,js-cjk-literal,app/reading-session-record.mjs,41,,unknown,reviewable,,阅读时段的区间不正确
+candidate:app/reading-session-record.mjs:41:239,js-cjk-literal,app/reading-session-record.mjs,41,,unknown,reviewable,,阅读时段的区间超出实际时间
+candidate:app/reading-session-record.mjs:43:178,js-cjk-literal,app/reading-session-record.mjs,43,,unknown,reviewable,,手动补记须为已经结束的单个时段，最长24小时
+candidate:app/reading-session-record.mjs:44:147,js-cjk-literal,app/reading-session-record.mjs,44,,unknown,reviewable,,阅读记录保存时间不正确
+candidate:app/reading-session-record.mjs:49:315,js-cjk-literal,app/reading-session-record.mjs,49,,unknown,reviewable,,阅读时段标识冲突，原记录已保留
+candidate:app/reading-session-record.mjs:50:102,js-cjk-literal,app/reading-session-record.mjs,50,,unknown,reviewable,,阅读记录来源冲突，原记录已保留
+candidate:app/reading-session-record.mjs:53:193,js-cjk-literal,app/reading-session-record.mjs,53,,unknown,reviewable,,手动补记标识冲突，原记录已保留
+candidate:app/reading-session-record.mjs:57:65,js-cjk-literal,app/reading-session-record.mjs,57,,unknown,reviewable,,这次阅读已经结束，请开始新的时段
+candidate:app/reading-session-record.mjs:59:31,js-cjk-literal,app/reading-session-record.mjs,59,,unknown,reviewable,,这次阅读的暂停次数较多，请结束后再开始
+candidate:app/reading-session-record.mjs:63:188,js-cjk-literal,app/reading-session-record.mjs,63,,unknown,reviewable,,请选择自己的阅读标记
+candidate:app/reading-session-record.mjs:64:90,js-cjk-literal,app/reading-session-record.mjs,64,,unknown,reviewable,,阅读记录来源不正确
+candidate:app/reading-session-record.mjs:66:56,js-cjk-literal,app/reading-session-record.mjs,66,,unknown,reviewable,,阅读标记的时间不正确
+candidate:app/reading-session-record.mjs:67:114,js-cjk-literal,app/reading-session-record.mjs,67,,unknown,reviewable,,阅读标记无法对应章节
+candidate:app/reading-session-record.mjs:67:173,js-cjk-literal,app/reading-session-record.mjs,67,,unknown,reviewable,,全书标记不能附带其他章节
+candidate:app/reading-session-record.mjs:71:95,js-cjk-literal,app/reading-session-record.mjs,71,,unknown,reviewable,,每天的阅读时间请设为 5 到 120 分钟
+candidate:app/reading-session-record.mjs:72:136,js-cjk-literal,app/reading-session-record.mjs,72,,unknown,reviewable,,阅读目标的时间不正确
 candidate:app/reading-session.js:52:90,js-cjk-literal,app/reading-session.js,52,,unknown,reviewable,,完整原文暂时无法读取
 candidate:app/reading-session.js:53:260,js-cjk-literal,app/reading-session.js,53,,unknown,reviewable,,暂时无法保存。
 candidate:app/reading-session.js:136:59,js-cjk-literal,app/reading-session.js,136,,unknown,reviewable,,服务尚未确认这次提交。
@@ -6412,64 +6415,66 @@ candidate:server/library-service.mjs:499:119,js-cjk-literal,server/library-servi
 candidate:server/library-service.mjs:502:310,js-cjk-literal,server/library-service.mjs,502,,unknown,reviewable,,阅读时段较多，请保留导出备份
 candidate:server/library-service.mjs:506:311,js-cjk-literal,server/library-service.mjs,506,,unknown,reviewable,,阅读标记标识冲突，原标记已保留
 candidate:server/library-service.mjs:506:397,js-cjk-literal,server/library-service.mjs,506,,unknown,reviewable,,阅读标记较多，请保留导出备份
-candidate:server/library-service.mjs:560:158,js-cjk-literal,server/library-service.mjs,560,,unknown,reviewable,,高亮请求格式不正确
-candidate:server/library-service.mjs:562:37,js-cjk-literal,server/library-service.mjs,562,,unknown,reviewable,,所选文字不属于这本书
-candidate:server/library-service.mjs:563:75,js-cjk-literal,server/library-service.mjs,563,,unknown,reviewable,,Agent 授权无效或范围不足
-candidate:server/library-service.mjs:570:70,js-cjk-literal,server/library-service.mjs,570,,unknown,reviewable,,高亮标识冲突，原记录已保留
-candidate:server/library-service.mjs:577:171,js-cjk-literal,server/library-service.mjs,577,,unknown,reviewable,,找不到这条高亮
-candidate:server/library-service.mjs:587:369,js-cjk-literal,server/library-service.mjs,587,,unknown,reviewable,,记录无法对应当前原文
-candidate:server/library-service.mjs:590:191,js-cjk-literal,server/library-service.mjs,590,,unknown,reviewable,,记录标识冲突
-candidate:server/library-service.mjs:590:275,js-cjk-literal,server/library-service.mjs,590,,unknown,reviewable,,请先导出记录
-candidate:server/library-service.mjs:594:120,js-cjk-literal,server/library-service.mjs,594,,unknown,reviewable,,找不到自己的这条记录
-candidate:server/library-service.mjs:596:82,js-cjk-literal,server/library-service.mjs,596,,unknown,reviewable,,找不到自己的这条记录
-candidate:server/library-service.mjs:602:96,js-cjk-literal,server/library-service.mjs,602,,unknown,reviewable,,阅读位置的原文版本已更新，现有位置仍保留
-candidate:server/library-service.mjs:603:164,js-cjk-literal,server/library-service.mjs,603,,unknown,reviewable,,阅读活动时间不正确
-candidate:server/library-service.mjs:604:194,js-cjk-literal,server/library-service.mjs,604,,unknown,reviewable,,阅读位置无法对应原文
-candidate:server/library-service.mjs:605:85,js-cjk-literal,server/library-service.mjs,605,,unknown,reviewable,,阅读设置不正确
-candidate:server/library-service.mjs:606:113,js-cjk-literal,server/library-service.mjs,606,,unknown,reviewable,,阅读位置版本不正确
-candidate:server/library-service.mjs:609:230,js-cjk-literal,server/library-service.mjs,609,,unknown,reviewable,,阅读位置已在另一处更新，请选择从哪里继续
-candidate:server/library-service.mjs:615:23,js-cjk-literal,server/library-service.mjs,615,,unknown,reviewable,,找不到当前段落
-candidate:server/library-service.mjs:621:31,js-cjk-literal,server/library-service.mjs,621,,unknown,reviewable,,翻译服务尚未配置，原文仍可继续阅读
-candidate:server/library-service.mjs:624:97,js-cjk-literal,server/library-service.mjs,624,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
-candidate:server/library-service.mjs:626:144,js-cjk-literal,server/library-service.mjs,626,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
-candidate:server/library-service.mjs:627:173,js-cjk-literal,server/library-service.mjs,627,,unknown,reviewable,,这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。
-candidate:server/library-service.mjs:627:254,js-cjk-literal,server/library-service.mjs,627,,unknown,reviewable,,这一段正在翻译，请稍后查看
-candidate:server/library-service.mjs:627:317,js-cjk-literal,server/library-service.mjs,627,,unknown,reviewable,,翻译服务正在处理其他段落，请稍后再试
-candidate:server/library-service.mjs:632:126,js-cjk-literal,server/library-service.mjs,632,,unknown,reviewable,,本次翻译已取消或过期，未保存结果
-candidate:server/library-service.mjs:644:139,js-cjk-literal,server/library-service.mjs,644,,unknown,reviewable,,翻译结果不完整，请重试；原文已保留
-candidate:server/library-service.mjs:673:164,js-cjk-literal,server/library-service.mjs,673,,unknown,reviewable,,请先撤回不再使用的授权
-candidate:server/library-service.mjs:678:139,js-cjk-literal,server/library-service.mjs,678,,unknown,reviewable,,请选择授权范围
-candidate:server/library-service.mjs:682:239,js-cjk-literal,server/library-service.mjs,682,,unknown,reviewable,,请选择授权范围
-candidate:server/library-service.mjs:685:269,js-cjk-literal,server/library-service.mjs,685,,unknown,reviewable,,请选择授权范围
-candidate:server/library-service.mjs:690:324,js-cjk-literal,server/library-service.mjs,690,,unknown,reviewable,,Agent 授权无效或范围不足
-candidate:server/library-service.mjs:693:144,js-cjk-literal,server/library-service.mjs,693,,unknown,reviewable,,Agent 授权无效或范围不足
-candidate:server/library-service.mjs:712:146,js-cjk-literal,server/library-service.mjs,712,,unknown,reviewable,,找不到这条授权
-candidate:server/library-service.mjs:730:66,js-cjk-literal,server/library-service.mjs,730,,unknown,reviewable,,账号导出最多容纳 1000 本书，请在本机分批导出。
-candidate:server/library-service.mjs:730:95,js-cjk-literal,server/library-service.mjs,730,,unknown,reviewable,,单份备份最多容纳100本书，请在本机按书整理后导出。
-candidate:server/library-service.mjs:740:139,js-cjk-literal,server/library-service.mjs,740,,unknown,reviewable,,原文件与恢复的书籍版本不符
-candidate:server/library-service.mjs:748:183,js-cjk-literal,server/library-service.mjs,748,,unknown,reviewable,,备份分段范围不正确。
-candidate:server/library-service.mjs:753:46,js-cjk-literal,server/library-service.mjs,753,,unknown,reviewable,,这本书的备份过大，请在本机导出。
-candidate:server/library-service.mjs:754:45,js-cjk-literal,server/library-service.mjs,754,,unknown,reviewable,,这本书刚刚有新记录，请重试导出。
-candidate:server/library-service.mjs:755:40,js-cjk-literal,server/library-service.mjs,755,,unknown,reviewable,,备份分段范围不正确。
-candidate:server/library-service.mjs:763:226,js-cjk-literal,server/library-service.mjs,763,,unknown,reviewable,,备份中的书架超过 1000 本，请在本机整理后恢复
-candidate:server/library-service.mjs:765:460,js-cjk-literal,server/library-service.mjs,765,,unknown,reviewable,,书籍格式不完整
-candidate:server/library-service.mjs:766:84,js-cjk-literal,server/library-service.mjs,766,,unknown,reviewable,,这本备份的文字量超过云端限制，请在本机恢复
-candidate:server/library-service.mjs:767:283,js-cjk-literal,server/library-service.mjs,767,,unknown,reviewable,,备份的原文版本与书房已有内容冲突，未覆盖原书或记录
-candidate:server/library-service.mjs:768:330,js-cjk-literal,server/library-service.mjs,768,,unknown,reviewable,,原文锚点不完整
-candidate:server/library-service.mjs:769:309,js-cjk-literal,server/library-service.mjs,769,,unknown,reviewable,,个人记录无法对应原文
-candidate:server/library-service.mjs:770:116,js-cjk-literal,server/library-service.mjs,770,,unknown,reviewable,,阅读位置无法恢复
-candidate:server/library-service.mjs:789:112,js-cjk-literal,server/library-service.mjs,789,,unknown,reviewable,,书架正在另一处更新，请刷新后重新恢复
-candidate:server/library-service.mjs:798:101,js-cjk-literal,server/library-service.mjs,798,,unknown,reviewable,,请选择一份 20 MB 以内的单书阅读包
-candidate:server/library-service.mjs:800:232,js-cjk-literal,server/library-service.mjs,800,,unknown,reviewable,,赠书阅读包不能包含个人记录
-candidate:server/library-service.mjs:801:57,js-cjk-literal,server/library-service.mjs,801,,unknown,reviewable,,赠书阅读包不能包含账户阅读习惯
-candidate:server/library-service.mjs:802:31,js-cjk-literal,server/library-service.mjs,802,,unknown,reviewable,,这份阅读包的原文与译文合计超过云端阅读容量，请下载后在本机接收
-candidate:server/library-service.mjs:808:124,js-cjk-literal,server/library-service.mjs,808,,unknown,reviewable,,阅读包的原文或译文超过云端单份容量，请在本机接收
-candidate:server/library-service.mjs:811:69,js-cjk-literal,server/library-service.mjs,811,,unknown,reviewable,,译文已超过云端单份容量，已有记录已保留
-candidate:server/library-service.mjs:818:91,js-cjk-literal,server/library-service.mjs,818,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
-candidate:server/library-service.mjs:823:104,js-cjk-literal,server/library-service.mjs,823,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
-candidate:server/library-service.mjs:837:46,js-cjk-literal,server/library-service.mjs,837,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
-candidate:server/library-service.mjs:838:92,js-cjk-literal,server/library-service.mjs,838,,unknown,reviewable,,另一封赠书尚未收好，请先重试原来的赠书链接
-candidate:server/library-service.mjs:845:89,js-cjk-literal,server/library-service.mjs,845,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
+candidate:server/library-service.mjs:553:101,js-cjk-literal,server/library-service.mjs,553,,unknown,reviewable,,记录来源不正确
+candidate:server/library-service.mjs:563:158,js-cjk-literal,server/library-service.mjs,563,,unknown,reviewable,,高亮请求格式不正确
+candidate:server/library-service.mjs:565:37,js-cjk-literal,server/library-service.mjs,565,,unknown,reviewable,,所选文字不属于这本书
+candidate:server/library-service.mjs:566:75,js-cjk-literal,server/library-service.mjs,566,,unknown,reviewable,,Agent 授权无效或范围不足
+candidate:server/library-service.mjs:573:70,js-cjk-literal,server/library-service.mjs,573,,unknown,reviewable,,高亮标识冲突，原记录已保留
+candidate:server/library-service.mjs:580:171,js-cjk-literal,server/library-service.mjs,580,,unknown,reviewable,,找不到这条高亮
+candidate:server/library-service.mjs:590:369,js-cjk-literal,server/library-service.mjs,590,,unknown,reviewable,,记录无法对应当前原文
+candidate:server/library-service.mjs:592:99,js-cjk-literal,server/library-service.mjs,592,,unknown,reviewable,,记录来源不正确
+candidate:server/library-service.mjs:595:191,js-cjk-literal,server/library-service.mjs,595,,unknown,reviewable,,记录标识冲突
+candidate:server/library-service.mjs:595:275,js-cjk-literal,server/library-service.mjs,595,,unknown,reviewable,,请先导出记录
+candidate:server/library-service.mjs:599:120,js-cjk-literal,server/library-service.mjs,599,,unknown,reviewable,,找不到自己的这条记录
+candidate:server/library-service.mjs:601:82,js-cjk-literal,server/library-service.mjs,601,,unknown,reviewable,,找不到自己的这条记录
+candidate:server/library-service.mjs:607:96,js-cjk-literal,server/library-service.mjs,607,,unknown,reviewable,,阅读位置的原文版本已更新，现有位置仍保留
+candidate:server/library-service.mjs:608:164,js-cjk-literal,server/library-service.mjs,608,,unknown,reviewable,,阅读活动时间不正确
+candidate:server/library-service.mjs:609:194,js-cjk-literal,server/library-service.mjs,609,,unknown,reviewable,,阅读位置无法对应原文
+candidate:server/library-service.mjs:610:85,js-cjk-literal,server/library-service.mjs,610,,unknown,reviewable,,阅读设置不正确
+candidate:server/library-service.mjs:611:113,js-cjk-literal,server/library-service.mjs,611,,unknown,reviewable,,阅读位置版本不正确
+candidate:server/library-service.mjs:614:230,js-cjk-literal,server/library-service.mjs,614,,unknown,reviewable,,阅读位置已在另一处更新，请选择从哪里继续
+candidate:server/library-service.mjs:620:23,js-cjk-literal,server/library-service.mjs,620,,unknown,reviewable,,找不到当前段落
+candidate:server/library-service.mjs:626:31,js-cjk-literal,server/library-service.mjs,626,,unknown,reviewable,,翻译服务尚未配置，原文仍可继续阅读
+candidate:server/library-service.mjs:629:97,js-cjk-literal,server/library-service.mjs,629,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
+candidate:server/library-service.mjs:631:144,js-cjk-literal,server/library-service.mjs,631,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
+candidate:server/library-service.mjs:632:173,js-cjk-literal,server/library-service.mjs,632,,unknown,reviewable,,这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。
+candidate:server/library-service.mjs:632:254,js-cjk-literal,server/library-service.mjs,632,,unknown,reviewable,,这一段正在翻译，请稍后查看
+candidate:server/library-service.mjs:632:317,js-cjk-literal,server/library-service.mjs,632,,unknown,reviewable,,翻译服务正在处理其他段落，请稍后再试
+candidate:server/library-service.mjs:637:126,js-cjk-literal,server/library-service.mjs,637,,unknown,reviewable,,本次翻译已取消或过期，未保存结果
+candidate:server/library-service.mjs:649:139,js-cjk-literal,server/library-service.mjs,649,,unknown,reviewable,,翻译结果不完整，请重试；原文已保留
+candidate:server/library-service.mjs:678:164,js-cjk-literal,server/library-service.mjs,678,,unknown,reviewable,,请先撤回不再使用的授权
+candidate:server/library-service.mjs:683:139,js-cjk-literal,server/library-service.mjs,683,,unknown,reviewable,,请选择授权范围
+candidate:server/library-service.mjs:687:239,js-cjk-literal,server/library-service.mjs,687,,unknown,reviewable,,请选择授权范围
+candidate:server/library-service.mjs:690:269,js-cjk-literal,server/library-service.mjs,690,,unknown,reviewable,,请选择授权范围
+candidate:server/library-service.mjs:695:324,js-cjk-literal,server/library-service.mjs,695,,unknown,reviewable,,Agent 授权无效或范围不足
+candidate:server/library-service.mjs:698:144,js-cjk-literal,server/library-service.mjs,698,,unknown,reviewable,,Agent 授权无效或范围不足
+candidate:server/library-service.mjs:717:146,js-cjk-literal,server/library-service.mjs,717,,unknown,reviewable,,找不到这条授权
+candidate:server/library-service.mjs:735:66,js-cjk-literal,server/library-service.mjs,735,,unknown,reviewable,,账号导出最多容纳 1000 本书，请在本机分批导出。
+candidate:server/library-service.mjs:735:95,js-cjk-literal,server/library-service.mjs,735,,unknown,reviewable,,单份备份最多容纳100本书，请在本机按书整理后导出。
+candidate:server/library-service.mjs:745:139,js-cjk-literal,server/library-service.mjs,745,,unknown,reviewable,,原文件与恢复的书籍版本不符
+candidate:server/library-service.mjs:753:183,js-cjk-literal,server/library-service.mjs,753,,unknown,reviewable,,备份分段范围不正确。
+candidate:server/library-service.mjs:758:46,js-cjk-literal,server/library-service.mjs,758,,unknown,reviewable,,这本书的备份过大，请在本机导出。
+candidate:server/library-service.mjs:759:45,js-cjk-literal,server/library-service.mjs,759,,unknown,reviewable,,这本书刚刚有新记录，请重试导出。
+candidate:server/library-service.mjs:760:40,js-cjk-literal,server/library-service.mjs,760,,unknown,reviewable,,备份分段范围不正确。
+candidate:server/library-service.mjs:768:226,js-cjk-literal,server/library-service.mjs,768,,unknown,reviewable,,备份中的书架超过 1000 本，请在本机整理后恢复
+candidate:server/library-service.mjs:770:460,js-cjk-literal,server/library-service.mjs,770,,unknown,reviewable,,书籍格式不完整
+candidate:server/library-service.mjs:771:84,js-cjk-literal,server/library-service.mjs,771,,unknown,reviewable,,这本备份的文字量超过云端限制，请在本机恢复
+candidate:server/library-service.mjs:772:283,js-cjk-literal,server/library-service.mjs,772,,unknown,reviewable,,备份的原文版本与书房已有内容冲突，未覆盖原书或记录
+candidate:server/library-service.mjs:773:330,js-cjk-literal,server/library-service.mjs,773,,unknown,reviewable,,原文锚点不完整
+candidate:server/library-service.mjs:774:309,js-cjk-literal,server/library-service.mjs,774,,unknown,reviewable,,个人记录无法对应原文
+candidate:server/library-service.mjs:775:116,js-cjk-literal,server/library-service.mjs,775,,unknown,reviewable,,阅读位置无法恢复
+candidate:server/library-service.mjs:794:112,js-cjk-literal,server/library-service.mjs,794,,unknown,reviewable,,书架正在另一处更新，请刷新后重新恢复
+candidate:server/library-service.mjs:803:101,js-cjk-literal,server/library-service.mjs,803,,unknown,reviewable,,请选择一份 20 MB 以内的单书阅读包
+candidate:server/library-service.mjs:805:232,js-cjk-literal,server/library-service.mjs,805,,unknown,reviewable,,赠书阅读包不能包含个人记录
+candidate:server/library-service.mjs:806:57,js-cjk-literal,server/library-service.mjs,806,,unknown,reviewable,,赠书阅读包不能包含账户阅读习惯
+candidate:server/library-service.mjs:807:31,js-cjk-literal,server/library-service.mjs,807,,unknown,reviewable,,这份阅读包的原文与译文合计超过云端阅读容量，请下载后在本机接收
+candidate:server/library-service.mjs:813:124,js-cjk-literal,server/library-service.mjs,813,,unknown,reviewable,,阅读包的原文或译文超过云端单份容量，请在本机接收
+candidate:server/library-service.mjs:816:69,js-cjk-literal,server/library-service.mjs,816,,unknown,reviewable,,译文已超过云端单份容量，已有记录已保留
+candidate:server/library-service.mjs:823:91,js-cjk-literal,server/library-service.mjs,823,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
+candidate:server/library-service.mjs:828:104,js-cjk-literal,server/library-service.mjs,828,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
+candidate:server/library-service.mjs:842:46,js-cjk-literal,server/library-service.mjs,842,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
+candidate:server/library-service.mjs:843:92,js-cjk-literal,server/library-service.mjs,843,,unknown,reviewable,,另一封赠书尚未收好，请先重试原来的赠书链接
+candidate:server/library-service.mjs:850:89,js-cjk-literal,server/library-service.mjs,850,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
 candidate:server/listening-guide-content.mjs:6:31,js-cjk-literal,server/listening-guide-content.mjs,6,,unknown,reviewable,,这次导听的原文范围太长，请缩小范围；尚未开始生成。
 candidate:server/listening-guide-content.mjs:7:28,js-cjk-literal,server/listening-guide-content.mjs,7,,unknown,reviewable,,导听依据的原文已变化，请重新选择范围。
 candidate:server/listening-guide-content.mjs:13:73,js-cjk-literal,server/listening-guide-content.mjs,13,,unknown,reviewable,,请选择开篇导听、讲解或全书导览。

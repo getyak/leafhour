@@ -132,6 +132,10 @@ enum VideoAcceptanceFixture {
                         let bilingual = try await library.importCloud(copy)
                         var bilingualState = try await library.state(bilingual.id)
                         bilingualState.translationSettings = BookTranslationSettings(targetLanguage: .zh)
+                        if arguments.contains("--get358-journal") {
+                            bilingualState.bookmarks = [ReaderBookmark(sourceVersion: bilingual.sourceVersion, contentVersion: bilingual.cloud?.contentVersion,
+                                anchor: ReadingAnchor(chapterID: "c1", passageID: "c1-p1"), name: "开篇的书签")]
+                        }
                         try await library.saveState(bilingualState, bookID: bilingual.id)
                         try Data("Synthetic acceptance seeded through OfflineLibrary v1".utf8).write(to: marker, options: .atomic)
                     }
@@ -438,7 +442,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             if path.hasSuffix("notebook") {
                 if arguments.contains("--get358-journal") {
                     let stamp = ISO8601DateFormatter().string(from: Date())
-                    let note: [String: Any] = ["id": "get358-note", "origin": "user", "text": "慢下来，才开始看见生活里真正重要的东西。", "quote": "This invented orchard is acceptance material written solely for the test.", "quoteOrigin": "original", "createdAt": stamp, "passageId": "c1-p1", "chapterId": "c1", "contentVersion": "get317-v1"]
+                    let note: [String: Any] = ["id": "get358-note", "origin": "user", "clientPlatform": "web", "text": "慢下来，才开始看见生活里真正重要的东西。", "quote": "This invented orchard is acceptance material written solely for the test.", "quoteOrigin": "original", "createdAt": stamp, "passageId": "c1-p1", "chapterId": "c1", "contentVersion": "get317-v1"]
                     return reply(["entries": [["book": ["bookId": "get317-translated", "title": "合成阅读手账", "contentVersion": "get317-v1"], "records": ["contentVersion": "get317-v1", "comments": [note], "questions": []]]], "nextCursor": NSNull()])
                 }
                 let entries: [[String: Any]] = shelf.compactMap { book in
@@ -586,10 +590,16 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         let days: [[String: Any]] = ReadingJournal.monthDays(start, calendar: calendar).map { date in
             let index = recent.firstIndex { calendar.isDate($0, inSameDayAs: date) }
             let seconds = index.map { samples[$0] * 60 } ?? 0
-            let book: [String: Any] = ["bookId": "get317-translated", "title": "合成阅读手账", "author": "合成验收资料", "durationSeconds": seconds, "source": ["chapterId": "c1", "passageId": "c1-p1"]]
-            return ["date": ReadingJournal.dayKey(date, calendar: calendar), "durationSeconds": seconds, "notes": calendar.isDateInToday(date) ? 1 : 0, "books": seconds > 0 ? [book] : [], "sourceDurationSeconds": ["reader_focus": seconds, "reader_estimate": 0]]
+            let a = calendar.startOfDay(for: date).addingTimeInterval(60), b = a.addingTimeInterval(Double(seconds))
+            let intervals: [[String: String]] = seconds > 0 ? [["startedAt": ISO8601DateFormatter().string(from: a), "endedAt": ISO8601DateFormatter().string(from: b)]] : []
+            let book: [String: Any] = ["bookId": "get317-translated", "title": "合成阅读手账", "author": "合成验收资料", "durationSeconds": seconds, "intervals": intervals, "source": ["chapterId": "c1", "passageId": "c1-p1"]]
+            return ["date": ReadingJournal.dayKey(date, calendar: calendar), "durationSeconds": seconds, "intervals": intervals, "notes": calendar.isDateInToday(date) ? 1 : 0, "books": seconds > 0 ? [book] : [], "sourceDurationSeconds": ["reader_focus": seconds, "reader_estimate": 0]]
         }
-        return ["month": month, "timeZone": zone, "days": days, "allTime": ["durationSeconds": 12240, "readingDays": 6], "books": []]
+        let value: [String: Any] = ["month": month, "timeZone": zone, "days": days, "allTime": ["durationSeconds": 12240, "readingDays": 6], "books": []]
+        let iosDays = days.map { row -> [String: Any] in
+            var row = row; row["durationSeconds"] = 0; row["intervals"] = []; row["books"] = []; row["notes"] = 0; return row
+        }
+        return value.merging(["platforms": ["web": value, "ios": ["month": month, "timeZone": zone, "days": iosDays]], "platformCoverage": ["complete": true]]) { _, new in new }
     }
     private static func record(_ bookID: String) -> [String: Any] {
         if let data = try? Data(contentsOf: stateURL(bookID)), let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { return value }
