@@ -78,10 +78,10 @@ async function runPrepare(options={}) {
     },
   },actions:{
     listWorkflowRuns:async args=>{bounded(args);assert.equal(args.workflow_id,'ci.yml');assert.equal(args.head_sha,headSha);assert.equal(args.event,'push');return {data:{workflow_runs:options.manualCIRuns??[currentCIRun]}};},
-    listWorkflowRunArtifacts:async args=>{bounded(args);if(options.artifactsByRun?.[args.run_id])return {data:{artifacts:options.artifactsByRun[args.run_id]}};assert.equal(args.run_id,100);return {data:{artifacts:[artifact]}};},
+    listWorkflowRunArtifacts:async args=>{bounded(args);if(options.artifactsByRun?.[args.run_id]){const artifacts=options.artifactsByRun[args.run_id];return {data:{artifacts,total_count:artifacts.length}};}assert.equal(args.run_id,100);return {data:{artifacts:[artifact],total_count:options.totalArtifactCount??1}};},
     downloadArtifact:async args=>{bounded(args);assert.equal(args.archive_format,'zip');if(options.archivesById?.[args.artifact_id])return {data:options.archivesById[args.artifact_id]};assert.equal(args.artifact_id,500);return {data:options.archiveBytes??archive};},
     getWorkflowRun:async args=>{bounded(args);if(options.runsById?.[args.run_id])return {data:options.runsById[args.run_id]};assert.ok([99,100].includes(args.run_id));return {data:args.run_id===100?sourceRun:receiptCIRun};},
-  }},paginate:async (method,args)=>{assert.equal(method,github.rest.actions.listWorkflowRuns);bounded(args);assert.equal(args.workflow_id,'release-ios.yml');assert.equal(args.branch,'main');if(args.status===undefined){assert.ok(options.originalRuns);return options.originalRuns;}assert.equal(args.status,'success');return [sourceRun,...(options.successfulRuns??[])];}};
+  }},paginate:async (method,args)=>{assert.equal(method,github.rest.actions.listWorkflowRuns);bounded(args);assert.equal(args.workflow_id,'release-ios.yml');assert.equal(args.branch,'main');assert.equal(args.status,undefined,'do not depend on the delayed server-side success index');return [sourceRun,...(options.successfulRuns??[]),...(options.originalRuns??[])];}};
   const context={repo:{owner:'getyak',repo:'leafhour'},payload:{repository:{full_name:repository},workflow_run:currentCIRun},eventName:'workflow_run',ref:'refs/heads/main',sha:headSha,runId:200,runNumber:300,...options.context};
   const outputs={},summaries=[];
   const summary={addHeading(){return this;},addRaw(value){summaries.push(value);return this;},async write(){}};
@@ -167,6 +167,10 @@ test('recovery cannot grant a same-version exemption even when its original sour
 test('a stale declared predecessor cannot ignore a newer verified Apple version',async()=>{
   const result=await runPrepare({...runnerLossRecovery(),files:[docChange()],releaseConfig:{marketingVersion:'0.1.2',previousMarketingVersion:'0.1.0',changeType:'patch'}});
   assert.ok(result.error);assert.equal(result.planExists,false);
+});
+test('a truncated artifact inventory cannot establish unique version evidence',async()=>{
+  const result=await runPrepare({...runnerLossRecovery(),totalArtifactCount:101});
+  assert.match(result.error?.message??'',/Incomplete.*inventory/);assert.equal(result.planExists,false);
 });
 test('a later old complete receipt cannot downgrade the highest verified marketing version',async()=>{
   const source={id:80,head_sha:baseSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',conclusion:'success',path:'.github/workflows/release-ios.yml',event:'workflow_run'};

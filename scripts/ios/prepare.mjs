@@ -22,10 +22,17 @@ export async function prepare({github,context,core,env=process.env}) {
   const decision=releaseDecision({event:context.eventName,ref:context.ref,sha,tip,ci,repository,enabled:env.IOS_TESTFLIGHT_ENABLED==='true',automatic:env.IOS_AUTOMATIC_TESTFLIGHT==='true',publish:env.PUBLISH_TESTFLIGHT==='true',ciVerified});
   let previousReceipt,versionBaseline;
   if(decision.publish) {
-    const runs=await github.paginate(github.rest.actions.listWorkflowRuns,{owner,repo,workflow_id:'release-ios.yml',branch:'main',status:'success',per_page:100});
+    // The server's status=success index can lag a completed reconciliation.
+    // Enumerate the workflow, filter locally, and re-read provenance by run ID.
+    const allRuns=[...new Map((await github.paginate(github.rest.actions.listWorkflowRuns,{owner,repo,workflow_id:'release-ios.yml',branch:'main',per_page:100})).map(run=>[run.id,run])).values()];
+    const runs=allRuns.filter(run=>run.status==='completed'&&run.conclusion==='success');
     const artifactCache=new Map(),archiveCache=new Map();
     const getArtifacts=async id=>{
-      if(!artifactCache.has(String(id)))artifactCache.set(String(id),(await github.rest.actions.listWorkflowRunArtifacts({owner,repo,run_id:Number(id),per_page:100})).data.artifacts);
+      if(!artifactCache.has(String(id))) {
+        const {data}=await github.rest.actions.listWorkflowRunArtifacts({owner,repo,run_id:Number(id),per_page:100});
+        if(!Number.isSafeInteger(data.total_count)||data.total_count!==data.artifacts.length)throw Error('Incomplete release evidence artifact inventory');
+        artifactCache.set(String(id),data.artifacts);
+      }
       return artifactCache.get(String(id));
     };
     const getArchive=async artifact=>{
@@ -48,7 +55,7 @@ export async function prepare({github,context,core,env=process.env}) {
     }
     if(previousReceipt) {
       versionBaseline=await recoverAppleVersionBaseline({successfulRuns:runs.filter(run=>String(run.id)!==String(context.runId)),getArtifacts,getArchive,proof,
-        getOriginalRuns:()=>github.paginate(github.rest.actions.listWorkflowRuns,{owner,repo,workflow_id:'release-ios.yml',branch:'main',per_page:100}),
+        getOriginalRuns:async()=>allRuns,
         identity:{appId:env.IOS_APP_ID,bundleId:env.IOS_BUNDLE_ID},afterVersion:previousReceipt.version});
       if(versionBaseline) {
         writeFileSync('apple-version-baseline.json',JSON.stringify(versionBaseline,null,2)+'\n');

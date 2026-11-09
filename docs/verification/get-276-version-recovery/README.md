@@ -12,9 +12,15 @@ Local validation and hosted delivery are recorded separately below. The current 
 
 ## Local verification
 
-- 266 Node release/prepare/access/signing/build-budget contracts passed, zero skips or failures. Recovery cases include both ZIP digests and allowlisted entries, source/CI/identity mismatches, terminal-original and successful-reconciliation requirements, ambiguous/missing plans, conflicting Apple IDs, semantic ordering and rejection of same-version or source-skip exemptions.
+- 267 Node release/prepare/access/signing/build-budget contracts passed, zero skips or failures. Recovery cases include both ZIP digests and allowlisted entries, source/CI/identity mismatches, terminal-original and successful-reconciliation requirements, ambiguous/missing plans, conflicting Apple IDs, semantic ordering and rejection of same-version or source-skip exemptions.
 - 326 Python iOS contracts passed. Shell syntax and diff whitespace checks passed. These host checks did not start a Simulator or submit any build.
 - The real original plan and reconciliation artifacts were read through the existing authenticated GitHub API and passed the new local validator. The resulting proof has no `ipaSha256` or successful-publication claim. Both artifact SHA-256 digests and original-source CI were checked independently.
 - The preceding PR candidate f340b96c passed all six hosted CI jobs on attempt 2. Its first attempt passed the native build and 18 card tests but failed to upload evidence because GitHub ArtifactService timed out; Core executed 478 with 2 optional skips and zero failures. That retry is not evidence for this additional recovery change, which needs its own final-head CI.
 
 Raw local logs and proof are retained outside the source tree. Physical-device installation, tester eligibility, external beta approval and retained-data update acceptance remain unrun.
+
+## Real history inventory correction
+
+The first full-history scan returned no recovery proof: GitHub's workflow `status=success` index omitted completed-success reconciliation `42689781046`, while the unfiltered workflow list and direct run lookup both included it. The evidence selector now enumerates runs without this server-side filter, filters locally, deduplicates IDs and independently rechecks each evidence run. It also refuses truncated artifact inventories before asserting uniqueness. The first unsuccessful lookup and corrected lookup are retained separately; this is a query correction, not permission to trust a failed run.
+
+Two independent reviewers found no confirmed P0/P1/P2 in implementation `36bd83d1`. The inventory correction requires a separate final delta review.
