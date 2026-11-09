@@ -280,7 +280,7 @@ struct ChatConversationView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: isMarginalNote ? 14 : 24) {
+                VStack(alignment: .leading, spacing: 16) {
                     if let readingGuide {
                         ReaderReadingGuideContent(controller: readingGuide, canSend: !tools.generating && !tools.loading && !tools.sendingFollowUp && tools.retry == nil, onFollowUp: { item in
                             scrollPosition.resumeFollowing()
@@ -289,13 +289,13 @@ struct ChatConversationView: View {
                         Divider()
                     }
                     if tools.turns.count > 2 {
-                        LazyVStack(alignment: .leading, spacing: isMarginalNote ? 14 : 24) {
+                        LazyVStack(alignment: .leading, spacing: 16) {
                             ForEach(tools.turns.dropLast(2)) { turn in conversationTurn(turn) }
                         }
                     }
                     // A long live exchange must not become the lazy stack's row
                     // height estimate. Measure it outside older, lazy history.
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 16) {
                         ForEach(tools.turns.suffix(2)) { turn in conversationTurn(turn) }
                         status
                         Color.clear.frame(height: 1).modifier(ChatBottomMarker(position: scrollPosition)).id("chat-bottom")
@@ -341,7 +341,7 @@ struct ChatConversationView: View {
                     if targetTurnID != nil { placeTarget(proxy) }
                     else if readingGuide != nil && tools.turns.isEmpty {
                         scrollPosition.pauseFollowing(); proxy.scrollTo("reading-guide-top", anchor: .top)
-                    } else if isMarginalNote, !tools.turns.isEmpty {
+                    } else if !tools.turns.isEmpty {
                         placeInitialExchange(proxy)
                         // Keep the latest question together with the start of its answer.
                     } else if startsAtLatest {
@@ -379,7 +379,7 @@ struct ChatConversationView: View {
             .onDisappear { if speech.isActive { tools.question = speech.cancel() } }
     }
     private func conversationTurn(_ turn: ReaderConversationTurn) -> some View {
-        ChatTurnView(turn: turn, marginalNote: isMarginalNote, isQuickTarget: turn.id == targetTurnID,
+        ChatTurnView(turn: turn, isQuickTarget: turn.id == targetTurnID,
             responseText: turn.id == activeTurnID ? tools.responseText : "",
             responding: turn.id == activeTurnID && turn.status == "running" && (tools.generating || tools.loading),
             responseStatus: tools.responseStatus,
@@ -483,9 +483,11 @@ struct ChatConversationView: View {
         onTargetDisplayed?(targetTurnID)
     }
     private func placeInitialExchange(_ proxy: ScrollViewProxy) {
-        guard isMarginalNote, didLoad, targetTurnID == nil, !initialExchangePlaced,
-              scrollPosition.browsingRevision == 0, let last = tools.turns.last else { return }
-        initialExchangePlaced = true; placedMarginalReply = last.id
+        guard didLoad, targetTurnID == nil, !initialExchangePlaced,
+              scrollPosition.browsingRevision == 0 else { return }
+        initialExchangePlaced = true
+        guard let last = tools.turns.last else { return }
+        placedMarginalReply = last.id
         scrollPosition.pauseFollowing()
         Task { @MainActor in
             await Task.yield()
@@ -529,7 +531,7 @@ struct ChatConversationView: View {
     }
     private var showsLatest: Bool {
         !scrollPosition.followsLatest && !tools.turns.isEmpty
-            && (!isMarginalNote || !composerIsCompact || !scrollPosition.isAtLatest)
+            && (!composerIsCompact || !scrollPosition.isAtLatest)
     }
     private func returnToLatest() { scrollPosition.resumeFollowing(); latestRequest = UUID() }
     private func latestButton(compact: Bool) -> some View {
@@ -818,7 +820,7 @@ struct ChatConversationView: View {
 
 private struct ChatTurnView: View {
     let turn: ReaderConversationTurn
-    var marginalNote = false
+    private let marginalNote = true
     var isQuickTarget = false
     var responseText = ""
     var responding = false
@@ -846,10 +848,9 @@ private struct ChatTurnView: View {
         foldsQuestion && !questionExpanded ? String(turn.question.prefix(96)).trimmingCharacters(in: .whitespacesAndNewlines) + "…" : turn.question
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: marginalNote ? 8 : 16) {
+        VStack(alignment: .leading, spacing: 10) {
             if !turn.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || turn.voice != nil || turn.quote != nil {
             VStack(alignment: .leading, spacing: 5) {
-                if !marginalNote { Text("你问").font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
                 if let voice = turn.voice {
                     ChatVoiceMessageView(voice: voice, resolve: { try await resolveVoice(voice) }, playbackAllowed: playbackAllowed)
                 }
@@ -874,10 +875,8 @@ private struct ChatTurnView: View {
                         .accessibilityIdentifier("chat-question-expand")
                 }
                 reactionBadge(role: "user")
-            }.padding(.vertical, marginalNote ? 6 : 8).padding(.bottom, marginalNote ? 0 : 8)
-                .padding(.horizontal, marginalNote ? 10 : 0)
-                .background(Color.primary.opacity(marginalNote ? 0.025 : 0), in: RoundedRectangle(cornerRadius: 6))
-                .overlay(alignment: .bottom) { if !marginalNote { Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5) } }
+            }.padding(.vertical, 2)
+                .foregroundStyle(.secondary)
                 .padding(.leading, selecting ? 38 : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .leading) { if selecting { selectionButton(role: "user") } }
@@ -933,7 +932,11 @@ private struct ChatTurnView: View {
                     .background { if isQuickTarget { GeometryReader { geometry in
                         Color.clear.preference(key: ChatTargetFrameKey.self, value: geometry.frame(in: .named("conversation-scroll")))
                     } } }
-        }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-conversation-turn-" + turn.id)
+        }
+        .padding(14)
+        .background(Color.primary.opacity(0.018), in: RoundedRectangle(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5) }
+        .accessibilityElement(children: .contain).accessibilityIdentifier("reader-conversation-turn-" + turn.id)
     }
     private func selectionButton(role: String) -> some View {
         Button { onSelect(role) } label: { Image(systemName: isSelected(role) ? "checkmark.circle.fill" : "circle").font(.title3).frame(width: 44, height: 44) }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
