@@ -150,8 +150,11 @@ final class VideoExperienceUITests: XCTestCase {
         XCTAssertTrue(waitForReaderControlAwake(control, timeout: timeout), "Reader control must be visible, enabled and hittable: \(control)\n\(app.debugDescription)", file: file, line: line)
     }
     private var readerChromeIsAsleep: Bool {
-        let grip = app.buttons["显示阅读进度、目录、搜索与记录"]
-        guard grip.exists && grip.isEnabled && grip.isHittable else { return false }
+        guard reader.exists && reader.isHittable && reader.frame.width > 0 else { return false }
+        let panelControls = ["reader-ai-voice-drawer-handle", "reader-panel-return", "reader-chat-return"]
+        guard panelControls.allSatisfy({ id in
+            app.buttons.matching(identifier: id).allElementsBoundByIndex.allSatisfy { !$0.isHittable }
+        }) else { return false }
         let queries = primaryReaderIDs.map { app.buttons.matching(identifier: $0) } + [
             app.buttons.matching(identifier: "reader-book-title"),
             app.buttons.matching(identifier: "reader-more"),
@@ -183,10 +186,9 @@ final class VideoExperienceUITests: XCTestCase {
     private func wakeTop() {
         if readerControlIsAwake(app.buttons["返回书房"]) { return }
         let surface = reader.exists ? reader : app.otherElements["leafhour-pdf-reader"]
-        // Tap the center of the renderer's actual 44 pt edge region. A 1%
-        // proportional point sits only 7.8 pt below the status area on Primary.
-        surface.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: surface.frame.width / 2, dy: min(22, surface.frame.height / 2))).tap()
+        // Current paged reading reserves the center for waking controls;
+        // an edge tap may navigate and is not an idempotent disclosure action.
+        surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         requireReaderControlAwake(app.buttons["返回书房"], timeout: 4)
     }
     private func shelf() {
@@ -611,7 +613,7 @@ final class VideoExperienceUITests: XCTestCase {
         launch()
         try auditVisibleInterface()
         openBook(textTitle)
-        reader.swipeUp()
+        reader.swipeLeft()
         XCTAssertTrue(waitForReaderChromeAsleep(timeout: 3))
         try auditVisibleInterface()
     }
@@ -1953,15 +1955,16 @@ final class VideoExperienceUITests: XCTestCase {
         }
         func measureTextColumn(_ key: String) throws {
             let frame = reader.frame, viewport = frame.intersection(app.frame)
-            let available = max(1, frame.width - 48), expectedWidth = min(680, available)
-            let margin = 24 + max(0, (available - expectedWidth) / 2)
+            let available = max(1, frame.width - 44), expectedWidth = min(680, available)
+            let margin = 22 + max(0, (available - expectedWidth) / 2)
             let visible = paragraphs().filter { !$0.frame.intersection(viewport).isEmpty }
             XCTAssertFalse(visible.isEmpty, "Measure actual UIKit paragraph text bounds in \(key), not the full-screen reader wrapper")
             record(key + ".reader", frame)
             evidence.append(["key": key + ".column", "expectedMaximumWidth": Double(expectedWidth), "expectedSideMargin": Double(margin), "visibleParagraphCount": visible.count])
             // ReflowTextView uses UIKit's real text accessibility children. The
             // source sets lineFragmentPadding=0 and a centered text container
-            // of min(680, bounds.width-48); no custom AX frame is supplied.
+            // of min(680, bounds.width-44) with the current 22 pt paper margins;
+            // no custom AX frame is supplied.
             for paragraph in visible {
                 let textFrame = paragraph.frame
                 record(key + ".paragraph", textFrame)
@@ -2010,6 +2013,16 @@ final class VideoExperienceUITests: XCTestCase {
 
         device.orientation = .portrait
         launch(); openBook(textTitle)
+        openTool("阅读设置"); expandPanel()
+        let settings = app.collectionViews["reader-preferences-form"]
+        let categories = app.segmentedControls["reading-style-categories"]
+        require(categories); categories.buttons["阅读"].tap()
+        let navigation = app.segmentedControls["reader-navigation-mode"]
+        scrollTo(navigation, in: settings)
+        require(navigation); navigation.buttons["上下翻页"].tap()
+        XCTAssertTrue(navigation.buttons["上下翻页"].isSelected)
+        closePanel(); require(reader)
+        XCTAssertFalse(app.buttons["reader-ai-voice-drawer-handle"].isHittable)
         let portrait = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             self.reader.exists && self.reader.frame.height > self.reader.frame.width
         }, object: nil)

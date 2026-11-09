@@ -308,7 +308,7 @@ export default Object.freeze({
   "sc.keep": "The reading scope is not confirmed yet; nothing is sent and your draft is kept.",
   "sc.p": "Reads only this book’s original and translation on request.",
   "sc.w": "May read your library, public books and the web on request; search terms go to the search service.",
-  "sc.mod": "Your question, current position and up to six allowed conversation turns are sent to the cloud model configured for this instance; private notes are never read automatically.",
+  "sc.mod": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
   "sc.pn": "The earlier question is still confirmed against its original scope.",
   "sn": "Closing the window does not stop the question; press Stop to interrupt.",
   "sc.chg": "Changing the scope sends nothing; earlier answers stay and are not replayed into a narrower scope.",

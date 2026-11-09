@@ -37,7 +37,11 @@ struct ReaderAIVoiceDrawer: View {
                     .allowsHitTesting(isPresented)
                     .accessibilityHidden(true)
                 VStack(spacing: 0) {
-                    handle
+                    if isPresented {
+                        handle
+                    } else {
+                        handleDecoration.accessibilityHidden(true)
+                    }
                     content(maximumHeight: max(0, height - 52))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .padding(.horizontal, 8).padding(.bottom, 8)
@@ -77,9 +81,13 @@ struct ReaderAIVoiceDrawer: View {
         return min(available, preferred)
     }
 
-    private var handle: some View {
+    private var handleDecoration: some View {
         Capsule().fill(Color.secondary.opacity(0.35)).frame(width: 36, height: 5)
             .frame(maxWidth: .infinity).frame(height: 44)
+    }
+
+    private var handle: some View {
+        handleDecoration
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 8)
                 .onChanged { value in

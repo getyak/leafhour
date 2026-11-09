@@ -420,15 +420,6 @@
       "state": "unreviewed"
     },
     {
-      "itemId": "sc.mod",
-      "locale": "en",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "938ee07c8d7cbc2af9d2a6081ccad436c8b8f82a9e0f37766c5fdc4249707c6a",
-      "match": "instance",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
       "itemId": "sc.p",
       "locale": "en",
       "rule": "Leafhour.DevSpeak",
@@ -767,15 +758,6 @@
       "rule": "prh",
       "valueSha256": "6acc0829b52d9ec766b8ebd67babaedce38d00469027c04e85c91b3ad251d565",
       "match": "キュー",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
-      "itemId": "sc.mod",
-      "locale": "ja",
-      "rule": "prh",
-      "valueSha256": "d06af42c46efd807e01b7c93e5bbf5c024750707c40e5ceeb3def5fa5c149232",
-      "match": "インスタンス",
       "kind": "existing-debt",
       "state": "unreviewed"
     },
@@ -1793,15 +1775,6 @@
       "rule": "Leafhour.ToneT1Zh",
       "valueSha256": "272c7b72bfd16e38068e837c504d15baf0ac0d90b51b2e4d8b27f91807a60746",
       "match": "先写下问题，稍后再",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
-      "itemId": "sc.mod",
-      "locale": "zh-Hans",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "43b957eef8b5592c25d0485a683749658dce147e2d792ec72ff4ef9404e13267",
-      "match": "实例",
       "kind": "existing-debt",
       "state": "unreviewed"
     },
@@ -2855,15 +2828,6 @@
       "rule": "Leafhour.ToneT1Zh",
       "valueSha256": "cc334878fd8995aa6a2ab28e8243ba7853b3343543455ad0f25a888533f8c5ca",
       "match": "先寫下問題，稍後再",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
-      "itemId": "sc.mod",
-      "locale": "zh-Hant",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "d8d4ae5c19af63a062aeda9df7e9fed9eb4e944e27c848d6254d05bd89f3cfb6",
-      "match": "實例",
       "kind": "existing-debt",
       "state": "unreviewed"
     },

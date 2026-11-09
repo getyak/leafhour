@@ -3821,6 +3821,150 @@
         "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
         "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown"
       }
+    },
+    {
+      "key": "sc.mod",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4afa810e01977034000e99f1551553fe3affefc7d998ff547c34add5f6875b75",
+      "evidence": {
+        "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "4897b8db66303e8330e1dd826c102fa7426ea8c18faab666cd0dfae402006729"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "rewrite",
+        "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+        "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch"
+      }
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d2ee29cc5bd91fc233aed4de165f18e8895560beef0b6ad0a90678f36d616f41",
+      "evidence": {
+        "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "83dc0486c4e5dc887a208a9338bf0bb72417f3365eebdf7dc1d44f6685c17616"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "rewrite",
+        "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+        "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch"
+      }
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "e3d5e3d4dcf4e05c48c5541a9de909d9718fd9aa597e4f91ba08e813f832b662",
+      "evidence": {
+        "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "9944bb8623b19405afb9e90696a2bc622f812aef5471b3d80bd11e1c786f98a5"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "rewrite",
+        "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+        "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch"
+      }
+    },
+    {
+      "key": "sc.mod",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "983c9de66d7919e04c92155926a5cea3193530617c9e8e943a35eb773bacf013",
+      "evidence": {
+        "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "c1f48f9ec81c36f825c8752c00786cd636423cffab94d3b96257468e2f33c552"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "rewrite",
+        "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+        "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch"
+      }
     }
   ],
   "structuralDecisions": [
