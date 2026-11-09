@@ -18,6 +18,7 @@ Application metadata is read only for the signed-in account, excludes credential
 | Native Simulator build, arm64, signing disabled | Passed after restoring an adjacent view accidentally removed during editing |
 | Browser settings and guides | 8 cases passed: en, zh-Hans, zh-Hant, ja at 390 and 1440 pixels |
 | Browser errors and model dispatches | 0 JavaScript errors, 0 model dispatches |
+| Later real-account native QA | 9 checks passed on 6b5a90b946c142e54aa9bdc066f191bda3532cd3: entry, client steps, empty grants, manual disclosure, return navigation and session continuity |
 | Independent review | Two reviewers; identified permission-label and connection-instruction problems were fixed; both final reviews found no remaining P0/P1/P2 |
 
 Browser cases use an isolated synthetic account and explicitly stubbed MCP-grant responses. They verify visible app instructions, manual setup initially collapsed, safe text rendering of an application name containing markup, readable legacy permissions, unknown-scope disclosure, expiry grouping and viewport fit. Backend ownership and revocation checks are separate real service tests. Screenshots show synthetic records, not the user's library. See [browser/report.json](browser/report.json).
@@ -29,10 +30,10 @@ Local logs and native build evidence are retained in the registered artifact dir
 ## Remaining acceptance
 
 - Actual ChatGPT Web and Claude must each complete OAuth, enable the connector in a conversation, perform a bounded read and show denial after the grant is revoked. SDK/service tests and synthetic browser screenshots do not satisfy this requirement.
-- Native settings have compiled; this change has not yet received real-account native visual, VoiceOver, physical-device or TestFlight-installation acceptance.
+- The later native check verified both server and App account identity through the standard product-qa flow. No grant was created or revoked. The real account had no active grants, so populated/expired grant visuals remain covered by synthetic browser evidence. VoiceOver, physical-device and TestFlight-installation acceptance remain unrun. The canonical prepared QA app was updated through agent-qa prepare, the device was closed without erasing data, and the monitor resumed.
 - Current-head CI, merge, Production readback and an Apple release receipt must be recorded separately after delivery. GET-474 stays open until its original external-client acceptance is complete.
 
-The existing Chrome session was inspected through the normal local automation path, which timed out without yielding a usable controller. No browser was restarted and no cookies or credentials were exported. This establishes a local automation limitation, not the absence of a ChatGPT or Claude account.
+The existing Chrome session was inspected through the normal local automation path, which timed out without yielding a usable controller; the follow-up system automation returned an assistive-access denial (-25211). No browser was restarted and no cookies or credentials were exported. This establishes a local automation limitation, not the absence of a ChatGPT or Claude account.
 
 ## Official instruction references
 
