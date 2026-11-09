@@ -87,13 +87,21 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   const chatScope=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-202-chat-scope/copy-decisions.json');
   const preferenceRecovery=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-202-preference-recovery/copy-decisions.json');
   const upload=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json');
+  const typography=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json');
   assert.equal(historical.length,92,'original reviewed evidence is retained');
   assert.equal(new Set(historical.map(row=>row.key)).size,23);
   assert.equal(firstUse.length,20,'all five first-use labels have four locale decisions');
   assert.equal(chatScope.length,4,'the corrected chat disclosure is independently bound in every locale');
   assert.equal(preferenceRecovery.length,16,'four recovery labels have individually bound decisions in every locale');
   assert.equal(upload.length,20,'five visible upload labels have individually bound decisions in every locale');
-  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length);
+  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length);
+  assert.equal(typography.length,8,'two typography labels have four individually bound locale decisions');
+  for(const row of typography){
+    assert.ok(['prefs.typeface.kai','reader.settings.details'].includes(row.key));
+    assert.equal(inventory.items.find(item=>item.id===row.key).localeReviews[row.locale].state,'reviewed');
+    assert.ok(row.context.files.some(file=>file.file==='app/reader.js'));
+    assert.ok(row.context.files.some(file=>file.file==='app/library-reading-preferences.mjs'));
+  }
   for(const row of upload){
     assert.ok(['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing'].includes(row.key));
     assert.equal(inventory.items.find(item=>item.id===row.key).localeReviews[row.locale].state,'reviewed');

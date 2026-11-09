@@ -1,0 +1,551 @@
+{
+  "phase": "before",
+  "surface": "library new-book defaults",
+  "synthetic": true,
+  "api": "all intercepted; no real account or provider",
+  "offlineCapability": "unavailable; not tested",
+  "results": [
+    {
+      "locale": "en",
+      "width": 390,
+      "label": "Regular (Kai)",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "label": "Regular (Kai)",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "label": "文楷",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "label": "文楷",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "label": "楷體",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "label": "楷體",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "label": "楷書体",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "label": "楷書体",
+      "selected": "kai",
+      "syntheticSaves": 1,
+      "horizontalOverflow": false
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "foreignRequests": [],
+  "unexpectedRequests": [],
+  "ledger": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET"
+    }
+  ]
+}

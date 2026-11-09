@@ -1,0 +1,726 @@
+{
+  "phase": "after",
+  "synthetic": true,
+  "api": "all intercepted; no real account or provider",
+  "offlineCapability": "unavailable in fixture; not tested",
+  "results": [
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "basic",
+      "labels": {
+        "kai": "Kai script",
+        "details": "More typography options",
+        "help": null,
+        "wordSpacing": "English word spacing"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "advanced",
+      "labels": {
+        "kai": "Kai script",
+        "details": "More typography options",
+        "help": null,
+        "wordSpacing": "English word spacing"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "basic",
+      "labels": {
+        "kai": "Kai script",
+        "details": "More typography options",
+        "help": null,
+        "wordSpacing": "English word spacing"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "advanced",
+      "labels": {
+        "kai": "Kai script",
+        "details": "More typography options",
+        "help": null,
+        "wordSpacing": "English word spacing"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "basic",
+      "labels": {
+        "kai": "文楷",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文词距"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "advanced",
+      "labels": {
+        "kai": "文楷",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文词距"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "basic",
+      "labels": {
+        "kai": "文楷",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文词距"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "advanced",
+      "labels": {
+        "kai": "文楷",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文词距"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "basic",
+      "labels": {
+        "kai": "楷體",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文詞距"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "advanced",
+      "labels": {
+        "kai": "楷體",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文詞距"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "basic",
+      "labels": {
+        "kai": "楷體",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文詞距"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "advanced",
+      "labels": {
+        "kai": "楷體",
+        "details": "更多排版",
+        "help": null,
+        "wordSpacing": "英文詞距"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "basic",
+      "labels": {
+        "kai": "楷書体",
+        "details": "その他の文字設定",
+        "help": null,
+        "wordSpacing": "英語の単語間隔"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "advanced",
+      "labels": {
+        "kai": "楷書体",
+        "details": "その他の文字設定",
+        "help": null,
+        "wordSpacing": "英語の単語間隔"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "basic",
+      "labels": {
+        "kai": "楷書体",
+        "details": "その他の文字設定",
+        "help": null,
+        "wordSpacing": "英語の単語間隔"
+      },
+      "kaiSelected": true,
+      "redundantHelpRemoved": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "advanced",
+      "labels": {
+        "kai": "楷書体",
+        "details": "その他の文字設定",
+        "help": null,
+        "wordSpacing": "英語の単語間隔"
+      },
+      "keyboardAdjusted": true,
+      "wordSpacingBefore": 0,
+      "wordSpacingAfter": 0.02,
+      "computedEnglishWordSpacing": "0.42px",
+      "horizontalOverflow": false
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "foreignRequests": [],
+  "unexpectedRequests": [],
+  "ledger": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET"
+    }
+  ]
+}

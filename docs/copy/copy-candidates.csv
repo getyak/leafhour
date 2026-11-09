@@ -3633,10 +3633,10 @@ candidate:app/index.html:99:59,html-attribute,app/index.html,99,aria-label,unkno
 candidate:app/index.html:108:84,html-attribute,app/index.html,108,aria-label,unknown,reviewable,,Body font
 candidate:app/index.html:108:202,html-attribute,app/index.html,108,aria-label,unknown,reviewable,,Serif (Song)
 candidate:app/index.html:108:223,html-attribute,app/index.html,108,title,unknown,reviewable,,Serif (Song)
-candidate:app/index.html:108:473,html-attribute,app/index.html,108,aria-label,unknown,reviewable,,Regular (Kai)
-candidate:app/index.html:108:495,html-attribute,app/index.html,108,title,unknown,reviewable,,Regular (Kai)
-candidate:app/index.html:108:745,html-attribute,app/index.html,108,aria-label,unknown,reviewable,,Sans serif
-candidate:app/index.html:108:764,html-attribute,app/index.html,108,title,unknown,reviewable,,Sans serif
+candidate:app/index.html:108:473,html-attribute,app/index.html,108,aria-label,unknown,reviewable,,Kai script
+candidate:app/index.html:108:492,html-attribute,app/index.html,108,title,unknown,reviewable,,Kai script
+candidate:app/index.html:108:743,html-attribute,app/index.html,108,aria-label,unknown,reviewable,,Sans serif
+candidate:app/index.html:108:762,html-attribute,app/index.html,108,title,unknown,reviewable,,Sans serif
 candidate:app/index.html:117:82,html-attribute,app/index.html,117,aria-label,unknown,reviewable,,Paper theme
 candidate:app/index.html:118:78,html-attribute,app/index.html,118,aria-label,unknown,reviewable,,Warm
 candidate:app/index.html:118:91,html-attribute,app/index.html,118,title,unknown,reviewable,,Warm
@@ -3794,17 +3794,16 @@ candidate:app/index.html:102:177,html-text,app/index.html,102,,unknown,reviewabl
 candidate:app/index.html:107:96,html-text,app/index.html,107,,unknown,reviewable,,Aa 永
 candidate:app/index.html:108:339,html-text,app/index.html,108,,unknown,reviewable,,Aa 永
 candidate:app/index.html:108:387,html-text,app/index.html,108,,unknown,reviewable,,Serif
-candidate:app/index.html:108:610,html-text,app/index.html,108,,unknown,reviewable,,Aa 永
-candidate:app/index.html:108:657,html-text,app/index.html,108,,unknown,reviewable,,WenKai
-candidate:app/index.html:108:878,html-text,app/index.html,108,,unknown,reviewable,,Aa 永
-candidate:app/index.html:108:926,html-text,app/index.html,108,,unknown,reviewable,,Sans
+candidate:app/index.html:108:604,html-text,app/index.html,108,,unknown,reviewable,,Aa 永
+candidate:app/index.html:108:651,html-text,app/index.html,108,,unknown,reviewable,,Kai script
+candidate:app/index.html:108:876,html-text,app/index.html,108,,unknown,reviewable,,Aa 永
+candidate:app/index.html:108:924,html-text,app/index.html,108,,unknown,reviewable,,Sans
 candidate:app/index.html:109:124,html-text,app/index.html,109,,unknown,reviewable,,Font size
 candidate:app/index.html:109:170,html-text,app/index.html,109,,unknown,reviewable,,22
 candidate:app/index.html:109:267,html-text,app/index.html,109,,unknown,reviewable,,A
 candidate:app/index.html:109:364,html-text,app/index.html,109,,unknown,reviewable,,A
-candidate:app/index.html:111:90,html-text,app/index.html,111,,unknown,reviewable,,More typography
-candidate:app/index.html:111:257,html-text,app/index.html,111,,unknown,reviewable,,First-line indent
-candidate:app/index.html:111:404,html-text,app/index.html,111,,unknown,reviewable,,Latin fonts are hosted here; Chinese uses device fonts. Word spacing applies only to English.
+candidate:app/index.html:111:90,html-text,app/index.html,111,,unknown,reviewable,,More typography options
+candidate:app/index.html:111:265,html-text,app/index.html,111,,unknown,reviewable,,First-line indent
 candidate:app/index.html:112:105,html-text,app/index.html,112,,unknown,reviewable,,Reset appearance
 candidate:app/index.html:116:114,html-text,app/index.html,116,,unknown,reviewable,,Paper
 candidate:app/index.html:116:178,html-text,app/index.html,116,,unknown,reviewable,,Follow the system

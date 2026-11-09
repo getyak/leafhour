@@ -1,0 +1,17 @@
+{
+  "app/ui-catalogs/en.mjs": "4d17b34692a5be2b1a9d46fe187841412ff2eebd4d509cf872fc43f527930a3a",
+  "app/ui-catalogs/ja.mjs": "0637b08d6adc4c12f309649a3cf972186f408c1300fa396155ff8d6f85964325",
+  "app/ui-catalogs/zh-Hans.mjs": "07ff3112327564bf45a086b9f418751cfc0e6bcfb248364875af3080a5046977",
+  "app/ui-catalogs/zh-Hant.mjs": "82c11013beade3617bfde42c97684495ab29b2ac3f786865ad243179859ac26f",
+  "app/index.html": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201",
+  "app/reader.js": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab",
+  "app/reader-settings.mjs": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635",
+  "app/reader-settings-choices.mjs": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94",
+  "app/library-reading-preferences.mjs": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2",
+  "app/choice-control.mjs": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+  "app/reading-preferences.mjs": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853",
+  "app/styles.css": "6d47be9b653af39b106115e6d8f56d08897646a89a6ba7f21be957a74cc7dfb0",
+  "app/typography.css": "3eec939300c6ee894f676a4c4fdf3bcf78948b798177e50579f95717ccb381c2",
+  "tests/copy-ledger.test.mjs": "7777dd0e1fc313fbcaf9421dbb508517d1bd8f8c8eaae58e52cef9d7a209780b",
+  "docs/copy/copy-ledger.json": "c89f1159ae2567cfc4435e404b3a85c3d931006cca8343bb2b645f006e121482"
+}
