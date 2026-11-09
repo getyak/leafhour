@@ -20,10 +20,14 @@ test('stale CI, PR workflows, foreign repositories and non-main dispatch cannot 
 });
 test('versions are strict and build numbers are monotonic, Apple-sized, and stable on reruns', () => {
   const meta = releaseMetadata({version:'0.1.0',runNumber:'10000',offset:'0',sha});
-  assert.equal(meta.buildNumber,'2.0.0');
-  assert.equal(releaseMetadata({version:'0.1.0',runNumber:'9999',offset:'0',sha}).buildNumber,'1.99.99');
+  assert.equal(meta.buildNumber,'10000');
+  assert.equal(releaseMetadata({version:'0.1.0',runNumber:'9999',offset:'0',sha}).buildNumber,'9999');
+  assert.equal(releaseMetadata({version:'0.1.0',runNumber:'109',offset:'0',sha}).buildNumber,'109');
+  assert.equal(releaseMetadata({version:'0.1.0',runNumber:'110',offset:'0',sha}).buildNumber,'110');
+  assert.equal(releaseMetadata({version:'0.1.0',runNumber:'109',offset:'7',sha}).buildNumber,'116');
+  assert.deepEqual(releaseMetadata({version:'0.1.0',runNumber:'10000',offset:'0',sha}),meta);
   assert.equal(meta.tag,undefined,'no GitHub release/tag is created for a TestFlight package');
-  for (const input of [{version:'1.2.3;touch bad'}, {version:'01.2.3'}, {runNumber:'1e3'}, {offset:'-1'}, {runNumber:'99990000'}, {sha:'short'}]) {
+  for (const input of [{version:'1.2.3;touch bad'}, {version:'01.2.3'}, {runNumber:'1e3'}, {offset:'-1'}, {runNumber:'9007199254740992'}, {runNumber:'9007199254740991',offset:'1'}, {sha:'short'}]) {
     assert.throws(() => releaseMetadata({version:'0.1.0',runNumber:'1',offset:'0',sha,...input}));
   }
 });
@@ -31,6 +35,9 @@ test('a trusted receipt binds source, artifact, workflow, Apple app and exact va
   const receipt={schemaVersion:2,repository:'getyak/leafhour',commitSha:sha,version:'0.1.0',buildNumber:'1.0.1',bundleId:'example.verified',appId:'123',ipaSha256:'b'.repeat(64),runId:'100',ciRunId:'99',apple:{appId:'123',bundleId:'example.verified',version:'0.1.0',buildNumber:'1.0.1',buildId:'abc',uploadId:'def',uploadState:'COMPLETE',processingState:'VALID'}};
   const release={id:500,name:'ios-testflight-receipt',expired:false,size_in_bytes:1000,digest:'sha256:'+'c'.repeat(64),workflow_run:{id:100,head_sha:sha,head_branch:'main'}};
   assert.equal(trustedReceipt(release,receipt,{bundleId:'example.verified',appId:'123'}),true);
+  const integerReceipt={...receipt,buildNumber:'109',apple:{...receipt.apple,buildNumber:'109'}};
+  assert.equal(trustedReceipt(release,integerReceipt,{bundleId:'example.verified',appId:'123'}),true);
+  for(const buildNumber of ['0109','-1','109beta','9007199254740992'])assert.equal(trustedReceipt(release,{...integerReceipt,buildNumber,apple:{...integerReceipt.apple,buildNumber}},{bundleId:'example.verified',appId:'123'}),false);
   for (const change of [{commitSha:'short'}, {ipaSha256:'fake'}, {apple:{...receipt.apple,processingState:'PROCESSING'}}, {bundleId:'other.app'}, {runId:''}]) {
     assert.equal(trustedReceipt(release,{...receipt,...change},{bundleId:'example.verified',appId:'123'}),false);
   }

@@ -107,7 +107,7 @@ function assertDecision(result,publish) {
   assert.equal(result.outputs.publish,String(publish));
   assert.equal(result.outputs.sha,headSha);
   assert.equal(result.planExists,publish);
-  if(publish)assert.deepEqual(result.plan,{version:'0.1.0',buildNumber:'1.3.0',commitSha:headSha,repository,...identity,runId:'200',ciRunId:'199'});
+  if(publish)assert.deepEqual(result.plan,{version:'0.1.0',buildNumber:'300',commitSha:headSha,repository,...identity,runId:'200',ciRunId:'199'});
   else assert.equal(result.plan,undefined);
 }
 
