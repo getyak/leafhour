@@ -81,3 +81,11 @@ The full four-language audit, site-wide interaction/visual coverage, native-lang
 ## First-use privacy review (2026-11-10)
 
 The [first-use review](../verification/get-202-first-use/README.md) adds twenty individually inspected decisions for five existing labels across four locales. These preserve the current wording and bind the actual translation trigger as well as the labels. The earlier GET-218 records remain historical evidence. Current generated counts, reopened contexts, unknown surfaces and nontechnical-reader feedback remain separate; this addition does not complete GET-202.
+
+### Explicit catalogue review revisions (GET-202, 2026-11-10)
+
+An optional `catalogueRevisions` array preserves a new review of a previously bound key/locale without mutating `catalogueReviews`. A revision carries the normal evidence, value, agent review and source-context binding plus `supersedesSha256`: SHA-256 of `JSON.stringify` of the exact preceding record for the same key and locale. Original records remain immutable. Revisions form one ordered linear chain per unique base pair; missing/ambiguous predecessors, forks and invalid revisions poison that pair instead of falling back to an older approval.
+
+Every revision's identity, referenced evidence and agent adjudication must remain intact, including intermediate nodes followed by later reviews. Its context must have a valid shape and digests; historical source bytes are allowed to drift. The effective final record separately passes the existing current-value, consumer-location and source-byte checks. Thus a fresh contextual review can renew valid old evidence, while a later valid review cannot conceal a malformed intermediate revision.
+
+`auditLedger.superseded` retains predecessor identity, hash, historical-evidence verification and the replacing record pointer. These rows never count as current approval. `catalogueRecordCount` counts all base and revision rows; `effectiveCatalogueRecordCount` counts base identities before current-source validation. `reopened` identifies revision rows with their collection as well as index. Registry schema version remains 1: legacy ledgers without the optional array still work, while malformed revision collections fail closed. Independent agent adjudication is never labelled human approval, and revisions do not create lint allowances.

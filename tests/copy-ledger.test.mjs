@@ -21,6 +21,111 @@ function fixture(){
   return {inventory,ledger,evidence:{[evidenceFile]:evidence}};
 }
 function apply(f){assert.equal(typeof module.applyCopyLedger,'function','source-bound ledger implementation is required');return module.applyCopyLedger(f);}
+function appendRevision(f,previous=f.ledger.catalogueReviews[0]){
+  const file='docs/verification/review-revision/copy-decisions.json',records=f.evidence[file]??=[];
+  const record={key:previous.key,locale:previous.locale,file:previous.file,after:'Same',decision:'preserve',reviewedBy:'agent',humanReviewed:false};
+  const row={...structuredClone(previous),supersedesSha256:hash(JSON.stringify(previous)),evidence:{file,index:records.length,recordSha256:hash(JSON.stringify(record))}};
+  records.push(record);(f.ledger.catalogueRevisions??=[]).push(row);return row;
+}
+
+test('review revisions explicitly renew drifted context and retain every predecessor',()=>{
+  const f=fixture(),original=structuredClone(f.ledger.catalogueReviews);
+  f.inventory.source.inputs[0].sha256=hash('new inspected control behavior');
+  for(const previous of f.ledger.catalogueReviews){const row=appendRevision(f,previous);row.context.files[0].sha256=f.inventory.source.inputs[0].sha256;}
+  apply(f);
+  assert.equal(f.inventory.items[0].review.state,'reviewed');
+  assert.deepEqual(f.ledger.catalogueReviews,original,'renewal never rewrites historical decisions');
+  assert.equal(f.inventory.auditLedger.superseded.length,4);
+  assert.ok(f.inventory.auditLedger.superseded.every(row=>row.state==='superseded'&&row.historicalEvidence==='verified'));
+  assert.equal(f.inventory.auditLedger.reopened.length,0);
+  assert.equal(f.inventory.auditLedger.catalogueRecordCount,8);
+  assert.equal(f.inventory.auditLedger.effectiveCatalogueRecordCount,4);
+  assert.equal(f.inventory.auditLedger.humanReviewed,false);
+});
+
+test('review revision loader reads new evidence even when no original record references its file',async t=>{
+  const f=fixture(),row=appendRevision(f),root=await mkdtemp(path.join(tmpdir(),'copy-revision-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const files={'docs/copy/copy-ledger.json':f.ledger,...f.evidence};
+  for(const [file,value]of Object.entries(files)){await mkdir(path.dirname(path.join(root,file)),{recursive:true});await writeFile(path.join(root,file),JSON.stringify(value));}
+  await module.loadCopyLedger({root,inventory:f.inventory});
+  assert.equal(f.inventory.items[0].localeReviews.en.state,'reviewed');
+  assert.equal(f.inventory.items[0].localeReviews.en.evidence.file,row.evidence.file);
+  assert.equal(f.inventory.auditLedger.superseded.length,1);
+  assert.equal(f.inventory.auditLedger.reopened.length,0);
+});
+
+test('review revisions support an exact linear history rather than last-write-wins',()=>{
+  const f=fixture(),first=appendRevision(f),second=appendRevision(f,first);apply(f);
+  assert.equal(f.inventory.items[0].review.state,'reviewed');
+  assert.equal(second.supersedesSha256,hash(JSON.stringify(first)));
+  assert.equal(f.inventory.auditLedger.superseded.length,2);
+  assert.equal(f.inventory.auditLedger.superseded[1].collection,'catalogueRevisions');
+  assert.equal(f.inventory.counts.reviewedLocaleValues+f.inventory.auditLedger.superseded.length,6);
+});
+
+for(const [name,damage]of [
+  ['missing adjudication',row=>{delete row.review;}],
+  ['damaged evidence hash',row=>{row.evidence.recordSha256='0'.repeat(64);}],
+  ['missing context',row=>{delete row.context;}]
+])test('a valid successor cannot conceal an invalid intermediate revision: '+name,()=>{
+  const f=fixture(),first=appendRevision(f);damage(first);
+  const second=appendRevision(f,first),valid=f.ledger.catalogueReviews[0];
+  second.review=structuredClone(valid.review);second.context=structuredClone(valid.context);
+  apply(f);
+  assert.equal(f.inventory.items[0].localeReviews.en.state,'unknown');
+  assert.ok(f.inventory.auditLedger.reopened.some(row=>row.index===0&&row.collection==='catalogueRevisions'));
+  assert.ok(f.inventory.auditLedger.reopened.some(row=>row.index===1&&row.collection==='catalogueRevisions'));
+});
+
+test('a valid historical revision can be renewed after its source context drifts',()=>{
+  const f=fixture(),first=appendRevision(f);
+  f.inventory.source.inputs[0].sha256=hash('newly inspected source');
+  const second=appendRevision(f,first);second.context.files[0].sha256=f.inventory.source.inputs[0].sha256;
+  apply(f);
+  assert.equal(f.inventory.items[0].localeReviews.en.state,'reviewed');
+  assert.equal(f.inventory.auditLedger.reopened.length,3,'the other three locales have not renewed their drifted source context');
+  assert.ok(f.inventory.auditLedger.reopened.every(row=>row.locale!=='en'));
+  assert.equal(f.inventory.auditLedger.superseded.length,2);
+});
+
+for(const [name,mutate]of [
+  ['missing predecessor hash',row=>{delete row.supersedesSha256;}],
+  ['wrong predecessor hash',row=>{row.supersedesSha256='0'.repeat(64);}],
+  ['changed locale with an equal value',row=>{row.locale='ja';}],
+  ['stale new evidence',row=>{row.evidence.recordSha256='0'.repeat(64);}],
+  ['stale new source context',row=>{row.context.files[0].sha256=hash('outdated source');}],
+  ['missing new adjudication',row=>{delete row.review;}]
+])test('review revision fails closed without old-approval fallback: '+name,()=>{
+  const f=fixture(),row=appendRevision(f);mutate(row);apply(f);
+  assert.equal(f.inventory.items[0].review.state,'unreviewed');
+  assert.ok(f.inventory.auditLedger.reopened.length>0);
+});
+
+test('review revision cannot introduce a cross-key approval from an equal-valued predecessor',()=>{
+  const f=fixture(),row=appendRevision(f);row.key='b';apply(f);
+  assert.equal(f.inventory.items[1].review.state,'unreviewed');
+  assert.equal(f.inventory.items[0].review.state,'reviewed');
+  assert.match(f.inventory.auditLedger.reopened[0].reasons.join(' '),/unique predecessor/);
+});
+
+test('a forked review revision poisons that key/locale instead of choosing one branch',()=>{
+  const f=fixture(),row=appendRevision(f);f.ledger.catalogueRevisions.push(structuredClone(row));apply(f);
+  assert.equal(f.inventory.items[0].localeReviews.en.state,'unknown');
+  assert.equal(f.inventory.items[0].review.state,'unreviewed');
+  assert.ok(f.inventory.auditLedger.reopened.some(row=>row.reasons.some(reason=>/predecessor hash/.test(reason))));
+});
+
+test('review revisions cannot repair ambiguous original duplicates by picking one',()=>{
+  const f=fixture();f.ledger.catalogueReviews.push(structuredClone(f.ledger.catalogueReviews[0]));appendRevision(f);apply(f);
+  assert.equal(f.inventory.items[0].review.state,'unreviewed');
+  assert.equal(f.inventory.auditLedger.superseded.length,0);
+});
+
+test('malformed review revision collections are rejected rather than ignored',()=>{
+  for(const value of [null,{},'ignored']){const f=fixture();f.ledger.catalogueRevisions=value;assert.throws(()=>apply(f),/Invalid catalogue review revisions/);}
+});
+
 test('all four exact locale decisions review only their own key; denominator is current inventory',()=>{
   const f=fixture();apply(f);
   assert.equal(f.inventory.counts.reviewedItems,1);
@@ -88,13 +193,25 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   const preferenceRecovery=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-202-preference-recovery/copy-decisions.json');
   const upload=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json');
   const typography=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json');
+  const saveFeedback=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json');
+  const helpRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json');
   assert.equal(historical.length,92,'original reviewed evidence is retained');
   assert.equal(new Set(historical.map(row=>row.key)).size,23);
   assert.equal(firstUse.length,20,'all five first-use labels have four locale decisions');
   assert.equal(chatScope.length,4,'the corrected chat disclosure is independently bound in every locale');
   assert.equal(preferenceRecovery.length,16,'four recovery labels have individually bound decisions in every locale');
   assert.equal(upload.length,20,'five visible upload labels have individually bound decisions in every locale');
-  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length);
+  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length);
+  assert.equal(saveFeedback.length,8,'two reachable save-error messages have four locale decisions');
+  assert.equal(helpRevisions.length,4,'fresh help reviews explicitly supersede their historical bindings');
+  for(const row of [...saveFeedback,...helpRevisions]){
+    assert.equal(inventory.items.find(item=>item.id===row.key).localeReviews[row.locale].state,'reviewed');
+    assert.ok(row.context.files.some(file=>file.file=== (row.key==='reader.defaults.failed'?'app/reader-settings.mjs':'app/library-reading-preferences.mjs')));
+  }
+  for(const row of helpRevisions){
+    const previous=historical.find(old=>old.key===row.key&&old.locale===row.locale);
+    assert.equal(row.supersedesSha256,hash(JSON.stringify(previous)));
+  }
   assert.equal(typography.length,8,'two typography labels have four individually bound locale decisions');
   for(const row of typography){
     assert.ok(['prefs.typeface.kai','reader.settings.details'].includes(row.key));
@@ -124,7 +241,7 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
     assert.equal(row.review.decision,'preserve');
     assert.ok(row.context.files.some(file=>file.file==='app/reader-translation.js'),'bind the actual first-use trigger, not only label consumers');
   }
-  assert.equal(inventory.counts.reviewedLocaleValues+inventory.auditLedger.reopened.length,ledger.catalogueReviews.length,'drift is explicit rather than silently re-attested');
+  assert.equal(inventory.counts.reviewedLocaleValues+inventory.auditLedger.reopened.length+inventory.auditLedger.superseded.length,ledger.catalogueReviews.length+ledger.catalogueRevisions.length,'current decisions, unresolved drift and preserved history account for every stored record');
   assert.equal(inventory.counts.unreviewedItems,inventory.items.length-inventory.counts.reviewedItems);
   assert.equal(inventory.auditLedger.structuralDecisions.length,19);
   assert.ok(inventory.auditLedger.structuralDecisions.every(row=>row.currentState==='unknown'));

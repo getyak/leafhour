@@ -1,0 +1,14 @@
+{
+  "app/ui-catalogs/en.mjs": "5d8c49a26342384038866ae6e4eebbd38b31af16cbfc709ae7fb53b715743da5",
+  "app/ui-catalogs/zh-Hans.mjs": "d29947f737f3a501aa2a34f89392f60c8d847ccfeda6a27fcfbf69a4013b2c2d",
+  "app/ui-catalogs/zh-Hant.mjs": "4503e7281fd6e65e3750f0b0a385deb09de915a88d0897c1e87ae6c5944ff878",
+  "app/ui-catalogs/ja.mjs": "da36c2f886ff13c0ef56105d2ff916a5fe384f98ec935caf8bcfe535da23c2be",
+  "app/portal.js": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c",
+  "app/library-reading-preferences.mjs": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2",
+  "app/reader-settings.mjs": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635",
+  "app/reading-preferences.mjs": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853",
+  "scripts/copy-ledger.mjs": "a21fcccc37782fe0b3b4d2688e94cc8c8f71c8e45542f9b2530cd7286e5aeb11",
+  "tests/copy-ledger.test.mjs": "01a629f461e6733563dd78acf531207efe5f4fc87f308d369eb61c3e83c5be4e",
+  "tests/library-reading-preferences.test.mjs": "82af4876a4afc031be2c2feef4f8e4252bc99bbffcd05761e94e299da59545b3",
+  "docs/copy/copy-ledger.json": "8dd0c1ed551b776fcf665d27b5707aca17d8e36dc8c75c4db2c038fb9d917054"
+}

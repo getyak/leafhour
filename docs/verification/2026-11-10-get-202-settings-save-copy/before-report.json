@@ -1,0 +1,2005 @@
+{
+  "phase": "before",
+  "synthetic": true,
+  "api": "all intercepted; no real account or provider",
+  "failure": "synthetic server commits then response is aborted; no provider calls",
+  "offlineCapability": "unavailable; not tested",
+  "results": [
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "library-save",
+      "message": "Reading preferences are not saved yet.",
+      "retryLabel": "Save again",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "reader-defaults",
+      "message": "New-book defaults are not saved yet. Your current book settings are kept; retry shortly.",
+      "retryLabel": "Use for new books",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "help",
+      "message": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "library-save",
+      "message": "Reading preferences are not saved yet.",
+      "retryLabel": "Save again",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "reader-defaults",
+      "message": "New-book defaults are not saved yet. Your current book settings are kept; retry shortly.",
+      "retryLabel": "Use for new books",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "help",
+      "message": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "library-save",
+      "message": "阅读习惯暂未保存。",
+      "retryLabel": "再次保存",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "reader-defaults",
+      "message": "新书默认暂未保存。当前书的选择仍保留，请稍后重试。",
+      "retryLabel": "设为新书默认",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "help",
+      "message": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "library-save",
+      "message": "阅读习惯暂未保存。",
+      "retryLabel": "再次保存",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "reader-defaults",
+      "message": "新书默认暂未保存。当前书的选择仍保留，请稍后重试。",
+      "retryLabel": "设为新书默认",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "help",
+      "message": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "library-save",
+      "message": "閱讀習慣暫未保存。",
+      "retryLabel": "再次儲存",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "reader-defaults",
+      "message": "新書預設暫未儲存。目前書籍的選擇仍保留，請稍後重試。",
+      "retryLabel": "設為新書預設",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "help",
+      "message": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "library-save",
+      "message": "閱讀習慣暫未保存。",
+      "retryLabel": "再次儲存",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "reader-defaults",
+      "message": "新書預設暫未儲存。目前書籍的選擇仍保留，請稍後重試。",
+      "retryLabel": "設為新書預設",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "help",
+      "message": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "library-save",
+      "message": "読書の好みはまだ保存されていません。",
+      "retryLabel": "もう一度保存",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "reader-defaults",
+      "message": "新しい本の既定はまだ保存されていません。現在の本の設定は保持しています。少し待って再試行してください。",
+      "retryLabel": "新しい本の既定にする",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "help",
+      "message": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままで、訳文を選んでも自動翻訳や人による確認は行いません。細かな組版は読書画面で調整します。",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "library-save",
+      "message": "読書の好みはまだ保存されていません。",
+      "retryLabel": "もう一度保存",
+      "retryEnabled": true,
+      "selected": "kai",
+      "choiceKeptOnCurrentPage": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "reader-defaults",
+      "message": "新しい本の既定はまだ保存されていません。現在の本の設定は保持しています。少し待って再試行してください。",
+      "retryLabel": "新しい本の既定にする",
+      "retryEnabled": true,
+      "currentBookSettingsUnchanged": true,
+      "syntheticPosts": 1,
+      "syntheticServerRevision": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "help",
+      "message": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままで、訳文を選んでも自動翻訳や人による確認は行いません。細かな組版は読書画面で調整します。",
+      "syntheticPosts": 0,
+      "syntheticServerRevision": 0,
+      "horizontalOverflow": false
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "expectedConsoleErrors": 16,
+  "foreignRequests": [],
+  "unexpectedRequests": [],
+  "ledger": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "en/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/390/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "en/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "en/1440/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hans/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/390/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hans/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hans/1440/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hant/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/390/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "zh-Hant/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "zh-Hant/1440/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "ja/390/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/390/help"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/library-save"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/account/reading-preferences",
+      "method": "POST",
+      "case": "ja/1440/reader-defaults"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library/ingestion",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/help"
+    },
+    {
+      "path": "/api/library/arrival",
+      "method": "GET",
+      "case": "ja/1440/help"
+    }
+  ]
+}
