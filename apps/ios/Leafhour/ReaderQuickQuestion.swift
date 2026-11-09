@@ -11,6 +11,7 @@ import LeafhourCore
     func start(draft: String, update: @escaping (String) -> Void) async
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async
     func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async
+    func applicationStateChanged(active: Bool, background: Bool)
     func finish() async throws -> ChatRecordedVoice
     @discardableResult func cancel() -> String
 }
@@ -18,6 +19,7 @@ extension ReaderVoiceRecording { var audioIntentRevision: UInt? { nil } }
 
 extension ReaderVoiceRecording {
     var inputLevel: Double { 0 }
+    func applicationStateChanged(active: Bool, background: Bool) { }
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
         await start(draft: draft, update: update)
     }
@@ -32,7 +34,10 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
 /// invalidates both our callback and the recorder's pending authorization.
 @MainActor @Observable final class ReaderQuickCapture {
     enum Phase { case idle, preparing, recording, finishing }
+    enum EntryMode { case held, latched }
     private(set) var phase = Phase.idle
+    private(set) var entryMode = EntryMode.held
+    private(set) var finishingSendIntent: Bool?
     private(set) var transcript = ""
     private(set) var error: String?
     private(set) var cancellationArmed = false
@@ -49,6 +54,9 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         return current
     }
     @ObservationIgnored private var identity = UUID()
+    @ObservationIgnored private var applicationActive = true
+    @ObservationIgnored private var applicationBackground = false
+    @ObservationIgnored private var transferredOriginals = Set<URL>()
     @ObservationIgnored private var completion: ((ChatRecordedVoice, Bool) async -> Void)?
     init(recorder: (any ReaderVoiceRecording)? = nil) {
         if let recorder { self.recorder = recorder }
@@ -61,12 +69,14 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         }
     }
 
-    func start(contextualStrings: [String] = [], cloud: CloudLibraryClient? = nil, beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
-        guard phase == .idle else { return }
+    func start(contextualStrings: [String] = [], cloud: CloudLibraryClient? = nil, entryMode: EntryMode = .held, beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
+        guard phase == .idle, applicationActive, !applicationBackground else { return }
         let marker = UUID(); identity = marker
+        self.entryMode = entryMode; finishingSendIntent = nil
         intentBeforeStart = recorder.audioIntentRevision
         phase = .preparing; error = nil; transcript = ""; completion = onFinish
         cancellationArmed = false; startedAt = nil
+        recorder.applicationStateChanged(active: applicationActive, background: applicationBackground)
         beforeStart()
         Task { [self] in
             guard identity == marker, phase == .preparing else { return }
@@ -84,6 +94,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
             if phase == .idle { cancellationArmed = false }
             error = recorder.error
             if phase == .idle { completion = nil }
+            else if !applicationActive || applicationBackground { finish(send: false) }
         }
     }
     func finish(send: Bool = true) {
@@ -97,6 +108,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
             return
         }
         let marker = identity, callback = completion
+        finishingSendIntent = send
         phase = .finishing; completion = nil; cancellationArmed = false
         Task { [self] in
             guard identity == marker, phase == .finishing else { return }
@@ -105,11 +117,12 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
                 guard identity == marker else {
                     // The recorder may complete after its cancellation callback.
                     // Ownership never reached retention, so discard its temp file.
-                    try? FileManager.default.removeItem(at: voice.url)
+                    if !transferredOriginals.contains(voice.url) { try? FileManager.default.removeItem(at: voice.url) }
                     return
                 }
                 transcript = voice.transcript
                 phase = .idle; startedAt = nil
+                transferredOriginals.insert(voice.url)
                 await callback?(voice, send)
             } catch {
                 if identity == marker { phase = .idle; startedAt = nil; self.error = error.localizedDescription }
@@ -121,6 +134,31 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         cancellationArmed = armed
     }
     func setPressed(_ pressed: Bool) { isPressed = pressed }
+    func applicationStateChanged(active: Bool, background: Bool) {
+        applicationActive = active; applicationBackground = background
+        recorder.applicationStateChanged(active: active, background: background)
+        guard !active || background else { return }
+        isPressed = false
+        if phase == .preparing {
+            if background || entryMode == .held { cancel() }
+        } else if phase == .recording { finish(send: false) }
+        // Explicit finishing already owns its send/retain intent. A scene or
+        // source change cannot revoke it while the final words are retained.
+    }
+    func invalidateSource() {
+        isPressed = false
+        switch phase {
+        case .preparing: cancel()
+        case .recording: finish(send: false)
+        case .idle, .finishing: break
+        }
+    }
+    /// Filters delayed work carrying the lease captured at notification receipt.
+    /// AVAudioSession notifications themselves do not contain a recording epoch.
+    func interrupt(audioIntentRevision: UInt?) {
+        guard audioIntentRevision == self.audioIntentRevision else { return }
+        invalidateSource()
+    }
     func reportUnavailable(_ message: String) {
         guard phase == .idle else { return }
         transcript = ""; error = message
@@ -128,7 +166,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     func cancel() {
         // Once idle, the original may already belong to the retention service.
         guard phase != .idle else { return }
-        identity = UUID(); completion = nil; _ = recorder.cancel(); phase = .idle; transcript = ""
+        identity = UUID(); completion = nil; _ = recorder.cancel(); phase = .idle; transcript = ""; finishingSendIntent = nil
         cancellationArmed = false; startedAt = nil
     }
     func dismissError() { error = nil }

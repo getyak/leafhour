@@ -32,6 +32,10 @@ struct TextReadingView: UIViewRepresentable {
     var onBookmarkPull: ((ReaderBookmarkPullVisual) -> Void)? = nil
     var onBookmarkViewport: (([ReaderBookmarkVisibleRange]) -> Void)? = nil
     var onBookmarkCapture: ((ReaderBookmarkCapture) -> Void)? = nil
+    var onAIPullBegin: (() -> Bool)? = nil
+    var onAIPull: ((ReaderAIPullVisual) -> Void)? = nil
+    var onAIPullCommit: (() -> Void)? = nil
+    var onAIPullCancel: (() -> Void)? = nil
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
     func makeUIView(context: Context) -> UITextView {
         let view = ReflowTextView()
@@ -44,7 +48,7 @@ struct TextReadingView: UIViewRepresentable {
         view.delegate = context.coordinator; view.accessibilityIdentifier = "leafhour-epub-reader"
         context.coordinator.view = view
         view.onSizeChange = { [weak coordinator = context.coordinator, weak view] in
-            guard let coordinator, let view else { return }; coordinator.updateContent(view)
+            guard let coordinator, let view else { return }; coordinator.aiPullGesture?.cancel(); coordinator.updateContent(view)
         }
         context.coordinator.edgeTap = ReaderEdgeTapHandler(view: view, blocked: { [weak coordinator = context.coordinator] in
             coordinator?.blocksEdgeTaps != false
@@ -60,7 +64,7 @@ struct TextReadingView: UIViewRepresentable {
             return ReaderTapContext(owner: ObjectIdentifier(session), navigation: session.navigationID, preferences: session.state.preferences, size: coordinator?.view?.bounds.size ?? .zero)
         })
         context.coordinator.pageTurn = ReaderPageTurnGestureHandler(view: view, blocked: { [weak view, weak coordinator = context.coordinator] in
-            (view?.selectedRange.length ?? 0) > 0 || coordinator?.restoring != false || coordinator?.parent.isReadingSurfaceActive != true
+            (view?.selectedRange.length ?? 0) > 0 || coordinator?.restoring != false || coordinator?.parent.isReadingSurfaceActive != true || coordinator?.aiPullGesture?.ownsTouch == true
         }, onTurn: { [weak coordinator = context.coordinator] direction in _ = coordinator?.turnPage(direction) })
         view.readerEdgeTapHandler = context.coordinator.edgeTap
         view.readerTapRecognizer = context.coordinator.edgeTap?.recognizer
@@ -83,6 +87,7 @@ struct TextReadingView: UIViewRepresentable {
         })
         coordinator.paragraphSelection = observer; view.paragraphSelection = observer; observer.install()
         coordinator.configureBookmarkGesture(view)
+        coordinator.configureAIPullGesture(view)
         return view
     }
     func updateUIView(_ view: UITextView, context: Context) {
@@ -90,6 +95,7 @@ struct TextReadingView: UIViewRepresentable {
         guard !coordinator.isInvalidated else { return }
         coordinator.parent = self
         coordinator.configureBookmarkGesture(view)
+        coordinator.configureAIPullGesture(view)
         if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns() }
         coordinator.updatePresentation(in: view)
         coordinator.updateContent(view)
@@ -122,6 +128,7 @@ struct TextReadingView: UIViewRepresentable {
         private var displayLanguage: ReadingLanguage?
         func updateContent(_ view: UITextView) {
             guard !isInvalidated else { return }
+            configureAIPullGesture(view)
             let coordinator = self, session = parent.session
             if displayOwner != ObjectIdentifier(session) || displayLanguage != session.translationSettings.targetLanguage {
                 revealedSources = []; viewedTranslations = []
@@ -406,6 +413,7 @@ struct TextReadingView: UIViewRepresentable {
         var edgeTap: ReaderEdgeTapHandler?
         var pageTurn: ReaderPageTurnGestureHandler?
         private var bookmarkGesture: ReaderBookmarkGestureHandler?
+        private(set) var aiPullGesture: ReaderAIPullGestureHandler?
         private var lastBookmarkViewport: [ReaderBookmarkVisibleRange] = []
         var selectionDismissalID: UUID?
         private var pagination: ReaderTextPagination?
@@ -444,7 +452,7 @@ struct TextReadingView: UIViewRepresentable {
             self.parent = parent
             super.init()
             resignObserver = NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated {
-                self?.bookmarkGesture?.cancel(); self?.cancelPageTransition(.notReady); self?.capture()
+                self?.aiPullGesture?.cancel(); self?.bookmarkGesture?.cancel(); self?.cancelPageTransition(.notReady); self?.capture()
             } }
         }
         deinit { delayed?.cancel(); if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) } }
@@ -722,6 +730,7 @@ struct TextReadingView: UIViewRepresentable {
             }
         }
         func invalidate() {
+            aiPullGesture?.invalidate(); aiPullGesture = nil
             translationMarkers.values.forEach { $0.removeFromSuperview() }; translationMarkers = [:]
             bookmarkGesture?.invalidate(); bookmarkGesture = nil
             edgeTap?.invalidate(); edgeTap = nil
@@ -750,7 +759,42 @@ struct TextReadingView: UIViewRepresentable {
         private var bookmarkBlocked: Bool {
             isInvalidated || !parent.isReadingSurfaceActive || parent.session.packageVerificationError != nil
                 || restoring || pageCurl.isActive || pendingPageTransition != nil || view?.selectedRange.length != 0
+                || UIMenuController.shared.isMenuVisible || aiPullGesture?.ownsTouch == true
+        }
+        private var aiPullBlocked: Bool {
+            isInvalidated || !parent.isReadingSurfaceActive || parent.session.packageVerificationError != nil
+                || restoring || pageCurl.isActive || pendingPageTransition != nil || view?.selectedRange.length != 0
+                || bookmarkGesture?.recognizer.state == .began || bookmarkGesture?.recognizer.state == .changed
+                || pageTurn?.recognizer.state == .began || pageTurn?.recognizer.state == .changed
                 || UIMenuController.shared.isMenuVisible
+        }
+        private var aiPullContext: String? {
+            guard !aiPullBlocked, let view, renderedChapterID == parent.session.chapter.id,
+                  indexedSessionID == ObjectIdentifier(parent.session), navigationID == parent.session.navigationID else { return nil }
+            return "\(ObjectIdentifier(parent.session))-\(parent.session.navigationID)-\(parent.session.book.sourceVersion)-\(parent.session.state.preferences)-\(parent.session.contentRevision)-\(view.bounds)-\(parent.pageInsets)"
+        }
+        func configureAIPullGesture(_ view: UITextView) {
+            guard parent.onAIPullBegin != nil, parent.onAIPullCommit != nil,
+                  parent.session.state.preferences.navigationMode == .paged else {
+                aiPullGesture?.invalidate(); aiPullGesture = nil
+                (view as? ReflowTextView)?.readerAIPullRecognizer = nil
+                return
+            }
+            if aiPullGesture == nil {
+                aiPullGesture = ReaderAIPullGestureHandler(view: view, blocked: { [weak self] in self?.aiPullBlocked != false },
+                    context: { [weak self] in self?.aiPullContext }, readingRect: { [weak self, weak view] in
+                        guard let self, let view else { return .zero }
+                        return (view as? ReflowTextView)?.visibleReadingRect ?? view.bounds.inset(by: self.parent.pageInsets)
+                    }, onBegin: { [weak self] in
+                        guard let self, !self.aiPullBlocked else { return false }
+                        self.edgeTap?.cancelPending(); self.cancelQueuedUserTurns(); self.bookmarkGesture?.cancel()
+                        return self.parent.onAIPullBegin?() == true
+                    }, onChange: { [weak self] in self?.parent.onAIPull?($0) },
+                    onCommit: { [weak self] in self?.parent.onAIPullCommit?() },
+                    onCancel: { [weak self] in self?.parent.onAIPullCancel?() })
+                (view as? ReflowTextView)?.readerAIPullRecognizer = aiPullGesture?.recognizer
+            }
+            aiPullGesture?.configure(enabled: parent.isReadingSurfaceActive)
         }
         private var bookmarkContext: String? {
             guard !bookmarkBlocked, let view, renderedChapterID == parent.session.chapter.id,
@@ -1457,6 +1501,7 @@ final class ReflowTextView: UITextView {
     weak var readerTapRecognizer: UIGestureRecognizer?
     weak var readerPageRecognizer: UIGestureRecognizer?
     weak var readerBookmarkRecognizer: UIGestureRecognizer?
+    weak var readerAIPullRecognizer: UIGestureRecognizer?
     var pagedReadingInsets: UIEdgeInsets? { didSet { updateReadingClip() } }
     private(set) var visibleReadingRect: CGRect?
     private var laidOutSize = CGSize.zero
@@ -1525,7 +1570,7 @@ final class ReflowTextView: UITextView {
         return selectable ? hit : self
     }
     override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        if gestureRecognizer === readerTapRecognizer || gestureRecognizer === readerPageRecognizer || gestureRecognizer === readerBookmarkRecognizer { return true }
+        if gestureRecognizer === readerTapRecognizer || gestureRecognizer === readerPageRecognizer || gestureRecognizer === readerBookmarkRecognizer || gestureRecognizer === readerAIPullRecognizer { return true }
         let point = gestureRecognizer.location(in: self)
         let handle = isSelectionHandle(super.hitTest(point, with: nil))
         // Native single taps can still move the caret/scroll after our page turn,

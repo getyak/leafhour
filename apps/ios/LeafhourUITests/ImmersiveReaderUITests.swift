@@ -27,6 +27,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         app.buttons["搜索书房"].tap()
         let search = app.textFields["library-search-field"]; require(search); search.tap(); search.typeText(title)
         if app.keyboards.buttons["搜索"].exists { app.keyboards.buttons["搜索"].tap() }
+        else if app.keyboards.buttons["Search"].exists { app.keyboards.buttons["Search"].tap() }
         let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，" + title)).firstMatch
         require(book); book.tap()
         // Resolve the native kind after the book opens, not while both views
@@ -796,6 +797,117 @@ final class ImmersiveReaderUITests: XCTestCase {
                      withVelocity: .slow, thenHoldForDuration: 0.6)
         require(app.buttons["reader-speech-play"])
         capture("listening-hold-cancelled")
+    }
+
+    private func pullVoice(distance: CGFloat) {
+        let origin = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.82))
+        origin.press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 0, dy: -distance)),
+                     withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+    func testPullVoiceContinuesAfterReleaseAndExplicitSendCreatesOneMessage() {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: false, vertical: false)
+        let originalPage = reader.value as? String
+        pullVoice(distance: 160)
+        let send = app.buttons["voice-capture-send"]; require(send)
+        let recording = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in send.isEnabled }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [recording], timeout: 5), .completed)
+        require(app.buttons["voice-capture-cancel"])
+        let text = app.staticTexts["voice-capture-transcript"]
+        let live = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in text.label.contains("合成语音") }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [live], timeout: 5), .completed)
+        XCTAssertFalse(app.navigationBars["旁注"].exists)
+        capture("GET454-latched-live-transcript")
+        send.tap()
+        // The native reader remains mounted underneath final recognition.
+        // Its AX existence is not proof that the drawer has finished closing.
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !self.app.buttons["voice-capture-cancel"].exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 15), .completed)
+        require(reader, timeout: 15)
+        XCTAssertEqual(reader.value as? String, originalPage)
+        wake(); app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
+        let voice = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-voice-"))
+        require(voice.firstMatch, timeout: 20)
+        XCTAssertEqual(voice.count, 1, "One explicit send owns one retained original")
+        capture("GET454-explicit-send-message")
+    }
+    func testShortPullDoesNotRecordAndOpenDrawerCancelsWithoutMovingPage() {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: false, vertical: false)
+        let originalPage = reader.value as? String
+        pullVoice(distance: 35)
+        XCTAssertFalse(app.buttons["voice-capture-send"].exists)
+        XCTAssertEqual(reader.value as? String, originalPage)
+        pullVoice(distance: 150)
+        let cancel = app.buttons["voice-capture-cancel"]; require(cancel)
+        XCTAssertEqual(cancel.label, "取消本次录音")
+        XCTAssertTrue(cancel.isHittable); XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+        cancel.tap()
+        require(reader)
+        XCTAssertFalse(app.buttons["voice-capture-send"].exists)
+        XCTAssertEqual(reader.value as? String, originalPage)
+        capture("GET454-cancel-keeps-page")
+    }
+    func testOpenVoiceDrawerSurvivesRotationAtMaximumTypeWithReachableActions() {
+        open(extra: ["--reader-voice-ui", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+             title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: false, vertical: false)
+        pullVoice(distance: 150)
+        let portraitSend = app.buttons["voice-capture-send"], portraitCancel = app.buttons["voice-capture-cancel"]
+        require(portraitSend); require(portraitCancel)
+        XCTAssertTrue(portraitSend.isHittable); XCTAssertTrue(portraitCancel.isHittable)
+        XCTAssertGreaterThanOrEqual(portraitSend.frame.height, 44); XCTAssertGreaterThanOrEqual(portraitCancel.frame.height, 44)
+        let elapsed = app.staticTexts["voice-capture-elapsed"]; require(elapsed)
+        XCTAssertLessThan(elapsed.frame.height, elapsed.frame.width, "The elapsed time remains one readable line at maximum type")
+        capture("GET454-portrait-maximum-type")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let send = app.buttons["voice-capture-send"], cancel = app.buttons["voice-capture-cancel"]
+        require(cancel)
+        XCTAssertTrue(cancel.isHittable); XCTAssertTrue(send.isHittable)
+        XCTAssertEqual(cancel.label, "取消本次录音")
+        XCTAssertEqual(send.label, "结束录音并发送语音和文字")
+        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44); XCTAssertGreaterThanOrEqual(send.frame.height, 44)
+        let recording = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in send.isEnabled }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [recording], timeout: 5), .completed)
+        capture("GET454-landscape-maximum-type")
+        cancel.tap(); require(reader)
+    }
+
+    func testFittedPDFPullOpensVoiceWithoutChangingItsSourcePage() throws {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · PDF")
+        configureUnifiedReader(translated: false, vertical: false)
+        let before = try settledBody()
+        pullVoice(distance: 160)
+        let cancel = app.buttons["voice-capture-cancel"]; require(cancel)
+        XCTAssertTrue(cancel.isHittable); cancel.tap()
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !self.app.buttons["voice-capture-cancel"].exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 5), .completed)
+        XCTAssertEqual(try settledBody(), before)
+        capture("GET454-PDF-cancel-keeps-page")
+    }
+    func testPDFPinchKeepsNativeZoomAndZoomedPullDoesNotOpenVoice() throws {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · PDF")
+        configureUnifiedReader(translated: false, vertical: false)
+        let before = try settledBody()
+        reader.pinch(withScale: 1.7, velocity: 1)
+        XCTAssertNotEqual(try settledBody(), before, "The real PDFKit gesture changes rendered scale")
+        XCTAssertFalse(app.buttons["voice-capture-send"].exists)
+        pullVoice(distance: 130)
+        XCTAssertFalse(app.buttons["voice-capture-send"].exists, "Zoomed PDF keeps its own pan")
+        capture("GET454-PDF-native-pinch")
+    }
+    func testContinuousTextKeepsNativeScrollingWithoutStartingVoice() throws {
+        open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: false, vertical: true)
+        let before = try settledBody()
+        pullVoice(distance: 160)
+        XCTAssertFalse(app.buttons["voice-capture-send"].exists)
+        XCTAssertNotEqual(try settledBody(), before, "The existing scroll pan keeps moving the source")
+        capture("GET454-continuous-scroll-stays-native")
     }
 
     func testReleasedVoiceAppearsInChatWithoutAConfirmationOrSupplementaryEditor() {

@@ -2,6 +2,7 @@ import AVFoundation
 import Speech
 import Observation
 import LeafhourCore
+import UIKit
 
 struct ChatRecordedVoice: Codable {
     let id: UUID
@@ -80,6 +81,56 @@ final class ChatSpeechRecorder {
     @ObservationIgnored private var update: ((String) -> Void)?
     @ObservationIgnored private var originalDraft = ""
     @ObservationIgnored private var cloudRecognitionExpected = false
+    @ObservationIgnored private var applicationActive = UIApplication.shared.applicationState == .active
+    @ObservationIgnored private var applicationBackground = UIApplication.shared.applicationState == .background
+    @ObservationIgnored private var foregroundWaiter: CheckedContinuation<Bool, Never>?
+    @ObservationIgnored private var lifecycleObservers: [NSObjectProtocol] = []
+
+    init() {
+        // A recorder can also be used by the ordinary Chat composer, without a
+        // ReaderQuickCapture owner forwarding scene changes.
+        for name in [UIApplication.willResignActiveNotification, UIApplication.didBecomeActiveNotification, UIApplication.didEnterBackgroundNotification] {
+            lifecycleObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if notification.name == UIApplication.willResignActiveNotification {
+                        self.applicationStateChanged(active: false, background: false)
+                    } else {
+                        let state = UIApplication.shared.applicationState
+                        self.applicationStateChanged(active: state == .active, background: state == .background)
+                    }
+                }
+            })
+        }
+    }
+    deinit { lifecycleObservers.forEach { NotificationCenter.default.removeObserver($0) } }
+
+    func applicationStateChanged(active: Bool, background: Bool) {
+        applicationActive = active && !background; applicationBackground = background
+        if background && preparing { _ = cancel(); return }
+        if applicationActive {
+            let waiter = foregroundWaiter; foregroundWaiter = nil
+            waiter?.resume(returning: true)
+        }
+    }
+
+    private func awaitForeground(marker: UUID) async -> Bool {
+        guard identity == marker, audioLease?.isCurrent == true, !applicationBackground else { return false }
+        // Read the platform state too: permission can return before SwiftUI's
+        // scene notification has propagated to the capture owner.
+        if applicationActive && UIApplication.shared.applicationState == .active { return true }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                guard identity == marker, !Task.isCancelled else { continuation.resume(returning: false); return }
+                foregroundWaiter = continuation
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard let self, self.identity == marker else { return }
+                _ = self.cancel()
+            }
+        }
+    }
 
     func start(draft: String, update: @escaping (String) -> Void) async {
         await start(draft: draft, contextualStrings: [], update: update)
@@ -90,7 +141,7 @@ final class ChatSpeechRecorder {
     }
 
     func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async {
-        guard !isActive else { return }
+        guard !isActive, !applicationBackground, UIApplication.shared.applicationState != .background else { return }
         let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil; inputLevel = 0
         audioLease = ChatAudioSessionLease()
         audioIntentRevision = audioLease?.intentRevision
@@ -104,8 +155,18 @@ final class ChatSpeechRecorder {
             AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
         }
         guard identity == marker else { return }
+        guard !Task.isCancelled else { _ = cancel(); return }
         guard audioLease?.isCurrent == true else { _ = cancel(); return }
         guard permitted else { fail("请在系统设置中允许使用麦克风，仍可继续打字。", marker: marker); return }
+        guard await awaitForeground(marker: marker), identity == marker else {
+            if identity == marker { _ = cancel() }
+            return
+        }
+        guard !Task.isCancelled, !applicationBackground, applicationActive,
+              UIApplication.shared.applicationState == .active, audioLease?.isCurrent == true else {
+            if identity == marker { _ = cancel() }
+            return
+        }
         // Locale.current may be en-SG while the user's effective App language
         // is Chinese. Locale.preferredLanguages also respects per-App overrides.
         let preferredLanguages = Locale.preferredLanguages + Bundle.main.preferredLocalizations
@@ -113,6 +174,8 @@ final class ChatSpeechRecorder {
                   supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
             recognizer = localeID.flatMap { SFSpeechRecognizer(locale: Locale(identifier: $0)) }
         do {
+            guard identity == marker, preparing, applicationActive, !applicationBackground,
+                  UIApplication.shared.applicationState == .active else { throw CancellationError() }
             try audioLease?.activate(category: .playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
             let engine = AVAudioEngine(), request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true; request.addsPunctuation = true
@@ -138,7 +201,10 @@ final class ChatSpeechRecorder {
                     }
                 }
             }
-            engine.prepare(); try engine.start()
+            engine.prepare()
+            guard identity == marker, audioLease?.isCurrent == true, applicationActive, !applicationBackground,
+                  UIApplication.shared.applicationState == .active else { throw CancellationError() }
+            try engine.start()
             started = Date(); startedAt = started; preparing = false; recording = true
             // Cloud capture never asks for or waits on Speech permission. An
             // already-authorized Apple recognizer may provide provisional text.
@@ -159,7 +225,7 @@ final class ChatSpeechRecorder {
             } else {
                 finalizer.complete()
             }
-        } catch is CancellationError { _ = cancel() }
+        } catch is CancellationError { if identity == marker { _ = cancel() } }
         catch { fail(error.localizedDescription, marker: marker) }
     }
 
@@ -188,6 +254,7 @@ final class ChatSpeechRecorder {
 
     @discardableResult func cancel() -> String {
         let draft = composition.cancel(); identity = UUID()
+        let waiter = foregroundWaiter; foregroundWaiter = nil; waiter?.resume(returning: false)
         finalizer?.cancel(); finalizer = nil
         stopCapture(); releaseAudio()
         if let url { try? FileManager.default.removeItem(at: url) }; url = nil
