@@ -154,7 +154,7 @@
       },
       {
         "file": "app/book-import-shelf.mjs",
-        "sha256": "3da25c9db4beae4724fd9fb91a995ccc60fd103f6d4f8fea6f75c0b7f53408a1"
+        "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
       },
       {
         "file": "app/book-introduction-controller.mjs",
@@ -186,7 +186,7 @@
       },
       {
         "file": "app/chat-book-upload.mjs",
-        "sha256": "c7c7e49668ce2f8189bfaa083bd150a0776abdebb1da60a5ebc400f0403fe59f"
+        "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
       },
       {
         "file": "app/chat-guide-context.mjs",
@@ -578,7 +578,7 @@
       },
       {
         "file": "app/pdf-onboarding.mjs",
-        "sha256": "194715225c38bd982c4ee90f3140dbfd41fc4c14a3d98a63f4a459059da2dce7"
+        "sha256": "20e5d92372810222feff11db04308ef37a26695ae5ab4cb3ebbc1b9b0b55383c"
       },
       {
         "file": "app/people-copy.mjs",
@@ -1637,7 +1637,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "d3ce4fe242ce7a09a42a4616af0b4010efaf1f8d7c9e1fd1de10adacba851764"
+    "inputDigest": "11bc3dd6af0c4de756f807e2c9ed4344798c88f8c7ec311124f8c4187860c073"
   },
   "locales": [
     "en",
@@ -7250,12 +7250,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 7,
+          "line": 8,
           "column": 71
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 24,
+          "line": 25,
           "column": 65
         }
       ],
@@ -7363,7 +7363,7 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 31,
+          "line": 33,
           "column": 144
         }
       ],
@@ -19439,33 +19439,33 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 19,
+          "line": 21,
           "column": 42
         },
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 19,
-          "column": 255
+          "line": 21,
+          "column": 333
         },
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 31,
+          "line": 33,
           "column": 233
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 16,
+          "line": 17,
           "column": 47
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 29,
+          "line": 30,
           "column": 24
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 31,
-          "column": 280
+          "line": 32,
+          "column": 363
         },
         {
           "file": "app/gift-compose.mjs",
@@ -19534,12 +19534,12 @@
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 35,
+          "line": 53,
           "column": 16
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 55,
+          "line": 73,
           "column": 167
         },
         {
@@ -19796,7 +19796,7 @@
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 73,
+          "line": 91,
           "column": 17
         },
         {
@@ -21822,7 +21822,7 @@
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 35,
+          "line": 36,
           "column": 346
         },
         {
@@ -29818,17 +29818,17 @@
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 47,
-          "column": 18
-        },
-        {
-          "file": "app/pdf-onboarding.mjs",
-          "line": 58,
-          "column": 18
-        },
-        {
-          "file": "app/pdf-onboarding.mjs",
           "line": 65,
+          "column": 18
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 76,
+          "column": 18
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 83,
           "column": 105
         },
         {
@@ -39613,7 +39613,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 19,
+          "line": 37,
           "column": 122
         }
       ],
@@ -39670,7 +39670,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 28,
+          "line": 46,
           "column": 36
         }
       ],
@@ -39727,7 +39727,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 29,
+          "line": 47,
           "column": 89
         }
       ],
@@ -39784,7 +39784,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 29,
+          "line": 47,
           "column": 209
         }
       ],
@@ -39841,7 +39841,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 30,
+          "line": 48,
           "column": 155
         }
       ],
@@ -39898,12 +39898,12 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 21,
+          "line": 39,
           "column": 39
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 40,
+          "line": 58,
           "column": 54
         }
       ],
@@ -39960,12 +39960,12 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 19,
+          "line": 37,
           "column": 164
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 66,
+          "line": 84,
           "column": 76
         }
       ],
@@ -40022,17 +40022,17 @@
       "consumers": [
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 27,
+          "line": 28,
           "column": 44
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 22,
+          "line": 40,
           "column": 40
         },
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 57,
+          "line": 75,
           "column": 39
         }
       ],
@@ -40089,7 +40089,12 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 51,
+          "line": 15,
+          "column": 28
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 69,
           "column": 50
         }
       ],
@@ -40146,7 +40151,12 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 51,
+          "line": 16,
+          "column": 28
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 69,
           "column": 162
         }
       ],
@@ -40203,7 +40213,12 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 52,
+          "line": 16,
+          "column": 76
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 70,
           "column": 76
         }
       ],
@@ -40260,7 +40275,12 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 52,
+          "line": 16,
+          "column": 121
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 70,
           "column": 155
         }
       ],
@@ -40317,7 +40337,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 53,
+          "line": 71,
           "column": 79
         }
       ],
@@ -40374,7 +40394,7 @@
       "consumers": [
         {
           "file": "app/pdf-onboarding.mjs",
-          "line": 54,
+          "line": 72,
           "column": 123
         }
       ],
@@ -40584,7 +40604,7 @@
       "consumers": [
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 32,
+          "line": 33,
           "column": 89
         }
       ],
@@ -40641,12 +40661,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 31,
+          "line": 33,
           "column": 179
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 32,
+          "line": 33,
           "column": 119
         }
       ],
@@ -40703,12 +40723,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 31,
+          "line": 33,
           "column": 90
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 32,
+          "line": 33,
           "column": 33
         }
       ],
@@ -70449,12 +70469,12 @@
       "consumers": [
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 35,
+          "line": 36,
           "column": 308
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 35,
+          "line": 36,
           "column": 356
         },
         {
@@ -74149,12 +74169,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 7,
+          "line": 8,
           "column": 261
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 24,
+          "line": 25,
           "column": 182
         }
       ],
@@ -74313,12 +74333,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 31,
+          "line": 33,
           "column": 114
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 32,
+          "line": 33,
           "column": 57
         }
       ],
@@ -74493,12 +74513,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 7,
+          "line": 8,
           "column": 226
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 24,
+          "line": 25,
           "column": 147
         }
       ],
@@ -125354,12 +125374,12 @@
       "consumers": [
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 15,
+          "line": 16,
           "column": 185
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 37,
+          "line": 38,
           "column": 147
         },
         {
@@ -143585,7 +143605,7 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 25,
+          "line": 27,
           "column": 25
         }
       ],
@@ -143642,7 +143662,7 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 7,
+          "line": 8,
           "column": 178
         }
       ],
@@ -143756,12 +143776,12 @@
       "consumers": [
         {
           "file": "app/book-import-shelf.mjs",
-          "line": 7,
+          "line": 8,
           "column": 109
         },
         {
           "file": "app/chat-book-upload.mjs",
-          "line": 24,
+          "line": 25,
           "column": 115
         }
       ],
@@ -178092,9 +178112,9 @@
       }
     },
     {
-      "id": "candidate:app/book-import-shelf.mjs:18:288",
+      "id": "candidate:app/book-import-shelf.mjs:19:288",
       "file": "app/book-import-shelf.mjs",
-      "line": 18,
+      "line": 19,
       "column": 288,
       "kind": "js-attribute",
       "property": "aria-hidden",
@@ -178112,9 +178132,9 @@
       }
     },
     {
-      "id": "candidate:app/book-import-shelf.mjs:18:323",
+      "id": "candidate:app/book-import-shelf.mjs:19:323",
       "file": "app/book-import-shelf.mjs",
-      "line": 18,
+      "line": 19,
       "column": 323,
       "kind": "js-attribute",
       "property": "role",
@@ -178292,9 +178312,9 @@
       }
     },
     {
-      "id": "candidate:app/chat-book-upload.mjs:12:144",
+      "id": "candidate:app/chat-book-upload.mjs:13:144",
       "file": "app/chat-book-upload.mjs",
-      "line": 12,
+      "line": 13,
       "column": 144,
       "kind": "js-dom-literal",
       "property": "textContent",
@@ -178312,9 +178332,9 @@
       }
     },
     {
-      "id": "candidate:app/chat-book-upload.mjs:14:71",
+      "id": "candidate:app/chat-book-upload.mjs:15:71",
       "file": "app/chat-book-upload.mjs",
-      "line": 14,
+      "line": 15,
       "column": 71,
       "kind": "js-attribute",
       "property": "role",
@@ -178332,9 +178352,9 @@
       }
     },
     {
-      "id": "candidate:app/chat-book-upload.mjs:19:313",
+      "id": "candidate:app/chat-book-upload.mjs:20:313",
       "file": "app/chat-book-upload.mjs",
-      "line": 19,
+      "line": 20,
       "column": 313,
       "kind": "js-attribute",
       "property": "role",
@@ -178352,9 +178372,9 @@
       }
     },
     {
-      "id": "candidate:app/chat-book-upload.mjs:19:355",
+      "id": "candidate:app/chat-book-upload.mjs:20:355",
       "file": "app/chat-book-upload.mjs",
-      "line": 19,
+      "line": 20,
       "column": 355,
       "kind": "js-attribute",
       "property": "aria-live",
@@ -239535,9 +239555,9 @@
       }
     },
     {
-      "id": "candidate:app/pdf-onboarding.mjs:15:58",
+      "id": "candidate:app/pdf-onboarding.mjs:33:58",
       "file": "app/pdf-onboarding.mjs",
-      "line": 15,
+      "line": 33,
       "column": 58,
       "kind": "js-attribute",
       "property": "role",
@@ -239555,9 +239575,9 @@
       }
     },
     {
-      "id": "candidate:app/pdf-onboarding.mjs:45:263",
+      "id": "candidate:app/pdf-onboarding.mjs:63:263",
       "file": "app/pdf-onboarding.mjs",
-      "line": 45,
+      "line": 63,
       "column": 263,
       "kind": "js-attribute",
       "property": "role",
@@ -302548,7 +302568,7 @@
     {
       "kind": "computed-member",
       "file": "app/book-import-shelf.mjs",
-      "line": 7,
+      "line": 8,
       "expression": "task.stage",
       "fragments": [],
       "unresolved": true
@@ -302556,7 +302576,7 @@
     {
       "kind": "concatenation",
       "file": "app/book-import-shelf.mjs",
-      "line": 7,
+      "line": 8,
       "expression": "'bookUpload.'+task.stage",
       "fragments": [
         "bookUpload."
@@ -302566,7 +302586,7 @@
     {
       "kind": "computed-member",
       "file": "app/book-import-shelf.mjs",
-      "line": 19,
+      "line": 21,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -302574,7 +302594,7 @@
     {
       "kind": "concatenation",
       "file": "app/book-import-shelf.mjs",
-      "line": 19,
+      "line": 21,
       "expression": "'/read?book='+encodeURIComponent(current.bookId)",
       "fragments": [
         "/read?book="
@@ -302584,7 +302604,7 @@
     {
       "kind": "concatenation",
       "file": "app/book-import-shelf.mjs",
-      "line": 27,
+      "line": 29,
       "expression": "'/api/library/ingestion/'+encodeURIComponent(task.job.id)+'/cover'",
       "fragments": [
         "/api/library/ingestion/",
@@ -302595,7 +302615,7 @@
     {
       "kind": "concatenation",
       "file": "app/book-import-shelf.mjs",
-      "line": 27,
+      "line": 29,
       "expression": "'/api/library/ingestion/'+encodeURIComponent(task.job.id)",
       "fragments": [
         "/api/library/ingestion/"
@@ -302605,7 +302625,7 @@
     {
       "kind": "computed-member",
       "file": "app/book-import-shelf.mjs",
-      "line": 31,
+      "line": 33,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -302816,7 +302836,7 @@
     {
       "kind": "concatenation",
       "file": "app/chat-book-upload.mjs",
-      "line": 4,
+      "line": 5,
       "expression": "'/read?book='+encodeURIComponent(bookId)",
       "fragments": [
         "/read?book="
@@ -302826,7 +302846,7 @@
     {
       "kind": "computed-member",
       "file": "app/chat-book-upload.mjs",
-      "line": 24,
+      "line": 25,
       "expression": "task.stage",
       "fragments": [],
       "unresolved": true
@@ -302834,7 +302854,7 @@
     {
       "kind": "concatenation",
       "file": "app/chat-book-upload.mjs",
-      "line": 24,
+      "line": 25,
       "expression": "'bookUpload.'+task.stage",
       "fragments": [
         "bookUpload."
@@ -302844,7 +302864,7 @@
     {
       "kind": "concatenation",
       "file": "app/chat-book-upload.mjs",
-      "line": 31,
+      "line": 32,
       "expression": "'library-chat-text-button chat-book-'+action",
       "fragments": [
         "library-chat-text-button chat-book-"
@@ -302854,7 +302874,7 @@
     {
       "kind": "computed-member",
       "file": "app/chat-book-upload.mjs",
-      "line": 32,
+      "line": 33,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -302862,7 +302882,7 @@
     {
       "kind": "concatenation",
       "file": "app/chat-book-upload.mjs",
-      "line": 32,
+      "line": 33,
       "expression": "'bookUpload.action.'+action",
       "fragments": [
         "bookUpload.action."
@@ -302872,7 +302892,7 @@
     {
       "kind": "computed-member",
       "file": "app/chat-book-upload.mjs",
-      "line": 39,
+      "line": 40,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -302880,7 +302900,7 @@
     {
       "kind": "computed-member",
       "file": "app/chat-book-upload.mjs",
-      "line": 43,
+      "line": 44,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -313119,7 +313139,17 @@
     {
       "kind": "concatenation",
       "file": "app/pdf-onboarding.mjs",
-      "line": 26,
+      "line": 8,
+      "expression": "'book-upload-consent-'+(++nextDisclosureId)",
+      "fragments": [
+        "book-upload-consent-"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/pdf-onboarding.mjs",
+      "line": 44,
       "expression": "'/api/library/ingestion/'+job.id+'/preview'",
       "fragments": [
         "/api/library/ingestion/",
@@ -313130,7 +313160,7 @@
     {
       "kind": "concatenation",
       "file": "app/pdf-onboarding.mjs",
-      "line": 26,
+      "line": 44,
       "expression": "'/api/library/ingestion/'+job.id",
       "fragments": [
         "/api/library/ingestion/"
@@ -313140,7 +313170,7 @@
     {
       "kind": "concatenation",
       "file": "app/pdf-onboarding.mjs",
-      "line": 38,
+      "line": 56,
       "expression": "'/api/library/ingestion/'+job.id+'/'",
       "fragments": [
         "/api/library/ingestion/",
@@ -313151,7 +313181,7 @@
     {
       "kind": "concatenation",
       "file": "app/pdf-onboarding.mjs",
-      "line": 38,
+      "line": 56,
       "expression": "'/api/library/ingestion/'+job.id",
       "fragments": [
         "/api/library/ingestion/"
@@ -313161,7 +313191,7 @@
     {
       "kind": "concatenation",
       "file": "app/pdf-onboarding.mjs",
-      "line": 48,
+      "line": 66,
       "expression": "job.state+'|'",
       "fragments": [
         "|"
@@ -313171,7 +313201,7 @@
     {
       "kind": "concatenation",
       "file": "app/pdf-onboarding.mjs",
-      "line": 55,
+      "line": 73,
       "expression": "'pdf.action.'+action",
       "fragments": [
         "pdf.action."
@@ -340402,8 +340432,8 @@
     "candidatesUnreviewed": 7327,
     "candidatesProtected": 140,
     "itemsProtected": 9,
-    "dynamicConsumers": 4397,
-    "consumerReferences": 2184,
+    "dynamicConsumers": 4398,
+    "consumerReferences": 2188,
     "keysWithoutStaticConsumers": 1356,
     "reviewedLocaleValues": 68,
     "unreviewedLocaleValues": 9996,

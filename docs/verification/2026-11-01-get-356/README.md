@@ -2,6 +2,12 @@
 
 [Issue](https://linear.app/getyak/issue/GET-356/make-ios-reading-resume-quietly-and-page-turns-feel-smooth) · 2026-11-01 · iOS Simulator on shared Apple M4 host
 
+## Later contract changes
+
+This document records the November 1 implementation and its checks. The November 2 shelf-first startup change ([`d7a306ef`](https://github.com/getyak/leafhour/commit/d7a306ef19eafa4ff814b81adb66de19db061b0a)) subsequently replaced automatic reader presentation with an explicit Continue reading action. GET-417 later removed separate tap/swipe preferences in favor of unified navigation; content and paging direction remain separate settings. The statements below about automatic presentation and selectable input gestures are historical, not the current contract.
+
+The [November 10 follow-up](../2026-11-10-get-356-current-contract/README.md) records the updated native continuity checks. It preserves this original evidence and the physical-device gates.
+
 ## Result
 
 Startup selects the most recently read book after refreshing the account shelf and reconciles its position before constructing the reader. Ordinary remote progress no longer interrupts the active page. Displaced pending positions are retained in account/book-scoped recovery files. An explicit device choice remains protected if the remote revision advances again, including a later background pull.

@@ -1,5 +1,23 @@
 import {pdfJobPresentation,createPdfJobMemory,showPdfJob} from './pdf-onboarding-state.mjs';
 import {t,getUiLocale,onUiLocaleChange,uiReady} from './ui-locale.mjs';
+let nextDisclosureId=0;
+
+// The owning card supplies the shared locale formatter and repaints on a
+// language change. Keep disclosure nodes stable while progress updates arrive.
+export function createBookUploadConsent(document,{format}){
+ const node=document.createElement('section');node.className='book-upload-consent';node.id='book-upload-consent-'+(++nextDisclosureId);node.hidden=true;
+ const pages=document.createElement('p'),usage=document.createElement('p'),privacy=document.createElement('details'),summary=document.createElement('summary'),help=document.createElement('p');
+ privacy.append(summary,help);node.append(pages,usage,privacy);
+ function update(task){
+  node.hidden=task.stage!=='permission';
+  if(node.hidden)return;
+  const job=task.job||{},validCounts=Number.isSafeInteger(job.totalPages)&&job.totalPages>0&&Number.isSafeInteger(job.recognitionPages)&&job.recognitionPages>=0&&job.recognitionPages<=job.totalPages;
+  pages.textContent=format('pdf.consent.pages',{recognition:validCounts?job.recognitionPages:'—',total:validCounts?job.totalPages:'—'});
+  usage.textContent=format('pdf.consent.usage');summary.textContent=format('pdf.privacy.title');help.textContent=format('pdf.privacy.help');
+ }
+ return {node,update};
+}
+
 export function mountPdfOnboarding({document,root,api,getSession,capture,isCurrent,onOpen,onDone=()=>{}}){
  let storage=null;try{storage=document.defaultView?.localStorage;}catch{}const memory=createPdfJobMemory({storage}),owner=()=>getSession()?.user?.id;
  const rows=new Map(),watched=new Set(),notified=new Set(),listeners=[];let timer=null,generation=0,loading=false,disposed=false,previewLabels=[],previewIntent=0,ownedCloseEvents=0;

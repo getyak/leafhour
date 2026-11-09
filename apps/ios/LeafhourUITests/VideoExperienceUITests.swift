@@ -2912,21 +2912,28 @@ final class VideoExperienceUITests: XCTestCase {
         app.buttons["保留草稿"].tap()
     }
 
-    func test100DefaultPagesAndSharedNavigationSurviveAnotherBookAndRelaunch() {
-        launch(["--get341-unique-source"]); openBook(translatedTitle); wakeTools()
-        let caption = app.staticTexts["reader-progress-caption"]
-        require(caption)
-        XCTAssertTrue(caption.label.contains("屏"), "A new reader starts with real horizontal pages")
-        let first = caption.label
-        reader.swipeLeft(); wakeTools()
-        let nextPage = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in caption.exists && caption.label != first }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [nextPage], timeout: 8), .completed)
-        capture("GET352-default-native-page-turn")
-        chooseNavigation("上下滚动"); shelf(); openBook(markdownTitle)
+    func test100DefaultPagesAndSharedNavigationSurviveAnotherBookAndRelaunch() throws {
+        launch(["--get341-unique-source"]); openBook(translatedTitle)
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        let first = try settledOriginalBand()
+        reader.swipeLeft()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        XCTAssertNotEqual(try settledOriginalBand(), first, "The default horizontal swipe must move the actual source ink")
+        reader.swipeRight()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        XCTAssertEqual(try settledOriginalBand(), first, "The reverse swipe must restore the same source screen")
         openTool("阅读设置"); expandPanel()
         let details = app.segmentedControls["reading-style-categories"].buttons["阅读"]
         scrollTo(details, in: foregroundForm(), direction: .up); details.tap()
-        let scroll = app.segmentedControls.buttons["上下滚动"]
+        let navigation = app.segmentedControls["reader-navigation-mode"]
+        scrollTo(navigation, in: foregroundForm(), direction: .up)
+        XCTAssertTrue(navigation.buttons["左右翻页"].isSelected, "A new reader starts in paged mode")
+        closePanel()
+        capture("GET352-default-native-page-turn")
+        chooseNavigation("上下翻页"); shelf(); openBook(markdownTitle)
+        openTool("阅读设置"); expandPanel()
+        scrollTo(details, in: foregroundForm(), direction: .up); details.tap()
+        let scroll = app.segmentedControls["reader-navigation-mode"].buttons["上下翻页"]
         scrollTo(scroll, in: foregroundForm(), direction: .up)
         XCTAssertTrue(scroll.isSelected, "Book B inherits the preference saved in book A")
         closePanel(); coldRelaunch(); resumeReaderIfOffered(); require(reader)
@@ -2939,8 +2946,11 @@ final class VideoExperienceUITests: XCTestCase {
 
     func test101AutomaticTurnsTheActualPageAndStaysPausedAfterBackground() throws {
         launch(["--get341-unique-source"]); openBook(translatedTitle)
+        wakeTools()
         let readingFrame = reader.frame
-        let initialPage = app.staticTexts["reader-progress-caption"].label
+        let caption = app.staticTexts["reader-progress-caption"]
+        require(caption)
+        let initialPage = caption.label
         openMoreLink("自动翻页"); expandPanel()
         let interval = app.steppers["reader-auto-page-interval"]
         require(interval)
@@ -2950,7 +2960,10 @@ final class VideoExperienceUITests: XCTestCase {
         let pause = app.buttons["reader-auto-page-quick-pause"]
         require(pause)
         let first = try screenBodyBand(in: readingFrame)
-        let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (try? self.screenBodyBand(in: readingFrame)) != first }, object: nil)
+        let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let current = try? self.screenBodyBand(in: readingFrame) else { return false }
+            return current != first
+        }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [turned], timeout: 9), .completed, "The actual source ink must move to the next measured page")
         pause.tap(); require(app.buttons["reader-auto-page-quick-resume"])
         require(reader)
@@ -3060,7 +3073,7 @@ final class VideoExperienceUITests: XCTestCase {
         capture("GET471-cross-chapter-speech-paused")
     }
 
-    func test104PagePresentationAndSwipeOnlyChoiceSurviveColdResume() {
+    func test104PagePresentationAndUnifiedInputSurviveColdResume() throws {
         launch(["--get341-unique-source"]); openBook(translatedTitle)
         openTool("阅读设置"); expandPanel()
         let details = app.segmentedControls["reading-style-categories"].buttons["阅读"]
@@ -3068,26 +3081,35 @@ final class VideoExperienceUITests: XCTestCase {
         let animation = app.buttons["reader-page-animation"]
         scrollTo(animation, in: foregroundForm(), direction: .up); require(animation); animation.tap()
         let instant = app.buttons["无动画"].firstMatch; require(instant); instant.tap()
-        let input = app.buttons["reader-page-input"]
-        scrollTo(input, in: foregroundForm(), direction: .up); require(input); input.tap()
-        let swipe = app.buttons["仅滑动"].firstMatch; require(swipe); swipe.tap()
         capture("GET356-page-presentation-preferences")
-        closePanel(); wakeTools()
-        let caption = app.staticTexts["reader-progress-caption"]; require(caption)
-        let first = caption.label
+        closePanel()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        let first = try settledOriginalBand()
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap()
-        wakeTools(); XCTAssertEqual(caption.label, first, "Swipe-only keeps side taps from turning pages")
-        reader.swipeLeft(); wakeTools()
-        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in caption.exists && caption.label != first }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 8), .completed)
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        let second = try settledOriginalBand()
+        XCTAssertNotEqual(second, first, "Unified input keeps real side-tap page turns")
+        reader.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.5)).tap()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        XCTAssertEqual(try settledOriginalBand(), first, "The opposite tap restores the actual source screen")
+        reader.swipeLeft()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        XCTAssertEqual(try settledOriginalBand(), second, "A horizontal swipe reaches the same next screen as a tap")
         coldRelaunch()
+        // Cached shelf-first startup superseded automatic reader presentation
+        // in d7a306ef. Continue the exact book, then verify its saved source.
+        let resume = app.buttons["继续阅读，" + translatedTitle]
+        require(resume, timeout: 25)
+        XCTAssertFalse(reader.exists, "Cold startup keeps the explicit shelf continuation choice")
+        resume.tap()
         require(reader, timeout: 25)
         XCTAssertFalse(app.staticTexts["另一台设备更新了阅读位置"].exists)
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
+        XCTAssertEqual(try settledOriginalBand(), second, "Cold resume preserves the actual page reached with unified input")
         openTool("阅读设置"); expandPanel()
         scrollTo(details, in: foregroundForm(), direction: .up); details.tap()
         scrollTo(app.buttons["reader-page-animation"], in: foregroundForm(), direction: .up)
         XCTAssertTrue(app.buttons["reader-page-animation"].label.contains("无动画"))
-        XCTAssertTrue(app.buttons["reader-page-input"].label.contains("仅滑动"))
         capture("GET356-cold-resume-preserves-page-choices")
     }
 
