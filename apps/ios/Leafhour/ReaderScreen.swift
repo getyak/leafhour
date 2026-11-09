@@ -279,7 +279,7 @@ struct ReaderScreen: View {
             PDFReadingView(session: session, pageInsets: pageInsets, selectionDismissalID: selectionDismissalID, onSelection: { quote in
                 // PDFView can synchronously notify while its native selection is being cleared.
                 if quote != nil || session.selection != nil { session.selection = quote }
-                if quote != nil { speech.userNavigated() }
+                if quote != nil { session.protectOpeningPosition(); speech.userNavigated() }
             }, onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
@@ -302,7 +302,7 @@ struct ReaderScreen: View {
             TextReadingView(session: session, pageInsets: pageInsets, selectionDismissalID: selectionDismissalID, onNote: { showNote($0) }, onSource: { present(.source($0)) }, onExplain: { showCompanion($0) }, onWake: wake, onReadingScroll: readingDidScroll,
                 onTranslate: { viewedTranslations.insert($0.anchor.passageID); present(.passageTranslation($0)) },
                 onShare: { present(.share($0)) },
-                onSelectionChange: { quote, active in session.selection = quote; hasNativeTextSelection = active; if active { speech.userNavigated() } },
+                onSelectionChange: { quote, active in session.selection = quote; hasNativeTextSelection = active; if active { session.protectOpeningPosition(); speech.userNavigated() } },
                 onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
@@ -434,6 +434,7 @@ struct ReaderScreen: View {
         progressTrackedReader
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in voiceOverRunning = UIAccessibility.isVoiceOverRunning }
         .onChange(of: quickCapture.phase) { _, phase in
+            if quickCapture.isCapturing { session.protectOpeningPosition() }
             if phase == .idle {
                 if quickCapture.error == nil { voiceDrawerPresented = false; aiPullIntent = UUID(); aiPullContext = nil; aiPullVisual = .idle }
                 if scenePhase == .active { resumeAfterQuickCapture(); clockID = UUID() }
@@ -568,15 +569,19 @@ struct ReaderScreen: View {
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
     @ViewBuilder private var remotePositionNotice: some View {
-        if positionConflict {
-            HStack {
-                Text("另一台设备更新了阅读位置").font(.footnote)
-                Spacer()
-                Menu("选择位置") {
-                    Button("从云端位置继续") { resolvePosition?(false) }
-                    Button("保留此设备的位置") { resolvePosition?(true) }
+        if session.openingPositionUndo != nil {
+            HStack(spacing: 8) {
+                Text("已从另一台设备继续").font(.caption).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Button("仍用此设备") { session.undoOpeningPosition() }
+                    .font(.caption).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-resume-undo")
+            }.padding(.horizontal, 16).background(paper)
+                .task(id: session.openingPositionUndo?.key) {
+                    let anchor = session.openingPositionUndo
+                    do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                    if session.openingPositionUndo == anchor { session.openingPositionUndo = nil }
                 }
-            }.padding(.horizontal, 16).padding(.vertical, 8).background(paper)
         }
     }
     private func settleChrome() async {
@@ -824,6 +829,7 @@ struct ReaderScreen: View {
         clockID = UUID()
     }
     private func present(_ value: ReaderPanel) {
+        session.protectOpeningPosition()
         if value.id == "contents" || value.id == "listening" {
             VideoAcceptanceFixture.traceReaderNavigation("reader.present.\(value.id)")
         }
@@ -845,7 +851,7 @@ struct ReaderScreen: View {
             hasSelection: session.selection != nil || hasNativeTextSelection,
             isTouching: readerIsTouching, hasPanel: panel != nil || surfaceMode == .listening || bottomBarFocused || focusedControl != nil,
             isListening: speech.playing, voiceOverEnabled: voiceOverRunning,
-            hasAlert: session.message != nil || session.saveMessage != nil || reading.proposed != nil || tools.consent != nil || positionConflict)
+            hasAlert: session.message != nil || session.saveMessage != nil || reading.proposed != nil || tools.consent != nil)
     }
     private func readingTouchChanged(_ active: Bool) {
         speech.readerIsInteracting = active
@@ -870,6 +876,7 @@ struct ReaderScreen: View {
         autoPage.start(); chrome = .asleep
     }
     private func showNote(_ quote: SelectedQuote) {
+        session.protectOpeningPosition()
         autoPage.pause(.panel)
         let draft = session.state.drafts[quote.anchor.key]
         panel = .note(draft.map { SelectedQuote(anchor: $0.anchor, text: $0.quote) } ?? quote)
@@ -899,6 +906,7 @@ struct ReaderScreen: View {
             .onChange(of: quickCapture.isPressed) { _, _ in clockID = UUID() }
     }
     private func beginAIPull() -> Bool {
+        session.protectOpeningPosition()
         guard !voiceDrawerPresented, quickCapture.canBegin, scenePhase == .active,
               !returningToLibrary, surfaceMode == .reading, panel == nil, !fullScreenAI,
               session.selection == nil, !hasNativeTextSelection,
@@ -962,6 +970,7 @@ struct ReaderScreen: View {
         voiceDrawerPresented = false; aiPullIntent = UUID(); aiPullContext = nil; aiPullVisual = .idle
     }
     private func beginQuickCapture() {
+        session.protectOpeningPosition()
         guard quickCapture.canBegin else { return }
         cancelAIPullPreview()
         tools.configureQuickVoiceSource(session)
@@ -1004,6 +1013,7 @@ struct ReaderScreen: View {
         return currentQuote
     }
     private func showCompanion(_ quote: SelectedQuote?) {
+        session.protectOpeningPosition()
         guard !quickCapture.isCapturing else { return }
         session.setReadingVisible(false); autoPage.pause(.panel)
         let finishing = quickCapture.phase == .finishing
