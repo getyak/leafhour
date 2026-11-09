@@ -34,6 +34,40 @@ import LeafhourCore
         XCTAssertFalse(openedSettings, "A cancelled contact must not open settings")
     }
 
+    func testListeningFollowWaitsForLayoutAndKeepsTheParagraphPairAboveThePlayer() async throws {
+        let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 500))
+        scroll.contentSize = CGSize(width: 320, height: 2200)
+        let view = UITextView(frame: .zero); view.isScrollEnabled = false
+        scroll.addSubview(view)
+        var parent = ReaderListeningText(text: "One synthetic sentence. Another sentence.", preferences: ReaderPreferences(),
+            active: true, sentenceRange: NSRange(location: 0, length: 23), follows: true, paragraphHeight: 150, bottomClearance: 180)
+        let coordinator = ReaderListeningText.Coordinator(parent)
+        coordinator.update(view, category: .large)
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertEqual(scroll.contentOffset.y, 0, "No layout means no consumed follow request")
+        view.frame = CGRect(x: 0, y: 1000, width: 300, height: 70)
+        coordinator.requestFollow(in: view)
+        try await Task.sleep(for: .milliseconds(450))
+        XCTAssertGreaterThan(scroll.contentOffset.y, 800)
+        XCTAssertGreaterThanOrEqual(view.frame.minY, scroll.contentOffset.y)
+        XCTAssertLessThanOrEqual(view.frame.minY + 150, scroll.contentOffset.y + 320, "The original and translation pair must fit above the player")
+        let beforeExpansion = scroll.contentOffset.y
+        parent.bottomClearance = 300; coordinator.parent = parent
+        coordinator.update(view, category: .large)
+        try await Task.sleep(for: .milliseconds(450))
+        XCTAssertGreaterThan(scroll.contentOffset.y, beforeExpansion + 10, "An unchanged sentence must avoid a newly expanded player")
+        parent.follows = false; coordinator.parent = parent
+        coordinator.update(view, category: .large)
+        scroll.setContentOffset(.zero, animated: false)
+        coordinator.requestFollow(in: view)
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(scroll.contentOffset.y, 0, "Paused playback/manual browsing cannot be pulled back by layout")
+        parent.follows = true; parent.followRevision = UUID(); coordinator.parent = parent
+        coordinator.update(view, category: .large)
+        try await Task.sleep(for: .milliseconds(450))
+        XCTAssertGreaterThan(scroll.contentOffset.y, 800, "Explicit resume follows the actual narration anchor")
+    }
+
     func testListeningComparisonUsesExactParagraphTranslationWithoutInventedSentenceAlignment() throws {
         let passage = try JSONDecoder().decode(Passage.self, from: Data(#"{"id":"p","text":"First sentence. Second sentence.","heading":false}"#.utf8))
         let translation = ReadingTranslation(original: passage.text, literal: "这是整段的直译。", interpretive: "这是意译。")
