@@ -98,8 +98,9 @@ struct ReadingAppearanceControls: View {
                     Button {
                         var value = ReaderStylePreset.classic.applying(to: preferences); value.latinFont = .automatic; preferences = value
                     } label: {
-                        Image(systemName: "arrow.counterclockwise").frame(minWidth: 44, minHeight: 44)
-                    }.accessibilityLabel("恢复默认排版")
+                        Image(systemName: "arrow.counterclockwise")
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityLabel("恢复默认排版")
                 }.font(.subheadline)
             }
         }

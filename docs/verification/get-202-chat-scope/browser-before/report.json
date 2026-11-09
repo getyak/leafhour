@@ -1,0 +1,64 @@
+{
+  "phase": "before",
+  "synthetic": true,
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "text": "What is sent to AI?\n\nReads only this book’s original and translation on request.Your question, current position and up to six allowed conversation turns are sent to the cloud model configured for this instance; private notes are never read automatically.\n\nChanging the scope sends nothing; earlier answers stay and are not replayed into a narrower scope.",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "text": "What is sent to AI?\n\nReads only this book’s original and translation on request.Your question, current position and up to six allowed conversation turns are sent to the cloud model configured for this instance; private notes are never read automatically.\n\nChanging the scope sends nothing; earlier answers stay and are not replayed into a narrower scope.",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "text": "哪些内容会发送给 AI？\n\n只按需读取本书原文与译文。问题、当前位置及允许范围内最多六轮对话会发送给实例配置的云模型；私人评论不自动读取。\n\n修改范围不会发送问题；旧回答仍保留，缩小范围后不会自动送入新范围。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "text": "哪些内容会发送给 AI？\n\n只按需读取本书原文与译文。问题、当前位置及允许范围内最多六轮对话会发送给实例配置的云模型；私人评论不自动读取。\n\n修改范围不会发送问题；旧回答仍保留，缩小范围后不会自动送入新范围。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "text": "哪些內容會傳送給 AI？\n\n只按需讀取本書原文與譯文。問題、當前位置及允許範圍內最多六輪對話會發送給實例配置的雲模型；私人評論不自動讀取。\n\n修改範圍不會發送問題；舊回答仍保留，縮小範圍後不會自動送入新範圍。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "text": "哪些內容會傳送給 AI？\n\n只按需讀取本書原文與譯文。問題、當前位置及允許範圍內最多六輪對話會發送給實例配置的雲模型；私人評論不自動讀取。\n\n修改範圍不會發送問題；舊回答仍保留，縮小範圍後不會自動送入新範圍。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "text": "AI に送信する内容\n\n必要に応じてこの本の原文と訳文だけを読みます。質問、現在位置、許可された最大6回の対話は、このインスタンスで設定されたクラウドモデルに送信されます。個人メモは自動では読みません。\n\n範囲を変更しても送信はされません。以前の回答は残り、範囲を狭めても自動では再送しません。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "text": "AI に送信する内容\n\n必要に応じてこの本の原文と訳文だけを読みます。質問、現在位置、許可された最大6回の対話は、このインスタンスで設定されたクラウドモデルに送信されます。個人メモは自動では読みません。\n\n範囲を変更しても送信はされません。以前の回答は残り、範囲を狭めても自動では再送しません。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    }
+  ],
+  "dispatches": 0,
+  "browser": "156.0.8078.4"
+}

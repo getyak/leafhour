@@ -77,14 +77,32 @@ test('structural decisions keep historical evidence separate from current unknow
   assert.equal(f.inventory.auditLedger.structuralDecisions[0].historicalEvidence,'unknown');
 });
 
-test('the maintained GET-218 ledger binds exactly its delivered 92 values, with dynamic denominators and separate structural evidence',async()=>{
+test('the ledger retains GET-218 evidence and binds the first-use review with dynamic denominators',async()=>{
   const root=fileURLToPath(new URL('../',import.meta.url));
   const inventory=await collectCopy({root});
   await module.loadCopyLedger({root,inventory});
   const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8'));
-  assert.equal(ledger.catalogueReviews.length,92);
-  assert.equal(new Set(ledger.catalogueReviews.map(row=>row.key)).size,23);
-  assert.equal(inventory.counts.reviewedLocaleValues+inventory.auditLedger.reopened.length,92,'drift is explicit rather than silently re-attested');
+  const historical=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-218/copy-decisions.json');
+  const firstUse=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-202-first-use/copy-decisions.json');
+  const chatScope=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-202-chat-scope/copy-decisions.json');
+  assert.equal(historical.length,92,'original reviewed evidence is retained');
+  assert.equal(new Set(historical.map(row=>row.key)).size,23);
+  assert.equal(firstUse.length,20,'all five first-use labels have four locale decisions');
+  assert.equal(chatScope.length,4,'the corrected chat disclosure is independently bound in every locale');
+  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length);
+  for(const row of chatScope){
+    assert.equal(row.key,'sc.mod');
+    assert.equal(inventory.items.find(item=>item.id===row.key).localeReviews[row.locale].state,'reviewed');
+    assert.equal(row.review.decision,'rewrite');
+    assert.ok(row.context.files.some(file=>file.file==='server/reader-chat.mjs'),'bind the actual conversation-history behavior');
+  }
+  for(const row of firstUse){
+    const item=inventory.items.find(item=>item.id===row.key);
+    assert.equal(item.localeReviews[row.locale].state,'reviewed','first-use wording and inspected context must match');
+    assert.equal(row.review.decision,'preserve');
+    assert.ok(row.context.files.some(file=>file.file==='app/reader-translation.js'),'bind the actual first-use trigger, not only label consumers');
+  }
+  assert.equal(inventory.counts.reviewedLocaleValues+inventory.auditLedger.reopened.length,ledger.catalogueReviews.length,'drift is explicit rather than silently re-attested');
   assert.equal(inventory.counts.unreviewedItems,inventory.items.length-inventory.counts.reviewedItems);
   assert.equal(inventory.auditLedger.structuralDecisions.length,19);
   assert.ok(inventory.auditLedger.structuralDecisions.every(row=>row.currentState==='unknown'));

@@ -34,6 +34,9 @@ public final class ReaderSession: Identifiable {
     public var state: ReaderState
     public var chapterIndex: Int
     public var navigationID = UUID()
+    public private(set) var openingIntentRevision = 0
+    public var openingPositionUndo: ReadingAnchor?
+    public func protectOpeningPosition() { openingIntentRevision += 1 }
     public internal(set) var bookmarkNavigation: ReaderBookmarkNavigation?
     public var message: String?
     public var saveMessage: String?
@@ -163,7 +166,8 @@ public final class ReaderSession: Identifiable {
         guard let anchor = currentAnchor ?? chapter.passages.first.map({ ReadingAnchor(chapterID: chapter.id, passageID: $0.id) }) else { return }
         do {
             try readingClock.start(bookID: book.cloud?.bookID ?? book.id, contentVersion: book.cloud?.contentVersion ?? book.sourceVersion, anchor: anchor, source: source, at: Date())
-            recordReadingInteraction(); checkpointReadingTime(); updateReadingTime()
+            if source != .estimate { recordReadingInteraction() }
+            checkpointReadingTime(); updateReadingTime()
         } catch { readingTimeError = error.localizedDescription }
     }
     public func pauseReadingTime() { readingClock.pause(at: Date()); checkpointReadingTime(); updateReadingTime() }
@@ -181,6 +185,7 @@ public final class ReaderSession: Identifiable {
     /// deliberately do not call this method or manufacture a recent-reading event.
     public func recordReadingInteraction() {
         guard packageVerificationError == nil, readingVisible else { return }
+        protectOpeningPosition()
         let now = Date(); state.lastActivityAt = ReadingTimeDate.stamp(now); activityNeedsSave = true
         readingClock.interact(at: now)
         if let anchor = currentAnchor { readingClock.setContext(anchor) }
@@ -320,10 +325,26 @@ public final class ReaderSession: Identifiable {
     }
     public func go(to index: Int, anchor: ReadingAnchor? = nil) {
         guard packageVerificationError == nil, book.chapters.indices.contains(index) else { return }
+        protectOpeningPosition()
         visibleAnchor = nil
         chapterIndex = index
         state.anchor = anchor ?? ReadingAnchor(chapterID: chapter.id, passageID: chapter.passages.first?.id ?? "page", characterOffset: 0)
         navigationID = UUID(); selection = nil; save()
+    }
+    public func canResumeOpening(_ checkpoint: ReaderState, intent: Int) -> Bool {
+        openingIntentRevision == intent && selection == nil && noteEditorID == nil && packageVerificationError == nil
+            && state.notes == checkpoint.notes && state.drafts == checkpoint.drafts
+    }
+    public func resumeOpening(_ position: ReadingPositionRecovery) {
+        guard let index = book.chapters.firstIndex(where: { $0.id == position.anchor.chapterID }) else { return }
+        state.lastActivityAt = position.activityAt
+        go(to: index, anchor: position.anchor)
+    }
+    public func undoOpeningPosition() {
+        guard let anchor = openingPositionUndo, let index = book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
+        openingPositionUndo = nil
+        state.lastActivityAt = ReadingTimeDate.stamp(Date())
+        go(to: index, anchor: anchor); recordReadingInteraction(); save()
     }
     public func changePreferences(_ value: ReaderPreferences) {
         guard packageVerificationError == nil else { return }

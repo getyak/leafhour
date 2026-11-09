@@ -1,0 +1,64 @@
+{
+  "phase": "after",
+  "synthetic": true,
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "text": "What is sent to AI?\n\nReads only this book’s original and translation on request. The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.\n\nChanging the scope sends nothing; earlier answers stay and are not replayed into a narrower scope.",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "text": "What is sent to AI?\n\nReads only this book’s original and translation on request. The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.\n\nChanging the scope sends nothing; earlier answers stay and are not replayed into a narrower scope.",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "text": "哪些内容会发送给 AI？\n\n只按需读取本书原文与译文。 AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。\n\n修改范围不会发送问题；旧回答仍保留，缩小范围后不会自动送入新范围。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "text": "哪些内容会发送给 AI？\n\n只按需读取本书原文与译文。 AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。\n\n修改范围不会发送问题；旧回答仍保留，缩小范围后不会自动送入新范围。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "text": "哪些內容會傳送給 AI？\n\n只按需讀取本書原文與譯文。 AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。\n\n修改範圍不會發送問題；舊回答仍保留，縮小範圍後不會自動送入新範圍。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "text": "哪些內容會傳送給 AI？\n\n只按需讀取本書原文與譯文。 AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。\n\n修改範圍不會發送問題；舊回答仍保留，縮小範圍後不會自動送入新範圍。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "text": "AI に送信する内容\n\n必要に応じてこの本の原文と訳文だけを読みます。 質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。\n\n範囲を変更しても送信はされません。以前の回答は残り、範囲を狭めても自動では再送しません。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "text": "AI に送信する内容\n\n必要に応じてこの本の原文と訳文だけを読みます。 質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。\n\n範囲を変更しても送信はされません。以前の回答は残り、範囲を狭めても自動では再送しません。",
+      "explanationInitiallyClosed": true,
+      "withinMenuWidth": true
+    }
+  ],
+  "dispatches": 0,
+  "browser": "156.0.8078.4"
+}

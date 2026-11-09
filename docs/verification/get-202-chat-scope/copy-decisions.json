@@ -1,0 +1,66 @@
+[
+  {
+    "key": "sc.mod",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Your question, current position and up to six allowed conversation turns are sent to the cloud model configured for this instance; private notes are never read automatically.",
+    "after": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "decision": "rewrite",
+    "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+    "languageReview": "Independent English agent reviewed the full catalogue and this factual correction; not native-speaking human feedback.",
+    "humanReviewed": false,
+    "scope": "Actual local browser before/after in four locales and two widths; synthetic isolated identities, zero model dispatches. Source and browser evidence do not prove production provider or human five-second acceptance."
+  },
+  {
+    "key": "sc.mod",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "问题、当前位置及允许范围内最多六轮对话会发送给实例配置的云模型；私人评论不自动读取。",
+    "after": "AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "decision": "rewrite",
+    "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+    "languageReview": "Independent Simplified and Traditional Chinese agent reviewed the full catalogue and this factual correction; not native-speaking human feedback.",
+    "humanReviewed": false,
+    "scope": "Actual local browser before/after in four locales and two widths; synthetic isolated identities, zero model dispatches. Source and browser evidence do not prove production provider or human five-second acceptance."
+  },
+  {
+    "key": "sc.mod",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "問題、當前位置及允許範圍內最多六輪對話會發送給實例配置的雲模型；私人評論不自動讀取。",
+    "after": "AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "decision": "rewrite",
+    "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+    "languageReview": "Independent Simplified and Traditional Chinese agent reviewed the full catalogue and this factual correction; not native-speaking human feedback.",
+    "humanReviewed": false,
+    "scope": "Actual local browser before/after in four locales and two widths; synthetic isolated identities, zero model dispatches. Source and browser evidence do not prove production provider or human five-second acceptance."
+  },
+  {
+    "key": "sc.mod",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "質問、現在位置、許可された最大6回の対話は、このインスタンスで設定されたクラウドモデルに送信されます。個人メモは自動では読みません。",
+    "after": "質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "decision": "rewrite",
+    "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+    "languageReview": "Independent Japanese agent reviewed the full catalogue and this factual correction; not native-speaking human feedback.",
+    "humanReviewed": false,
+    "scope": "Actual local browser before/after in four locales and two widths; synthetic isolated identities, zero model dispatches. Source and browser evidence do not prove production provider or human five-second acceptance."
+  }
+]

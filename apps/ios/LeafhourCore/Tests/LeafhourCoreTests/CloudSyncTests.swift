@@ -2,7 +2,7 @@ import XCTest
 @testable import LeafhourCore
 
 final class CloudSyncTests: XCTestCase {
-    func testSuspendedSecondPushCannotErasePositionChoicePublishedAfterItStarted() async throws {
+    func testSuspendedPushCannotEraseAnExplicitDeviceChoice() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         var state = ReaderState(); state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 3)
         try await library.saveState(state, bookID: book.id)
@@ -16,14 +16,15 @@ final class CloudSyncTests: XCTestCase {
         }
         let work = Task { try await sync.synchronize(book.id, pull: false) }
         await fulfillment(of: [started], timeout: 3)
-        _ = try await library.requireDeferredPositionChoice(book.id)
+        metadata.positionConflict = true; metadata.explicitDeviceChoice = true
+        try await library.saveCloudMetadata(metadata, bookID: book.id)
         release.signal(); try await work.value
         let saved = try await library.state(book.id), pending = try await library.cloudMetadata(book.id)
         XCTAssertEqual(saved.anchor, state.anchor)
         XCTAssertTrue(pending.positionConflict, "A stale metadata snapshot cannot consume a choice published while its request was suspended")
         XCTAssertEqual(pending.remotePositionRevision, 8)
     }
-    func testUnresolvedReaderFirstPositionChoiceSurvivesAutomaticShelfPull() async throws {
+    func testLegacyUnresolvedPositionChoiceNoLongerBlocksQuietShelfResume() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         var state = ReaderState(); state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 3)
         try await library.saveState(state, bookID: book.id)
@@ -35,8 +36,8 @@ final class CloudSyncTests: XCTestCase {
         for pull in [false, true] {
             try await sync.synchronize(book.id, pull: pull)
             let saved = try await library.state(book.id), pending = try await library.cloudMetadata(book.id)
-            XCTAssertEqual(saved.anchor, state.anchor)
-            XCTAssertTrue(pending.positionConflict, "Neither a queued push nor leaving the reader can resolve its explicit position choice")
+            XCTAssertEqual(saved.anchor, pull ? metadata.remoteAnchor : state.anchor)
+            XCTAssertFalse(pending.positionConflict, "Legacy prompts cannot freeze the latest-position merge")
         }
     }
     func testPullAlreadyInFlightCannotReplaceStateAfterReaderTakesOwnership() async throws {
@@ -62,6 +63,38 @@ final class CloudSyncTests: XCTestCase {
         let metadata = try await library.cloudMetadata(book.id)
         XCTAssertNotNil(metadata.remoteAnchor)
     }
+    func testOpeningLookupIsReadOnlyAndSuppressesProgressUntilAcknowledged() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
+        var state = ReaderState(); state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
+        state.lastActivityAt = Date(timeIntervalSince1970: 1000)
+        try await library.saveState(state, bookID: book.id)
+        let token = UUID(); await sync.claimReadingBook(book.id, token: token, opening: true)
+        let remote = try records(position: .object(["chapterId": .string("chapter-one"), "passageId": .string("passage-one"), "withinParagraph": .number(0.8), "revision": .number(4), "observedAt": .string("2026-11-01T10:00:00Z")]))
+        CloudMockProtocol.handler = { request in XCTAssertEqual(request.httpMethod, "GET", "Opening must not publish its stale checkpoint"); return (200, remote) }
+        try await sync.synchronize(book.id, pull: false)
+        let found = try await sync.openingPosition(book.id, token: token, checkpoint: state)
+        let candidate = try XCTUnwrap(found)
+        let before = try await library.state(book.id); XCTAssertEqual(before, state)
+        var newer = state; newer.anchor = candidate.anchor; newer.lastActivityAt = candidate.activityAt
+        try await library.saveState(newer, bookID: book.id)
+        try await sync.finishOpening(book.id, token: token, accepted: candidate)
+        let metadata = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(metadata.positionRevision, 4); XCTAssertEqual(metadata.lastSyncedAnchor, candidate.anchor); XCTAssertFalse(metadata.positionConflict)
+    }
+    func testOpeningLookupKeepsNewerLocalInteractionAndRejectsExpiredOwnership() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
+        var state = ReaderState(); state.lastActivityAt = try XCTUnwrap(ReadingTimeDate.parse("2026-11-01T11:00:00Z"))
+        let token = UUID(); await sync.claimReadingBook(book.id, token: token, opening: true)
+        let remote = try records(position: .object(["chapterId": .string("chapter-one"), "passageId": .string("passage-one"), "revision": .number(4), "observedAt": .string("2026-11-01T10:00:00Z")]))
+        CloudMockProtocol.handler = { _ in (200, remote) }
+        let older = try await sync.openingPosition(book.id, token: token, checkpoint: state); XCTAssertNil(older)
+        var metadata = CloudSyncMetadata(); metadata.positionRevision = 5
+        try await library.saveCloudMetadata(metadata, bookID: book.id)
+        let stale = try await sync.openingPosition(book.id, token: token, checkpoint: ReaderState()); XCTAssertNil(stale, "Known newer revision must reject the candidate before the reader can move")
+        await sync.releaseReadingBook(book.id, token: token)
+        let expired = try await sync.openingPosition(book.id, token: token, checkpoint: ReaderState()); XCTAssertNil(expired)
+    }
+
     private let owner = "11111111-1111-4111-8111-111111111111"
     private let other = "22222222-2222-4222-8222-222222222222"
     private var roots: [URL] = []
@@ -392,7 +425,7 @@ final class CloudSyncTests: XCTestCase {
             try await library.saveCloudMetadata(metadata, bookID: book.id)
             var position: [String: CloudJSON] = ["chapterId": .string("chapter-one"), "passageId": .string("passage-one"), "withinParagraph": .number(0.8), "revision": .number(5)]
             if let observedAt { position["observedAt"] = .string(observedAt) }
-            let response = try records(position: .object(position))
+            var response = try records(position: .object(position))
             CloudMockProtocol.handler = { request in XCTAssertEqual(request.httpMethod, "GET", "An explicit choice cannot overwrite a revision that advanced after the choice"); return (200, response) }
             try await sync.resolvePosition(book.id, useDevice: true)
             let retained = try await library.state(book.id), pending = try await library.cloudMetadata(book.id)
@@ -401,9 +434,11 @@ final class CloudSyncTests: XCTestCase {
             XCTAssertEqual(pending.remotePositionRevision, 5)
             XCTAssertEqual(pending.positionRevision, 4)
             XCTAssertTrue(pending.explicitDeviceChoice == true)
+            response = try records(notes: [note("A remote thought while position choice is pending")], position: .object(position))
             try await sync.synchronize(book.id)
             let afterBackgroundPull = try await library.state(book.id)
-            XCTAssertEqual(afterBackgroundPull, state, "A queued/background pull must also respect the unresolved deliberate device choice")
+            XCTAssertEqual(afterBackgroundPull.anchor, state.anchor, "A queued/background pull must respect the unresolved deliberate device choice")
+            XCTAssertEqual(afterBackgroundPull.notes.first?.body, "A remote thought while position choice is pending")
             try await sync.resolvePosition(book.id, useDevice: false)
             let remoteChoice = try await library.cloudMetadata(book.id)
             XCTAssertNil(remoteChoice.explicitDeviceChoice)

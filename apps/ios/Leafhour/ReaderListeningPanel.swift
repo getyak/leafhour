@@ -39,6 +39,7 @@ struct ReaderListeningPanel: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @State private var sheet: ListeningSheet?
+    @State private var paragraphHeights: [String: CGFloat] = [:]
     @State private var followsTranscript = true
     @State private var browsedAway = false
     @State private var controls = ReaderListeningControls()
@@ -344,7 +345,8 @@ struct ReaderListeningPanel: View {
                             wordRange: current ? speech.spokenWordRange : nil,
                             active: current || idle,
                             sentenceRange: current ? row.content.sentence(at: speech.displayOffset) : idle ? row.content.sentence(at: idleOffset(row)) : nil,
-                            follows: followsTranscript && selectedLines.isEmpty && !voiceOver,
+                            follows: current && speech.playing && followsTranscript && selectedLines.isEmpty && !voiceOver,
+                            paragraphHeight: paragraphHeights[row.id], bottomClearance: expandedTrayClearance,
                             followRevision: followRevision,
                             selectionDismissalID: selectionDismissalID,
                             onSeek: { offset in
@@ -370,15 +372,18 @@ struct ReaderListeningPanel: View {
                                 }
                             }
                         }.id(row.id)
+                        .background { GeometryReader { geometry in
+                            Color.clear.preference(key: ListeningParagraphHeightKey.self, value: [row.id: geometry.size.height])
+                        } }
 
                     }
-                }.scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600).frame(maxWidth: .infinity)
+                }.onPreferenceChange(ListeningParagraphHeightKey.self) { paragraphHeights.merge($0) { _, current in current } }
+                .background(ListeningScrollIntentObserver(onBrowse: pauseFollowing))
+                .scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }.clipped().contentShape(Rectangle()).scrollIndicators(.hidden).scrollPosition(id: $visiblePassageID, anchor: .center)
                 .accessibilityIdentifier("reader-listening-transcript")
                 .simultaneousGesture(TapGesture().onEnded { wakeNavigation() })
-                .simultaneousGesture(DragGesture(minimumDistance: 12)
-                    .updating($touchingTranscript) { _, state, _ in state = true }
-                    .onChanged { _ in pauseFollowing() })
+                .simultaneousGesture(DragGesture(minimumDistance: 12).updating($touchingTranscript) { _, state, _ in state = true })
                 .onChange(of: rows.first?.id) { _, _ in
                     guard selectedLines.isEmpty else { return }
                     if let target = requestedScrollID, rows.contains(where: { $0.id == target }) { proxy.scrollTo(target, anchor: .top); requestedScrollID = nil }
@@ -389,7 +394,9 @@ struct ReaderListeningPanel: View {
                 .onChange(of: requestedScrollID) { _, id in if let id, rows.contains(where: { $0.id == id }) { proxy.scrollTo(id, anchor: .top); requestedScrollID = nil } }
                 .onChange(of: followsTranscript) { _, follows in if follows, let focusID { proxy.scrollTo(focusID, anchor: .top) } }
                 .onChange(of: activeID) { _, id in
-                    if followsTranscript, selectedLines.isEmpty, !voiceOver, let id { proxy.scrollTo(id, anchor: .top) }
+                    if speech.playing, followsTranscript, selectedLines.isEmpty, !voiceOver, let id {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.28)) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.15)) }
+                    }
                 }
         }
     }
@@ -516,5 +523,40 @@ struct ReaderListeningPanel: View {
                 : "使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。")
                 .font(.footnote).foregroundStyle(.secondary) }
         }.navigationTitle("声音与语速")
+    }
+}
+
+private struct ListeningParagraphHeightKey: PreferenceKey {
+    static var defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) { value.merge(nextValue()) { _, next in next } }
+}
+
+private struct ListeningScrollIntentObserver: UIViewRepresentable {
+    let onBrowse: () -> Void
+    func makeUIView(context: Context) -> Observer { Observer() }
+    func updateUIView(_ view: Observer, context: Context) { view.onBrowse = onBrowse; view.attach() }
+    static func dismantleUIView(_ view: Observer, coordinator: ()) { view.detach() }
+    final class Observer: UIView {
+        var onBrowse: (() -> Void)?
+        private weak var scroll: UIScrollView?
+        private var reported = false
+        override func didMoveToWindow() { super.didMoveToWindow(); attach() }
+        override func layoutSubviews() { super.layoutSubviews(); attach() }
+        func attach() {
+            var node = superview
+            while let current = node {
+                if let candidate = current as? UIScrollView {
+                    guard candidate !== scroll else { return }
+                    detach(); scroll = candidate; candidate.panGestureRecognizer.addTarget(self, action: #selector(panned(_:))); return
+                }
+                node = current.superview
+            }
+        }
+        func detach() { scroll?.panGestureRecognizer.removeTarget(self, action: #selector(panned(_:))); scroll = nil }
+        @objc private func panned(_ gesture: UIPanGestureRecognizer) {
+            if gesture.state == .began { reported = false }
+            let delta = gesture.translation(in: self)
+            if gesture.state == .changed, !reported, abs(delta.y) > 12, abs(delta.y) > abs(delta.x) { reported = true; onBrowse?() }
+        }
     }
 }

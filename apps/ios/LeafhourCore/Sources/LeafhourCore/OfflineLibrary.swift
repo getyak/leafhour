@@ -55,8 +55,6 @@ public actor OfflineLibrary {
     func hasReadingOwnership(_ id: String) -> Bool { readingOwners[id] != nil }
     func savePulledStateIfUnchanged(_ state: ReaderState, bookID: String, expected: ReaderState) throws -> Bool {
         guard readingOwners[bookID] == nil else { return false }
-        let metadata = try cloudMetadata(bookID)
-        guard !metadata.positionConflict || metadata.explicitDeviceChoice == true else { return false }
         return try saveStateIfUnchanged(state, bookID: bookID, expected: expected)
     }
     public init(root: URL, scope: LibraryScope, limits: ImportLimits = ImportLimits()) throws {
@@ -723,15 +721,23 @@ public actor OfflineLibrary {
         guard Disk.fm.fileExists(atPath: url.path) else { return CloudSyncMetadata() }
         return try Disk.read(CloudSyncMetadata.self, from: url)
     }
-    /// A reader-first opening defers a remote anchor to the existing explicit
-    /// choice UI. This atomic metadata edit never rewrites notes or progress.
-    public func requireDeferredPositionChoice(_ bookID: String) throws -> CloudSyncMetadata {
+    /// Patch the latest metadata atomically; never replace concurrent note/time acknowledgements.
+    func acknowledgeOpeningPosition(_ bookID: String, token: UUID, accepted: ReadingPositionRecovery?) throws {
+        guard readingOwners[bookID] == token else { return }
         var metadata = try cloudMetadata(bookID)
-        if let remote = metadata.remoteAnchor, remote != (try state(bookID)).anchor {
-            metadata.positionConflict = true
-            try saveCloudMetadata(metadata, bookID: bookID)
+        if let accepted {
+            let state = try state(bookID)
+            guard state.anchor == accepted.anchor, metadata.positionRevision <= accepted.revision else { return }
+            metadata.positionRevision = accepted.revision; metadata.lastSyncedAnchor = accepted.anchor
+            metadata.lastSyncedActivityAt = accepted.activityAt
+            metadata.lastSyncedViewMode = state.preferences.viewMode.rawValue
+            metadata.lastSyncedTranslationVariant = state.preferences.translationVariant.rawValue
         }
-        return metadata
+        if metadata.explicitDeviceChoice != true {
+            metadata.positionConflict = false; metadata.remoteAnchor = nil
+            metadata.remotePositionRevision = nil; metadata.remoteActivityAt = nil
+        }
+        try saveCloudMetadata(metadata, bookID: bookID)
     }
     public func saveCloudMetadata(_ metadata: CloudSyncMetadata, bookID: String) throws {
         _ = try bookDirectory(bookID)
@@ -743,7 +749,7 @@ public actor OfflineLibrary {
     func saveSynchronizationMetadata(_ incoming: CloudSyncMetadata, bookID: String, preservePositionChoice: Bool) throws -> CloudSyncMetadata {
         var value = incoming
         let current = try cloudMetadata(bookID)
-        if preservePositionChoice, current.positionConflict, current.explicitDeviceChoice != true {
+        if preservePositionChoice, current.positionConflict, current.explicitDeviceChoice == true, incoming.positionRevision <= current.positionRevision {
             value.positionConflict = true
             value.positionRevision = current.positionRevision
             value.lastSyncedAnchor = current.lastSyncedAnchor

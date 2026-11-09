@@ -92,7 +92,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   // language commits alike; the wording itself lives in the catalogues.
   function paintHint(){
     const view=currentView,scope=confirmedScope(view),base=!scope||view.scopeUnconfirmed?'sc.ns':(scope.mode==='book'?'sc.p':'sc.w');
-    hint.textContent=t(base)+t('sc.mod')+(view.retry?.uncertain?t('sc.pn'):'');menuHint.textContent=view.pending?t('sn'):t('sc.chg');
+    hint.textContent=[t(base),t('sc.mod'),...(view.retry?.uncertain?[t('sc.pn')]:[])].join(' ');menuHint.textContent=view.pending?t('sn'):t('sc.chg');
   }
   // Parameterized/status chrome keeps stable cached descriptors.
   const statusMsg=createUiMessage((text,error)=>{status.textContent=text;status.classList.toggle('has-error',!!error);if(error)restingComposer?.wake();statusBar.hidden=!text||!error&&root.classList.contains('is-reading-reply');});

@@ -20,11 +20,11 @@ struct ListeningLiveActivity: Widget {
                     ListeningReadingSummary(sessionID: context.attributes.sessionID, state: context.state, island: true)
                 }
             } compactLeading: {
-                ListeningReadingMark(phase: context.state.phase).frame(width: 28, height: 28)
+                ListeningReadingMark(phase: context.state.phase, progress: context.state.normalizedPassageProgress).frame(width: 28, height: 28)
             } compactTrailing: {
                 ListeningReadingCompactPosition(state: context.state)
             } minimal: {
-                ListeningReadingMark(phase: context.state.phase).frame(width: 28, height: 28)
+                ListeningReadingMark(phase: context.state.phase, progress: context.state.normalizedPassageProgress).frame(width: 28, height: 28)
             }.keylineTint(ListeningReadingPalette.accent(island: true).opacity(0.55))
                 .widgetURL(readerURL)
         }

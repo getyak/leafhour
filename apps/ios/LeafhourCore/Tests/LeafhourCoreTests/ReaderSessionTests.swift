@@ -3,6 +3,18 @@ import Observation
 @testable import LeafhourCore
 
 final class ReaderSessionTests: XCTestCase {
+    @MainActor func testCancelledSelectionStillProtectsOpeningPositionAndEstimateDoesNot() async throws {
+        let fixture = try await fixture(), session = fixture.session(state: fixture.state, store: fixture.library)
+        let checkpoint = session.state, intent = session.openingIntentRevision
+        session.startAutomaticReadingTimeIfNeeded()
+        XCTAssertEqual(session.state.lastActivityAt, checkpoint.lastActivityAt)
+        XCTAssertTrue(session.canResumeOpening(checkpoint, intent: intent))
+        session.protectOpeningPosition()
+        session.selection = fixture.quote
+        session.clearTransientSelection()
+        XCTAssertFalse(session.canResumeOpening(checkpoint, intent: intent), "Releasing a selection must not admit a late opening jump")
+    }
+
     @MainActor func testSlowWriteCoalescesQueuedDraftsAndRetainsLatestVisiblePosition() async throws {
         let fixture = try await fixture(), first = expectation(description: "Earlier state write suspended"), latest = expectation(description: "Latest state write suspended")
         let store = GatedStateStore(library: fixture.library, starts: [first, latest])

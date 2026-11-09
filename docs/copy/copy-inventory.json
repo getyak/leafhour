@@ -410,7 +410,7 @@
       },
       {
         "file": "app/library-chat.mjs",
-        "sha256": "5cc92f97cea362ef62aed06cb3e30bb8ba723db0b15a0577d3e0c5549ced8a5f"
+        "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
       },
       {
         "file": "app/library-daily-reading.mjs",
@@ -1066,19 +1066,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "bfcf821dddc0510b0ce49c87424d090f2ecddfd806e9db88677fd5e3663c83eb"
+        "sha256": "eba810282e091fd72c646c5e3aed55b16efd27ab52e2f2f678ce47af3228e76d"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "1d49e38880ca87ad06fc1109d33556b70627844bd8297a704ce6fd8e499d12f9"
+        "sha256": "a9fe8f673e6ad83cbf843d980248b57e0c002295c4e2d046b98ead0a3f9cb66e"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "df76e5c69187f00817195bdbbf13f491bb348b7209d787d2a67164437621bb63"
+        "sha256": "3d424ae2e966cd9aa90b9d46e2b2a3f306526764aa23801470d695215d8a5d7d"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "d5e4c6f62dbab6370086113af4f65162d2edae1b5fabd6dce05540c10979dbd4"
+        "sha256": "9a52632215b7c352ad2bb894ec25fa5b1a03d913d9b62199eb6aff99b36e0a22"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1637,7 +1637,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "227b556b8a07f90f003a8fc6a737c2d031ddec456549c01d69c578ac5f3e8ae1"
+    "inputDigest": "de5d7aefba02f8c5d0efe143c0cbd881d0bba5614195ccc3d1508cdf9387441c"
   },
   "locales": [
     "en",
@@ -18336,29 +18336,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 311,
           "column": 3,
-          "value": "Your question, current position and up to six allowed conversation turns are sent to the cloud model configured for this instance; private notes are never read automatically.",
-          "sha256": "938ee07c8d7cbc2af9d2a6081ccad436c8b8f82a9e0f37766c5fdc4249707c6a"
+          "value": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
+          "sha256": "4afa810e01977034000e99f1551553fe3affefc7d998ff547c34add5f6875b75"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 310,
           "column": 3,
-          "value": "问题、当前位置及允许范围内最多六轮对话会发送给实例配置的云模型；私人评论不自动读取。",
-          "sha256": "43b957eef8b5592c25d0485a683749658dce147e2d792ec72ff4ef9404e13267"
+          "value": "AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。",
+          "sha256": "d2ee29cc5bd91fc233aed4de165f18e8895560beef0b6ad0a90678f36d616f41"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 310,
           "column": 3,
-          "value": "問題、當前位置及允許範圍內最多六輪對話會發送給實例配置的雲模型；私人評論不自動讀取。",
-          "sha256": "d8d4ae5c19af63a062aeda9df7e9fed9eb4e944e27c848d6254d05bd89f3cfb6"
+          "value": "AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。",
+          "sha256": "e3d5e3d4dcf4e05c48c5541a9de909d9718fd9aa597e4f91ba08e813f832b662"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 310,
           "column": 3,
-          "value": "質問、現在位置、許可された最大6回の対話は、このインスタンスで設定されたクラウドモデルに送信されます。個人メモは自動では読みません。",
-          "sha256": "d06af42c46efd807e01b7c93e5bbf5c024750707c40e5ceeb3def5fa5c149232"
+          "value": "質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。",
+          "sha256": "983c9de66d7919e04c92155926a5cea3193530617c9e8e943a35eb773bacf013"
         }
       },
       "missingLocales": [],
@@ -18367,7 +18367,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 95,
-          "column": 32
+          "column": 33
         }
       ],
       "hints": [
@@ -18378,11 +18378,147 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "A+B",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Reading chat → More → Settings → Data scope",
+          "trigger": "Reader explicitly opens the data-scope explanation",
+          "classifications": [
+            "A",
+            "B"
+          ],
+          "decision": "rewrite",
+          "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+          "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch",
+          "evidence": {
+            "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+            "index": 0,
+            "recordSha256": "4897b8db66303e8330e1dd826c102fa7426ea8c18faab666cd0dfae402006729"
+          },
+          "context": {
+            "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+            "files": [
+              {
+                "file": "app/library-chat.mjs",
+                "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+              },
+              {
+                "file": "server/reader-chat.mjs",
+                "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+              }
+            ]
+          },
+          "valueSha256": "4afa810e01977034000e99f1551553fe3affefc7d998ff547c34add5f6875b75",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Reading chat → More → Settings → Data scope",
+          "trigger": "Reader explicitly opens the data-scope explanation",
+          "classifications": [
+            "A",
+            "B"
+          ],
+          "decision": "rewrite",
+          "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+          "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch",
+          "evidence": {
+            "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+            "index": 1,
+            "recordSha256": "83dc0486c4e5dc887a208a9338bf0bb72417f3365eebdf7dc1d44f6685c17616"
+          },
+          "context": {
+            "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+            "files": [
+              {
+                "file": "app/library-chat.mjs",
+                "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+              },
+              {
+                "file": "server/reader-chat.mjs",
+                "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+              }
+            ]
+          },
+          "valueSha256": "d2ee29cc5bd91fc233aed4de165f18e8895560beef0b6ad0a90678f36d616f41",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Reading chat → More → Settings → Data scope",
+          "trigger": "Reader explicitly opens the data-scope explanation",
+          "classifications": [
+            "A",
+            "B"
+          ],
+          "decision": "rewrite",
+          "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+          "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch",
+          "evidence": {
+            "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+            "index": 2,
+            "recordSha256": "9944bb8623b19405afb9e90696a2bc622f812aef5471b3d80bd11e1c786f98a5"
+          },
+          "context": {
+            "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+            "files": [
+              {
+                "file": "app/library-chat.mjs",
+                "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+              },
+              {
+                "file": "server/reader-chat.mjs",
+                "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+              }
+            ]
+          },
+          "valueSha256": "e3d5e3d4dcf4e05c48c5541a9de909d9718fd9aa597e4f91ba08e813f832b662",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Reading chat → More → Settings → Data scope",
+          "trigger": "Reader explicitly opens the data-scope explanation",
+          "classifications": [
+            "A",
+            "B"
+          ],
+          "decision": "rewrite",
+          "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
+          "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch",
+          "evidence": {
+            "file": "docs/verification/get-202-chat-scope/copy-decisions.json",
+            "index": 3,
+            "recordSha256": "c1f48f9ec81c36f825c8752c00786cd636423cffab94d3b96257468e2f33c552"
+          },
+          "context": {
+            "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+            "files": [
+              {
+                "file": "app/library-chat.mjs",
+                "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+              },
+              {
+                "file": "server/reader-chat.mjs",
+                "sha256": "93eeb693a04ad87f76f3f5e96c6ce1f212b80a412922de0d0f219d0370b61c89"
+              }
+            ]
+          },
+          "valueSha256": "983c9de66d7919e04c92155926a5cea3193530617c9e8e943a35eb773bacf013",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -18424,7 +18560,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 95,
-          "column": 67
+          "column": 72
         }
       ],
       "hints": [
@@ -18481,7 +18617,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 95,
-          "column": 116
+          "column": 133
         }
       ],
       "hints": [
@@ -18538,7 +18674,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 95,
-          "column": 124
+          "column": 141
         }
       ],
       "hints": [
@@ -130503,11 +130639,143 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "B",
+        "surface": "first translation privacy explanation",
+        "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 0,
+            "recordSha256": "5b612ac6ab59cdd62984126d8d8a539cc71e9da4fc5a15e9b27f898bd2978c27"
+          },
+          "context": {
+            "consumersSha256": "0f7019bad33702d9797c6b5e753c753c1d3dc29f2c1b9dec7823aebc8b32e93c",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "88772366a9aaff008373ed9040af82dac91ceefba7a2581de6263e7b1c8f142f",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 1,
+            "recordSha256": "7a344cc03e035cbe71aa27ed45b3b67dad189eb29b57339526bd64bfacc9e1bf"
+          },
+          "context": {
+            "consumersSha256": "0f7019bad33702d9797c6b5e753c753c1d3dc29f2c1b9dec7823aebc8b32e93c",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "64d6f53db40a18bb88fabc0245769605b6bd055f7d72dffe9be31b78b0f7e00b",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 2,
+            "recordSha256": "e11f6cff2ec79bdb53d2d442a15677a5cbd7d88a77c26e9fd0621dbe864d742e"
+          },
+          "context": {
+            "consumersSha256": "0f7019bad33702d9797c6b5e753c753c1d3dc29f2c1b9dec7823aebc8b32e93c",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "c6298f2020419235a02cef15f2c570c9bc4194e97dc04a1ec8f19f4347a406e4",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 3,
+            "recordSha256": "02c3660316938400ed706603e627e80226ddd619e0bd86302dbbebab8d051b91"
+          },
+          "context": {
+            "consumersSha256": "0f7019bad33702d9797c6b5e753c753c1d3dc29f2c1b9dec7823aebc8b32e93c",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "b939679a7953789858f2874ceac97176101469867fcc224d46f3d8079d69d8a0",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -130560,11 +130828,143 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "B",
+        "surface": "first translation privacy explanation",
+        "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 4,
+            "recordSha256": "14dd1765f6d89904c8f5be9766a51bc4e84e308f3f056a21058bdbf3e4de2cde"
+          },
+          "context": {
+            "consumersSha256": "f12ab384676b02ec5d2db61e007b284641f9aaa07ef1df04fbc084414afe19ee",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "e03fa0f13c01a753f2acdd6d56de07f25eeded77587a56f8b719d051f7f26674",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 5,
+            "recordSha256": "c10bc99815f477a09968ab65ff0281eea87f5d97d986a3d210901163bfad6246"
+          },
+          "context": {
+            "consumersSha256": "f12ab384676b02ec5d2db61e007b284641f9aaa07ef1df04fbc084414afe19ee",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "04bfc743678772d1baf759f50f0e4cfd36c281c4f8cdd9067c803c208e5db610",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 6,
+            "recordSha256": "85d424ced9ba8db752a314f67049a50ffa246d8cce9ef94bd832097c8789c8c7"
+          },
+          "context": {
+            "consumersSha256": "f12ab384676b02ec5d2db61e007b284641f9aaa07ef1df04fbc084414afe19ee",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "b0839f00ccd9b185adac64f8e3cfadc8e4d134dec40998af151e324c7f0d131c",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 7,
+            "recordSha256": "c49accd6574570314a5ed49bbcb21b904da430528c73bbb6145d293469f8fb8e"
+          },
+          "context": {
+            "consumersSha256": "f12ab384676b02ec5d2db61e007b284641f9aaa07ef1df04fbc084414afe19ee",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "f96c5c0d8f5f90bf60c66324cd89accb4f0c173b28bc6cf3e62631b020413a6e",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -130617,11 +131017,143 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "B",
+        "surface": "first translation privacy explanation",
+        "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 8,
+            "recordSha256": "77b8da2aa3b7049bddc9fa535225241dbe348ead5239b9859b7d49d095eb07d5"
+          },
+          "context": {
+            "consumersSha256": "0cb911a3c7d690362e63352f7a357e85b0750c15d1179ce5da53eb9db817e56f",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "e703bc426bad7e7cb712b13f8ec607d372e47e2f29e6b1dc5ed5d0592b6ef6d4",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 9,
+            "recordSha256": "69382c27cd1b75db38801b9468ebee95e6b1cd2d78a7560d3824513aa2ba1679"
+          },
+          "context": {
+            "consumersSha256": "0cb911a3c7d690362e63352f7a357e85b0750c15d1179ce5da53eb9db817e56f",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "122d4fc6784717beaec5368310c1b4f336ddfe55a809d5ae5f4040ce73b700c9",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 10,
+            "recordSha256": "46496530ad33d64cfc6ca72da02fa4f9f5c38f07c3c90886d6a4340b951bb8b6"
+          },
+          "context": {
+            "consumersSha256": "0cb911a3c7d690362e63352f7a357e85b0750c15d1179ce5da53eb9db817e56f",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "648f53b8be96f096bea2e961d1a5c5c3ebdec438e656a3c7ba9ef9368e67e2d9",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 11,
+            "recordSha256": "fed8fb9384c069dde50d3ac174a988c33380363ba79f43fb89573786ffa932a4"
+          },
+          "context": {
+            "consumersSha256": "0cb911a3c7d690362e63352f7a357e85b0750c15d1179ce5da53eb9db817e56f",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "8ae577be1c0c3e6976b38f547d44e42fd4719f4c775e25ac0f84959f54d00a0c",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -130674,11 +131206,143 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "B",
+        "surface": "first translation privacy explanation",
+        "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 12,
+            "recordSha256": "91531343c7c3bd2601bd66cee5d978b3d490a45d0662a0ccb254590ca5099891"
+          },
+          "context": {
+            "consumersSha256": "f85b224e9dfc31153097bfaa0590917d97723fc40541a45422da102d2a6869f4",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "b4b02d9f43fff131ef44a07e6a294159bfffcd77203b451fa82fb58acc31904a",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 13,
+            "recordSha256": "a6bf5eaab0b3d1258c5c025c4b5f0f28bcb6edb7ae97367d2ed56a9689a8dac5"
+          },
+          "context": {
+            "consumersSha256": "f85b224e9dfc31153097bfaa0590917d97723fc40541a45422da102d2a6869f4",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "4ec2a77b1ae3ba08753b5c02920f12189e3142329430ea10052dcc2d9e78c487",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 14,
+            "recordSha256": "b21d440ffdb6ea81d2957065217d060bf4cd6f9cd3cdaec0656bdf9948dbc99a"
+          },
+          "context": {
+            "consumersSha256": "f85b224e9dfc31153097bfaa0590917d97723fc40541a45422da102d2a6869f4",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "217d775e8c9014c44a3f60f084489d339868f0e08aefea6a31bad05c649e1748",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 15,
+            "recordSha256": "21f68b0abffbc2feddbc95f1ea1a0f352dbdc4420fea9dfbbc79371913e7b11a"
+          },
+          "context": {
+            "consumersSha256": "f85b224e9dfc31153097bfaa0590917d97723fc40541a45422da102d2a6869f4",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "96ebec7a3e357003aae5e04f671c992e9c00d8a5b3ecffe479228509307c8cdc",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -130731,11 +131395,143 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "B",
+        "surface": "first translation privacy explanation",
+        "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 16,
+            "recordSha256": "61ca21cb6a3c808ac997ce34d1bf4a1651ea4c1d86ca674a23df453c37625505"
+          },
+          "context": {
+            "consumersSha256": "341b2f27626a08b2cca738ff1f11a1a6454e4e1a8c54788dcdc733a2e24886ba",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "445de1d2d283877c18d443fc9c549128b0613078ce95481be69a1adfd1817db5",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 17,
+            "recordSha256": "4251878671c003dca888917f9dc50c8c5fba43b0999948d2b8f4f36061d82e9a"
+          },
+          "context": {
+            "consumersSha256": "341b2f27626a08b2cca738ff1f11a1a6454e4e1a8c54788dcdc733a2e24886ba",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "9d06d61ee41fcd3ea716903c4fc7328645e93e05bdfc855feeaa437c5deae323",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 18,
+            "recordSha256": "53ca4ed5e69d58b7209f8ad747530f8bb421913e1a4139266fb1316757dc3f6e"
+          },
+          "context": {
+            "consumersSha256": "341b2f27626a08b2cca738ff1f11a1a6454e4e1a8c54788dcdc733a2e24886ba",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "7ffac0e6bfe234906a149f4c5b611100133d993850684654c65cdfed24756466",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "first translation privacy explanation",
+          "trigger": "first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",
+          "classifications": [
+            "B"
+          ],
+          "decision": "preserve",
+          "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+          "exposure": "source-inspected; current browser, native-human language review and two-reader five-second testing remain unknown",
+          "evidence": {
+            "file": "docs/verification/get-202-first-use/copy-decisions.json",
+            "index": 19,
+            "recordSha256": "d8c1750ae6a9dc92f429cab7cdfd83baf56dd609fcb8aa0aca9a1371c6ed3521"
+          },
+          "context": {
+            "consumersSha256": "341b2f27626a08b2cca738ff1f11a1a6454e4e1a8c54788dcdc733a2e24886ba",
+            "files": [
+              {
+                "file": "app/reader-translation.js",
+                "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+              },
+              {
+                "file": "app/translation-first-use.mjs",
+                "sha256": "f5f2a96ce00a00fd6fbf4c59a69a4be17a96d304c5da6a932c8e4d41e2e0f38d"
+              }
+            ]
+          },
+          "valueSha256": "ddf566f1e66164d275bab12b25f995764a93f4299d8018031be4ce4bd45d6077",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -336823,8 +337619,8 @@
     "itemsComplete": 2516,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
-    "reviewedItems": 7,
-    "unreviewedItems": 2509,
+    "reviewedItems": 13,
+    "unreviewedItems": 2503,
     "candidates": 7222,
     "candidatesUnreviewed": 7221,
     "candidatesProtected": 147,
@@ -336832,8 +337628,8 @@
     "dynamicConsumers": 4393,
     "consumerReferences": 2183,
     "keysWithoutStaticConsumers": 1356,
-    "reviewedLocaleValues": 28,
-    "unreviewedLocaleValues": 10036,
+    "reviewedLocaleValues": 52,
+    "unreviewedLocaleValues": 10012,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
@@ -337735,7 +338531,7 @@
     ],
     "registry": {
       "file": "docs/copy/copy-ledger.json",
-      "sha256": "351fff059a849e2ffeba5e750f90b51ddfd7ad333e76b337a5d43f3531bd5335"
+      "sha256": "94e1ff5d5b885f45ed2f58fec31695c5156003fbe58caeed6f059dc8fd8581b4"
     }
   }
 }
