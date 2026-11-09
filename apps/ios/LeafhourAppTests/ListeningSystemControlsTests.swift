@@ -58,7 +58,10 @@ import MediaPlayer
             chapterTitle: nil, isPlaying: false, playbackRate: 1, artwork: nil,
             canPreviousChapter: false, canNextChapter: false)
         value.isPreparing = true
+        value.passageProgress = 0.42
         XCTAssertTrue(controller.publish(value))
+        XCTAssertEqual(activities.state?.normalizedPassageProgress, 0.42)
+        XCTAssertNil(sink.nowPlayingInfo?[MPMediaItemPropertyPlaybackDuration], "A paragraph fraction must not manufacture a media duration")
         let token = try XCTUnwrap(activities.sessionID)
         XCTAssertNotNil(UUID(uuidString: token))
         XCTAssertFalse(token.contains("private-account"))

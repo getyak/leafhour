@@ -24,6 +24,7 @@ struct ReaderNowPlayingSnapshot {
     let canPreviousChapter: Bool
     let canNextChapter: Bool
     var isPreparing = false
+    var passageProgress: Double? = nil
 }
 
 @MainActor protocol ReaderNowPlayingSink: AnyObject {
@@ -111,6 +112,7 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
         var state = ListeningActivityAttributes.ContentState(title: snapshot.title, chapter: snapshot.chapterTitle,
             phase: snapshot.isPlaying ? .playing : snapshot.isPreparing ? .preparing : .paused,
             speed: ReaderPreferences.normalizedSpeechSpeed(snapshot.playbackRate))
+        state.passageProgress = snapshot.passageProgress
         state.elapsedOutputSeconds = outputClock.elapsedSeconds
         state.outputTimerStartDate = outputClock.timerStartDate
         activities?.publish(sessionID: candidate.uuidString, state: state)

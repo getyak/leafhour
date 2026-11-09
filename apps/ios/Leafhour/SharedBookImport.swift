@@ -23,6 +23,9 @@ struct IncomingBookRequest: Identifiable {
 
 @MainActor extension LibraryModel {
     func receiveIncomingURL(_ url: URL) {
+        // ActivityKit opens the existing app/reader. This route never imports,
+        // selects another book or reconstructs an expired playback session.
+        if url.scheme == "leafhour", url.host == "listening" { return }
         #if DEBUG
         if Bundle.main.bundleIdentifier == "org.leafhour.selectedsource.testing", url.absoluteString == "leafhour://selected-source-acceptance",
            let input = try? SelectedSourceAcceptanceFixture.input() {
