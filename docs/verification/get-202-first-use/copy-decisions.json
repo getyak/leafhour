@@ -1,0 +1,302 @@
+[
+  {
+    "key": "translation.firstUse.title",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Translate this paragraph?",
+    "after": "Translate this paragraph?",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+    "languageReview": "Independent English-only agent review found all five labels clear and consistent with the actual action.",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.title",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "翻译这一段？",
+    "after": "翻译这一段？",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+    "languageReview": "逐条核对了简体中文措辞：对象明确，范围和笔记边界准确，取消不发起翻译，隐私链接不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.title",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "翻譯這一段？",
+    "after": "翻譯這一段？",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+    "languageReview": "逐條核對了繁體中文措辭：對象明確，範圍和筆記邊界準確，取消不發起翻譯，隱私連結不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.title",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "この段落を翻訳しますか？",
+    "after": "この段落を翻訳しますか？",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the selected paragraph and asks about the pending translation, rather than describing implementation state.",
+    "languageReview": "独立したAIレビューで5項目を確認。自然な表現で、送信範囲・ノートの扱い・操作内容が実装と一致しています。母語話者による利用評価ではありません。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.body",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.",
+    "after": "Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+    "languageReview": "Independent English-only agent review found all five labels clear and consistent with the actual action.",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.body",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "翻译会把这一段和前后各一段（如有）发给 AI，不会带上你的笔记。",
+    "after": "翻译会把这一段和前后各一段（如有）发给 AI，不会带上你的笔记。",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+    "languageReview": "逐条核对了简体中文措辞：对象明确，范围和笔记边界准确，取消不发起翻译，隐私链接不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.body",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "翻譯會把這一段和前後各一段（如有）傳給 AI，不會附上你的筆記。",
+    "after": "翻譯會把這一段和前後各一段（如有）傳給 AI，不會附上你的筆記。",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+    "languageReview": "逐條核對了繁體中文措辭：對象明確，範圍和筆記邊界準確，取消不發起翻譯，隱私連結不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.body",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "翻訳のため、この段落と前後の段落（各1段落まで）をAIに送ります。ノートは送りません。",
+    "after": "翻訳のため、この段落と前後の段落（各1段落まで）をAIに送ります。ノートは送りません。",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "States the bounded paragraph context sent to AI and excludes private notes; this information appears before the first translation request.",
+    "languageReview": "独立したAIレビューで5項目を確認。自然な表現で、送信範囲・ノートの扱い・操作内容が実装と一致しています。母語話者による利用評価ではありません。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.accept",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Translate this paragraph",
+    "after": "Translate this paragraph",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+    "languageReview": "Independent English-only agent review found all five labels clear and consistent with the actual action.",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.accept",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "翻译这一段",
+    "after": "翻译这一段",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+    "languageReview": "逐条核对了简体中文措辞：对象明确，范围和笔记边界准确，取消不发起翻译，隐私链接不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.accept",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "翻譯這一段",
+    "after": "翻譯這一段",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+    "languageReview": "逐條核對了繁體中文措辭：對象明確，範圍和筆記邊界準確，取消不發起翻譯，隱私連結不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.accept",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "この段落を翻訳",
+    "after": "この段落を翻訳",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Names the translation action that proceeds after acknowledgement; it does not claim that payment or translation has already completed.",
+    "languageReview": "独立したAIレビューで5項目を確認。自然な表現で、送信範囲・ノートの扱い・操作内容が実装と一致しています。母語話者による利用評価ではありません。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.cancel",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Keep reading",
+    "after": "Keep reading",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+    "languageReview": "Independent English-only agent review found all five labels clear and consistent with the actual action.",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.cancel",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "继续阅读",
+    "after": "继续阅读",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+    "languageReview": "逐条核对了简体中文措辞：对象明确，范围和笔记边界准确，取消不发起翻译，隐私链接不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.cancel",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "繼續閱讀",
+    "after": "繼續閱讀",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+    "languageReview": "逐條核對了繁體中文措辭：對象明確，範圍和筆記邊界準確，取消不發起翻譯，隱私連結不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.cancel",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書を続ける",
+    "after": "読書を続ける",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Returns to reading without dispatching a translation request; no loss of book contents or draft is implied.",
+    "languageReview": "独立したAIレビューで5項目を確認。自然な表現で、送信範囲・ノートの扱い・操作内容が実装と一致しています。母語話者による利用評価ではありません。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.privacy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Privacy details",
+    "after": "Privacy details",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+    "languageReview": "Independent English-only agent review found all five labels clear and consistent with the actual action.",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.privacy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "隐私说明",
+    "after": "隐私说明",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+    "languageReview": "逐条核对了简体中文措辞：对象明确，范围和笔记边界准确，取消不发起翻译，隐私链接不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.privacy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "隱私說明",
+    "after": "隱私說明",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+    "languageReview": "逐條核對了繁體中文措辭：對象明確，範圍和筆記邊界準確，取消不發起翻譯，隱私連結不代表同意。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  },
+  {
+    "key": "translation.firstUse.privacy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "プライバシーについて",
+    "after": "プライバシーについて",
+    "classifications": [
+      "B"
+    ],
+    "decision": "preserve",
+    "rationale": "Labels the localized privacy explanation opened separately; following the link does not acknowledge translation.",
+    "languageReview": "独立したAIレビューで5項目を確認。自然な表現で、送信範囲・ノートの扱い・操作内容が実装と一致しています。母語話者による利用評価ではありません。",
+    "humanReviewed": false,
+    "scope": "Current source and wording inspection only; no new browser screenshots or nontechnical reader feedback."
+  }
+]
