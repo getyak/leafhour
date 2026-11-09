@@ -664,7 +664,8 @@ test('a failed autosave keeps the draft, stops retrying and only the explicit ac
   let attempt=0;const f=autosaveFixture({responder:async(url,body)=>{attempt++;if(attempt===1)throw Object.assign(Error('服务暂时无法连接，请稍后重试'),{status:503});return {revision:body.baseRevision+1,updatedAt:'2026-10-18T01:00:00.000Z',preferences:body.preferences};}});
   f.edit('habits-view','zh');f.timers.run();await tick();
   assert.equal(f.calls.length,1);
-  assert.match(f.find('habits-status').textContent,/not saved|未能/i);
+  assert.match(f.find('habits-status').textContent,/confirm.*saved/i,'a lost or failed response does not prove the write was rejected');
+  assert.doesNotMatch(f.find('habits-status').textContent,/not saved/i);
   assert.equal(f.find('habits-status').getAttribute('role'),'alert');
   assert.equal(f.find('habits-view').value,'zh','the draft survives the failure');
   f.timers.run();await tick();assert.equal(f.calls.length,1,'a failure never retries on its own');

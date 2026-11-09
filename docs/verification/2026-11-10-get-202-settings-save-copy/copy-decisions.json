@@ -1,0 +1,190 @@
+[
+  {
+    "key": "prefs.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Reading preferences are not saved yet.",
+    "after": "We couldn’t confirm that your reading preferences were saved. Your choices are still on this page. Choose Save again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "New-book defaults are not saved yet. Your current book settings are kept; retry shortly.",
+    "after": "We couldn’t confirm that your settings for new books were saved. This book’s settings are unchanged. Try again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.help",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+    "after": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+    "decision": "preserve",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "阅读习惯暂未保存。",
+    "after": "暂时无法确认阅读习惯是否已保存。你的选择还在此页面，请点“再次保存”。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "新书默认暂未保存。当前书的选择仍保留，请稍后重试。",
+    "after": "暂时无法确认是否已设为新书默认。当前书的设置仍保留，请点“设为新书默认”重试。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.help",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+    "after": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+    "decision": "preserve",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "閱讀習慣暫未保存。",
+    "after": "暫時無法確認閱讀習慣是否已儲存。你的選擇還在此頁面，請點「再次儲存」。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "新書預設暫未儲存。目前書籍的選擇仍保留，請稍後重試。",
+    "after": "暫時無法確認是否已設為新書預設。目前書籍的設定仍保留，請點「設為新書預設」重試。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.help",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+    "after": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+    "decision": "preserve",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書の好みはまだ保存されていません。",
+    "after": "読書設定の保存を確認できません。選んだ設定はこの画面に残っています。「もう一度保存」を押してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本の既定はまだ保存されていません。現在の本の設定は保持しています。少し待って再試行してください。",
+    "after": "新しい本の初期設定を保存できたか確認できません。この本の設定はそのままです。少し待って、もう一度お試しください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.help",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままで、訳文を選んでも自動翻訳や人による確認は行いません。細かな組版は読書画面で調整します。",
+    "after": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままです。訳文を選んでも自動翻訳は始まりません。また、人が確認した訳文とは限りません。文字の細かな調整は読書画面で行えます。",
+    "decision": "rewrite",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+    "reviewedBy": "agent",
+    "humanReviewed": false
+  }
+]

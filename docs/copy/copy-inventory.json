@@ -1066,19 +1066,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "4d17b34692a5be2b1a9d46fe187841412ff2eebd4d509cf872fc43f527930a3a"
+        "sha256": "5d8c49a26342384038866ae6e4eebbd38b31af16cbfc709ae7fb53b715743da5"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "0637b08d6adc4c12f309649a3cf972186f408c1300fa396155ff8d6f85964325"
+        "sha256": "da36c2f886ff13c0ef56105d2ff916a5fe384f98ec935caf8bcfe535da23c2be"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "07ff3112327564bf45a086b9f418751cfc0e6bcfb248364875af3080a5046977"
+        "sha256": "d29947f737f3a501aa2a34f89392f60c8d847ccfeda6a27fcfbf69a4013b2c2d"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "82c11013beade3617bfde42c97684495ab29b2ac3f786865ad243179859ac26f"
+        "sha256": "4503e7281fd6e65e3750f0b0a385deb09de915a88d0897c1e87ae6c5944ff878"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1637,7 +1637,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "6945ef19ab51723fd3c4ecd10a4f44fcbd479a7ff86f0f0ac8fea1c3617370a9"
+    "inputDigest": "2a424d5e08e9bb21fdb54051f78fbc245e70b8629a8aaa628818d700a07df559"
   },
   "locales": [
     "en",
@@ -28528,29 +28528,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 429,
           "column": 3,
-          "value": "Reading preferences are not saved yet.",
-          "sha256": "45a42ab74718fca4ccd80be0eebe85df640f031cd3b9dc82f533f3f6d9f191ca"
+          "value": "We couldn’t confirm that your reading preferences were saved. Your choices are still on this page. Choose Save again.",
+          "sha256": "477982f82be5bc99768438158b5799df249ccb84a922d6121046883d754ef7ac"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 428,
           "column": 3,
-          "value": "阅读习惯暂未保存。",
-          "sha256": "682f71b9c8ca68026d3879321c44bc2096e387222e4c59835185bc546478693f"
+          "value": "暂时无法确认阅读习惯是否已保存。你的选择还在此页面，请点“再次保存”。",
+          "sha256": "efa10a3f92914e59d7434ea0a608d218fe3d940e9d5ed069f949c89c51219583"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 428,
           "column": 3,
-          "value": "閱讀習慣暫未保存。",
-          "sha256": "d0cf42b1006f2323e79ce1def9e2a11490b375f039ba5425b076e469be172aeb"
+          "value": "暫時無法確認閱讀習慣是否已儲存。你的選擇還在此頁面，請點「再次儲存」。",
+          "sha256": "415ac283f3cfaade4971ff06bd3bd4532d5b8dba60717cfd42c11ce7368b6fbe"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 428,
           "column": 3,
-          "value": "読書の好みはまだ保存されていません。",
-          "sha256": "3ebf67fcd7b3a24052dcef8ed685cc572df1faccdcb6ab4b262e6158c0c516de"
+          "value": "読書設定の保存を確認できません。選んだ設定はこの画面に残っています。「もう一度保存」を押してください。",
+          "sha256": "a3a38e5d54ff667f458f146269efb06a7b34d0248dfc9ffa90ead7c5293ba5be"
         }
       },
       "missingLocales": [],
@@ -28570,11 +28570,179 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "A+E+F",
+        "surface": "library settings: reading preferences save feedback",
+        "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library settings: reading preferences save feedback",
+          "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 0,
+            "recordSha256": "0d2496d166aff85a64dca57318bd09aa396831504e777c7180ff54a12493771a"
+          },
+          "context": {
+            "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              },
+              {
+                "file": "app/settings-save-feedback.mjs",
+                "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+              }
+            ]
+          },
+          "valueSha256": "477982f82be5bc99768438158b5799df249ccb84a922d6121046883d754ef7ac",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library settings: reading preferences save feedback",
+          "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 3,
+            "recordSha256": "0ebd527f9cdcd51354594aaac7b51f00fce773f4cc111d7d964447d5eef2fae8"
+          },
+          "context": {
+            "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              },
+              {
+                "file": "app/settings-save-feedback.mjs",
+                "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+              }
+            ]
+          },
+          "valueSha256": "efa10a3f92914e59d7434ea0a608d218fe3d940e9d5ed069f949c89c51219583",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library settings: reading preferences save feedback",
+          "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 6,
+            "recordSha256": "7d5f9225e03b655ff9a0e502b80aa52ea8359933ea2a318e2addb9976e83f080"
+          },
+          "context": {
+            "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              },
+              {
+                "file": "app/settings-save-feedback.mjs",
+                "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+              }
+            ]
+          },
+          "valueSha256": "415ac283f3cfaade4971ff06bd3bd4532d5b8dba60717cfd42c11ce7368b6fbe",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library settings: reading preferences save feedback",
+          "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "Describe the unconfirmed outcome rather than assert no save happened. Retained choices are limited explicitly to the current page and the recovery text names the real retry control.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 9,
+            "recordSha256": "6f0d8d740a0fbe7697e02c2791450ea8faa7e345ea51b139ca2baa81f247c980"
+          },
+          "context": {
+            "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              },
+              {
+                "file": "app/settings-save-feedback.mjs",
+                "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+              }
+            ]
+          },
+          "valueSha256": "a3a38e5d54ff667f458f146269efb06a7b34d0248dfc9ffa90ead7c5293ba5be",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -31767,8 +31935,8 @@
           "file": "app/ui-catalogs/ja.mjs",
           "line": 475,
           "column": 3,
-          "value": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままで、訳文を選んでも自動翻訳や人による確認は行いません。細かな組版は読書画面で調整します。",
-          "sha256": "9c020f70b73bb6c9f00dce982a26642bbb5b019f51b01d4e56590302c682134c"
+          "value": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままです。訳文を選んでも自動翻訳は始まりません。また、人が確認した訳文とは限りません。文字の細かな調整は読書画面で行えます。",
+          "sha256": "fa7e2b8e33fab24cacf4261adae89c2aa47eb306a22f163ba3c195f4a6ff4ab9"
         }
       },
       "missingLocales": [],
@@ -31788,40 +31956,158 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "B+F",
+        "surface": "library reading-preferences help below the visible controls",
+        "trigger": "inspect the current account new-book display and translation choices",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
       },
       "localeReviews": {
         "en": {
-          "state": "unknown",
-          "classification": "unknown",
-          "surface": "unknown",
-          "trigger": "unknown",
-          "decision": "unknown"
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library reading-preferences help below the visible controls",
+          "trigger": "inspect the current account new-book display and translation choices",
+          "decision": "preserve",
+          "classifications": [
+            "B",
+            "F"
+          ],
+          "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 2,
+            "recordSha256": "9e5d3bb930793657571b6c656b2d8e3a432ed0f133dba96167c904ab3d43780c"
+          },
+          "context": {
+            "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "71368c8b83d8fef33df5c435540756d6393f1619cb34d1e74d26b569301b5b4a",
+          "file": "app/ui-catalogs/en.mjs"
         },
         "zh-Hans": {
-          "state": "unknown",
-          "classification": "unknown",
-          "surface": "unknown",
-          "trigger": "unknown",
-          "decision": "unknown"
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library reading-preferences help below the visible controls",
+          "trigger": "inspect the current account new-book display and translation choices",
+          "decision": "preserve",
+          "classifications": [
+            "B",
+            "F"
+          ],
+          "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 5,
+            "recordSha256": "5f876af1739f422947630349e17b020ccc870046b3ae24fe5f7cb75d9b79b9bc"
+          },
+          "context": {
+            "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "cc21c601a7772f8d94f146b7a6fee585e5000af65bf4eb9f893ef6df78c7872d",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
         },
         "zh-Hant": {
-          "state": "unknown",
-          "classification": "unknown",
-          "surface": "unknown",
-          "trigger": "unknown",
-          "decision": "unknown"
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library reading-preferences help below the visible controls",
+          "trigger": "inspect the current account new-book display and translation choices",
+          "decision": "preserve",
+          "classifications": [
+            "B",
+            "F"
+          ],
+          "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 8,
+            "recordSha256": "10f73eccb65204fa2d6889cc3efed7fa40d68b222a7735e166b071dcdcf5dc05"
+          },
+          "context": {
+            "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "75fcd88dee6d23dc556152a86655d88764809714833ece1e5e8ac074603e8c2d",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
         },
         "ja": {
-          "state": "unknown",
-          "classification": "unknown",
-          "surface": "unknown",
-          "trigger": "unknown",
-          "decision": "unknown"
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "library reading-preferences help below the visible controls",
+          "trigger": "inspect the current account new-book display and translation choices",
+          "decision": "rewrite",
+          "classifications": [
+            "B",
+            "F"
+          ],
+          "rationale": "Preserve the actual scope and source/translation facts. In Japanese distinguish choosing existing translations, starting generation, and whether a person has reviewed a translation; selection does not establish review status.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 11,
+            "recordSha256": "9890860ae795e78548eee30e19b0571a5ddc990951be19c4a04849f5d6ec745a"
+          },
+          "context": {
+            "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              },
+              {
+                "file": "app/portal.js",
+                "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "fa7e2b8e33fab24cacf4261adae89c2aa47eb306a22f163ba3c195f4a6ff4ab9",
+          "file": "app/ui-catalogs/ja.mjs"
         }
       }
     },
@@ -53770,29 +54056,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 869,
           "column": 3,
-          "value": "New-book defaults are not saved yet. Your current book settings are kept; retry shortly.",
-          "sha256": "3ab4de88027a1c2f19fa694000958ec23aa46ab8e188656b7f09c81967140192"
+          "value": "We couldn’t confirm that your settings for new books were saved. This book’s settings are unchanged. Try again.",
+          "sha256": "786b0f32f174f66edf3c9fbaa7efae3d8c93be58992d19ee0f9642b4741ab862"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 868,
           "column": 3,
-          "value": "新书默认暂未保存。当前书的选择仍保留，请稍后重试。",
-          "sha256": "1f6b0598d765f25b0aea43adf10912b0259f6a6538e8a31901cd3f13c5894bbb"
+          "value": "暂时无法确认是否已设为新书默认。当前书的设置仍保留，请点“设为新书默认”重试。",
+          "sha256": "e1cfc161121baba56e374a387e131ed64ee72a1eeb2e9b082d386a18ecba568f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 868,
           "column": 3,
-          "value": "新書預設暫未儲存。目前書籍的選擇仍保留，請稍後重試。",
-          "sha256": "34449380a8710d4f7fa544b61bd05005fa29f989597d755775b9716991486149"
+          "value": "暫時無法確認是否已設為新書預設。目前書籍的設定仍保留，請點「設為新書預設」重試。",
+          "sha256": "d0da25be37b3213af86091249629b1f0acf5633f01a4ef7a633db8b19024ad27"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 868,
           "column": 3,
-          "value": "新しい本の既定はまだ保存されていません。現在の本の設定は保持しています。少し待って再試行してください。",
-          "sha256": "3d62c0fc47773c867dff2fdb0e2cece131e6f0c20db01de2f1607f0f57ffcd6b"
+          "value": "新しい本の初期設定を保存できたか確認できません。この本の設定はそのままです。少し待って、もう一度お試しください。",
+          "sha256": "d0f865dbd11ebdf5856d6de6b323c4a13bbde5e3435b95fcbbc28f6a30a2fbbb"
         }
       },
       "missingLocales": [],
@@ -53812,11 +54098,179 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "A+E+F",
+        "surface": "reader settings: save this book’s settings as new-book defaults",
+        "trigger": "non-409 error after requesting an account-default update, including a lost response",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "reader settings: save this book’s settings as new-book defaults",
+          "trigger": "non-409 error after requesting an account-default update, including a lost response",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 1,
+            "recordSha256": "e50c330f59287847eda1c97b5f94abda36a5b3c834ab813735dc358457f16734"
+          },
+          "context": {
+            "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+            "files": [
+              {
+                "file": "app/index.html",
+                "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+              },
+              {
+                "file": "app/reader-settings.mjs",
+                "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+              },
+              {
+                "file": "app/reader.js",
+                "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "786b0f32f174f66edf3c9fbaa7efae3d8c93be58992d19ee0f9642b4741ab862",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "reader settings: save this book’s settings as new-book defaults",
+          "trigger": "non-409 error after requesting an account-default update, including a lost response",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 4,
+            "recordSha256": "cc66e6737622b059d1bf6a931217e551a13f3ec42c70063e3d7b4eb0e86f2cbc"
+          },
+          "context": {
+            "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+            "files": [
+              {
+                "file": "app/index.html",
+                "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+              },
+              {
+                "file": "app/reader-settings.mjs",
+                "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+              },
+              {
+                "file": "app/reader.js",
+                "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "e1cfc161121baba56e374a387e131ed64ee72a1eeb2e9b082d386a18ecba568f",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "reader settings: save this book’s settings as new-book defaults",
+          "trigger": "non-409 error after requesting an account-default update, including a lost response",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 7,
+            "recordSha256": "ea06dedb431989a4acf01acb0ecfb9bdee8166973c3e51e11e2f0e362258e7e2"
+          },
+          "context": {
+            "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+            "files": [
+              {
+                "file": "app/index.html",
+                "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+              },
+              {
+                "file": "app/reader-settings.mjs",
+                "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+              },
+              {
+                "file": "app/reader.js",
+                "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "d0da25be37b3213af86091249629b1f0acf5633f01a4ef7a633db8b19024ad27",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "reader settings: save this book’s settings as new-book defaults",
+          "trigger": "non-409 error after requesting an account-default update, including a lost response",
+          "decision": "rewrite",
+          "classifications": [
+            "A",
+            "E",
+            "F"
+          ],
+          "rationale": "The client cannot confirm a server write after a lost response. Keep the current-book settings distinction and an explicit retry without claiming the server state is unchanged.",
+          "evidence": {
+            "file": "docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json",
+            "index": 10,
+            "recordSha256": "abb2cc8f7adff6a64c1d993b4bb907c0f6f387a3177773ba7466f4829a72d064"
+          },
+          "context": {
+            "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+            "files": [
+              {
+                "file": "app/index.html",
+                "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+              },
+              {
+                "file": "app/reader-settings.mjs",
+                "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+              },
+              {
+                "file": "app/reader.js",
+                "sha256": "0ccc96d58c74da56702fa28535eea0d4ff95bd15141fa2f7c20337e93236b7ab"
+              },
+              {
+                "file": "app/reading-preferences.mjs",
+                "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+              }
+            ]
+          },
+          "valueSha256": "d0f865dbd11ebdf5856d6de6b323c4a13bbde5e3435b95fcbbc28f6a30a2fbbb",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -341849,8 +342303,8 @@
     "itemsComplete": 2515,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
-    "reviewedItems": 24,
-    "unreviewedItems": 2491,
+    "reviewedItems": 27,
+    "unreviewedItems": 2488,
     "candidates": 7327,
     "candidatesUnreviewed": 7326,
     "candidatesProtected": 140,
@@ -341858,8 +342312,8 @@
     "dynamicConsumers": 4398,
     "consumerReferences": 2188,
     "keysWithoutStaticConsumers": 1355,
-    "reviewedLocaleValues": 96,
-    "unreviewedLocaleValues": 9964,
+    "reviewedLocaleValues": 108,
+    "unreviewedLocaleValues": 9952,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
@@ -342168,46 +342622,6 @@
         ]
       },
       {
-        "index": 48,
-        "key": "prefs.help",
-        "locale": "en",
-        "state": "unknown",
-        "reasons": [
-          "consumer locations changed",
-          "source context changed or incomplete"
-        ]
-      },
-      {
-        "index": 49,
-        "key": "prefs.help",
-        "locale": "zh-Hans",
-        "state": "unknown",
-        "reasons": [
-          "consumer locations changed",
-          "source context changed or incomplete"
-        ]
-      },
-      {
-        "index": 50,
-        "key": "prefs.help",
-        "locale": "zh-Hant",
-        "state": "unknown",
-        "reasons": [
-          "consumer locations changed",
-          "source context changed or incomplete"
-        ]
-      },
-      {
-        "index": 51,
-        "key": "prefs.help",
-        "locale": "ja",
-        "state": "unknown",
-        "reasons": [
-          "consumer locations changed",
-          "source context changed or incomplete"
-        ]
-      },
-      {
         "index": 52,
         "key": "dash.detail.empty.today",
         "locale": "en",
@@ -342472,6 +342886,66 @@
         ]
       }
     ],
+    "superseded": [
+      {
+        "collection": "catalogueReviews",
+        "index": 48,
+        "key": "prefs.help",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "95f4988f27be3dad93720af6d459ed4fa7d2fbd8207ade971a7d9f693f735ff1",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 0,
+          "recordSha256": "d49f2fb11bc851a28803f3f6971d41348f8d924a74d3a2861ffb4393ca657723"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 49,
+        "key": "prefs.help",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "6025a9992958ca28208c7162f1bd090b6bcdac76da939d775bb765f70f0cbc82",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 1,
+          "recordSha256": "bff6ccce7233ea409c074e2c398c7c86939327134a08188dd3f2be0082bec8b2"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 50,
+        "key": "prefs.help",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "94ce63ccc8b764dcb36840a29fcbf43ca81dcaee5dc6b63926d17f83d1e16f1f",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 2,
+          "recordSha256": "1be269be3bbbdc88b3e796954d9f12aa781104206c319f33c13964831bc120b6"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 51,
+        "key": "prefs.help",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "f50023de6f17985f59ba5f7da8e0a6fd102f3bf89922fcade3292b9b12a411cd",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 3,
+          "recordSha256": "e65c331b3c6f351ed102eab82e7e7d6531f3c61b4a72f64fab2375535055091b"
+        }
+      }
+    ],
+    "catalogueRecordCount": 172,
+    "effectiveCatalogueRecordCount": 168,
     "structuralDecisions": [
       {
         "id": "get218-structure-72",
@@ -342761,7 +343235,7 @@
     ],
     "registry": {
       "file": "docs/copy/copy-ledger.json",
-      "sha256": "c89f1159ae2567cfc4435e404b3a85c3d931006cca8343bb2b645f006e121482"
+      "sha256": "8dd0c1ed551b776fcf665d27b5707aca17d8e36dc8c75c4db2c038fb9d917054"
     }
   }
 }
