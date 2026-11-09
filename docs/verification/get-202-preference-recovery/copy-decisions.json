@@ -1,0 +1,258 @@
+[
+  {
+    "key": "prefs.reload",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Load the latest version",
+    "after": "Load latest preferences",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.conflict",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Reading preferences were updated elsewhere. Your edits stay here; load the latest version to compare, then save again to confirm.",
+    "after": "Your reading preferences changed elsewhere. Your edits are kept here. Load the latest preferences, then review and save your choices.",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloaded",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The latest version is loaded. Your edits stay here; save again to confirm.",
+    "after": "Latest preferences loaded. Your edits are kept here. Choose Save again to save them.",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloadFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The latest version could not load. Your choices stay here.",
+    "after": "The latest preferences could not be loaded. Your edits are kept here; try loading again.",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reload",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "读取最新版本",
+    "after": "读取最新设置",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.conflict",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "阅读习惯已在另一处更新。你改过的选择仍保留在这里；点“读取最新版本”核对后，再手动保存一次确认。",
+    "after": "阅读习惯已在另一处更新。你改过的选择还在这里；请点“读取最新设置”核对后，再点“再次保存”。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloaded",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "已读取最新版本。你改过的选择仍保留在这里，请再手动保存一次确认。",
+    "after": "已读取最新设置。你改过的选择还在这里，核对后请点“再次保存”。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloadFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "最新版本暂时无法读取，你的选择仍保留在这里。",
+    "after": "暂时无法读取最新设置，你改过的选择还在这里。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reload",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "讀取最新版本",
+    "after": "讀取最新設定",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.conflict",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "閱讀習慣已在另一處更新。你改過的選擇仍保留在這裡；點「讀取最新版本」核對後，再手動保存一次確認。",
+    "after": "閱讀習慣已在另一處更新。你改過的選擇還在這裡；請點「讀取最新設定」核對後，再點「再次儲存」。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloaded",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "已讀取最新版本。你改過的選擇仍保留在這裡，請再手動保存一次確認。",
+    "after": "已讀取最新設定。你改過的選擇還在這裡，核對後請點「再次儲存」。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloadFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "最新版本暫時無法讀取，你的選擇仍保留在這裡。",
+    "after": "暫時無法讀取最新設定，你改過的選擇還在這裡。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reload",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "最新版を読み込む",
+    "after": "最新の設定を読み込む",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.conflict",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書の好みは別の場所で更新されました。変更はここに残っています。最新版を読み込んで確認し、もう一度保存してください。",
+    "after": "設定が別の場所で更新されています。この画面での変更は残っています。最新の設定を読み込み、内容を確認して、もう一度保存してください。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloaded",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "最新版を読み込みました。変更はここに残っています。もう一度保存して確認してください。",
+    "after": "最新の設定を読み込みました。この画面での変更は残っています。内容を確認して、もう一度保存してください。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  },
+  {
+    "key": "prefs.reloadFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "最新版を読み込めませんでした。選択はここに残っています。",
+    "after": "最新の設定を読み込めませんでした。この画面での変更は残っています。",
+    "classifications": [
+      "E"
+    ],
+    "decision": "rewrite",
+    "surface": "Settings > Reading preferences > conflict recovery",
+    "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+    "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+    "languageReview": "Independent language-specific agent review against the actual conflict, recovery and dirty-field merge branches. Not human participant feedback.",
+    "humanReviewed": false
+  }
+]
