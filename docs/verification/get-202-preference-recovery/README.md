@@ -10,10 +10,10 @@ The sixteen locale decisions were independently reviewed by language and individ
 | Real pinned Vale 3.24.0 / textlint 15.8.0 | Passed: 0 new T1; 357 existing debt alerts; 2,294 warnings; 0 stale bindings / exceptions |
 | Browser before and after | 8 cases each: en, zh-Hans, zh-Hant, ja at 390 and 1440px |
 | Browser behavior | Conflict and failed reload retain edits; both reloads make no save; explicit retry makes exactly one save |
-| Browser errors | 0 JavaScript exceptions or foreign requests; after navigation recorded one missing favicon HTTP 404; the initial baseline open also recorded that 404 and a sandbox warning |
+| Browser errors | 0 JavaScript exceptions or foreign requests; the final after matrix recorded one missing favicon HTTP 404; the initial baseline open also recorded that 404 and a sandbox warning |
 | Independent final review | No confirmed P0/P1/P2 |
 
-The standard frozen GET-201 settings fixture uses only synthetic in-memory identities and API faults. Its network and navigation fences remain enabled. Before source is `0ba2c882bf8b337679d9e2e9528263312ea144e4`; after source is `ead3f8d14f0733fd32fba8875fc70c1344d86425`. Reports retain the exact source and per-case API ledger. These are component and interface checks, not real-account conflict or Production acceptance.
+The standard frozen GET-201 settings fixture uses only synthetic in-memory identities and API faults. Its network and navigation fences remain enabled. Before source is `0ba2c882bf8b337679d9e2e9528263312ea144e4`; after source is `13f692d157f7c809f0db8f319916e0bc56445a75`. The final after matrix was repeated on the combined delivery source after merging the AI-app changes; its report replaces the earlier ead3f8d matrix, which remains in private artifacts. Reports retain the exact source and per-case API ledger. These are component and interface checks, not real-account conflict or Production acceptance.
 
 Initial checks exposed an unavailable local toolchain, the expected old-copy assertions and a ledger count that needed the new admissions. The private toolchain was installed from the existing lockfiles; wording assertions were updated while preserving behavioral oracles. The initial pinned lint then identified exactly the eight old debt bindings. Failed logs remain in the registered task artifact. One fixture preparation was rejected before building because its source SHA argument was incorrect; the successful run used `git rev-parse HEAD` without changing the guard.
 
