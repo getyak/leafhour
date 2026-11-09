@@ -1,7 +1,51 @@
 import XCTest
+import SwiftUI
+import UIKit
+import LeafhourCore
 @testable import Leafhour
 
 @MainActor final class ReaderListeningActivityTests: XCTestCase {
+    func testActivityPositionRemainsOptionalAndRejectsNonFiniteValues() throws {
+        var state = ListeningActivityAttributes.ContentState(title: "Synthetic", chapter: "A page", phase: .paused, speed: 1)
+        XCTAssertNil(state.normalizedPassageProgress)
+        state.passageProgress = 0.42; XCTAssertEqual(state.normalizedPassageProgress, 0.42)
+        state.passageProgress = .infinity; XCTAssertNil(state.normalizedPassageProgress)
+        state.passageProgress = -0.1; XCTAssertNil(state.normalizedPassageProgress)
+        state.passageProgress = 1.1; XCTAssertNil(state.normalizedPassageProgress)
+        let legacy = Data(#"{"title":"Synthetic","phase":"paused","speed":1,"elapsedOutputSeconds":0}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: legacy).normalizedPassageProgress)
+    }
+
+    func testReadingActivityPreviewsAtNarrowAndAccessibilitySizes() throws {
+        var state = ListeningActivityAttributes.ContentState(title: "A synthetic book", chapter: "掉进兔子洞", phase: .paused, speed: 1, elapsedOutputSeconds: 1)
+        state.passageProgress = 0.42
+        for size in [DynamicTypeSize.large, .accessibility5] {
+            let content = ListeningReadingSummary(sessionID: "synthetic", state: state, island: true)
+                .frame(width: 300).foregroundStyle(.white).background(.black).environment(\.dynamicTypeSize, size)
+            let renderer = ImageRenderer(content: content); renderer.scale = 2
+            let image = try XCTUnwrap(renderer.uiImage)
+            XCTAssertEqual(image.size.width, 300, accuracy: 1)
+            XCTAssertLessThan(image.size.height, 160, "One heading and native actions must fit the expanded region")
+            let attachment = XCTAttachment(image: image); attachment.name = "GET431-expanded-" + String(describing: size); attachment.lifetime = .keepAlways; add(attachment)
+        }
+        let compact = HStack(spacing: 55) {
+            ListeningReadingMark(phase: .paused)
+            ListeningReadingCompactPosition(state: state)
+        }.padding(8).foregroundStyle(.white).background(.black)
+        let renderer = ImageRenderer(content: compact); renderer.scale = 3
+        let image = try XCTUnwrap(renderer.uiImage)
+        let attachment = XCTAttachment(image: image); attachment.name = "GET431-compact"; attachment.lifetime = .keepAlways; add(attachment)
+    }
+
+    func testActivityLinkKeepsTheExistingReaderRouteWithoutImporting() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let model = LibraryModel(root: root, cloud: CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!), monitorNetwork: false)
+        model.receiveIncomingURL(URL(string: "leafhour://listening")!)
+        XCTAssertNil(model.incomingBookRequest)
+        XCTAssertNil(model.message)
+    }
+
     func testOnlyChangedPresentationUpdatesAndDismissedSessionDoesNotRestart() async {
         let backend = ActivityBackendProbe(), publisher = ReaderListeningActivityPublisher(backend: backend)
         let state = ListeningActivityAttributes.ContentState(title: "Synthetic", chapter: "One", phase: .playing, speed: 1)
