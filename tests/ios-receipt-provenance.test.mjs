@@ -34,6 +34,13 @@ test('read-only recovery accepts a failed source run only when its exact plan, a
   await assert.rejects(verifyOriginalPlan(receipt,identity,'101',proof));
   await assert.rejects(verifyOriginalPlan(receipt,{...identity,appId:'other'},'100',proof));
 });
+test('integer builds retain exact receipt provenance and read-only recovery alongside legacy dotted builds',async()=>{
+  const integer={...receipt,buildNumber:'109',apple:{...apple,buildNumber:'109'}};
+  assert.equal(await verifyReceiptProvenance(artifact,integer,identity,proof),true);
+  await verifyOriginalPlan(integer,identity,'100',proof);
+  assert.equal(await verifyReceiptProvenance(artifact,{...integer,apple:{...integer.apple,buildNumber:'110'}},identity,proof),false);
+  await assert.rejects(verifyOriginalPlan({...integer,buildNumber:'0109'},identity,'100',proof));
+});
 test('recovery validates the selected main workflow before accepting a bounded plan with no executable paths',async()=>{
   await verifySourceRun('100',proof);
   await assert.rejects(verifySourceRun('100',{getRun:async()=>({...run('100'),head_branch:'feature'})}));
