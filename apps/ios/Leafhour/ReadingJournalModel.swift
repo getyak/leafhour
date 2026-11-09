@@ -2,9 +2,17 @@ import SwiftUI
 import LeafhourCore
 
 enum JournalScope: String, CaseIterable, Identifiable {
-    case account, device
+    case all, account, device
     var id: Self { self }
-    var title: String { self == .account ? "账号书房" : "此设备" }
+    var title: String { switch self { case .all: "全部"; case .account: "网页"; case .device: "iOS" } }
+    var platform: String? { self == .all ? nil : self == .device ? "ios" : "web" }
+}
+
+struct JournalBookmark: Identifiable {
+    let book: LocalBook
+    let bookmark: ReaderBookmark
+    var id: String { book.id + ":" + bookmark.id.uuidString }
+    var title: String { bookmark.name ?? book.chapters.first { $0.id == bookmark.anchor.chapterID }?.title ?? "书签" }
 }
 
 @MainActor @Observable final class ReadingJournalModel {
@@ -12,6 +20,8 @@ enum JournalScope: String, CaseIterable, Identifiable {
     private(set) var state: AccountRecordsState = .idle
     private(set) var localNotes: [ReadingJournal.Note] = []
     private(set) var localBooks: [LocalBook] = []
+    private(set) var savedBookmarks: [JournalBookmark] = []
+    private var hasAccount = false
     private(set) var intervals: [ReadingJournal.Interval] = []
     private var hasDeviceSnapshot = false
     private var availableTimeBooks: Set<String> = []
@@ -37,9 +47,10 @@ enum JournalScope: String, CaseIterable, Identifiable {
 
     func load(_ model: LibraryModel, scope: JournalScope, month: Date, recent: Bool, refresh: Bool = false) async {
         let marker = model.importAccountContext, zone = timeZone(), instant = now()
-        if context != marker || self.scope != scope || calendar.timeZone.identifier != zone.identifier {
+        hasAccount = model.account != nil
+        if context != marker || calendar.timeZone.identifier != zone.identifier {
             worker?.cancel(); worker = nil; workerKey = nil
-            months = [:]; localNotes = []; localBooks = []; intervals = []; state = .idle
+            months = [:]; localNotes = []; localBooks = []; savedBookmarks = []; intervals = []; state = .idle
             hasDeviceSnapshot = false; availableTimeBooks = []; hasCompleteDeviceNotes = false
             fetchedAt = [:]; diskCache = [:]; loadedDiskCache = false; freshnessDay = nil
             context = marker; self.scope = scope
@@ -51,7 +62,7 @@ enum JournalScope: String, CaseIterable, Identifiable {
         }
         var wanted = Set([ReadingJournal.monthKey(month, calendar: calendar)])
         if recent { wanted.formUnion(ReadingJournal.lastSevenDays(ending: instant, calendar: calendar).map { ReadingJournal.monthKey($0, calendar: calendar) }) }
-        let keys = scope == .device ? ["device"] : wanted.sorted()
+        let keys = ["device"] + (hasAccount ? wanted.sorted() : [])
         let key = marker.uuidString + scope.rawValue + zone.identifier + day + String(freshnessRevision) + keys.joined(separator: ",")
         if !refresh, workerKey == key, let worker { await worker.value; return }
         if !refresh, keys.allSatisfy({ key in
@@ -72,37 +83,44 @@ enum JournalScope: String, CaseIterable, Identifiable {
     private func loadSnapshot(_ model: LibraryModel, scope: JournalScope, wanted: Set<String>, marker: UUID, request: UUID) async {
         let previous = state
         // Existing measurements stay visible during refresh. Loading chrome is only for an unknown first read.
-        let hasVisibleSnapshot = scope == .device ? hasDeviceSnapshot : wanted.allSatisfy { months[$0] != nil }
+        let hasVisibleSnapshot = hasDeviceSnapshot && (!hasAccount || wanted.allSatisfy { months[$0] != nil })
         if !hasVisibleSnapshot { state = .loading }
         guard let library = model.library else { state = .failed("书房尚未打开，请稍后重试。"); return }
         func current() -> Bool { self.request == request && model.importAccountContext == marker && !Task.isCancelled }
-        if scope == .device {
-            do {
+        var deviceFailed = false
+        do {
                 let books = try await library.books()
-                var notes: [ReadingJournal.Note] = [], rows: [ReadingJournal.Interval] = [], failed = 0
+                var notes: [ReadingJournal.Note] = [], bookmarks: [JournalBookmark] = [], rows: [ReadingJournal.Interval] = [], failed = 0
                 var available = Set<String>(), missingTime = false, missingNotes = false
                 for book in books {
                     guard current() else { return }
-                    do { notes += ReadingJournal.localNotes(book: book, state: try await library.state(book.id)) } catch { failed += 1; missingNotes = true; notes += localNotes.filter { $0.bookID == book.id } }
+                    do {
+                        let state = try await library.state(book.id)
+                        let metadata = try await library.cloudMetadata(book.id)
+                        notes += ReadingJournal.localNotes(book: book, state: state, remoteNoteIDs: metadata.syncedNotes)
+                        bookmarks += (state.bookmarks ?? []).map { JournalBookmark(book: book, bookmark: $0) }
+                    } catch { failed += 1; missingNotes = true; notes += localNotes.filter { $0.bookID == book.id }; bookmarks += savedBookmarks.filter { $0.book.id == book.id } }
                     do {
                         for snapshot in try await library.readingTimeLedger(bookID: book.id).snapshots {
-                            rows += snapshot.segments.map { ReadingJournal.Interval(bookID: book.id, start: $0.startedAt, end: $0.endedAt) }
+                            rows += snapshot.segments.map { ReadingJournal.Interval(bookID: book.cloud?.bookID ?? book.id, start: $0.startedAt, end: $0.endedAt) }
                         }
-                        available.insert(book.id)
+                        available.insert(book.cloud?.bookID ?? book.id)
                     } catch {
-                        failed += 1; rows += intervals.filter { $0.bookID == book.id }
-                        if availableTimeBooks.contains(book.id) { available.insert(book.id) } else { missingTime = true }
+                        failed += 1; rows += intervals.filter { $0.bookID == (book.cloud?.bookID ?? book.id) }
+                        if availableTimeBooks.contains(book.cloud?.bookID ?? book.id) { available.insert(book.cloud?.bookID ?? book.id) } else { missingTime = true }
                     }
                 }
                 guard current() else { return }
-                localBooks = books; localNotes = notes.sorted { ($0.date ?? .distantFuture) > ($1.date ?? .distantFuture) }; intervals = rows
+                localBooks = books; savedBookmarks = bookmarks.sorted { $0.bookmark.modifiedAt > $1.bookmark.modifiedAt }; localNotes = notes.sorted { ($0.date ?? .distantFuture) > ($1.date ?? .distantFuture) }; intervals = rows
                 availableTimeBooks = available; hasDeviceSnapshot = !missingTime; hasCompleteDeviceNotes = !missingNotes
+                deviceFailed = failed > 0
                 state = failed > 0 ? .partial("部分本机记录暂未读取，原文件仍保留。") : .ready
                 if failed == 0 { fetchedAt["device"] = now() }
-            } catch { if current() { state = previous.hasSnapshot ? .cached("暂时无法更新，保留此前载入的记录。") : .failed("暂时无法读取本机记录，请重试。") } }
-            return
+        } catch {
+            deviceFailed = true
+            if current() { state = previous.hasSnapshot ? .cached("暂时无法更新，保留此前载入的记录。") : .failed("暂时无法读取阅读记录，请重试。") }
         }
-        guard let account = model.account else { state = .idle; return }
+        guard let account = model.account else { return }
         let zone = calendar.timeZone.identifier, validationCalendar = calendar
         if !loadedDiskCache {
             if let data = try? await library.cloudView("journal"), let saved = try? CloudJSON.decode(data) {
@@ -141,30 +159,55 @@ enum JournalScope: String, CaseIterable, Identifiable {
         }
         guard current() else { return }
         let available = wanted.contains { months[$0] != nil }
-        state = failed ? (available ? .cached("部分阅读日历暂未更新，保留已载入的记录。") : .failed("暂时无法读取阅读日历，请重试。")) : .ready
+        state = failed ? (available ? .cached("部分阅读日历暂未更新，保留已载入的记录。") : .failed("暂时无法读取阅读日历，请重试。")) : deviceFailed ? .partial("部分 iOS 记录暂未读取，已保留载入的内容。") : .ready
         let kept = Dictionary(uniqueKeysWithValues: diskCache.keys.sorted().suffix(24).compactMap { key in diskCache[key].map { (key, $0) } })
         do { try await library.cacheCloudView("journal", data: JSONEncoder().encode(CloudJSON.object(kept))) }
         catch { if current(), !failed { state = .partial("记录已读取，此设备的离线副本暂未保存。") } }
     }
-    func notes(_ model: LibraryModel, scope: JournalScope) -> [ReadingJournal.Note] { scope == .account ? ReadingJournal.cloudNotes(model.notebookEntries) : localNotes }
+    func matches(_ model: LibraryModel) -> Bool { context == model.importAccountContext }
+    func notes(_ model: LibraryModel, scope: JournalScope) -> [ReadingJournal.Note] {
+        guard matches(model) else { return [] }
+        let ids = Dictionary(uniqueKeysWithValues: localBooks.map { ($0.id, $0.cloud?.bookID ?? $0.id) })
+        let versions = Dictionary(uniqueKeysWithValues: localBooks.map { ($0.id, $0.cloud?.contentVersion ?? $0.sourceVersion) })
+        let rows = ReadingJournal.mergedNotes(cloud: model.account == nil ? [] : ReadingJournal.cloudNotes(model.notebookEntries), device: localNotes, bookIDs: ids, bookVersions: versions)
+        return scope.platform.map { platform in rows.filter { $0.platform == platform } } ?? rows
+    }
+    func bookmarks(scope: JournalScope) -> [JournalBookmark] { scope == .account ? [] : savedBookmarks }
     func seconds(on date: Date, scope: JournalScope, bookID: String? = nil) -> Int? {
-        if scope == .device {
+        if !hasAccount {
             let known = bookID.map { availableTimeBooks.contains($0) } ?? hasDeviceSnapshot
             return known ? ReadingJournal.seconds(intervals, on: date, bookID: bookID, calendar: calendar) : nil
         }
-        guard let day = cloudDay(date) else { return nil }
-        let value = bookID.map { id in day["books"].array.first { $0["bookId"].string == id }?["durationSeconds"].number ?? 0 } ?? day["durationSeconds"].number ?? 0
-        return Int(value)
+        guard scope == .account || hasDeviceSnapshot else { return nil }
+        guard let day = cloudDay(date, scope: scope) else { return nil }
+        let row: CloudJSON
+        if let bookID { row = day["books"].array.first { $0["bookId"].string == bookID } ?? .object(["durationSeconds": .number(0), "intervals": .array([])]) }
+        else { row = day }
+        let local = scope == .account ? [] : intervals.filter { bookID == nil || $0.bookID == bookID }
+        guard let cloud = ReadingJournal.cloudIntervals(row, bookID: bookID ?? "cloud") else {
+            // Older servers cannot prove overlap; never add local totals blindly.
+            return local.isEmpty ? row["durationSeconds"].number.map(Int.init) : nil
+        }
+        return ReadingJournal.seconds(cloud + local, on: date, calendar: calendar)
     }
-    func cloudDay(_ date: Date) -> CloudJSON? {
-        months[ReadingJournal.monthKey(date, calendar: calendar)]?["days"].array.first { $0["date"].string == ReadingJournal.dayKey(date, calendar: calendar) }
+    func cloudDay(_ date: Date, scope: JournalScope = .all) -> CloudJSON? {
+        guard let month = months[ReadingJournal.monthKey(date, calendar: calendar)] else { return nil }
+        let value = scope.platform.map { month["platforms"][$0] } ?? month
+        return value["days"].array.first { $0["date"].string == ReadingJournal.dayKey(date, calendar: calendar) }
     }
     func bookIDs(on date: Date, scope: JournalScope) -> [String] {
-        if scope == .account { return cloudDay(date)?["books"].array.filter { ($0["durationSeconds"].number ?? 0) > 0 }.compactMap { $0["bookId"].string } ?? [] }
-        return localBooks.filter { (seconds(on: date, scope: scope, bookID: $0.id) ?? 0) > 0 }.map(\.id)
+        var ids = Set(cloudDay(date, scope: scope)?["books"].array.filter { ($0["durationSeconds"].number ?? 0) > 0 }.compactMap { $0["bookId"].string } ?? [])
+        if scope != .account {
+            for book in localBooks {
+                let id = book.cloud?.bookID ?? book.id
+                if (seconds(on: date, scope: scope, bookID: id) ?? 0) > 0 { ids.insert(id) }
+            }
+        }
+        return ids.sorted()
     }
     func title(_ id: String, on date: Date, scope: JournalScope) -> String {
-        if scope == .device { return localBooks.first { $0.id == id }?.title ?? "书籍暂不可用" }
-        return CloudShelfBook.title(cloudDay(date)?["books"].array.first { $0["bookId"].string == id }?["title"] ?? .null)
+        if let book = localBooks.first(where: { ($0.cloud?.bookID ?? $0.id) == id }) { return book.title }
+        return CloudShelfBook.title(cloudDay(date, scope: scope)?["books"].array.first { $0["bookId"].string == id }?["title"] ?? .null)
     }
+    var hasUnknownPlatformRecords: Bool { months.values.contains { $0["platformCoverage"]["complete"] != .bool(true) } }
 }

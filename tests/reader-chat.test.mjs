@@ -488,3 +488,12 @@ test('message reactions resolve from this owner and conversation, survive retry/
  await f.service.restoreHistory(bob,f.book,archive,[f.book]);assert.deepEqual((await f.service.findTurn(bob,'chat-book','react-followup')).reactions,saved.reactions);
  assert.equal((await f.service.restoreHistory(bob,f.book,archive,[f.book])).restored,0);
 });
+
+test('book-chat questions retain explicit client provenance in the notebook mirror',async t=>{
+ const {service,library}=await fixture(t);
+ await service.send(alice,'chat-book',input({id:'platform-web'}),{clientPlatform:'web'});
+ await service.send(alice,'chat-book',input({id:'platform-ios'}),{clientPlatform:'ios'});
+ const records=await library.records(alice,'chat-book');
+ assert.equal(records.questions.find(row=>row.id==='chat-platform-web').clientPlatform,'web');
+ assert.equal(records.questions.find(row=>row.id==='chat-platform-ios').clientPlatform,'ios');
+});
