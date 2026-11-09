@@ -141,3 +141,6 @@ body:has(#reader-conversation + .library-chat-launcher) .reading-tools-panel{rig
 @media(prefers-reduced-motion:reduce){.library-chat-copy{transition:none}}
 
 .library-chat-generated-image{margin:16px 0}.library-chat-generated-image img{display:block;max-width:100%;height:auto}.library-chat-generated-image figcaption{margin-top:6px;font:12px/1.6 var(--chat-font);color:var(--chat-muted)}
+
+.chat-book-task .book-upload-consent{font:12px/1.8 var(--chat-font);color:var(--chat-muted)}
+.book-upload-consent p{margin:8px 0;overflow-wrap:anywhere}.book-upload-consent summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}.book-upload-consent summary:focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:var(--focus-ring-offset)}

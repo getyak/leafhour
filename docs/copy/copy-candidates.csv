@@ -1647,8 +1647,8 @@ candidate:app/book-gift.mjs:183:75,js-attribute,app/book-gift.mjs,183,aria-busy,
 candidate:app/book-gift.mjs:192:86,js-attribute,app/book-gift.mjs,192,aria-disabled,unknown,reviewable,,true
 candidate:app/book-gift.mjs:192:142,js-attribute,app/book-gift.mjs,192,aria-disabled,unknown,reviewable,,true
 candidate:app/book-gift.mjs:193:39,js-cjk-literal,app/book-gift.mjs,193,,unknown,reviewable,,请从书房的赠书窗口打开收信预览。
-candidate:app/book-import-shelf.mjs:18:288,js-attribute,app/book-import-shelf.mjs,18,aria-hidden,unknown,reviewable,,true
-candidate:app/book-import-shelf.mjs:18:323,js-attribute,app/book-import-shelf.mjs,18,role,unknown,reviewable,,status
+candidate:app/book-import-shelf.mjs:19:288,js-attribute,app/book-import-shelf.mjs,19,aria-hidden,unknown,reviewable,,true
+candidate:app/book-import-shelf.mjs:19:323,js-attribute,app/book-import-shelf.mjs,19,role,unknown,reviewable,,status
 candidate:app/book-introduction.mjs:2:39,js-cjk-literal,app/book-introduction.mjs,2,,unknown,reviewable,,AI 简介的来源或格式不完整
 candidate:app/book-transfer.mjs:1:25,js-cjk-literal,app/book-transfer.mjs,1,,unknown,reviewable,,正文传输未完整通过校验，请重新载入；原文件仍保留。
 candidate:app/catalog-sample.mjs:6:59,js-cjk-literal,app/catalog-sample.mjs,6,,unknown,reviewable,,"中文试读 · "
@@ -1657,10 +1657,10 @@ candidate:app/catalog-sample.mjs:7:61,js-cjk-literal,app/catalog-sample.mjs,7,,u
 candidate:app/catalog-sample.mjs:7:99,js-cjk-literal,app/catalog-sample.mjs,7,,unknown,reviewable,," 段的直译与意译由 "
 candidate:app/catalog-sample.mjs:7:142,js-cjk-literal,app/catalog-sample.mjs,7,,unknown,reviewable,," 分别编写，均为 AI 草稿，尚未人工审定。试读译文采用 CC0-1.0，可随时核对原文；其余正文仅有英文。英文底本的出处与许可见书房中的来源链接。"
 candidate:app/catalog-sample.mjs:7:219,js-cjk-literal,app/catalog-sample.mjs,7,,unknown,reviewable,,译文按段独立保存，未译内容保留原文。AI 生成结果标为草稿，可以核对原文；不会把缺失译文补成另一种译法。
-candidate:app/chat-book-upload.mjs:12:144,js-dom-literal,app/chat-book-upload.mjs,12,textContent,unknown,reviewable,,＋
-candidate:app/chat-book-upload.mjs:14:71,js-attribute,app/chat-book-upload.mjs,14,role,unknown,reviewable,,status
-candidate:app/chat-book-upload.mjs:19:313,js-attribute,app/chat-book-upload.mjs,19,role,unknown,reviewable,,status
-candidate:app/chat-book-upload.mjs:19:355,js-attribute,app/chat-book-upload.mjs,19,aria-live,unknown,reviewable,,polite
+candidate:app/chat-book-upload.mjs:13:144,js-dom-literal,app/chat-book-upload.mjs,13,textContent,unknown,reviewable,,＋
+candidate:app/chat-book-upload.mjs:15:71,js-attribute,app/chat-book-upload.mjs,15,role,unknown,reviewable,,status
+candidate:app/chat-book-upload.mjs:20:313,js-attribute,app/chat-book-upload.mjs,20,role,unknown,reviewable,,status
+candidate:app/chat-book-upload.mjs:20:355,js-attribute,app/chat-book-upload.mjs,20,aria-live,unknown,reviewable,,polite
 candidate:app/chat-guide-context.mjs:1:43,js-cjk-literal,app/chat-guide-context.mjs,1,,unknown,reviewable,,阅读前导引用的归属或格式不正确
 candidate:app/chat-reactions.mjs:2:191,js-cjk-literal,app/chat-reactions.mjs,2,,unknown,reviewable,,消息表情归属不正确
 candidate:app/chat-reactions.mjs:3:176,js-cjk-literal,app/chat-reactions.mjs,3,,unknown,reviewable,,消息表情内容不完整
@@ -4438,8 +4438,8 @@ candidate:app/pdf-onboarding-state.mjs:6:56,js-cjk-literal,app/pdf-onboarding-st
 candidate:app/pdf-onboarding-state.mjs:8:44,js-cjk-literal,app/pdf-onboarding-state.mjs,8,,unknown,reviewable,,需要允许识别扫描页
 candidate:app/pdf-onboarding-state.mjs:9:45,js-cjk-literal,app/pdf-onboarding-state.mjs,9,,unknown,reviewable,,整理暂未完成，原文件和进度已保留
 candidate:app/pdf-onboarding-state.mjs:10:40,js-cjk-literal,app/pdf-onboarding-state.mjs,10,,unknown,reviewable,,正在等待核对上次识别请求，未重复提交
-candidate:app/pdf-onboarding.mjs:15:58,js-attribute,app/pdf-onboarding.mjs,15,role,unknown,reviewable,,status
-candidate:app/pdf-onboarding.mjs:45:263,js-attribute,app/pdf-onboarding.mjs,45,role,unknown,reviewable,,status
+candidate:app/pdf-onboarding.mjs:33:58,js-attribute,app/pdf-onboarding.mjs,33,role,unknown,reviewable,,status
+candidate:app/pdf-onboarding.mjs:63:263,js-attribute,app/pdf-onboarding.mjs,63,role,unknown,reviewable,,status
 candidate:app/people-copy.mjs:3:40,js-cjk-literal,app/people-copy.mjs,3,,unknown,reviewable,,连接自己的助手
 candidate:app/people-copy.mjs:3:50,js-cjk-literal,app/people-copy.mjs,3,,unknown,reviewable,,連接自己的助手
 candidate:app/people-copy.mjs:3:60,js-cjk-literal,app/people-copy.mjs,3,,unknown,reviewable,,自分のアシスタントを接続

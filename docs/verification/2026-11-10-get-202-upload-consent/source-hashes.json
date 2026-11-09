@@ -1,0 +1,34 @@
+{
+  "baseCommit": "399294dca366be660199010969cfd7fbbe5f329d",
+  "synthetic": true,
+  "files": [
+    {
+      "path": "app/book-import-shelf.mjs",
+      "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+    },
+    {
+      "path": "app/chat-book-upload.mjs",
+      "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+    },
+    {
+      "path": "app/pdf-onboarding.mjs",
+      "sha256": "20e5d92372810222feff11db04308ef37a26695ae5ab4cb3ebbc1b9b0b55383c"
+    },
+    {
+      "path": "app/library-chat.css",
+      "sha256": "c48d99fbc6f8e1c33496c8c6c393a91910ef3ec06cbb24325677da990428116c"
+    },
+    {
+      "path": "app/library-workspace.css",
+      "sha256": "ca6359689419387c7b75c77f8f154a87e970a4bf253c4b059972b1a73db8f652"
+    },
+    {
+      "path": "tests/library-chat-ui.test.mjs",
+      "sha256": "a1a378064d6bc65e3cabecc91e6afb76a1cc72cf37480006c0ab554ce1655f7f"
+    },
+    {
+      "path": "tests/portal.test.mjs",
+      "sha256": "8ebc77becbf85885e2984191fbd8598867bb47aaa3d860be873c35a288585d5e"
+    }
+  ]
+}

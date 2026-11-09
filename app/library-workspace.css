@@ -191,3 +191,6 @@
 /* A keyboard-sized library conversation keeps its composer fixed; only messages scroll. */
 .library-page #library-chat.is-compact-viewport .library-chat-frame{display:flex;overflow:hidden}
 .library-page #library-chat.is-compact-viewport .library-chat-messages{flex:1 1 64px;min-height:48px;overflow:auto}
+
+.book-import-card .book-upload-consent{font:12px/1.8 var(--font-sans);color:var(--muted)}
+.book-upload-consent p{margin:8px 0;overflow-wrap:anywhere}.book-upload-consent summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}.book-upload-consent summary:focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:var(--focus-ring-offset)}

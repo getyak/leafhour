@@ -1,0 +1,160 @@
+{
+  "phase": "after",
+  "synthetic": true,
+  "cases": [
+    {
+      "locale": "en",
+      "width": 390,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scopeShown": true,
+      "privacyExpandable": true,
+      "keyboard": true,
+      "localeRetainsNodes": true,
+      "unavailableOcrHidden": true,
+      "syntheticActions": [
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        },
+        {
+          "id": "synthetic-import",
+          "action": "consent"
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "foreignRequests": []
+}

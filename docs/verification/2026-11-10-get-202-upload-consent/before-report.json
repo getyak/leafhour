@@ -1,0 +1,63 @@
+{
+  "phase": "before",
+  "synthetic": true,
+  "cases": [
+    {
+      "locale": "en",
+      "width": 390,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scopeShown": false,
+      "consentButtons": 5,
+      "calls": []
+    }
+  ],
+  "pageErrors": []
+}
