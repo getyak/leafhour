@@ -2,17 +2,17 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-  <title>用 MCP 让 AI Agent 连接你的书 · Leafhour</title>
-  <meta name="description" content="Leafhour 的 MCP 适配器如何让 AI Agent 按独立权限和可撤回的授权，读取授权书籍的段落、章节、笔记与阅读记录。">
+  <title>连接 AI 应用 · Leafhour</title>
+  <meta name="description" content="在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。">
   <link rel="canonical" href="https://leafhour.com/zh-hans/mcp">
   <link rel="alternate" hreflang="en" href="https://leafhour.com/mcp">
   <link rel="alternate" hreflang="zh-Hans" href="https://leafhour.com/zh-hans/mcp">
   <link rel="alternate" hreflang="zh-Hant" href="https://leafhour.com/zh-hant/mcp">
   <link rel="alternate" hreflang="ja" href="https://leafhour.com/ja/mcp">
   <link rel="alternate" hreflang="x-default" href="https://leafhour.com/mcp">
-  <meta property="og:type" content="article"><meta property="og:site_name" content="Leafhour"><meta property="og:title" content="用 MCP 让 AI Agent 连接你的书 · Leafhour"><meta property="og:description" content="与阅读室同一个服务，按书籍范围授权、可撤回地读取授权段落与章节。"><meta property="og:url" content="https://leafhour.com/zh-hans/mcp"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Leafhour — Stay with a book."><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Leafhour"><meta property="og:title" content="连接 AI 应用 · Leafhour"><meta property="og:description" content="在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。"><meta property="og:url" content="https://leafhour.com/zh-hans/mcp"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Leafhour — Stay with a book."><meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/typography.css"><link rel="stylesheet" href="/interface-tokens.css"><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/interaction-craft.css"><link rel="stylesheet" href="/leafhour-brand.css"><link rel="stylesheet" href="/mcp-guide.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://leafhour.com/zh-hans/mcp#article","url":"https://leafhour.com/zh-hans/mcp","headline":"用 MCP 让 AI Agent 连接你的书","description":"按书籍范围授权读取 Leafhour 的段落、章节、笔记与阅读记录。","inLanguage":"zh-Hans","dateModified":"2026-10-16","author":{"@type":"Organization","name":"Leafhour","url":"https://leafhour.com/"},"mainEntityOfPage":"https://leafhour.com/zh-hans/mcp","about":{"@id":"https://leafhour.com/#application"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Leafhour","item":"https://leafhour.com/zh-hans"},{"@type":"ListItem","position":2,"name":"MCP 接入指南","item":"https://leafhour.com/zh-hans/mcp"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://leafhour.com/zh-hans/mcp#article","url":"https://leafhour.com/zh-hans/mcp","headline":"连接 AI 应用","description":"在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。","inLanguage":"zh-Hans","dateModified":"2026-11-10","author":{"@type":"Organization","name":"Leafhour","url":"https://leafhour.com/"},"mainEntityOfPage":"https://leafhour.com/zh-hans/mcp","about":{"@id":"https://leafhour.com/#application"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Leafhour","item":"https://leafhour.com/zh-hans"},{"@type":"ListItem","position":2,"name":"MCP 接入指南","item":"https://leafhour.com/zh-hans/mcp"}]}]}</script>
 <script type="module" src="/palette-bootstrap.mjs"></script>
 <link rel="stylesheet" href="/home-navigation.css"><script type="module" src="/public-page.mjs"></script>
 </head>
@@ -20,15 +20,15 @@
 <a class="skip" href="#main">跳到正文</a>
 <!-- public-header -->
 <main id="main" class="privacy-document"><article class="public-article">
-  <h1>用 MCP 让 AI Agent 连接你的书。</h1>
-  <p class="public-byline">Leafhour 文档 · 更新于 2026 年 10 月 16 日</p>
-  <p>Leafhour 的 Model Context Protocol（MCP）适配器让兼容的 AI 宿主读取你授权的一本书。它与网页使用同一个阅读服务。访问仅限于一本书和你选择的数据类型；只安装适配器不会获得任何权限。</p>
-  <p>这是技术接入。阅读界面支持英文、简体中文、繁体中文和日语，尚无完整的授权管理页面。创建和撤回授权，请使用现有兼容客户端或已认证的服务 API。需要帮助时，请联系 <a href="mailto:support@leafhour.com">support@leafhour.com</a>。</p>
-  <h2 id="remote">通过 OAuth 连接 ChatGPT。</h2>
-  <p>在 <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> 添加自定义 MCP 服务器，地址填写 <code>https://leafhour.com/api/mcp</code>，选择 OAuth。若 ChatGPT 拒绝动态注册，按<a href="https://github.com/getyak/leafhour/blob/main/docs/mcp-oauth.md">接入说明</a>使用预注册公共客户端。在 Leafhour 登录，核对账号并选一本书。授权默认只读一小时。客户端请求批注权限时，可在授权页分别勾选高亮和 AI 评价；可选项默认关闭。私人笔记、注解中的用户追问与阅读记录不在此范围。调用 <code>reader_get_connection</code> 核对已授权的书；授权一小时后过期。提前撤回请使用下方的已认证服务 API；网页尚无连接管理页。</p>
-  <p>兼容 skills 的宿主也可从 <code>getyak/leafhour</code> 安装 <code>leafhour-reading</code>。只安装 skill 不会连接或授权 MCP。详见<a href="https://github.com/getyak/leafhour/blob/main/docs/mcp-oauth.md">安装与 OAuth 说明</a>。ChatGPT 账号和工作空间策略决定能否添加自定义服务器；下方命令配置继续适用于 stdio 宿主。</p>
-  <p>先用 <code>reader_add_highlight</code> 保存选文高亮，再用 <code>reader_add_annotation</code> 添加 AI 评价；<code>reader_get_annotations</code> 可读取已有 AI 解释。各项操作独立授权，可选 OAuth 权限的请求方式见接入说明。</p>
-  <h2 id="permissions">选择 Agent 可以访问的内容。</h2>
+<h1>连接 AI 应用</h1>
+<p class="public-byline">更新于 2026 年 11 月 10 日</p><p>在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。</p>
+<h2 id="chatgpt">ChatGPT（网页）</h2><ol><li>在 ChatGPT 网页打开 Plugins，选择 Add custom MCP server。</li><li>从下方手动设置复制地址，选择 OAuth，再登录 Leafhour 并授权一本书。</li><li>创建插件后还需安装。在新对话中输入 @ 选择它，再询问已授权的书。</li></ol><p><a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> · <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">ChatGPT documentation</a></p>
+<h2 id="claude">Claude</h2><ol><li>在 Claude 打开 Customize → Connectors，添加自定义连接器。</li><li>填入手动设置中的地址，在 OAuth client 选择 Register automatically，再登录 Leafhour 并授权一本书。团队或企业账号可能需要 Owner 先添加。</li><li>在对话中打开 + → Connectors，启用这个连接器，再询问书中内容。</li></ol><p><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude documentation</a></p>
+<h2>选择一本书</h2><p>只分享你明确选择的那本书。默认只读原文、已有译文和出处，有效一小时。划线与 AI 注解等可选权限默认关闭。私人笔记、你对注解的回复和阅读记录不在此连接范围内。仅保存在设备上的书不可用；之后可再连接其他书。</p>
+<h2>查看和撤回授权</h2><p>网页打开设置 → 数据 → 连接 AI 应用；iOS 打开设置 → 连接 AI 应用。查看应用、书与权限，用完后可撤回。更改权限或授权过期后，请在原应用重新连接。撤回会阻止后续请求，但不能收回对方已经保存的内容。应用名称由连接方提供。</p>
+<h2>试着问一句</h2><blockquote>在我授权的那本书里，找几段谈友谊的原文，给出书名、章节和原文出处链接。</blockquote><p>连接只在一本书内搜索，分次读取有界段落，不会一次发送整本书。此 OAuth 连接暂不支持查询私人笔记。</p>
+<details id="manual"><summary>手动设置</summary><p>服务器地址: <code data-mcp-address>https://leafhour.com/api/mcp</code></p><button type="button" class="outline" data-mcp-copy data-success="已复制" data-failure="未能复制，请选中地址后复制。">复制地址</button><p data-mcp-copy-status role="status" aria-live="polite"></p>
+<details><summary>技术参考与本地宿主</summary><p>上方远程 OAuth 与下方手动授权是不同入口。技术参考中的权限面向手动或本地宿主；七天的手动授权不等于远程 OAuth 会话。</p>  <p>仅远程 OAuth：用 <code>reader_get_connection</code> 核对已授权的书。<code>reader_add_highlight</code>、<code>reader_add_annotation</code> 与 <code>reader_get_annotations</code> 分别需要显式允许的划线、AI 注解写入与读取权限；AI 回答不会保存为用户原话。</p><h2 id="permissions">选择 Agent 可以访问的内容。</h2>
   <div class="mcp-scroll" role="region" aria-label="权限表，可横向滚动" tabindex="0"><table><thead><tr><th scope="col">权限</th><th scope="col">允许的操作</th></tr></thead><tbody>
     <tr><th scope="row"><code>content</code></th><td>原文与已保存的译文、书籍信息、分页章节以及该书内的搜索。</td></tr>
     <tr><th scope="row"><code>notes</code></th><td>单独授权的个人评论和问题。</td></tr>
@@ -54,6 +54,7 @@ READER_AGENT_TOKEN=&lt;your book-scoped grant&gt;
   <p>适配器也提供音频工具，但托管音频生成未开放。本地音频需要单独配置和权限；生成音频可能产生供应商费用。MCP 目前不能上传书籍、自动翻译整个书库，也不会自行安排通知。</p>
   <p>站内阅读助手有独立的只读边界，与这个外部 MCP 授权相互独立。托管处理细节见<a href="/zh-hans/privacy">隐私与数据说明</a>。</p>
   <p>确切的工具定义和当前服务行为，请查看<a href="https://github.com/getyak/leafhour/blob/main/server/mcp.mjs">适配器源码</a>、<a href="https://github.com/getyak/leafhour/blob/main/server/portal.mjs">服务路由</a>和<a href="https://github.com/getyak/leafhour/blob/main/docs/mcp-reading.md">按书授权的 MCP 阅读说明</a>。本文描述当前实现，不是计划中的能力。</p>
+</details></details>
 </article></main>
 <footer class="site-footer"><a href="/zh-hans">Leafhour · Stay with a book.</a><a href="https://github.com/getyak/leafhour">源码</a><a href="/zh-hans/privacy">隐私说明</a><div class="home-languages" role="group" aria-label="切换界面语言"><a href="/mcp" lang="en" hreflang="en">English</a><a aria-current="true" href="/zh-hans/mcp" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="/zh-hant/mcp" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a><a href="/ja/mcp" lang="ja" hreflang="ja">日本語</a><a href="/library?settings=appearance" data-ui="ui.language.settings">界面语言设置</a></div><a href="mailto:support@leafhour.com">联系</a></footer>
 <!-- public-menu -->

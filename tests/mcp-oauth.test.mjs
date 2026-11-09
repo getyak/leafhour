@@ -48,3 +48,17 @@ test('consent rejects private data scopes, duplicate scopes and malformed scope 
   assert.equal(f.grants.size,0);
  }
 });
+
+test('application metadata is account-scoped, credential-free and presentation-only',async()=>{
+ const f=fixture(),flow=await approve(f),token=await exchange(f,flow);
+ const before=JSON.stringify([...f.rows]),rows=await f.oauth.applications(owner);
+ assert.equal(rows.length,1);assert.equal(rows[0].clientName,'Synthetic client');
+ assert.deepEqual(Object.keys(rows[0]).sort(),['clientName','expiresAt','grantId']);
+ assert.equal(Date.parse(rows[0].expiresAt)>Date.now(),true);
+ assert.equal(JSON.stringify([...f.rows]),before,'Listing applications never mutates OAuth data');
+ assert.deepEqual(await f.oauth.applications(other),[]);
+ await assert.rejects(f.oauth.applications(null),error=>error.status===401);
+ assert.ok(!JSON.stringify(rows).includes(token.access_token));assert.ok(!JSON.stringify(rows).includes(flow.client.client_id));
+ const data=f.rows.get('mcp/oauth-v1');data.clients=[];
+ assert.equal((await f.oauth.applications(owner))[0].clientName,null,'Unknown old clients are not assigned an invented name');
+});

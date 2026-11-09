@@ -12,31 +12,28 @@ candidate:app/account-tools.mjs:6:125,js-cjk-literal,app/account-tools.mjs,6,,un
 candidate:app/account-tools.mjs:6:139,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,包含听读音频
 candidate:app/account-tools.mjs:6:157,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,外部 MCP 服务器
 candidate:app/account-tools.mjs:6:183,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,把外部工具连接到 Leafhour。不会自动发送书房内容。
-candidate:app/account-tools.mjs:6:222,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,Leafhour MCP 服务器
-candidate:app/account-tools.mjs:6:252,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,让其他应用连接 Leafhour。由对方发起 OAuth 登录，你选择一本书和允许的权限。
-candidate:app/account-tools.mjs:6:305,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,名称
-candidate:app/account-tools.mjs:6:314,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,MCP 服务器地址
-candidate:app/account-tools.mjs:6:332,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,访问令牌（可选）
-candidate:app/account-tools.mjs:6:347,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,连接
-candidate:app/account-tools.mjs:6:360,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,刷新
-candidate:app/account-tools.mjs:6:372,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,断开连接
-candidate:app/account-tools.mjs:6:385,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,查看工具
-candidate:app/account-tools.mjs:6:397,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,调用工具
-candidate:app/account-tools.mjs:6:409,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,参数（JSON）
-candidate:app/account-tools.mjs:6:428,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,将向此服务器发送以上参数。工具可能修改对方服务中的数据。
-candidate:app/account-tools.mjs:6:466,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,撤回授权
-candidate:app/account-tools.mjs:6:481,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,正在处理…
-candidate:app/account-tools.mjs:6:494,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,已完成
-candidate:app/account-tools.mjs:6:506,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,未能完成，请检查连接后重试。
-candidate:app/account-tools.mjs:6:529,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,登录后管理自己的数据与连接。
-candidate:app/account-tools.mjs:6:551,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,复制服务器地址
-candidate:app/account-tools.mjs:6:568,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,已复制
-candidate:app/account-tools.mjs:6:579,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,暂无有效授权
-candidate:app/account-tools.mjs:6:600,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,远程 MCP 需要部署在 HTTPS 实例。
-candidate:app/account-tools.mjs:6:634,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,已断开。已经开始的工具调用仍可能完成，请先核对结果再重试。
-candidate:app/account-tools.mjs:6:676,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,工具调用结果尚未确认，请先在对方服务核对，再决定是否重试。
-candidate:app/account-tools.mjs:6:715,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,选择工具
-candidate:app/account-tools.mjs:6:729,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,参数格式
+candidate:app/account-tools.mjs:6:220,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,名称
+candidate:app/account-tools.mjs:6:229,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,MCP 服务器地址
+candidate:app/account-tools.mjs:6:247,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,访问令牌（可选）
+candidate:app/account-tools.mjs:6:262,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,连接
+candidate:app/account-tools.mjs:6:275,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,刷新
+candidate:app/account-tools.mjs:6:287,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,断开连接
+candidate:app/account-tools.mjs:6:300,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,查看工具
+candidate:app/account-tools.mjs:6:312,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,调用工具
+candidate:app/account-tools.mjs:6:324,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,参数（JSON）
+candidate:app/account-tools.mjs:6:343,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,将向此服务器发送以上参数。工具可能修改对方服务中的数据。
+candidate:app/account-tools.mjs:6:381,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,撤回授权
+candidate:app/account-tools.mjs:6:396,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,正在处理…
+candidate:app/account-tools.mjs:6:409,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,已完成
+candidate:app/account-tools.mjs:6:421,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,未能完成，请检查连接后重试。
+candidate:app/account-tools.mjs:6:444,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,登录后管理自己的数据与连接。
+candidate:app/account-tools.mjs:6:466,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,复制服务器地址
+candidate:app/account-tools.mjs:6:483,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,已复制
+candidate:app/account-tools.mjs:6:501,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,远程 MCP 需要部署在 HTTPS 实例。
+candidate:app/account-tools.mjs:6:535,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,已断开。已经开始的工具调用仍可能完成，请先核对结果再重试。
+candidate:app/account-tools.mjs:6:577,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,工具调用结果尚未确认，请先在对方服务核对，再决定是否重试。
+candidate:app/account-tools.mjs:6:616,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,选择工具
+candidate:app/account-tools.mjs:6:630,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,参数格式
 candidate:app/account-tools.mjs:7:18,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,匯出
 candidate:app/account-tools.mjs:7:32,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,匯出此帳戶的書籍、筆記、譯文、對話和閱讀紀錄。包含此瀏覽器已儲存的草稿，其他裝置的資料需在原裝置匯出。
 candidate:app/account-tools.mjs:7:95,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,匯出設定
@@ -45,31 +42,28 @@ candidate:app/account-tools.mjs:7:125,js-cjk-literal,app/account-tools.mjs,7,,un
 candidate:app/account-tools.mjs:7:139,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,包含聽讀音訊
 candidate:app/account-tools.mjs:7:157,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,外部 MCP 伺服器
 candidate:app/account-tools.mjs:7:183,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,把外部工具連接到 Leafhour。不會自動傳送書房內容。
-candidate:app/account-tools.mjs:7:222,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,Leafhour MCP 伺服器
-candidate:app/account-tools.mjs:7:252,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,讓其他應用程式連接 Leafhour。由對方發起 OAuth 登入，你選擇一本書和允許的權限。
-candidate:app/account-tools.mjs:7:307,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,名稱
-candidate:app/account-tools.mjs:7:316,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,MCP 伺服器位址
-candidate:app/account-tools.mjs:7:334,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,存取權杖（選填）
-candidate:app/account-tools.mjs:7:349,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,連接
-candidate:app/account-tools.mjs:7:362,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,重新整理
-candidate:app/account-tools.mjs:7:376,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,中斷連接
-candidate:app/account-tools.mjs:7:389,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,查看工具
-candidate:app/account-tools.mjs:7:401,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,呼叫工具
-candidate:app/account-tools.mjs:7:413,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,參數（JSON）
-candidate:app/account-tools.mjs:7:432,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,將向此伺服器傳送以上參數。工具可能修改對方服務中的資料。
-candidate:app/account-tools.mjs:7:470,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,撤回授權
-candidate:app/account-tools.mjs:7:485,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,正在處理…
-candidate:app/account-tools.mjs:7:498,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,已完成
-candidate:app/account-tools.mjs:7:510,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,未能完成，請檢查連接後重試。
-candidate:app/account-tools.mjs:7:533,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,登入後管理自己的資料與連接。
-candidate:app/account-tools.mjs:7:555,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,複製伺服器位址
-candidate:app/account-tools.mjs:7:572,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,已複製
-candidate:app/account-tools.mjs:7:583,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,暫無有效授權
-candidate:app/account-tools.mjs:7:604,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,遠端 MCP 需要部署在 HTTPS 執行個體。
-candidate:app/account-tools.mjs:7:640,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,已中斷。已經開始的工具呼叫仍可能完成，請先核對結果再重試。
-candidate:app/account-tools.mjs:7:682,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,工具呼叫結果尚未確認，請先在對方服務核對，再決定是否重試。
-candidate:app/account-tools.mjs:7:721,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,選擇工具
-candidate:app/account-tools.mjs:7:735,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,參數格式
+candidate:app/account-tools.mjs:7:220,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,名稱
+candidate:app/account-tools.mjs:7:229,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,MCP 伺服器位址
+candidate:app/account-tools.mjs:7:247,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,存取權杖（選填）
+candidate:app/account-tools.mjs:7:262,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,連接
+candidate:app/account-tools.mjs:7:275,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,重新整理
+candidate:app/account-tools.mjs:7:289,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,中斷連接
+candidate:app/account-tools.mjs:7:302,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,查看工具
+candidate:app/account-tools.mjs:7:314,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,呼叫工具
+candidate:app/account-tools.mjs:7:326,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,參數（JSON）
+candidate:app/account-tools.mjs:7:345,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,將向此伺服器傳送以上參數。工具可能修改對方服務中的資料。
+candidate:app/account-tools.mjs:7:383,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,撤回授權
+candidate:app/account-tools.mjs:7:398,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,正在處理…
+candidate:app/account-tools.mjs:7:411,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,已完成
+candidate:app/account-tools.mjs:7:423,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,未能完成，請檢查連接後重試。
+candidate:app/account-tools.mjs:7:446,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,登入後管理自己的資料與連接。
+candidate:app/account-tools.mjs:7:468,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,複製伺服器位址
+candidate:app/account-tools.mjs:7:485,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,已複製
+candidate:app/account-tools.mjs:7:503,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,遠端 MCP 需要部署在 HTTPS 執行個體。
+candidate:app/account-tools.mjs:7:539,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,已中斷。已經開始的工具呼叫仍可能完成，請先核對結果再重試。
+candidate:app/account-tools.mjs:7:581,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,工具呼叫結果尚未確認，請先在對方服務核對，再決定是否重試。
+candidate:app/account-tools.mjs:7:620,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,選擇工具
+candidate:app/account-tools.mjs:7:634,js-cjk-literal,app/account-tools.mjs,7,,unknown,reviewable,,參數格式
 candidate:app/account-tools.mjs:8:11,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,エクスポート
 candidate:app/account-tools.mjs:8:29,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,このアカウントの本、メモ、翻訳、会話と読書記録を保存します。このブラウザに保存した下書きも含みます。他の端末では個別に保存してください。
 candidate:app/account-tools.mjs:8:109,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,設定を保存
@@ -78,34 +72,117 @@ candidate:app/account-tools.mjs:8:143,js-cjk-literal,app/account-tools.mjs,8,,un
 candidate:app/account-tools.mjs:8:162,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,音声を含める
 candidate:app/account-tools.mjs:8:180,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,外部 MCP サーバー
 candidate:app/account-tools.mjs:8:207,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,外部ツールを Leafhour に接続します。書斎の内容は自動送信されません。
-candidate:app/account-tools.mjs:8:256,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,Leafhour MCP サーバー
-candidate:app/account-tools.mjs:8:287,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,他のアプリから OAuth ログインを開始し、許可する本と権限を選びます。
-candidate:app/account-tools.mjs:8:332,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,名前
-candidate:app/account-tools.mjs:8:341,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,MCP サーバー URL
-candidate:app/account-tools.mjs:8:362,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,アクセストークン（任意）
-candidate:app/account-tools.mjs:8:381,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,接続
-candidate:app/account-tools.mjs:8:394,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,更新
-candidate:app/account-tools.mjs:8:406,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,接続解除
-candidate:app/account-tools.mjs:8:419,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,ツール
-candidate:app/account-tools.mjs:8:430,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,実行
-candidate:app/account-tools.mjs:8:440,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,引数（JSON）
-candidate:app/account-tools.mjs:8:459,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,この引数をサーバーに送信します。ツールは接続先のデータを変更する場合があります。
-candidate:app/account-tools.mjs:8:509,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,権限を取り消す
-candidate:app/account-tools.mjs:8:527,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,処理中…
-candidate:app/account-tools.mjs:8:539,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,完了
-candidate:app/account-tools.mjs:8:550,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,完了できませんでした。接続を確認してください。
-candidate:app/account-tools.mjs:8:582,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,ログインしてデータと接続を管理してください。
-candidate:app/account-tools.mjs:8:612,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,サーバー URL をコピー
-candidate:app/account-tools.mjs:8:635,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,コピーしました
-candidate:app/account-tools.mjs:8:650,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,有効な権限はありません
-candidate:app/account-tools.mjs:8:676,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,リモート MCP には HTTPS が必要です。
-candidate:app/account-tools.mjs:8:712,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,接続を解除しました。開始済みの呼び出しは完了する場合があります。再実行前に結果を確認してください。
-candidate:app/account-tools.mjs:8:774,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,結果が未確認です。再実行前に接続先で確認してください。
-candidate:app/account-tools.mjs:8:811,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,ツールを選択
-candidate:app/account-tools.mjs:8:827,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,パラメータ
-candidate:app/account-tools.mjs:14:50,js-attribute,app/account-tools.mjs,14,role,unknown,reviewable,,status
-candidate:app/account-tools.mjs:14:92,js-attribute,app/account-tools.mjs,14,aria-live,unknown,reviewable,,polite
-candidate:app/account-tools.mjs:22:226,js-dom-literal,app/account-tools.mjs,22,placeholder,unknown,protected,url,https://example.com/mcp
+candidate:app/account-tools.mjs:8:254,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,名前
+candidate:app/account-tools.mjs:8:263,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,MCP サーバー URL
+candidate:app/account-tools.mjs:8:284,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,アクセストークン（任意）
+candidate:app/account-tools.mjs:8:303,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,接続
+candidate:app/account-tools.mjs:8:316,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,更新
+candidate:app/account-tools.mjs:8:328,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,接続解除
+candidate:app/account-tools.mjs:8:341,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,ツール
+candidate:app/account-tools.mjs:8:352,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,実行
+candidate:app/account-tools.mjs:8:362,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,引数（JSON）
+candidate:app/account-tools.mjs:8:381,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,この引数をサーバーに送信します。ツールは接続先のデータを変更する場合があります。
+candidate:app/account-tools.mjs:8:431,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,権限を取り消す
+candidate:app/account-tools.mjs:8:449,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,処理中…
+candidate:app/account-tools.mjs:8:461,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,完了
+candidate:app/account-tools.mjs:8:472,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,完了できませんでした。接続を確認してください。
+candidate:app/account-tools.mjs:8:504,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,ログインしてデータと接続を管理してください。
+candidate:app/account-tools.mjs:8:534,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,サーバー URL をコピー
+candidate:app/account-tools.mjs:8:557,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,コピーしました
+candidate:app/account-tools.mjs:8:579,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,リモート MCP には HTTPS が必要です。
+candidate:app/account-tools.mjs:8:615,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,接続を解除しました。開始済みの呼び出しは完了する場合があります。再実行前に結果を確認してください。
+candidate:app/account-tools.mjs:8:677,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,結果が未確認です。再実行前に接続先で確認してください。
+candidate:app/account-tools.mjs:8:714,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,ツールを選択
+candidate:app/account-tools.mjs:8:730,js-cjk-literal,app/account-tools.mjs,8,,unknown,reviewable,,パラメータ
+candidate:app/account-tools.mjs:44:13,js-cjk-literal,app/account-tools.mjs,44,,unknown,reviewable,,连接 AI 应用
+candidate:app/account-tools.mjs:45:17,js-cjk-literal,app/account-tools.mjs,45,,unknown,reviewable,,在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。
+candidate:app/account-tools.mjs:46:13,js-cjk-literal,app/account-tools.mjs,46,,unknown,reviewable,,手动设置
+candidate:app/account-tools.mjs:47:14,js-cjk-literal,app/account-tools.mjs,47,,unknown,reviewable,,ChatGPT（网页）
+candidate:app/account-tools.mjs:49:12,js-cjk-literal,app/account-tools.mjs,49,,unknown,reviewable,,在 ChatGPT 网页打开 Plugins，选择 Add custom MCP server。
+candidate:app/account-tools.mjs:50:12,js-cjk-literal,app/account-tools.mjs,50,,unknown,reviewable,,从下方手动设置复制地址，选择 OAuth，再登录 Leafhour 并授权一本书。
+candidate:app/account-tools.mjs:51:14,js-cjk-literal,app/account-tools.mjs,51,,unknown,reviewable,,在 Claude 打开 Customize → Connectors，添加自定义连接器。
+candidate:app/account-tools.mjs:52:14,js-cjk-literal,app/account-tools.mjs,52,,unknown,reviewable,,填入手动设置中的地址，在 OAuth client 选择 Register automatically，再登录 Leafhour 并授权一本书。团队或企业账号可能需要 Owner 先添加。
+candidate:app/account-tools.mjs:53:12,js-cjk-literal,app/account-tools.mjs,53,,unknown,reviewable,,查看连接步骤
+candidate:app/account-tools.mjs:54:11,js-cjk-literal,app/account-tools.mjs,54,,unknown,reviewable,,先在上方任一应用中开始连接。Leafhour 询问授权时，再选择一本书。
+candidate:app/account-tools.mjs:55:15,js-cjk-literal,app/account-tools.mjs,55,,unknown,reviewable,,其他授权
+candidate:app/account-tools.mjs:56:19,js-cjk-literal,app/account-tools.mjs,56,,unknown,reviewable,,已授权的书
+candidate:app/account-tools.mjs:57:14,js-cjk-literal,app/account-tools.mjs,57,,unknown,reviewable,,已过期
+candidate:app/account-tools.mjs:58:18,js-cjk-literal,app/account-tools.mjs,58,,unknown,reviewable,,已过期的授权
+candidate:app/account-tools.mjs:59:16,js-cjk-literal,app/account-tools.mjs,59,,unknown,reviewable,,查看重新连接步骤
+candidate:app/account-tools.mjs:60:18,js-cjk-literal,app/account-tools.mjs,60,,unknown,reviewable,,应用名称由连接方提供。
+candidate:app/account-tools.mjs:61:21,js-cjk-literal,app/account-tools.mjs,61,,unknown,reviewable,,默认只读一本书。更改权限请撤回后重新连接。仅保存在设备上的书不可用；私人笔记与阅读记录不会因连接而自动开放。
+candidate:app/account-tools.mjs:62:19,js-cjk-literal,app/account-tools.mjs,62,,unknown,reviewable,,读取原文与译文
+candidate:app/account-tools.mjs:63:23,js-cjk-literal,app/account-tools.mjs,63,,unknown,reviewable,,读取 AI 注解
+candidate:app/account-tools.mjs:64:21,js-cjk-literal,app/account-tools.mjs,64,,unknown,reviewable,,保存划线
+candidate:app/account-tools.mjs:65:27,js-cjk-literal,app/account-tools.mjs,65,,unknown,reviewable,,保存 AI 注解
+candidate:app/account-tools.mjs:66:17,js-cjk-literal,app/account-tools.mjs,66,,unknown,reviewable,,读取私人笔记
+candidate:app/account-tools.mjs:67:20,js-cjk-literal,app/account-tools.mjs,67,,unknown,reviewable,,读取阅读记录
+candidate:app/account-tools.mjs:68:17,js-cjk-literal,app/account-tools.mjs,68,,unknown,reviewable,,其他已选权限
+candidate:app/account-tools.mjs:69:24,js-cjk-literal,app/account-tools.mjs,69,,unknown,reviewable,,保存读者评论
+candidate:app/account-tools.mjs:70:21,js-cjk-literal,app/account-tools.mjs,70,,unknown,reviewable,,读取已有音频
+candidate:app/account-tools.mjs:71:25,js-cjk-literal,app/account-tools.mjs,71,,unknown,reviewable,,生成听读音频
+candidate:app/account-tools.mjs:72:12,js-cjk-literal,app/account-tools.mjs,72,,unknown,reviewable,,创建插件后还需安装。在新对话中输入 @ 选择它，再询问已授权的书。
+candidate:app/account-tools.mjs:73:14,js-cjk-literal,app/account-tools.mjs,73,,unknown,reviewable,,在对话中打开 + → Connectors，启用这个连接器，再询问书中内容。
+candidate:app/account-tools.mjs:76:13,js-cjk-literal,app/account-tools.mjs,76,,unknown,reviewable,,連接 AI 應用程式
+candidate:app/account-tools.mjs:77:17,js-cjk-literal,app/account-tools.mjs,77,,unknown,reviewable,,在 ChatGPT 或 Claude 裡詢問已授權的書，並帶回原文出處。
+candidate:app/account-tools.mjs:78:13,js-cjk-literal,app/account-tools.mjs,78,,unknown,reviewable,,手動設定
+candidate:app/account-tools.mjs:79:14,js-cjk-literal,app/account-tools.mjs,79,,unknown,reviewable,,ChatGPT（網頁）
+candidate:app/account-tools.mjs:81:12,js-cjk-literal,app/account-tools.mjs,81,,unknown,reviewable,,在 ChatGPT 網頁開啟 Plugins，選擇 Add custom MCP server。
+candidate:app/account-tools.mjs:82:12,js-cjk-literal,app/account-tools.mjs,82,,unknown,reviewable,,從下方手動設定複製位址，選擇 OAuth，再登入 Leafhour 並授權一本書。
+candidate:app/account-tools.mjs:83:14,js-cjk-literal,app/account-tools.mjs,83,,unknown,reviewable,,在 Claude 開啟 Customize → Connectors，新增自訂連接器。
+candidate:app/account-tools.mjs:84:14,js-cjk-literal,app/account-tools.mjs,84,,unknown,reviewable,,填入手動設定中的位址，在 OAuth client 選擇 Register automatically，再登入 Leafhour 並授權一本書。團隊或企業帳戶可能需要 Owner 先新增。
+candidate:app/account-tools.mjs:85:12,js-cjk-literal,app/account-tools.mjs,85,,unknown,reviewable,,查看連接步驟
+candidate:app/account-tools.mjs:86:11,js-cjk-literal,app/account-tools.mjs,86,,unknown,reviewable,,先在上方任一應用程式中開始連接。Leafhour 詢問授權時，再選擇一本書。
+candidate:app/account-tools.mjs:87:15,js-cjk-literal,app/account-tools.mjs,87,,unknown,reviewable,,其他授權
+candidate:app/account-tools.mjs:88:19,js-cjk-literal,app/account-tools.mjs,88,,unknown,reviewable,,已授權的書
+candidate:app/account-tools.mjs:89:14,js-cjk-literal,app/account-tools.mjs,89,,unknown,reviewable,,已過期
+candidate:app/account-tools.mjs:90:18,js-cjk-literal,app/account-tools.mjs,90,,unknown,reviewable,,已過期的授權
+candidate:app/account-tools.mjs:91:16,js-cjk-literal,app/account-tools.mjs,91,,unknown,reviewable,,查看重新連接步驟
+candidate:app/account-tools.mjs:92:18,js-cjk-literal,app/account-tools.mjs,92,,unknown,reviewable,,應用程式名稱由連接方提供。
+candidate:app/account-tools.mjs:93:21,js-cjk-literal,app/account-tools.mjs,93,,unknown,reviewable,,預設唯讀一本書。更改權限請撤回後重新連接。僅儲存在裝置上的書無法使用；私人筆記與閱讀紀錄不會因連接而自動開放。
+candidate:app/account-tools.mjs:94:19,js-cjk-literal,app/account-tools.mjs,94,,unknown,reviewable,,讀取原文與譯文
+candidate:app/account-tools.mjs:95:23,js-cjk-literal,app/account-tools.mjs,95,,unknown,reviewable,,讀取 AI 註解
+candidate:app/account-tools.mjs:96:21,js-cjk-literal,app/account-tools.mjs,96,,unknown,reviewable,,儲存劃線
+candidate:app/account-tools.mjs:97:27,js-cjk-literal,app/account-tools.mjs,97,,unknown,reviewable,,儲存 AI 註解
+candidate:app/account-tools.mjs:98:17,js-cjk-literal,app/account-tools.mjs,98,,unknown,reviewable,,讀取私人筆記
+candidate:app/account-tools.mjs:99:20,js-cjk-literal,app/account-tools.mjs,99,,unknown,reviewable,,讀取閱讀紀錄
+candidate:app/account-tools.mjs:100:17,js-cjk-literal,app/account-tools.mjs,100,,unknown,reviewable,,其他已選權限
+candidate:app/account-tools.mjs:101:24,js-cjk-literal,app/account-tools.mjs,101,,unknown,reviewable,,儲存讀者評論
+candidate:app/account-tools.mjs:102:21,js-cjk-literal,app/account-tools.mjs,102,,unknown,reviewable,,讀取已有音訊
+candidate:app/account-tools.mjs:103:25,js-cjk-literal,app/account-tools.mjs,103,,unknown,reviewable,,產生聽讀音訊
+candidate:app/account-tools.mjs:104:12,js-cjk-literal,app/account-tools.mjs,104,,unknown,reviewable,,建立外掛後還需安裝。在新對話中輸入 @ 選擇它，再詢問已授權的書。
+candidate:app/account-tools.mjs:105:14,js-cjk-literal,app/account-tools.mjs,105,,unknown,reviewable,,在對話中開啟 + → Connectors，啟用這個連接器，再詢問書中內容。
+candidate:app/account-tools.mjs:108:13,js-cjk-literal,app/account-tools.mjs,108,,unknown,reviewable,,AI アプリを接続
+candidate:app/account-tools.mjs:109:17,js-cjk-literal,app/account-tools.mjs,109,,unknown,reviewable,,ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。
+candidate:app/account-tools.mjs:110:13,js-cjk-literal,app/account-tools.mjs,110,,unknown,reviewable,,手動設定
+candidate:app/account-tools.mjs:113:12,js-cjk-literal,app/account-tools.mjs,113,,unknown,reviewable,,ChatGPT の Web 版で Plugins を開き、Add custom MCP server を選びます。
+candidate:app/account-tools.mjs:114:12,js-cjk-literal,app/account-tools.mjs,114,,unknown,reviewable,,下の手動設定から URL をコピーし、OAuth を選択します。Leafhour にログインして本を1冊許可します。
+candidate:app/account-tools.mjs:115:14,js-cjk-literal,app/account-tools.mjs,115,,unknown,reviewable,,Claude で Customize → Connectors を開き、カスタムコネクタを追加します。
+candidate:app/account-tools.mjs:116:14,js-cjk-literal,app/account-tools.mjs,116,,unknown,reviewable,,手動設定の URL を入力し、OAuth client で Register automatically を選びます。Leafhour にログインして本を1冊許可します。チームや企業では Owner による追加が必要な場合があります。
+candidate:app/account-tools.mjs:117:12,js-cjk-literal,app/account-tools.mjs,117,,unknown,reviewable,,接続手順を見る
+candidate:app/account-tools.mjs:118:11,js-cjk-literal,app/account-tools.mjs,118,,unknown,reviewable,,まず上のアプリで接続を始めます。Leafhour の許可画面で本を1冊選んでください。
+candidate:app/account-tools.mjs:119:15,js-cjk-literal,app/account-tools.mjs,119,,unknown,reviewable,,その他の許可
+candidate:app/account-tools.mjs:120:19,js-cjk-literal,app/account-tools.mjs,120,,unknown,reviewable,,許可した本
+candidate:app/account-tools.mjs:121:14,js-cjk-literal,app/account-tools.mjs,121,,unknown,reviewable,,期限切れ
+candidate:app/account-tools.mjs:122:18,js-cjk-literal,app/account-tools.mjs,122,,unknown,reviewable,,期限切れの許可
+candidate:app/account-tools.mjs:123:16,js-cjk-literal,app/account-tools.mjs,123,,unknown,reviewable,,再接続の手順を見る
+candidate:app/account-tools.mjs:124:18,js-cjk-literal,app/account-tools.mjs,124,,unknown,reviewable,,アプリ名は接続元が指定しています。
+candidate:app/account-tools.mjs:125:21,js-cjk-literal,app/account-tools.mjs,125,,unknown,reviewable,,初期設定では本1冊の読み取りのみです。権限の変更は取り消してから再接続してください。端末内だけの本は使えません。接続するだけで個人メモや読書履歴へのアクセスは許可されません。
+candidate:app/account-tools.mjs:126:19,js-cjk-literal,app/account-tools.mjs,126,,unknown,reviewable,,原文と翻訳を読む
+candidate:app/account-tools.mjs:127:23,js-cjk-literal,app/account-tools.mjs,127,,unknown,reviewable,,AI 注釈を読む
+candidate:app/account-tools.mjs:128:21,js-cjk-literal,app/account-tools.mjs,128,,unknown,reviewable,,ハイライトを保存
+candidate:app/account-tools.mjs:129:27,js-cjk-literal,app/account-tools.mjs,129,,unknown,reviewable,,AI 注釈を保存
+candidate:app/account-tools.mjs:130:17,js-cjk-literal,app/account-tools.mjs,130,,unknown,reviewable,,個人メモを読む
+candidate:app/account-tools.mjs:131:20,js-cjk-literal,app/account-tools.mjs,131,,unknown,reviewable,,読書履歴を読む
+candidate:app/account-tools.mjs:132:17,js-cjk-literal,app/account-tools.mjs,132,,unknown,reviewable,,その他の選択済み権限
+candidate:app/account-tools.mjs:133:24,js-cjk-literal,app/account-tools.mjs,133,,unknown,reviewable,,読者のコメントを保存
+candidate:app/account-tools.mjs:134:21,js-cjk-literal,app/account-tools.mjs,134,,unknown,reviewable,,保存済み音声を読む
+candidate:app/account-tools.mjs:135:25,js-cjk-literal,app/account-tools.mjs,135,,unknown,reviewable,,読み上げ音声を生成
+candidate:app/account-tools.mjs:136:12,js-cjk-literal,app/account-tools.mjs,136,,unknown,reviewable,,プラグインを作成したらインストールします。新しい会話で @ から選択し、許可した本について質問します。
+candidate:app/account-tools.mjs:137:14,js-cjk-literal,app/account-tools.mjs,137,,unknown,reviewable,,会話で + → Connectors を開き、このコネクタを有効にしてから本について質問します。
+candidate:app/account-tools.mjs:144:50,js-attribute,app/account-tools.mjs,144,role,unknown,reviewable,,status
+candidate:app/account-tools.mjs:144:92,js-attribute,app/account-tools.mjs,144,aria-live,unknown,reviewable,,polite
+candidate:app/account-tools.mjs:152:226,js-dom-literal,app/account-tools.mjs,152,placeholder,unknown,protected,url,https://example.com/mcp
 candidate:app/arrival-catalog.mjs:5:14,js-cjk-literal,app/arrival-catalog.mjs,5,,unknown,reviewable,,伊凡·伊里奇之死
 candidate:app/arrival-catalog.mjs:6:15,js-cjk-literal,app/arrival-catalog.mjs,6,,unknown,reviewable,,Leo Tolstoy · 英译 Louise and Aylmer Maude
 candidate:app/arrival-catalog.mjs:12:16,js-cjk-literal,app/arrival-catalog.mjs,12,,unknown,reviewable,,书中一段
@@ -1992,40 +2069,46 @@ candidate:app/document-source.mjs:12:32,js-cjk-literal,app/document-source.mjs,1
 candidate:app/document-source.mjs:13:31,js-cjk-literal,app/document-source.mjs,13,,unknown,reviewable,,阅读片段由系统自动分组，不代表原书章节。
 candidate:app/en/mcp.html:32:53,html-attribute,app/en/mcp.html,32,aria-label,unknown,reviewable,,"Permissions table, scroll horizontally"
 candidate:app/en/mcp.html:42:53,html-attribute,app/en/mcp.html,42,aria-label,unknown,reviewable,,"Command example, scroll horizontally"
-candidate:app/en/mcp.html:58:216,html-attribute,app/en/mcp.html,58,aria-label,unknown,reviewable,,Language
-candidate:app/en/mcp.html:5:10,html-text,app/en/mcp.html,5,,unknown,reviewable,,Connect an AI agent to your books with MCP · Leafhour
+candidate:app/en/mcp.html:59:216,html-attribute,app/en/mcp.html,59,aria-label,unknown,reviewable,,Language
+candidate:app/en/mcp.html:5:10,html-text,app/en/mcp.html,5,,unknown,reviewable,,Connect AI apps · Leafhour
 candidate:app/en/mcp.html:20:30,html-text,app/en/mcp.html,20,,unknown,reviewable,,Skip to content
-candidate:app/en/mcp.html:23:7,html-text,app/en/mcp.html,23,,unknown,reviewable,,Connect an AI agent to your books with MCP.
-candidate:app/en/mcp.html:24:28,html-text,app/en/mcp.html,24,,unknown,reviewable,,"Leafhour documentation · Updated October 16, 2026"
-candidate:app/en/mcp.html:25:6,html-text,app/en/mcp.html,25,,unknown,reviewable,,Leafhour’s Model Context Protocol (MCP) adapter lets a compatible AI host read a book you authorize. It uses the same reading service as the website. Access is limited to one book and the data types you select; installing the adapter alone grants no access.
-candidate:app/en/mcp.html:26:6,html-text,app/en/mcp.html,26,,unknown,reviewable,,"This is a technical integration. The reading interface supports English, Simplified Chinese, Traditional Chinese and Japanese. A complete grant-management screen is not yet available; use an existing compatible client or the authenticated service API to create and revoke grants. Contact"
-candidate:app/en/mcp.html:26:332,html-text,app/en/mcp.html,26,,unknown,reviewable,,support@leafhour.com
-candidate:app/en/mcp.html:26:357,html-text,app/en/mcp.html,26,,unknown,reviewable,,if you need help.
-candidate:app/en/mcp.html:27:19,html-text,app/en/mcp.html,27,,unknown,reviewable,,Connect ChatGPT with OAuth.
-candidate:app/en/mcp.html:28:6,html-text,app/en/mcp.html,28,,unknown,reviewable,,In
-candidate:app/en/mcp.html:28:47,html-text,app/en/mcp.html,28,,unknown,reviewable,,ChatGPT Plugins
-candidate:app/en/mcp.html:28:66,html-text,app/en/mcp.html,28,,unknown,reviewable,,", add a custom MCP server with URL"
-candidate:app/en/mcp.html:28:107,html-text,app/en/mcp.html,28,,unknown,protected,url,https://leafhour.com/api/mcp
-candidate:app/en/mcp.html:28:143,html-text,app/en/mcp.html,28,,unknown,reviewable,,and OAuth. The
-candidate:app/en/mcp.html:28:231,html-text,app/en/mcp.html,28,,unknown,reviewable,,connection instructions
-candidate:app/en/mcp.html:28:259,html-text,app/en/mcp.html,28,,unknown,reviewable,,"include the pre-registered public-client path when ChatGPT rejects dynamic registration. Sign in on Leafhour, check the account and select one book. Access is read-only by default for one hour. If your client requests annotation permissions, you can separately allow highlights and AI annotations on the consent page; optional boxes start unchecked. Private notes, your annotation replies and reading activity are excluded. Call"
-candidate:app/en/mcp.html:28:694,html-text,app/en/mcp.html,28,,unknown,protected,identifier,reader_get_connection
-candidate:app/en/mcp.html:28:723,html-text,app/en/mcp.html,28,,unknown,reviewable,,"to identify the selected book. Access expires after one hour. For earlier withdrawal, use the authenticated service API described below; the website has no connection management page."
-candidate:app/en/mcp.html:29:6,html-text,app/en/mcp.html,29,,unknown,reviewable,,"For a reading skill, install"
-candidate:app/en/mcp.html:29:41,html-text,app/en/mcp.html,29,,unknown,protected,identifier,leafhour-reading
-candidate:app/en/mcp.html:29:65,html-text,app/en/mcp.html,29,,unknown,reviewable,,from
-candidate:app/en/mcp.html:29:76,html-text,app/en/mcp.html,29,,unknown,protected,path,getyak/leafhour
-candidate:app/en/mcp.html:29:99,html-text,app/en/mcp.html,29,,unknown,reviewable,,using your skills-compatible host. A skill alone does not connect or authorize MCP. Follow the
-candidate:app/en/mcp.html:29:267,html-text,app/en/mcp.html,29,,unknown,reviewable,,installation and OAuth instructions
-candidate:app/en/mcp.html:29:306,html-text,app/en/mcp.html,29,,unknown,reviewable,,. Account and workspace policies determine whether ChatGPT permits custom servers. The command configuration below remains available for stdio hosts.
-candidate:app/en/mcp.html:30:6,html-text,app/en/mcp.html,30,,unknown,reviewable,,Use
-candidate:app/en/mcp.html:30:16,html-text,app/en/mcp.html,30,,unknown,protected,identifier,reader_add_highlight
-candidate:app/en/mcp.html:30:44,html-text,app/en/mcp.html,30,,unknown,reviewable,,"for a selected quote, then"
-candidate:app/en/mcp.html:30:77,html-text,app/en/mcp.html,30,,unknown,protected,identifier,reader_add_annotation
-candidate:app/en/mcp.html:30:106,html-text,app/en/mcp.html,30,,unknown,reviewable,,for an AI evaluation;
-candidate:app/en/mcp.html:30:134,html-text,app/en/mcp.html,30,,unknown,protected,identifier,reader_get_annotations
-candidate:app/en/mcp.html:30:164,html-text,app/en/mcp.html,30,,unknown,reviewable,,reads saved AI explanations. Each operation requires its own scope. See the connection instructions for requesting optional OAuth scopes.
-candidate:app/en/mcp.html:31:24,html-text,app/en/mcp.html,31,,unknown,reviewable,,Choose what the agent may access.
+candidate:app/en/mcp.html:23:5,html-text,app/en/mcp.html,23,,unknown,reviewable,,Connect AI apps
+candidate:app/en/mcp.html:24:26,html-text,app/en/mcp.html,24,,unknown,reviewable,,"Updated November 10, 2026"
+candidate:app/en/mcp.html:24:58,html-text,app/en/mcp.html,24,,unknown,reviewable,,"Ask about an authorized book in ChatGPT or Claude, with links back to the text."
+candidate:app/en/mcp.html:25:18,html-text,app/en/mcp.html,25,,unknown,reviewable,,ChatGPT (Web)
+candidate:app/en/mcp.html:25:44,html-text,app/en/mcp.html,25,,unknown,reviewable,,"On ChatGPT Web, open Plugins and choose Add custom MCP server."
+candidate:app/en/mcp.html:25:115,html-text,app/en/mcp.html,25,,unknown,reviewable,,"Copy the address from Manual setup below, choose OAuth, then sign in to Leafhour and approve one book."
+candidate:app/en/mcp.html:25:226,html-text,app/en/mcp.html,25,,unknown,reviewable,,"After creating the plugin, install it. In a new conversation, use @ to select it, then ask about your authorized book."
+candidate:app/en/mcp.html:25:395,html-text,app/en/mcp.html,25,,unknown,reviewable,,ChatGPT Plugins
+candidate:app/en/mcp.html:25:415,html-text,app/en/mcp.html,25,,unknown,reviewable,,·
+candidate:app/en/mcp.html:25:491,html-text,app/en/mcp.html,25,,unknown,reviewable,,ChatGPT documentation
+candidate:app/en/mcp.html:26:17,html-text,app/en/mcp.html,26,,unknown,reviewable,,Claude
+candidate:app/en/mcp.html:26:36,html-text,app/en/mcp.html,26,,unknown,reviewable,,"In Claude, open Customize → Connectors and add a custom connector."
+candidate:app/en/mcp.html:26:111,html-text,app/en/mcp.html,26,,unknown,reviewable,,"Use the address from Manual setup. Under OAuth client, choose Register automatically, then sign in to Leafhour and approve one book. Team and Enterprise may need an owner to add it first."
+candidate:app/en/mcp.html:26:307,html-text,app/en/mcp.html,26,,unknown,reviewable,,"In the conversation, open + → Connectors and enable this connector before asking about the book."
+candidate:app/en/mcp.html:26:526,html-text,app/en/mcp.html,26,,unknown,reviewable,,Claude documentation
+candidate:app/en/mcp.html:27:5,html-text,app/en/mcp.html,27,,unknown,reviewable,,Choose one book
+candidate:app/en/mcp.html:27:28,html-text,app/en/mcp.html,27,,unknown,reviewable,,"Only the book you select is shared. Text, saved translations and source links are read-only by default for one hour. Optional AI annotation and highlight permissions start off. Private notes, your annotation replies and reading history are not included. Books stored only on a device are unavailable. You can connect another book later."
+candidate:app/en/mcp.html:28:5,html-text,app/en/mcp.html,28,,unknown,reviewable,,Review and withdraw access
+candidate:app/en/mcp.html:28:39,html-text,app/en/mcp.html,28,,unknown,reviewable,,"On Web, open Settings → Data → Connect AI apps; on iOS, open Settings → Connect AI apps. Review the app, book and permissions, then revoke access when you are done. To change permissions or renew expired access, reconnect from the original app. Revocation blocks subsequent requests; it cannot erase content the app already saved. App names are self-reported."
+candidate:app/en/mcp.html:29:5,html-text,app/en/mcp.html,29,,unknown,reviewable,,Try a question
+candidate:app/en/mcp.html:29:36,html-text,app/en/mcp.html,29,,unknown,reviewable,,"In the book I authorized, find a few passages about friendship. Give the book, chapter and links back to the original text."
+candidate:app/en/mcp.html:29:175,html-text,app/en/mcp.html,29,,unknown,reviewable,,The connection searches within one book and reads bounded pages of passages. It does not send an entire book at once. Private-note questions are not available through this OAuth connection.
+candidate:app/en/mcp.html:30:31,html-text,app/en/mcp.html,30,,unknown,reviewable,,Manual setup
+candidate:app/en/mcp.html:30:56,html-text,app/en/mcp.html,30,,unknown,reviewable,,Server address:
+candidate:app/en/mcp.html:30:95,html-text,app/en/mcp.html,30,,unknown,protected,url,https://leafhour.com/api/mcp
+candidate:app/en/mcp.html:30:276,html-text,app/en/mcp.html,30,,unknown,reviewable,,Copy address
+candidate:app/en/mcp.html:31:19,html-text,app/en/mcp.html,31,,unknown,reviewable,,Technical reference and local hosts
+candidate:app/en/mcp.html:31:67,html-text,app/en/mcp.html,31,,unknown,protected,path,Remote OAuth above and manual grants below are separate access paths. The technical reference lists permissions for manual/local hosts; a seven-day manual grant is not a remote OAuth session.
+candidate:app/en/mcp.html:31:267,html-text,app/en/mcp.html,31,,unknown,reviewable,,Remote OAuth only: identify the authorized book with
+candidate:app/en/mcp.html:31:326,html-text,app/en/mcp.html,31,,unknown,protected,identifier,reader_get_connection
+candidate:app/en/mcp.html:31:354,html-text,app/en/mcp.html,31,,unknown,reviewable,,. Optional scopes expose
+candidate:app/en/mcp.html:31:385,html-text,app/en/mcp.html,31,,unknown,protected,identifier,reader_add_highlight
+candidate:app/en/mcp.html:31:420,html-text,app/en/mcp.html,31,,unknown,protected,identifier,reader_add_annotation
+candidate:app/en/mcp.html:31:449,html-text,app/en/mcp.html,31,,unknown,reviewable,,and
+candidate:app/en/mcp.html:31:459,html-text,app/en/mcp.html,31,,unknown,protected,identifier,reader_get_annotations
+candidate:app/en/mcp.html:31:488,html-text,app/en/mcp.html,31,,unknown,reviewable,,. Each needs its own explicit permission; AI explanations never become the reader’s own words.
+candidate:app/en/mcp.html:31:607,html-text,app/en/mcp.html,31,,unknown,reviewable,,Choose what the agent may access.
 candidate:app/en/mcp.html:32:140,html-text,app/en/mcp.html,32,,unknown,reviewable,,Permission
 candidate:app/en/mcp.html:32:171,html-text,app/en/mcp.html,32,,unknown,reviewable,,What it permits
 candidate:app/en/mcp.html:33:31,html-text,app/en/mcp.html,33,,unknown,reviewable,,content
@@ -2105,15 +2188,15 @@ candidate:app/en/mcp.html:56:242,html-text,app/en/mcp.html,56,,unknown,reviewabl
 candidate:app/en/mcp.html:56:261,html-text,app/en/mcp.html,56,,unknown,reviewable,,and the
 candidate:app/en/mcp.html:56:344,html-text,app/en/mcp.html,56,,unknown,reviewable,,scoped MCP reading notes
 candidate:app/en/mcp.html:56:372,html-text,app/en/mcp.html,56,,unknown,reviewable,,". This guide describes the current implementation, not planned capabilities."
-candidate:app/en/mcp.html:58:41,html-text,app/en/mcp.html,58,,unknown,reviewable,,Leafhour · Stay with a book.
-candidate:app/en/mcp.html:58:118,html-text,app/en/mcp.html,58,,unknown,reviewable,,Source code
-candidate:app/en/mcp.html:58:152,html-text,app/en/mcp.html,58,,unknown,reviewable,,Privacy
-candidate:app/en/mcp.html:58:285,html-text,app/en/mcp.html,58,,unknown,reviewable,,English
-candidate:app/en/mcp.html:58:353,html-text,app/en/mcp.html,58,,unknown,reviewable,,简体中文
-candidate:app/en/mcp.html:58:418,html-text,app/en/mcp.html,58,,unknown,reviewable,,繁體中文
-candidate:app/en/mcp.html:58:468,html-text,app/en/mcp.html,58,,unknown,reviewable,,日本語
-candidate:app/en/mcp.html:58:545,html-text,app/en/mcp.html,58,,unknown,reviewable,,Interface language settings
-candidate:app/en/mcp.html:58:620,html-text,app/en/mcp.html,58,,unknown,reviewable,,Contact
+candidate:app/en/mcp.html:59:41,html-text,app/en/mcp.html,59,,unknown,reviewable,,Leafhour · Stay with a book.
+candidate:app/en/mcp.html:59:118,html-text,app/en/mcp.html,59,,unknown,reviewable,,Source code
+candidate:app/en/mcp.html:59:152,html-text,app/en/mcp.html,59,,unknown,reviewable,,Privacy
+candidate:app/en/mcp.html:59:285,html-text,app/en/mcp.html,59,,unknown,reviewable,,English
+candidate:app/en/mcp.html:59:353,html-text,app/en/mcp.html,59,,unknown,reviewable,,简体中文
+candidate:app/en/mcp.html:59:418,html-text,app/en/mcp.html,59,,unknown,reviewable,,繁體中文
+candidate:app/en/mcp.html:59:468,html-text,app/en/mcp.html,59,,unknown,reviewable,,日本語
+candidate:app/en/mcp.html:59:545,html-text,app/en/mcp.html,59,,unknown,reviewable,,Interface language settings
+candidate:app/en/mcp.html:59:620,html-text,app/en/mcp.html,59,,unknown,reviewable,,Contact
 candidate:app/en/privacy.html:46:597,html-attribute,app/en/privacy.html,46,aria-label,unknown,reviewable,,Language
 candidate:app/en/privacy.html:6:10,html-text,app/en/privacy.html,6,,unknown,reviewable,,Sign-in and personal data · Leafhour
 candidate:app/en/privacy.html:19:30,html-text,app/en/privacy.html,19,,unknown,reviewable,,Skip to content
@@ -3878,38 +3961,47 @@ candidate:app/index.html:215:258,html-text,app/index.html,215,,unknown,reviewabl
 candidate:app/index.html:215:328,html-text,app/index.html,215,,unknown,reviewable,,Cancel
 candidate:app/ja/mcp.html:32:53,html-attribute,app/ja/mcp.html,32,aria-label,unknown,reviewable,,権限の表、横にスクロール
 candidate:app/ja/mcp.html:42:53,html-attribute,app/ja/mcp.html,42,aria-label,unknown,reviewable,,コマンド例、横にスクロール
-candidate:app/ja/mcp.html:58:215,html-attribute,app/ja/mcp.html,58,aria-label,unknown,reviewable,,表示言語
-candidate:app/ja/mcp.html:5:10,html-text,app/ja/mcp.html,5,,unknown,reviewable,,MCP で AI Agent を自分の本につなぐ · Leafhour
+candidate:app/ja/mcp.html:59:215,html-attribute,app/ja/mcp.html,59,aria-label,unknown,reviewable,,表示言語
+candidate:app/ja/mcp.html:5:10,html-text,app/ja/mcp.html,5,,unknown,reviewable,,AI アプリを接続 · Leafhour
 candidate:app/ja/mcp.html:20:30,html-text,app/ja/mcp.html,20,,unknown,reviewable,,本文へ移動
-candidate:app/ja/mcp.html:23:7,html-text,app/ja/mcp.html,23,,unknown,reviewable,,MCP で AI Agent を自分の本につなぐ。
-candidate:app/ja/mcp.html:24:28,html-text,app/ja/mcp.html,24,,unknown,reviewable,,Leafhour ドキュメント · 2026 年 10 月 16 日更新
-candidate:app/ja/mcp.html:25:6,html-text,app/ja/mcp.html,25,,unknown,reviewable,,Leafhour の Model Context Protocol（MCP）アダプタを使うと、対応する AI ホストがあなたが許可した一冊の本を読めます。ウェブと同じ読書サービスを使うため、アクセスは一冊の本と選んだデータ種別に限られます。アダプタを導入しただけでは何も許可されません。
-candidate:app/ja/mcp.html:26:6,html-text,app/ja/mcp.html,26,,unknown,reviewable,,これは技術的な連携です。リーダー画面は英語・簡体字中国語・繁体字中国語・日本語に対応しています。許可管理の画面はまだありません。許可の作成と取り消しは、対応クライアントか認証済みのサービス API から行ってください。ご不明な点は
-candidate:app/ja/mcp.html:26:160,html-text,app/ja/mcp.html,26,,unknown,reviewable,,support@leafhour.com
-candidate:app/ja/mcp.html:26:185,html-text,app/ja/mcp.html,26,,unknown,reviewable,,までご連絡ください。
-candidate:app/ja/mcp.html:27:19,html-text,app/ja/mcp.html,27,,unknown,reviewable,,OAuth で ChatGPT に接続する。
-candidate:app/ja/mcp.html:28:44,html-text,app/ja/mcp.html,28,,unknown,reviewable,,ChatGPT Plugins
-candidate:app/ja/mcp.html:28:64,html-text,app/ja/mcp.html,28,,unknown,reviewable,,でカスタム MCP サーバーを追加し、URL に
-candidate:app/ja/mcp.html:28:95,html-text,app/ja/mcp.html,28,,unknown,protected,url,https://leafhour.com/api/mcp
-candidate:app/ja/mcp.html:28:131,html-text,app/ja/mcp.html,28,,unknown,reviewable,,を入力して OAuth を選びます。ChatGPT が動的登録を拒否する場合は、
-candidate:app/ja/mcp.html:28:244,html-text,app/ja/mcp.html,28,,unknown,reviewable,,接続の説明
-candidate:app/ja/mcp.html:28:253,html-text,app/ja/mcp.html,28,,unknown,reviewable,,に従って事前登録済みの公開クライアントを使います。Leafhour でログインし、アカウントを確認して一冊を選びます。権限は既定で一時間の読み取り専用です。クライアントが注釈権限を要求した場合、同意画面でハイライトと AI 評論を個別に許可できます。追加項目は既定で未選択です。個人メモ、注釈内のユーザーの返信、読書記録は含みません。
-candidate:app/ja/mcp.html:28:426,html-text,app/ja/mcp.html,28,,unknown,protected,identifier,reader_get_connection
-candidate:app/ja/mcp.html:28:455,html-text,app/ja/mcp.html,28,,unknown,reviewable,,で対象の本を確認でき、権限は一時間後に失効します。それより前に取り消す場合は下記の認証済みサービス API を使います。ウェブには接続管理画面がありません。
-candidate:app/ja/mcp.html:29:6,html-text,app/ja/mcp.html,29,,unknown,reviewable,,skills 対応ホストでは
-candidate:app/ja/mcp.html:29:27,html-text,app/ja/mcp.html,29,,unknown,protected,path,getyak/leafhour
-candidate:app/ja/mcp.html:29:50,html-text,app/ja/mcp.html,29,,unknown,reviewable,,から
-candidate:app/ja/mcp.html:29:59,html-text,app/ja/mcp.html,29,,unknown,protected,identifier,leafhour-reading
-candidate:app/ja/mcp.html:29:83,html-text,app/ja/mcp.html,29,,unknown,reviewable,,をインストールできます。skill のインストールだけでは MCP への接続や認可は行われません。
-candidate:app/ja/mcp.html:29:205,html-text,app/ja/mcp.html,29,,unknown,reviewable,,インストールと OAuth の説明
-candidate:app/ja/mcp.html:29:226,html-text,app/ja/mcp.html,29,,unknown,reviewable,,を参照してください。カスタムサーバーの追加は ChatGPT のアカウントとワークスペースのポリシーに従います。下記のコマンド設定は stdio ホストで引き続き利用できます。
-candidate:app/ja/mcp.html:30:12,html-text,app/ja/mcp.html,30,,unknown,protected,identifier,reader_add_highlight
-candidate:app/ja/mcp.html:30:40,html-text,app/ja/mcp.html,30,,unknown,reviewable,,で選択文を保存し、
-candidate:app/ja/mcp.html:30:55,html-text,app/ja/mcp.html,30,,unknown,protected,identifier,reader_add_annotation
-candidate:app/ja/mcp.html:30:84,html-text,app/ja/mcp.html,30,,unknown,reviewable,,で AI 評論を追加します。
-candidate:app/ja/mcp.html:30:104,html-text,app/ja/mcp.html,30,,unknown,protected,identifier,reader_get_annotations
-candidate:app/ja/mcp.html:30:134,html-text,app/ja/mcp.html,30,,unknown,reviewable,,は保存済み AI 解説を読み取ります。操作ごとに権限が必要です。追加 OAuth 権限の要求方法は接続の説明をご覧ください。
-candidate:app/ja/mcp.html:31:24,html-text,app/ja/mcp.html,31,,unknown,reviewable,,Agent に読ませる範囲を選びます。
+candidate:app/ja/mcp.html:23:5,html-text,app/ja/mcp.html,23,,unknown,reviewable,,AI アプリを接続
+candidate:app/ja/mcp.html:24:26,html-text,app/ja/mcp.html,24,,unknown,reviewable,,2026年11月10日更新
+candidate:app/ja/mcp.html:24:46,html-text,app/ja/mcp.html,24,,unknown,reviewable,,ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。
+candidate:app/ja/mcp.html:25:18,html-text,app/ja/mcp.html,25,,unknown,reviewable,,ChatGPT（Web）
+candidate:app/ja/mcp.html:25:43,html-text,app/ja/mcp.html,25,,unknown,reviewable,,ChatGPT の Web 版で Plugins を開き、Add custom MCP server を選びます。
+candidate:app/ja/mcp.html:25:109,html-text,app/ja/mcp.html,25,,unknown,reviewable,,下の手動設定から URL をコピーし、OAuth を選択します。Leafhour にログインして本を1冊許可します。
+candidate:app/ja/mcp.html:25:176,html-text,app/ja/mcp.html,25,,unknown,reviewable,,プラグインを作成したらインストールします。新しい会話で @ から選択し、許可した本について質問します。
+candidate:app/ja/mcp.html:25:278,html-text,app/ja/mcp.html,25,,unknown,reviewable,,ChatGPT Plugins
+candidate:app/ja/mcp.html:25:298,html-text,app/ja/mcp.html,25,,unknown,reviewable,,·
+candidate:app/ja/mcp.html:25:374,html-text,app/ja/mcp.html,25,,unknown,reviewable,,ChatGPT documentation
+candidate:app/ja/mcp.html:26:17,html-text,app/ja/mcp.html,26,,unknown,reviewable,,Claude
+candidate:app/ja/mcp.html:26:36,html-text,app/ja/mcp.html,26,,unknown,reviewable,,Claude で Customize → Connectors を開き、カスタムコネクタを追加します。
+candidate:app/ja/mcp.html:26:96,html-text,app/ja/mcp.html,26,,unknown,reviewable,,手動設定の URL を入力し、OAuth client で Register automatically を選びます。Leafhour にログインして本を1冊許可します。チームや企業では Owner による追加が必要な場合があります。
+candidate:app/ja/mcp.html:26:222,html-text,app/ja/mcp.html,26,,unknown,reviewable,,会話で + → Connectors を開き、このコネクタを有効にしてから本について質問します。
+candidate:app/ja/mcp.html:26:393,html-text,app/ja/mcp.html,26,,unknown,reviewable,,Claude documentation
+candidate:app/ja/mcp.html:27:5,html-text,app/ja/mcp.html,27,,unknown,reviewable,,本を1冊選ぶ
+candidate:app/ja/mcp.html:27:19,html-text,app/ja/mcp.html,27,,unknown,reviewable,,明示的に選んだ本だけを共有します。初期設定では原文、保存済み翻訳、出典を1時間読み取れます。ハイライトやAI注釈の追加権限は初期状態でオフです。個人メモ、注釈への自分の返信、読書履歴は含まれません。端末内だけの本は利用できません。別の本はあとで接続できます。
+candidate:app/ja/mcp.html:28:5,html-text,app/ja/mcp.html,28,,unknown,reviewable,,許可を確認して取り消す
+candidate:app/ja/mcp.html:28:24,html-text,app/ja/mcp.html,28,,unknown,reviewable,,Web では設定 → データ → AI アプリを接続、iOS では設定 → AI アプリを接続で、アプリ、本、権限を確認し、不要になった許可を取り消せます。権限の変更や期限切れの場合は元のアプリから再接続します。取り消しは後続の要求を止めますが、接続先が保存した内容は消せません。アプリ名は接続元が指定します。
+candidate:app/ja/mcp.html:29:5,html-text,app/ja/mcp.html,29,,unknown,reviewable,,質問してみる
+candidate:app/ja/mcp.html:29:28,html-text,app/ja/mcp.html,29,,unknown,reviewable,,許可した本から友情についての原文を数段落探し、本、章、原文への出典リンクを付けてください。
+candidate:app/ja/mcp.html:29:89,html-text,app/ja/mcp.html,29,,unknown,reviewable,,接続は1冊の中を検索し、限られた段落を分けて読み取ります。本を一度に丸ごと送りません。この OAuth 接続では個人メモの検索はできません。
+candidate:app/ja/mcp.html:30:31,html-text,app/ja/mcp.html,30,,unknown,reviewable,,手動設定
+candidate:app/ja/mcp.html:30:48,html-text,app/ja/mcp.html,30,,unknown,reviewable,,サーバー URL:
+candidate:app/ja/mcp.html:30:81,html-text,app/ja/mcp.html,30,,unknown,protected,url,https://leafhour.com/api/mcp
+candidate:app/ja/mcp.html:30:242,html-text,app/ja/mcp.html,30,,unknown,reviewable,,URL をコピー
+candidate:app/ja/mcp.html:31:19,html-text,app/ja/mcp.html,31,,unknown,reviewable,,技術資料とローカルホスト
+candidate:app/ja/mcp.html:31:44,html-text,app/ja/mcp.html,31,,unknown,reviewable,,上のリモート OAuth と下の手動許可は別の接続方法です。技術資料の権限は手動・ローカルホスト向けです。7日間の手動許可とリモート OAuth セッションは異なります。
+candidate:app/ja/mcp.html:31:138,html-text,app/ja/mcp.html,31,,unknown,reviewable,,リモート OAuth のみ：
+candidate:app/ja/mcp.html:31:158,html-text,app/ja/mcp.html,31,,unknown,protected,identifier,reader_get_connection
+candidate:app/ja/mcp.html:31:187,html-text,app/ja/mcp.html,31,,unknown,reviewable,,で許可した本を確認します。
+candidate:app/ja/mcp.html:31:206,html-text,app/ja/mcp.html,31,,unknown,protected,identifier,reader_add_highlight
+candidate:app/ja/mcp.html:31:233,html-text,app/ja/mcp.html,31,,unknown,reviewable,,、
+candidate:app/ja/mcp.html:31:240,html-text,app/ja/mcp.html,31,,unknown,protected,identifier,reader_add_annotation
+candidate:app/ja/mcp.html:31:268,html-text,app/ja/mcp.html,31,,unknown,reviewable,,、
+candidate:app/ja/mcp.html:31:275,html-text,app/ja/mcp.html,31,,unknown,protected,identifier,reader_get_annotations
+candidate:app/ja/mcp.html:31:305,html-text,app/ja/mcp.html,31,,unknown,reviewable,,には、それぞれ明示した権限が必要です。AI の説明を読者自身の言葉として保存しません。
+candidate:app/ja/mcp.html:31:373,html-text,app/ja/mcp.html,31,,unknown,reviewable,,Agent に読ませる範囲を選びます。
 candidate:app/ja/mcp.html:32:114,html-text,app/ja/mcp.html,32,,unknown,reviewable,,権限
 candidate:app/ja/mcp.html:32:137,html-text,app/ja/mcp.html,32,,unknown,reviewable,,許可されること
 candidate:app/ja/mcp.html:33:31,html-text,app/ja/mcp.html,33,,unknown,reviewable,,content
@@ -3987,15 +4079,15 @@ candidate:app/ja/mcp.html:56:183,html-text,app/ja/mcp.html,56,,unknown,reviewabl
 candidate:app/ja/mcp.html:56:195,html-text,app/ja/mcp.html,56,,unknown,reviewable,,、
 candidate:app/ja/mcp.html:56:271,html-text,app/ja/mcp.html,56,,unknown,reviewable,,本ごと権限の MCP 読み取り仕様
 candidate:app/ja/mcp.html:56:292,html-text,app/ja/mcp.html,56,,unknown,reviewable,,をご確認ください。このガイドは現在の実装を説明するもので、将来の機能ではありません。
-candidate:app/ja/mcp.html:58:43,html-text,app/ja/mcp.html,58,,unknown,reviewable,,Leafhour · Stay with a book.
-candidate:app/ja/mcp.html:58:120,html-text,app/ja/mcp.html,58,,unknown,reviewable,,ソースコード
-candidate:app/ja/mcp.html:58:152,html-text,app/ja/mcp.html,58,,unknown,reviewable,,プライバシー
-candidate:app/ja/mcp.html:58:260,html-text,app/ja/mcp.html,58,,unknown,reviewable,,English
-candidate:app/ja/mcp.html:58:328,html-text,app/ja/mcp.html,58,,unknown,reviewable,,简体中文
-candidate:app/ja/mcp.html:58:393,html-text,app/ja/mcp.html,58,,unknown,reviewable,,繁體中文
-candidate:app/ja/mcp.html:58:463,html-text,app/ja/mcp.html,58,,unknown,reviewable,,日本語
-candidate:app/ja/mcp.html:58:540,html-text,app/ja/mcp.html,58,,unknown,reviewable,,表示言語の設定
-candidate:app/ja/mcp.html:58:595,html-text,app/ja/mcp.html,58,,unknown,reviewable,,お問い合わせ
+candidate:app/ja/mcp.html:59:43,html-text,app/ja/mcp.html,59,,unknown,reviewable,,Leafhour · Stay with a book.
+candidate:app/ja/mcp.html:59:120,html-text,app/ja/mcp.html,59,,unknown,reviewable,,ソースコード
+candidate:app/ja/mcp.html:59:152,html-text,app/ja/mcp.html,59,,unknown,reviewable,,プライバシー
+candidate:app/ja/mcp.html:59:260,html-text,app/ja/mcp.html,59,,unknown,reviewable,,English
+candidate:app/ja/mcp.html:59:328,html-text,app/ja/mcp.html,59,,unknown,reviewable,,简体中文
+candidate:app/ja/mcp.html:59:393,html-text,app/ja/mcp.html,59,,unknown,reviewable,,繁體中文
+candidate:app/ja/mcp.html:59:463,html-text,app/ja/mcp.html,59,,unknown,reviewable,,日本語
+candidate:app/ja/mcp.html:59:540,html-text,app/ja/mcp.html,59,,unknown,reviewable,,表示言語の設定
+candidate:app/ja/mcp.html:59:595,html-text,app/ja/mcp.html,59,,unknown,reviewable,,お問い合わせ
 candidate:app/ja/privacy.html:46:565,html-attribute,app/ja/privacy.html,46,aria-label,unknown,reviewable,,表示言語
 candidate:app/ja/privacy.html:6:10,html-text,app/ja/privacy.html,6,,unknown,reviewable,,ログインと個人データ · Leafhour
 candidate:app/ja/privacy.html:19:30,html-text,app/ja/privacy.html,19,,unknown,reviewable,,本文へスキップ
@@ -5362,40 +5454,47 @@ candidate:app/upload-state.mjs:13:33,js-cjk-literal,app/upload-state.mjs,13,,unk
 candidate:app/upload-state.mjs:13:69,js-cjk-literal,app/upload-state.mjs,13,,unknown,reviewable,,请先选择文件。
 candidate:app/zh-hans/mcp.html:32:53,html-attribute,app/zh-hans/mcp.html,32,aria-label,unknown,reviewable,,权限表，可横向滚动
 candidate:app/zh-hans/mcp.html:42:53,html-attribute,app/zh-hans/mcp.html,42,aria-label,unknown,reviewable,,命令示例，可横向滚动
-candidate:app/zh-hans/mcp.html:58:219,html-attribute,app/zh-hans/mcp.html,58,aria-label,unknown,reviewable,,切换界面语言
-candidate:app/zh-hans/mcp.html:5:10,html-text,app/zh-hans/mcp.html,5,,unknown,reviewable,,用 MCP 让 AI Agent 连接你的书 · Leafhour
+candidate:app/zh-hans/mcp.html:59:219,html-attribute,app/zh-hans/mcp.html,59,aria-label,unknown,reviewable,,切换界面语言
+candidate:app/zh-hans/mcp.html:5:10,html-text,app/zh-hans/mcp.html,5,,unknown,reviewable,,连接 AI 应用 · Leafhour
 candidate:app/zh-hans/mcp.html:20:30,html-text,app/zh-hans/mcp.html,20,,unknown,reviewable,,跳到正文
-candidate:app/zh-hans/mcp.html:23:7,html-text,app/zh-hans/mcp.html,23,,unknown,reviewable,,用 MCP 让 AI Agent 连接你的书。
-candidate:app/zh-hans/mcp.html:24:28,html-text,app/zh-hans/mcp.html,24,,unknown,reviewable,,Leafhour 文档 · 更新于 2026 年 10 月 16 日
-candidate:app/zh-hans/mcp.html:25:6,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,Leafhour 的 Model Context Protocol（MCP）适配器让兼容的 AI 宿主读取你授权的一本书。它与网页使用同一个阅读服务。访问仅限于一本书和你选择的数据类型；只安装适配器不会获得任何权限。
-candidate:app/zh-hans/mcp.html:26:6,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,这是技术接入。阅读界面支持英文、简体中文、繁体中文和日语，尚无完整的授权管理页面。创建和撤回授权，请使用现有兼容客户端或已认证的服务 API。需要帮助时，请联系
-candidate:app/zh-hans/mcp.html:26:125,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,support@leafhour.com
-candidate:app/zh-hans/mcp.html:26:149,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,。
-candidate:app/zh-hans/mcp.html:27:19,html-text,app/zh-hans/mcp.html,27,,unknown,reviewable,,通过 OAuth 连接 ChatGPT。
-candidate:app/zh-hans/mcp.html:28:6,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,在
-candidate:app/zh-hans/mcp.html:28:46,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,ChatGPT Plugins
-candidate:app/zh-hans/mcp.html:28:66,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,添加自定义 MCP 服务器，地址填写
-candidate:app/zh-hans/mcp.html:28:91,html-text,app/zh-hans/mcp.html,28,,unknown,protected,url,https://leafhour.com/api/mcp
-candidate:app/zh-hans/mcp.html:28:126,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,，选择 OAuth。若 ChatGPT 拒绝动态注册，按
-candidate:app/zh-hans/mcp.html:28:227,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,接入说明
-candidate:app/zh-hans/mcp.html:28:235,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,使用预注册公共客户端。在 Leafhour 登录，核对账号并选一本书。授权默认只读一小时。客户端请求批注权限时，可在授权页分别勾选高亮和 AI 评价；可选项默认关闭。私人笔记、注解中的用户追问与阅读记录不在此范围。调用
-candidate:app/zh-hans/mcp.html:28:351,html-text,app/zh-hans/mcp.html,28,,unknown,protected,identifier,reader_get_connection
-candidate:app/zh-hans/mcp.html:28:380,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,核对已授权的书；授权一小时后过期。提前撤回请使用下方的已认证服务 API；网页尚无连接管理页。
-candidate:app/zh-hans/mcp.html:29:6,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,兼容 skills 的宿主也可从
-candidate:app/zh-hans/mcp.html:29:29,html-text,app/zh-hans/mcp.html,29,,unknown,protected,path,getyak/leafhour
-candidate:app/zh-hans/mcp.html:29:52,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,安装
-candidate:app/zh-hans/mcp.html:29:61,html-text,app/zh-hans/mcp.html,29,,unknown,protected,identifier,leafhour-reading
-candidate:app/zh-hans/mcp.html:29:84,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,。只安装 skill 不会连接或授权 MCP。详见
-candidate:app/zh-hans/mcp.html:29:182,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,安装与 OAuth 说明
-candidate:app/zh-hans/mcp.html:29:198,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,。ChatGPT 账号和工作空间策略决定能否添加自定义服务器；下方命令配置继续适用于 stdio 宿主。
-candidate:app/zh-hans/mcp.html:30:6,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,先用
-candidate:app/zh-hans/mcp.html:30:15,html-text,app/zh-hans/mcp.html,30,,unknown,protected,identifier,reader_add_highlight
-candidate:app/zh-hans/mcp.html:30:43,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,保存选文高亮，再用
-candidate:app/zh-hans/mcp.html:30:59,html-text,app/zh-hans/mcp.html,30,,unknown,protected,identifier,reader_add_annotation
-candidate:app/zh-hans/mcp.html:30:88,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,添加 AI 评价；
-candidate:app/zh-hans/mcp.html:30:103,html-text,app/zh-hans/mcp.html,30,,unknown,protected,identifier,reader_get_annotations
-candidate:app/zh-hans/mcp.html:30:133,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,可读取已有 AI 解释。各项操作独立授权，可选 OAuth 权限的请求方式见接入说明。
-candidate:app/zh-hans/mcp.html:31:24,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,选择 Agent 可以访问的内容。
+candidate:app/zh-hans/mcp.html:23:5,html-text,app/zh-hans/mcp.html,23,,unknown,reviewable,,连接 AI 应用
+candidate:app/zh-hans/mcp.html:24:26,html-text,app/zh-hans/mcp.html,24,,unknown,reviewable,,更新于 2026 年 11 月 10 日
+candidate:app/zh-hans/mcp.html:24:53,html-text,app/zh-hans/mcp.html,24,,unknown,reviewable,,在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。
+candidate:app/zh-hans/mcp.html:25:18,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,ChatGPT（网页）
+candidate:app/zh-hans/mcp.html:25:42,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,在 ChatGPT 网页打开 Plugins，选择 Add custom MCP server。
+candidate:app/zh-hans/mcp.html:25:99,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,从下方手动设置复制地址，选择 OAuth，再登录 Leafhour 并授权一本书。
+candidate:app/zh-hans/mcp.html:25:149,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,创建插件后还需安装。在新对话中输入 @ 选择它，再询问已授权的书。
+candidate:app/zh-hans/mcp.html:25:233,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,ChatGPT Plugins
+candidate:app/zh-hans/mcp.html:25:253,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,·
+candidate:app/zh-hans/mcp.html:25:329,html-text,app/zh-hans/mcp.html,25,,unknown,reviewable,,ChatGPT documentation
+candidate:app/zh-hans/mcp.html:26:17,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,Claude
+candidate:app/zh-hans/mcp.html:26:36,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,在 Claude 打开 Customize → Connectors，添加自定义连接器。
+candidate:app/zh-hans/mcp.html:26:89,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,填入手动设置中的地址，在 OAuth client 选择 Register automatically，再登录 Leafhour 并授权一本书。团队或企业账号可能需要 Owner 先添加。
+candidate:app/zh-hans/mcp.html:26:192,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,在对话中打开 + → Connectors，启用这个连接器，再询问书中内容。
+candidate:app/zh-hans/mcp.html:26:353,html-text,app/zh-hans/mcp.html,26,,unknown,reviewable,,Claude documentation
+candidate:app/zh-hans/mcp.html:27:5,html-text,app/zh-hans/mcp.html,27,,unknown,reviewable,,选择一本书
+candidate:app/zh-hans/mcp.html:27:18,html-text,app/zh-hans/mcp.html,27,,unknown,reviewable,,只分享你明确选择的那本书。默认只读原文、已有译文和出处，有效一小时。划线与 AI 注解等可选权限默认关闭。私人笔记、你对注解的回复和阅读记录不在此连接范围内。仅保存在设备上的书不可用；之后可再连接其他书。
+candidate:app/zh-hans/mcp.html:28:5,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,查看和撤回授权
+candidate:app/zh-hans/mcp.html:28:20,html-text,app/zh-hans/mcp.html,28,,unknown,reviewable,,网页打开设置 → 数据 → 连接 AI 应用；iOS 打开设置 → 连接 AI 应用。查看应用、书与权限，用完后可撤回。更改权限或授权过期后，请在原应用重新连接。撤回会阻止后续请求，但不能收回对方已经保存的内容。应用名称由连接方提供。
+candidate:app/zh-hans/mcp.html:29:5,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,试着问一句
+candidate:app/zh-hans/mcp.html:29:27,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,在我授权的那本书里，找几段谈友谊的原文，给出书名、章节和原文出处链接。
+candidate:app/zh-hans/mcp.html:29:78,html-text,app/zh-hans/mcp.html,29,,unknown,reviewable,,连接只在一本书内搜索，分次读取有界段落，不会一次发送整本书。此 OAuth 连接暂不支持查询私人笔记。
+candidate:app/zh-hans/mcp.html:30:31,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,手动设置
+candidate:app/zh-hans/mcp.html:30:48,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,服务器地址:
+candidate:app/zh-hans/mcp.html:30:78,html-text,app/zh-hans/mcp.html,30,,unknown,protected,url,https://leafhour.com/api/mcp
+candidate:app/zh-hans/mcp.html:30:218,html-text,app/zh-hans/mcp.html,30,,unknown,reviewable,,复制地址
+candidate:app/zh-hans/mcp.html:31:19,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,技术参考与本地宿主
+candidate:app/zh-hans/mcp.html:31:41,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,上方远程 OAuth 与下方手动授权是不同入口。技术参考中的权限面向手动或本地宿主；七天的手动授权不等于远程 OAuth 会话。
+candidate:app/zh-hans/mcp.html:31:114,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,仅远程 OAuth：用
+candidate:app/zh-hans/mcp.html:31:132,html-text,app/zh-hans/mcp.html,31,,unknown,protected,identifier,reader_get_connection
+candidate:app/zh-hans/mcp.html:31:161,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,核对已授权的书。
+candidate:app/zh-hans/mcp.html:31:175,html-text,app/zh-hans/mcp.html,31,,unknown,protected,identifier,reader_add_highlight
+candidate:app/zh-hans/mcp.html:31:202,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,、
+candidate:app/zh-hans/mcp.html:31:209,html-text,app/zh-hans/mcp.html,31,,unknown,protected,identifier,reader_add_annotation
+candidate:app/zh-hans/mcp.html:31:238,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,与
+candidate:app/zh-hans/mcp.html:31:246,html-text,app/zh-hans/mcp.html,31,,unknown,protected,identifier,reader_get_annotations
+candidate:app/zh-hans/mcp.html:31:276,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,分别需要显式允许的划线、AI 注解写入与读取权限；AI 回答不会保存为用户原话。
+candidate:app/zh-hans/mcp.html:31:341,html-text,app/zh-hans/mcp.html,31,,unknown,reviewable,,选择 Agent 可以访问的内容。
 candidate:app/zh-hans/mcp.html:32:111,html-text,app/zh-hans/mcp.html,32,,unknown,reviewable,,权限
 candidate:app/zh-hans/mcp.html:32:134,html-text,app/zh-hans/mcp.html,32,,unknown,reviewable,,允许的操作
 candidate:app/zh-hans/mcp.html:33:31,html-text,app/zh-hans/mcp.html,33,,unknown,reviewable,,content
@@ -5475,15 +5574,15 @@ candidate:app/zh-hans/mcp.html:56:177,html-text,app/zh-hans/mcp.html,56,,unknown
 candidate:app/zh-hans/mcp.html:56:185,html-text,app/zh-hans/mcp.html,56,,unknown,reviewable,,和
 candidate:app/zh-hans/mcp.html:56:261,html-text,app/zh-hans/mcp.html,56,,unknown,reviewable,,按书授权的 MCP 阅读说明
 candidate:app/zh-hans/mcp.html:56:279,html-text,app/zh-hans/mcp.html,56,,unknown,reviewable,,。本文描述当前实现，不是计划中的能力。
-candidate:app/zh-hans/mcp.html:58:48,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,Leafhour · Stay with a book.
-candidate:app/zh-hans/mcp.html:58:125,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,源码
-candidate:app/zh-hans/mcp.html:58:158,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,隐私说明
-candidate:app/zh-hans/mcp.html:58:266,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,English
-candidate:app/zh-hans/mcp.html:58:354,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,简体中文
-candidate:app/zh-hans/mcp.html:58:419,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,繁體中文
-candidate:app/zh-hans/mcp.html:58:469,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,日本語
-candidate:app/zh-hans/mcp.html:58:546,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,界面语言设置
-candidate:app/zh-hans/mcp.html:58:600,html-text,app/zh-hans/mcp.html,58,,unknown,reviewable,,联系
+candidate:app/zh-hans/mcp.html:59:48,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,Leafhour · Stay with a book.
+candidate:app/zh-hans/mcp.html:59:125,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,源码
+candidate:app/zh-hans/mcp.html:59:158,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,隐私说明
+candidate:app/zh-hans/mcp.html:59:266,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,English
+candidate:app/zh-hans/mcp.html:59:354,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,简体中文
+candidate:app/zh-hans/mcp.html:59:419,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,繁體中文
+candidate:app/zh-hans/mcp.html:59:469,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,日本語
+candidate:app/zh-hans/mcp.html:59:546,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,界面语言设置
+candidate:app/zh-hans/mcp.html:59:600,html-text,app/zh-hans/mcp.html,59,,unknown,reviewable,,联系
 candidate:app/zh-hans/privacy.html:46:571,html-attribute,app/zh-hans/privacy.html,46,aria-label,unknown,reviewable,,切换界面语言
 candidate:app/zh-hans/privacy.html:6:10,html-text,app/zh-hans/privacy.html,6,,unknown,reviewable,,登录与个人数据 · Leafhour
 candidate:app/zh-hans/privacy.html:19:30,html-text,app/zh-hans/privacy.html,19,,unknown,reviewable,,跳到正文
@@ -5529,40 +5628,47 @@ candidate:app/zh-hans/privacy.html:46:837,html-text,app/zh-hans/privacy.html,46,
 candidate:app/zh-hans/privacy.html:46:914,html-text,app/zh-hans/privacy.html,46,,unknown,reviewable,,界面语言设置
 candidate:app/zh-hant/mcp.html:32:53,html-attribute,app/zh-hant/mcp.html,32,aria-label,unknown,reviewable,,權限表，可橫向捲動
 candidate:app/zh-hant/mcp.html:42:53,html-attribute,app/zh-hant/mcp.html,42,aria-label,unknown,reviewable,,命令範例，可橫向捲動
-candidate:app/zh-hant/mcp.html:58:220,html-attribute,app/zh-hant/mcp.html,58,aria-label,unknown,reviewable,,語言
-candidate:app/zh-hant/mcp.html:5:10,html-text,app/zh-hant/mcp.html,5,,unknown,reviewable,,用 MCP 讓 AI Agent 連接你的書 · Leafhour
+candidate:app/zh-hant/mcp.html:59:220,html-attribute,app/zh-hant/mcp.html,59,aria-label,unknown,reviewable,,語言
+candidate:app/zh-hant/mcp.html:5:10,html-text,app/zh-hant/mcp.html,5,,unknown,reviewable,,連接 AI 應用程式 · Leafhour
 candidate:app/zh-hant/mcp.html:20:30,html-text,app/zh-hant/mcp.html,20,,unknown,reviewable,,跳至內文
-candidate:app/zh-hant/mcp.html:23:7,html-text,app/zh-hant/mcp.html,23,,unknown,reviewable,,用 MCP 讓 AI Agent 連接你的書。
-candidate:app/zh-hant/mcp.html:24:28,html-text,app/zh-hant/mcp.html,24,,unknown,reviewable,,Leafhour 文檔 · 更新於 2026 年 10 月 16 日
-candidate:app/zh-hant/mcp.html:25:6,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,Leafhour 的 Model Context Protocol（MCP）轉接器讓相容的 AI 宿主讀取你授權的一本書。它與網頁使用同一個閱讀服務。存取僅限於一本書和你選擇的資料類型；只安裝轉接器不會取得任何權限。
-candidate:app/zh-hant/mcp.html:26:6,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,這是技術接入。閱讀介面支援英文、簡體中文、繁體中文和日語，尚無完整的授權管理頁面。建立和撤回授權，請使用現有相容用戶端或已認證的服務 API。需要協助時，請聯絡
-candidate:app/zh-hant/mcp.html:26:125,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,support@leafhour.com
-candidate:app/zh-hant/mcp.html:26:149,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,。
-candidate:app/zh-hant/mcp.html:27:19,html-text,app/zh-hant/mcp.html,27,,unknown,reviewable,,透過 OAuth 連接 ChatGPT。
-candidate:app/zh-hant/mcp.html:28:6,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,在
-candidate:app/zh-hant/mcp.html:28:46,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,ChatGPT Plugins
-candidate:app/zh-hant/mcp.html:28:66,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,新增自訂 MCP 伺服器，地址填入
-candidate:app/zh-hant/mcp.html:28:90,html-text,app/zh-hant/mcp.html,28,,unknown,protected,url,https://leafhour.com/api/mcp
-candidate:app/zh-hant/mcp.html:28:125,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,，選擇 OAuth。若 ChatGPT 拒絕動態註冊，按
-candidate:app/zh-hant/mcp.html:28:226,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,接入說明
-candidate:app/zh-hant/mcp.html:28:234,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,使用預先註冊的公共用戶端。在 Leafhour 登入，核對帳戶並選一本書。授權預設唯讀一小時。用戶端要求註解權限時，可在授權頁分別勾選高亮與 AI 評論；可選項預設關閉。私人筆記、註解中的使用者追問與閱讀紀錄不在此範圍。呼叫
-candidate:app/zh-hant/mcp.html:28:353,html-text,app/zh-hant/mcp.html,28,,unknown,protected,identifier,reader_get_connection
-candidate:app/zh-hant/mcp.html:28:382,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,核對已授權的書；授權一小時後到期。提前撤回請使用下方的已認證服務 API；網頁尚無連線管理頁。
-candidate:app/zh-hant/mcp.html:29:6,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,相容 skills 的宿主也可從
-candidate:app/zh-hant/mcp.html:29:29,html-text,app/zh-hant/mcp.html,29,,unknown,protected,path,getyak/leafhour
-candidate:app/zh-hant/mcp.html:29:52,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,安裝
-candidate:app/zh-hant/mcp.html:29:61,html-text,app/zh-hant/mcp.html,29,,unknown,protected,identifier,leafhour-reading
-candidate:app/zh-hant/mcp.html:29:84,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,。只安裝 skill 不會連接或授權 MCP。詳見
-candidate:app/zh-hant/mcp.html:29:182,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,安裝與 OAuth 說明
-candidate:app/zh-hant/mcp.html:29:198,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,。ChatGPT 帳戶和工作空間政策決定能否新增自訂伺服器；下方命令設定仍適用於 stdio 宿主。
-candidate:app/zh-hant/mcp.html:30:6,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,先用
-candidate:app/zh-hant/mcp.html:30:15,html-text,app/zh-hant/mcp.html,30,,unknown,protected,identifier,reader_add_highlight
-candidate:app/zh-hant/mcp.html:30:43,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,儲存選文高亮，再用
-candidate:app/zh-hant/mcp.html:30:59,html-text,app/zh-hant/mcp.html,30,,unknown,protected,identifier,reader_add_annotation
-candidate:app/zh-hant/mcp.html:30:88,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,加入 AI 評論；
-candidate:app/zh-hant/mcp.html:30:103,html-text,app/zh-hant/mcp.html,30,,unknown,protected,identifier,reader_get_annotations
-candidate:app/zh-hant/mcp.html:30:133,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,可讀取已有 AI 解釋。各項操作獨立授權，可選 OAuth 權限的要求方式見接入說明。
-candidate:app/zh-hant/mcp.html:31:24,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,選擇 Agent 可以存取的內容。
+candidate:app/zh-hant/mcp.html:23:5,html-text,app/zh-hant/mcp.html,23,,unknown,reviewable,,連接 AI 應用程式
+candidate:app/zh-hant/mcp.html:24:26,html-text,app/zh-hant/mcp.html,24,,unknown,reviewable,,更新於 2026 年 11 月 10 日
+candidate:app/zh-hant/mcp.html:24:53,html-text,app/zh-hant/mcp.html,24,,unknown,reviewable,,在 ChatGPT 或 Claude 裡詢問已授權的書，並帶回原文出處。
+candidate:app/zh-hant/mcp.html:25:18,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,ChatGPT（網頁）
+candidate:app/zh-hant/mcp.html:25:42,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,在 ChatGPT 網頁開啟 Plugins，選擇 Add custom MCP server。
+candidate:app/zh-hant/mcp.html:25:99,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,從下方手動設定複製位址，選擇 OAuth，再登入 Leafhour 並授權一本書。
+candidate:app/zh-hant/mcp.html:25:149,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,建立外掛後還需安裝。在新對話中輸入 @ 選擇它，再詢問已授權的書。
+candidate:app/zh-hant/mcp.html:25:233,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,ChatGPT Plugins
+candidate:app/zh-hant/mcp.html:25:253,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,·
+candidate:app/zh-hant/mcp.html:25:329,html-text,app/zh-hant/mcp.html,25,,unknown,reviewable,,ChatGPT documentation
+candidate:app/zh-hant/mcp.html:26:17,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,Claude
+candidate:app/zh-hant/mcp.html:26:36,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,在 Claude 開啟 Customize → Connectors，新增自訂連接器。
+candidate:app/zh-hant/mcp.html:26:88,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,填入手動設定中的位址，在 OAuth client 選擇 Register automatically，再登入 Leafhour 並授權一本書。團隊或企業帳戶可能需要 Owner 先新增。
+candidate:app/zh-hant/mcp.html:26:191,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,在對話中開啟 + → Connectors，啟用這個連接器，再詢問書中內容。
+candidate:app/zh-hant/mcp.html:26:352,html-text,app/zh-hant/mcp.html,26,,unknown,reviewable,,Claude documentation
+candidate:app/zh-hant/mcp.html:27:5,html-text,app/zh-hant/mcp.html,27,,unknown,reviewable,,選擇一本書
+candidate:app/zh-hant/mcp.html:27:18,html-text,app/zh-hant/mcp.html,27,,unknown,reviewable,,只分享你明確選擇的那本書。預設唯讀原文、已有譯文和出處，有效一小時。劃線與 AI 註解等可選權限預設關閉。私人筆記、你對註解的回覆和閱讀紀錄不在此連接範圍內。僅儲存在裝置上的書無法使用；之後可再連接其他書。
+candidate:app/zh-hant/mcp.html:28:5,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,查看和撤回授權
+candidate:app/zh-hant/mcp.html:28:20,html-text,app/zh-hant/mcp.html,28,,unknown,reviewable,,網頁開啟設定 → 資料 → 連接 AI 應用程式；iOS 開啟設定 → 連接 AI 應用程式。查看應用程式、書與權限，用完後可撤回。更改權限或授權過期後，請在原應用程式重新連接。撤回會阻止後續請求，但無法收回對方已儲存的內容。應用程式名稱由連接方提供。
+candidate:app/zh-hant/mcp.html:29:5,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,試著問一句
+candidate:app/zh-hant/mcp.html:29:27,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,在我授權的那本書裡，找幾段談友誼的原文，給出書名、章節和原文出處連結。
+candidate:app/zh-hant/mcp.html:29:78,html-text,app/zh-hant/mcp.html,29,,unknown,reviewable,,連接只在一本書內搜尋，分次讀取有界段落，不會一次傳送整本書。此 OAuth 連接暫不支援查詢私人筆記。
+candidate:app/zh-hant/mcp.html:30:31,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,手動設定
+candidate:app/zh-hant/mcp.html:30:48,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,伺服器位址:
+candidate:app/zh-hant/mcp.html:30:78,html-text,app/zh-hant/mcp.html,30,,unknown,protected,url,https://leafhour.com/api/mcp
+candidate:app/zh-hant/mcp.html:30:218,html-text,app/zh-hant/mcp.html,30,,unknown,reviewable,,複製位址
+candidate:app/zh-hant/mcp.html:31:19,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,技術參考與本機宿主
+candidate:app/zh-hant/mcp.html:31:41,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,上方遠端 OAuth 與下方手動授權是不同入口。技術參考中的權限面向手動或本機宿主；七天的手動授權不等於遠端 OAuth 工作階段。
+candidate:app/zh-hant/mcp.html:31:116,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,僅遠端 OAuth：用
+candidate:app/zh-hant/mcp.html:31:134,html-text,app/zh-hant/mcp.html,31,,unknown,protected,identifier,reader_get_connection
+candidate:app/zh-hant/mcp.html:31:163,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,核對已授權的書。
+candidate:app/zh-hant/mcp.html:31:177,html-text,app/zh-hant/mcp.html,31,,unknown,protected,identifier,reader_add_highlight
+candidate:app/zh-hant/mcp.html:31:204,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,、
+candidate:app/zh-hant/mcp.html:31:211,html-text,app/zh-hant/mcp.html,31,,unknown,protected,identifier,reader_add_annotation
+candidate:app/zh-hant/mcp.html:31:240,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,與
+candidate:app/zh-hant/mcp.html:31:248,html-text,app/zh-hant/mcp.html,31,,unknown,protected,identifier,reader_get_annotations
+candidate:app/zh-hant/mcp.html:31:278,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,分別需要明確允許的劃線、AI 註解寫入與讀取權限；AI 回答不會儲存為使用者原話。
+candidate:app/zh-hant/mcp.html:31:344,html-text,app/zh-hant/mcp.html,31,,unknown,reviewable,,選擇 Agent 可以存取的內容。
 candidate:app/zh-hant/mcp.html:32:111,html-text,app/zh-hant/mcp.html,32,,unknown,reviewable,,權限
 candidate:app/zh-hant/mcp.html:32:134,html-text,app/zh-hant/mcp.html,32,,unknown,reviewable,,允許的操作
 candidate:app/zh-hant/mcp.html:33:31,html-text,app/zh-hant/mcp.html,33,,unknown,reviewable,,content
@@ -5642,15 +5748,15 @@ candidate:app/zh-hant/mcp.html:56:178,html-text,app/zh-hant/mcp.html,56,,unknown
 candidate:app/zh-hant/mcp.html:56:186,html-text,app/zh-hant/mcp.html,56,,unknown,reviewable,,和
 candidate:app/zh-hant/mcp.html:56:262,html-text,app/zh-hant/mcp.html,56,,unknown,reviewable,,按書授權的 MCP 閱讀說明
 candidate:app/zh-hant/mcp.html:56:280,html-text,app/zh-hant/mcp.html,56,,unknown,reviewable,,。本文描述目前實作，不是計畫中的能力。
-candidate:app/zh-hant/mcp.html:58:48,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,Leafhour · Stay with a book.
-candidate:app/zh-hant/mcp.html:58:125,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,原始碼
-candidate:app/zh-hant/mcp.html:58:159,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,隱私說明
-candidate:app/zh-hant/mcp.html:58:263,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,English
-candidate:app/zh-hant/mcp.html:58:331,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,简体中文
-candidate:app/zh-hant/mcp.html:58:416,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,繁體中文
-candidate:app/zh-hant/mcp.html:58:466,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,日本語
-candidate:app/zh-hant/mcp.html:58:543,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,介面語言設定
-candidate:app/zh-hant/mcp.html:58:597,html-text,app/zh-hant/mcp.html,58,,unknown,reviewable,,聯絡
+candidate:app/zh-hant/mcp.html:59:48,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,Leafhour · Stay with a book.
+candidate:app/zh-hant/mcp.html:59:125,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,原始碼
+candidate:app/zh-hant/mcp.html:59:159,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,隱私說明
+candidate:app/zh-hant/mcp.html:59:263,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,English
+candidate:app/zh-hant/mcp.html:59:331,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,简体中文
+candidate:app/zh-hant/mcp.html:59:416,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,繁體中文
+candidate:app/zh-hant/mcp.html:59:466,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,日本語
+candidate:app/zh-hant/mcp.html:59:543,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,介面語言設定
+candidate:app/zh-hant/mcp.html:59:597,html-text,app/zh-hant/mcp.html,59,,unknown,reviewable,,聯絡
 candidate:app/zh-hant/privacy.html:46:571,html-attribute,app/zh-hant/privacy.html,46,aria-label,unknown,reviewable,,語言
 candidate:app/zh-hant/privacy.html:6:10,html-text,app/zh-hant/privacy.html,6,,unknown,reviewable,,登入與個人資料 · Leafhour
 candidate:app/zh-hant/privacy.html:19:30,html-text,app/zh-hant/privacy.html,19,,unknown,reviewable,,跳到主要內容
@@ -6888,54 +6994,54 @@ candidate:server/portal.mjs:443:27,js-cjk-literal,server/portal.mjs,443,,unknown
 candidate:server/portal.mjs:444:61,js-cjk-literal,server/portal.mjs,444,,unknown,reviewable,,请重新核对当前账号
 candidate:server/portal.mjs:450:40,js-cjk-literal,server/portal.mjs,450,,unknown,reviewable,,不支持这个请求
 candidate:server/portal.mjs:451:27,js-cjk-literal,server/portal.mjs,451,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:455:27,js-cjk-literal,server/portal.mjs,455,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:456:61,js-cjk-literal,server/portal.mjs,456,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:460:95,js-cjk-literal,server/portal.mjs,460,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:463:30,js-cjk-literal,server/portal.mjs,463,,unknown,reviewable,,找不到这个连接
-candidate:server/portal.mjs:466:115,js-cjk-literal,server/portal.mjs,466,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:470:95,js-cjk-literal,server/portal.mjs,470,,unknown,reviewable,,这个登录方式正在准备中
-candidate:server/portal.mjs:474:146,js-cjk-literal,server/portal.mjs,474,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
-candidate:server/portal.mjs:475:146,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:477:151,js-cjk-literal,server/portal.mjs,477,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:481:80,js-cjk-literal,server/portal.mjs,481,,unknown,reviewable,,本机书房只在本机模式可用
-candidate:server/portal.mjs:488:50,js-cjk-literal,server/portal.mjs,488,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:489:82,js-cjk-literal,server/portal.mjs,489,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:497:51,js-cjk-literal,server/portal.mjs,497,,unknown,reviewable,,找不到这个本机对话操作
-candidate:server/portal.mjs:498:41,js-cjk-literal,server/portal.mjs,498,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:499:115,js-cjk-literal,server/portal.mjs,499,,unknown,reviewable,,本机对话需要流式连接
-candidate:server/portal.mjs:516:50,js-cjk-literal,server/portal.mjs,516,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:517:82,js-cjk-literal,server/portal.mjs,517,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:522:45,js-cjk-literal,server/portal.mjs,522,,unknown,reviewable,,找不到这个对话操作
-candidate:server/portal.mjs:523:41,js-cjk-literal,server/portal.mjs,523,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:559:27,js-cjk-literal,server/portal.mjs,559,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:560:149,js-cjk-literal,server/portal.mjs,560,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
-candidate:server/portal.mjs:561:35,js-cjk-literal,server/portal.mjs,561,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
-candidate:server/portal.mjs:572:446,js-cjk-literal,server/portal.mjs,572,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:574:45,js-cjk-literal,server/portal.mjs,574,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:579:48,js-cjk-literal,server/portal.mjs,579,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:580:92,js-cjk-literal,server/portal.mjs,580,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:584:27,js-cjk-literal,server/portal.mjs,584,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:584:222,js-cjk-literal,server/portal.mjs,584,,unknown,reviewable,,文件编码不正确
+candidate:server/portal.mjs:460:27,js-cjk-literal,server/portal.mjs,460,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:461:61,js-cjk-literal,server/portal.mjs,461,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:465:95,js-cjk-literal,server/portal.mjs,465,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:468:30,js-cjk-literal,server/portal.mjs,468,,unknown,reviewable,,找不到这个连接
+candidate:server/portal.mjs:471:115,js-cjk-literal,server/portal.mjs,471,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:475:95,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,这个登录方式正在准备中
+candidate:server/portal.mjs:479:146,js-cjk-literal,server/portal.mjs,479,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
+candidate:server/portal.mjs:480:146,js-cjk-literal,server/portal.mjs,480,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:482:151,js-cjk-literal,server/portal.mjs,482,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:486:80,js-cjk-literal,server/portal.mjs,486,,unknown,reviewable,,本机书房只在本机模式可用
+candidate:server/portal.mjs:493:50,js-cjk-literal,server/portal.mjs,493,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:494:82,js-cjk-literal,server/portal.mjs,494,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:502:51,js-cjk-literal,server/portal.mjs,502,,unknown,reviewable,,找不到这个本机对话操作
+candidate:server/portal.mjs:503:41,js-cjk-literal,server/portal.mjs,503,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:504:115,js-cjk-literal,server/portal.mjs,504,,unknown,reviewable,,本机对话需要流式连接
+candidate:server/portal.mjs:521:50,js-cjk-literal,server/portal.mjs,521,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:522:82,js-cjk-literal,server/portal.mjs,522,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:527:45,js-cjk-literal,server/portal.mjs,527,,unknown,reviewable,,找不到这个对话操作
+candidate:server/portal.mjs:528:41,js-cjk-literal,server/portal.mjs,528,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:564:27,js-cjk-literal,server/portal.mjs,564,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:565:149,js-cjk-literal,server/portal.mjs,565,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
+candidate:server/portal.mjs:566:35,js-cjk-literal,server/portal.mjs,566,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
+candidate:server/portal.mjs:577:446,js-cjk-literal,server/portal.mjs,577,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:579:45,js-cjk-literal,server/portal.mjs,579,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:584:48,js-cjk-literal,server/portal.mjs,584,,unknown,reviewable,,此书房使用本机上传
 candidate:server/portal.mjs:585:92,js-cjk-literal,server/portal.mjs,585,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:600:27,js-cjk-literal,server/portal.mjs,600,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:600:98,js-cjk-literal,server/portal.mjs,600,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:602:41,js-cjk-literal,server/portal.mjs,602,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:615:164,js-cjk-literal,server/portal.mjs,615,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
-candidate:server/portal.mjs:621:41,js-cjk-literal,server/portal.mjs,621,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:622:50,js-cjk-literal,server/portal.mjs,622,,unknown,reviewable,,请先登录以准备阅读前导
-candidate:server/portal.mjs:625:65,js-cjk-literal,server/portal.mjs,625,,unknown,reviewable,,阅读前导操作不正确
-candidate:server/portal.mjs:641:25,js-cjk-literal,server/portal.mjs,641,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:658:42,js-cjk-literal,server/portal.mjs,658,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:758:120,js-cjk-literal,server/portal.mjs,758,,unknown,reviewable,,本书尚未开启探索体验统计
-candidate:server/portal.mjs:759:175,js-cjk-literal,server/portal.mjs,759,,unknown,reviewable,,请选择这本书的记录包
-candidate:server/portal.mjs:760:99,js-cjk-literal,server/portal.mjs,760,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
-candidate:server/portal.mjs:767:43,js-cjk-literal,server/portal.mjs,767,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:772:430,js-cjk-literal,server/portal.mjs,772,,unknown,reviewable,,找不到这个工具
-candidate:server/portal.mjs:775:30,js-cjk-literal,server/portal.mjs,775,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
-candidate:server/portal.mjs:781:20,js-cjk-literal,server/portal.mjs,781,,unknown,reviewable,,不支持这个听读操作
-candidate:server/portal.mjs:790:86,js-cjk-literal,server/portal.mjs,790,,unknown,reviewable,,只保存用户明确提供的原话
-candidate:server/portal.mjs:791:18,js-cjk-literal,server/portal.mjs,791,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:793:16,js-cjk-literal,server/portal.mjs,793,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:589:27,js-cjk-literal,server/portal.mjs,589,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:589:222,js-cjk-literal,server/portal.mjs,589,,unknown,reviewable,,文件编码不正确
+candidate:server/portal.mjs:590:92,js-cjk-literal,server/portal.mjs,590,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:605:27,js-cjk-literal,server/portal.mjs,605,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:605:98,js-cjk-literal,server/portal.mjs,605,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:607:41,js-cjk-literal,server/portal.mjs,607,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:620:164,js-cjk-literal,server/portal.mjs,620,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
+candidate:server/portal.mjs:626:41,js-cjk-literal,server/portal.mjs,626,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:627:50,js-cjk-literal,server/portal.mjs,627,,unknown,reviewable,,请先登录以准备阅读前导
+candidate:server/portal.mjs:630:65,js-cjk-literal,server/portal.mjs,630,,unknown,reviewable,,阅读前导操作不正确
+candidate:server/portal.mjs:646:25,js-cjk-literal,server/portal.mjs,646,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:663:42,js-cjk-literal,server/portal.mjs,663,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:763:120,js-cjk-literal,server/portal.mjs,763,,unknown,reviewable,,本书尚未开启探索体验统计
+candidate:server/portal.mjs:764:175,js-cjk-literal,server/portal.mjs,764,,unknown,reviewable,,请选择这本书的记录包
+candidate:server/portal.mjs:765:99,js-cjk-literal,server/portal.mjs,765,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
+candidate:server/portal.mjs:772:43,js-cjk-literal,server/portal.mjs,772,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:777:430,js-cjk-literal,server/portal.mjs,777,,unknown,reviewable,,找不到这个工具
+candidate:server/portal.mjs:780:30,js-cjk-literal,server/portal.mjs,780,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
+candidate:server/portal.mjs:786:20,js-cjk-literal,server/portal.mjs,786,,unknown,reviewable,,不支持这个听读操作
+candidate:server/portal.mjs:795:86,js-cjk-literal,server/portal.mjs,795,,unknown,reviewable,,只保存用户明确提供的原话
+candidate:server/portal.mjs:796:18,js-cjk-literal,server/portal.mjs,796,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:798:16,js-cjk-literal,server/portal.mjs,798,,unknown,reviewable,,找不到这个操作
 candidate:server/preference-memory.mjs:5:97,js-cjk-literal,server/preference-memory.mjs,5,,unknown,reviewable,,阅读偏好记录无法识别，已保持原样
 candidate:server/preference-memory.mjs:15:245,js-cjk-literal,server/preference-memory.mjs,15,,unknown,reviewable,,阅读偏好请求格式不正确
 candidate:server/preference-memory.mjs:16:56,js-cjk-literal,server/preference-memory.mjs,16,,unknown,reviewable,,阅读偏好已在另一处更新，请读取最新版本

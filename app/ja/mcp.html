@@ -2,17 +2,17 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-  <title>MCP で AI Agent を自分の本につなぐ · Leafhour</title>
-  <meta name="description" content="Leafhour の MCP アダプタが、独立した権限と取り消し可能な許可で、承認した本の段落・章・メモ・読書記録を AI Agent に読ませる仕組み。">
+  <title>AI アプリを接続 · Leafhour</title>
+  <meta name="description" content="ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。">
   <link rel="canonical" href="https://leafhour.com/ja/mcp">
   <link rel="alternate" hreflang="en" href="https://leafhour.com/mcp">
   <link rel="alternate" hreflang="zh-Hans" href="https://leafhour.com/zh-hans/mcp">
   <link rel="alternate" hreflang="zh-Hant" href="https://leafhour.com/zh-hant/mcp">
   <link rel="alternate" hreflang="ja" href="https://leafhour.com/ja/mcp">
   <link rel="alternate" hreflang="x-default" href="https://leafhour.com/mcp">
-  <meta property="og:type" content="article"><meta property="og:site_name" content="Leafhour"><meta property="og:title" content="MCP で AI Agent を自分の本につなぐ · Leafhour"><meta property="og:description" content="リーダーと同じサービスで、本ごとの許可により段落と章を読み取り、いつでも取り消せます。"><meta property="og:url" content="https://leafhour.com/ja/mcp"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Leafhour — Stay with a book."><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Leafhour"><meta property="og:title" content="AI アプリを接続 · Leafhour"><meta property="og:description" content="ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。"><meta property="og:url" content="https://leafhour.com/ja/mcp"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Leafhour — Stay with a book."><meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/typography.css"><link rel="stylesheet" href="/interface-tokens.css"><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/interaction-craft.css"><link rel="stylesheet" href="/leafhour-brand.css"><link rel="stylesheet" href="/mcp-guide.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://leafhour.com/ja/mcp#article","url":"https://leafhour.com/ja/mcp","headline":"MCP で AI Agent を自分の本につなぐ","description":"本ごとの許可で Leafhour の段落・章・メモ・読書記録を読み取れます。","inLanguage":"ja","dateModified":"2026-10-16","author":{"@type":"Organization","name":"Leafhour","url":"https://leafhour.com/"},"mainEntityOfPage":"https://leafhour.com/ja/mcp","about":{"@id":"https://leafhour.com/#application"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Leafhour","item":"https://leafhour.com/ja"},{"@type":"ListItem","position":2,"name":"MCP 連携ガイド","item":"https://leafhour.com/ja/mcp"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://leafhour.com/ja/mcp#article","url":"https://leafhour.com/ja/mcp","headline":"AI アプリを接続","description":"ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。","inLanguage":"ja","dateModified":"2026-11-10","author":{"@type":"Organization","name":"Leafhour","url":"https://leafhour.com/"},"mainEntityOfPage":"https://leafhour.com/ja/mcp","about":{"@id":"https://leafhour.com/#application"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Leafhour","item":"https://leafhour.com/ja"},{"@type":"ListItem","position":2,"name":"MCP 連携ガイド","item":"https://leafhour.com/ja/mcp"}]}]}</script>
 <script type="module" src="/palette-bootstrap.mjs"></script>
 <link rel="stylesheet" href="/home-navigation.css"><script type="module" src="/public-page.mjs"></script>
 </head>
@@ -20,15 +20,15 @@
 <a class="skip" href="#main">本文へ移動</a>
 <!-- public-header -->
 <main id="main" class="privacy-document"><article class="public-article">
-  <h1>MCP で AI Agent を自分の本につなぐ。</h1>
-  <p class="public-byline">Leafhour ドキュメント · 2026 年 10 月 16 日更新</p>
-  <p>Leafhour の Model Context Protocol（MCP）アダプタを使うと、対応する AI ホストがあなたが許可した一冊の本を読めます。ウェブと同じ読書サービスを使うため、アクセスは一冊の本と選んだデータ種別に限られます。アダプタを導入しただけでは何も許可されません。</p>
-  <p>これは技術的な連携です。リーダー画面は英語・簡体字中国語・繁体字中国語・日本語に対応しています。許可管理の画面はまだありません。許可の作成と取り消しは、対応クライアントか認証済みのサービス API から行ってください。ご不明な点は <a href="mailto:support@leafhour.com">support@leafhour.com</a> までご連絡ください。</p>
-  <h2 id="remote">OAuth で ChatGPT に接続する。</h2>
-  <p><a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> でカスタム MCP サーバーを追加し、URL に <code>https://leafhour.com/api/mcp</code> を入力して OAuth を選びます。ChatGPT が動的登録を拒否する場合は、<a href="https://github.com/getyak/leafhour/blob/main/docs/mcp-oauth.md">接続の説明</a>に従って事前登録済みの公開クライアントを使います。Leafhour でログインし、アカウントを確認して一冊を選びます。権限は既定で一時間の読み取り専用です。クライアントが注釈権限を要求した場合、同意画面でハイライトと AI 評論を個別に許可できます。追加項目は既定で未選択です。個人メモ、注釈内のユーザーの返信、読書記録は含みません。<code>reader_get_connection</code> で対象の本を確認でき、権限は一時間後に失効します。それより前に取り消す場合は下記の認証済みサービス API を使います。ウェブには接続管理画面がありません。</p>
-  <p>skills 対応ホストでは <code>getyak/leafhour</code> から <code>leafhour-reading</code> をインストールできます。skill のインストールだけでは MCP への接続や認可は行われません。<a href="https://github.com/getyak/leafhour/blob/main/docs/mcp-oauth.md">インストールと OAuth の説明</a>を参照してください。カスタムサーバーの追加は ChatGPT のアカウントとワークスペースのポリシーに従います。下記のコマンド設定は stdio ホストで引き続き利用できます。</p>
-  <p><code>reader_add_highlight</code> で選択文を保存し、<code>reader_add_annotation</code> で AI 評論を追加します。<code>reader_get_annotations</code> は保存済み AI 解説を読み取ります。操作ごとに権限が必要です。追加 OAuth 権限の要求方法は接続の説明をご覧ください。</p>
-  <h2 id="permissions">Agent に読ませる範囲を選びます。</h2>
+<h1>AI アプリを接続</h1>
+<p class="public-byline">2026年11月10日更新</p><p>ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。</p>
+<h2 id="chatgpt">ChatGPT（Web）</h2><ol><li>ChatGPT の Web 版で Plugins を開き、Add custom MCP server を選びます。</li><li>下の手動設定から URL をコピーし、OAuth を選択します。Leafhour にログインして本を1冊許可します。</li><li>プラグインを作成したらインストールします。新しい会話で @ から選択し、許可した本について質問します。</li></ol><p><a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> · <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">ChatGPT documentation</a></p>
+<h2 id="claude">Claude</h2><ol><li>Claude で Customize → Connectors を開き、カスタムコネクタを追加します。</li><li>手動設定の URL を入力し、OAuth client で Register automatically を選びます。Leafhour にログインして本を1冊許可します。チームや企業では Owner による追加が必要な場合があります。</li><li>会話で + → Connectors を開き、このコネクタを有効にしてから本について質問します。</li></ol><p><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude documentation</a></p>
+<h2>本を1冊選ぶ</h2><p>明示的に選んだ本だけを共有します。初期設定では原文、保存済み翻訳、出典を1時間読み取れます。ハイライトやAI注釈の追加権限は初期状態でオフです。個人メモ、注釈への自分の返信、読書履歴は含まれません。端末内だけの本は利用できません。別の本はあとで接続できます。</p>
+<h2>許可を確認して取り消す</h2><p>Web では設定 → データ → AI アプリを接続、iOS では設定 → AI アプリを接続で、アプリ、本、権限を確認し、不要になった許可を取り消せます。権限の変更や期限切れの場合は元のアプリから再接続します。取り消しは後続の要求を止めますが、接続先が保存した内容は消せません。アプリ名は接続元が指定します。</p>
+<h2>質問してみる</h2><blockquote>許可した本から友情についての原文を数段落探し、本、章、原文への出典リンクを付けてください。</blockquote><p>接続は1冊の中を検索し、限られた段落を分けて読み取ります。本を一度に丸ごと送りません。この OAuth 接続では個人メモの検索はできません。</p>
+<details id="manual"><summary>手動設定</summary><p>サーバー URL: <code data-mcp-address>https://leafhour.com/api/mcp</code></p><button type="button" class="outline" data-mcp-copy data-success="コピーしました" data-failure="コピーできませんでした。URL を選択してコピーしてください。">URL をコピー</button><p data-mcp-copy-status role="status" aria-live="polite"></p>
+<details><summary>技術資料とローカルホスト</summary><p>上のリモート OAuth と下の手動許可は別の接続方法です。技術資料の権限は手動・ローカルホスト向けです。7日間の手動許可とリモート OAuth セッションは異なります。</p>  <p>リモート OAuth のみ：<code>reader_get_connection</code> で許可した本を確認します。<code>reader_add_highlight</code>、<code>reader_add_annotation</code>、<code>reader_get_annotations</code> には、それぞれ明示した権限が必要です。AI の説明を読者自身の言葉として保存しません。</p><h2 id="permissions">Agent に読ませる範囲を選びます。</h2>
   <div class="mcp-scroll" role="region" aria-label="権限の表、横にスクロール" tabindex="0"><table><thead><tr><th scope="col">権限</th><th scope="col">許可されること</th></tr></thead><tbody>
     <tr><th scope="row"><code>content</code></th><td>原文と保存済みの訳文、書籍情報、ページ分けされた章、その本内の検索。</td></tr>
     <tr><th scope="row"><code>notes</code></th><td>個別に許可した個人のコメントと質問。</td></tr>
@@ -54,6 +54,7 @@ READER_AGENT_TOKEN=&lt;your book-scoped grant&gt;
   <p>アダプタは音声ツールも公開していますが、ホスティング側の音声生成は有効になっていません。ローカルの音声は別途の設定と権限が必要で、生成にはプロバイダーの費用がかかる場合があります。MCP は現時点で本のアップロード、書庫全体の自動翻訳、通知の自動スケジュールは行いません。</p>
   <p>組み込みの読書アシスタントは読み取り専用の独自の境界を持ち、この外部 MCP の許可とは別物です。ホスティング側の処理詳細は<a href="/ja/privacy">プライバシーとデータの取り扱い</a>をご覧ください。</p>
   <p>正確なツール定義と現在のサービスの挙動は、<a href="https://github.com/getyak/leafhour/blob/main/server/mcp.mjs">アダプタのソース</a>、<a href="https://github.com/getyak/leafhour/blob/main/server/portal.mjs">サービスのルート</a>、<a href="https://github.com/getyak/leafhour/blob/main/docs/mcp-reading.md">本ごと権限の MCP 読み取り仕様</a>をご確認ください。このガイドは現在の実装を説明するもので、将来の機能ではありません。</p>
+</details></details>
 </article></main>
 <footer class="site-footer"><a href="/ja">Leafhour · Stay with a book.</a><a href="https://github.com/getyak/leafhour">ソースコード</a><a href="/ja/privacy">プライバシー</a><div class="home-languages" role="group" aria-label="表示言語"><a href="/mcp" lang="en" hreflang="en">English</a><a href="/zh-hans/mcp" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="/zh-hant/mcp" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a><a aria-current="true" href="/ja/mcp" lang="ja" hreflang="ja">日本語</a><a href="/library?settings=appearance" data-ui="ui.language.settings">表示言語の設定</a></div><a href="mailto:support@leafhour.com">お問い合わせ</a></footer>
 <!-- public-menu -->
