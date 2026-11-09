@@ -3,9 +3,40 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile, writeFile, mkdir, stat, symlink, rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 
 const temporary = async t => { const dir = await mkdtemp(path.join(os.tmpdir(), 'leafhour-ops-')); t.after(() => rm(dir, {recursive: true, force: true})); return dir; };
 const load = () => import('../operations.mjs');
+const runCli = (...args) => promisify(execFile)(process.execPath,
+  [fileURLToPath(new URL('../leafhourctl.mjs', import.meta.url)), ...args], {timeout: 5000});
+
+test('documented build checksum options reach the default dry-run without changing files', async t => {
+  const dir = await temporary(t), out = path.join(dir, 'build');
+  const {stdout} = await runCli('build', '--repo', dir, '--source-commit', 'a'.repeat(40),
+    '--out', out, '--node-archive', path.join(dir, 'node.tar.gz'), '--node-version', '22.23.2',
+    '--node-sha256', 'b'.repeat(64), '--caddy', path.join(dir, 'caddy'), '--caddy-sha256', 'c'.repeat(64));
+  assert.deepEqual(JSON.parse(stdout), {action: 'build', sourceCommit: 'a'.repeat(40), out, execution: 'requires --apply'});
+  await assert.rejects(stat(out), {code: 'ENOENT'});
+});
+
+test('CLI verifies the actual pinned manifest and still rejects a different checksum', async t => {
+  const {writeManifest} = await load(), dir = await temporary(t), sourceCommit = 'a'.repeat(40);
+  await writeFile(path.join(dir, 'server.mjs'), 'export {};');
+  await writeManifest(dir, {sourceCommit, target: 'darwin-arm64', protocol: 1, buildId: 'synthetic-cli-contract'});
+  const sha = createHash('sha256').update(await readFile(path.join(dir, 'manifest.json'))).digest('hex');
+  const args = ['verify', '--artifact', dir, '--expected-commit', sourceCommit, '--manifest-sha256'];
+  assert.deepEqual(JSON.parse((await runCli(...args, sha)).stdout), {verified: true, sourceCommit, buildId: 'synthetic-cli-contract'});
+  await assert.rejects(runCli(...args, '0'.repeat(64)), error => /Manifest digest mismatch/.test(error.stderr));
+});
+
+test('checksum option support retains named-option syntax checks', async () => {
+  for (const option of ['repo', '--node_sha256', '--node-sha256=value', '--Node-sha256']) {
+    await assert.rejects(runCli('build', option, 'value'), error => /Use named options only/.test(error.stderr));
+  }
+});
 
 test('Serve addition preserves every unrelated port, Funnel and unknown future setting', async t => {
   const {tailscaleAdd, tailscaleRemove} = await load();
