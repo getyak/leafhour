@@ -468,6 +468,7 @@ final class LibraryActivityTests: XCTestCase {
         XCTAssertEqual(model.accountShelf?.archivedBookIDs, ["hidden"])
         XCTAssertEqual(model.accountShelf?.pinnedBookIDs, ["recent"])
         XCTAssertEqual(model.cloudBooks.first?.readingStatus, .finished)
+        XCTAssertNil(model.continuingShelfItem, "A finished book stays recent but is not the current Continue Reading target")
         XCTAssertEqual(model.recentShelfItem?.id, "cloud:recent")
         XCTAssertNil(model.recentShelfItem?.local)
         XCTAssertNil(model.reader, "Refreshing account metadata must not auto-download or open a book")

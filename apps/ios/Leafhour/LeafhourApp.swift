@@ -876,8 +876,10 @@ final class LibraryModel {
         } catch { if marker == contextID { message = "暂时无法打开这本书：\(error.localizedDescription) 可在书籍详情中校验或修复。" } }
     }
 
-    var recentShelfItem: LibraryShelfItem? {
-        let items = LibraryPresentation.items(local: books, cloud: cloudBooks, snapshot: accountShelf, localArchivedIDs: localArchivedIDs, pendingActions: accountActions)
+    var recentShelfItem: LibraryShelfItem? { latestShelfItem(includingFinished: true) }
+    var continuingShelfItem: LibraryShelfItem? { latestShelfItem(includingFinished: false) }
+    private func latestShelfItem(includingFinished: Bool) -> LibraryShelfItem? {
+        let items = LibraryPresentation.items(local: books, cloud: cloudBooks, snapshot: accountShelf, localArchivedIDs: localArchivedIDs, pendingActions: accountActions).filter { includingFinished || $0.readingStatus != .finished }
         let candidates = items.map { item in ReadingRecency.Candidate(id: item.id, activityAt: ReadingRecency.maximum([item.cloud?.activityAt, item.local.flatMap { localActivity[$0.id] }])) }
         guard let recent = ReadingRecency.latest(candidates) else {
             guard let lastOpenedLocalID else { return nil }

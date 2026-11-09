@@ -2,8 +2,8 @@ import Foundation
 import LeafhourCore
 
 enum LibraryShelfFilter: String, CaseIterable {
-    case all, downloaded, unread, reading, finished, archived
-    var title: String { switch self { case .all: "全部"; case .downloaded: "已下载"; case .unread: "未读"; case .reading: "在读"; case .finished: "已读完"; case .archived: "已移除" } }
+    case all, reading, favorites, finished, downloaded, unread, archived
+    var title: String { switch self { case .all: "全部"; case .favorites: "收藏"; case .downloaded: "已下载"; case .unread: "未读"; case .reading: "在读"; case .finished: "已读完"; case .archived: "已移除" } }
 }
 
 enum LibraryShelfSort: String, CaseIterable {
@@ -124,6 +124,7 @@ enum LibraryPresentation {
         let search = normalized(query.trimmingCharacters(in: .whitespacesAndNewlines))
         result = result.filter {
             (filter == .archived ? $0.isArchived : !$0.isArchived)
+                && (filter != .favorites || pinnedIDs.contains($0.id))
                 && (filter != .downloaded || $0.isDownloaded)
                 && (filter != .unread || $0.readingStatus == .unread)
                 && (filter != .reading || $0.readingStatus == .reading)
