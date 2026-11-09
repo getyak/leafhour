@@ -6,6 +6,7 @@
       "production": true
     }
   },
+  "installCommand": "npm ci --no-audit --no-fund",
   "buildCommand": "npm run verify:hosted",
   "outputDirectory": "dist",
   "cleanUrls": true,

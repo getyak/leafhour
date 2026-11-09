@@ -176,7 +176,9 @@ test('resolved locations are recorded without credentials and classified by prov
 test('the checked-in evidence matches the frozen lockfile and records every third-party package',async()=>{
   const root=path.dirname(fileURLToPath(new URL('../package-lock.json',import.meta.url)));
   const result=await checkEvidence(root);
-  assert.deepEqual(result.problems.map(problem=>problem.code),[],'the checked-in report must be current and fully reviewed');
+  const diagnostics=result.problems.slice(0,6).map(({code,message})=>({code,message}));
+  assert.deepEqual(result.problems.map(problem=>problem.code),[],
+    'the checked-in report must be current and fully reviewed: '+JSON.stringify(diagnostics));
   const lockBytes=await readFile(path.join(root,'package-lock.json'));
   const lock=JSON.parse(lockBytes.toString('utf8'));
   const entries=Object.keys(lock.packages).filter(lockPath=>lockPath!=='');
