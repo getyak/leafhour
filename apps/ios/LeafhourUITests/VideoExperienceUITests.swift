@@ -3096,6 +3096,12 @@ final class VideoExperienceUITests: XCTestCase {
         XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         XCTAssertEqual(try settledOriginalBand(), second, "A horizontal swipe reaches the same next screen as a tap")
         coldRelaunch()
+        // Cached shelf-first startup superseded automatic reader presentation
+        // in d7a306ef. Continue the exact book, then verify its saved source.
+        let resume = app.buttons["继续阅读，" + translatedTitle]
+        require(resume, timeout: 25)
+        XCTAssertFalse(reader.exists, "Cold startup keeps the explicit shelf continuation choice")
+        resume.tap()
         require(reader, timeout: 25)
         XCTAssertFalse(app.staticTexts["另一台设备更新了阅读位置"].exists)
         XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
