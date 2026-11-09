@@ -21,3 +21,7 @@ New records carry explicit web/iOS provenance through normal reading, offline ou
 ## Delivery and runtime boundaries
 
 PR CI and merge are tracked independently. A read of `https://leafhour.com/release.json` during this work returned `sourceCommit=a1a51e02387073ef68e3a16b4746789cff0aad12`, so the new server projection was not yet live. Existing servers remain readable; absent platform/interval information stays unknown rather than being added or relabeled. Production deployment, real-account continuity, Apple/TestFlight and physical-device acceptance remain separate from these synthetic checks.
+
+## CI follow-up
+
+The first web CI job stopped at the deterministic copy-export guard: new client-platform fields changed literal candidate locations/counts. Regenerated the tracked inventory and candidate CSV with the repository exporter; no reviewed-copy, debt, allowance or product strings were changed. A second local export produced the same bytes. Full remote CI remains the merge gate.
