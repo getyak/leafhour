@@ -78,10 +78,10 @@ async function runPrepare(options={}) {
     },
   },actions:{
     listWorkflowRuns:async args=>{bounded(args);assert.equal(args.workflow_id,'ci.yml');assert.equal(args.head_sha,headSha);assert.equal(args.event,'push');return {data:{workflow_runs:options.manualCIRuns??[currentCIRun]}};},
-    listWorkflowRunArtifacts:async args=>{bounded(args);assert.equal(args.run_id,100);return {data:{artifacts:[artifact]}};},
-    downloadArtifact:async args=>{bounded(args);assert.equal(args.artifact_id,500);assert.equal(args.archive_format,'zip');return {data:options.archiveBytes??archive};},
-    getWorkflowRun:async args=>{bounded(args);assert.ok([99,100].includes(args.run_id));return {data:args.run_id===100?sourceRun:receiptCIRun};},
-  }},paginate:async (method,args)=>{assert.equal(method,github.rest.actions.listWorkflowRuns);bounded(args);assert.equal(args.workflow_id,'release-ios.yml');assert.equal(args.branch,'main');assert.equal(args.status,'success');return [sourceRun];}};
+    listWorkflowRunArtifacts:async args=>{bounded(args);if(options.artifactsByRun?.[args.run_id]){const artifacts=options.artifactsByRun[args.run_id];return {data:{artifacts,total_count:artifacts.length}};}assert.equal(args.run_id,100);return {data:{artifacts:[artifact],total_count:options.totalArtifactCount??1}};},
+    downloadArtifact:async args=>{bounded(args);assert.equal(args.archive_format,'zip');if(options.archivesById?.[args.artifact_id])return {data:options.archivesById[args.artifact_id]};assert.equal(args.artifact_id,500);return {data:options.archiveBytes??archive};},
+    getWorkflowRun:async args=>{bounded(args);if(options.runsById?.[args.run_id])return {data:options.runsById[args.run_id]};assert.ok([99,100].includes(args.run_id));return {data:args.run_id===100?sourceRun:receiptCIRun};},
+  }},paginate:async (method,args)=>{assert.equal(method,github.rest.actions.listWorkflowRuns);bounded(args);assert.equal(args.workflow_id,'release-ios.yml');assert.equal(args.branch,'main');assert.equal(args.status,undefined,'do not depend on the delayed server-side success index');return [sourceRun,...(options.successfulRuns??[]),...(options.originalRuns??[])];}};
   const context={repo:{owner:'getyak',repo:'leafhour'},payload:{repository:{full_name:repository},workflow_run:currentCIRun},eventName:'workflow_run',ref:'refs/heads/main',sha:headSha,runId:200,runNumber:300,...options.context};
   const outputs={},summaries=[];
   const summary={addHeading(){return this;},addRaw(value){summaries.push(value);return this;},async write(){}};
@@ -95,7 +95,8 @@ async function runPrepare(options={}) {
     let error;
     try {await prepare({github,context,core:{setOutput:(key,value)=>{outputs[key]=value;},summary},env});}catch(cause){error=cause;}
     const planExists=existsSync(join(directory,'release-plan.json'));
-    return {outputs,summaries,error,planExists,plan:planExists?JSON.parse(readFileSync(join(directory,'release-plan.json'),'utf8')):undefined};
+    return {outputs,summaries,error,planExists,plan:planExists?JSON.parse(readFileSync(join(directory,'release-plan.json'),'utf8')):undefined,
+      versionBaseline:existsSync(join(directory,'apple-version-baseline.json'))?JSON.parse(readFileSync(join(directory,'apple-version-baseline.json'),'utf8')):undefined};
   }finally{
     process.chdir(previous);
     rmSync(directory,{recursive:true,force:true});
@@ -138,6 +139,45 @@ test('an explicitly requested manual version override must still be a semantic s
   assertDecision(await runPrepare({context,env}),true,'0.2.0');
   const stale=await runPrepare({context,env:{...env,VERSION_OVERRIDE:'0.1.0'}});
   assert.ok(stale.error);assert.equal(stale.planExists,false);
+});
+
+function runnerLossRecovery({originalSha=otherSha}={}) {
+  const original={id:150,head_sha:originalSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',conclusion:'failure',path:'.github/workflows/release-ios.yml',event:'workflow_run'};
+  const ci={...original,id:149,path:'.github/workflows/ci.yml',event:'push',conclusion:'success'};
+  const observationRun={...original,id:151,head_sha:headSha,event:'workflow_dispatch',conclusion:'success'};
+  const plan={repository,...identity,commitSha:originalSha,version:'0.1.1',buildNumber:'301',runId:'150',ciRunId:'149'};
+  const apple={...identity,version:'0.1.1',buildNumber:'301',buildId:'build-recovered',uploadId:'upload-recovered',uploadState:'COMPLETE',processingState:'VALID'};
+  const make=(id,name,entry,value,run)=>{
+    const bytes=execFileSync('python3',['-c','import sys,io,zipfile; b=io.BytesIO(); z=zipfile.ZipFile(b,"w"); z.writestr(sys.argv[1],sys.stdin.buffer.read()); z.close(); sys.stdout.buffer.write(b.getvalue())',entry],{input:JSON.stringify(value),maxBuffer:65536});
+    return {artifact:{id,name,expired:false,size_in_bytes:bytes.length,digest:'sha256:'+createHash('sha256').update(bytes).digest('hex'),workflow_run:{id:run.id,head_sha:run.head_sha,head_branch:'main'}},bytes};
+  };
+  const p=make(600,'ios-release-plan','release-plan.json',plan,original),o=make(601,'ios-processing-observation','apple-validation.json',apple,observationRun);
+  return {successfulRuns:[observationRun],originalRuns:[original],runsById:{149:ci,150:original,151:observationRun},artifactsByRun:{150:[p.artifact],151:[o.artifact]},archivesById:{600:p.bytes,601:o.bytes}};
+}
+test('verified Apple recovery advances semantics without using its source to skip a documentation-only release',async()=>{
+  const result=await runPrepare({...runnerLossRecovery(),files:[docChange()],releaseConfig:{marketingVersion:'0.1.2',previousMarketingVersion:'0.1.1',changeType:'patch'}});
+  assertDecision(result,true,'0.1.2');
+  assert.equal(result.versionBaseline.kind,'verified-apple-version');assert.equal(result.versionBaseline.original.runId,'150');
+  assert.equal(result.versionBaseline.ipaSha256,undefined);
+});
+test('recovery cannot grant a same-version exemption even when its original source equals current main',async()=>{
+  const result=await runPrepare({...runnerLossRecovery({originalSha:headSha}),files:[docChange()]});
+  assert.match(result.error?.message??'',/trusted previous/);assert.equal(result.planExists,false);
+});
+test('a stale declared predecessor cannot ignore a newer verified Apple version',async()=>{
+  const result=await runPrepare({...runnerLossRecovery(),files:[docChange()],releaseConfig:{marketingVersion:'0.1.2',previousMarketingVersion:'0.1.0',changeType:'patch'}});
+  assert.ok(result.error);assert.equal(result.planExists,false);
+});
+test('a truncated artifact inventory cannot establish unique version evidence',async()=>{
+  const result=await runPrepare({...runnerLossRecovery(),totalArtifactCount:101});
+  assert.match(result.error?.message??'',/Incomplete.*inventory/);assert.equal(result.planExists,false);
+});
+test('a later old complete receipt cannot downgrade the highest verified marketing version',async()=>{
+  const source={id:80,head_sha:baseSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',conclusion:'success',path:'.github/workflows/release-ios.yml',event:'workflow_run'};
+  const ci={...source,id:79,path:'.github/workflows/ci.yml',event:'push'};
+  const receipt={schemaVersion:2,repository,...identity,commitSha:baseSha,ipaSha256:'b'.repeat(64),version:'0.2.0',buildNumber:'200',runId:'80',ciRunId:'79',apple:{...identity,version:'0.2.0',buildNumber:'200',buildId:'build-high',uploadId:'upload-high',uploadState:'COMPLETE',processingState:'VALID'}};
+  const bytes=receiptArchive(receipt),artifact={id:800,name:'ios-testflight-receipt',expired:false,size_in_bytes:bytes.length,digest:'sha256:'+createHash('sha256').update(bytes).digest('hex'),workflow_run:{id:80,head_sha:baseSha,head_branch:'main'}};
+  assertDecision(await runPrepare({successfulRuns:[source],runsById:{79:ci,80:source},artifactsByRun:{80:[artifact]},archivesById:{800:bytes},files:[change('apps/ios/Leafhour/ReaderScreen.swift')],releaseConfig:{marketingVersion:'0.2.1',previousMarketingVersion:'0.2.0',changeType:'patch'}}),true,'0.2.1');
 });
 
 for(const filename of [

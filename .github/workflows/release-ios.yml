@@ -72,6 +72,13 @@ jobs:
           path: release-plan.json
           if-no-files-found: error
           retention-days: 90
+      - name: Preserve independently verified Apple version evidence when recovery was needed
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-apple-version-baseline
+          path: apple-version-baseline.json
+          if-no-files-found: ignore
+          retention-days: 90
 
   archive-upload:
     name: Archive and upload to ASC on one ephemeral runner
