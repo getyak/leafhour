@@ -1066,19 +1066,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "eba810282e091fd72c646c5e3aed55b16efd27ab52e2f2f678ce47af3228e76d"
+        "sha256": "c337f2e68a1cfc11997db11a0f095d3aedff4548fb5554158abc237185bb3a99"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "a9fe8f673e6ad83cbf843d980248b57e0c002295c4e2d046b98ead0a3f9cb66e"
+        "sha256": "6c5d190e26656e45e7b42b0b0d47caa745bdd76d04ad312d810af16769bc79f6"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "3d424ae2e966cd9aa90b9d46e2b2a3f306526764aa23801470d695215d8a5d7d"
+        "sha256": "598ba35a10f69025112c7684cd43a51e2f14d78faf7ec1c5f32e6931c3ae7718"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "9a52632215b7c352ad2bb894ec25fa5b1a03d913d9b62199eb6aff99b36e0a22"
+        "sha256": "e6d4c782dccf1b75376f9e85b9a3b15b09594827881e33c79fa9f18d613e94ed"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1637,7 +1637,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "fd105312740b33a3cf060db23b0a159424c986538dc6c9fb8012b8ddcd1978b3"
+    "inputDigest": "d3ce4fe242ce7a09a42a4616af0b4010efaf1f8d7c9e1fd1de10adacba851764"
   },
   "locales": [
     "en",
@@ -27638,29 +27638,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 425,
           "column": 3,
-          "value": "Load the latest version",
-          "sha256": "62229388dafcef51565cc6162e5a7cdbce4bc7efe4a25887b2e00959641d65a9"
+          "value": "Load latest preferences",
+          "sha256": "286c41d5b98193e90cf8a7af84718b1753711748cc8d057ceee70cb398638cd0"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 424,
           "column": 3,
-          "value": "读取最新版本",
-          "sha256": "000eba8dd3df128d94d0e44dbbef75a8ca9a4759f43383c73b63eff63df306fb"
+          "value": "读取最新设置",
+          "sha256": "6752f208e10da1781841d75de444c5902dd5479e0dee1a0196dad82a065b5be2"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 424,
           "column": 3,
-          "value": "讀取最新版本",
-          "sha256": "1da22cb4c7cd6baa71dae4899400f4e1a510deacffc564222de2c772f6075ff4"
+          "value": "讀取最新設定",
+          "sha256": "c04e77e94b176879d3d71c5c71f0c098ec644a9c60179c901a7315498c987bfa"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 424,
           "column": 3,
-          "value": "最新版を読み込む",
-          "sha256": "13c1f3ec5765b2dbb617264df5683f4538a873873899f6d5d443e70a22adadf5"
+          "value": "最新の設定を読み込む",
+          "sha256": "239c94716a97a10e0d7bd6550fb82beaacc72f736925f891920e2c0a1f14d56f"
         }
       },
       "missingLocales": [],
@@ -27680,11 +27680,123 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "E",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 0,
+            "recordSha256": "09ae5f770dd6e4c038f92f99f3a01b942f2f16c974068d414130757a49bf2587"
+          },
+          "context": {
+            "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "286c41d5b98193e90cf8a7af84718b1753711748cc8d057ceee70cb398638cd0",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 4,
+            "recordSha256": "eae34a8ef94af9cb367bb80deb17e366d933b72bacc9cfba8c2184b14534dbb5"
+          },
+          "context": {
+            "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "6752f208e10da1781841d75de444c5902dd5479e0dee1a0196dad82a065b5be2",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 8,
+            "recordSha256": "38efb9e1ad861b314ff2b743ab4f446b37976a7ac2daa135e93089acfda29d18"
+          },
+          "context": {
+            "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "c04e77e94b176879d3d71c5c71f0c098ec644a9c60179c901a7315498c987bfa",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 12,
+            "recordSha256": "bc5c3aa70c8b879b6ce35e30391da9667d7b45c7cc73105030e5c0a3b4fe1de6"
+          },
+          "context": {
+            "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "239c94716a97a10e0d7bd6550fb82beaacc72f736925f891920e2c0a1f14d56f",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -27819,29 +27931,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 428,
           "column": 3,
-          "value": "Reading preferences were updated elsewhere. Your edits stay here; load the latest version to compare, then save again to confirm.",
-          "sha256": "c6a5cc11daed88c340907d27f708f32fb7f3b72687594bfbd7374ae665153f78"
+          "value": "Your reading preferences changed elsewhere. Your edits are kept here. Load the latest preferences, then review and save your choices.",
+          "sha256": "8ccd32189a5eb4ff65166634bccff242409e62a1e74e8145f649dbf0a2bb1921"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 427,
           "column": 3,
-          "value": "阅读习惯已在另一处更新。你改过的选择仍保留在这里；点“读取最新版本”核对后，再手动保存一次确认。",
-          "sha256": "f7fe15aec8cd697357bb44b0b9527a9a570781837026e3524771d18f1c0f04c2"
+          "value": "阅读习惯已在另一处更新。你改过的选择还在这里；请点“读取最新设置”核对后，再点“再次保存”。",
+          "sha256": "7705cde58317e28a13e757cebb7380cf38d2537183a60baa251e97a78838ca7c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 427,
           "column": 3,
-          "value": "閱讀習慣已在另一處更新。你改過的選擇仍保留在這裡；點「讀取最新版本」核對後，再手動保存一次確認。",
-          "sha256": "dfeb7e0eb2a01626fd81c36278d41e5cc04bb908e437ad33e828fb95765fb33c"
+          "value": "閱讀習慣已在另一處更新。你改過的選擇還在這裡；請點「讀取最新設定」核對後，再點「再次儲存」。",
+          "sha256": "db116be14ca80741c21aa40fc8912089fc6d3b8cb86b242f8e79bc32d154b99b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 427,
           "column": 3,
-          "value": "読書の好みは別の場所で更新されました。変更はここに残っています。最新版を読み込んで確認し、もう一度保存してください。",
-          "sha256": "9b435ac132737c0818ac264a14e9c35d8bbf96034244b1ec57930f695ab70daf"
+          "value": "設定が別の場所で更新されています。この画面での変更は残っています。最新の設定を読み込み、内容を確認して、もう一度保存してください。",
+          "sha256": "ea82f98b0cf37910cf8c07bd4c92190ad19fa4517eef1b4b58f33443cc84ea0b"
         }
       },
       "missingLocales": [],
@@ -27861,11 +27973,123 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "E",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 1,
+            "recordSha256": "5aa6b4b5db89e5d078161e738beb63884a0a3b719a503ee653887472232e0f78"
+          },
+          "context": {
+            "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "8ccd32189a5eb4ff65166634bccff242409e62a1e74e8145f649dbf0a2bb1921",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 5,
+            "recordSha256": "9e394e76deab688344d22a98e0c6bb70a2fef75c3ff7b88dfae4158edc10f846"
+          },
+          "context": {
+            "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "7705cde58317e28a13e757cebb7380cf38d2537183a60baa251e97a78838ca7c",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 9,
+            "recordSha256": "30a7990db7c70ae276dfc509312ef6bb70c4d7ab68bfd8bf9db2c224fba929d4"
+          },
+          "context": {
+            "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "db116be14ca80741c21aa40fc8912089fc6d3b8cb86b242f8e79bc32d154b99b",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 13,
+            "recordSha256": "fdb6fcf0339f7dde7eb9cdc1e9f2bd902a96d1db916b59ce4d4a6e2d4e528a8f"
+          },
+          "context": {
+            "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "ea82f98b0cf37910cf8c07bd4c92190ad19fa4517eef1b4b58f33443cc84ea0b",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -27984,29 +28208,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 431,
           "column": 3,
-          "value": "The latest version is loaded. Your edits stay here; save again to confirm.",
-          "sha256": "0c7cdd001e11d88f26b4bc54574a25d109152970019f83f79fa208456f01936d"
+          "value": "Latest preferences loaded. Your edits are kept here. Choose Save again to save them.",
+          "sha256": "3c2414f79fa665c10bc969cf5e9c38c91deb3c9e3e665b8a6ced882d062cc572"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 430,
           "column": 3,
-          "value": "已读取最新版本。你改过的选择仍保留在这里，请再手动保存一次确认。",
-          "sha256": "754a9ceced9c44eb5d382f33601248006319daf009278edc0882b0d054582e9c"
+          "value": "已读取最新设置。你改过的选择还在这里，核对后请点“再次保存”。",
+          "sha256": "3387c941fe20b4a137445599a9d7f4d954da577b6efc3104c3075323a21e5f6c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 430,
           "column": 3,
-          "value": "已讀取最新版本。你改過的選擇仍保留在這裡，請再手動保存一次確認。",
-          "sha256": "6be1502f6f74d1797330e30e365c249af1ceec208a0a1aed5b958389e7d73d67"
+          "value": "已讀取最新設定。你改過的選擇還在這裡，核對後請點「再次儲存」。",
+          "sha256": "fc9614c1f734863efc99d42814fc1903840cfff576a195885913e83408bec846"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 430,
           "column": 3,
-          "value": "最新版を読み込みました。変更はここに残っています。もう一度保存して確認してください。",
-          "sha256": "9fdc7f9058e201def786d5bb4a7b1140f23ce6f67d5eee6eda472a908803cc6f"
+          "value": "最新の設定を読み込みました。この画面での変更は残っています。内容を確認して、もう一度保存してください。",
+          "sha256": "1fb7b20652255664001d2b446205cb8adb68e65c335285e1c263c1e8a2cfdec5"
         }
       },
       "missingLocales": [],
@@ -28026,11 +28250,123 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "E",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 2,
+            "recordSha256": "7541e36463aac2f326649d21791182711ccedfccfd853b0756dc66acbdc79954"
+          },
+          "context": {
+            "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "3c2414f79fa665c10bc969cf5e9c38c91deb3c9e3e665b8a6ced882d062cc572",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 6,
+            "recordSha256": "1a6d2ae2fb4ba12ad7c2b4d752aebb8d5b928652bbfb1203537c45e83c8549a5"
+          },
+          "context": {
+            "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "3387c941fe20b4a137445599a9d7f4d954da577b6efc3104c3075323a21e5f6c",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 10,
+            "recordSha256": "693e5c6f9c2300121fc6ce22efa0c8f8410f5b3c1a2da6466763678ffe8f46bf"
+          },
+          "context": {
+            "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "fc9614c1f734863efc99d42814fc1903840cfff576a195885913e83408bec846",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 14,
+            "recordSha256": "5b09d3cd6bc30c980c453193ffb5bfe626708f68a6595cc4cbffa291e77b6111"
+          },
+          "context": {
+            "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "1fb7b20652255664001d2b446205cb8adb68e65c335285e1c263c1e8a2cfdec5",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -28041,29 +28377,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 432,
           "column": 3,
-          "value": "The latest version could not load. Your choices stay here.",
-          "sha256": "380425e16e59ddca946b1f2c1f2454176d3a13d3ebeb7f7445515d6c81efb629"
+          "value": "The latest preferences could not be loaded. Your edits are kept here; try loading again.",
+          "sha256": "2e1b47319e6a98bdaa358504d6be4c782a765a9923a654bc8ecd1b98ca160936"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 431,
           "column": 3,
-          "value": "最新版本暂时无法读取，你的选择仍保留在这里。",
-          "sha256": "081592c69e9001f3da880eee953b7f666febaa324d594731b840afa831fbf2e0"
+          "value": "暂时无法读取最新设置，你改过的选择还在这里。",
+          "sha256": "7da88db4e1231ececfceeeccff8ce53d1724ef4f5c561bf117259c5ff0d3c444"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 431,
           "column": 3,
-          "value": "最新版本暫時無法讀取，你的選擇仍保留在這裡。",
-          "sha256": "07d3b8d29229f8aa765604a137081c8cae5356c86981ac2a0898199eb1ab5861"
+          "value": "暫時無法讀取最新設定，你改過的選擇還在這裡。",
+          "sha256": "5c109c659cba085e3200d52bfe65d44374587433a8d15108a1a3d4fccdc5456e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 431,
           "column": 3,
-          "value": "最新版を読み込めませんでした。選択はここに残っています。",
-          "sha256": "9bd46f7635eef8c27fb6ef53564d3f3e0153f0609dabe87280c76433e83a838e"
+          "value": "最新の設定を読み込めませんでした。この画面での変更は残っています。",
+          "sha256": "be94a842b89fd26c54e192326625feca852e26be90d360e87c5e442aba3d0678"
         }
       },
       "missingLocales": [],
@@ -28083,11 +28419,123 @@
         }
       ],
       "review": {
-        "state": "unreviewed",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
+        "state": "reviewed",
+        "by": "agent",
+        "classification": "E",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+        "decision": "preserve",
+        "scope": "delivered wording and bound source context; no human-language or current-browser acceptance"
+      },
+      "localeReviews": {
+        "en": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 3,
+            "recordSha256": "7aee5c6fe642ef5ee8a8ed47c161ec6b222a63fa349dd41f1c469e2ebb98e7d3"
+          },
+          "context": {
+            "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "2e1b47319e6a98bdaa358504d6be4c782a765a9923a654bc8ecd1b98ca160936",
+          "file": "app/ui-catalogs/en.mjs"
+        },
+        "zh-Hans": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 7,
+            "recordSha256": "1784c1542dfa22b67d9b156fbeba33deb0a7ee3adff3fc35056ac8e58baa2fc6"
+          },
+          "context": {
+            "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "7da88db4e1231ececfceeeccff8ce53d1724ef4f5c561bf117259c5ff0d3c444",
+          "file": "app/ui-catalogs/zh-Hans.mjs"
+        },
+        "zh-Hant": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 11,
+            "recordSha256": "646bf58a6d5c719f0862db0b9aa3a433d28afda996a8e01399de1bd960294fd7"
+          },
+          "context": {
+            "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "5c109c659cba085e3200d52bfe65d44374587433a8d15108a1a3d4fccdc5456e",
+          "file": "app/ui-catalogs/zh-Hant.mjs"
+        },
+        "ja": {
+          "state": "reviewed",
+          "by": "agent",
+          "surface": "Settings > Reading preferences > conflict recovery",
+          "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+          "classifications": [
+            "E"
+          ],
+          "decision": "rewrite",
+          "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save.",
+          "evidence": {
+            "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+            "index": 15,
+            "recordSha256": "e3be2ddc27d0c9cd0bc943af6a9e14dde7cb6f0e5f8e62f03f097c5336706fad"
+          },
+          "context": {
+            "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+            "files": [
+              {
+                "file": "app/library-reading-preferences.mjs",
+                "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+              }
+            ]
+          },
+          "valueSha256": "be94a842b89fd26c54e192326625feca852e26be90d360e87c5e442aba3d0678",
+          "file": "app/ui-catalogs/ja.mjs"
+        }
       }
     },
     {
@@ -339948,8 +340396,8 @@
     "itemsComplete": 2516,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
-    "reviewedItems": 13,
-    "unreviewedItems": 2503,
+    "reviewedItems": 17,
+    "unreviewedItems": 2499,
     "candidates": 7328,
     "candidatesUnreviewed": 7327,
     "candidatesProtected": 140,
@@ -339957,8 +340405,8 @@
     "dynamicConsumers": 4397,
     "consumerReferences": 2184,
     "keysWithoutStaticConsumers": 1356,
-    "reviewedLocaleValues": 52,
-    "unreviewedLocaleValues": 10012,
+    "reviewedLocaleValues": 68,
+    "unreviewedLocaleValues": 9996,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
@@ -340860,7 +341308,7 @@
     ],
     "registry": {
       "file": "docs/copy/copy-ledger.json",
-      "sha256": "94e1ff5d5b885f45ed2f58fec31695c5156003fbe58caeed6f059dc8fd8581b4"
+      "sha256": "3467daf4264714c4495193c8b4b7e057c6021b1830b63329d7d046fea1814d46"
     }
   }
 }
