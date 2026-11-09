@@ -149,9 +149,9 @@ jobs:
       run:
         shell: bash
     # Explicit Intel pool avoids the documented arm64 capacity abandonment.
-    # The app below still builds the arm64 iOS Simulator target.
+    # Match the Simulator host architecture so the test step reuses this build.
     runs-on: macos-15-intel
-    # Cold arm64 and Intel simulator builds must finish before card assertions.
+    # Keep the existing bound; build and tests share one architecture.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -167,7 +167,7 @@ jobs:
           swift test --package-path apps/ios/LeafhourCore --scratch-path "$RUNNER_TEMP/leafhour-swift" --jobs 2 2>&1 | tee "$RUNNER_TEMP/leafhour-core.log"
       - name: Build native iOS app without Apple account or signing
         run: |
-          xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme Leafhour -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -jobs 2 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/leafhour-ios.log"
+          xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme Leafhour -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -jobs 2 ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/leafhour-ios.log"
       - name: Verify selected-content cards on an isolated simulator
         run: |
           export LEAFHOUR_CI_IOS_SDK_VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
@@ -182,7 +182,7 @@ jobs:
           trap 'xcrun simctl delete "$SIMULATOR_ID"' EXIT
           xcrun simctl boot "$SIMULATOR_ID"
           xcrun simctl bootstatus "$SIMULATOR_ID" -b
-          xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme LeafhourShareCards -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -resultBundlePath "$RUNNER_TEMP/leafhour-share.xcresult" -jobs 2 CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:LeafhourShareCardTests/BookShareCardTests test 2>&1 | tee "$RUNNER_TEMP/leafhour-share.log"
+          xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme LeafhourShareCards -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -resultBundlePath "$RUNNER_TEMP/leafhour-share.xcresult" -jobs 2 ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:LeafhourShareCardTests/BookShareCardTests test 2>&1 | tee "$RUNNER_TEMP/leafhour-share.log"
       - name: Preserve native validation evidence
         if: always()
         uses: actions/upload-artifact@v4

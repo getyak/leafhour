@@ -22,3 +22,11 @@ The final integration includes GET-470, GET-471, GET-473 and the GET-459 journal
 The first combined App run exposed seven failed assertions in five existing journal tests. GET-459 corrects the signed-out Web scope and simultaneous local/cloud failure presentation; its fixtures now declare valid platform projections. The final complete run above includes that correction. Interrupted or lock-expired earlier native attempts are not counted as passes. No physical-device or external voice-provider acceptance is inferred from these Simulator results.
 
 Reading and listening both validate a retained listening checkpoint against the current viewport. An accepted newer opening anchor therefore does not restore an older listening checkpoint from a different viewport.
+
+
+The integration also includes the GET-431 real-position mark transition and the bounded GET-202 first-use copy review. GET-202 remains incomplete: its twenty locale decisions do not represent the remaining catalogue review or the requested two-reader feedback. The complete App/UI suite figures above precede the small GET-431 transition; its targeted verification is recorded in the GET-431 evidence.
+
+
+The GET-459 standalone hosted run `42652300210` exhausted its 45-minute native job while compiling the second Simulator architecture; no card XCTest assertions ran. Its log shows a successful ARM64 generic build followed by a cold x86_64 app/dependency rebuild on the fixed Intel runner. The integrated workflow now uses the host Simulator architecture in both steps, retaining the same test selection, timeout, artifact capture and final gate. This is a code correction requiring fresh final-head CI, not a successful retry of that cancelled run. Local impact/gate tests passed 4/4; workflow lint and hosted results remain separate. GET-314's hourly publisher stays disabled as required by its existing handoff.
+
+Coverage change: the fixed Intel PR runner now validates x86_64 Simulator only; the redundant ARM64 Simulator compile is removed. The local native verification used ARM64, and the independent Release workflow still archives for generic physical iOS. These are separate evidence states.

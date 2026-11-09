@@ -1,10 +1,20 @@
 import SwiftUI
+import Foundation
 import AppIntents
 
 /// A page folded into a leaf, shared by the actual widget and native previews.
 struct ListeningReadingMark: View {
     let phase: ListeningActivityAttributes.Phase
     var island = true
+    var progress: Double? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    static func presentationOpacity(phase: ListeningActivityAttributes.Phase, progress: Double?, reduceMotion: Bool) -> Double {
+        guard phase == .playing else { return 0.82 }
+        guard !reduceMotion, let progress, progress.isFinite else { return 1 }
+        // WidgetKit animates actual data updates. The real spoken position
+        // gives the mark a quiet pulse without timers or synthetic progress.
+        return 0.92 + 0.08 * cos(min(1, max(0, progress)) * .pi * 6)
+    }
     var body: some View {
         ZStack {
             ReadingLeaf().fill(ListeningReadingPalette.accent(island: island))
@@ -13,7 +23,9 @@ struct ListeningReadingMark: View {
                 path.addQuadCurve(to: CGPoint(x: 20, y: 5), control: CGPoint(x: 11, y: 8))
             }.stroke(.white.opacity(0.65), style: StrokeStyle(lineWidth: 1, lineCap: .round))
         }.frame(width: 25, height: 25)
-            .opacity(phase == .playing ? 1 : 0.82)
+            .opacity(Self.presentationOpacity(phase: phase, progress: progress, reduceMotion: reduceMotion))
+            .animation(reduceMotion ? nil : .easeInOut(duration: 1.4), value: progress)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: phase)
             .accessibilityLabel("Leafhour")
     }
     private struct ReadingLeaf: Shape {
@@ -85,7 +97,7 @@ struct ListeningReadingSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                ListeningReadingMark(phase: state.phase, island: island)
+                ListeningReadingMark(phase: state.phase, island: island, progress: state.normalizedPassageProgress)
                 Text(heading).font(.callout.weight(.regular)).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel(heading)

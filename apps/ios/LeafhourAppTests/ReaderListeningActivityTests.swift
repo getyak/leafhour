@@ -16,6 +16,19 @@ import LeafhourCore
         XCTAssertNil(try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: legacy).normalizedPassageProgress)
     }
 
+    func testListeningMarkChangesWithRealPositionButStaysStillWhenMotionIsReducedOrPaused() throws {
+        func image(_ progress: Double?, phase: ListeningActivityAttributes.Phase = .playing) throws -> Data {
+            let content = ListeningReadingMark(phase: phase, progress: progress)
+                .frame(width: 40, height: 40).background(.black)
+            let renderer = ImageRenderer(content: content); renderer.scale = 2
+            return try XCTUnwrap(XCTUnwrap(renderer.uiImage).pngData())
+        }
+        XCTAssertNotEqual(try image(0), try image(0.5), "Real spoken positions produce different subtle mark frames")
+        XCTAssertEqual(ListeningReadingMark.presentationOpacity(phase: .playing, progress: 0, reduceMotion: true), ListeningReadingMark.presentationOpacity(phase: .playing, progress: 0.5, reduceMotion: true), "Reduce Motion keeps the mark visually steady")
+        XCTAssertEqual(try image(0, phase: .paused), try image(0.5, phase: .paused), "Paused playback never pulses with position changes")
+        XCTAssertEqual(try image(nil), try image(.nan), "An unknown position cannot manufacture animation")
+    }
+
     func testReadingActivityPreviewsAtNarrowAndAccessibilitySizes() throws {
         var state = ListeningActivityAttributes.ContentState(title: "A synthetic book", chapter: "掉进兔子洞", phase: .paused, speed: 1, elapsedOutputSeconds: 1)
         state.passageProgress = 0.42
