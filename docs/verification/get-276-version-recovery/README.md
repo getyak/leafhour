@@ -1,0 +1,20 @@
+# GET-276: version progression after a lost publishing runner
+
+The original 0.3.1 (123) release run `42679463211`, source `0ba2c882bf8b337679d9e2e9528263312ea144e4`, lost its hosted runner during the combined upload/confirmation step. GitHub reported `hosted runner lost communication`; job logs were unavailable (404). Archive/sign and local digest checking completed, but the full IPA receipt was never retained. This run remains failed.
+
+The existing read-only reconciliation `42689781046` independently confirmed app `6828101923`, bundle `com.cubxxw.reader`, version `0.3.1`, build `123`, Apple build/upload `5fd1f33a-9221-481d-bae3-77dac3ed62fb`, `COMPLETE / VALID`. Its bounded observation artifact digest and the original plan/CI provenance were verified locally. The separate `verified-apple-version` proof records both artifact edges, rather than claiming an unavailable IPA digest or successful original publication. No additional transport submission occurred.
+
+Read-only TestFlight audit `42690027857` returned `IN_BETA_TESTING` internally and `READY_FOR_BETA_SUBMISSION` externally. These raw states and group relationships do not establish installation or access for a particular tester.
+
+The new preparation path uses this distinct proof only for previous-version validation. Full receipt verification is unchanged. Recovery cannot drive source-equivalence skipping or a same-release exception. It still requires an older valid complete receipt, rejects missing or ambiguous original plans, checks exact identity/state and both archive digests, and compares versions semantically rather than by reconciliation date. Original build 123 is retained without re-archive, re-upload or renumbering.
+
+Local validation and hosted delivery are recorded separately below. The current recovery implementation has not yet been merged or used by a hosted successor release. GET-276 remains open for the original device installation and retained-data update acceptance.
+
+## Local verification
+
+- 266 Node release/prepare/access/signing/build-budget contracts passed, zero skips or failures. Recovery cases include both ZIP digests and allowlisted entries, source/CI/identity mismatches, terminal-original and successful-reconciliation requirements, ambiguous/missing plans, conflicting Apple IDs, semantic ordering and rejection of same-version or source-skip exemptions.
+- 326 Python iOS contracts passed. Shell syntax and diff whitespace checks passed. These host checks did not start a Simulator or submit any build.
+- The real original plan and reconciliation artifacts were read through the existing authenticated GitHub API and passed the new local validator. The resulting proof has no `ipaSha256` or successful-publication claim. Both artifact SHA-256 digests and original-source CI were checked independently.
+- The preceding PR candidate f340b96c passed all six hosted CI jobs on attempt 2. Its first attempt passed the native build and 18 card tests but failed to upload evidence because GitHub ArtifactService timed out; Core executed 478 with 2 optional skips and zero failures. That retry is not evidence for this additional recovery change, which needs its own final-head CI.
+
+Raw local logs and proof are retained outside the source tree. Physical-device installation, tester eligibility, external beta approval and retained-data update acceptance remain unrun.

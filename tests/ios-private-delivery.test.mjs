@@ -11,7 +11,7 @@ test('signed IPA stays on one ephemeral runner and is never uploaded to GitHub a
     assert.notEqual(job.permissions?.contents,'write');
     for(const step of job.steps)if(step.uses?.startsWith('actions/upload-artifact@')) {
       const paths=step.with.path.split('\n').filter(Boolean);
-      assert.ok(paths.every(path=>['release-plan.json','build/ios/testflight-receipt.json','build/ios/apple-validation.json'].includes(path)),`Only explicitly allowed non-sensitive JSON may leave the runner: ${paths}`);
+      assert.ok(paths.every(path=>['release-plan.json','apple-version-baseline.json','build/ios/testflight-receipt.json','build/ios/apple-validation.json'].includes(path)),`Only explicitly allowed non-sensitive JSON may leave the runner: ${paths}`);
     }
   }
   assert.equal(readFileSync('.github/workflows/release-ios.yml','utf8').includes('scripts/ios/finalize.mjs'),false);
