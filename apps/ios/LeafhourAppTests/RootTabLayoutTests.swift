@@ -3,7 +3,7 @@ import UIKit
 @testable import Leafhour
 
 @MainActor final class RootTabLayoutTests: XCTestCase {
-    func testHostedPageEndsAboveTheNativeMeasuredTabBar() throws {
+    func testHostedPageDrawsBehindTheBarAndReservesItsSafeActionArea() throws {
         for size in [CGSize(width: 402, height: 874), CGSize(width: 874, height: 402)] {
             let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal)
             pager.setViewControllers([UIViewController()], direction: .forward, animated: false)
@@ -12,8 +12,12 @@ import UIKit
             let window = UIWindow(windowScene: scene); window.frame = CGRect(origin: .zero, size: size)
             window.rootViewController = container; window.makeKeyAndVisible()
             window.layoutIfNeeded(); container.view.layoutIfNeeded(); container.view.layoutIfNeeded()
-            XCTAssertLessThanOrEqual(pager.view.frame.maxY, container.tabBar.frame.minY + 0.5,
-                                     "No hosted composer or selection action can extend into the bar's physical viewport")
+            XCTAssertEqual(pager.view.frame.maxY, container.view.bounds.maxY, accuracy: 0.5,
+                           "Book content must be able to draw behind transparent tabs")
+            XCTAssertGreaterThanOrEqual(pager.view.safeAreaInsets.bottom, container.tabBar.bounds.height - 0.5,
+                                        "Safe content and composers still remain above the bar")
+            XCTAssertEqual(container.tabBar.standardAppearance.selectionIndicatorTintColor?.cgColor.alpha ?? 0, 0,
+                           "UIKit treats nil and transparent selection indicators as no background")
             let measured = container.tabBar.sizeThatFits(CGSize(width: container.view.bounds.width, height: .greatestFiniteMagnitude)).height
             XCTAssertEqual(container.tabBar.bounds.height, ceil(measured), accuracy: 0.5,
                            "Reserve native fitting height, including its current safe area, instead of a fixed 49pt")
@@ -38,11 +42,11 @@ import UIKit
         XCTAssertEqual(container.tabBar.frame, nativeBarFrame)
         container.updateKeyboardOcclusion(CGRect(x: 0, y: 874, width: 402, height: 0))
         container.view.layoutIfNeeded()
-        XCTAssertEqual(pager.view.frame.maxY, container.tabBar.frame.minY, accuracy: 0.5)
+        XCTAssertEqual(pager.view.frame.maxY, container.view.bounds.maxY, accuracy: 0.5)
         XCTAssertEqual(container.tabBar.frame, nativeBarFrame)
         container.updateKeyboardOcclusion(nil)
         container.view.layoutIfNeeded()
-        XCTAssertEqual(pager.view.frame.maxY, container.tabBar.frame.minY, accuracy: 0.5)
+        XCTAssertEqual(pager.view.frame.maxY, container.view.bounds.maxY, accuracy: 0.5)
         window.isHidden = true
     }
 

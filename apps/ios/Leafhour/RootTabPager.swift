@@ -99,8 +99,8 @@ struct RootTabPager: UIViewControllerRepresentable {
     }
 }
 
-/// UIKit computes the real tab-bar height and gives every hosted page a physical viewport above it.
-/// SwiftUI safeAreaInset alone cannot communicate its reservation across separately hosted pages.
+/// Pages draw behind transparent native tabs; UIKit safe areas reserve their
+/// measured height for content and composers while keyboard geometry stays owned here.
 final class RootTabContainerController: UIViewController {
     let pager: UIPageViewController
     let tabBar = UITabBar()
@@ -121,17 +121,26 @@ final class RootTabContainerController: UIViewController {
         view.addSubview(pager.view); view.addSubview(tabBar)
         tabBar.items = [("书房", "books.vertical"), ("松鼠 AI", "leaf"), ("我的阅读", "book")].enumerated().map { index, item in
             let tab = UITabBarItem(title: item.0, image: UIImage(systemName: item.1), tag: index)
+            tab.selectedImage = UIImage(systemName: item.1, withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
             tab.accessibilityIdentifier = index == 1 ? "library-companion" : "root-tab-\(index)"
             return tab
         }
         tabBar.tintColor = UIColor(Color.leafInk)
-        let appearance = UITabBarAppearance(); appearance.configureWithDefaultBackground()
+        tabBar.isTranslucent = true; tabBar.backgroundColor = .clear
+        let appearance = UITabBarAppearance(); appearance.configureWithTransparentBackground()
+        appearance.backgroundColor = .clear; appearance.backgroundEffect = nil
+        appearance.selectionIndicatorTintColor = .clear
+        for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+            item.normal.iconColor = .label
+            item.selected.iconColor = UIColor(Color.leafInk)
+            item.selected.titleTextAttributes = [.foregroundColor: UIColor(Color.leafInk)]
+        }
         tabBar.standardAppearance = appearance; tabBar.scrollEdgeAppearance = appearance
         // Fitting is repeated after the bar enters its real window and receives its bottom safe area.
         barHeight = tabBar.heightAnchor.constraint(equalToConstant: tabBar.sizeThatFits(view.bounds.size).height)
-        // Prefer the tab edge when the keyboard is hidden. A keyboard can lift only the page,
-        // while the native bar stays in its normal viewport behind the system keyboard.
-        let preferredPageBottom = pager.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor)
+        // Drawing extends behind the glass; measured additional safe area keeps
+        // scroll content/actions above it. The keyboard still contracts the page.
+        let preferredPageBottom = pager.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         preferredPageBottom.priority = UILayoutPriority(999)
         keyboardLimit = pager.view.bottomAnchor.constraint(lessThanOrEqualTo: view.topAnchor, constant: view.bounds.height)
         NSLayoutConstraint.activate([
@@ -192,6 +201,11 @@ final class RootTabContainerController: UIViewController {
             frame = view.convert(inWindow, from: window)
         }
         keyboardLimit.constant = Self.availablePageHeight(bounds: view.bounds, keyboardFrame: frame)
+        let keyboardVisible = keyboardLimit.constant < view.bounds.height - 0.5
+        let reserved = keyboardVisible ? 0 : max(0, (barHeight?.constant ?? 0) - view.safeAreaInsets.bottom)
+        if abs(pager.additionalSafeAreaInsets.bottom - reserved) > 0.5 {
+            pager.additionalSafeAreaInsets.bottom = reserved
+        }
     }
     static func availablePageHeight(bounds: CGRect, keyboardFrame: CGRect?) -> CGFloat {
         guard let keyboardFrame, !keyboardFrame.isNull, !keyboardFrame.isInfinite,
