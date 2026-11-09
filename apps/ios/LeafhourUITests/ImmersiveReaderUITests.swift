@@ -48,6 +48,19 @@ final class ImmersiveReaderUITests: XCTestCase {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).press(forDuration: 1.2)
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
     }
+    private func expandListeningTray() {
+        let reveal = app.buttons["reader-listening-reveal"]
+        if reveal.exists && reveal.isHittable { reveal.tap() }
+        require(app.buttons["reader-listening-hide"])
+    }
+    private func scrollListeningTextUp(_ transcript: XCUIElement, above ceiling: CGFloat) {
+        let frame = transcript.frame
+        let startY = min(ceiling - 12, frame.maxY - 12) - frame.minY
+        XCTAssertGreaterThan(startY, 20, "An exposed strip of transcript must remain available for scrolling")
+        let origin = transcript.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: frame.width * 0.5, dy: startY)).press(forDuration: 0.01,
+            thenDragTo: origin.withOffset(CGVector(dx: frame.width * 0.5, dy: 8)), withVelocity: .fast, thenHoldForDuration: 0)
+    }
     func testReadingGuideShowsThreeDirectFollowUpsAndKeepsThemAfterAnAnswer() {
         open(title: "GET317 合成验收 · 双译")
         XCTAssertFalse(app.buttons["reader-reading-guide-open"].exists)
@@ -405,33 +418,29 @@ final class ImmersiveReaderUITests: XCTestCase {
     }
     func testListeningShowsParagraphComparisonAndCanHideControlsWithoutStoppingAudio() {
         open(title: "GET317 合成验收 · 双译"); wake(); app.buttons["reader-listen"].tap()
-        require(app.textViews["reader-listening-comparison"].firstMatch)
+        let transcript = app.scrollViews["reader-listening-transcript"]; require(transcript)
+        let comparison = transcript.textViews["reader-listening-comparison"].firstMatch; require(comparison)
         let toggle = app.buttons["reader-listening-comparison-toggle"]; require(toggle)
         XCTAssertEqual(toggle.value as? String, "开启")
-        toggle.tap(); XCTAssertFalse(app.textViews["reader-listening-comparison"].firstMatch.exists)
+        toggle.tap(); XCTAssertFalse(comparison.exists)
         XCTAssertFalse(app.buttons["暂停朗读"].exists, "Comparison must not autoplay")
-        toggle.tap(); require(app.textViews["reader-listening-comparison"].firstMatch)
-        capture("bilingual-listening")
-        let sentence = app.textViews.matching(NSPredicate(format: "identifier IN %@", ["reader-listening-sentence", "reader-listening-active-sentence"])).firstMatch; require(sentence)
-        sentence.tap(); require(app.buttons["暂停朗读"])
+        toggle.tap(); require(comparison)
+        let play = app.buttons["reader-speech-play"]; require(play); play.tap(); require(app.buttons["暂停朗读"])
+        let viewport = transcript.frame
+        expandListeningTray()
         app.buttons["reader-listening-hide"].tap()
-        require(app.buttons["reader-listening-mini-play"])
-        XCTAssertFalse(app.buttons["reader-speech-play"].exists)
-        capture("immersive-listening-hidden-controls")
-        app.buttons["reader-listening-expand"].tap(); require(app.buttons["reader-speech-play"])
-        let reveal = app.buttons["reader-listening-reveal"]; require(reveal, timeout: 10)
-        XCTAssertTrue(app.buttons["reader-speech-play"].isHittable, "Idle hides navigation only")
-        capture("listening-controls-hide-after-idle")
-        reveal.tap(); require(app.buttons["reader-speech-play"])
-        app.buttons["reader-speech-play"].tap(); require(app.buttons["继续朗读"])
-        app.buttons["展开"].tap(); require(app.navigationBars["段落对照"])
-        require(app.textViews["reader-listening-comparison"].firstMatch)
-        capture("expanded-comparison-frozen-source")
-        app.buttons["完成"].tap()
-        let text = app.textViews["reader-listening-active-sentence"].firstMatch
-        require(text); text.press(forDuration: 1.1)
+        require(app.buttons["reader-listening-reveal"])
+        XCTAssertTrue(play.isHittable)
+        XCTAssertEqual(play.label, "暂停朗读", "Contracting the tray must preserve playback")
+        XCTAssertEqual(transcript.frame, viewport, "The player is an overlay, not a resizing footer")
+        capture("contracted-bilingual-player")
+        app.buttons["reader-listening-reveal"].tap(); require(app.buttons["reader-contents"])
+        XCTAssertEqual(transcript.frame, viewport)
+        play.tap(); require(app.buttons["继续朗读"])
+        let text = app.textViews["reader-listening-active-sentence"].firstMatch; require(text)
+        text.press(forDuration: 1.1)
         XCTAssertTrue(app.menuItems.firstMatch.waitForExistence(timeout: 3) || app.buttons["复制"].exists || app.buttons["Copy"].exists, app.debugDescription)
-        capture("listening-native-selection")
+        capture("inline-comparison-native-selection")
     }
 
     func testReadingChapterButtonsReturnToThePreviousChapter() {
@@ -445,18 +454,72 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("explicit-chapter-navigation")
     }
 
-    func testApprovedPlayerKeepsComparisonAndPlaybackBelowTheTranscript() {
-        open(title: "GET317 合成验收 · 双译"); wake(); app.buttons["reader-listen"].tap()
-        let comparison = app.otherElements["reader-listening-comparison-region"]
-        let transport = app.otherElements["reader-listening-transport"]
-        let transcript = app.scrollViews["reader-listening-transcript"]
-        require(comparison); require(transport); require(transcript)
-        XCTAssertLessThanOrEqual(transcript.frame.maxY, comparison.frame.minY + 1)
-        XCTAssertLessThanOrEqual(comparison.frame.maxY, transport.frame.minY + 1)
-        transcript.swipeUp()
-        XCTAssertFalse(app.buttons["回到朗读"].exists)
-        XCTAssertTrue(app.buttons["reader-read"].firstMatch.exists)
-        capture("approved-player-comparison-and-transport")
+    func testListeningPairsShareTheTranscriptAndTrayDoesNotResizeIt() {
+        open(extra: ["--listening-design-preview"], title: "河畔的一天"); wake(); app.buttons["reader-listen"].tap()
+        let transcript = app.scrollViews["reader-listening-transcript"], tray = app.otherElements["reader-listening-player-tray"]
+        require(transcript); require(tray)
+        require(transcript.textViews["reader-listening-comparison"].firstMatch)
+        expandListeningTray()
+        let viewport = transcript.frame, expanded = tray.frame
+        XCTAssertGreaterThan(transcript.frame.maxY, tray.frame.minY, "Text continues behind the floating player")
+        app.buttons["reader-listening-hide"].tap(); require(app.buttons["reader-listening-reveal"])
+        XCTAssertLessThan(tray.frame.height, expanded.height)
+        XCTAssertLessThan(tray.frame.width, expanded.width)
+        XCTAssertLessThanOrEqual(app.frame.maxY - tray.frame.maxY, 70, "The compact player stays near the bottom")
+        XCTAssertEqual(transcript.frame, viewport)
+        app.buttons["reader-listening-reveal"].tap(); require(app.buttons["reader-contents"])
+        XCTAssertEqual(transcript.frame, viewport)
+        capture("floating-tray-expanded-inline-comparison")
+    }
+
+    func testExpandedTrayLetsTheFinalTranslationScrollAboveItAtLargeTypeAndInLandscape() {
+        open(extra: ["--listening-design-preview", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], title: "河畔的一天")
+        wake(); app.buttons["reader-listen"].tap()
+        let transcript = app.scrollViews["reader-listening-transcript"], tray = app.otherElements["reader-listening-player-tray"]
+        require(transcript); require(tray)
+        app.buttons["reader-speech-play"].tap(); require(app.buttons["暂停朗读"])
+        app.buttons["reader-speech-play"].tap(); require(app.buttons["继续朗读"])
+        let last = transcript.textViews.matching(NSPredicate(format: "identifier == %@ AND value CONTAINS %@", "reader-listening-comparison", "这条路她走过许多次")).firstMatch
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            let hide = app.buttons["reader-listening-hide"]
+            if hide.exists && hide.isHittable { hide.tap() }
+            require(app.buttons["reader-listening-reveal"])
+            XCTAssertEqual(app.buttons["reader-speech-play"].label, "继续朗读")
+            for _ in 0..<24 {
+                // The scroll view extends behind the tray. Start on exposed
+                // text so the gesture scrolls, rather than dragging the tray.
+                let locate = app.buttons["reader-listening-locate"]
+                let ceiling = locate.exists ? min(tray.frame.minY, locate.frame.minY) : tray.frame.minY
+                scrollListeningTextUp(transcript, above: ceiling)
+                if last.exists && locate.exists && last.frame.maxY < locate.frame.minY - 8 { break }
+            }
+            let reveal = app.buttons["reader-listening-reveal"]
+            if reveal.exists && reveal.isHittable { reveal.tap() }
+            require(app.buttons["reader-listening-hide"])
+            require(last)
+            let locate = app.buttons["reader-listening-locate"]; require(locate)
+            // Expansion adds scrollable clearance without moving the current
+            // text. The user can then scroll the newly exposed tail distance.
+            for _ in 0..<4 where last.frame.maxY > locate.frame.minY - 8 {
+                scrollListeningTextUp(transcript, above: locate.frame.minY)
+            }
+            XCTAssertLessThanOrEqual(last.frame.maxY, locate.frame.minY - 8, "The final translation must clear the whole overlay, including return to narration")
+            capture(orientation == .portrait ? "last-translation-large-type" : "last-translation-large-type-landscape")
+        }
+    }
+
+    func testChapterInteractionRestartsTheTrayIdleInterval() {
+        open(extra: ["--listening-design-preview"], title: "河畔的一天"); wake(); app.buttons["reader-listen"].tap()
+        require(app.buttons["reader-speech-next-chapter"])
+        _ = XCTWaiter.wait(for: [expectation(description: "Near the first quiet interval")], timeout: 3)
+        app.buttons["reader-speech-next-chapter"].tap()
+        _ = XCTWaiter.wait(for: [expectation(description: "The original interval has elapsed")], timeout: 3)
+        XCTAssertTrue(app.buttons["reader-contents"].isHittable, "A chapter action must start a fresh quiet interval")
+        require(app.buttons["reader-listening-reveal"], timeout: 8)
+        XCTAssertTrue(app.buttons["reader-speech-play"].isHittable)
+        XCTAssertFalse(app.buttons["暂停朗读"].exists)
+        capture("idle-after-chapter-interaction")
     }
 
     func testReadingControllerHasChapterAndPageTranslationActions() {
@@ -483,7 +546,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         let selected = chapter.label
         XCTAssertTrue(selected.contains("2"), selected)
         app.buttons["reader-speech-play"].tap()
-        let status = app.staticTexts["reader-listening-playback-status"]
+        let status = app.buttons["reader-speech-play"]
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (status.value as? String)?.contains("正在朗读") == true }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
         XCTAssertEqual(chapter.label, selected)
@@ -493,7 +556,7 @@ final class ImmersiveReaderUITests: XCTestCase {
     func testListeningContinuesInBackgroundWithSystemMediaArtwork() {
         open(); wake(); app.buttons["reader-listen"].tap(); require(app.buttons["reader-speech-play"])
         app.buttons["reader-speech-play"].tap()
-        let status = app.staticTexts["reader-listening-playback-status"]
+        let status = app.buttons["reader-speech-play"]
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (status.value as? String)?.contains("正在朗读") == true }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
         let before = status.value as? String
@@ -513,7 +576,7 @@ final class ImmersiveReaderUITests: XCTestCase {
     func testControlCenterPublishesListeningIdentityWhenSystemControlsAreAvailable() throws {
         open(); wake(); app.buttons["reader-listen"].tap(); require(app.buttons["reader-speech-play"])
         app.buttons["reader-speech-play"].tap()
-        let status = app.staticTexts["reader-listening-playback-status"]
+        let status = app.buttons["reader-speech-play"]
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (status.value as? String)?.contains("正在朗读") == true }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
         XCUIDevice.shared.press(.home)
@@ -534,10 +597,10 @@ final class ImmersiveReaderUITests: XCTestCase {
     func testListeningActivityPausesResumesAndEndsWithoutOpeningTheApp() {
         open(); wake(); app.buttons["reader-listen"].tap(); require(app.buttons["reader-speech-play"])
         app.buttons["reader-speech-play"].tap()
-        let status = app.staticTexts["reader-listening-playback-status"]
+        let status = app.buttons["reader-speech-play"]
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (status.value as? String)?.contains("正在朗读") == true }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
-        require(app.buttons["reader-listening-stop"])
+        XCTAssertEqual(app.buttons["reader-speech-play"].label, "暂停朗读")
         XCUIDevice.shared.press(.home)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).press(forDuration: 0.1,
@@ -589,18 +652,20 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.buttons["reader-speech-play"])
         let ids = ["reader-listening-comparison-region", "reader-listening-missing-comparison", "reader-listening-comparison-toggle"]
         XCTAssertEqual(app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN %@", ids)).count, 0, app.debugDescription)
-        let source = app.scrollViews["reader-listening-transcript"], transport = app.otherElements["reader-listening-transport"]
-        XCTAssertLessThanOrEqual(transport.frame.minY - source.frame.maxY, 24)
+        let source = app.scrollViews["reader-listening-transcript"], tray = app.otherElements["reader-listening-player-tray"]
+        XCTAssertGreaterThan(source.frame.maxY, tray.frame.minY, "Source-only listening has no reserved translation or footer viewport")
         capture("listening-source-only-no-empty-translation")
     }
 
     func testLocateReturnsToTheLiveSentenceWithoutPausingPlayback() {
         open(); wake(); app.buttons["reader-listen"].tap(); require(app.buttons["reader-speech-play"])
         app.buttons["reader-speech-play"].tap()
-        let status = app.staticTexts["reader-listening-playback-status"]
+        let status = app.buttons["reader-speech-play"]
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (status.value as? String)?.contains("正在朗读") == true }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
-        app.scrollViews["reader-listening-transcript"].swipeUp()
+        let transcript = app.scrollViews["reader-listening-transcript"]
+        transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.01,
+            thenDragTo: transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)), withVelocity: .fast, thenHoldForDuration: 0)
         let locate = app.buttons["reader-listening-locate"]; require(locate); locate.tap()
         require(app.buttons["暂停朗读"])
         XCTAssertTrue((status.value as? String)?.contains("正在朗读") == true)
@@ -690,7 +755,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.otherElements["reader-listening-portrait"])
         let play = app.buttons["reader-speech-play"]; require(play)
         XCTAssertFalse(app.buttons["暂停朗读"].exists)
-        app.buttons["reader-listening-settings"].tap()
+        app.buttons["reader-listening-speed-open"].tap()
         let speed = app.sliders["reader-speech-speed"]; require(speed)
         speed.adjust(toNormalizedSliderPosition: 1)
         app.buttons["设为5倍"].tap()
@@ -708,7 +773,8 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("listening-portrait")
         play.tap(); require(app.buttons["继续朗读"])
         XCUIDevice.shared.orientation = .landscapeLeft
-        require(app.otherElements["reader-listening-landscape"])
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        require(app.otherElements["reader-listening-player-tray"])
         XCTAssertTrue(play.isHittable)
         capture("listening-landscape")
         XCUIDevice.shared.press(.home); app.activate()
@@ -1163,33 +1229,27 @@ final class ImmersiveReaderUITests: XCTestCase {
     }
 
     func testListeningNavigationSleepsButPlayerStaysAvailable() {
-        open(title: "GET317 合成验收 · 双译"); wake(); app.buttons["reader-listen"].tap()
+        open(extra: ["--listening-design-preview"], title: "河畔的一天"); wake(); app.buttons["reader-listen"].tap()
         let play = app.buttons["reader-speech-play"]; require(play); play.tap()
         let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            !self.app.buttons["reader-contents"].isHittable
+            self.app.buttons["reader-listening-reveal"].exists && !self.app.buttons["reader-contents"].isHittable
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 10), .completed)
         XCTAssertTrue(play.isHittable)
         XCTAssertFalse(app.buttons["reader-ai"].exists)
-        app.buttons["reader-listening-reveal"].tap()
+        app.buttons["reader-listening-reveal"].tap(); require(app.buttons["reader-ai"])
         app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
         app.buttons["reader-chat-return"].tap(); require(play)
         XCTAssertEqual(play.label, "暂停朗读", "Opening and closing a reply preserves live playback")
-        capture("quiet-before-player-collapse")
-        app.buttons["reader-listening-hide"].tap()
-        capture("quiet-after-player-collapse")
-        let mini = app.buttons["reader-listening-mini-play"]; require(mini)
-        XCTAssertTrue(mini.isHittable)
-        mini.tap()
-        XCTAssertEqual(mini.label, "继续朗读")
-        XCTAssertFalse(play.exists)
-        app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
-        app.buttons["reader-chat-return"].tap(); require(mini)
-        XCTAssertEqual(mini.label, "继续朗读")
-        XCTAssertFalse(play.exists, "Opening a reply must preserve an explicitly folded player")
-        app.buttons["reader-listening-expand"].tap(); require(play)
+        expandListeningTray()
+        app.buttons["reader-listening-hide"].tap(); require(app.buttons["reader-listening-reveal"])
+        XCTAssertTrue(play.isHittable); play.tap()
         XCTAssertEqual(play.label, "继续朗读")
-        capture("quiet-ai-listening-player")
+        XCTAssertFalse(app.buttons["reader-ai"].exists, "The contracted player leaves secondary actions in its expanded tray")
+        app.buttons["reader-listening-reveal"].tap(); require(app.buttons["reader-ai"])
+        XCTAssertEqual(play.label, "继续朗读")
+        capture("quiet-player-contraction-and-reply")
     }
+
 
 }

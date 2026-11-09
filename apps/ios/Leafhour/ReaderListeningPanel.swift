@@ -2,8 +2,18 @@ import SwiftUI
 import LeafhourCore
 
 private enum ListeningSheet: String, Identifiable {
-    case settings, contents, appearance, typography, comparison
+    case settings, contents, appearance, typography
     var id: String { rawValue }
+}
+
+private struct ListeningNavigationIdleRequest: Equatable {
+    let activity: UUID
+    let eligible: Bool
+}
+
+private struct ListeningTrayHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 struct ReaderListeningContentsTarget: Equatable {
@@ -12,8 +22,7 @@ struct ReaderListeningContentsTarget: Equatable {
     let anchor: ReadingAnchor?
 }
 
-/// The original player structure: identity, sentence stage, comparison, transport.
-/// The shared functional bar is independent of the selectable text surface.
+/// A continuous bilingual transcript with an independently expanding playback tray.
 struct ReaderListeningPanel: View {
     @Bindable var session: ReaderSession
     @Bindable var speech: ReaderSpeech
@@ -33,16 +42,19 @@ struct ReaderListeningPanel: View {
     @State private var followsTranscript = true
     @State private var browsedAway = false
     @State private var controls = ReaderListeningControls()
+    @State private var navigationActivity = UUID()
     @State private var controlsFocused = false
-    @State private var activity = UUID()
+    @State private var pressedTransportControls: Set<String> = []
+    @State private var expandedTrayClearance: CGFloat = 180
+    @GestureState private var touchingTranscript = false
+    @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.42, dampingFraction: 0.9))) private var trayDrag: CGFloat = 0
+    @Namespace private var playerMotion
     @State private var selectedLines: Set<String> = []
     @State private var projection = ReaderListeningProjection()
     @State private var browsingChapterID: String?
     @State private var visiblePassageID: String?
-    @State private var comparisonPassageID: String?
     @State private var requestedScrollID: String?
     @State private var chosenStartAnchor: ReadingAnchor?
-    @State private var expandedComparison: (label: String, text: String)?
     @State private var followRevision = UUID()
     @State private var selectionDismissalID = UUID()
     private var paper: Color { Color(uiColor: session.state.preferences.paperColor) }
@@ -69,46 +81,109 @@ struct ReaderListeningPanel: View {
         guard row.content.layer == "original", let anchor, anchor.passageID == row.id else { return 0 }
         return row.content.spokenOffset(at: SourceTextOffsets(row.content.source).utf16Offset(forScalarOffset: anchor.characterOffset))
     }
-    private var comparisonRow: ReaderListeningPassage? {
-        let id = comparisonPassageID ?? focusID ?? visiblePassageID ?? session.currentAnchor?.passageID
-        return rows.first { $0.id == id } ?? rows.first
-    }
-    private var hasComparison: Bool { comparisonRow?.comparison != nil }
+    private var hasComparison: Bool { rows.contains { $0.comparison != nil } }
     private var canLocate: Bool { hasPlayback && (browsedAway || !selectedLines.isEmpty) }
+    private var navigationIdleRequest: ListeningNavigationIdleRequest {
+        ListeningNavigationIdleRequest(activity: navigationActivity,
+            eligible: isActive && scenePhase == .active && controls.navigationVisible && sheet == nil
+                && selectedLines.isEmpty && !voiceOver && !speech.boosting && !controlsFocused
+                && !touchingTranscript && pressedTransportControls.isEmpty && abs(trayDrag) < 1 && speech.message == nil
+                && quickCapture?.isCapturing != true && quickCapture?.isPressed != true)
+    }
     private func chapterTarget(_ delta: Int) -> String? {
         guard delta == -1 || delta == 1 else { return nil }
         if hasPlayback { return speech.chapterID(adjacentTo: chapter.id, delta: delta) }
         return delta == -1 ? projection.previousChapterID : projection.nextChapterID
     }
+    private var trayAnimation: Animation? {
+        reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.9)
+    }
     private var playerContent: some View {
         VStack(spacing: 0) {
-            if controls.navigationVisible { navigationHeader }
-            GeometryReader { geometry in
-                let landscape = geometry.size.width > geometry.size.height
-                ZStack {
-                    paper.ignoresSafeArea()
-                    if landscape {
-                        HStack(alignment: .top, spacing: 24) {
-                            ScrollView {
-                                VStack(spacing: 12) {
-                                    identity
-                                    if controls.navigationVisible, let quickAI { HStack { Spacer(); quickAI } }
-                                    if controls.transportExpanded { transport.id("expanded-transport") } else { miniTransport.id("mini-transport") }; if controls.navigationVisible { commonBar } else { reveal }
-                                }.padding(.vertical, 10)
-                            }.frame(width: min(typeSize.isAccessibilitySize ? 340 : 280, geometry.size.width * (typeSize.isAccessibilitySize ? 0.44 : 0.36)))
-                            VStack(spacing: 0) {
-                                transcript
-                                comparison(maxHeight: min(125, geometry.size.height * 0.34))
-                            }
-                        }.padding(.horizontal, 24)
-                    } else {
-                        portraitPlayer(comparisonHeight: min(geometry.size.height < 560 ? 90 : 155, geometry.size.height * 0.20), stageHeight: nil)
-                    }
-                }.accessibilityElement(children: .contain)
-                    .accessibilityIdentifier(landscape ? "reader-listening-landscape" : "reader-listening-portrait")
+            navigationHeader
+            transcript.padding(.horizontal, typeSize.isAccessibilitySize ? 20 : 30)
+        }
+        .overlay(alignment: .bottom) {
+            LinearGradient(colors: [paper.opacity(0), paper.opacity(0.9), paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: controls.navigationVisible ? 210 : 88)
+                .ignoresSafeArea(edges: .bottom).allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 10) {
+                if canLocate {
+                    Button(action: locatePlayback) {
+                        Label("回到朗读", systemImage: "arrow.down.to.line")
+                            .font(.system(size: 13, weight: .medium))
+                            .padding(.horizontal, 16).frame(minHeight: 44)
+                            .background(paper, in: Capsule())
+                            .overlay { Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5) }
+                    }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
+                        .accessibilityIdentifier("reader-listening-locate")
+                }
+                playerTray
             }
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: ListeningTrayHeightKey.self, value: geometry.size.height)
+                }
+            }
+            .onPreferenceChange(ListeningTrayHeightKey.self) { height in
+                // Include the return-to-narration button when browsing. Tail
+                // space never shrinks when the tray contracts or that button leaves.
+                guard controls.navigationVisible, height.isFinite, height > 0 else { return }
+                expandedTrayClearance = max(expandedTrayClearance, ceil(height) + 24)
+            }
+            .padding(.horizontal, 16).padding(.bottom, 8)
         }
         .background(paper.ignoresSafeArea())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("reader-listening-portrait")
+    }
+    private var playerTray: some View {
+        VStack(spacing: 0) {
+            if controls.navigationVisible {
+                Button(action: collapseTray) {
+                    Capsule().fill(Color.leafInk.opacity(0.24)).frame(width: 28, height: 3)
+                        .frame(maxWidth: .infinity).frame(height: 28).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityLabel("收起播放控制")
+                    .accessibilityIdentifier("reader-listening-hide")
+                transport.padding(.horizontal, 8)
+                commonBar.padding(.horizontal, 2).padding(.bottom, 4)
+            } else {
+                HStack(spacing: 12) {
+                    speedButton.frame(width: 54, height: 48)
+                    playbackButton(compact: true)
+                    Button(action: wakeNavigation) {
+                        Image(systemName: "chevron.up").font(.system(size: 14, weight: .medium))
+                            .frame(width: 44, height: 48).contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
+                        .accessibilityLabel("展开播放控制、目录与阅读设置")
+                        .accessibilityIdentifier("reader-listening-reveal")
+                }.padding(6).accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("reader-listening-mini-transport")
+            }
+        }
+        .frame(maxWidth: controls.navigationVisible ? 560 : 208)
+        .background {
+            RoundedRectangle(cornerRadius: 32).fill(paper.opacity(0.97))
+                .overlay { RoundedRectangle(cornerRadius: 32).strokeBorder(Color.primary.opacity(0.07), lineWidth: 0.5) }
+                .shadow(color: .black.opacity(0.07), radius: 18, y: 5)
+                .matchedGeometryEffect(id: "player-surface", in: playerMotion)
+        }
+        .offset(y: reduceMotion ? 0 : min(50, max(-20, trayDrag * 0.3)))
+        .simultaneousGesture(DragGesture(minimumDistance: 10)
+            .updating($trayDrag) { value, state, _ in
+                if abs(value.translation.height) > abs(value.translation.width) { state = value.translation.height }
+            }
+            .onEnded { value in
+                guard abs(value.translation.height) > abs(value.translation.width) else { return }
+                if value.predictedEndTranslation.height < -24 { wakeNavigation() }
+                else if value.predictedEndTranslation.height > 24 { collapseTray() }
+                else { navigationActivity = UUID() }
+            })
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("reader-listening-player-tray")
+        .transaction { if reduceMotion { $0.animation = nil } }
     }
     @ViewBuilder var body: some View {
         // A hidden player must not construct task IDs or observation arguments.
@@ -125,8 +200,14 @@ struct ReaderListeningPanel: View {
             guard isActive else { projection.cancel(); return }
             await projection.project(projectionRequest)
         }
+        .task(id: navigationIdleRequest) {
+            guard navigationIdleRequest.eligible else { return }
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            guard !Task.isCancelled, navigationIdleRequest.eligible else { return }
+            collapseTray()
+        }
         .onChange(of: isActive) { _, active in
-            if active { wake() }
+            if active { wakeNavigation() }
             else {
                 projection.cancel()
                 speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID()
@@ -134,26 +215,17 @@ struct ReaderListeningPanel: View {
         }
         .onChange(of: contentsTarget) { _, request in
             guard let request else { return }
-            changeChapter(request.chapterIndex, anchor: request.anchor)
+            changeChapter(request.chapterIndex, anchor: request.anchor); wakeNavigation()
         }
-        .task(id: "\(activity):\(isActive):\(speech.playing):\(sheet?.id ?? ""): \(selectedLines.isEmpty):\(followsTranscript):\(voiceOver):\(speech.boosting):\(controlsFocused):\(quickCapture?.isCapturing == true):\(quickCapture?.isPressed == true)") {
-            guard isActive, quickCapture?.isCapturing != true, quickCapture?.isPressed != true, speech.playing, sheet == nil, selectedLines.isEmpty, followsTranscript, !voiceOver, !speech.boosting, !controlsFocused else { return }
-            do { try await Task.sleep(for: .seconds(5)) } catch { return }
-            guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { controls.sleepNavigation() }
-        }
-        .onChange(of: controls.navigationVisible) { _, _ in followRevision = UUID() }
+        .onChange(of: speech.message) { _, message in if message != nil { wakeNavigation() } }
+        .onChange(of: selectedLines.isEmpty) { _, empty in if !empty { wakeNavigation() } }
         .onChange(of: speech.playing) { _, playing in
-            if !playing { if quickCapture?.isCapturing != true { wake() } }
-            else if selectedLines.isEmpty && !voiceOver { chosenStartAnchor = nil; resumeFollowing() }
-        }
-        .onChange(of: visiblePassageID) { _, id in
-            if !followsTranscript, selectedLines.isEmpty, let id { comparisonPassageID = id }
+            if playing, selectedLines.isEmpty, !voiceOver { chosenStartAnchor = nil; resumeFollowing() }
         }
         .onChange(of: voiceOver, initial: true) { _, enabled in
             if enabled {
                 if projection.hasProjection { browsingChapterID = chapter.id }
-                followsTranscript = false; wake()
+                followsTranscript = false; wakeNavigation()
             }
         }
         .onChange(of: projection.chapterIndex) { _, _ in
@@ -164,98 +236,102 @@ struct ReaderListeningPanel: View {
         .onDisappear { projection.cancel(); speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID() }
     }
     private var navigationHeader: some View {
-        HStack(spacing: 12) {
-            Button(action: returnToReading) { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-return")
-            Text("听书").font(.headline).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            if hasPlayback {
-                Button { speech.stop(); wake() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .accessibilityLabel("结束听书").accessibilityIdentifier("reader-listening-stop")
-            }
-            Button { wake(); sheet = .settings } label: { Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .accessibilityLabel("声音与语速").accessibilityIdentifier("reader-listening-settings")
-        }.buttonStyle(.plain).foregroundStyle(Color.leafInk).padding(.horizontal, 12).padding(.vertical, 2)
+        HStack(spacing: 4) {
+            Button(action: returnToReading) {
+                Image(systemName: "chevron.left").font(.system(size: 18, weight: .regular))
+                    .frame(width: 44, height: 52).contentShape(Rectangle())
+            }.accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-return")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(session.book.title).font(.subheadline.weight(.medium)).lineLimit(1)
+                if chapter.title != session.book.title {
+                    Text(chapter.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        .accessibilityIdentifier("reader-listening-chapter-title")
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("reader-listening-identity")
+            if hasComparison { comparisonToggle }
+            Menu {
+                Button("声音与语速", systemImage: "waveform") { sheet = .settings }
+                if hasPlayback { Button("结束听书", systemImage: "stop") { speech.stop() } }
+            } label: {
+                Image(systemName: "ellipsis").font(.system(size: 18))
+                    .frame(width: 44, height: 52).contentShape(Rectangle())
+            }.accessibilityLabel("听书设置").accessibilityIdentifier("reader-listening-settings")
+        }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
+            .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 10)
             .background(paper).accessibilityElement(children: .contain)
+    }
+    private var comparisonToggle: some View {
+        Button {
+            var prefs = session.state.preferences
+            prefs.listeningShowsComparison.toggle(); session.changePreferences(prefs)
+            followRevision = UUID()
+        } label: {
+            Image(systemName: "character.bubble").font(.system(size: 18, weight: .regular))
+                .foregroundStyle(session.state.preferences.listeningShowsComparison ? Color.leafInk : Color.secondary)
+                .frame(width: 44, height: 52).contentShape(Rectangle())
+        }.accessibilityLabel("对照")
+            .accessibilityValue(session.state.preferences.listeningShowsComparison ? "开启" : "关闭")
+            .accessibilityIdentifier("reader-listening-comparison-toggle")
     }
     private func returnToReading() {
         VideoAcceptanceFixture.traceReaderNavigation("listening-bar.read")
         speech.pause()
         if let onRead { onRead() } else { dismiss() }
     }
-    private func portraitPlayer(comparisonHeight: CGFloat, stageHeight: CGFloat?) -> some View {
-        VStack(spacing: 0) {
-            identity.padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
-            if let stageHeight { transcript.frame(height: stageHeight).padding(.horizontal, 26) }
-            else { transcript.frame(minHeight: 44).padding(.horizontal, 26) }
-            comparison(maxHeight: comparisonHeight).padding(.horizontal, 26)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 4) {
-                if controls.navigationVisible, let quickAI { HStack { Spacer(); quickAI } }
-                if controls.transportExpanded { transport.id("expanded-transport") } else { miniTransport.id("mini-transport") }
-                if controls.navigationVisible { commonBar } else { reveal }
-            }.padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 4)
-                .background(paper).accessibilityElement(children: .contain).zIndex(2)
-        }
+    private func wakeNavigation() {
+        withAnimation(trayAnimation) { controls.wakeNavigation(); navigationActivity = UUID() }
     }
-    private func pauseFollowing() { browsingChapterID = chapter.id; browsedAway = true; followsTranscript = false; wake() }
-    private func wake() { controls.wakeNavigation(); activity = UUID() }
+    private func retainTransportContact(_ pressed: Bool, id: String) {
+        if pressed { pressedTransportControls.insert(id) }
+        else { pressedTransportControls.remove(id) }
+        navigationActivity = UUID()
+    }
+    private func collapseTray() {
+        guard quickCapture?.isCapturing != true, quickCapture?.isPressed != true, !speech.boosting else { return }
+        withAnimation(trayAnimation) { controls.sleepNavigation() }
+    }
+    private func pauseFollowing() {
+        browsingChapterID = chapter.id; browsedAway = true; followsTranscript = false
+    }
     private func resumeFollowing() {
         guard selectedLines.isEmpty, !voiceOver else { return }
-        browsingChapterID = nil; comparisonPassageID = nil; browsedAway = false; followsTranscript = true; followRevision = UUID()
+        browsingChapterID = nil; browsedAway = false; followsTranscript = true; followRevision = UUID()
     }
     private func locatePlayback() {
         guard hasPlayback, let passageID = speech.passageID, speech.chapterID != nil else { return }
         // Locate changes the viewport only. The speech callback remains the
         // owner of its actual chapter, layer, sentence, speed and audio cursor.
         selectedLines.removeAll(); selectionDismissalID = UUID()
-        browsingChapterID = nil; comparisonPassageID = nil; chosenStartAnchor = nil; browsedAway = false
-        requestedScrollID = passageID; followsTranscript = true; followRevision = UUID(); wake()
+        browsingChapterID = nil; chosenStartAnchor = nil; browsedAway = false
+        requestedScrollID = passageID; followsTranscript = true; followRevision = UUID()
     }
     private func moveChapter(_ delta: Int) {
+        navigationActivity = UUID()
         guard projectionReady, selectedLines.isEmpty, let target = chapterTarget(delta) else { return }
         if hasPlayback {
-            guard speech.selectChapter(target) else { wake(); return }
-            browsingChapterID = nil; comparisonPassageID = nil; chosenStartAnchor = nil; browsedAway = false
+            guard speech.selectChapter(target) else { return }
+            browsingChapterID = nil; chosenStartAnchor = nil; browsedAway = false
             requestedScrollID = speech.passageID
-            resumeFollowing(); wake()
+            resumeFollowing()
         } else if let index = session.book.chapters.firstIndex(where: { $0.id == target }) { changeChapter(index) }
     }
-    private var identity: some View {
-        HStack(spacing: 12) {
-            Group {
-                if let cover = speech.bookCoverImage { Image(uiImage: cover).resizable().scaledToFit() }
-                else { Image(systemName: "book.closed").font(.system(size: 24, weight: .ultraLight)).foregroundStyle(Color.leafInk).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.primary.opacity(0.035)) }
-            }.frame(width: 42, height: 54).clipShape(RoundedRectangle(cornerRadius: 5)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(session.book.title).font(.system(.headline, design: .serif).weight(.regular)).lineLimit(2)
-                if chapter.title != session.book.title { Text(chapter.title).font(.caption).foregroundStyle(.secondary).lineLimit(2).accessibilityIdentifier("reader-listening-chapter-title") }
-            }.frame(maxWidth: .infinity, alignment: .leading)
-        }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-identity")
-    }
-    private var reveal: some View {
-        HStack { Spacer(); Button { wake() } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle()) }
-            .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("显示听书导航与设置").accessibilityIdentifier("reader-listening-reveal") }
-            .frame(minHeight: 52)
-    }
-    private var miniTransport: some View {
-        HStack(spacing: 12) {
-            Button(action: togglePlayback) {
-                Image(systemName: speech.playing ? "pause.fill" : "play.fill").frame(width: 44, height: 44).contentShape(Rectangle())
-            }.accessibilityLabel(speech.playing ? "暂停朗读" : "继续朗读").accessibilityIdentifier("reader-listening-mini-play")
-                .disabled(quickCapture?.canBegin == false || (!speech.playing && !projectionReady))
-            Image(systemName: "waveform").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
-            Spacer(minLength: 0)
-            Button { controls.expandTransport() } label: { Image(systemName: "chevron.up").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .accessibilityLabel("展开播放器").accessibilityIdentifier("reader-listening-expand")
-        }.buttonStyle(.plain).padding(.horizontal, 8).background(Color.primary.opacity(0.035), in: Capsule())
-            .accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-mini-transport")
+    private var commonBar: some View {
+        ReaderBottomBar(paper: paper, mode: .listening, framed: false, chapterAccessibilityValue: chapter.title,
+            onContents: {
+                VideoAcceptanceFixture.traceReaderNavigation("listening-bar.contents")
+                if let onContents { onContents() } else { sheet = .contents }
+            },
+            onRead: returnToReading, onListen: wakeNavigation,
+            onAppearance: { sheet = .appearance }, onTypography: { sheet = .typography },
+            onInteraction: wakeNavigation,
+            onFocusChange: { focused in controlsFocused = focused; if focused { wakeNavigation() } },
+            controlsVisible: controls.navigationVisible)
     }
     private var transcript: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 26) {
+                LazyVStack(alignment: .leading, spacing: 40) {
                     if rows.isEmpty {
                         if !projection.hasProjection { ProgressView("正在准备本章听书…").padding(.vertical, 24) }
                         else { ContentUnavailableView("此处暂无可朗读文字", systemImage: "text.magnifyingglass", description: Text("扫描页可返回书页继续阅读。")) }
@@ -263,6 +339,7 @@ struct ReaderListeningPanel: View {
                     ForEach(rows) { row in
                         let current = row.id == speech.passageID && hasPlayback
                         let idle = !hasPlayback && row.id == focusID
+                        VStack(alignment: .leading, spacing: 18) {
                         ReaderListeningText(text: row.content.text, preferences: session.state.preferences,
                             wordRange: current ? speech.spokenWordRange : nil,
                             active: current || idle,
@@ -272,16 +349,36 @@ struct ReaderListeningPanel: View {
                             selectionDismissalID: selectionDismissalID,
                             onSeek: { offset in
                                 guard projectionReady, selectedLines.isEmpty else { return }
-                                if speech.seek(session, to: row.content.location(at: offset)) { chosenStartAnchor = nil; resumeFollowing() }; wake()
+                                if speech.seek(session, to: row.content.location(at: offset)) { chosenStartAnchor = nil; resumeFollowing() }
                             }, onSelection: { selected in
-                                if selected { browsingChapterID = chapter.id; comparisonPassageID = row.id; selectedLines.insert(row.id); browsedAway = true; followsTranscript = false; wake() }
+                                if selected { browsingChapterID = chapter.id; selectedLines.insert(row.id); browsedAway = true; followsTranscript = false }
                                 else { selectedLines.remove(row.id) }
-                            }).id(row.id)
+                            })
+                        if session.state.preferences.listeningShowsComparison, let text = row.comparison {
+                            ReaderListeningText(text: text, preferences: session.state.preferences,
+                                selectionDismissalID: selectionDismissalID, secondary: true,
+                                onSelection: { selected in
+                                    let key = row.id + ":comparison"
+                                    if selected {
+                                        selectedLines.insert(key); browsingChapterID = chapter.id
+                                        browsedAway = true; followsTranscript = false
+                                    } else { selectedLines.remove(key) }
+                                })
+                                .padding(.leading, 14)
+                                .overlay(alignment: .leading) {
+                                    Rectangle().fill(Color.leafInk.opacity(0.16)).frame(width: 1)
+                                }
+                            }
+                        }.id(row.id)
+
                     }
-                }.scrollTargetLayout().padding(.vertical, 24).frame(maxWidth: 680).frame(maxWidth: .infinity)
+                }.scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }.clipped().contentShape(Rectangle()).scrollIndicators(.hidden).scrollPosition(id: $visiblePassageID, anchor: .center)
                 .accessibilityIdentifier("reader-listening-transcript")
-                .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in pauseFollowing() })
+                .simultaneousGesture(TapGesture().onEnded { wakeNavigation() })
+                .simultaneousGesture(DragGesture(minimumDistance: 12)
+                    .updating($touchingTranscript) { _, state, _ in state = true }
+                    .onChanged { _ in pauseFollowing() })
                 .onChange(of: rows.first?.id) { _, _ in
                     guard selectedLines.isEmpty else { return }
                     if let target = requestedScrollID, rows.contains(where: { $0.id == target }) { proxy.scrollTo(target, anchor: .top); requestedScrollID = nil }
@@ -296,88 +393,66 @@ struct ReaderListeningPanel: View {
                 }
         }
     }
-    @ViewBuilder private func comparison(maxHeight: CGFloat) -> some View {
-        if session.state.preferences.listeningShowsComparison, let row = comparisonRow, let text = row.comparison {
-            VStack(alignment: .leading, spacing: 4) {
-                Divider()
-                HStack {
-                    Text(row.comparisonLabel).font(.caption2).foregroundStyle(.secondary)
-                    Spacer()
-                    Button("展开") { expandedComparison = (row.comparisonLabel, text); wake(); sheet = .comparison }.font(.caption).frame(minWidth: 44, minHeight: 44).buttonStyle(.plain).foregroundStyle(.secondary)
-                }
-                ScrollView {
-                    ReaderListeningText(text: text, preferences: session.state.preferences, selectionDismissalID: selectionDismissalID, secondary: true, onSelection: { selected in
-                        let key = row.id + ":comparison"
-                        if selected { selectedLines.insert(key); browsingChapterID = chapter.id; comparisonPassageID = row.id; browsedAway = true; followsTranscript = false; wake() }
-                        else { selectedLines.remove(key) }
-                    }).frame(maxWidth: .infinity, alignment: .leading)
-                }.frame(maxHeight: max(40, maxHeight - 52))
-            }.frame(maxHeight: maxHeight).clipped().contentShape(Rectangle()).accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-comparison-region")
-        }
-    }
-    private var commonBar: some View {
-        ReaderBottomBar(paper: paper, mode: .listening, chapterAccessibilityValue: chapter.title,
-            onContents: { VideoAcceptanceFixture.traceReaderNavigation("listening-bar.contents"); wake(); if let onContents { onContents() } else { sheet = .contents } },
-            onRead: returnToReading, onListen: { wake() },
-            onAppearance: { wake(); sheet = .appearance }, onTypography: { wake(); sheet = .typography },
-            onInteraction: wake, onFocusChange: { controlsFocused = $0; if $0 { wake() } }, controlsVisible: controls.navigationVisible)
-    }
     private var transport: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text(hasPlayback ? "\(speech.layerTitle) · 第 \(speech.position + 1) / \(speech.count) 段" : idleResumePosition == nil ? "原文 · 点播放开始" : "原文 · 可继续上次朗读")
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                    .accessibilityIdentifier("reader-listening-playback-status")
-                    .accessibilityValue(speech.isOutputPlaying ? "正在朗读 · \(speech.activeSentence)" : speech.playing ? "正在准备声音" : "已暂停")
-                Spacer()
-                if !hasComparison { ReaderListeningBoostButton(speech: speech, onSettings: { wake(); sheet = .settings }).frame(width: 54, height: 44) }
-                Group {
-                    if canLocate {
-                        Button(action: locatePlayback) { Image(systemName: "location").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                            .buttonStyle(.plain).foregroundStyle(.secondary)
-                            .accessibilityLabel("定位当前朗读").accessibilityHint("回到当前句，保持播放状态和语速")
-                            .accessibilityIdentifier("reader-listening-locate")
-                    } else { Color.clear.accessibilityHidden(true) }
-                }.frame(width: 44, height: 44)
-                Button { controls.collapseTransport() } label: { Image(systemName: "chevron.down").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("收起播放器").accessibilityIdentifier("reader-listening-hide")
-            }
-            HStack(spacing: 4) {
-                if hasComparison { ReaderListeningBoostButton(speech: speech, onSettings: { wake(); sheet = .settings }).frame(maxWidth: .infinity) }
-                else { Spacer(minLength: 0) }
-                Button { moveChapter(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 44, height: 44) }
-                    .accessibilityLabel("上一章").accessibilityIdentifier("reader-speech-previous-chapter")
-                    .disabled(!projectionReady || !selectedLines.isEmpty || chapterTarget(-1) == nil)
-                Button(action: togglePlayback) { Image(systemName: speech.playing ? "pause.fill" : "play.fill").font(.system(size: 20, weight: .medium)).frame(width: 48, height: 48)
-                        .background(Color.primary.opacity(0.035), in: Circle()).overlay { Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) } }
-                    .accessibilityLabel(speech.playing ? "暂停朗读" : speech.paused ? "继续朗读" : idleResumePosition != nil ? "继续上次朗读" : "从当前句开始朗读").accessibilityIdentifier("reader-speech-play")
-                    .accessibilityHint(NaturalNarrationVoice.isNatural(speech.voiceID) ? "将当前片段发送给语音服务朗读；声音设置中可改用离线系统声音。" : "使用此设备的系统声音朗读。")
-                    .disabled(!speech.playing && !projectionReady)
-                Button { moveChapter(1) } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44) }
-                    .accessibilityLabel("下一章").accessibilityIdentifier("reader-speech-next-chapter")
-                    .disabled(!projectionReady || !selectedLines.isEmpty || chapterTarget(1) == nil)
-                if hasComparison {
-                    Button { var prefs = session.state.preferences; prefs.listeningShowsComparison.toggle(); session.changePreferences(prefs); wake() } label: {
-                        Image(systemName: "character.bubble").frame(minWidth: 44, maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                    }.accessibilityLabel("对照").accessibilityValue(session.state.preferences.listeningShowsComparison ? "开启" : "关闭").accessibilityIdentifier("reader-listening-comparison-toggle")
-                } else { Spacer(minLength: 0) }
-            }.buttonStyle(.plain).disabled(quickCapture?.canBegin == false)
-            if NaturalNarrationVoice.isNatural(speech.voiceID) {
-                HStack(spacing: 6) {
-                    if speech.playing && !speech.isOutputPlaying { ProgressView().controlSize(.mini) }
-                    Text(speech.voiceLabel + " · 联网发送当前片段" + (speech.playing && !speech.isOutputPlaying ? " · 正在准备" : ""))
-                }.font(.caption2).foregroundStyle(.secondary).accessibilityIdentifier("reader-natural-voice-status")
-            }
+        VStack(spacing: 8) {
             if let message = speech.message {
-                Text(message).font(.caption).foregroundStyle(.secondary)
-                if NaturalNarrationVoice.isNatural(speech.voiceID) {
-                    Button("改用系统声音") { speech.chooseVoice(""); speech.restartVoice() }
-                        .font(.caption).frame(minHeight: 44).accessibilityIdentifier("reader-natural-use-system")
+                VStack(spacing: 4) {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
+                    if NaturalNarrationVoice.isNatural(speech.voiceID) {
+                        Button("改用系统声音") { speech.chooseVoice(""); speech.restartVoice() }
+                            .font(.caption).frame(minHeight: 44).accessibilityIdentifier("reader-natural-use-system")
+                    }
                 }
             }
+            HStack(spacing: 0) {
+                speedButton.frame(width: 54, height: 52)
+                Spacer(minLength: 4)
+                Button { moveChapter(-1) } label: {
+                    Image(systemName: "backward.end").font(.system(size: 19)).frame(width: 48, height: 52)
+                }.accessibilityLabel("上一章").accessibilityIdentifier("reader-speech-previous-chapter")
+                    .disabled(quickCapture?.canBegin == false || !projectionReady || !selectedLines.isEmpty || chapterTarget(-1) == nil)
+                    .buttonStyle(ReaderBottomBarPressStyle { retainTransportContact($0, id: "previous") })
+                Spacer(minLength: 4)
+                playbackButton(compact: false)
+                Spacer(minLength: 4)
+                Button { moveChapter(1) } label: {
+                    Image(systemName: "forward.end").font(.system(size: 19)).frame(width: 48, height: 52)
+                }.accessibilityLabel("下一章").accessibilityIdentifier("reader-speech-next-chapter")
+                    .disabled(quickCapture?.canBegin == false || !projectionReady || !selectedLines.isEmpty || chapterTarget(1) == nil)
+                    .buttonStyle(ReaderBottomBarPressStyle { retainTransportContact($0, id: "next") })
+                Spacer(minLength: 4)
+                if let quickAI { quickAI.frame(width: 54, height: 52) }
+                else { Color.clear.frame(width: 54, height: 52) }
+            }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
         }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-listening-transport")
     }
+    private var speedButton: some View {
+        ReaderListeningBoostButton(speech: speech, onSettings: { navigationActivity = UUID(); sheet = .settings },
+            onPressChange: { retainTransportContact($0, id: "speed") })
+            .allowsHitTesting(quickCapture?.canBegin != false)
+            .disabled(quickCapture?.canBegin == false)
+            .matchedGeometryEffect(id: "player-speed", in: playerMotion)
+    }
+    private func playbackButton(compact: Bool) -> some View {
+        Button(action: togglePlayback) {
+            ZStack {
+                Circle().fill(Color.leafInk.opacity(0.07)).frame(width: compact ? 44 : 58, height: compact ? 44 : 58)
+                if speech.playing && !speech.isOutputPlaying {
+                    ProgressView().tint(Color.leafInk)
+                } else {
+                    Image(systemName: speech.playing ? "pause.fill" : "play.fill")
+                        .font(.system(size: compact ? 19 : 23, weight: .medium)).offset(x: speech.playing ? 0 : 1)
+                }
+            }.frame(width: compact ? 48 : 64, height: compact ? 48 : 64).contentShape(Rectangle())
+        }.buttonStyle(ReaderBottomBarPressStyle { retainTransportContact($0, id: "play") }).foregroundStyle(Color.leafInk)
+            .accessibilityLabel(speech.playing ? "暂停朗读" : speech.paused ? "继续朗读" : idleResumePosition != nil ? "继续上次朗读" : "从当前句开始朗读")
+            .accessibilityValue(speech.isOutputPlaying ? "正在朗读 · \(speech.activeSentence)" : speech.playing ? "正在准备声音" : "已暂停")
+            .accessibilityIdentifier("reader-speech-play")
+            .disabled(quickCapture?.canBegin == false || (!speech.playing && !projectionReady))
+            .matchedGeometryEffect(id: "player-play", in: playerMotion)
+    }
     private func togglePlayback() {
+        navigationActivity = UUID()
         VideoAcceptanceFixture.traceReaderNavigation("listening.toggle-playback")
         guard speech.playing || projectionReady else { return }
         // Directory intent is captured before following clears the browse state.
@@ -396,12 +471,11 @@ struct ReaderListeningPanel: View {
             speech.toggle(session)
             if resumes, speech.playing { resumeFollowing() }
         }
-        wake()
     }
     private func changeChapter(_ index: Int, anchor: ReadingAnchor? = nil) {
         guard session.book.chapters.indices.contains(index), selectedLines.isEmpty else { return }
-        browsingChapterID = session.book.chapters[index].id; comparisonPassageID = anchor?.passageID
-        requestedScrollID = anchor?.passageID; chosenStartAnchor = anchor; browsedAway = true; followsTranscript = false; wake()
+        browsingChapterID = session.book.chapters[index].id
+        requestedScrollID = anchor?.passageID; chosenStartAnchor = anchor; browsedAway = true; followsTranscript = false
     }
     @ViewBuilder private func sheetContent(_ destination: ListeningSheet) -> some View {
         NavigationStack {
@@ -411,18 +485,9 @@ struct ReaderListeningPanel: View {
                 case .contents: ReaderContentsPanel(session: session, onJump: { index, anchor in changeChapter(index, anchor: anchor); sheet = nil })
                 case .appearance: ReaderAppearancePanel(session: session)
                 case .typography: ReaderPreferencesPanel(session: session)
-                case .comparison:
-                    ScrollView {
-                        if let snapshot = expandedComparison {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text(snapshot.label).font(.caption).foregroundStyle(.secondary)
-                                ReaderListeningText(text: snapshot.text, preferences: session.state.preferences, secondary: true)
-                            }.padding(24)
-                        }
-                    }.navigationTitle("段落对照")
                 }
-            }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { sheet = nil; wake() } } }
-        }.presentationDetents(destination == .comparison || destination == .typography ? [.large] : [.medium, .large])
+            }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { sheet = nil } } }
+        }.presentationDetents(destination == .typography ? [.large] : [.medium, .large])
     }
     private var settingsForm: some View {
         Form {
@@ -442,7 +507,7 @@ struct ReaderListeningPanel: View {
                 if hasComparison { Toggle("显示段落对照", isOn: Binding(get: { session.state.preferences.listeningShowsComparison }, set: { value in var prefs = session.state.preferences; prefs.listeningShowsComparison = value; session.changePreferences(prefs) })) }
                 Toggle("逐句跟随", isOn: $followsTranscript)
                 Text(hasComparison ? "字体、字号、行距与纸面和阅读共用；对照开关只改变显示，不切换朗读语言。" : "字体、字号、行距与纸面和阅读共用。").font(.footnote).foregroundStyle(.secondary)
-                Button("从当前书页重新开始", systemImage: "play.circle") { browsingChapterID = nil; comparisonPassageID = nil; chosenStartAnchor = nil; speech.start(session, useSavedPosition: false); sheet = nil }
+                Button("从当前书页重新开始", systemImage: "play.circle") { browsingChapterID = nil; chosenStartAnchor = nil; speech.start(session, useSavedPosition: false); sheet = nil }
                     .accessibilityIdentifier("reader-speech-start-here")
                 if hasPlayback { Button("结束听书", systemImage: "stop.fill") { speech.stop(); sheet = nil } }
             }
