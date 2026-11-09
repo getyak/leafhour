@@ -2913,11 +2913,14 @@ final class VideoExperienceUITests: XCTestCase {
     }
 
     func test100DefaultPagesAndSharedNavigationSurviveAnotherBookAndRelaunch() throws {
-        launch(["--get341-unique-source"]); openBook(translatedTitle); wakeTools()
+        launch(["--get341-unique-source"]); openBook(translatedTitle)
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         let first = try settledOriginalBand()
         reader.swipeLeft()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         XCTAssertNotEqual(try settledOriginalBand(), first, "The default horizontal swipe must move the actual source ink")
         reader.swipeRight()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         XCTAssertEqual(try settledOriginalBand(), first, "The reverse swipe must restore the same source screen")
         openTool("阅读设置"); expandPanel()
         let details = app.segmentedControls["reading-style-categories"].buttons["阅读"]
@@ -2957,7 +2960,10 @@ final class VideoExperienceUITests: XCTestCase {
         let pause = app.buttons["reader-auto-page-quick-pause"]
         require(pause)
         let first = try screenBodyBand(in: readingFrame)
-        let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (try? self.screenBodyBand(in: readingFrame)) != first }, object: nil)
+        let turned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let current = try? self.screenBodyBand(in: readingFrame) else { return false }
+            return current != first
+        }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [turned], timeout: 9), .completed, "The actual source ink must move to the next measured page")
         pause.tap(); require(app.buttons["reader-auto-page-quick-resume"])
         require(reader)
@@ -3076,18 +3082,23 @@ final class VideoExperienceUITests: XCTestCase {
         scrollTo(animation, in: foregroundForm(), direction: .up); require(animation); animation.tap()
         let instant = app.buttons["无动画"].firstMatch; require(instant); instant.tap()
         capture("GET356-page-presentation-preferences")
-        closePanel(); wakeTools()
+        closePanel()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         let first = try settledOriginalBand()
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         let second = try settledOriginalBand()
         XCTAssertNotEqual(second, first, "Unified input keeps real side-tap page turns")
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.5)).tap()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         XCTAssertEqual(try settledOriginalBand(), first, "The opposite tap restores the actual source screen")
         reader.swipeLeft()
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         XCTAssertEqual(try settledOriginalBand(), second, "A horizontal swipe reaches the same next screen as a tap")
         coldRelaunch()
         require(reader, timeout: 25)
         XCTAssertFalse(app.staticTexts["另一台设备更新了阅读位置"].exists)
+        XCTAssertTrue(waitForReaderChromeAsleep(timeout: 8))
         XCTAssertEqual(try settledOriginalBand(), second, "Cold resume preserves the actual page reached with unified input")
         openTool("阅读设置"); expandPanel()
         scrollTo(details, in: foregroundForm(), direction: .up); details.tap()
