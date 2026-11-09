@@ -1,0 +1,15 @@
+{
+  "app/ui-catalogs/en.mjs": "5703a8640894b10a9d9339d794006109afcc211048345b9990a6ad6029b278cc",
+  "app/ui-catalogs/ja.mjs": "e0ed27c47b7aa2547924a28be7aa8625cb514cf36281919491b7236234275bd1",
+  "app/ui-catalogs/zh-Hans.mjs": "3e9574c6292372ee41ace3edd733b1a31ca73ff615a3fd98992ada853dc93bb6",
+  "app/ui-catalogs/zh-Hant.mjs": "f2f49a86200f77913c24321dfdf49d6be259b34205126f0b26db1ce7914a7720",
+  "app/portal.js": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c",
+  "app/home.html": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46",
+  "app/book-import-shelf.mjs": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841",
+  "app/chat-book-upload.mjs": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980",
+  "app/book-upload-controller.mjs": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b",
+  "app/pdf-ingestion.mjs": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe",
+  "app/upload-state.mjs": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491",
+  "tests/copy-ledger.test.mjs": "5e50045976b5fe198a9f7c6d6751e160e6eea9e234a199bffd0b2ac3448031dd",
+  "docs/copy/copy-ledger.json": "f3053580d8690285f103bfe63c522c6dc737336c14d98cb2c3bb441416de1a72"
+}
