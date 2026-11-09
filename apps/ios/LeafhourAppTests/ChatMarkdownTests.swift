@@ -38,6 +38,32 @@ import LeafhourCore
             XCTAssertTrue(history.isScrollEnabled, "Keep normal history scrolling available")
         }
     }
+    func testFirstGlobalReplyStillFollowsAfterAnEmptyLoad() async throws {
+        let tools = ReaderCloudTools(); tools.conversationAvailable = true
+        let host = UIHostingController(rootView: NavigationStack {
+            ChatConversationView(tools: tools, cloud: nil, bookTitle: "Synthetic global chat", source: "", load: {}, send: {})
+        })
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene); window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = host; window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        try await Task.sleep(for: .milliseconds(350))
+        tools.generating = true
+        tools.turns = [ReaderConversationTurn(id: "first-live", question: "Synthetic first question", answer: nil, status: "running")]
+        for count in 1...5 {
+            tools.responseText = String(repeating: "A synthetic reply growing while the reader follows.\n\n", count: count * 12)
+            try await Task.sleep(for: .milliseconds(150))
+        }
+        host.view.layoutIfNeeded()
+        func histories(_ view: UIView) -> [UIScrollView] {
+            let own = (view as? UIScrollView).map { $0 is UITextView ? [] : [$0] } ?? []
+            return own + view.subviews.flatMap(histories)
+        }
+        let history = try XCTUnwrap(histories(host.view).first { $0.bounds.height > 100 && $0.isScrollEnabled })
+        XCTAssertGreaterThan(history.contentOffset.y, 200, "First streamed answer must keep following after the empty initial load")
+        XCTAssertLessThanOrEqual(history.contentSize.height - history.bounds.height - history.contentOffset.y + history.adjustedContentInset.bottom, 70)
+    }
+
     func testNativeTableMeasurementMatchesPlacementAtAccessibilitySize() {
         let source = "| 起点 | 时刻 | 留下什么 |\n|---|---|---|\n| 一句读不懂的话 | 傍晚光线将要变暗，注意力剩得不多，却又不想马上起身去做别的事的时候 | 一个被反复描过的问号，以及第二天重读时忽然通了的那一下 |"
         for category in [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge] {
