@@ -17,6 +17,7 @@ struct ReaderTranslationRun: Codable {
 @MainActor @Observable
 final class ReaderReadingContent {
     var loading = false
+    private(set) var refreshing = false
     var running = false
     var status: String?
     var error: String?
@@ -46,6 +47,8 @@ final class ReaderReadingContent {
     func refresh(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?) async {
         guard !session.packageVerificationPending, session.packageVerificationError == nil else { return }
         let marker = UUID(); refreshID = marker
+        refreshing = true
+        defer { if refreshID == marker { refreshing = false } }
         let language = session.translationSettings.targetLanguage
         if let library, let cached = try? await library.readingTranslations(bookID: session.book.id, targetLanguage: language) {
             guard !Task.isCancelled, marker == refreshID, language == session.translationSettings.targetLanguage else { return }
@@ -210,6 +213,18 @@ final class ReaderReadingContent {
         task = Task { await execute(run, page: pageAtConfirmation, session: session, cloud: cloud, library: library, marker: marker) }
     }
 
+    /// An explicit translated-mode tap enables following; only a newly observed
+    /// current viewport may plan work after the display has reflowed.
+    func armFollowing(_ session: ReaderSession) {
+        stop()
+        guard foreground, session.state.preferences.viewMode != .source,
+              session.translationSettings.isValid(detected: session.detectedSourceLanguage) else { return }
+        error = nil; status = nil
+        isFollowing = true; followNavigationID = nil; revokedNavigationID = nil
+        followSession = ObjectIdentifier(session); followIdentity = session.book.cloud
+        followSourceVersion = session.book.sourceVersion; followLanguages = session.translationSettings
+    }
+
     /// Called only by the explicit switch; a view-mode change never enables it.
     func startFollowing(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?, page: ReaderVisiblePage?, userNavigationID: UUID) async {
         stop()
@@ -233,10 +248,13 @@ final class ReaderReadingContent {
               followSourceVersion == session.book.sourceVersion, followLanguages == session.translationSettings,
               session.state.preferences.viewMode != .source else { stop(); return }
         guard followNavigationID != userNavigationID, revokedNavigationID != userNavigationID, let page, page.isCurrent(session) else { return }
+        // Refresh owns `loading`; do not consume the navigation marker or
+        // disable explicit following while cached translations are arriving.
+        guard !loading, !refreshing else { return }
         let marker = UUID(); generation = marker
         let previous = task; previous?.cancel()
         await previous?.value
-        guard generation == marker, isFollowing, foreground, page.isCurrent(session) else { return }
+        guard generation == marker, isFollowing, foreground, !loading, !refreshing, page.isCurrent(session) else { return }
         followNavigationID = userNavigationID; revokedNavigationID = nil
         await prepare(session, cloud: cloud, library: library, scope: .following, page: page)
         guard generation == marker, isFollowing else { return }

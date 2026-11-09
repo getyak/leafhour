@@ -160,6 +160,7 @@ struct ReaderScreen: View {
         }), onDismiss: {
             bookmarkConfigurationID = nil
             hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); chrome = .asleep
+            Task { await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID) }
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
             ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, visiblePage: visiblePage, readingNavigationID: readingNavigationID, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
@@ -221,7 +222,7 @@ struct ReaderScreen: View {
                                         ReaderReadingTransport(canPreviousChapter: session.chapterIndex > 0,
                                             canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
                                             onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
-                                            onTranslatePage: { present(.pageTranslation) })
+                                            onTranslatePage: { present(.pageTranslation) }, translationPreparing: reading.loading || reading.running)
                                         ReaderBottomBar(
                                             paper: paper, mode: .reading,
                                             chapterAccessibilityValue: progressDescription,
@@ -579,6 +580,7 @@ struct ReaderScreen: View {
         guard !returningToLibrary, !session.packageVerificationPending, session.packageVerificationError == nil, scenePhase == .active, surfaceMode == .reading, !fullScreenAI, panel?.isCompanion != true else { return }
         await reading.refresh(session, cloud: cloud, library: library)
         guard !Task.isCancelled else { return }
+        await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID)
         guard panel?.id != "page-translation", reading.offerFirstPassage, session.state.preferences.viewMode != .source else { return }
         reading.offerFirstPassage = false
         if session.book.cloud != nil {
@@ -608,11 +610,21 @@ struct ReaderScreen: View {
         }
     }
     @ViewBuilder private var quietReadingControl: some View {
+        HStack(spacing: 8) {
+        if reading.loading || reading.refreshing || reading.running {
+            Button { present(.pageTranslation) } label: {
+                Image(systemName: "leaf").font(.caption)
+                    .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }.buttonStyle(.plain).foregroundStyle(.secondary)
+                .accessibilityLabel("正在准备译文").accessibilityHint("打开翻译设置")
+                .accessibilityIdentifier("reader-translation-preparing")
+        }
         if autoPage.showsStatus && !speech.playing && !speech.paused {
             ReaderAutoPageStatusControl(controller: autoPage, onContinue: startAutoPaging, onSettings: { present(.autoPage) })
-                .padding(.horizontal, 16)
 
         }
+        }.padding(.horizontal, 16)
     }
     @ViewBuilder private func navigationHeader(compact: Bool) -> some View {
         if dynamicTypeSize.isAccessibilitySize && !compact {

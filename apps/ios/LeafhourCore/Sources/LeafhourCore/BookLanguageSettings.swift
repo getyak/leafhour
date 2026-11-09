@@ -34,6 +34,13 @@ public struct BookTranslationSettings: Codable, Equatable, Sendable {
     public static func suggested(for detected: ReadingLanguage?) -> Self { Self(targetLanguage: .en) }
     /// An absent per-book setting used this rule before defaults were versioned.
     public static func legacySuggested(for detected: ReadingLanguage?) -> Self { Self(targetLanguage: detected == .zh ? .en : .zh) }
+    /// Used when the reader opens translation choices; valid saved targets win.
+    public func forReading(detected: ReadingLanguage?, preferredLanguageCodes: [String] = Locale.preferredLanguages) -> Self {
+        guard let source = resolvedSource(detected: detected), source == targetLanguage else { return self }
+        let preferred = preferredLanguageCodes.compactMap { ReadingLanguage(rawValue: $0.split(separator: "-").first.map(String.init) ?? "") }
+        let target = (preferred + [.en, .zh]).first { $0 != source } ?? .en
+        return Self(sourceLanguage: sourceLanguage, targetLanguage: target)
+    }
     public func resolvedSource(detected: ReadingLanguage?) -> ReadingLanguage? { sourceLanguage ?? detected }
     public func isValid(detected: ReadingLanguage?) -> Bool {
         guard let source = resolvedSource(detected: detected) else { return false }
