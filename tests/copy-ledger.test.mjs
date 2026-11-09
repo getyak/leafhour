@@ -195,13 +195,26 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   const typography=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-settings-copy/copy-decisions.json');
   const saveFeedback=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json');
   const helpRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-settings-save-copy/copy-decisions.json');
+  const readerResult=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json');
+  const outcomeRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json');
   assert.equal(historical.length,92,'original reviewed evidence is retained');
   assert.equal(new Set(historical.map(row=>row.key)).size,23);
   assert.equal(firstUse.length,20,'all five first-use labels have four locale decisions');
   assert.equal(chatScope.length,4,'the corrected chat disclosure is independently bound in every locale');
   assert.equal(preferenceRecovery.length,16,'four recovery labels have individually bound decisions in every locale');
   assert.equal(upload.length,20,'five visible upload labels have individually bound decisions in every locale');
-  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length);
+  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length+readerResult.length);
+  assert.equal(readerResult.length,16,'four import outcome keys have individually bound locale decisions');
+  assert.equal(outcomeRevisions.length,20,'two neutral translation notices and three unchanged controls have explicit source-context renewals');
+  for(const row of [...readerResult,...outcomeRevisions]){
+    assert.equal(inventory.items.find(item=>item.id===row.key).localeReviews[row.locale].state,'reviewed');
+    assert.ok(row.context.files.some(file=>file.file==='app/reader.js'));
+  }
+  for(const row of outcomeRevisions){
+    const previous=[...ledger.catalogueReviews,...ledger.catalogueRevisions].find(candidate=>hash(JSON.stringify(candidate))===row.supersedesSha256);
+    assert.ok(previous);assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);
+    assert.equal(previous.valueSha256,row.valueSha256,'renewal preserves actual wording and retains the exact historical binding');
+  }
   assert.equal(saveFeedback.length,8,'two reachable save-error messages have four locale decisions');
   assert.equal(helpRevisions.length,4,'fresh help reviews explicitly supersede their historical bindings');
   for(const row of [...saveFeedback,...helpRevisions]){

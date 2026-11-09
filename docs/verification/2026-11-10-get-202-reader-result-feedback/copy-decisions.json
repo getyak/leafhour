@@ -1,0 +1,650 @@
+[
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Records merged and appearance restored. Duplicate records are not recreated.",
+    "after": "Reading records imported. Duplicate records aren’t added again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "记录已合并，排版已恢复；重复记录不会重复生成",
+    "after": "阅读记录已导入，重复记录不会再次添加。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "記錄已合併，排版已還原；不會重複建立記錄",
+    "after": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録を統合し表示を復元しました。記録は重複して作成しません。",
+    "after": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Records could not import. Check the backup and retry.",
+    "after": "This backup couldn’t be imported. Check the file and try again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "记录无法导入，请检查备份后重试。",
+    "after": "这份备份暂时无法导入，请检查文件后重试。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "記錄無法匯入，請檢查備份後重試。",
+    "after": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録をインポートできません。バックアップを確認して再試行してください。",
+    "after": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "choose a reading-record backup in the actual reader Data settings",
+    "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Literal and interpretive translations are available.",
+    "after": "Literal and interpretive translations are available.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing pair of translations",
+    "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "已有直译与意译。",
+    "after": "已有直译与意译。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing pair of translations",
+    "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "已有直譯與意譯。",
+    "after": "已有直譯與意譯。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing pair of translations",
+    "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "直訳と意訳があります。",
+    "after": "直訳と意訳があります。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing pair of translations",
+    "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The earlier passage’s translations are saved.",
+    "after": "The earlier passage’s translations are saved.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "a saved result arrives after the reader selected another passage",
+    "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "先前段落的译文已保存。",
+    "after": "先前段落的译文已保存。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "a saved result arrives after the reader selected another passage",
+    "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "先前段落的譯文已保存。",
+    "after": "先前段落的譯文已保存。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "a saved result arrives after the reader selected another passage",
+    "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先ほどの段落の訳文を保存しました。",
+    "after": "先ほどの段落の訳文を保存しました。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "a saved result arrives after the reader selected another passage",
+    "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "bounded outcome wording and actual consumer behavior"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "More typography options",
+    "after": "More typography options",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader advanced typography disclosure summary",
+    "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader advanced typography disclosure summary",
+    "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader advanced typography disclosure summary",
+    "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "その他の文字設定",
+    "after": "その他の文字設定",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader advanced typography disclosure summary",
+    "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Kai script",
+    "after": "Kai script",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader typeface button and library new-book typeface choice",
+    "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "文楷",
+    "after": "文楷",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader typeface button and library new-book typeface choice",
+    "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "楷體",
+    "after": "楷體",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader typeface button and library new-book typeface choice",
+    "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "楷書体",
+    "after": "楷書体",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader typeface button and library new-book typeface choice",
+    "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+    "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm that your settings for new books were saved. This book’s settings are unchanged. Try again.",
+    "after": "We couldn’t confirm that your settings for new books were saved. This book’s settings are unchanged. Try again.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings: save this book’s settings as new-book defaults",
+    "trigger": "non-409 error after requesting an account-default update, including a lost response",
+    "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认是否已设为新书默认。当前书的设置仍保留，请点“设为新书默认”重试。",
+    "after": "暂时无法确认是否已设为新书默认。当前书的设置仍保留，请点“设为新书默认”重试。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings: save this book’s settings as new-book defaults",
+    "trigger": "non-409 error after requesting an account-default update, including a lost response",
+    "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認是否已設為新書預設。目前書籍的設定仍保留，請點「設為新書預設」重試。",
+    "after": "暫時無法確認是否已設為新書預設。目前書籍的設定仍保留，請點「設為新書預設」重試。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings: save this book’s settings as new-book defaults",
+    "trigger": "non-409 error after requesting an account-default update, including a lost response",
+    "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本の初期設定を保存できたか確認できません。この本の設定はそのままです。少し待って、もう一度お試しください。",
+    "after": "新しい本の初期設定を保存できたか確認できません。この本の設定はそのままです。少し待って、もう一度お試しください。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings: save this book’s settings as new-book defaults",
+    "trigger": "non-409 error after requesting an account-default update, including a lost response",
+    "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "explicit source-context renewal, unchanged wording"
+  }
+]

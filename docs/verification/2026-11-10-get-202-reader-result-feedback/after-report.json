@@ -1,0 +1,4464 @@
+{
+  "phase": "after",
+  "synthetic": true,
+  "api": "all intercepted; no real account or provider",
+  "offlineCapability": "unavailable; not tested",
+  "results": [
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "import-invalid",
+      "message": "This backup couldn’t be imported. Check the file and try again.",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "import-unknown",
+      "message": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "import-refresh",
+      "message": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "import-success",
+      "message": "Reading records imported. Duplicate records aren’t added again.",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "translation-reviewed",
+      "buttonLabel": "View translations",
+      "announcement": "Literal and interpretive translations are available.",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "translation-mixed",
+      "buttonLabel": "View translations",
+      "announcement": "Literal and interpretive translations are available.",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "import-invalid",
+      "message": "This backup couldn’t be imported. Check the file and try again.",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "import-unknown",
+      "message": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "import-refresh",
+      "message": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "import-success",
+      "message": "Reading records imported. Duplicate records aren’t added again.",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "translation-reviewed",
+      "buttonLabel": "View translations",
+      "announcement": "Literal and interpretive translations are available.",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "translation-mixed",
+      "buttonLabel": "View translations",
+      "announcement": "Literal and interpretive translations are available.",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "import-invalid",
+      "message": "这份备份暂时无法导入，请检查文件后重试。",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "import-unknown",
+      "message": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "import-refresh",
+      "message": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "import-success",
+      "message": "阅读记录已导入，重复记录不会再次添加。",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "translation-reviewed",
+      "buttonLabel": "查看译文",
+      "announcement": "已有直译与意译。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "translation-mixed",
+      "buttonLabel": "查看译文",
+      "announcement": "已有直译与意译。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "import-invalid",
+      "message": "这份备份暂时无法导入，请检查文件后重试。",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "import-unknown",
+      "message": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "import-refresh",
+      "message": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "import-success",
+      "message": "阅读记录已导入，重复记录不会再次添加。",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "translation-reviewed",
+      "buttonLabel": "查看译文",
+      "announcement": "已有直译与意译。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "translation-mixed",
+      "buttonLabel": "查看译文",
+      "announcement": "已有直译与意译。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "import-invalid",
+      "message": "這份備份暫時無法匯入，請檢查檔案後重試。",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "import-unknown",
+      "message": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "import-refresh",
+      "message": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "import-success",
+      "message": "閱讀記錄已匯入，重複記錄不會再次加入。",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "translation-reviewed",
+      "buttonLabel": "查看譯文",
+      "announcement": "已有直譯與意譯。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "translation-mixed",
+      "buttonLabel": "查看譯文",
+      "announcement": "已有直譯與意譯。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "import-invalid",
+      "message": "這份備份暫時無法匯入，請檢查檔案後重試。",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "import-unknown",
+      "message": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "import-refresh",
+      "message": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "import-success",
+      "message": "閱讀記錄已匯入，重複記錄不會再次加入。",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "translation-reviewed",
+      "buttonLabel": "查看譯文",
+      "announcement": "已有直譯與意譯。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "translation-mixed",
+      "buttonLabel": "查看譯文",
+      "announcement": "已有直譯與意譯。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "import-invalid",
+      "message": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "import-unknown",
+      "message": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "import-refresh",
+      "message": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "import-success",
+      "message": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "translation-reviewed",
+      "buttonLabel": "訳文を見る",
+      "announcement": "直訳と意訳があります。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "translation-mixed",
+      "buttonLabel": "訳文を見る",
+      "announcement": "直訳と意訳があります。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "import-invalid",
+      "message": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+      "role": "alert",
+      "importPosts": 0,
+      "syntheticStoredComments": 0,
+      "available": true,
+      "clientComments": 0,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "import-unknown",
+      "message": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "import-refresh",
+      "message": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+      "role": "alert",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": false,
+      "clientComments": 0,
+      "repeatBlocked": true,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "import-success",
+      "message": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+      "role": "status",
+      "importPosts": 1,
+      "syntheticStoredComments": 1,
+      "available": true,
+      "clientComments": 1,
+      "repeatBlocked": null,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "translation-reviewed",
+      "buttonLabel": "訳文を見る",
+      "announcement": "直訳と意訳があります。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "translation-mixed",
+      "buttonLabel": "訳文を見る",
+      "announcement": "直訳と意訳があります。",
+      "reviewMetadataPreserved": true,
+      "mode": "parallel",
+      "translationPosts": 0,
+      "importPosts": 0
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "expectedConsoleErrors": 16,
+  "foreignRequests": [],
+  "unexpectedRequests": [],
+  "ledger": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "en/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "en/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "en/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hans/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hans/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hant/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "zh-Hant/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "ja/390/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/390/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/import-invalid"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "ja/1440/import-unknown"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/import-refresh"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records/import",
+      "method": "POST",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/import-success"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/translation-reviewed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/ui-preferences",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/records",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/reading",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/experiences",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/original/info",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/reading-guide",
+      "method": "POST",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/companion",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/daily-reading/presence",
+      "method": "POST",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/capabilities",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/audio/preferences",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/auth/session/activity",
+      "method": "POST",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/library/books/touch-fixture/annotations",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    },
+    {
+      "path": "/api/account/observability",
+      "method": "GET",
+      "case": "ja/1440/translation-mixed"
+    }
+  ]
+}
