@@ -1,6 +1,7 @@
 import XCTest
 import UIKit
 import CoreImage
+import CoreText
 @testable import Leafhour
 import LeafhourCore
 
@@ -9,6 +10,57 @@ import LeafhourCore
         let exported = try XCTUnwrap(CIImage(data: XCTUnwrap(image.pngData())))
         let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
         return detector.features(in: exported).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+    }
+
+    func testExcerptQRCodeIsOffUntilExplicitlySelected() throws {
+        let content = NativeShareContent(title: "Synthetic book", author: "Synthetic author", text: "A small excerpt stays on the page.", attribution: "作者原文", location: "Chapter", url: URL(string: "https://leafhour.com/read?book=gutenberg-alice&passage=ch01-p002"))
+        let page = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait).first)
+        XCTAssertNil(page.qrCodeBounds)
+        XCTAssertTrue(try decodedLinks(in: page.image).isEmpty)
+    }
+
+    func testOnlyOriginalPassageLinksCanBeEnabledForExcerptQRCodes() throws {
+        for raw in ["https://leafhour.com", "https://leafhour.com/read?book=alice", "https://leafhour.com/gift/" + String(repeating: "a", count: 43), "https://leafhour.com/auth/callback?code=synthetic-code"] {
+            let content = NativeShareContent(title: "Synthetic", author: "", text: "Only these words.", attribution: "作者原文", location: "", url: URL(string: raw))
+            let page = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait, options: .init(includeQRCode: true)).first)
+            XCTAssertNil(page.qrCodeBounds); XCTAssertTrue(try decodedLinks(in: page.image).isEmpty)
+        }
+        let gift = NativeShareContent(title: "An explicitly shared whole book", author: "", text: "", attribution: "书籍信息", location: "", url: URL(string: "https://leafhour.com/gift/" + String(repeating: "a", count: 43)))
+        let page = try XCTUnwrap(NativeShareCardRenderer.pages(gift, format: .portrait, options: .init(includeQRCode: true)).first)
+        XCTAssertEqual(try decodedLinks(in: page.image), [gift.url!.absoluteString])
+    }
+
+    func testContentAndCardKeepReadableSizeAndCompleteSelectionAcrossLanguages() throws {
+        let samples = ["一句书页旁的合成摘录。", "One invented sentence. A second sentence stays beside it.", String(repeating: "一页合成文字，保留标点和换行。", count: 15), "朝の光がページに落ちる。これは合成の文章です。\n\n二つ目の段落も残ります。", "合成摘录与 a small orchard，保留 👩🏽‍💻、café 和 e\u{301}。"]
+        for (index, sample) in samples.enumerated() {
+            let content = NativeShareContent(title: String(repeating: "A long synthetic book title ", count: 3), author: "Synthetic author", text: sample, attribution: "作者原文", location: "A chapter", url: nil)
+            let card = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait, style: sample.count > 200 ? .paper : .ink).first)
+            let clip = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait, style: .paper, options: .init(mode: .content)).first)
+            XCTAssertEqual(card.text, sample); XCTAssertEqual(clip.text, sample)
+            XCTAssertEqual(card.quoteFontSize, clip.quoteFontSize)
+            XCTAssertNil(card.brandBounds); XCTAssertNil(card.qrCodeBounds)
+            XCTAssertLessThanOrEqual(clip.image.size.height, card.image.size.height)
+            for (name, page) in [("card", card), ("content", clip)] {
+                XCTAssertLessThan(page.bodyBounds.maxY, page.citationBounds.minY)
+                let image = XCTAttachment(image: page.image); image.name = "GET435-\(index)-\(name)"; image.lifetime = .keepAlways; add(image)
+            }
+        }
+    }
+
+    func testTextScriptSelectsRealReadingGlyphsAndExplicitBrandIsOptional() throws {
+        XCTAssertEqual(NativeShareTextScript.dominant(in: "中文合成文字。"), .chinese)
+        XCTAssertEqual(NativeShareTextScript.dominant(in: "朝の光がページに落ちる。"), .japanese)
+        XCTAssertEqual(NativeShareTextScript.dominant(in: "An English passage and 中文."), .latin)
+        for (text, allowed) in [("中文合成文字。", ["NotoSerifSC"]), ("朝の光がページに落ちる。", ["HiraMin", "NotoSerifSC"]), ("An English passage.", ["Georgia"])] {
+            let font = NativeShareTypography.font(text: text, size: 48, face: .reading)
+            let source = NSAttributedString(string: text, attributes: [.font: font])
+            let runs = CTLineGetGlyphRuns(CTLineCreateWithAttributedString(source)) as! [CTRun]
+            let names = runs.map { CTFontCopyPostScriptName((CTRunGetAttributes($0) as NSDictionary)[kCTFontAttributeName] as! CTFont) as String }
+            XCTAssertTrue(names.contains { name in allowed.contains { name.hasPrefix($0) } }, "Actual glyph faces: \(names)")
+        }
+        let content = NativeShareContent(title: "Synthetic", author: "", text: "A complete thought.", attribution: "作者原文", location: "", url: nil)
+        let branded = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait, options: .init(includeBrand: true)).first)
+        XCTAssertNotNil(branded.brandBounds)
     }
 
     func testPrivateExcerptProjectionContainsOnlyExplicitSelectionAndOptInCitation() throws {
@@ -46,11 +98,11 @@ import LeafhourCore
         }
     }
 
-    func testExportedCardsDecodeToTheExactPublicOrGiftURLInEveryFormat() throws {
-        for url in [URL(string: "https://leafhour.com/read?book=gutenberg-alice&passage=ch01-p002&contentVersion=v1&layer=original")!, URL(string: "https://leafhour.com/read?book=gutenberg-alice&passage=ch01-p002")!, URL(string: "https://leafhour.com/gift/" + String(repeating: "a", count: 43))!] {
+    func testExplicitExcerptQRDecodesToTheExactPublicPassageInEveryFormat() throws {
+        for url in [URL(string: "https://leafhour.com/read?book=gutenberg-alice&passage=ch01-p002&contentVersion=v1&layer=original")!, URL(string: "https://leafhour.com/read?book=gutenberg-alice&passage=ch01-p002")!] {
             for format in NativeShareCardFormat.allCases {
                 let content = NativeShareContent(title: "A book whose full title stays in the citation", author: String(repeating: "Long Author Name ", count: 8), text: String(repeating: "每一段所选文字都保留。Read the actual words. ", count: 12), attribution: "作者原文", location: "Chapter 1", url: url)
-                let pages = try NativeShareCardRenderer.pages(content, format: format)
+                let pages = try NativeShareCardRenderer.pages(content, format: format, options: .init(includeQRCode: true))
                 XCTAssertEqual(pages.map(\.text).joined(), content.text)
                 for (index, page) in pages.enumerated() {
                     XCTAssertEqual(try decodedLinks(in: page.image), [url.absoluteString], format.rawValue)
@@ -129,7 +181,7 @@ import LeafhourCore
         XCTAssertTrue(content.plainText.contains("前文\nAn earlier question"))
         XCTAssertTrue(content.plainText.contains("后文\nThe next thought"))
         XCTAssertFalse(content.plainText.contains("https://"))
-        XCTAssertEqual(try decodedLinks(in: page.image), ["https://leafhour.com"])
+        XCTAssertTrue(try decodedLinks(in: page.image).isEmpty)
         for style in NativeShareCardStyle.allCases {
             let image = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait, style: style).first?.image)
             let attachment = XCTAttachment(image: image); attachment.name = "experience-share-" + style.rawValue; attachment.lifetime = .keepAlways; add(attachment)

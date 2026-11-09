@@ -13,13 +13,19 @@ extension NSAttributedString.Key {
 
 /// Conversation presentation is separate from book typography and source anchors.
 /// All visible content remains in one native, selectable attributed string.
-struct ChatMarkdownLayout {
+@MainActor struct ChatMarkdownLayout {
     let document: MarkdownDocument
     let width: CGFloat
     let category: UIContentSizeCategory
+    var marginalNote = false
     private var traits: UITraitCollection { UITraitCollection(preferredContentSizeCategory: category) }
 
     private func font(_ size: CGFloat, weight: UIFont.Weight = .regular, style: UIFont.TextStyle = .body, code: Bool = false) -> UIFont {
+        if marginalNote, !code {
+            let face = ReaderTypography.font(style: .serif, size: Double(size), traits: traits)
+            if weight == .semibold, let descriptor = face.fontDescriptor.withSymbolicTraits(.traitBold) { return UIFont(descriptor: descriptor, size: face.pointSize) }
+            return face
+        }
         if size == 17 && weight == .regular && style == .body && !code {
             return UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
         }
@@ -31,9 +37,9 @@ struct ChatMarkdownLayout {
         let text = NSMutableAttributedString(string: document.text)
         for run in document.runs where run.range.length > 0 {
             let style = run.style
-            var actual = font(17)
+            var actual = font(marginalNote ? 16 : 17)
             if style.heading > 0 {
-                let sizes: [CGFloat] = [23, 21, 19, 17, 16, 16]
+                let sizes: [CGFloat] = marginalNote ? [20, 19, 18, 17, 16, 16] : [23, 21, 19, 17, 16, 16]
                 actual = font(sizes[min(5, style.heading - 1)], weight: .semibold, style: .headline)
             } else if style.code { actual = font(15, code: true) }
             var symbols = actual.fontDescriptor.symbolicTraits
@@ -42,8 +48,8 @@ struct ChatMarkdownLayout {
             if let descriptor = actual.fontDescriptor.withSymbolicTraits(symbols) { actual = UIFont(descriptor: descriptor, size: actual.pointSize) }
             let paragraph = NSMutableParagraphStyle()
             paragraph.baseWritingDirection = .natural
-            paragraph.lineSpacing = style.codeBlock ? 3 : 4
-            paragraph.paragraphSpacing = style.codeBlock ? 0 : (style.listDepth > 0 ? 5 : 12)
+            paragraph.lineSpacing = style.codeBlock ? 3 : marginalNote ? 2 : 4
+            paragraph.paragraphSpacing = style.codeBlock ? 0 : (style.listDepth > 0 ? 5 : marginalNote ? 7 : 12)
             paragraph.paragraphSpacingBefore = style.heading > 0 ? 14 : 0
             let indent = CGFloat(style.quoteDepth * 14 + max(0, style.listDepth - 1) * 18)
             paragraph.firstLineHeadIndent = indent + (style.codeBlock ? 12 : 0)

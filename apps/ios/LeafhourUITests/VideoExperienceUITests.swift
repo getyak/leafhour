@@ -242,6 +242,23 @@ final class VideoExperienceUITests: XCTestCase {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.30)).press(forDuration: 1.2)
         waitForSystemEditMenu(timeout: 5)
     }
+    private func openSelectedExcerptShare() {
+        require(reader)
+        reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.30)).press(forDuration: 1.2)
+        // The system paginates its real menu at normal text size and uses
+        // Buttons in the large overlay. Neither is the underlying selection dock.
+        var selected = false
+        for _ in 0..<6 {
+            let item = app.menuItems["分享摘录…"].firstMatch
+            if item.waitForExistence(timeout: 0.5) { item.tap(); selected = true; break }
+            let action = app.buttons["分享摘录…"].firstMatch
+            if action.exists { action.tap(); selected = true; break }
+            let next = app.buttons["Forward"].firstMatch
+            if next.waitForExistence(timeout: 1) { next.tap() } else { break }
+        }
+        XCTAssertTrue(selected, "The actual native menu must offer Share Excerpt.\n" + app.debugDescription)
+        require(app.navigationBars["分享摘录"])
+    }
     private var nativeReadingActions: Set<String> { ["解释这句", "记笔记", "核对原文", "查看译文", "问陪读", "分享摘录…"] }
     private var nativeEditingActions: Set<String> { ["Copy", "复制", "Paste", "粘贴", "Look Up", "查询", "Translate", "翻译", "Search Web", "搜索网页", "Share…", "共享…", "Select", "选择", "Select All", "全选", "AutoFill", "自动填充", "Writing Tools", "书写工具"] }
     private func visibleInApp(_ element: XCUIElement) -> Bool {
@@ -2940,7 +2957,7 @@ final class VideoExperienceUITests: XCTestCase {
 
     func test102SelectedTextHasAnExplicitCardPreviewAndSystemImageSharing() {
         launch(); openBook(textTitle)
-        selectOriginal(); systemEditAction(["分享摘录…"])
+        openSelectedExcerptShare()
         let image = app.buttons["book-share-image"]
         scrollTo(image, in: app.scrollViews.firstMatch, direction: .up); require(image)
         XCTAssertTrue(app.navigationBars["分享摘录"].exists)
@@ -3104,14 +3121,32 @@ extension VideoExperienceUITests {
     }
 
     func test112ExcerptOffersCardStylesBeforeNativeSharing() {
-        launch(); openBook(textTitle); selectOriginal(); systemEditAction(["分享摘录…"])
+        launch(); openBook(textTitle); openSelectedExcerptShare()
         expandPanel()
         let night = app.buttons["share-style-night"]
         scrollTo(night, in: app.scrollViews.firstMatch, direction: .up); require(night); night.tap()
         XCTAssertTrue(night.isSelected)
         require(app.buttons["book-share-image"])
         capture("GET357-night-share-card")
-        app.buttons["share-style-ink"].tap(); capture("GET357-white-share-card")
+        app.buttons["share-style-ink"].tap(); capture("GET435-mark-card")
+        let form = app.scrollViews["book-share-scroll"]
+        let mode = app.segmentedControls["book-share-export-mode"]
+        scrollTo(mode, in: form, direction: .up); require(mode); mode.buttons["内容"].tap()
+        let aa = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Aa")).firstMatch
+        scrollTo(aa, in: form, direction: .up); require(aa); aa.tap()
+        let size = app.sliders["share-font-size"]; scrollTo(size, in: form, direction: .up); require(size)
+        size.adjust(toNormalizedSliderPosition: 0.5)
+        let copy = app.buttons["book-share-copy-text"]
+        scrollTo(copy, in: form, direction: .up); require(copy); copy.tap()
+        let status = app.staticTexts["book-share-status"]; require(status)
+        XCTAssertEqual(status.label, "已复制完整文字。")
+        let copyImage = app.buttons["book-share-copy-image"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in copyImage.isEnabled }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed)
+        copyImage.tap()
+        XCTAssertEqual(status.label, "已复制图片。")
+        XCTAssertTrue(UIPasteboard.general.hasImages)
+        capture("GET435-content-and-type-settings")
     }
 }
 
