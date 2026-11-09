@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {readFile, writeFile, mkdir, rename, readdir, lstat, readlink, realpath, open, rm} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, rename, readdir, lstat, readlink, realpath, open, rm, cp} from 'node:fs/promises';
 import path from 'node:path';
 
 const exec = promisify(execFile);
@@ -16,6 +16,14 @@ export const beneath = (root, target) => target === root || target.startsWith(ro
 export async function command(binary, args, options = {}) {
   try { const result = await exec(binary, args, {maxBuffer: 16 * 1024 * 1024, timeout: 120000, ...options}); return result.stdout; }
   catch (error) { throw Error(`${path.basename(binary)} failed (exit ${error.code ?? 'unknown'})`); }
+}
+
+export async function copyArtifactTree(source, destination) {
+  const directory = await realpath(source);
+  if (!(await lstat(directory)).isDirectory()) throw Error('Artifact source must resolve to a directory');
+  return cp(directory, destination, {
+    recursive: true, force: false, errorOnExist: true, dereference: false, verbatimSymlinks: true,
+  });
 }
 
 export async function privateWrite(file, value) {
@@ -36,6 +44,7 @@ export async function readPrivateJson(file) {
 const forbiddenPath = file => /^(\.git|local|content|\.reader-runtime)(\/|$)/.test(file) || /(^|\/)(\.env(?:\..*)?|secrets?|\.DS_Store)(\/|$)/i.test(file) && !/\.env\.example$/.test(file);
 
 export async function inventory(root) {
+  root = await realpath(root);
   const files = {};
   async function visit(relative) {
     for (const name of (await readdir(path.join(root, relative))).sort()) {

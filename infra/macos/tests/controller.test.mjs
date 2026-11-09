@@ -1,9 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import {mkdtemp, mkdir, writeFile, readFile, stat, realpath, rm} from 'node:fs/promises';
+import {mkdtemp, mkdir, writeFile, readFile, stat, realpath, rm, symlink, readlink, lstat} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
+
+test('Mac ARM publication keeps a relative runtime link after its staged artifact is removed',
+  {skip: process.platform !== 'darwin' || process.arch !== 'arm64'}, async t => {
+    const {initialize, publishArtifact} = await import('../controller.mjs');
+    const {writeManifest, verifyArtifact} = await import('../operations.mjs');
+    const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'leafhour-publish-')));
+    t.after(() => rm(home, {recursive: true, force: true}));
+    const root = path.join(home, 'Services', 'Leafhour'), artifact = path.join(home, 'artifact');
+    const runtimeId = 'synthetic-runtime', sourceCommit = 'a'.repeat(40);
+    await initialize({root, home, mode: 'user-trial', runtimeId, dryRun: false});
+    await mkdir(path.join(artifact, 'runtime', 'bin'), {recursive: true});
+    await mkdir(path.join(artifact, 'runtime', 'lib'));
+    await writeFile(path.join(artifact, 'runtime', 'bin', 'node'), 'synthetic; never executed');
+    await writeFile(path.join(artifact, 'runtime', 'lib', 'npm-cli.mjs'), 'synthetic cli');
+    await symlink('../lib/npm-cli.mjs', path.join(artifact, 'runtime', 'bin', 'npm'));
+    await writeManifest(artifact, {sourceCommit, target: 'darwin-arm64', protocol: 1,
+      buildId: 'synthetic-release', runtime: {id: runtimeId}});
+    const manifestSha256 = createHash('sha256').update(await readFile(path.join(artifact, 'manifest.json'))).digest('hex');
+    const alias = path.join(home, 'artifact-alias'); await symlink(artifact, alias);
+    const published = await publishArtifact({root, artifact: alias, expectedCommit: sourceCommit, manifestSha256, dryRun: false});
+    assert.equal((await lstat(published.release)).isDirectory(), true);
+    assert.equal((await stat(path.join(artifact, 'runtime', 'lib', 'npm-cli.mjs'))).mode & 0o777, 0o644);
+    await rm(artifact, {recursive: true});
+    await verifyArtifact(published.release, sourceCommit, manifestSha256);
+    const installed = path.join(root, 'runtime', runtimeId, 'bin', 'npm');
+    assert.equal(await readlink(installed), '../lib/npm-cli.mjs');
+    assert.equal(await readFile(installed, 'utf8'), 'synthetic cli');
+  });
+
+test('Mac ARM publication rejects an existing runtime symlink without changing its external target',
+  {skip: process.platform !== 'darwin' || process.arch !== 'arm64'}, async t => {
+    const {initialize, publishArtifact} = await import('../controller.mjs');
+    const {writeManifest, copyArtifactTree} = await import('../operations.mjs');
+    const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'leafhour-runtime-link-')));
+    t.after(() => rm(home, {recursive: true, force: true}));
+    const root = path.join(home, 'Services', 'Leafhour'), artifact = path.join(home, 'artifact');
+    const runtimeId = 'synthetic-runtime', sourceCommit = 'a'.repeat(40);
+    await initialize({root, home, mode: 'user-trial', runtimeId, dryRun: false});
+    await mkdir(path.join(artifact, 'runtime'), {recursive: true});
+    await writeFile(path.join(artifact, 'runtime', 'retained'), 'synthetic external runtime');
+    await writeManifest(artifact, {sourceCommit, target: 'darwin-arm64', protocol: 1,
+      buildId: 'synthetic-release', runtime: {id: runtimeId}});
+    const manifestSha256 = createHash('sha256').update(await readFile(path.join(artifact, 'manifest.json'))).digest('hex');
+    const external = path.join(home, 'external-runtime'); await copyArtifactTree(path.join(artifact, 'runtime'), external);
+    await symlink(external, path.join(root, 'runtime', runtimeId));
+    await assert.rejects(publishArtifact({root, artifact, expectedCommit: sourceCommit, manifestSha256, dryRun: false}), /real directory/);
+    assert.equal((await stat(path.join(external, 'retained'))).mode & 0o777, 0o644);
+    assert.equal(await readFile(path.join(external, 'retained'), 'utf8'), 'synthetic external runtime');
+  });
 
 test('control uses a private socket and file token, waits for real inflight zero', async t => {
   const {control, waitDrained} = await import('../controller.mjs');

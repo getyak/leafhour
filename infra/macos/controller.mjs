@@ -5,7 +5,7 @@ import {randomBytes} from 'node:crypto';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {command, privateWrite, readPrivateJson, verifyArtifact, inventory, validId, validSlot, label, launchdPlist, serviceEnvironment, cutover, withLock} from './operations.mjs';
+import {command, privateWrite, readPrivateJson, verifyArtifact, inventory, validId, validSlot, label, launchdPlist, serviceEnvironment, cutover, withLock, copyArtifactTree} from './operations.mjs';
 
 function requestJson(options, body) {
   return new Promise((resolve, reject) => {
@@ -141,12 +141,19 @@ export async function publishArtifact({root, artifact, expectedCommit, manifestS
   if (dryRun) return {action: 'publish-verified-artifact', id, sourceCommit: manifest.sourceCommit, mode: config.mode};
   if ((await resources(root)).pauseHeavyTasks) throw Error('Less than 15 GiB free; publish paused');
   return withLock(root, async () => {
-    const staged = `${destination}.partial`; await mkdir(staged, {recursive: false});
-    await cp(artifact, staged, {recursive: true, force: false, errorOnExist: true});
+    const staged = `${destination}.partial`;
+    await copyArtifactTree(artifact, staged);
     await verifyArtifact(staged, manifest.sourceCommit);
     const runtime = path.join(root, 'runtime', config.runtimeId);
     if (manifest.runtime?.id !== config.runtimeId) throw Error('Configured runtime does not match artifact');
-    try { await lstat(runtime); } catch (error) { if (error.code !== 'ENOENT') throw error; await cp(path.join(staged, 'runtime'), runtime, {recursive: true, force: false, errorOnExist: true}); }
+    if (await realpath(path.dirname(runtime)) !== path.dirname(runtime)) throw Error('Installed runtime parent cannot use symbolic links');
+    try {
+      const info = await lstat(runtime);
+      if (info.isSymbolicLink() || !info.isDirectory()) throw Error('Installed runtime must be a real directory');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      await copyArtifactTree(path.join(staged, 'runtime'), runtime);
+    }
     // An existing independent runtime must match this immutable artifact exactly.
     const runtimeInventory = await inventory(runtime); const bundledInventory = await inventory(path.join(staged, 'runtime'));
     if (JSON.stringify(runtimeInventory) !== JSON.stringify(bundledInventory)) throw Error('Installed runtime digest mismatch');
