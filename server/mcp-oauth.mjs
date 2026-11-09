@@ -97,5 +97,12 @@ export function createMcpOAuth({origin,store,library,peopleGrants=null,clock=Dat
   if(user.id!==row.ownerId)throw failure('invalid_token',401);return row.kind==='people'?{...row,personIds:[...user.grant.personIds,...user.grant.createdPersonIds]}:row;
  }
  async function revoke(params){const p=parameters(params,['token','token_type_hint','client_id']);if(!field(p.token,128)||!field(p.client_id,128))throw failure();await rate('revocation',120);const row=(await store.read(stateKey,empty())).tokens.find(r=>r.id===hash(p.token)&&r.clientId===p.client_id);if(row){if(row.kind==='people')await peopleGrants.revoke({id:row.ownerId},row.grantId);else await library.revokeGrant({id:row.ownerId},row.grantId);await mutate(data=>{data.tokens=data.tokens.filter(r=>r.id!==row.id);});}}
- return {resourceMetadata,serverMetadata,register,begin,consent,approve,exchange,authenticate,revoke,rate};
+ // Presentation-only metadata. Client names are self-reported, never a trust
+ // assertion. No credentials, client IDs or foreign-account grants leave here.
+ async function applications(user){
+  if(!user?.id)throw failure('access_denied',401);
+  const data=await store.read(stateKey,empty());
+  return data.tokens.filter(row=>row.ownerId===user.id&&row.resource===resource&&row.kind!=='people').map(row=>({grantId:row.grantId,clientName:data.clients.find(client=>client.client_id===row.clientId)?.client_name||null,expiresAt:new Date(row.expiresAt).toISOString()}));
+ }
+ return {resourceMetadata,serverMetadata,register,begin,consent,approve,exchange,authenticate,revoke,rate,applications};
 }

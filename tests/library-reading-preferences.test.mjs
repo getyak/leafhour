@@ -130,7 +130,7 @@ test('the compact form saves one full snapshot, keeps hidden fields and reports 
   responder=async()=>{throw Object.assign(Error('阅读习惯已在另一处更新，请刷新后重新保存'),{status:409});};
   await form.dispatchEvent(new Event('submit',{cancelable:true}));await new Promise(setImmediate);
   assert.equal(saved.length,1);assert.equal(view.value,'parallel');assert.equal(font.value,'25');
-  assert.match(find(root,'habits-status').textContent,/updated elsewhere/i);assert.equal(find(root,'habits-status').getAttribute('role'),'alert');
+  assert.match(find(root,'habits-status').textContent,/changed elsewhere/i);assert.equal(find(root,'habits-status').getAttribute('role'),'alert');
 });
 
 test('a late save from a previous account never adopts into the next account',async()=>{
@@ -305,7 +305,7 @@ test('conflict recovery reads the latest version, keeps explicit edits and waits
   view.value='parallel';view.dispatchEvent(new Event('change'));font.value='25';font.dispatchEvent(new Event('input'));
   await form.dispatchEvent(new Event('submit',{cancelable:true}));await new Promise(setImmediate);
   assert.equal(calls.length,1);assert.equal(calls[0].body.baseRevision,1);
-  assert.equal(recover.hidden,false,'a conflict offers the read-only recovery action');assert.match(find(root,'habits-status').textContent,/Load the latest version/i);
+  assert.equal(recover.hidden,false,'a conflict offers the read-only recovery action');assert.match(find(root,'habits-status').textContent,/Load the latest preferences/i);
   await recover.dispatchEvent(new Event('click'));await new Promise(setImmediate);
   assert.equal(calls.length,2,'reading the latest version is read-only: nothing resubmits automatically');assert.equal(calls[1].body,undefined);assert.equal(calls[1].url,'/api/account/reading-preferences');
   assert.equal(view.value,'parallel');assert.equal(font.value,'25','explicit edits survive the recovery');
@@ -336,7 +336,7 @@ test('a failed latest-version read keeps the draft and can retry',async()=>{
   await form.dispatchEvent(new Event('submit',{cancelable:true}));await new Promise(setImmediate);
   assert.equal(recover.hidden,false);
   await recover.dispatchEvent(new Event('click'));await new Promise(setImmediate);
-  assert.match(find(root,'habits-status').textContent,/could not load/i);
+  assert.match(find(root,'habits-status').textContent,/could not be loaded/i);
   assert.equal(view.value,'zh');assert.equal(theme.value,'paper','a failed read keeps the existing draft');
   assert.equal(recover.hidden,false,'the read-only recovery stays available to retry');
   failGet=false;
@@ -682,7 +682,7 @@ test('a conflicting autosave never overwrites the draft and recovery stays read-
   }});
   f.edit('habits-view','zh');f.timers.run();await tick();
   assert.equal(f.calls.length,1);
-  assert.match(f.find('habits-status').textContent,/updated elsewhere/i);
+  assert.match(f.find('habits-status').textContent,/changed elsewhere/i);
   assert.equal(f.find('habits-recover').hidden,false);
   assert.equal(f.find('habits-view').value,'zh','a conflict never overwrites what the user chose');
   f.timers.run();await tick();assert.equal(f.calls.length,1,'a conflict is never retried automatically');

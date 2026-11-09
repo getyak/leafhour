@@ -99,3 +99,15 @@ test('remote OAuth annotation consent enables exact highlights and AI-only annot
  const grant=(await f.portal.library.grants(f.own)).find(g=>g.scopes.includes('highlight:write'));await f.portal.library.revokeGrant(f.own,grant.id);await assert.rejects(client.callTool({name:'reader_add_annotation',arguments:{...args,messageId:'revoked-http'}}),error=>error.code===401);
  assert.equal((await f.portal.chat.annotations.view(f.own,readingBook.bookId)).archive.threads[0].messages.length,1);
 });
+
+test('connection management returns the consenting app and book without credentials, then revokes its access',async t=>{
+ const f=await fixture(t,{inProcess:true}),{token}=await f.authorize();
+ const response=await f.call('/api/account/mcp-server',{headers:{Cookie:f.cookie,'X-Reader-Owner':f.own.id}});
+ assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/no-store/);
+ const value=await response.json(),grant=value.grants.find(row=>row.applicationName==='Synthetic MCP host');
+ assert.ok(grant);assert.equal(grant.applicationNameVerified,false);assert.ok(grant.bookTitle);
+ assert.equal(grant.bookId,readingBook.bookId);assert.deepEqual(grant.scopes,['content']);
+ assert.ok(!JSON.stringify(value).includes(token));assert.ok(!JSON.stringify(value).includes('tokenHash'));
+ const revoked=await f.post('/api/library/grants/'+grant.id+'/revoke',{}, {Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id});
+ assert.equal(revoked.status,200);assert.equal((await f.post('/api/mcp',{},{Authorization:'Bearer '+token})).status,401);
+});

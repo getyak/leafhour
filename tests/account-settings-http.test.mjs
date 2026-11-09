@@ -50,6 +50,7 @@ test('account settings exports persist the real profile service and export only 
  const api=async(url,body)=>{const response=await fetch(base+url,{headers,...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});const result=await response.json();if(!response.ok)throw Object.assign(Error(result.error),{status:response.status});return result;};
  await api('/api/account/profile',{displayName:'Account export test'});
  assert.equal((await api('/api/account/profile')).displayName,'Account export test');assert.equal((await api('/api/auth/session')).user.displayName,'Account export test');
+ const settingsModule=await fetch(base+'/settings-save-feedback.mjs');assert.equal(settingsModule.status,200);assert.match(settingsModule.headers.get('content-type'),/javascript/);
  const book=await server.portal.library.importDocument(session.user,{filename:'export-test.txt',bytes:Buffer.from('A test original for exact export.\n\nA second paragraph.')});
  await server.portal.library.addComment(session.user,book.bookId,{id:'export-note',passageId:book.sections[0].paragraphs[0].id,text:'A private test comment'});
  const settings=await api('/api/account/settings/export');assert.equal(settings.profile.displayName,'Account export test');assert.equal(settings.kind,'leafhour-settings');

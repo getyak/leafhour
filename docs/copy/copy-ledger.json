@@ -3965,6 +3965,486 @@
         "rationale": "Remove the obsolete six-turn claim and instance/cloud configuration language. Ordinary conversation history is retained and compacted by model capacity; private notes are not read automatically. Keep this explanation under explicitly opened Data scope.",
         "exposure": "Explicit progressive disclosure; no mandatory confirmation or generation dispatch"
       }
+    },
+    {
+      "key": "prefs.reload",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "286c41d5b98193e90cf8a7af84718b1753711748cc8d057ceee70cb398638cd0",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "09ae5f770dd6e4c038f92f99f3a01b942f2f16c974068d414130757a49bf2587"
+      },
+      "context": {
+        "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.conflict",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "8ccd32189a5eb4ff65166634bccff242409e62a1e74e8145f649dbf0a2bb1921",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "5aa6b4b5db89e5d078161e738beb63884a0a3b719a503ee653887472232e0f78"
+      },
+      "context": {
+        "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloaded",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "3c2414f79fa665c10bc969cf5e9c38c91deb3c9e3e665b8a6ced882d062cc572",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "7541e36463aac2f326649d21791182711ccedfccfd853b0756dc66acbdc79954"
+      },
+      "context": {
+        "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloadFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "2e1b47319e6a98bdaa358504d6be4c782a765a9923a654bc8ecd1b98ca160936",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "7aee5c6fe642ef5ee8a8ed47c161ec6b222a63fa349dd41f1c469e2ebb98e7d3"
+      },
+      "context": {
+        "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reload",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "6752f208e10da1781841d75de444c5902dd5479e0dee1a0196dad82a065b5be2",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "eae34a8ef94af9cb367bb80deb17e366d933b72bacc9cfba8c2184b14534dbb5"
+      },
+      "context": {
+        "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.conflict",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "7705cde58317e28a13e757cebb7380cf38d2537183a60baa251e97a78838ca7c",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "9e394e76deab688344d22a98e0c6bb70a2fef75c3ff7b88dfae4158edc10f846"
+      },
+      "context": {
+        "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloaded",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "3387c941fe20b4a137445599a9d7f4d954da577b6efc3104c3075323a21e5f6c",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "1a6d2ae2fb4ba12ad7c2b4d752aebb8d5b928652bbfb1203537c45e83c8549a5"
+      },
+      "context": {
+        "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloadFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "7da88db4e1231ececfceeeccff8ce53d1724ef4f5c561bf117259c5ff0d3c444",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "1784c1542dfa22b67d9b156fbeba33deb0a7ee3adff3fc35056ac8e58baa2fc6"
+      },
+      "context": {
+        "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reload",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "c04e77e94b176879d3d71c5c71f0c098ec644a9c60179c901a7315498c987bfa",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "38efb9e1ad861b314ff2b743ab4f446b37976a7ac2daa135e93089acfda29d18"
+      },
+      "context": {
+        "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.conflict",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "db116be14ca80741c21aa40fc8912089fc6d3b8cb86b242f8e79bc32d154b99b",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "30a7990db7c70ae276dfc509312ef6bb70c4d7ab68bfd8bf9db2c224fba929d4"
+      },
+      "context": {
+        "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloaded",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "fc9614c1f734863efc99d42814fc1903840cfff576a195885913e83408bec846",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "693e5c6f9c2300121fc6ce22efa0c8f8410f5b3c1a2da6466763678ffe8f46bf"
+      },
+      "context": {
+        "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloadFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5c109c659cba085e3200d52bfe65d44374587433a8d15108a1a3d4fccdc5456e",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "646bf58a6d5c719f0862db0b9aa3a433d28afda996a8e01399de1bd960294fd7"
+      },
+      "context": {
+        "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reload",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "239c94716a97a10e0d7bd6550fb82beaacc72f736925f891920e2c0a1f14d56f",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "bc5c3aa70c8b879b6ce35e30391da9667d7b45c7cc73105030e5c0a3b4fe1de6"
+      },
+      "context": {
+        "consumersSha256": "5bc7621b597010a0f95e6d4ebff441d99715b8d0de9640ec964490738d7db3b5",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "A reading-preference save conflict exposes the explicit read-only recovery button.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.conflict",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ea82f98b0cf37910cf8c07bd4c92190ad19fa4517eef1b4b58f33443cc84ea0b",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "fdb6fcf0339f7dde7eb9cdc1e9f2bd902a96d1db916b59ce4d4a6e2d4e528a8f"
+      },
+      "context": {
+        "consumersSha256": "423c94fda97ddf612240cd7dd7ef44aee8bb24b6112c7a9ecd7ae3e9d3551344",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "An attempted reading-preference save returns HTTP 409; automatic saves pause and the edited fields stay in the form.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloaded",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "1fb7b20652255664001d2b446205cb8adb68e65c335285e1c263c1e8a2cfdec5",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "5b09d3cd6bc30c980c453193ffb5bfe626708f68a6595cc4cbffa291e77b6111"
+      },
+      "context": {
+        "consumersSha256": "c0294aa5a7d089e4a64416c469f07c5ca106d9fe408d5f979f0e23d2c7b8aaa6",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read succeeds; edited visible fields remain drafts, and Save again is still required.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "prefs.reloadFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "be94a842b89fd26c54e192326625feca852e26be90d360e87c5e442aba3d0678",
+      "evidence": {
+        "file": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "e3be2ddc27d0c9cd0bc943af6a9e14dde7cb6f0e5f8e62f03f097c5336706fad"
+      },
+      "context": {
+        "consumersSha256": "62997d95c0a0d5d63f1fad02159873606c549437d1ff9ab5cf8e72a49561361a",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Settings > Reading preferences > conflict recovery",
+        "trigger": "The explicit recovery read fails; the current draft and recovery actions remain available.",
+        "classifications": [
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
     }
   ],
   "structuralDecisions": [

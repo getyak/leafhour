@@ -15,6 +15,7 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as z:
 }
 export const decodeReceiptArchive=(bytes,artifact)=>decodeMetadataArchive(bytes,artifact,'testflight-receipt.json');
 export const decodePlanArchive=(bytes,artifact)=>decodeMetadataArchive(bytes,artifact,'release-plan.json');
+export const decodeObservationArchive=(bytes,artifact)=>decodeMetadataArchive(bytes,artifact,'apple-validation.json');
 
 const sourceMatches=(run,plan)=>run?.head_sha===plan.commitSha && run.head_branch==='main' && run.head_repository?.full_name===plan.repository;
 const successful=run=>run?.status==='completed' && run.conclusion==='success';

@@ -50,7 +50,7 @@ struct AppSettingsScreen: View {
                 }
                 if model.account != nil { Section("连接") {
                     NavigationLink { ExternalMcpScreen(model: model).id(model.importAccountContext) } label: { Label("外部 MCP 服务器", systemImage: "puzzlepiece.extension").frame(minHeight: 44) }
-                    NavigationLink { LeafhourMcpScreen(model: model).id(model.importAccountContext) } label: { Label("Leafhour MCP 服务器", systemImage: "arrow.up.right.square").frame(minHeight: 44) }
+                    NavigationLink { LeafhourMcpScreen(model: model).id(model.importAccountContext) } label: { Label("连接 AI 应用", systemImage: "arrow.up.right.square").frame(minHeight: 44) }
                 }
                 }
                 Section {
@@ -213,32 +213,97 @@ struct LeafhourMcpScreen: View {
     @State private var value: CloudJSON = .null
     @State private var message: String?
     @State private var working = false
+    private var guideURL: URL { model.cloud.baseURL.appendingPathComponent("zh-hans/mcp") }
+    private var grants: [CloudJSON] { value["grants"].array.filter { $0["revoked"] != .bool(true) && !$0["scopes"].array.contains(.string("daily:deliver")) } }
+    private var active: [CloudJSON] { grants.filter { expiry($0) > Date() } }
+    private var expired: [CloudJSON] { Array(grants.filter { expiry($0) <= Date() }.sorted { expiry($0) > expiry($1) }.prefix(5)) }
     var body: some View {
         Form {
             Section {
-                Text("让其他应用连接 Leafhour。由对方发起 OAuth 登录，你选择一本书和允许的权限。").font(.subheadline).foregroundStyle(.secondary)
-                if let url = value["url"].string {
-                    Text(url).font(.footnote.monospaced()).textSelection(.enabled)
-                    Button("复制服务器地址") { UIPasteboard.general.string = url; message = "已复制" }
+                Text("在 ChatGPT 或 Claude 里问已授权的书，并带回原文出处。")
+                Text("默认只读一本书。仅保存在设备上的书不可用；私人笔记与阅读记录不会因连接而自动开放。")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Section("ChatGPT（网页）") {
+                Text("在 ChatGPT 网页打开 Plugins，选择 Add custom MCP server。")
+                Text("从下方手动设置复制地址，选择 OAuth，再登录 Leafhour 并授权一本书。")
+                Text("创建插件后还需安装。在新对话中输入 @ 选择它，再询问已授权的书。")
+                Link("查看连接步骤", destination: guideURL)
+            }
+            Section("Claude") {
+                Text("在 Claude 打开 Customize → Connectors，添加自定义连接器。")
+                Text("填入手动设置中的地址，在 OAuth client 选择 Register automatically，再登录 Leafhour 并授权一本书。团队或企业账号可能需要 Owner 先添加。")
+                Text("在对话中打开 + → Connectors，启用这个连接器，再询问书中内容。")
+                Link("查看连接步骤", destination: guideURL)
+            }
+            if !active.isEmpty {
+                Section("已授权") {
+                    ForEach(Array(active.enumerated()), id: \.offset) { _, grant in
+                        grantLabel(grant)
+                        Button("撤回授权", role: .destructive) { run { _ = try await model.settingsRequest("/api/library/grants/" + (grant["id"].string ?? "") + "/revoke", body: [:]); try await load() } }
+                    }
+                }
+            } else if !working {
+                Section { Text("先在上方任一应用中开始连接。Leafhour 询问授权时，再选择一本书。")
+                    .font(.subheadline).foregroundStyle(.secondary) }
+            }
+            if !expired.isEmpty {
+                Section {
+                    DisclosureGroup("已过期的授权") {
+                        ForEach(Array(expired.enumerated()), id: \.offset) { _, grant in
+                            grantLabel(grant)
+                            Text("已过期").font(.caption).foregroundStyle(.secondary)
+                            Link("查看重新连接步骤", destination: guideURL)
+                        }
+                    }
                 }
             }
-            Section("已授权") {
-                let active = value["grants"].array.filter { $0["revoked"] != .bool(true) && !($0["scopes"].array.contains(.string("daily:deliver"))) && expiry($0) > Date() }
-                if active.isEmpty { Text("暂无有效授权").foregroundStyle(.secondary) }
-                ForEach(Array(active.enumerated()), id: \.offset) { _, grant in
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(model.cloudBooks.first(where: { $0.id == grant["bookId"].string })?.title ?? grant["bookId"].string ?? "书籍")
-                        Text(grant["scopes"].array.compactMap(\.string).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Button("撤回授权", role: .destructive) { run { _ = try await model.settingsRequest("/api/library/grants/" + (grant["id"].string ?? "") + "/revoke", body: [:]); try await load() } }
+            Section {
+                DisclosureGroup("手动设置") {
+                    if let url = value["url"].string {
+                        Text(url).font(.footnote.monospaced()).textSelection(.enabled)
+                        Button("复制服务器地址") { UIPasteboard.general.string = url; message = "已复制" }
+                    } else { Text("连接地址暂不可用，请刷新重试。").font(.footnote) }
                 }
+            } footer: {
+                Text("应用名称由连接方提供。更改权限请撤回后重新连接。撤回会阻止后续读取，但无法收回对方已保存的内容。")
             }
             if working { ProgressView() }
             if let message { Text(message).font(.footnote).foregroundStyle(.secondary) }
-        }.navigationTitle("Leafhour MCP 服务器").navigationBarTitleDisplayMode(.inline).disabled(working)
+        }.navigationTitle("连接 AI 应用").navigationBarTitleDisplayMode(.inline).disabled(working)
             .task { run { try await load() } }.refreshable { run { try await load() } }
     }
-    private func expiry(_ row: CloudJSON) -> Date { let format = ISO8601DateFormatter(); format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return format.date(from: row["expiresAt"].string ?? "") ?? .distantPast }
+    @ViewBuilder private func grantLabel(_ grant: CloudJSON) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(grant["applicationName"].string ?? "其他授权").font(.headline)
+            Text(grant["bookTitle"].string ?? model.cloudBooks.first(where: { $0.id == grant["bookId"].string })?.title ?? "已授权的书")
+            Text(grant["scopes"].array.compactMap(\.string).map(scopeName).joined(separator: "，"))
+                .font(.caption).foregroundStyle(.secondary)
+            let unknown = grant["scopes"].array.compactMap(\.string).filter { !knownScopes.contains($0) }
+            if !unknown.isEmpty { DisclosureGroup("其他已选权限") { Text(unknown.joined(separator: ", ")).font(.caption.monospaced()).textSelection(.enabled) } }
+        }
+    }
+    private let knownScopes: Set<String> = ["content", "annotations", "highlight:write", "annotation:write", "notes", "activity", "comment:write", "audio:read", "audio:generate"]
+    private func scopeName(_ scope: String) -> String {
+        switch scope {
+        case "content": "读取原文与译文"
+        case "annotations": "读取 AI 注解"
+        case "highlight:write": "保存划线"
+        case "annotation:write": "保存 AI 注解"
+        case "notes": "读取私人笔记"
+        case "activity": "读取阅读记录"
+        case "comment:write": "保存读者评论"
+        case "audio:read": "读取已有音频"
+        case "audio:generate": "生成听读音频"
+        default: "其他已选权限"
+        }
+    }
+    private func expiry(_ row: CloudJSON) -> Date {
+        let format = ISO8601DateFormatter(); format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = format.date(from: row["expiresAt"].string ?? "") { return date }
+        format.formatOptions = [.withInternetDateTime]
+        return format.date(from: row["expiresAt"].string ?? "") ?? .distantPast
+    }
     private func load() async throws { value = try await model.settingsRequest("/api/account/mcp-server") }
     private func run(_ work: @escaping @MainActor () async throws -> Void) { guard !working else { return }; working = true; message = nil; Task { defer { working = false }; do { try await work() } catch is CancellationError {} catch { message = error.localizedDescription } } }
 }

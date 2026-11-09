@@ -1,0 +1,564 @@
+{
+  "phase": "final-after",
+  "synthetic": true,
+  "productionAcceptance": false,
+  "results": [
+    {
+      "locale": "en",
+      "width": 390,
+      "conflict": "Your reading preferences changed elsewhere. Your edits are kept here. Load the latest preferences, then review and save your choices.",
+      "reloadLabel": "Load latest preferences",
+      "failed": "The latest preferences could not be loaded. Your edits are kept here; try loading again.",
+      "reloaded": "Latest preferences loaded. Your edits are kept here. Choose Save again to save them.",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "conflict": "Your reading preferences changed elsewhere. Your edits are kept here. Load the latest preferences, then review and save your choices.",
+      "reloadLabel": "Load latest preferences",
+      "failed": "The latest preferences could not be loaded. Your edits are kept here; try loading again.",
+      "reloaded": "Latest preferences loaded. Your edits are kept here. Choose Save again to save them.",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "conflict": "阅读习惯已在另一处更新。你改过的选择还在这里；请点“读取最新设置”核对后，再点“再次保存”。",
+      "reloadLabel": "读取最新设置",
+      "failed": "暂时无法读取最新设置，你改过的选择还在这里。",
+      "reloaded": "已读取最新设置。你改过的选择还在这里，核对后请点“再次保存”。",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "conflict": "阅读习惯已在另一处更新。你改过的选择还在这里；请点“读取最新设置”核对后，再点“再次保存”。",
+      "reloadLabel": "读取最新设置",
+      "failed": "暂时无法读取最新设置，你改过的选择还在这里。",
+      "reloaded": "已读取最新设置。你改过的选择还在这里，核对后请点“再次保存”。",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "conflict": "閱讀習慣已在另一處更新。你改過的選擇還在這裡；請點「讀取最新設定」核對後，再點「再次儲存」。",
+      "reloadLabel": "讀取最新設定",
+      "failed": "暫時無法讀取最新設定，你改過的選擇還在這裡。",
+      "reloaded": "已讀取最新設定。你改過的選擇還在這裡，核對後請點「再次儲存」。",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "conflict": "閱讀習慣已在另一處更新。你改過的選擇還在這裡；請點「讀取最新設定」核對後，再點「再次儲存」。",
+      "reloadLabel": "讀取最新設定",
+      "failed": "暫時無法讀取最新設定，你改過的選擇還在這裡。",
+      "reloaded": "已讀取最新設定。你改過的選擇還在這裡，核對後請點「再次儲存」。",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "conflict": "設定が別の場所で更新されています。この画面での変更は残っています。最新の設定を読み込み、内容を確認して、もう一度保存してください。",
+      "reloadLabel": "最新の設定を読み込む",
+      "failed": "最新の設定を読み込めませんでした。この画面での変更は残っています。",
+      "reloaded": "最新の設定を読み込みました。この画面での変更は残っています。内容を確認して、もう一度保存してください。",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "conflict": "設定が別の場所で更新されています。この画面での変更は残っています。最新の設定を読み込み、内容を確認して、もう一度保存してください。",
+      "reloadLabel": "最新の設定を読み込む",
+      "failed": "最新の設定を読み込めませんでした。この画面での変更は残っています。",
+      "reloaded": "最新の設定を読み込みました。この画面での変更は残っています。内容を確認して、もう一度保存してください。",
+      "editedChoiceRetained": true,
+      "reloadsReadOnly": true,
+      "explicitRetrySaved": true,
+      "horizontalOverflow": false,
+      "source": "13f692d157f7c809f0db8f319916e0bc56445a75",
+      "ledger": [
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/observability",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/preference-memory",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/ui-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "fault"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "GET",
+          "generation": 1,
+          "outcome": "memory-only"
+        },
+        {
+          "route": "/api/account/reading-preferences",
+          "method": "POST",
+          "generation": 1,
+          "outcome": "memory-only"
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "foreignRequests": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

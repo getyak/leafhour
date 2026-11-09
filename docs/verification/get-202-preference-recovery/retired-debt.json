@@ -1,0 +1,79 @@
+{
+  "reason": "Each of these eight exact frozen-source bindings was individually reviewed and rewritten in this batch. The real pinned Vale no longer reports their old version terminology. No replacement debt or allowance is added.",
+  "reviewEvidence": "docs/verification/get-202-preference-recovery/copy-decisions.json",
+  "frozenCommit": "43187d0ecaa63aa6575700677744c7cf4b3d099e",
+  "retiredEntries": [
+    {
+      "itemId": "prefs.conflict",
+      "locale": "zh-Hans",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "f7fe15aec8cd697357bb44b0b9527a9a570781837026e3524771d18f1c0f04c2",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.reload",
+      "locale": "zh-Hans",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "000eba8dd3df128d94d0e44dbbef75a8ca9a4759f43383c73b63eff63df306fb",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.reloadFailed",
+      "locale": "zh-Hans",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "081592c69e9001f3da880eee953b7f666febaa324d594731b840afa831fbf2e0",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.reloaded",
+      "locale": "zh-Hans",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "754a9ceced9c44eb5d382f33601248006319daf009278edc0882b0d054582e9c",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.conflict",
+      "locale": "zh-Hant",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "dfeb7e0eb2a01626fd81c36278d41e5cc04bb908e437ad33e828fb95765fb33c",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.reload",
+      "locale": "zh-Hant",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "1da22cb4c7cd6baa71dae4899400f4e1a510deacffc564222de2c772f6075ff4",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.reloadFailed",
+      "locale": "zh-Hant",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "07d3b8d29229f8aa765604a137081c8cae5356c86981ac2a0898199eb1ab5861",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    },
+    {
+      "itemId": "prefs.reloaded",
+      "locale": "zh-Hant",
+      "rule": "Leafhour.DevSpeak",
+      "valueSha256": "6be1502f6f74d1797330e30e365c249af1ceec208a0a1aed5b958389e7d73d67",
+      "match": "版本",
+      "kind": "existing-debt",
+      "state": "unreviewed"
+    }
+  ]
+}
