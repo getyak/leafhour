@@ -959,6 +959,38 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("pdf-local-mode-return")
     }
 
+    func testMarginalNoteOpensAndReopensAtLatestQuestionAndAnswer() {
+        open(extra: ["--get461-marginal"], title: "GET317 合成验收 · 双译"); wake()
+        func verifyLatest() {
+            app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
+            let history = app.scrollViews["reader-conversation-history"]; require(history)
+            let question = app.descendants(matching: .any)["chat-user-message-get461-15"].firstMatch
+            let answer = app.descendants(matching: .any)["chat-assistant-message-get461-15"].firstMatch
+            require(question); require(answer)
+            XCTAssertTrue(question.isHittable); XCTAssertTrue(answer.isHittable)
+            XCTAssertGreaterThanOrEqual(question.frame.minY, history.frame.minY - 2)
+            XCTAssertLessThan(answer.frame.minY, history.frame.maxY)
+            XCTAssertFalse(app.staticTexts["你问"].exists)
+            capture("get461-latest-pair")
+            let followUps = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-follow-up-get461-15"))
+            XCTAssertEqual(followUps.count, 3)
+            XCTAssertEqual(followUps.element(boundBy: 0).frame.midY, followUps.element(boundBy: 1).frame.midY, accuracy: 2)
+        }
+        verifyLatest()
+        app.scrollViews["reader-conversation-history"].swipeDown()
+        app.buttons["reader-chat-return"].tap(); require(reader); wake()
+        verifyLatest()
+        let firstFollowUp = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-follow-up-get461-15")).element(boundBy: 0)
+        let sentText = firstFollowUp.label
+        firstFollowUp.tap()
+        let sent = app.textViews.matching(NSPredicate(format: "label == %@", sentText)).firstMatch
+        require(sent)
+        let newAnswer = app.textViews.matching(NSPredicate(format: "label BEGINSWITH %@", "GET317 合成 AI 回答样本")).firstMatch
+        require(newAnswer)
+        XCTAssertTrue(sent.isHittable); XCTAssertTrue(newAnswer.isHittable)
+        capture("get461-new-exchange")
+    }
+
     func testBrowsingChatDoesNotCollapseTheComposerOrCreateAnEmptyTail() {
         open(extra: ["--quiet-ai-saved-answer"], title: "GET317 合成验收 · 双译"); wake()
         app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])

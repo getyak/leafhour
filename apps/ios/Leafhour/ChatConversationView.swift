@@ -12,6 +12,7 @@ struct ChatScrollLayout: Equatable {
 @MainActor @Observable final class ChatScrollState {
     private(set) var followsLatest = true
     private(set) var isAtLatest = false
+    private(set) var browsingRevision = 0
     @ObservationIgnored private var userScrolling = false
     @ObservationIgnored private var followedAtStart = true
     @ObservationIgnored private var layoutAtStart: ChatScrollLayout?
@@ -26,6 +27,7 @@ struct ChatScrollLayout: Equatable {
         startBrowsing(layout: layout)
     }
     private func startBrowsing(layout: ChatScrollLayout?) {
+        browsingRevision += 1
         followedAtStart = followsLatest; layoutAtStart = layout
         userScrolling = true; followsLatest = false
     }
@@ -176,11 +178,11 @@ private struct ChatScrollAnchoring: ViewModifier {
     let marginal: Bool
     @ViewBuilder func body(content: Content) -> some View {
         if #available(iOS 18, *) {
-            content.defaultScrollAnchor(marginal ? .top : .bottom, for: .initialOffset)
+            content.defaultScrollAnchor(.bottom, for: .initialOffset)
                 .defaultScrollAnchor(marginal ? .top : .bottom, for: .alignment)
                 .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
         } else {
-            content.defaultScrollAnchor(followsLatest && !marginal ? .bottom : .top)
+            content.defaultScrollAnchor(followsLatest ? .bottom : .top)
         }
     }
 }
@@ -246,6 +248,7 @@ struct ChatConversationView: View {
     let load: () async -> Void
     let send: () async -> Void
     @State private var targetPlaced = false
+    @State private var initialExchangePlaced = false
     @State private var historySize = CGSize.zero
     @State private var targetFrame = CGRect.null
     @State private var composerAwake = true
@@ -277,7 +280,7 @@ struct ChatConversationView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: isMarginalNote ? 14 : 24) {
                     if let readingGuide {
                         ReaderReadingGuideContent(controller: readingGuide, canSend: !tools.generating && !tools.loading && !tools.sendingFollowUp && tools.retry == nil, onFollowUp: { item in
                             scrollPosition.resumeFollowing()
@@ -286,7 +289,7 @@ struct ChatConversationView: View {
                         Divider()
                     }
                     if tools.turns.count > 2 {
-                        LazyVStack(alignment: .leading, spacing: 24) {
+                        LazyVStack(alignment: .leading, spacing: isMarginalNote ? 14 : 24) {
                             ForEach(tools.turns.dropLast(2)) { turn in conversationTurn(turn) }
                         }
                     }
@@ -297,7 +300,7 @@ struct ChatConversationView: View {
                         status
                         Color.clear.frame(height: 1).modifier(ChatBottomMarker(position: scrollPosition)).id("chat-bottom")
                     }
-                }.frame(maxWidth: 680).padding(.horizontal, 20).padding(.vertical, 20).frame(maxWidth: .infinity)
+                }.frame(maxWidth: isMarginalNote ? 600 : 680).padding(.horizontal, isMarginalNote ? 28 : 20).padding(.vertical, isMarginalNote ? 12 : 20).frame(maxWidth: .infinity)
                     .background(ChatHistoryScrollBoundary())
             }.modifier(ChatReadingEdges()).accessibilityIdentifier("reader-conversation-history")
                 .coordinateSpace(name: "conversation-scroll")
@@ -307,26 +310,26 @@ struct ChatConversationView: View {
                 .onPreferenceChange(ChatTargetFrameKey.self) { frame in targetFrame = frame; acknowledgeVisibleTarget() }
                 .onChange(of: historySize) { _, _ in acknowledgeVisibleTarget() }
                 .onChange(of: tools.quickQuestionStatus) { _, _ in acknowledgeVisibleTarget() }
-                .onChange(of: didLoad) { _, ready in if ready { placeTarget(proxy) } }
-                .onChange(of: tools.turns.count) { _, _ in placeTarget(proxy) }
+                .onChange(of: didLoad) { _, ready in if ready { if targetTurnID != nil { placeTarget(proxy) } else { placeInitialExchange(proxy) } } }
+                .onChange(of: tools.turns.count) { _, _ in placeTarget(proxy); placeInitialExchange(proxy) }
                 .modifier(ChatScrollTracking(position: scrollPosition))
                 .modifier(ChatScrollAnchoring(followsLatest: scrollPosition.followsLatest, marginal: isMarginalNote))
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom, spacing: 0) { if selectingMessages { selectionBar } else { composer } }
                 .onChange(of: latestRequest) { _, _ in scroll(proxy) }
                 .onChange(of: tools.turns.last?.id) { _, _ in
-                    if !placeCompletedMarginalReply(proxy), scrollPosition.followsLatest { scroll(proxy) }
+                    if !placeRunningMarginalExchange(proxy), !placeCompletedMarginalReply(proxy), scrollPosition.followsLatest { scroll(proxy) }
                 }
                 .onChange(of: tools.turns.last?.status) { _, _ in
-                    if !placeCompletedMarginalReply(proxy), scrollPosition.followsLatest { scroll(proxy) }
+                    if !placeRunningMarginalExchange(proxy), !placeCompletedMarginalReply(proxy), scrollPosition.followsLatest { scroll(proxy) }
                 }
-                .onChange(of: tools.generating) { _, value in if value && scrollPosition.followsLatest { scroll(proxy) } }
+                .onChange(of: tools.generating) { _, value in if value && !placeRunningMarginalExchange(proxy) && scrollPosition.followsLatest { scroll(proxy) } }
                 .onChange(of: tools.responseText) { _, value in
                     // Follow only from the bottom. Reading or selecting an earlier
                     // answer must not be interrupted by each incoming text delta.
                     if isMarginalNote, !value.isEmpty, let id = activeTurnID, placedMarginalReply != id {
                         placedMarginalReply = id
-                        if scrollPosition.followsLatest { scrollPosition.pauseFollowing(); scrollToReply(id, proxy: proxy) }
+                        if scrollPosition.followsLatest { scrollPosition.pauseFollowing(); scrollToExchange(id, proxy: proxy) }
                     } else if scrollPosition.followsLatest { scroll(proxy, animated: false) }
                 }
                 .onChange(of: focused) { _, value in
@@ -336,8 +339,11 @@ struct ChatConversationView: View {
                 .task {
                     await Task.yield()
                     if targetTurnID != nil { placeTarget(proxy) }
-                    else if readingGuide != nil {
+                    else if readingGuide != nil && tools.turns.isEmpty {
                         scrollPosition.pauseFollowing(); proxy.scrollTo("reading-guide-top", anchor: .top)
+                    } else if isMarginalNote, !tools.turns.isEmpty {
+                        placeInitialExchange(proxy)
+                        // Keep the latest question together with the start of its answer.
                     } else if startsAtLatest {
                         scrollPosition.resumeFollowing(); scroll(proxy, animated: false)
                     } else if !placeCompletedMarginalReply(proxy), scrollPosition.followsLatest { scroll(proxy, animated: false) }
@@ -373,7 +379,7 @@ struct ChatConversationView: View {
             .onDisappear { if speech.isActive { tools.question = speech.cancel() } }
     }
     private func conversationTurn(_ turn: ReaderConversationTurn) -> some View {
-        ChatTurnView(turn: turn, isQuickTarget: turn.id == targetTurnID,
+        ChatTurnView(turn: turn, marginalNote: isMarginalNote, isQuickTarget: turn.id == targetTurnID,
             responseText: turn.id == activeTurnID ? tools.responseText : "",
             responding: turn.id == activeTurnID && turn.status == "running" && (tools.generating || tools.loading),
             responseStatus: tools.responseStatus,
@@ -476,6 +482,18 @@ struct ChatConversationView: View {
               tools.turns.contains(where: { $0.id == targetTurnID && $0.status == "completed" && $0.answer?.isEmpty == false }) else { return }
         onTargetDisplayed?(targetTurnID)
     }
+    private func placeInitialExchange(_ proxy: ScrollViewProxy) {
+        guard isMarginalNote, didLoad, targetTurnID == nil, !initialExchangePlaced,
+              scrollPosition.browsingRevision == 0, let last = tools.turns.last else { return }
+        initialExchangePlaced = true; placedMarginalReply = last.id
+        scrollPosition.pauseFollowing()
+        Task { @MainActor in
+            await Task.yield()
+            guard scrollPosition.browsingRevision == 0, targetTurnID == nil,
+                  tools.turns.last?.id == last.id else { return }
+            proxy.scrollTo(last.id, anchor: .top)
+        }
+    }
     private func placeTarget(_ proxy: ScrollViewProxy) {
         guard !targetPlaced, let targetTurnID, tools.turns.contains(where: { $0.id == targetTurnID }) else { return }
         targetPlaced = true; placedMarginalReply = targetTurnID; scrollPosition.pauseFollowing()
@@ -491,12 +509,22 @@ struct ChatConversationView: View {
     private func scrollToReply(_ id: String, proxy: ScrollViewProxy) {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proxy.scrollTo("chat-reply-" + id, anchor: .top) }
     }
+    private func scrollToExchange(_ id: String, proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .top) }
+    }
+    private func placeRunningMarginalExchange(_ proxy: ScrollViewProxy) -> Bool {
+        guard isMarginalNote, scrollPosition.followsLatest, let last = tools.turns.last, last.status == "running" else { return false }
+        placedMarginalReply = last.id
+        scrollPosition.pauseFollowing()
+        scrollToExchange(last.id, proxy: proxy)
+        return true
+    }
     private func placeCompletedMarginalReply(_ proxy: ScrollViewProxy) -> Bool {
         guard isMarginalNote, scrollPosition.followsLatest, let last = tools.turns.last,
               last.status == "completed", placedMarginalReply != last.id else { return false }
         placedMarginalReply = last.id
         scrollPosition.pauseFollowing()
-        scrollToReply(last.id, proxy: proxy)
+        scrollToExchange(last.id, proxy: proxy)
         return true
     }
     private var showsLatest: Bool {
@@ -678,7 +706,10 @@ struct ChatConversationView: View {
                     }.font(.caption2)
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("回复 " + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
+                if isMarginalNote {
+                    Image(systemName: "arrowshape.turn.up.left").font(.caption2).foregroundStyle(.secondary)
+                        .accessibilityLabel("回复 " + reference.authorLabel)
+                } else { Text("回复 " + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
                         Text(reference.text).font(.subheadline).lineLimit(2)
                     }
                 }
@@ -787,6 +818,7 @@ struct ChatConversationView: View {
 
 private struct ChatTurnView: View {
     let turn: ReaderConversationTurn
+    var marginalNote = false
     var isQuickTarget = false
     var responseText = ""
     var responding = false
@@ -814,21 +846,21 @@ private struct ChatTurnView: View {
         foldsQuestion && !questionExpanded ? String(turn.question.prefix(96)).trimmingCharacters(in: .whitespacesAndNewlines) + "…" : turn.question
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: marginalNote ? 8 : 16) {
             if !turn.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || turn.voice != nil || turn.quote != nil {
             VStack(alignment: .leading, spacing: 5) {
-                Text("你问").font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
+                if !marginalNote { Text("你问").font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
                 if let voice = turn.voice {
                     ChatVoiceMessageView(voice: voice, resolve: { try await resolveVoice(voice) }, playbackAllowed: playbackAllowed)
                 }
-                if let reference = turn.replyTo { ChatMessageReferenceView(reference: reference) }
+                if let reference = turn.replyTo { ChatMessageReferenceView(reference: reference, marginalNote: marginalNote) }
                 if let guide = turn.guideContext, guide.isResolved {
                     DisclosureGroup("引用的 AI 阅读前导 · 开篇取样") {
                         Text(guide.text).font(.subheadline).textSelection(.enabled)
                     }.font(.caption).accessibilityIdentifier("chat-guide-context-" + turn.id)
                 }
                 if let quote = turn.quote { ChatSavedQuoteView(quote: quote) }
-                ChatMarkdownView(source: shownQuestion, plainText: true, copySource: turn.question,
+                ChatMarkdownView(source: shownQuestion, plainText: true, marginalNote: marginalNote, copySource: turn.question,
                     onReference: { onReference("user") }, onLike: { onLike("user") }, liked: isLiked("user"),
                     onReact: { onReact("user", $0) }, onSelectMessage: { onSelect("user") }, onShareMessage: { onShare("user") })
                     .accessibilityIdentifier("chat-user-message-" + turn.id)
@@ -842,8 +874,10 @@ private struct ChatTurnView: View {
                         .accessibilityIdentifier("chat-question-expand")
                 }
                 reactionBadge(role: "user")
-            }.padding(.vertical, 8).padding(.bottom, 8)
-                .overlay(alignment: .bottom) { Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5) }
+            }.padding(.vertical, marginalNote ? 6 : 8).padding(.bottom, marginalNote ? 0 : 8)
+                .padding(.horizontal, marginalNote ? 10 : 0)
+                .background(Color.primary.opacity(marginalNote ? 0.025 : 0), in: RoundedRectangle(cornerRadius: 6))
+                .overlay(alignment: .bottom) { if !marginalNote { Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5) } }
                 .padding(.leading, selecting ? 38 : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .leading) { if selecting { selectionButton(role: "user") } }
@@ -855,7 +889,7 @@ private struct ChatTurnView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 if let answer = turn.answer, !answer.isEmpty {
-                    ChatMarkdownView(source: answer,
+                    ChatMarkdownView(source: answer, marginalNote: marginalNote,
                         onReference: turn.status == "completed" ? { onReference("assistant") } : nil,
                         onLike: { onLike("assistant") }, liked: isLiked("assistant"),
                         onReact: turn.status == "completed" ? { onReact("assistant", $0) } : nil, onSelectMessage: turn.status == "completed" ? { onSelect("assistant") } : nil, onShareMessage: turn.status == "completed" ? { onShare("assistant") } : nil)
@@ -864,7 +898,7 @@ private struct ChatTurnView: View {
                         .accessibilityIdentifier("chat-assistant-message-" + turn.id)
                         .accessibilityAction(named: Text("多选消息")) { onSelect("assistant") }
                         .accessibilityAction(named: Text("分享消息")) { onShare("assistant") }
-                } else if !responseText.isEmpty { ChatMarkdownView(source: responseText) }
+                } else if !responseText.isEmpty { ChatMarkdownView(source: responseText, marginalNote: marginalNote) }
                 ForEach(turn.generatedImages ?? []) { image in
                     ChatGeneratedImageView(image: image, resolve: { try await resolveImage(image) })
                         .id((imageOwnerID ?? "") + image.id)
@@ -872,7 +906,7 @@ private struct ChatTurnView: View {
                 if turn.answer?.isEmpty == false {
                     reactionBadge(role: "assistant")
                     if turn.status == "completed" {
-                        ChatFollowUpButtons(items: turn.followUpSuggestions, enabled: followUpsEnabled, onSend: onFollowUp)
+                        ChatFollowUpButtons(items: turn.followUpSuggestions, enabled: followUpsEnabled, compact: marginalNote, onSend: onFollowUp)
                     }
                 }
                 if responding {
@@ -943,13 +977,17 @@ private struct ChatSavedQuoteView: View {
 
 private struct ChatMessageReferenceView: View {
     let reference: ReaderMessageReference
+    var marginalNote = false
     @State private var expanded = false
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             Text(reference.text).font(.subheadline).textSelection(.enabled)
         } label: {
             VStack(alignment: .leading, spacing: 3) {
-                Text("回复 " + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
+                if marginalNote {
+                    Image(systemName: "arrowshape.turn.up.left").font(.caption2).foregroundStyle(.secondary)
+                        .accessibilityLabel("回复 " + reference.authorLabel)
+                } else { Text("回复 " + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
                 if !expanded { Text(reference.text).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).lineLimit(2) }
             }
         }.tint(.secondary).accessibilityIdentifier("chat-saved-message-reference")

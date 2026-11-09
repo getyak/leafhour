@@ -96,6 +96,14 @@ enum VideoAcceptanceFixture {
                         status: "completed", contentVersion: "get317-v1")
                 }
             }
+            if arguments.contains("--get461-marginal") {
+                let tools = model.conversationTools(bookID: "get317-translated")
+                tools.turns = (0..<16).map { index in
+                    ReaderConversationTurn(id: "get461-\(index)", question: "合成问题 \(index)：书页旁的这句话是什么意思？",
+                        answer: index == 15 ? "这是最新的一条合成旁注。\n\n问题和回答应该一起出现；这些文字仅用于界面验收。" : String(repeating: "较早的合成回答，保留向上查看。\n\n", count: 12),
+                        status: "completed", contentVersion: "get317-v1")
+                }
+            }
             Task { @MainActor in
                 do {
                     let marker = root.appendingPathComponent("seed-v1.complete")
@@ -510,6 +518,12 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 turns = (0..<16).map { index in
                     ["id": "quiet-target-\(index)", "text": "Synthetic question \(index)", "status": "completed", "contentVersion": "get317-v1",
                      "answer": ["summary": "SAVED_QUICK_ANSWER_\(index)\n\n" + String(repeating: "This is synthetic saved evidence, not a model request. ", count: 12)]]
+                }
+            }
+            if turns.isEmpty, arguments.contains("--get461-marginal"), bookID == "get317-translated" {
+                turns = (0..<16).map { index in
+                    ["id": "get461-\(index)", "text": "合成问题 \(index)：书页旁的这句话是什么意思？", "status": "completed", "contentVersion": "get317-v1",
+                     "answer": ["summary": index == 15 ? "这是最新的一条合成旁注。\n\n问题和回答应该一起出现；这些文字仅用于界面验收。" : String(repeating: "较早的合成回答，保留向上查看。\n\n", count: 12)]]
                 }
             }
             if method == "GET" { return reply(["available": true, "bookId": bookID, "contentVersion": "get317-v1", "context": ["passageId": "c1-p1", "chapterTitle": "GET317 合成第一章", "original": "GET317 SYNTHETIC chat context. Invented acceptance text; no model was called."], "scope": ["mode": "book", "revision": 0], "turns": turns]) }
