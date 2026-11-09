@@ -4,6 +4,36 @@ import LeafhourCore
 @testable import Leafhour
 
 @MainActor final class ReaderImmersionTests: XCTestCase {
+    func testNativeSpeedButtonRetainsContactBeforeBoostRecognitionAndReleasesOnCancel() async throws {
+        let speech = ReaderSpeech()
+        var contacts: [Bool] = [], openedSettings = false
+        let host = UIHostingController(rootView: ReaderListeningBoostButton(speech: speech,
+            onSettings: { openedSettings = true }, onPressChange: { contacts.append($0) }))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 100, height: 60)
+        window.rootViewController = host; window.isHidden = false
+        defer { window.isHidden = true; window.rootViewController = nil }
+        host.view.frame = window.bounds
+        host.view.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(20))
+        func button(in view: UIView) -> UIButton? {
+            if let value = view as? UIButton, value.accessibilityIdentifier == "reader-listening-speed-open" { return value }
+            return view.subviews.lazy.compactMap { button(in: $0) }.first
+        }
+        let control = try XCTUnwrap(button(in: host.view))
+        control.sendActions(for: .touchDown)
+        XCTAssertEqual(contacts, [true], "Touch-down must retain the tray before the 0.35-second hold recognizer starts")
+        XCTAssertFalse(speech.boosting)
+        speech.speed = 1.2
+        for _ in 0..<3 { await Task.yield() }
+        host.view.layoutIfNeeded()
+        XCTAssertEqual(contacts, [true], "Updating an idle speed button must not release a real held contact")
+        control.sendActions(for: .touchCancel)
+        XCTAssertEqual(contacts, [true, false])
+        XCTAssertFalse(openedSettings, "A cancelled contact must not open settings")
+    }
+
     func testListeningComparisonUsesExactParagraphTranslationWithoutInventedSentenceAlignment() throws {
         let passage = try JSONDecoder().decode(Passage.self, from: Data(#"{"id":"p","text":"First sentence. Second sentence.","heading":false}"#.utf8))
         let translation = ReadingTranslation(original: passage.text, literal: "这是整段的直译。", interpretive: "这是意译。")

@@ -7,6 +7,7 @@ struct ReaderQuickAIButton: View {
     @Bindable var capture: ReaderQuickCapture
     @Bindable var tools: ReaderCloudTools
     let paper: Color
+    var unframed = false
     let onOpen: () -> Void
     let onStart: () -> Void
     let onRelease: (Bool) -> Void
@@ -26,7 +27,7 @@ struct ReaderQuickAIButton: View {
                                  onInterrupted: { capture.finish(send: false) }, preparing: capture.phase == .preparing,
                                  onPressChanged: { capture.setPressed($0) })
                 .frame(width: 48, height: 48)
-                .modifier(ReaderGlassSurface(paper: paper, cornerRadius: 24))
+                .background { if !unframed { Color.clear.modifier(ReaderGlassSurface(paper: paper, cornerRadius: 24)) } }
                 .opacity(waiting && breathing && !reduceMotion ? 0.58 : 1)
         }
         .onChange(of: waiting, initial: true) { _, value in breathing = value }

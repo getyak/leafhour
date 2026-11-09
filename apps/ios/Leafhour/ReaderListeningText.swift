@@ -68,7 +68,7 @@ struct ReaderListeningText: UIViewRepresentable {
             if text != parent.text || preferences != parent.preferences || self.category != category {
                 let textChanged = text != parent.text
                 text = parent.text; preferences = parent.preferences; self.category = category; measured = nil
-                let font = ReaderTypography.font(style: parent.preferences.fontStyle, size: parent.preferences.fontSize * (parent.secondary ? 0.84 : 1),
+                let font = ReaderTypography.font(style: parent.preferences.fontStyle, size: parent.preferences.fontSize * (parent.secondary ? 0.90 : 1),
                     traits: UITraitCollection(preferredContentSizeCategory: category), latin: parent.preferences.latinFont)
                 let paragraph = NSMutableParagraphStyle(); paragraph.lineSpacing = parent.preferences.lineSpacing
                 let selection = view.selectedRange
@@ -88,9 +88,10 @@ struct ReaderListeningText: UIViewRepresentable {
             }
             let full = NSRange(location: 0, length: view.textStorage.length)
             view.textStorage.beginEditing()
-            view.textStorage.addAttribute(.foregroundColor, value: UIColor.secondaryLabel, range: full)
+            view.textStorage.addAttribute(.foregroundColor, value: parent.secondary ? UIColor.label.withAlphaComponent(0.74) : UIColor.label, range: full)
+            view.textStorage.removeAttribute(.backgroundColor, range: full)
             if let sentence = parent.sentenceRange, sentence.location >= 0, NSMaxRange(sentence) <= full.length {
-                view.textStorage.addAttribute(.foregroundColor, value: UIColor.label, range: sentence)
+                view.textStorage.addAttribute(.foregroundColor, value: UIColor(Color.leafInk), range: sentence)
             }
             if let paintedRange, NSMaxRange(paintedRange) <= full.length { view.textStorage.removeAttribute(.backgroundColor, range: paintedRange) }
             paintedRange = nil
@@ -122,7 +123,7 @@ struct ReaderListeningText: UIViewRepresentable {
             let rect = view.layoutManager.boundingRect(forGlyphRange: glyphs, in: view.textContainer)
             let target = view.convert(rect, to: scroll)
             let maximum = max(-scroll.adjustedContentInset.top, scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom)
-            let y = min(maximum, max(-scroll.adjustedContentInset.top, target.minY - scroll.bounds.height * 0.32))
+            let y = min(maximum, max(-scroll.adjustedContentInset.top, target.minY - scroll.bounds.height * 0.22))
             scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: y), animated: !UIAccessibility.isReduceMotionEnabled)
         }
         private func refreshGestures(_ view: UITextView) {
