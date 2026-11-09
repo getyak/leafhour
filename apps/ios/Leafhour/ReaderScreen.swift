@@ -147,10 +147,12 @@ struct ReaderScreen: View {
     private var hasPDFText: Bool { session.chapter.passages.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
     private var needsPDFSourceFallback: Bool { session.book.kind == .pdf && session.state.preferences.viewMode != .source && !hasPDFText }
     private var paper: Color { Color(uiColor: session.state.preferences.paperColor) }
-    // Safe areas belong to the system. Controls overlay this stable viewport;
-    // waking, listening or recording time never changes its page boundaries.
+    // System safe areas bound the reader. Awake controls reserve their measured
+    // space; the native renderer restores its source anchor when that space changes.
     private func readingInsets(for layout: ReaderChromeLayout) -> UIEdgeInsets {
-        UIEdgeInsets(top: 4, left: 22, bottom: session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8, right: 22)
+        UIEdgeInsets(top: chrome == .top || chrome == .tools ? (chromeMetrics?.top ?? 44) + 4 : 4, left: 22,
+            bottom: max(session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8,
+                chrome == .progress || chrome == .tools ? (chromeMetrics?.bottom ?? 150) + 8 : 8), right: 22)
     }
     private var presentedReader: some View {
         ReaderBackgroundSurface(isCovered: returningToLibrary || panel != nil || surfaceMode == .listening || fullScreenAI || scenePhase != .active) { readingSurface }.equatable()
@@ -204,10 +206,10 @@ struct ReaderScreen: View {
                         .padding(.top, showingTop ? (chromeMetrics?.top ?? 44) + 6 : 6).padding(.horizontal, 16).zIndex(2)
                     }
                     VStack(spacing: 0) {
-                        // Measure the same real controls while asleep. Hiding or waking
-                        // them changes ink, hit testing and AX, never the source margins.
-                        navigationHeader(compact: layout.compact).padding(.horizontal, 10).background(paper)
-                            .overlay(alignment: .bottom) { Divider() }
+                        // Measure all awake controls together, including progress and AI,
+                        // so the body clears the complete toolbar.
+                        navigationHeader(compact: layout.compact).padding(.horizontal, 10)
+                            .background { LinearGradient(colors: [paper.opacity(0.94), paper.opacity(0.76), paper.opacity(0)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false) }
                             .background { GeometryReader { geometry in Color.clear.preference(key: ReaderChromeHeightKey.self, value: [ReaderChromeMeasurement(layout: layout, region: .top, height: geometry.size.height)]) } }
                             .modifier(ReaderChromeVisibility(isVisible: showingTop)).allowsHitTesting(showingTop).disabled(!showingTop).accessibilityHidden(!showingTop)
                             .overlay {
@@ -225,6 +227,12 @@ struct ReaderScreen: View {
                                             onNote: { showNote(quote) }, onTranslate: { viewedTranslations.insert(quote.anchor.passageID); present(.passageTranslation(quote)) }, onShare: { present(.share(quote)) },
                                             onClear: { session.selection = nil; hasNativeTextSelection = false; selectionDismissalID = UUID() }, showsTranslation: session.state.preferences.viewMode != .translation, quickAI: AnyView(quickAIControl))
                                     } else {
+                                        HStack {
+                                            Text(progressCaption).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                                                .accessibilityLabel(progressDescription).accessibilityIdentifier("reader-progress-caption")
+                                            Spacer()
+                                            quickAIControl
+                                        }.padding(.horizontal, 6).padding(.bottom, 4)
                                         ReaderReadingTransport(canPreviousChapter: session.chapterIndex > 0,
                                             canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
                                             onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
@@ -234,7 +242,7 @@ struct ReaderScreen: View {
                                             chapterAccessibilityValue: progressDescription,
                                             listeningAccessibilityHint: speech.playing ? "正在朗读，打开听书控制" : speech.paused ? "听书已暂停，打开后可继续" : "打开听书控制，点击播放后才开始",
                                             onContents: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.contents"); present(.contents) },
-                                            onRead: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.read"); autoPage.pause(.interaction); speech.pause(); chrome = .asleep },
+                                            onRead: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.read"); autoPage.pause(.interaction); speech.pause(); progressVisible = false; chrome = .asleep },
                                             onListen: { present(.listening) },
                                             onAppearance: { present(.appearance) },
                                             onTypography: { present(.preferences) },
@@ -263,13 +271,7 @@ struct ReaderScreen: View {
                     }
                 }
             }
-            .overlay(alignment: .bottomTrailing) { if surfaceMode == .reading { floatingProgress(showingBottom: showingBottom) } }
-            .overlay(alignment: .bottomTrailing) {
-                if surfaceMode == .reading && showingBottom && session.selection == nil {
-                    quickAIControl.padding(.trailing, 18)
-                        .padding(.bottom, showingBottom ? (chromeMetrics?.bottom ?? 160) + 8 : 28)
-                }
-            }
+            .overlay(alignment: .bottomTrailing) { if surfaceMode == .reading && !showingBottom { floatingProgress(showingBottom: false) } }
             .onChange(of: geometry.size) { _, _ in cancelAIPullPreview() }
             .onPreferenceChange(ReaderChromeHeightKey.self) { recordChrome($0, for: layout) }
         }
@@ -422,8 +424,6 @@ struct ReaderScreen: View {
             let index = await Task.detached(priority: .utility) { ReaderProgressIndex(book: book) }.value
             if !Task.isCancelled { progressIndex = index }
         }
-        .onChange(of: pagePosition) { _, _ in revealProgress() }
-        .onChange(of: session.currentAnchor) { _, _ in revealProgress() }
         .task(id: progressPulse) {
             do { try await Task.sleep(for: .seconds(2)) } catch { return }
             guard !Task.isCancelled else { return }
@@ -666,7 +666,7 @@ struct ReaderScreen: View {
                 bookTitleButton(compact: false)
             }
         } else {
-            HStack {
+            HStack(spacing: 4) {
                 backButton(compact: compact)
                 bookTitleButton(compact: compact)
                 bookmarkButton
@@ -681,6 +681,7 @@ struct ReaderScreen: View {
             else if let capture = bookmarkRanges.first?.capture { addBookmark(capture: capture) }
         } label: {
             Image(systemName: activeBookmark == nil ? "bookmark" : "bookmark.fill")
+                .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(activeBookmark?.color.swiftUIColor ?? Color.leafInk)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(bookmarkSaving || session.packageVerificationError != nil || bookmarkRanges.isEmpty)
@@ -720,8 +721,9 @@ struct ReaderScreen: View {
         Button { speech.pause(); Task { await finishAndDismiss() } } label: {
             Group {
                 if returningToLibrary { ProgressView() }
-                else { Label("返回书房", systemImage: "chevron.left").labelStyle(.iconOnly) }
-            }.font(compact ? .system(size: 20) : .body)
+                else { Image(systemName: "arrow.left") }
+            }.font(.system(size: 17, weight: .regular))
+                .foregroundStyle(Color.leafInk)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(returningToLibrary)
             .accessibilityLabel(returningToLibrary ? "正在保存阅读记录" : "返回书房")
@@ -757,16 +759,16 @@ struct ReaderScreen: View {
             // Navigation stays bounded at every text size. The information
             // sheet keeps the complete selectable title available on demand.
             if compact {
-                Image(systemName: "info.circle").font(.system(size: 20))
+                Image(systemName: "info.circle").font(.system(size: 17, weight: .regular))
                     .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
             } else {
-                Text(session.book.title).font(.subheadline)
+                Text(session.chapter.title.isEmpty ? session.book.title : session.chapter.title).font(.caption)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
-        }.buttonStyle(.plain).foregroundStyle(Color.primary)
+        }.buttonStyle(.plain).foregroundStyle(.secondary)
             .focused($focusedControl, equals: .bookInformation)
             .accessibilityLabel(session.book.title)
             .accessibilityHint("查看完整书名、作者与来源格式")
@@ -776,9 +778,9 @@ struct ReaderScreen: View {
     private func moreButton(compact: Bool) -> some View {
         Button { present(.tools) } label: {
             Label("更多", systemImage: "ellipsis")
-                .font(compact ? .system(size: 20) : .body)
+                .font(.system(size: 17, weight: .regular))
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-        }.focused($focusedControl, equals: .tools)
+        }.buttonStyle(.plain).foregroundStyle(Color.leafInk).focused($focusedControl, equals: .tools)
             .accessibilityIdentifier("reader-more")
             .accessibilityHidden(chrome != .top && chrome != .tools)
     }

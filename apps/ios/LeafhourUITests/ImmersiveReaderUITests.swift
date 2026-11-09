@@ -310,7 +310,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("accessibility-selection-dock")
     }
     func testQuietReaderHasNoFooterAndRapidTapsDoNotSelectText() {
-        open(); wake(); app.buttons["reader-read"].tap()
+        open(); wake(); capture("awake-quiet-toolbar"); app.buttons["reader-read"].tap()
         XCTAssertFalse(app.buttons["reader-ai"].exists)
         XCTAssertFalse(app.buttons["reader-time-capsule"].exists)
         XCTAssertFalse(app.staticTexts["reader-progress-caption"].exists)
