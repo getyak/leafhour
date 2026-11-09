@@ -109,6 +109,12 @@ struct ReaderScreen: View {
     @State private var aiTargetID: String?
     @State private var aiVoiceEntry = false
     @State private var recordingResumeRevision: UInt?
+    @State private var aiPullVisual = ReaderAIPullVisual.idle
+    @State private var aiPullContext: ReaderQuickQuestionContext?
+    @State private var aiPullIntent = UUID()
+    @State private var aiPullNavigationID: UUID?
+    @State private var aiPullReadingNavigationID: UUID?
+    @State private var voiceDrawerPresented = false
 
     @State private var bookmarkRanges: [ReaderBookmarkVisibleRange] = []
     @State private var bookmarkPull: ReaderBookmarkPullVisual = .idle
@@ -264,6 +270,7 @@ struct ReaderScreen: View {
                         .padding(.bottom, showingBottom ? (chromeMetrics?.bottom ?? 160) + 8 : 28)
                 }
             }
+            .onChange(of: geometry.size) { _, _ in cancelAIPullPreview() }
             .onPreferenceChange(ReaderChromeHeightKey.self) { recordChrome($0, for: layout) }
         }
     }
@@ -275,9 +282,10 @@ struct ReaderScreen: View {
                 if quote != nil { speech.userNavigated() }
             }, onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
-                isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && scenePhase == .active,
+                isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading,
-                pageRequest: autoPage.pageRequest, onPageRequestResult: autoPage.receive, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 })
+                pageRequest: autoPage.pageRequest, onPageRequestResult: autoPage.receive, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 },
+                onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if needsPDFSourceFallback {
                     Text("此页没有可对照文字，先显示原页。")
@@ -297,9 +305,10 @@ struct ReaderScreen: View {
                 onSelectionChange: { quote, active in session.selection = quote; hasNativeTextSelection = active; if active { speech.userNavigated() } },
                 onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
-                isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && scenePhase == .active,
+                isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations,
-                pageRequest: autoPage.pageRequest, onPageRequestResult: autoPage.receive, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 }, onBookmarkCapture: { addBookmark(capture: $0) })
+                pageRequest: autoPage.pageRequest, onPageRequestResult: autoPage.receive, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 }, onBookmarkCapture: { addBookmark(capture: $0) },
+                onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
         }
     }
     @ViewBuilder private func floatingProgress(showingBottom: Bool) -> some View {
@@ -321,8 +330,8 @@ struct ReaderScreen: View {
         NavigationStack {
             ZStack {
                 presentedReader
-                    .allowsHitTesting(!returningToLibrary && surfaceMode == .reading && panel == nil)
-                    .accessibilityHidden(surfaceMode != .reading || panel?.id == "contents")
+                    .allowsHitTesting(!returningToLibrary && surfaceMode == .reading && panel == nil && !voiceDrawerPresented)
+                    .accessibilityHidden(surfaceMode != .reading || panel?.id == "contents" || voiceDrawerPresented)
                 if hasOpenedListening {
                     ReaderListeningPanel(session: session, speech: speech, quickAI: AnyView(quickAIControl), quickCapture: quickCapture,
                         isActive: !returningToLibrary && surfaceMode == .listening && panel == nil && !fullScreenAI,
@@ -352,7 +361,14 @@ struct ReaderScreen: View {
             }
         }
         .overlay(alignment: .bottom) {
-            ReaderVoiceCaptureBar(capture: quickCapture, paper: paper)
+            ZStack(alignment: .bottom) {
+                if quickCapture.entryMode == .held && !voiceDrawerPresented {
+                    ReaderVoiceCaptureBar(capture: quickCapture, paper: paper)
+                }
+                ReaderAIVoiceDrawer(capture: quickCapture, visual: aiPullVisual,
+                    isPresented: voiceDrawerPresented, paper: paper,
+                    onCancel: cancelVoiceDrawer, onSend: { quickCapture.finish() })
+            }
         }
     }
     private func returnToReading() {
@@ -389,6 +405,7 @@ struct ReaderScreen: View {
         .safeAreaInset(edge: .top, spacing: 0) { remotePositionNotice }
         .onChange(of: autoPageConditions, initial: true) { _, conditions in autoPage.update(conditions, navigationID: session.navigationID) }
         .onChange(of: session.navigationID) { _, id in
+            invalidateAIVoiceSource()
             reading.suspendForUserNavigation()
             bookmarkRanges = []; bookmarkPull = .idle; bookmarkMessage = nil; bookmarkSavedID = nil; bookmarkConfigurationID = nil
             autoPage.update(autoPageConditions, navigationID: id)
@@ -417,7 +434,10 @@ struct ReaderScreen: View {
         progressTrackedReader
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in voiceOverRunning = UIAccessibility.isVoiceOverRunning }
         .onChange(of: quickCapture.phase) { _, phase in
-            if phase == .idle, scenePhase == .active { resumeAfterQuickCapture(); clockID = UUID() }
+            if phase == .idle {
+                if quickCapture.error == nil { voiceDrawerPresented = false; aiPullIntent = UUID(); aiPullContext = nil; aiPullVisual = .idle }
+                if scenePhase == .active { resumeAfterQuickCapture(); clockID = UUID() }
+            }
         }
         .onChange(of: focusedControl) { _, _ in clockID = UUID() }
         .onChange(of: session.selection?.id) { _, _ in clockID = UUID() }
@@ -459,7 +479,8 @@ struct ReaderScreen: View {
         .task(id: clockID) { await settleChrome() }
         .onChange(of: scenePhase) { _, phase in
             reading.setForeground(!returningToLibrary && phase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI)
-            if phase != .active { quickCapture.finish(send: false); recordingResumeRevision = nil }
+            quickCapture.applicationStateChanged(active: phase == .active, background: phase == .background)
+            if phase != .active { cancelAIPullPreview(); recordingResumeRevision = nil }
             else { Task { await tools.reconcileQuickQuestion(cloud: cloud) } }
             if phase != .active { readerIsTouching = false; speech.readerIsInteracting = false; speech.applicationDidBackground(); session.save(); chrome = .asleep }
         }
@@ -470,7 +491,7 @@ struct ReaderScreen: View {
             else { synchronizedReader }
         }
         .onChange(of: session.packageVerificationError) { _, error in
-            if error != nil { releaseReadingResources(); panel = nil; session.setReadingVisible(false) }
+            if error != nil { invalidateAIVoiceSource(); releaseReadingResources(); panel = nil; session.setReadingVisible(false) }
         }
         .task(id: "natural:\(session.book.id):\(session.book.cloud?.contentVersion ?? "device"):\(session.book.cloud?.ownerID ?? "device")") {
             await speech.prepareNaturalVoices(session, cloud: cloud)
@@ -489,7 +510,13 @@ struct ReaderScreen: View {
             do { try await Task.sleep(for: .seconds(voiceOverRunning ? 10 : 5)) } catch { return }
             guard !Task.isCancelled else { return }; bookmarkMessage = nil
         }
-        .onAppear { configureReading() }
+        .onAppear {
+            quickCapture.applicationStateChanged(active: scenePhase == .active, background: scenePhase == .background)
+            configureReading()
+        }
+        .onChange(of: "\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? tools.captureOwnerID ?? "")") { _, _ in
+            invalidateAIVoiceSource()
+        }
         .task(id: "\(session.book.id):\(session.book.sourceVersion):\(session.packageVerificationPending):\(session.packageVerificationError ?? "")") {
             await tools.restoreQuickQuestion(session, cloud: cloud, library: library)
             await tools.reconcileQuickQuestion(cloud: cloud)
@@ -498,12 +525,13 @@ struct ReaderScreen: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
             if notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue {
-                recordingResumeRevision = nil; quickCapture.finish(send: false)
+                let revision = quickCapture.audioIntentRevision
+                recordingResumeRevision = nil; quickCapture.interrupt(audioIntentRevision: revision)
             }
         }
         .onDisappear {
             if session.packageVerificationPending || session.packageVerificationError != nil { tools.invalidateQuickVoiceSource() }
-            if !fullScreenAI { quickCapture.finish(send: false); recordingResumeRevision = nil; releaseReadingResources() }
+            if !fullScreenAI { invalidateAIVoiceSource(); recordingResumeRevision = nil; releaseReadingResources() }
         }
     }
     private func recoveryNotice(_ error: String) -> some View {
@@ -712,7 +740,7 @@ struct ReaderScreen: View {
             }
         }
         autoPage.pause(.panel)
-        quickCapture.finish(send: false); recordingResumeRevision = nil
+        invalidateAIVoiceSource(); recordingResumeRevision = nil
         reading.setForeground(false); guide.cancel(); session.setReadingVisible(false)
         session.finishReadingTime()
         async let savedTime = session.flushReadingTime()
@@ -869,8 +897,72 @@ struct ReaderScreen: View {
                             })
             .onChange(of: quickCapture.isPressed) { _, _ in clockID = UUID() }
     }
+    private func beginAIPull() -> Bool {
+        guard !voiceDrawerPresented, quickCapture.canBegin, scenePhase == .active,
+              !returningToLibrary, surfaceMode == .reading, panel == nil, !fullScreenAI,
+              session.selection == nil, !hasNativeTextSelection,
+              session.state.preferences.navigationMode == .paged,
+              !session.packageVerificationPending, session.packageVerificationError == nil,
+              cloud != nil, library != nil, tools.canStartQuickQuestion,
+              let context = ReaderQuickQuestionContext(session: session, quote: quickQuote,
+                    ownerID: tools.captureOwnerID, includeQuote: true) else { return false }
+        aiPullIntent = UUID(); aiPullContext = context
+        aiPullNavigationID = session.navigationID; aiPullReadingNavigationID = readingNavigationID
+        return true
+    }
+    private func receiveAIPull(_ visual: ReaderAIPullVisual) {
+        guard !voiceDrawerPresented else { return }
+        aiPullVisual = visual
+        if visual.isTracking { autoPage.pause(.interaction); clockID = UUID() }
+    }
+    private func cancelAIPullPreview() {
+        guard !voiceDrawerPresented else { return }
+        aiPullIntent = UUID(); aiPullContext = nil
+        aiPullVisual = ReaderAIPullVisual(distance: aiPullVisual.distance, isArmed: false,
+            isTracking: false, velocity: aiPullVisual.velocity)
+    }
+    private func commitAIPull() {
+        guard let context = aiPullContext, !voiceDrawerPresented, quickCapture.canBegin,
+              scenePhase == .active, !returningToLibrary, panel == nil, !fullScreenAI,
+              context.book.id == session.book.id, context.book.sourceVersion == session.book.sourceVersion,
+              context.ownerID == (session.book.cloud?.ownerID ?? tools.captureOwnerID),
+              aiPullNavigationID == session.navigationID, aiPullReadingNavigationID == readingNavigationID,
+              surfaceMode == .reading, session.state.preferences.navigationMode == .paged,
+              !session.packageVerificationPending, session.packageVerificationError == nil else {
+            cancelAIPullPreview(); return
+        }
+        let marker = aiPullIntent
+        Task { @MainActor in
+            // Local credential read only; no history, network or provider await.
+            let account = await cloud?.activeAccount()
+            guard aiPullIntent == marker, aiPullContext != nil else { return }
+            guard account?.id == context.ownerID, quickCapture.canBegin, scenePhase == .active,
+                  !returningToLibrary, panel == nil, !fullScreenAI, surfaceMode == .reading,
+                  session.state.preferences.navigationMode == .paged,
+                  context.book.id == session.book.id, context.book.sourceVersion == session.book.sourceVersion,
+                  context.ownerID == (session.book.cloud?.ownerID ?? tools.captureOwnerID),
+                  aiPullNavigationID == session.navigationID, aiPullReadingNavigationID == readingNavigationID,
+                  !session.packageVerificationPending, session.packageVerificationError == nil else {
+                cancelAIPullPreview(); return
+            }
+            tools.configureQuickVoiceSource(session)
+            voiceDrawerPresented = true; chrome = .asleep
+            startQuickCapture(context: context, entryMode: .latched)
+        }
+    }
+    private func cancelVoiceDrawer() {
+        // Explicit Send has already transferred intent to finalization/retention.
+        if quickCapture.phase != .finishing { quickCapture.cancel(); resumeAfterQuickCapture() }
+        voiceDrawerPresented = false; aiPullIntent = UUID(); aiPullContext = nil; aiPullVisual = .idle
+    }
+    private func invalidateAIVoiceSource() {
+        cancelAIPullPreview()
+        quickCapture.invalidateSource()
+        voiceDrawerPresented = false; aiPullIntent = UUID(); aiPullContext = nil; aiPullVisual = .idle
+    }
     private func beginQuickCapture() {
         guard quickCapture.canBegin else { return }
+        cancelAIPullPreview()
         tools.configureQuickVoiceSource(session)
         guard !session.packageVerificationPending, session.packageVerificationError == nil else {
             quickCapture.reportUnavailable("书籍文件尚未通过校验，请稍后再试。"); return
@@ -881,9 +973,12 @@ struct ReaderScreen: View {
             quickCapture.reportUnavailable(tools.error ?? "语音暂不可用，请稍后再试。")
             return
         }
+        startQuickCapture(context: context, entryMode: .held)
+    }
+    private func startQuickCapture(context: ReaderQuickQuestionContext, entryMode: ReaderQuickCapture.EntryMode) {
         autoPage.pause(.interaction); clockID = UUID()
         let cloud = cloud, library = library, tools = tools
-        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
+        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, entryMode: entryMode, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
             resumeAfterQuickCapture()
             await tools.submitQuickVoice(recording, context: context, cloud: cloud, library: library, send: submit)
         }

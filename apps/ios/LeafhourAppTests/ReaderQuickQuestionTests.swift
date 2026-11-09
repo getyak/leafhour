@@ -4,6 +4,135 @@ import UIKit
 @testable import Leafhour
 
 @MainActor final class ReaderQuickQuestionTests: XCTestCase {
+    func testLatchedPermissionIntentWaitsForForegroundAndReleaseDoesNotFinishIt() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        capture.start(entryMode: .latched) { _, _ in XCTFail("A latched release cannot submit") }
+        await Task.yield()
+        capture.applicationStateChanged(active: false, background: false)
+        recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(capture.entryMode, .latched)
+        XCTAssertEqual(capture.phase, .preparing)
+        XCTAssertFalse(recorder.recording)
+        capture.applicationStateChanged(active: true, background: false)
+        for _ in 0..<10 { await Task.yield() }
+        capture.setPressed(false)
+        XCTAssertEqual(capture.phase, .recording)
+        XCTAssertEqual(recorder.finishes, 0)
+        capture.cancel()
+    }
+
+    func testHeldPermissionIntentIsCancelledByTemporaryInactivity() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        capture.start { _, _ in XCTFail("A released permission intent cannot submit") }
+        await Task.yield()
+        XCTAssertEqual(capture.entryMode, .held)
+        capture.applicationStateChanged(active: false, background: false)
+        recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(capture.phase, .idle)
+        XCTAssertFalse(recorder.recording)
+    }
+
+    func testBackgroundAndSourceInvalidationRetireLatchedPermissionIntent() async {
+        for background in [true, false] {
+            let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+            capture.start(entryMode: .latched) { _, _ in XCTFail("An invalidated source cannot submit") }
+            await Task.yield()
+            if background { capture.applicationStateChanged(active: false, background: true) }
+            else { capture.invalidateSource() }
+            recorder.completePreparation()
+            capture.applicationStateChanged(active: true, background: false)
+            for _ in 0..<10 { await Task.yield() }
+            XCTAssertEqual(capture.phase, .idle)
+            XCTAssertFalse(recorder.recording, "Late permission cannot reopen the microphone")
+        }
+    }
+
+    func testExplicitFinishingSendSurvivesBackgroundSourceChangeAndInterruption() async throws {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        let original = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
+        try Data("isolated-explicit-send-original".utf8).write(to: original)
+        defer { try? FileManager.default.removeItem(at: original) }
+        recorder.finishURL = original; recorder.deferredFinish = true
+        var sends: [Bool] = []
+        capture.start(entryMode: .latched) { _, send in sends.append(send) }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        capture.applicationStateChanged(active: false, background: true)
+        capture.invalidateSource(); capture.interrupt(audioIntentRevision: capture.audioIntentRevision)
+        XCTAssertEqual(capture.phase, .finishing)
+        XCTAssertEqual(capture.finishingSendIntent, true)
+        recorder.completeFinish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(sends, [true])
+        capture.cancel()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: original.path))
+    }
+
+    func testBackgroundAndSourceChangeRetainAnUnsentOriginalWithoutSubmitting() async {
+        for background in [true, false] {
+            let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+            var sends: [Bool] = []
+            capture.start(entryMode: .latched) { _, send in sends.append(send) }
+            await Task.yield(); recorder.completePreparation()
+            for _ in 0..<10 { await Task.yield() }
+            if background { capture.applicationStateChanged(active: false, background: true) }
+            else { capture.invalidateSource() }
+            for _ in 0..<10 { await Task.yield() }
+            XCTAssertEqual(sends, [false])
+            XCTAssertEqual(recorder.finishes, 1)
+        }
+    }
+
+    func testAnOldInterruptionAndTranscriptCannotAffectANewerTake() async {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        var sends: [Bool] = []
+        capture.start(entryMode: .latched) { _, send in sends.append(send) }
+        await Task.yield(); recorder.audioIntentRevision = 11; recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        capture.interrupt(audioIntentRevision: 11)
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(sends, [false])
+        capture.start(entryMode: .latched) { _, _ in }
+        await Task.yield(); recorder.audioIntentRevision = 12; recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.emitSavedTranscript("Current take", index: 1)
+        capture.interrupt(audioIntentRevision: 11)
+        recorder.emitSavedTranscript("Stale take", index: 0)
+        XCTAssertEqual(capture.phase, .recording)
+        XCTAssertEqual(capture.transcript, "Current take")
+        XCTAssertEqual(recorder.finishes, 1)
+        capture.cancel()
+    }
+
+    func testLateCancelledFinishCannotDeleteAnAlreadyTransferredOriginal() async throws {
+        let recorder = SuspendedQuickRecorder(), capture = ReaderQuickCapture(recorder: recorder)
+        let original = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
+        try Data("isolated-transferred-original".utf8).write(to: original)
+        defer { try? FileManager.default.removeItem(at: original) }
+        recorder.finishURL = original; recorder.deferredFinish = true
+        var handoffs = 0
+        capture.start(entryMode: .latched) { _, _ in XCTFail("Cancelled A cannot hand off") }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        capture.cancel()
+        capture.start(entryMode: .latched) { _, _ in handoffs += 1 }
+        await Task.yield(); recorder.completePreparation()
+        for _ in 0..<10 { await Task.yield() }
+        recorder.deferredFinish = false
+        capture.finish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(handoffs, 1)
+        recorder.completeFinish()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: original.path), "A stale result cannot remove a URL now owned by retention")
+    }
+
     func testColdVoiceTestHostRemainsOfflineAndUnauthenticated() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -237,6 +366,7 @@ import UIKit
         await Task.yield(); recorder.completePreparation()
         for _ in 0..<10 { await Task.yield() }
         capture.finish(send: false)
+        XCTAssertEqual(capture.finishingSendIntent, false)
         for _ in 0..<10 { await Task.yield() }
         XCTAssertEqual(submissions, [false])
         XCTAssertEqual(recorder.finishes, 1)
@@ -351,6 +481,9 @@ import UIKit
     private var continuation: CheckedContinuation<Void, Never>?
     private var finishContinuation: CheckedContinuation<Void, Never>?
     private var update: ((String) -> Void)?
+    private var savedUpdates: [(String) -> Void] = []
+    private var active = true
+    private var permissionReady = false
     private var cancelled = false
     var deferredFinish = false
     var finishURL = URL(fileURLWithPath: "/tmp/synthetic-quiet-voice.caf")
@@ -359,13 +492,21 @@ import UIKit
     var starts = 0
     func start(draft: String, update: @escaping (String) -> Void) async {
         starts += 1; cancelled = false
-        self.update = update
+        self.update = update; savedUpdates.append(update); permissionReady = false
         await withCheckedContinuation { continuation = $0 }
         guard !cancelled else { return }
         recording = true
     }
-    func completePreparation() { continuation?.resume(); continuation = nil }
+    func completePreparation() {
+        permissionReady = true
+        if active || cancelled { continuation?.resume(); continuation = nil }
+    }
+    func applicationStateChanged(active: Bool, background: Bool) {
+        self.active = active
+        if active && permissionReady { continuation?.resume(); continuation = nil }
+    }
     func emitTranscript(_ text: String) { update?(text) }
+    func emitSavedTranscript(_ text: String, index: Int) { savedUpdates[index](text) }
     func completeFinish() { finishContinuation?.resume(); finishContinuation = nil }
     func finish() async throws -> ChatRecordedVoice {
         finishes += 1; recording = false

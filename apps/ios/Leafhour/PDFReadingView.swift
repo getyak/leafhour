@@ -1,5 +1,6 @@
 import SwiftUI
 import PDFKit
+import OSLog
 import LeafhourCore
 
 enum ReaderPDFAccessibilityScrollResult: Equatable { case turned, blocked, nativeScrolling }
@@ -7,6 +8,14 @@ enum ReaderPDFAccessibilityScrollResult: Equatable { case turned, blocked, nativ
 /// PDFKit still owns document rendering, selection, links, copy and zoom. Only
 /// an explicitly handled page-scroll action bypasses its native accessibility.
 final class ReaderPDFView: PDFView {
+    var onReaderSizeChange: (() -> Void)?
+    private var readerSize: CGSize = .zero
+    override func layoutSubviews() {
+        let changed = bounds.size != readerSize
+        readerSize = bounds.size
+        if changed { onReaderSizeChange?() }
+        super.layoutSubviews()
+    }
     var onReaderAccessibilityScroll: ((UIAccessibilityScrollDirection) -> ReaderPDFAccessibilityScrollResult)?
     override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
         switch onReaderAccessibilityScroll?(direction) ?? .nativeScrolling {
@@ -37,11 +46,16 @@ struct PDFReadingView: UIViewRepresentable {
     var onBookmark: ((ReadingAnchor) -> Void)? = nil
     var onBookmarkPull: ((ReaderBookmarkPullVisual) -> Void)? = nil
     var onBookmarkViewport: (([ReaderBookmarkVisibleRange]) -> Void)? = nil
+    var onAIPullBegin: (() -> Bool)? = nil
+    var onAIPull: ((ReaderAIPullVisual) -> Void)? = nil
+    var onAIPullCommit: (() -> Void)? = nil
+    var onAIPullCancel: (() -> Void)? = nil
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
     func makeUIView(context: Context) -> PDFView {
         let view = ReaderPDFView(); view.autoScales = true; view.backgroundColor = .clear
         view.accessibilityIdentifier = "leafhour-pdf-reader"
         context.coordinator.view = view
+        view.onReaderSizeChange = { [weak coordinator = context.coordinator] in coordinator?.aiPullGesture?.cancel() }
         context.coordinator.edgeTap = ReaderEdgeTapHandler(view: view, blocked: { [weak view, weak coordinator = context.coordinator] in
             view?.currentSelection != nil || coordinator?.restoring != false || coordinator?.parent.isReadingSurfaceActive != true
         }, onWake: { [weak coordinator = context.coordinator] edge in coordinator?.wake(edge) },
@@ -70,6 +84,7 @@ struct PDFReadingView: UIViewRepresentable {
         // Native PDF callbacks must see the new lifecycle state before UIKit
         // hides the retained surface. Do not toggle PDFKit's gesture tree.
         coordinator.parent = self
+        coordinator.configureAIPullGesture(view)
         coordinator.bookmarkGesture?.configure(enabled: onBookmark != nil && isReadingSurfaceActive)
         if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns() }
         let hidden = !isSurfaceVisible
@@ -91,6 +106,7 @@ struct PDFReadingView: UIViewRepresentable {
         var edgeTap: ReaderEdgeTapHandler?
         private(set) var pageTurn: ReaderPageTurnGestureHandler?
         var bookmarkGesture: ReaderBookmarkGestureHandler?
+        private(set) var aiPullGesture: ReaderAIPullGestureHandler?
         private var lastBookmarkViewport: [ReaderBookmarkVisibleRange] = []
         private weak var pageGestureView: PDFView?
         var selectionDismissalID: UUID?
@@ -260,9 +276,13 @@ struct PDFReadingView: UIViewRepresentable {
                 MainActor.assumeIsolated { self?.pageChanged() }
             })
             observers.append(NotificationCenter.default.addObserver(forName: .PDFViewScaleChanged, object: view, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.invalidateVisiblePage(); self?.reportVisiblePage() }
+                MainActor.assumeIsolated {
+                    self?.aiPullGesture?.cancel()
+                    if let self, let view = self.view { self.configureAIPullGesture(view) }
+                    self?.invalidateVisiblePage(); self?.reportVisiblePage()
+                }
             })
-            observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.bookmarkGesture?.cancel(); self?.cancelPageTurn(); self?.capture() } })
+            observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.aiPullGesture?.cancel(); self?.bookmarkGesture?.cancel(); self?.cancelPageTurn(); self?.capture() } })
         }
         func observeScroll(in view: UIView) {
             guard !isInvalidated else { return }
@@ -308,7 +328,43 @@ struct PDFReadingView: UIViewRepresentable {
         private var bookmarkBlocked: Bool {
             isInvalidated || !parent.isReadingSurfaceActive || parent.session.packageVerificationError != nil || restoring
                 || view?.currentSelection != nil || pageCurl.isActive || nativePageTurn != nil || !pageIsFitted
+                || UIMenuController.shared.isMenuVisible || aiPullGesture?.ownsTouch == true
+        }
+        private var aiPullBlocked: Bool {
+            isInvalidated || !parent.isReadingSurfaceActive || parent.session.packageVerificationError != nil || restoring
+                || view?.currentSelection != nil || pageCurl.isActive || nativePageTurn != nil || !pageIsFitted
+                || bookmarkGesture?.recognizer.state == .began || bookmarkGesture?.recognizer.state == .changed
+                || pageTurn?.recognizer.state == .began || pageTurn?.recognizer.state == .changed
                 || UIMenuController.shared.isMenuVisible
+        }
+        private var aiPullContext: String? {
+            guard !aiPullBlocked, let view, renderedOwner == ObjectIdentifier(parent.session),
+                  navigationID == parent.session.navigationID else { return nil }
+            return "\(ObjectIdentifier(parent.session))-\(parent.session.navigationID)-\(parent.session.book.sourceVersion)-\(parent.session.state.preferences)-\(parent.session.contentRevision)-\(view.bounds)-\(parent.pageInsets)-\(view.scaleFactor)"
+        }
+        func configureAIPullGesture(_ view: PDFView) {
+            #if DEBUG
+            if Bundle.main.bundleIdentifier == "org.leafhour.reader.voice.testing", ProcessInfo.processInfo.arguments.contains("--reader-voice-ui") {
+                let fields = "pdf configure callbacks=\(parent.onAIPullBegin != nil) paged=\(parent.session.state.preferences.navigationMode == .paged) fitted=\(pageIsFitted) scale=\(view.scaleFactor) fit=\(view.scaleFactorForSizeToFit) blocked=\(aiPullBlocked) restoring=\(restoring)"
+                Logger(subsystem: "org.leafhour.get454", category: "gesture").notice("\(fields, privacy: .public)")
+            }
+            #endif
+            guard parent.onAIPullBegin != nil, parent.onAIPullCommit != nil,
+                  parent.session.state.preferences.navigationMode == .paged, pageIsFitted else {
+                aiPullGesture?.invalidate(); aiPullGesture = nil; return
+            }
+            if aiPullGesture == nil {
+                aiPullGesture = ReaderAIPullGestureHandler(view: view, blocked: { [weak self] in self?.aiPullBlocked != false },
+                    context: { [weak self] in self?.aiPullContext }, readingRect: { [weak view] in view?.bounds ?? .zero },
+                    onBegin: { [weak self] in
+                        guard let self, !self.aiPullBlocked else { return false }
+                        self.edgeTap?.cancelPending(); self.cancelQueuedUserTurns(); self.bookmarkGesture?.cancel()
+                        return self.parent.onAIPullBegin?() == true
+                    }, onChange: { [weak self] in self?.parent.onAIPull?($0) },
+                    onCommit: { [weak self] in self?.parent.onAIPullCommit?() },
+                    onCancel: { [weak self] in self?.parent.onAIPullCancel?() })
+            }
+            aiPullGesture?.configure(enabled: parent.isReadingSurfaceActive)
         }
         private var bookmarkContext: String? {
             guard !bookmarkBlocked, let view, renderedOwner == ObjectIdentifier(parent.session),
@@ -365,13 +421,14 @@ struct PDFReadingView: UIViewRepresentable {
         }
         private func configurePageNavigation(_ view: PDFView) {
             configureBookmarkGesture(view)
+            configureAIPullGesture(view)
             if pageGestureView !== view {
                 if let previous = pageGestureView as? ReaderPDFView { previous.onReaderAccessibilityScroll = { _ in .blocked } }
                 pageTurn?.invalidate()
                 pageGestureView = view
                 pageTurn = ReaderPageTurnGestureHandler(view: view, blocked: { [weak self] in
                         guard let self else { return true }
-                        return self.isInvalidated || !self.parent.isReadingSurfaceActive || self.restoring || self.view?.currentSelection != nil || !self.pageIsFitted
+                        return self.isInvalidated || !self.parent.isReadingSurfaceActive || self.restoring || self.view?.currentSelection != nil || !self.pageIsFitted || self.aiPullGesture?.ownsTouch == true
                     },
                     onTurn: { [weak self] direction in _ = self?.turnPage(direction) }, prioritizesScrollViewPans: true)
             }
@@ -714,6 +771,8 @@ struct PDFReadingView: UIViewRepresentable {
             }
         }
         func invalidate() {
+            (view as? ReaderPDFView)?.onReaderSizeChange = nil
+            aiPullGesture?.invalidate(); aiPullGesture = nil
             bookmarkGesture?.invalidate(); bookmarkGesture = nil
             edgeTap?.invalidate(); edgeTap = nil
             guard !isInvalidated else { return }

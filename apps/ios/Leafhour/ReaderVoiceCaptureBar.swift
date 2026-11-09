@@ -10,6 +10,8 @@ struct VoiceCaptureBar: View {
     let cancellationArmed: Bool
     let paper: Color
     var releaseToSend = true
+    var finishingClosesOnly = false
+    var finishingRetainsOnly = false
     var maximumHeight: CGFloat? = nil
     var inputLevel: Double = 0
     var recognitionNotice: String? = nil
@@ -33,7 +35,7 @@ struct VoiceCaptureBar: View {
         switch phase {
         case .preparing: return releaseToSend ? "松手取消，准备好后再说话" : "准备好后再说话，随时可以取消"
         case .recording: return releaseToSend ? "松开发送 · 上滑取消" : "原录音与文字一起发送"
-        case .finishing: return "正在接收最后的转写，可随时取消"
+        case .finishing: return finishingRetainsOnly ? "正在保留原录音，尚未发送" : finishingClosesOnly ? "语音正在发送，可以先继续阅读" : "正在接收最后的转写，可随时取消"
         }
     }
     private var emptyTranscript: String {
@@ -140,9 +142,9 @@ struct VoiceCaptureBar: View {
     private var actions: some View {
         HStack(spacing: 8) {
             Button(action: onCancel) {
-                Text("取消").font(.subheadline).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                Text(phase == .finishing && finishingClosesOnly ? "收起" : "取消").font(.subheadline).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
-                .accessibilityLabel("取消本次录音").accessibilityIdentifier("voice-capture-cancel")
+                .accessibilityLabel(phase == .finishing && finishingClosesOnly ? "收起语音面板并继续阅读" : "取消本次录音").accessibilityIdentifier("voice-capture-cancel")
             if phase != .finishing {
                 Button(action: onSend) {
                     Text("发送").font(.subheadline.weight(.semibold))
