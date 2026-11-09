@@ -122,19 +122,33 @@ struct ReaderReadingGuideContent: View {
 struct ChatFollowUpButtons: View {
     let items: [ChatFollowUp]
     let enabled: Bool
+    var compact = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onSend: (ChatFollowUp) -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ForEach(items) { item in
-                Button { onSend(item) } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(item.text).font(.subheadline).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 4)
-                        Image(systemName: "arrow.up.right").font(.caption)
-                    }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-                }.buttonStyle(.plain).foregroundStyle(Color.leafInk).disabled(!enabled)
-                    .accessibilityHint("点按直接发送这个问题").accessibilityIdentifier("chat-follow-up-" + item.id)
+        Group {
+            if compact && !dynamicTypeSize.isAccessibilitySize {
+                HStack(alignment: .top, spacing: 8) { ForEach(items) { item in followUp(item).frame(maxWidth: .infinity) } }
+            } else {
+                VStack(alignment: .leading, spacing: 2) { ForEach(items) { item in followUp(item) } }
             }
         }.accessibilityElement(children: .contain)
+    }
+    private func followUp(_ item: ChatFollowUp) -> some View {
+        Button { onSend(item) } label: {
+            HStack(alignment: .firstTextBaseline, spacing: compact ? 5 : 8) {
+                Text(item.text).font(compact ? .caption : .subheadline)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(compact && !dynamicTypeSize.isAccessibilitySize ? 2 : nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !compact { Spacer(minLength: 4) }
+                Image(systemName: "arrow.up.right").font(.caption2)
+            }.padding(.horizontal, compact ? 10 : 0)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(Color.leafInk.opacity(compact ? 0.045 : 0), in: Capsule())
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).foregroundStyle(Color.leafInk).disabled(!enabled)
+            .accessibilityLabel(item.text).accessibilityHint("点按直接发送这个问题")
+            .accessibilityIdentifier("chat-follow-up-" + item.id)
     }
 }
