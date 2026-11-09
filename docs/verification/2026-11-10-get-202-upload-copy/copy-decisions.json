@@ -1,0 +1,314 @@
+[
+  {
+    "key": "portal.upload.choose",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Choose a PDF, EPUB, TXT or Markdown file",
+    "after": "Choose a PDF, EPUB, TXT or Markdown file",
+    "decision": "preserve",
+    "humanReviewed": false,
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Text and scanned editions are organized automatically. External recognition asks for your confirmation first; the original file is always kept.",
+    "after": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The original file stays in your reading room; extracted text becomes readable.",
+    "after": "Start reading when the text is ready.",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Try the upload again →",
+    "after": "Try again →",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Storing the original file in your private reading room…",
+    "after": "Uploading the original file…",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+    "after": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+    "decision": "preserve",
+    "humanReviewed": false,
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "自动整理文字版与扫描版。需要借助外部识别时，再由你确认；原文件始终保留。",
+    "after": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "原文件保存在自己的书房，提取后即可阅读。",
+    "after": "文字整理完成后即可阅读。",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "重试上传 →",
+    "after": "重试导入 →",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "正在将原文件存入你的私人书房…",
+    "after": "正在上传原文件…",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "選擇 PDF、EPUB、TXT 或 Markdown 文件",
+    "after": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "自動整理文字版與掃描版。需要藉助外部識別時，再由你確認；原文件始終保留。",
+    "after": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "原文件保存在自己的書房，提取後即可閱讀。",
+    "after": "文字整理完成後即可閱讀。",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "重試上傳 →",
+    "after": "重試匯入 →",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "正在將原文件存入你的私人書房…",
+    "after": "正在上傳原始檔案…",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "PDF・EPUB・TXT・Markdown ファイルを選択",
+    "after": "PDF・EPUB・TXT・Markdown ファイルを選択",
+    "decision": "preserve",
+    "humanReviewed": false,
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "文字版とスキャン版を自動で整理します。外部の認識を使うときは確認を求めるので、元のファイルは常に残ります。",
+    "after": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "元のファイルは自分の書斎に保存され、抽出できたら読み進めます。",
+    "after": "本文の準備ができたら読めます。",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロードを再試行 →",
+    "after": "もう一度試す →",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again.",
+    "reviewedBy": "agent"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "元のファイルを非公開の書斎に保存しています…",
+    "after": "元のファイルをアップロードしています…",
+    "decision": "rewrite",
+    "humanReviewed": false,
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context.",
+    "reviewedBy": "agent"
+  }
+]

@@ -1,0 +1,1514 @@
+{
+  "phase": "after",
+  "synthetic": true,
+  "offlineCapability": "unavailable in fixture; not under test",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "resume",
+      "labels": {
+        "choose": "Choose a PDF, EPUB, TXT or Markdown file",
+        "intro": "Start reading when the text is ready.",
+        "explanation": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+        "retry": "Try again →",
+        "storing": "Uploading the original file…"
+      },
+      "limits": "PDF up to 256 MB · EPUB up to 20 MB · TXT and Markdown up to 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "transport",
+      "labels": {
+        "choose": "Choose a PDF, EPUB, TXT or Markdown file",
+        "intro": "Start reading when the text is ready.",
+        "explanation": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+        "retry": "Try again →",
+        "storing": "Uploading the original file…"
+      },
+      "limits": "PDF up to 256 MB · EPUB up to 20 MB · TXT and Markdown up to 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "resume",
+      "labels": {
+        "choose": "Choose a PDF, EPUB, TXT or Markdown file",
+        "intro": "Start reading when the text is ready.",
+        "explanation": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+        "retry": "Try again →",
+        "storing": "Uploading the original file…"
+      },
+      "limits": "PDF up to 256 MB · EPUB up to 20 MB · TXT and Markdown up to 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "transport",
+      "labels": {
+        "choose": "Choose a PDF, EPUB, TXT or Markdown file",
+        "intro": "Start reading when the text is ready.",
+        "explanation": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+        "retry": "Try again →",
+        "storing": "Uploading the original file…"
+      },
+      "limits": "PDF up to 256 MB · EPUB up to 20 MB · TXT and Markdown up to 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "resume",
+      "labels": {
+        "choose": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+        "intro": "文字整理完成后即可阅读。",
+        "explanation": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+        "retry": "重试导入 →",
+        "storing": "正在上传原文件…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "transport",
+      "labels": {
+        "choose": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+        "intro": "文字整理完成后即可阅读。",
+        "explanation": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+        "retry": "重试导入 →",
+        "storing": "正在上传原文件…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "resume",
+      "labels": {
+        "choose": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+        "intro": "文字整理完成后即可阅读。",
+        "explanation": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+        "retry": "重试导入 →",
+        "storing": "正在上传原文件…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "transport",
+      "labels": {
+        "choose": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+        "intro": "文字整理完成后即可阅读。",
+        "explanation": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+        "retry": "重试导入 →",
+        "storing": "正在上传原文件…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "resume",
+      "labels": {
+        "choose": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+        "intro": "文字整理完成後即可閱讀。",
+        "explanation": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+        "retry": "重試匯入 →",
+        "storing": "正在上傳原始檔案…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "transport",
+      "labels": {
+        "choose": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+        "intro": "文字整理完成後即可閱讀。",
+        "explanation": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+        "retry": "重試匯入 →",
+        "storing": "正在上傳原始檔案…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "resume",
+      "labels": {
+        "choose": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+        "intro": "文字整理完成後即可閱讀。",
+        "explanation": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+        "retry": "重試匯入 →",
+        "storing": "正在上傳原始檔案…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "transport",
+      "labels": {
+        "choose": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+        "intro": "文字整理完成後即可閱讀。",
+        "explanation": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+        "retry": "重試匯入 →",
+        "storing": "正在上傳原始檔案…"
+      },
+      "limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "resume",
+      "labels": {
+        "choose": "PDF・EPUB・TXT・Markdown ファイルを選択",
+        "intro": "本文の準備ができたら読めます。",
+        "explanation": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+        "retry": "もう一度試す →",
+        "storing": "元のファイルをアップロードしています…"
+      },
+      "limits": "PDF は最大 256 MB · EPUB は最大 20 MB · TXT・Markdown は最大 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "transport",
+      "labels": {
+        "choose": "PDF・EPUB・TXT・Markdown ファイルを選択",
+        "intro": "本文の準備ができたら読めます。",
+        "explanation": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+        "retry": "もう一度試す →",
+        "storing": "元のファイルをアップロードしています…"
+      },
+      "limits": "PDF は最大 256 MB · EPUB は最大 20 MB · TXT・Markdown は最大 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "resume",
+      "labels": {
+        "choose": "PDF・EPUB・TXT・Markdown ファイルを選択",
+        "intro": "本文の準備ができたら読めます。",
+        "explanation": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+        "retry": "もう一度試す →",
+        "storing": "元のファイルをアップロードしています…"
+      },
+      "limits": "PDF は最大 256 MB · EPUB は最大 20 MB · TXT・Markdown は最大 64 MB",
+      "startCount": 1,
+      "resumeCount": 1,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "transport",
+      "labels": {
+        "choose": "PDF・EPUB・TXT・Markdown ファイルを選択",
+        "intro": "本文の準備ができたら読めます。",
+        "explanation": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+        "retry": "もう一度試す →",
+        "storing": "元のファイルをアップロードしています…"
+      },
+      "limits": "PDF は最大 256 MB · EPUB は最大 20 MB · TXT・Markdown は最大 64 MB",
+      "startCount": 2,
+      "resumeCount": 0,
+      "startsBefore": 1,
+      "originalName": "Synthetic upload"
+    }
+  ],
+  "pageErrors": [],
+  "expectedSyntheticHTTP503Errors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "foreignRequests": [],
+  "unexpectedRequests": [],
+  "ledger": [
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "en-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hans-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "zh-Hant-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-390-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-resume",
+      "path": "/api/library/ingestion/synthetic-ingestion/resume",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/auth/session/activity",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/account/ui-preferences",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/account/observability",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/ingestion",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/arrival",
+      "method": "GET"
+    },
+    {
+      "caseId": "ja-1440-transport",
+      "path": "/api/library/pdf-upload/start",
+      "method": "POST"
+    }
+  ]
+}

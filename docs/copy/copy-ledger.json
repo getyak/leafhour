@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "GET-218 historical decisions and GET-202 first-use privacy copy source review. A-F classify the issue addressed by each decision, not lint waivers. Human feedback and fresh browser acceptance remain separate.",
+  "scope": "GET-218 historical decisions and GET-202 first-use privacy copy source review. A-F classify the issue addressed by each decision, not lint waivers. Human feedback and fresh browser acceptance remain separate. November 10 bounded upload-copy decisions cover five visible keys only; independent agent language review is separate from human feedback and global acceptance.",
   "catalogueReviews": [
     {
       "key": "sample.notice",
@@ -4444,6 +4444,1118 @@
         ],
         "decision": "rewrite",
         "rationale": "Name reading preferences rather than an ambiguous latest version; preserve the current edited fields and the distinction between a read and a confirmed save."
+      }
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a19c90ac09ccafa6797c7a31a6a4249ed262f2d2dbadc7d530b802625ff05a2f",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file."
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "f9c70965ddaaa4bd49e907aec7bc4b2f64824ce444f6086162c188558546570a"
+      }
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "5237da9307f3be1c699352e817b59da07d1a12857bdacf3de4c1c2d142b035eb",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "rewrite",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload."
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "dccf71eef70c5e32494462ecccd2976aa471eb7776df74c2928ab4ea8078cb3d"
+      }
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "7300a486312af704621daddbffb21384af101e10db05db1cafa3050391aa35bd",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "rewrite",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results."
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "6dc0832adfecda41e1079906c0e451fe1b3de41c77060b7175ecb1bdb1ce4121"
+      }
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "c1d92f627e0bbf5e22f08d8e75144363bd85e3a1291fc6d8118e300d2401b407",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again."
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "0e0034e417c877b797aec50439139a2124bfc309eb64f08d91d6755d547e0732"
+      }
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "953a4bd628915c0c51ba5f18f263efacc404baedd766f0df61ad747fbdb8e00a",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context."
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "4e0025eae89950d5d09b537acdf7b50bf6ac97b7851a85798ae21fd2ce692456"
+      }
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dd048bb57c64c11bdd6833cf2834437cff8cbe66b074752b78aae4ac163ab490",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file."
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "7c2ad34848467ef513cc1f54a2789fb2b680322e0d6aa3012d8a6ab4e75145de"
+      }
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "5783717648677e823e3ed8762a49ba954ae8365b1b8bafe7000e5c81531a916a",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "rewrite",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload."
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "69fe489eea4ecb1fa79333f1e098e678c3d4f7d52d6504a344e5cc895629c8d0"
+      }
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "547d688a13e8cf3ebb75bc75228296314e5e9351709f71c00d7d09493896fdf6",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "rewrite",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results."
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "29f50b3fb1cb796fd8cf603ea5dee2371be6817074a6578f6ae91966b0a45a29"
+      }
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d98ca581ea80d0131d2e7bb5a3581055097814ab4432d118bf8fb95914743220",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again."
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "674530b71e226751fa605ffeb3b83d535d733eb8bf4810a672fba8bf11507d89"
+      }
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "41d5c5161395af7d1590bc761c536455d7e26ae7af8ef0151a5e3a6e0031a694",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context."
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "d6624399c5ed570d4a6bd226c638fe168a3a6f47f2b42daaccf7e38a935c35e6"
+      }
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "78a7e6c20c20d2fe1ce5e6027270b05ce0bc493e8b9dfc6052e4f98b18493563",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "rewrite",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file."
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "4fdd6b36c877d2d97d13302c37049db70736e1253edc368f6fc5d6a2710d3bef"
+      }
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "97bf499130e1d5b4efa1accc39949b6bd7d857437154af3383eba61b31f6e7a5",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "rewrite",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload."
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "0c7038dfa50e6bf3928cbde03203beaf348df50e8741eb8f03b48253accd297c"
+      }
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ebb49c4545622c6f9207e71a100eac5d20e2985147cd11780e33cbfdd94592d3",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "rewrite",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results."
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "9f2d2e38faadc37d16f56f40179aec2e3a9b2c5ba7d509970f16855cb0dc02d8"
+      }
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "0220760158266010fdbc1c50c3a9ed2fcfb8077913883e690c200a3a7f7453d8",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again."
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "d347411887f08fd54302ed054402771e4a8db3e38dd49471ab7d2277213df3f8"
+      }
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "a19e1bb50a36d357ff356f53dfc94e6c56eeaeb070d2652045d37d969e2d2573",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context."
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "675768f21194124d0ab50fc6c2e37190b060768efe126fd47eb70c7de367f9f8"
+      }
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "62675b86045f8c93e78d38cb72c954933016083d752fe684ce9beb700dd413b4",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Keep every supported format in the accessible chooser name; use the conventional Traditional Chinese word for a file."
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "c5424c6cb616a654ed4bfbdd2cbe22906517414a2a05fb290e31d24221fa14f2"
+      }
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "2d2c044479370a05344795f4e244a55502cac2f2554f5967ab6c837e105739ac",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "rewrite",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Remove file-support prose already expressed by the chooser; retain explicit confirmation before external page transfer and qualify original retention as after upload."
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 16,
+        "recordSha256": "44f4db2301fc49b9ebd96d9927b7b2ae5b8a8d8f8fbf9a4ab91d3a8f9989b6f7"
+      }
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "00e466696604067233069e52918204e745225f39efb649b342babbb9dd8c5282",
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "rewrite",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "State when reading can start without extraction terminology, duplicated original-retention prose or an unsupported promise of reading partial processing results."
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 17,
+        "recordSha256": "ca02535355380fe843efb79685a68696cc38f22c48fdd02595fc6f14d684717d"
+      }
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "61a33d2c279059d007201016b91ff9616c6990c41f489ac375a76f9c75f6d951",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "The same button retries two different recovery operations, so do not describe every retry as uploading the file again."
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 18,
+        "recordSha256": "a5cd47b0477b07d97cbb9ebd1c43d88f9d0ce98c7263c51d0b57f2f57c5bfa2f"
+      }
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e022888de152756fea63e7012abb584eba1a6c331a93c87f2a289f6000c830c7",
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "rewrite",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Use an in-progress upload label rather than imply the original is already saved; the surrounding book card supplies file identity and account context."
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "b82d019f6650d50ed7782c64bd0417cb7c01380de8df7b6cc5d91af9904f2c46"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-upload-copy/copy-decisions.json",
+        "index": 19,
+        "recordSha256": "8a3fb123e562c665ca60882e5fa51dd3f079352e6fb1700796a38ced7881c38a"
       }
     }
   ],
