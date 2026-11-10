@@ -48,6 +48,19 @@ The new native build produced more than 53 seconds of Chinese system-voice outpu
 
 All three patched Web narrow-screen profiles used a 390×844 viewport. They traversed respectively 16, 5 and 31 chapter passages. The reader and settings dialog had no horizontal overflow, and no unsolicited dialog was open. The Japanese resource was loaded through the verified live test-account API; this check does not establish that the backend source-language fix has deployed.
 
+## Six-journey readback
+
+| Profile | Complete chapter | Listening evidence | Remaining limit |
+| --- | --- | --- | --- |
+| Chinese Web | 16 passages; desktop and final 390px frontend | New cloud clips reached provider rejection | No successful new Chinese cloud audio; no 95-point sign-off |
+| Japanese Web | Heading and four original paragraphs; final 390px frontend | New cloud clips reached provider rejection | No successful new Japanese cloud audio; no 95-point sign-off |
+| English Web | 31 passages; desktop and final 390px frontend | Real public-release cache crossed clips; pause/resume and 1.25x read back | New clip preparation also hit provider credit rejection |
+| Chinese iOS | First chapter traversed to 100% | System output advanced to passage six over 53.55 seconds | Physical-device sound and new cloud generation remain separate |
+| Japanese iOS | First chapter traversed to 100% | Installed system output advanced to the second paragraph over 33.05 seconds | Physical-device sound and new cloud generation remain separate |
+| English iOS | Chapter traversed from 0% to 100% | System output advanced across paragraphs over 42.58 seconds | Physical-device sound and new cloud generation remain separate |
+
+A real empty composer was filled with a temporary multilingual unsent draft, switched from Chinese to Japanese through the retained root pages, and read back intact. The temporary draft was cleared without sending a message. Initial interface-language selection was restored to System. A cold System-language probe observed Japanese and Chinese root tabs; its first English probe ran before the root was ready and was not counted as passing.
+
 ## Release and completion
 
 The iOS capability is declared as minor version 0.6.0, following the trusted Apple 0.5.0 (141) VALID/COMPLETE receipt. The workflow reserves build numbers independently. The final local Simulator build, including the localized core audio fallback, completed successfully. Source merge, Simulator acceptance, TestFlight processing, released installation and physical-device audio remain separate evidence states.
@@ -59,3 +72,11 @@ Production Web publishing must use the existing protected production chain. The 
 The first PR run found a test-lane integration failure: the new native catalogue consistency test imported the runtime EPUB parser, while the offline iOS release-contract job deliberately installs no Node dependencies. The test was moved to the normal dependency-installed Web suite as `tests/native-public-book-presentation.test.mjs`; it was not skipped. Changes to its cross-platform generator explicitly select both Web and native/release checks.
 
 The corrected local selection passed 324 Node tests and 326 Python tests. The offline release Node group was also executed with this worktree's owned `node_modules` temporarily absent: 317/317 passed, and the directory was restored in a finally block. The actual catalogue consistency test passed in its dependency-installed lane. These results do not replace the latest PR CI gate.
+
+Both client caches now require the language-check version before showing a saved guide. Legacy caches are rechecked read-only; a missing remote row does not authorize automatic replacement. Native retry intent retains the original guide. The old public API does not return this marker, so matching guide-service publication is required before this feature can be accepted on the released service; unmarked results stay unconfirmed. The Core guide suite passed 7/7 after this final compatibility change.
+
+The expanded native guide run exposed a test that paired account B with account A's local library but expected account B's privacy request to continue. Production correctly refused this scope. The test now asserts that refusal and separately constructs account B's own isolated library before checking its independent consent. No account guard was relaxed.
+
+A second expanded guide run exposed a test-only concurrent-writer race: it kept editing a retired draft controller after another controller had opened the same file. The fixture now writes through the active controller, flushes it, and hands over to the cold/restored controller. Independent source review confirmed that production ordinary chat and reading pages share the same owner/book controller; translation workers do not enable this draft store, and contents search uses a separate namespace. The original voice/history assertions remain. The storage layer itself is not claimed to merge arbitrary concurrent controller instances.
+
+After those fixture corrections, the expanded 45-test native selection ran three times to check the observed lifecycle race: **135 executions, 0 failures**. The selection includes guide cache/consent/reference recovery, unsent voice preservation, language changes, exact PDF matching, native listening output controls, artwork, selection and stable repeated text layout. The earlier failures remain recorded above.

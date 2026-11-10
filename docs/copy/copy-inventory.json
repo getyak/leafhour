@@ -814,7 +814,7 @@
       },
       {
         "file": "app/reader-reading-guide.mjs",
-        "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
       },
       {
         "file": "app/reader-return.mjs",
@@ -1701,7 +1701,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "f443d809f11dd7e957121902228b150b00d81efd85906a2d78ea9f475aa561d5"
+    "inputDigest": "9fc1a32ff43df8995093495f8127994cee630d4789429cea13fceaeb5400dec8"
   },
   "locales": [
     "en",
@@ -1775,17 +1775,17 @@
       "consumers": [
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 43,
+          "line": 44,
           "column": 118
         },
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 48,
+          "line": 49,
           "column": 36
         },
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 49,
+          "line": 50,
           "column": 27
         }
       ],
@@ -1842,7 +1842,7 @@
       "consumers": [
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 50,
+          "line": 51,
           "column": 42
         }
       ],
@@ -1899,7 +1899,7 @@
       "consumers": [
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 50,
+          "line": 51,
           "column": 176
         }
       ],
@@ -2160,7 +2160,7 @@
       "consumers": [
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 53,
+          "line": 54,
           "column": 162
         }
       ],
@@ -2217,7 +2217,7 @@
       "consumers": [
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 53,
+          "line": 54,
           "column": 176
         }
       ],
@@ -2299,12 +2299,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 0,
-            "recordSha256": "79b86b2de4fdac5ebcf15431792ff3a48948cf399a30daf96df925650fb69b84"
+            "recordSha256": "b6f04a2b74ff00434369615db64dbf882ce06bff546898dd01ef77af0ab71335"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2331,7 +2331,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2360,12 +2360,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 1,
-            "recordSha256": "8c5db9ea87447f33b5d5f3062e21fa27eb58ecd05eaac5b461f879a0b6727200"
+            "recordSha256": "77e1db53d63ac902664d03101133a35554802c4a747bcaee9643046007298151"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2392,7 +2392,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2421,12 +2421,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 2,
-            "recordSha256": "a087e92fd0cc24448ad4fc15430aed89657e6d178961deb5bb6196212221dda4"
+            "recordSha256": "1245434186a4ab9c24c871c16a9d0641493cf107a3dfc91107a21a91d298a816"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2453,7 +2453,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2482,12 +2482,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 3,
-            "recordSha256": "379cba796e64913693e467315b5f19aefd716aa366dec9835db6fa56704482b8"
+            "recordSha256": "b912012141bf555c4dbfff0cd83b094ec4c7ba7a0a93b03c87d1bfef98a4b6ed"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2514,7 +2514,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2573,7 +2573,7 @@
       "consumers": [
         {
           "file": "app/reader-reading-guide.mjs",
-          "line": 53,
+          "line": 54,
           "column": 95
         }
       ],
@@ -2604,15 +2604,15 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 4,
-            "recordSha256": "a35ce5f68fff069105a1e76f9b0130f12a9f1b85189cb523c494b978b0ec8379"
+            "recordSha256": "8af178592cde39029b32a27037dc782e2f627661af42dcca60f97d1d3ff7b191"
           },
           "context": {
-            "consumersSha256": "b427915dad50de1e6a1bc882490c02ed28afff8599b5758257e1007865b390e5",
+            "consumersSha256": "034a277f6ba5a4fec3128f02ada096b184791c6afd51b09e2013c03475cb3247",
             "files": [
               {
                 "file": "app/account-privacy.mjs",
@@ -2636,7 +2636,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2665,15 +2665,15 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 5,
-            "recordSha256": "aaea5c0c798d2684042d1133ba2b97647ba46203f6cbb9e71369c7aea6f9afa8"
+            "recordSha256": "d9dd15148afa48201a1ce5b38d01817f2bb01be3979ce37aa95fdfefb53aec7c"
           },
           "context": {
-            "consumersSha256": "b427915dad50de1e6a1bc882490c02ed28afff8599b5758257e1007865b390e5",
+            "consumersSha256": "034a277f6ba5a4fec3128f02ada096b184791c6afd51b09e2013c03475cb3247",
             "files": [
               {
                 "file": "app/account-privacy.mjs",
@@ -2697,7 +2697,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2726,15 +2726,15 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 6,
-            "recordSha256": "eed8e1949415b683e5b5975d6cca2feef1e959f0d902c2a53074d511d801a0cb"
+            "recordSha256": "b8b533c5ad195d5ce615477cc70d5f4f08b65027182fdb88e9a17bd42d0c7010"
           },
           "context": {
-            "consumersSha256": "b427915dad50de1e6a1bc882490c02ed28afff8599b5758257e1007865b390e5",
+            "consumersSha256": "034a277f6ba5a4fec3128f02ada096b184791c6afd51b09e2013c03475cb3247",
             "files": [
               {
                 "file": "app/account-privacy.mjs",
@@ -2758,7 +2758,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -2787,15 +2787,15 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+          "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-language-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/guide-legacy-cache-copy-decisions.json",
             "index": 7,
-            "recordSha256": "50637557279509ec14f582908152ed626d31bd35d8c43f017664ca950a590363"
+            "recordSha256": "b421bf3760055afc1d1242ea988f2486e4906676302e087c088892a54f004355"
           },
           "context": {
-            "consumersSha256": "b427915dad50de1e6a1bc882490c02ed28afff8599b5758257e1007865b390e5",
+            "consumersSha256": "034a277f6ba5a4fec3128f02ada096b184791c6afd51b09e2013c03475cb3247",
             "files": [
               {
                 "file": "app/account-privacy.mjs",
@@ -2819,7 +2819,7 @@
               },
               {
                 "file": "app/reader-reading-guide.mjs",
-                "sha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+                "sha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
               },
               {
                 "file": "server/account-privacy.mjs",
@@ -271493,9 +271493,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-reading-guide.mjs:52:196",
+      "id": "candidate:app/reader-reading-guide.mjs:53:196",
       "file": "app/reader-reading-guide.mjs",
-      "line": 52,
+      "line": 53,
       "column": 196,
       "kind": "js-attribute",
       "property": "role",
@@ -340268,7 +340268,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-reading-guide.mjs",
-      "line": 52,
+      "line": 53,
       "expression": "'guide.'+(state.state==='consent-required'?'consentRequired':['preparing','failed','missing'].includes(state.state)?state.state:'unknown')",
       "fragments": [
         "guide."
@@ -369816,9 +369816,121 @@
           "index": 411,
           "recordSha256": "b0b2205449bd977cb13ecf88bde64e02cd26166af62dd90e4c7225dad8b06c75"
         }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 404,
+        "key": "guide.consentRequired",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "58ca8b274abd0a42d9a949c1eefd3be3350e953fd24b54d33a98b5f7dfd2ef6d",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 412,
+          "recordSha256": "ee420eb37bfc3db2427772c59830428215f08e5dd9215dd4bc418b39319dba2c"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 405,
+        "key": "guide.consentRequired",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "800bb615a634ca56695f8da63a57231a359460548b2489f720beff1662df8a9a",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 413,
+          "recordSha256": "28fe273e66b7d6629f74698b4cb77e07c7cc0a6de37e5c5e993170a1d187c909"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 406,
+        "key": "guide.consentRequired",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "34a137b72ce91464a5367fa61d8b4d06c95cd94bf37cdbca666dc0932cd32050",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 414,
+          "recordSha256": "c29d75c61f8ef9b2a1624cfe0fd905d4c464fa7e8e2a6c4b03c46a5988b45aa1"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 407,
+        "key": "guide.consentRequired",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "6011f506106f3a414ecc66b5eca087f0beaf561a331eef2818f31259cdc3c954",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 415,
+          "recordSha256": "0eddcd22729bcf753004a9e6169238fcdc04076548e153972237eb36386c5fcf"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 408,
+        "key": "guide.allowAndPrepare",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "50b5eadaf9b9fcfc1008fb4df55492dd781a124d208554b14201f262a5e80482",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 416,
+          "recordSha256": "4cef306383692e059bc8a5cc7fa7d1e32fd857c4ad396e2f9a3a171e197facb2"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 409,
+        "key": "guide.allowAndPrepare",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "36d2659633f002a8ffb4ad18855c0b136a8b1ab7840fa80fa6fb47a0f9942b67",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 417,
+          "recordSha256": "5743098ead601271bbc533f11ec62968603f78ce0c956567ddfc628ed761e883"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 410,
+        "key": "guide.allowAndPrepare",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "d884d6eef01abcac44d75a5303c963c3a2402be8b66b70e6b06ca31e2e43831b",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 418,
+          "recordSha256": "85248a02667c5d32f83df48031de2a1eada642a05cfe54fb483c9aabb02149b8"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 411,
+        "key": "guide.allowAndPrepare",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "b0b2205449bd977cb13ecf88bde64e02cd26166af62dd90e4c7225dad8b06c75",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 419,
+          "recordSha256": "a18f6354c7fb6bebd4f72b19f4c247da88cb5b2213265081342695dd45b475c9"
+        }
       }
     ],
-    "catalogueRecordCount": 723,
+    "catalogueRecordCount": 731,
     "effectiveCatalogueRecordCount": 311,
     "structuralDecisions": [
       {
@@ -370109,7 +370221,7 @@
     ],
     "registry": {
       "file": "docs/copy/copy-ledger.json",
-      "sha256": "ba5382cb73a6567ac0522d85b714a990fb1d41136a9b0c63501e8f9bc6ce4097"
+      "sha256": "e3773110d45ee99a101c03781694cde3ebda8a44f4d2b1a25feb26531ce269a1"
     }
   }
 }

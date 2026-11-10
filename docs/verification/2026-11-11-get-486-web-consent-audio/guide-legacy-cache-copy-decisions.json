@@ -1,0 +1,506 @@
+[
+  {
+    "key": "guide.consentRequired",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "after": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "58ca8b274abd0a42d9a949c1eefd3be3350e953fd24b54d33a98b5f7dfd2ef6d",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "after": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "800bb615a634ca56695f8da63a57231a359460548b2489f720beff1662df8a9a",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "after": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "34a137b72ce91464a5367fa61d8b4d06c95cd94bf37cdbca666dc0932cd32050",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "after": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "6011f506106f3a414ecc66b5eca087f0beaf561a331eef2818f31259cdc3c954",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow AI and prepare guide",
+    "after": "Allow AI and prepare guide",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "50b5eadaf9b9fcfc1008fb4df55492dd781a124d208554b14201f262a5e80482",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 54,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许 AI 并准备前导",
+    "after": "允许 AI 并准备前导",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "36d2659633f002a8ffb4ad18855c0b136a8b1ab7840fa80fa6fb47a0f9942b67",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 54,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許 AI 並準備前導",
+    "after": "允許 AI 並準備前導",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "d884d6eef01abcac44d75a5303c963c3a2402be8b66b70e6b06ca31e2e43831b",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 54,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "AI を許可して手引きを準備",
+    "after": "AI を許可して手引きを準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The browser now recognizes a structurally valid current-target legacy local guide whose language-check marker is absent or unsupported. When read-only server view returns missing, ordinary opening keeps that legacy evidence and does not automatically ensure another generation. An explicit retry can prepare it, while unknown state still remains read-only. Checked caches keep their existing reuse path. This changes neither the exact-current consent predicate nor the wording of the explicit consent recovery labels.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "Legacy detection uses the existing structural/target validator with a temporary marker only for classification; it does not stamp, display, delete or save the legacy object.",
+      "A markerless current-target cached guide plus remote missing now performs only view during ordinary opening. The existing deliberate retry performs view then retry; a newly missing book without prior guide retains the authorized first-prepare behavior.",
+      "A current checked cache still requires owner verification before reuse. The epoch/account/book/version/source/locale guards and exact consent revision handling remain unchanged.",
+      "The server, generator, language-check contract and archived-reference semantics did not change in this final browser patch. Their independently recorded source hashes still match."
+    ],
+    "contextChange": {
+      "predecessorSha256": "b0b2205449bd977cb13ecf88bde64e02cd26166af62dd90e4c7225dad8b06c75",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 54,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465",
+          "afterSha256": "e69bd4edf5296a439291f03ac4915cef30b46db2c9e1389984c8fa9bd7de5a35"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final legacy-local-cache/missing-server context renewal only; unchanged wording and all prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  }
+]

@@ -19,12 +19,13 @@ export function createReaderGuideController({api,getTarget,onChange=()=>{},stora
   const current=()=>!disposed&&ticket===epoch&&getTarget()&&key(getTarget())===identity;
   const cache='leafhour:reading-guide:'+identity;
   let cached=null;try{cached=JSON.parse(storage?.getItem(cache)||'null');}catch{}
+  const legacyCache=cached?.languageCheckVersion!==1&&validReadingGuide({...cached,languageCheckVersion:1},target);
   publish({state:'preparing',guide:null});
   const {ownerId,...body}=target;
   try{
    if(validReadingGuide(cached,target)){if(!await verifyOwner(target.ownerId)||!current())throw Error('Account unconfirmed');publish({state:'ready',guide:cached});return;}
    let result=await api('/api/library/reading-guide',{...body,action:'view'},{promptConsent:false});if(!current())return;
-   if((result.state==='missing'&&action!=='view')||(result.state==='failed'&&action==='retry')){
+   if((result.state==='missing'&&action!=='view'&&(!legacyCache||action==='retry'))||(result.state==='failed'&&action==='retry')){
     result=await api('/api/library/reading-guide',{...body,action},{promptConsent});if(!current())return;
    }
    if(result.guide&&!validReadingGuide(result.guide,target))throw Error('Invalid reading guide');

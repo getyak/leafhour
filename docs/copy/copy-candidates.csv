@@ -5568,7 +5568,7 @@ candidate:app/reader-navigation.mjs:151:68,js-attribute,app/reader-navigation.mj
 candidate:app/reader-navigation.mjs:162:586,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
 candidate:app/reader-page-surface.mjs:50:128,js-attribute,app/reader-page-surface.mjs,50,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-page-surface.mjs:87:118,js-attribute,app/reader-page-surface.mjs,87,aria-controls,unknown,protected,identifier,chapter-text
-candidate:app/reader-reading-guide.mjs:52:196,js-attribute,app/reader-reading-guide.mjs,52,role,unknown,reviewable,,status
+candidate:app/reader-reading-guide.mjs:53:196,js-attribute,app/reader-reading-guide.mjs,53,role,unknown,reviewable,,status
 candidate:app/reader-return.mjs:44:124,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用参数重复，请从 Agent 重新打开引用。
 candidate:app/reader-return.mjs:44:257,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的来源版本与当前书籍不同，请让 Agent 重新读取当前目录后打开引用。
 candidate:app/reader-return.mjs:44:359,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的文本层无效，请从 Agent 重新打开引用。

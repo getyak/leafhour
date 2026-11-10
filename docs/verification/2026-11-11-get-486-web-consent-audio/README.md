@@ -2,7 +2,7 @@
 
 This supplement records source inspection and bounded host verification. Browser, real-account, real voice-provider and native acceptance are recorded by the main task separately; these records do not establish Japanese voice playback or human language approval.
 
-The latest frozen-source checkpoint passed export, 78 targeted copy/guide tests, actual four-language lint and all 11 CLI canaries. It has 251 reviewed locale values and retains the same 60 historical unknown decisions. The final source digest and logs are recorded under “Final guide-language/cache checkpoint” below; earlier checkpoints remain historical evidence.
+The latest frozen-source checkpoint passed export, 79 targeted copy/guide tests, actual four-language lint and all 11 CLI canaries. It has 251 reviewed locale values and retains the same 60 historical unknown decisions. The final source digest and logs are recorded under “Final legacy-cache alignment checkpoint” below; earlier checkpoints remain historical evidence.
 
 ## Changes and review scope
 
@@ -130,7 +130,7 @@ Continued-audio manifest SHA-256: `4b3396b0b2c2e10d10f5ab150c77d01df3195928e9b0f
 | `get486-copy-lint-report-final-audio.json` | `b5ced9e784f8bfd25bbd116c7d7d811e4582559c1e3acf1d6dd5d6ba093ac855` |
 | `get486-copy-canaries-final-audio.json` | `36eb4339de7d9c3488f4ed35d00c4cb229294889c28ac243a7f9449e6ea0bc0a` |
 
-## Final guide-language/cache checkpoint
+## Guide-language/cache checkpoint
 
 [guide-language-copy-decisions.json](guide-language-copy-decisions.json) appends eight existing four-language guide decisions after the generator, cache service and browser cache validation changed. It preserves all earlier labels and review records. No new UI key or blanket review was added.
 
@@ -156,9 +156,9 @@ All verification used synthetic injected generators/stores. No actual model was 
 
 Across the five evidence files this supplement contributes 16 new base records and 98 linked revisions. The complete ledger has 311 base records, 412 revisions and the same 19 structural records. No inherited base, predecessor, unresolved decision or structural evidence was rewritten.
 
-Final input digest: `f443d809f11dd7e957121902228b150b00d81efd85906a2d78ea9f475aa561d5`.
+Guide-language input digest: `f443d809f11dd7e957121902228b150b00d81efd85906a2d78ea9f475aa561d5`.
 
-Final manifest SHA-256: `826206c66046ec7947142bb2fd885fb62d19ff904957f89cbbdfcf39cc4d5e46`.
+Guide-language manifest SHA-256: `826206c66046ec7947142bb2fd885fb62d19ff904957f89cbbdfcf39cc4d5e46`.
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -167,3 +167,33 @@ Final manifest SHA-256: `826206c66046ec7947142bb2fd885fb62d19ff904957f89cbbdfcf3
 | `get486-copy-lint-final-guide.log` | `73cccc543546b7182c50751cbda27cf610fa53d107c6e010e3dd3218c21a167d` |
 | `get486-copy-lint-report-final-guide.json` | `b5ced9e784f8bfd25bbd116c7d7d811e4582559c1e3acf1d6dd5d6ba093ac855` |
 | `get486-copy-canaries-final-guide.json` | `352bfafea3d478bf1132d96a10ac762513d8bcb042f9e68bae30a4b49a2ac3aa` |
+
+## Final legacy-cache alignment checkpoint
+
+[guide-legacy-cache-copy-decisions.json](guide-legacy-cache-copy-decisions.json) appends eight exact guide-owner revisions for the browser's remaining legacy-cache boundary. A structurally valid current-target local guide without a supported language-check marker is recognized as prior evidence. If server view returns missing, ordinary opening performs only view, retains the local original and offers deliberate retry. Explicit retry may prepare; an unknown result remains read-only. A genuinely new missing book retains its existing authorized first-prepare path. No UI copy changed.
+
+The scoped Web/Native source and fixture review found no P0/P1. On Native, `ReadingGuide.isValid` remains independent of the optional marker so old records and citation ids stay readable; `isLanguageChecked` accepts version 1 only. Display reuse checks the marker, locale, book and source after account/version-scoped record loading. Request/response paths recheck account and generation identity around awaits. The retry intent preserves the old guide and dismissed state until a checked replacement succeeds. The cached-guide/remote-missing guard and the prior attempted flag both prevent automatic replacement. These are code/test inspections; this subtask performed no Native build or Simulator run.
+
+The final Web verification passed:
+
+| Check | Result |
+| --- | --- |
+| Fresh `copy:export` | Exit 0; 2,525 keys / 10,100 locale values, 45 reviewed keys / 251 reviewed values; 60 historical unknown decisions unchanged. |
+| Pinned-Vale copy-ledger/controller/generator/lifecycle tests | 79 pass, 0 fail, 0 skip, including the old-local-guide plus missing-server-row case. |
+| Real four-language lint | Exit 0; 0 new T1, 0 stale bindings, 0 exceptions; 352 debt alerts and 2,308 warnings retained. |
+| Real CLI canaries | Exit 0; all 11 cases passed. Only this run's completed synthetic fixture directory was removed. |
+| Final source/dependency readback and scoped diff check | Passed. |
+
+Across the six evidence files this supplement contributes 16 new base records and 106 linked revisions. The complete ledger now has 311 base records and 420 revisions. All predecessor records and the 19 historical/current-unknown structural decisions remain intact. No real model call, guide-cache migration or CI operation was performed by this subtask.
+
+Final input digest: `9fc1a32ff43df8995093495f8127994cee630d4789429cea13fceaeb5400dec8`.
+
+Final manifest SHA-256: `f7c0dbc8ed699f6efa1c81ac53d02fd17ea25d3843b44cb8944e7736287521ed`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `get486-copy-export-final-legacy.log` | `28b0c2ce7b810f7b43d736ba58b8344359a4c9e8143edad011da7f4f20ed22a6` |
+| `get486-copy-guide-lifecycle-final-legacy.log` | `12c4405b9687bea92daa2612e36f12b000a03fffb706586563ff3ed225266082` |
+| `get486-copy-lint-final-legacy.log` | `73cccc543546b7182c50751cbda27cf610fa53d107c6e010e3dd3218c21a167d` |
+| `get486-copy-lint-report-final-legacy.json` | `b5ced9e784f8bfd25bbd116c7d7d811e4582559c1e3acf1d6dd5d6ba093ac855` |
+| `get486-copy-canaries-final-legacy.json` | `a577d3e1c8b027f63bc8c4443015404f4ceff62f0a71a76dcecad0f079d8708e` |

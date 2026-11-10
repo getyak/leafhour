@@ -37,6 +37,13 @@ test('a legacy local guide is rechecked read-only before display and wrong-langu
  await correct.prepare();assert.equal(correct.view().guide,guide);correct.dispose();
 });
 
+test('a legacy local guide with a missing remote row never triggers automatic replacement',async()=>{
+ const {languageCheckVersion,...legacy}=guide,actions=[];
+ const c=createReaderGuideController({getTarget:()=>target,storage:{getItem:()=>JSON.stringify(legacy)},api:async(_,body)=>{actions.push(body.action);return {state:'missing'};}});
+ await c.prepare();assert.deepEqual(actions,['view']);assert.equal(c.view().state,'missing');
+ await c.retry();assert.deepEqual(actions,['view','view','retry']);c.dispose();
+});
+
 test('automatic guide preparation defers consent and exposes an explicit recoverable preparation action',async()=>{
  const actions=[],policies=[];let allowed=false;
  const c=createReaderGuideController({getTarget:()=>target,api:async(_,body,options)=>{

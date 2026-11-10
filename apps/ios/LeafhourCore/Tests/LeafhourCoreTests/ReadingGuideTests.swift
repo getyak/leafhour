@@ -2,6 +2,21 @@ import XCTest
 @testable import LeafhourCore
 
 final class ReadingGuideTests: XCTestCase {
+    func testLanguageCheckMarkerIsSeparateFromLegacyStructureAndCitationIdentity() throws {
+        var payload: [String: Any] = ["kind": "leafhour-reading-guide", "schemaVersion": 1, "id": "legacy-guide", "bookId": "book", "contentVersion": "v1", "sourceKind": "cloud", "locale": "en", "origin": "ai", "status": "draft", "scope": "opening-sample", "opening": "Legacy original text.", "method": "Legacy method.", "readingQuestion": "Legacy question?", "sampleRanges": [["passageId": "p1", "chapterId": "c1", "charOffset": 0, "charEnd": 8]], "model": "fixture", "createdAt": "2026-11-11T00:00:00Z"]
+        let legacy = try JSONDecoder().decode(ReadingGuide.self, from: JSONSerialization.data(withJSONObject: payload))
+        XCTAssertTrue(legacy.isValid); XCTAssertNil(legacy.languageCheckVersion); XCTAssertFalse(legacy.isLanguageChecked)
+        XCTAssertEqual(try JSONDecoder().decode(ReadingGuide.self, from: JSONEncoder().encode(legacy)), legacy)
+        let reference = ChatGuideContext(reference: legacy)
+        payload["languageCheckVersion"] = 1
+        let checked = try JSONDecoder().decode(ReadingGuide.self, from: JSONSerialization.data(withJSONObject: payload))
+        XCTAssertTrue(checked.isValid); XCTAssertTrue(checked.isLanguageChecked)
+        XCTAssertEqual(checked.id, legacy.id); XCTAssertEqual(checked.schemaVersion, legacy.schemaVersion)
+        XCTAssertEqual(ChatGuideContext(reference: checked), reference)
+        payload["languageCheckVersion"] = 2
+        XCTAssertFalse(try JSONDecoder().decode(ReadingGuide.self, from: JSONSerialization.data(withJSONObject: payload)).isLanguageChecked)
+    }
+
     func testFollowUpsContainActualAnswerPhrasesAndKeepThreeDistinctItems() {
         let items = ChatFollowUps.make(parentID: "turn", answer: "Finite games end with a winner. Infinite games continue.", question: "What are these games?")
         XCTAssertEqual(items.count, 3)

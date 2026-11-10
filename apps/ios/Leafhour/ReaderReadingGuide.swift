@@ -45,7 +45,7 @@ final class ReadingGuideController {
             do {
                 let cached = try await library?.readingGuideRecord(bookID: book.id, ownerID: owner, contentVersion: version, locale: locale)
                 try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
-                if let saved = cached?.guide, saved.bookId == bookID, saved.sourceKind == (book.cloud == nil ? "local-device" : "cloud") { guide = saved; state = "ready"; return }
+                if let saved = cached?.guide, saved.isLanguageChecked, saved.locale == locale, saved.bookId == bookID, saved.sourceKind == (book.cloud == nil ? "local-device" : "cloud") { guide = saved; state = "ready"; return }
                 let privacy = try await cloud.accountPrivacy(ownerID: owner)
                 try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
                 guard privacy.permitsReadingAI else {
@@ -66,10 +66,10 @@ final class ReadingGuideController {
                 }
                 var response = try await request("view")
                 let remoteState = response["state"].string ?? (response["guide"] == .null ? "unknown" : "ready")
-                if (remoteState == "missing" && action != "view" && (cached?.attempted != true || action == "retry")) || (remoteState == "failed" && action == "retry") {
+                if (remoteState == "missing" && action != "view" && (cached?.guide == nil || action == "retry") && (cached?.attempted != true || action == "retry")) || (remoteState == "failed" && action == "retry") {
                     // Record intent before the network request. A cold reopen reads
                     // server state instead of replaying an uncertain submission.
-                    try await library?.saveReadingGuideRecord(ReadingGuideRecord(ownerID: owner, contentVersion: version, locale: locale, attempted: true), bookID: book.id)
+                    try await library?.saveReadingGuideRecord(ReadingGuideRecord(ownerID: owner, contentVersion: version, locale: locale, guide: cached?.guide, dismissed: cached?.dismissed ?? false, attempted: true), bookID: book.id)
                     response = try await request(action)
                 }
                 for _ in 0..<35 {
@@ -77,7 +77,7 @@ final class ReadingGuideController {
                     state = response["state"].string ?? (response["guide"] == .null ? "unknown" : "ready")
                     if response["guide"] != .null {
                         let generated = try JSONDecoder().decode(ReadingGuide.self, from: JSONEncoder().encode(response["guide"]))
-                        guard generated.isValid, generated.bookId == bookID, generated.contentVersion == version, generated.locale == locale,
+                        guard generated.isValid, generated.isLanguageChecked, generated.bookId == bookID, generated.contentVersion == version, generated.locale == locale,
                               generated.sourceKind == (book.cloud == nil ? "local-device" : "cloud") else { throw LibraryError.invalid(L("阅读前导的来源或版本无法核对。")) }
                         try await library?.saveReadingGuideRecord(ReadingGuideRecord(ownerID: owner, contentVersion: version, locale: locale, guide: generated, attempted: true), bookID: book.id)
                         try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
