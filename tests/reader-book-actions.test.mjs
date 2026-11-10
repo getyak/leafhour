@@ -2,6 +2,7 @@ import {requestUiRoute as initializeLegacyUi} from '../app/ui-locale.mjs';
 await initializeLegacyUi('zh-Hans');
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {mountReaderBookActions} from '../app/reader-book-actions.mjs';
 import {mountPopover} from '../app/popover-controls.mjs';
 import {readingBook} from './reading-fixtures.mjs';
@@ -199,4 +200,16 @@ test('a failed introduction read has a working read-only retry and keeps book sh
 test('closing during a failed read and reopening never retries a paid generation',async t=>{
  const f=mount(t,{response:()=>Promise.reject(Error('unavailable'))});f.openInfo();await new Promise(setImmediate);f.info.close();f.openInfo();await new Promise(setImmediate);
  assert.equal(f.calls.length,2);assert.ok(f.calls.every(c=>c.data===undefined));f.actions.dispose();
+});
+
+test('lazy bookplate keeps public editorial introductions localized while personal and AI text remain unchanged',async t=>{
+ const entry=JSON.parse(readFileSync(new URL('../catalog/manifest.json',import.meta.url),'utf8')).find(row=>row.id==='gutenberg-alice'),sourceBook={...structuredClone(readingBook),bookId:entry.id,visibility:'public',title:{zh:entry.title,en:entry.originalTitle},author:entry.author,description:entry.description};
+ await initializeLegacyUi('en');const f=mount(t,{sourceBook,openInfo:true,response:{source:'provided',text:entry.description,available:false}});
+ try{
+  await new Promise(setImmediate);const description=f.id('book-info-description'),before=JSON.stringify(f.getBook()),calls=f.calls.length;
+  assert.doesNotMatch(description.textContent,/\p{Script=Han}/u);assert.notEqual(description.textContent,entry.description);
+  await initializeLegacyUi('ja');assert.equal(f.id('book-info-description'),description);assert.notEqual(description.textContent,entry.description);assert.equal(f.calls.length,calls);assert.equal(JSON.stringify(f.getBook()),before);
+  f.actions.render({source:'provided',text:'用户另外保存的简介',phase:'idle'});await initializeLegacyUi('en');assert.equal(description.textContent,'用户另外保存的简介');
+  f.actions.render({source:'ai',text:'Saved AI draft 保留',phase:'idle'});await initializeLegacyUi('ja');assert.equal(description.textContent,'Saved AI draft 保留');assert.equal(f.calls.length,calls);
+ }finally{f.actions.dispose();await initializeLegacyUi('zh-Hans');}
 });

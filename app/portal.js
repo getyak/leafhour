@@ -9,6 +9,8 @@ import {t,onUiLocaleChange,onBeforeUiPopstate,getUiLocale,getUiNavigationLocale,
 import {uiAuthoredPath} from './ui-locale-codec.mjs';
 import {authEntryReturn,safeMcpReturn} from './auth-return.mjs';
 import {homeLocale,homeText} from './home-locale.mjs';
+import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
+import {catalogEditorialCopy} from './catalog-editorial-copy.mjs';
 import {positionStorageKey} from './reading-progress.mjs';
 import {deviceBookStore,prepareOfflineResources} from './offline-reading.mjs';
 import {createUploadState} from './upload-state.mjs';
@@ -207,9 +209,9 @@ function landingBookCard(book){
   const cardLabel=(node,id,params,attrName=null)=>{const value=t(id,params);if(attrName)node.setAttribute(attrName,value);else{node.textContent=value;node.setAttribute('lang',getUiLocale());}node.setAttribute(attrName?'data-ui-aria':'data-ui-message',id);if(params)node.setAttribute('data-ui-message-params',JSON.stringify(params));if(typeof registerCardNode==='function')registerCardNode(node,{id,params,attr:attrName});return node;};
   // Only bundled editorial metadata is translated. Imported titles, prose and
   // unknown saved labels remain literal; no source or progress is rewritten.
-  const catalog=book.visibility==='public'&&['gutenberg-alice','gutenberg-meditations','gutenberg-walden'].includes(book.bookId);
+  const catalog=!!catalogEditorialCopy(book,'en');
   const titleText=()=>bookCoverLabel(book,getUiLocale()).title;
-  const catalogText=value=>catalog?homeText(value,getUiLocale()):value;
+  const catalogText=value=>catalog?bookPresentation(book,getUiLocale()).description||value:value;
   const contentLabel=(node,render)=>{node.textContent=render();if(typeof registerCardNode==='function')registerCardNode(node,{render});return node;};
   const card=make('article','book-card'),art=make('a','book-art '+(book.cover||'private'));art.href='/read?book='+encodeURIComponent(book.bookId);
   const cover=make('div','book-cover'),light=make('span','book-scene-light');light.setAttribute('aria-hidden','true');
@@ -224,7 +226,7 @@ function landingBookCard(book){
     // chapter index instead of guessing translations from arbitrary prose.
     const chapter=(book.chapterIndex||[]).find(row=>row.id===resume.chapterId)||(book.chapterIndex||[]).find(row=>resume.label===row.title?.zh||resume.label==='第 '+row.number+' 章 · '+row.title?.zh);
     if(!chapter)return resume.label;
-    const locale=getUiLocale(),chapterTitle=locale==='en'||locale==='ja'?chapter.title?.en:chapter.title?.zh;
+    const locale=getUiLocale(),chapterTitle=chapterDisplayTitle(book,chapter,locale);
     if(!chapterTitle)return resume.label;
     return chapter.kind==='body'&&!/^第 .+ [章卷]$/.test(chapterTitle)?t('navigation.chapter',{number:chapter.number})+' · '+chapterTitle:chapterTitle;
   }));}

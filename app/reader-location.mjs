@@ -1,5 +1,7 @@
 import {mountReadingHub,loadReadingHubStyles} from './reading-hub.mjs';
-import {t,onUiLocaleChange,uiReady} from './ui-locale.mjs';
+import {t,getUiLocale,onUiLocaleChange,uiReady} from './ui-locale.mjs';
+import {chapterDisplayTitle} from './book-presentation.mjs';
+import {bookCoverLabel} from './book-binding.mjs';
 import {overlayOpen} from './popover-controls.mjs';
 
 // Display only. Read the current reader and measured page label; never save a
@@ -9,10 +11,10 @@ export function chapterScrollProgress({top,bottom,viewport,inset=0}){
  const travel=bottom-top-(viewport-inset);
  return travel<=0?(bottom<=viewport?1:0):Math.max(0,Math.min(1,(inset-top)/travel));
 }
-export function locationChapter(book,id){
+export function locationChapter(book,id,locale=getUiLocale()){
  const chapter=book?.chapters?.find(c=>c.id===id);if(!chapter)return null;
  const grouped=book.source?.structure==='automatic_groups';
- if(!grouped&&chapter.kind&&chapter.kind!=='body')return {title:chapter.title?.zh||chapter.title?.en||''};
+ if(!grouped&&chapter.kind&&chapter.kind!=='body')return {title:chapterDisplayTitle(book,chapter,locale)};
  const chapters=grouped?book.chapters:book.chapters.filter(c=>!c.kind||c.kind==='body');
  return {id:'reader.location.'+(grouped?'fragment':'chapter'),params:{number:chapters.indexOf(chapter)+1,count:chapters.length}};
 }
@@ -35,8 +37,8 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
    const chapterLabel=descriptor.id?t(descriptor.id,descriptor.params):descriptor.title;
    write(chapterText,chapterLabel);write(positionText,!paginated&&position?' · '+position:'');badge.hidden=!chapterLabel&&!position;write(running,short||position);running?.setAttribute('aria-label',position);
    const bookTrigger=document.getElementById('open-book-info'),chapterTrigger=document.getElementById('open-chapter');
-   if(bookTrigger)bookTrigger.title=book.title?.zh||book.title?.en||'';
-   if(chapterTrigger)chapterTrigger.title=chapter.title?.zh||chapter.title?.en||'';
+   if(bookTrigger)bookTrigger.title=bookCoverLabel(book,getUiLocale()).title;
+   if(chapterTrigger)chapterTrigger.title=chapterDisplayTitle(book,chapter,getUiLocale());
   }else{badge.hidden=true;write(chapterText,'');write(positionText,'');write(running,'');running?.removeAttribute('aria-label');}
  }
  function schedule(){if(!disposed&&frame===null)frame=view.requestAnimationFrame(paint);}

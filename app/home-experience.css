@@ -95,3 +95,42 @@
 @media(max-width:900px){#home-view .story-listening{gap:5%}.listening-preview{padding:24px}.listening-transcript{font-size:21px}#home-view #featured-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}}
 @media(max-width:700px){#home-view .story-listening{grid-template-columns:1fr;padding:65px 24px 70px;gap:30px}#home-view .listening-copy h2{font-size:34px;margin-bottom:20px}.listening-copy .listening-description{font-size:14px;max-width:100%}.listening-copy .listening-preparation{max-width:100%}.listening-preview{padding:24px 20px}.listening-preview-heading{gap:20px}.listening-transcript{font-size:21px;line-height:1.7;margin-top:24px}.listening-preview figcaption{font-size:12px}#home-view #featured-books{gap:30px 18px}#home-view #featured-books .book-art{height:210px}#home-view #featured-books .book-art>img{width:105px;height:158px}#home-view #featured-books h3{font-size:20px}.book-audio-note{font-size:12px}}
 @media(max-width:360px){#home-view .story-listening{padding-inline:18px}.listening-preview{padding:20px 16px}#home-view #featured-books .book-art{height:180px}#home-view #featured-books .book-art>img{width:90px;height:135px}}
+
+/* Authored cross-language examples keep source text and interpretation distinct. */
+.demo-local-page{box-sizing:border-box;min-height:430px;padding:clamp(24px,4vw,52px);background:var(--demo-paper,var(--paper));color:var(--ink);text-align:left}
+.demo-local-page>header{display:flex;justify-content:space-between;gap:16px;font:12px/1.6 var(--sans);color:var(--muted)}
+.demo-local-page h3{margin:24px 0 6px;font:500 clamp(20px,2.1vw,30px)/1.4 var(--serif);letter-spacing:var(--track-heading);overflow-wrap:anywhere}
+.demo-local-chapter{margin:0 0 26px;font:12px/1.6 var(--sans);color:var(--muted)}
+.demo-local-layers{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:0 0 24px}
+.demo-local-layers.is-original{grid-template-columns:1fr}
+.demo-local-layers>section+section{border-left:1px solid var(--demo-line,var(--line));padding-left:30px}
+.demo-local-label{font:12px/1.6 var(--sans);color:var(--muted)}
+.demo-local-layers p{margin:10px 0 0;font:400 clamp(17px,1.7vw,23px)/1.8 var(--font-serif,var(--serif));overflow-wrap:break-word}
+.demo-local-source{font:12px/1.7 var(--sans);color:var(--accent);text-underline-offset:4px}
+.phone-demo:has(.demo-local-page){height:450px;width:220px;aspect-ratio:auto;border:7px solid #334235;background:var(--paper)}
+.demo-local-compact{min-height:100%;padding:24px 16px}
+.demo-local-compact>header{font-size:12px}
+.demo-local-compact>header>span:last-child{display:none}
+.demo-local-compact h3{font-size:18px;margin-top:22px}
+.demo-local-compact .demo-local-chapter{margin-bottom:16px}
+.demo-local-compact .demo-local-layers{display:block;margin-bottom:16px}
+.demo-local-compact .demo-local-layers>section+section{margin-top:18px;border-left:0;border-top:1px solid var(--line);padding:14px 0 0}
+.demo-local-compact .demo-local-layers p{font-size:14px;line-height:1.65}
+.platform-pocket .demo-local-page{height:100%;overflow:hidden}
+@media(max-width:700px){
+ #home-view .product-stage:has(.demo-local-page){height:470px;aspect-ratio:auto}
+ .demo-real-captures:has(.demo-local-page){aspect-ratio:auto}
+ .demo-local-page{min-height:330px;padding:20px}
+ .demo-local-page>header{gap:10px;flex-wrap:wrap}
+ .demo-local-page h3{font-size:20px;margin-top:18px}
+ .demo-local-chapter{margin-bottom:18px}
+ .demo-local-layers{grid-template-columns:1fr;gap:18px;margin-bottom:18px}
+ .demo-local-layers>section+section{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}
+ .demo-local-layers p{font-size:16px;line-height:1.65}
+ .phone-demo:has(.demo-local-page){display:none}
+ .demo-local-source{display:inline-flex;align-items:center;min-height:32px}
+}
+.home-audio-editions{margin:28px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.home-audio-editions>summary{display:list-item;cursor:pointer;font:14px/1.6 var(--sans);color:var(--muted);padding:12px 0;min-height:44px;box-sizing:border-box}
+.home-audio-editions[open]>.book-grid{margin-top:20px}
+@media(max-width:700px){html:lang(ja) #home-view .hero-copy h1{font-size:clamp(30px,10.2vw,48px);letter-spacing:var(--track-cjk);line-height:1.3;line-break:strict}}

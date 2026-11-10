@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {parse} from 'acorn';
 import {fixture} from './annotation-dom-fixture.mjs';
 import {readingJourney} from '../app/reading-journey.mjs';
-import {requestUiRoute,t} from '../app/ui-locale.mjs';
+import {requestUiRoute,t,getUiLocale} from '../app/ui-locale.mjs';
+import {chapterDisplayTitle} from '../app/book-presentation.mjs';
 import {createHostedAuth} from '../deploy/hosted-auth.mjs';
 import {authFixture} from './auth-fixture.mjs';
 import {trackActionFocus} from '../app/action-focus.mjs';
@@ -100,16 +101,16 @@ test('session disposal releases mark focus ownership while its transport is stil
  const {document}=fixture('<body><button id="mark-chapter-read"></button><button data-mark-chapter="one"></button></body>'),trigger=document.querySelector('[data-mark-chapter]');trigger.focus();
  const active=new Set(),add=document.addEventListener.bind(document),remove=document.removeEventListener.bind(document);document.addEventListener=(name,fn,...args)=>{if(name==='focusin')active.add(fn);return add(name,fn,...args);};document.removeEventListener=(name,fn,...args)=>{if(name==='focusin')active.delete(fn);return remove(name,fn,...args);};
  let release;const waiting=new Promise(resolve=>{release=resolve;}),markFocusOwners=new Set();
- const api=new Function('deps','const {book,bridge,marks,$,document,readingJourney,records,message,notice,SESSION_UI,render,CustomEvent,trackActionFocus,markFocusOwners}=deps;let disposed=false,sessionEpoch=0,endingOpening=0,ready=true;const listenerDisposers=[],offLocale=()=>{},ownedLabels={clear(){}},manualUi={unmount(){}},tickTimer=undefined,checkpointTimer=undefined;'+declaration(session,'markChapter')+'\n'+declaration(session,'disposeSession')+';return {markChapter,disposeSession};')({book,bridge:()=>({getChapterId:()=> 'one'}),marks:{submit:()=>waiting},$:id=>document.getElementById(id),document,readingJourney,records:()=>({readingMilestones:[]}),message:()=>{},notice:id=>id,SESSION_UI:'reading.time.',render:()=>{},CustomEvent:class extends Event{constructor(name,options){super(name);this.detail=options.detail;}},trackActionFocus,markFocusOwners});
+ const api=new Function('deps','const {book,bridge,marks,$,document,readingJourney,records,message,notice,SESSION_UI,render,CustomEvent,trackActionFocus,markFocusOwners}=deps;let disposed=false,sessionEpoch=0,endingOpening=0,ready=true;const listenerDisposers=[],sourceCaptions=new Map(),offLocale=()=>{},ownedLabels={clear(){}},manualUi={unmount(){}},tickTimer=undefined,checkpointTimer=undefined;'+declaration(session,'markChapter')+'\n'+declaration(session,'disposeSession')+';return {markChapter,disposeSession};')({book,bridge:()=>({getChapterId:()=> 'one'}),marks:{submit:()=>waiting},$:id=>document.getElementById(id),document,readingJourney,records:()=>({readingMilestones:[]}),message:()=>{},notice:id=>id,SESSION_UI:'reading.time.',render:()=>{},CustomEvent:class extends Event{constructor(name,options){super(name);this.detail=options.detail;}},trackActionFocus,markFocusOwners});
  const saving=api.markChapter('one');assert.equal(active.size,1);api.disposeSession();assert.equal(active.size,0,'unmount must not wait for the network');assert.equal(markFocusOwners.size,0);release({type:'chapter_read'});await saving;assert.equal(active.size,0);
 });
 
 test('chapter navigation publishes its chapter without replacing measured position with an ordinal',()=>{
  const {document}=fixture(html),$=id=>document.getElementById(id);let events=0;
  document.addEventListener('reader:chapter',()=>events++);$('running-progress').textContent='37%';
- const state={chapterId:'two'},run=new Function('book','currentChapter','state','$','document','renderToc','CustomEvent',declaration(reader,'updateChapterNavigation')+';updateChapterNavigation();');
+ const state={chapterId:'two'},run=new Function('book','currentChapter','state','$','document','renderToc','CustomEvent','chapterDisplayTitle','getUiLocale','const bookLabels=new Map();'+declaration(reader,'bookLabel')+'\n'+declaration(reader,'updateChapterNavigation')+';updateChapterNavigation();');
  assert.ok($('running-progress'),'one location belongs to the existing chapter chooser');
- for(const continuous of [true,false]){document.body.dataset.continuous=String(continuous);run(book,()=>book.chapters[1],state,$,document,()=>{},class extends Event{constructor(name,options){super(name);this.detail=options.detail;}});assert.equal($('running-progress').textContent,'37%');assert.equal($('chapter-fraction').textContent,'2 / 2');}
+ for(const continuous of [true,false]){document.body.dataset.continuous=String(continuous);run(book,()=>book.chapters[1],state,$,document,()=>{},class extends Event{constructor(name,options){super(name);this.detail=options.detail;}},chapterDisplayTitle,getUiLocale);assert.equal($('running-progress').textContent,'37%');assert.equal($('chapter-fraction').textContent,'2 / 2');}
  assert.equal(events,2);
 });
 

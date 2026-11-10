@@ -1,4 +1,4 @@
-import {t} from './ui-locale.mjs';
+import {t,getUiLocale,onUiLocaleChange} from './ui-locale.mjs';
 export const parallelStyles=/* @__PURE__ */Object.freeze([
   {id:'plain',name:'素面对照',description:'原文与译文同等清晰，适合细读核对。'},
   {id:'muted',name:'译文淡化',description:'原文先入眼，译文安静地留作参考。'},
@@ -35,9 +35,14 @@ export function mountParallelSettings({document,onChange}){
   for(const style of parallelStyleIds){
     const option=document.createElement('option'),id='parallel.style.'+style+'.name';option.value=style;option.setAttribute('data-ui',id);option.textContent=t(id);root.append(option);
   }
-  for(const key of ['parallelLayout','parallelStyle','parallelColor','parallelBackground'])document.getElementById(key).addEventListener('change',event=>onChange({[key]:event.target.value}));
+  const listeners=[];
+  for(const key of ['parallelLayout','parallelStyle','parallelColor','parallelBackground']){const control=document.getElementById(key),change=event=>onChange({[key]:event.target.value});control.addEventListener('change',change);listeners.push(()=>control.removeEventListener('change',change));}
   const preview=document.getElementById('parallel-preview');
-  preview.append(createParallelPair({document,passageId:'settings-preview',variant:'interpretive',example:true,layers:[{kind:'original',label:'原文',lang:'en',text:'Who in the world am I?'},{kind:'translation',label:'意译 · 示例',lang:'zh-Hans',text:'我究竟是谁？'}],prose:layer=>{const p=document.createElement('p');p.lang=layer.lang;p.textContent=layer.text;return p;}}));
+  const paragraphs=[];
+  const pair=createParallelPair({document,passageId:'settings-preview',variant:'interpretive',example:true,layers:[{kind:'original'},{kind:'translation'}],prose:()=>{const p=document.createElement('p');paragraphs.push(p);return p;}});preview.append(pair);
+  const updatePreview=()=>{const locale=getUiLocale();for(const [index,id]of ['parallel.preview.source','parallel.preview.translation'].entries()){const node=paragraphs[index],value=t(id);if(node.textContent!==value)node.textContent=value;node.lang=index===0?(locale==='en'?'zh-Hans':'en'):locale;}for(const node of pair.querySelectorAll('[data-ui-aria-label]'))node.setAttribute('aria-label',t(node.getAttribute('data-ui-aria-label')));for(const node of pair.querySelectorAll('[data-ui]'))node.textContent=t(node.getAttribute('data-ui'));};
+  updatePreview();const offLocale=onUiLocaleChange(updatePreview);
+  return {unmount(){offLocale();for(const off of listeners.splice(0))off();}};
 }
 
 export function applyParallelAppearance(document,state){

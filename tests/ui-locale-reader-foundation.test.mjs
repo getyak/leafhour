@@ -57,8 +57,8 @@ async function executeOwner(file,overrides={},inspection=null){
  for(const n of ast.body.filter(n=>n.type==='ImportDeclaration').reverse())body=body.slice(0,n.start)+body.slice(n.end);
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;return await new AsyncFunction(...Object.keys(bindings),body+(inspection?'\nreturn ('+inspection+');':''))(...Object.values(bindings));
 }
-async function readerFixture({recordsAvailable=true}={}){
- await locale.requestUiRoute('en');const f=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8')),book=syntheticBook(),records={comments:[],questions:[],highlights:[],readingSessions:[],readingMilestones:[],position:null},calls=[],writes=[],pending=[];let uuid=0;
+async function readerFixture({recordsAvailable=true,book:providedBook}={}){
+ await locale.requestUiRoute('en');const f=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8')),book=providedBook||syntheticBook(),records={comments:[],questions:[],highlights:[],readingSessions:[],readingMilestones:[],position:null},calls=[],writes=[],pending=[];let uuid=0;
  const selection={rangeCount:0,isCollapsed:true,toString:()=>'',anchorNode:null};f.document.getSelection=()=>selection;const timeouts=new Map();let timer=0;
  globals({document:f.document,window:f.win,location:{search:'?book=synthetic-book',pathname:'/read',origin:'https://example.test'},history:{replaceState(){}},localStorage:{getItem:()=>null,setItem:(...args)=>writes.push(args),removeItem:(...args)=>writes.push(args)},innerWidth:1400,innerHeight:900,scrollY:0,crypto:{randomUUID:()=> 'synthetic-'+ ++uuid},requestAnimationFrame:f.win.requestAnimationFrame,cancelAnimationFrame:f.win.cancelAnimationFrame,setTimeout:(fn,ms)=>{timeouts.set(++timer,{fn,ms});return timer;},clearTimeout:id=>timeouts.delete(id),setInterval:()=>++timer,clearInterval(){},matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),MutationObserver:class{observe(){}disconnect(){}},ResizeObserver:class{observe(){}disconnect(){}},getSelection:()=>selection,fetch:()=>assert.fail('unexpected real transport'),Node:{TEXT_NODE:3},CustomEvent:class extends Event{constructor(name,options={}){super(name);this.detail=options.detail;}}});
  // Execute the production pre-load facade too: its page UUID belongs to boot,
@@ -153,6 +153,40 @@ test('book-info keeps its popover identity and transfers ownership of a generate
  await locale.requestUiRoute('ja');assert.equal(description.childNodes[0],fallback);assert.equal(description.textContent,locale.t('reader.b1.noIntroduction'));description.textContent='New AI draft {ui.language.label}';const generated=description.childNodes[0];await commitAll(f.document,()=>{assert.equal(description.childNodes[0],generated);assert.equal(description.textContent,'New AI draft {ui.language.label}');assert.equal(f.document.getElementById('book-info-title').textContent,book.title.zh);});owner.unmount();const label=f.document.getElementById('book-info-extent').textContent;await locale.requestUiRoute('ja');assert.equal(f.document.getElementById('book-info-extent').textContent,label);await locale.requestUiRoute('en');
 });
 
+test('actual public reader updates editorial names in place while source text and reading state stay fixed',async()=>{
+ const book=syntheticBook();Object.assign(book,{bookId:'gutenberg-alice',visibility:'public',title:{zh:'爱丽丝梦游仙境',en:'Alice’s Adventures in Wonderland'},author:'Lewis Carroll',description:'跟着白兔进入一个熟悉的陌生世界。',source:{structure:'source_chapters'}});Object.assign(book.chapters[0],{titleAttribution:'editorial_navigation',title:{zh:'掉进兔子洞',en:'Down the Rabbit-Hole'}});
+ const f=await readerFixture({book});try{
+  const $=id=>f.document.getElementById(id),passage=$('p1'),prose=passage.querySelector('p'),text=prose.textContent,heading=$('chapter-text').querySelector('h1');
+  assert.equal($('running-book-title').textContent,'Alice’s Adventures in Wonderland');assert.equal(heading.textContent,'Down the Rabbit-Hole');assert.equal(f.document.title,'Down the Rabbit-Hole · Leafhour');
+  $('open-chapter').dispatchEvent(new Event('click'));const row=$('toc-list').children[0];$('toc-list').scrollTop=67;const before={requests:f.calls.length,writes:f.writes.length,state:JSON.stringify(f.win.marginaliaReader.getState()),book:JSON.stringify(book)};
+  await locale.requestUiRoute('ja');
+  assert.equal($('running-book-title').textContent,'不思議の国のアリス');assert.equal($('running-chapter').textContent,'第1章 · Down the Rabbit-Hole');assert.equal($('toc-list').children[0],row);assert.equal($('toc-list').scrollTop,67);assert.equal(row.querySelector('.toc-title-main').textContent,'Down the Rabbit-Hole');
+  await locale.requestUiRoute('zh-Hans');assert.equal(heading.textContent,'掉进兔子洞');assert.equal($('running-book-title').textContent,'爱丽丝梦游仙境');
+  await locale.requestUiRoute('en');assert.equal(heading.textContent,'Down the Rabbit-Hole');assert.equal($('running-book-title').textContent,'Alice’s Adventures in Wonderland');
+  assert.equal($('p1'),passage);assert.equal(passage.querySelector('p'),prose);assert.equal(prose.textContent,text);assert.deepEqual({requests:f.calls.length,writes:f.writes.length,state:JSON.stringify(f.win.marginaliaReader.getState()),book:JSON.stringify(book)},before);
+ }finally{f.win.dispatchEvent(new Event('pagehide'));resetGlobals();await locale.requestUiRoute('en');}
+});
+
+test('parallel settings preview follows the interface language without replacing controls or changing choices',async()=>{
+ const {mountParallelSettings}=await import('../app/parallel-reading.mjs');await locale.requestUiRoute('en');const f=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8')),effects=[],owner=mountParallelSettings({document:f.document,onChange:value=>effects.push(value)}),preview=f.document.getElementById('parallel-preview'),source=preview.querySelector('.parallel-original').querySelector('p'),translation=preview.querySelector('.parallel-translation').querySelector('p'),toggle=preview.querySelector('button');
+ try{
+  assert.equal(source.lang,'zh-Hans');assert.equal(source.textContent,'我究竟是谁？');assert.equal(translation.lang,'en');assert.equal(translation.textContent,'Who in the world am I?');
+  toggle.dispatchEvent(new Event('click'));const expanded=toggle.getAttribute('aria-expanded');toggle.focus();
+  await locale.requestUiRoute('ja');assert.equal(source.lang,'en');assert.equal(translation.lang,'ja');assert.equal(translation.textContent,'いったい私は誰なの？');assert.equal(preview.querySelector('button'),toggle);assert.equal(toggle.getAttribute('aria-expanded'),expanded);assert.equal(f.document.activeElement,toggle);assert.deepEqual(effects,[]);
+  owner?.unmount?.();const final=translation.textContent;await locale.requestUiRoute('zh-Hans');assert.equal(translation.textContent,final,'disposed preview has no locale listener');
+ }finally{owner?.unmount?.();await locale.requestUiRoute('en');}
+});
+
+test('an English interface keeps genuine Chinese originals and source chapter headings visible through locale changes',async()=>{
+ const book=syntheticBook();Object.assign(book,{bookId:'gutenberg-analects-zh',visibility:'public',sourceLanguage:'zh',title:{zh:'论语',en:'論語'},author:'Confucius',description:'',source:{structure:'source_chapters'}});Object.assign(book.chapters[0],{titleAttribution:'source',title:{zh:'學而第一',en:'學而第一'}});Object.assign(book.sections[0].paragraphs[0],{original:'學而時習之，不亦說乎？',translations:{}});
+ const f=await readerFixture({book});try{
+  const $=id=>f.document.getElementById(id),source=$('p1').querySelector('p'),chapter=$('chapter-text').querySelector('h1'),before=JSON.stringify(book);
+  assert.equal(source.textContent,'學而時習之，不亦說乎？');assert.equal(source.lang,'zh-Hans');assert.equal(chapter.textContent,'學而第一');
+  for(const code of ['ja','zh-Hans','en']){await locale.requestUiRoute(code);assert.equal($('p1').querySelector('p'),source);assert.equal(source.textContent,'學而時習之，不亦說乎？');assert.equal(chapter.textContent,'學而第一');}
+  assert.equal(JSON.stringify(book),before);
+ }finally{f.win.dispatchEvent(new Event('pagehide'));resetGlobals();await locale.requestUiRoute('en');}
+});
+
 test('reader owner ABA and disposal consume late saves without updating a new owner or detached composer',async()=>{
  for(const boundary of ['ownerABA','dispose']){const f=await readerFixture();try{const $=id=>f.document.getElementById(id);click(f.document,$('p1'));$('show-comment').dispatchEvent(new Event('click'));const area=$('thought-text'),form=area.closest('form');area.value='original owner draft';area.dispatchEvent(new Event('input'));form.dispatchEvent(new Event('submit',{cancelable:true}));await tick();const request=f.pending[0];await locale.requestUiRoute('ja');
  if(boundary==='ownerABA'){const owner=f.session.user;f.session.user={id:'owner-b'};f.document.dispatchEvent(new Event('reader:session-changed'));f.session.user=owner;f.document.dispatchEvent(new Event('reader:session-changed'));}else f.win.dispatchEvent(new Event('pagehide'));const before=form.textContent,writes=f.writes.length,records=f.win.marginaliaReader.getPersonalRecords().comments.length;request.resolve({ok:true,json:async()=>({...request.payload,origin:'user',bookId:f.book.bookId})});await tick();await tick();assert.equal(form.textContent,before);assert.equal(area.value,'original owner draft');assert.equal(f.writes.length,writes);assert.equal(f.win.marginaliaReader.getPersonalRecords().comments.length,records);
@@ -161,8 +195,8 @@ test('reader owner ABA and disposal consume late saves without updating a new ow
 
 // These regressions turn the independent review's three actual-owner probes
 // into assertions. Transport remains synthetic; real draft/clock owners run.
-async function endingFixture(){
- await locale.requestUiRoute('en');const f=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8')),book=syntheticBook(),rows={readingSessions:[],readingMilestones:[],comments:[],questions:[]},values=new Map(),writes=[],pending=[],events=[],storeEffects=[];
+async function endingFixture({book:providedBook}={}){
+ await locale.requestUiRoute('en');const f=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8')),book=providedBook||syntheticBook(),rows={readingSessions:[],readingMilestones:[],comments:[],questions:[]},values=new Map(),writes=[],pending=[],events=[],storeEffects=[];
  let uuid=0,hold=false,sourcePending=[],currentBook=book;
  const session={user:{id:'owner-a'}},reader={getBook:()=>currentBook,getPersonalRecords:()=>rows,getSelectedId:()=>null,getAnchor:()=>({chapterId:'ch01',passageId:'p1'}),getChapterId:()=> 'ch01',areRecordsAvailable:()=>true,dismissTools(){},ensurePassages:()=>hold?new Promise((resolve,reject)=>sourcePending.push({resolve,reject})):Promise.resolve(),getPositionSaveState:()=>({confirmed:true}),retryPositionSave:async()=>{}};
  f.win.marginaliaReader=reader;f.document.body.dataset.ready='true';f.document.addEventListener('reader:record-saved',event=>events.push(event.detail));
@@ -220,4 +254,14 @@ test('replaced reader composers and session draft lists do not accumulate page-o
 test('after-reading opening cannot activate drafts or reopen UI after deferred source and owner disposal',async()=>{
  for(const outcome of ['success','failure']){const f=await endingFixture();try{f.$('reading-ending').close();f.holdSource();f.$('reading-end').dispatchEvent(new Event('click'));await tick();assert.equal(f.sources().length,1);f.document.dispatchEvent(new Event('reader:session-changed'));const before=afterEndingBoundary(f);outcome==='success'?f.sources()[0].resolve():f.sources()[0].reject(Error('synthetic opening failure'));await tick();await tick();assert.deepEqual(afterEndingBoundary(f),before);assert.equal(f.$('reading-ending').open,false);
  }finally{await f.cleanup();}}
+});
+
+test('after-reading chapter captions follow UI language while their original quote and unsaved thought remain intact',async()=>{
+ const book=syntheticBook();Object.assign(book,{bookId:'gutenberg-alice',visibility:'public'});Object.assign(book.chapters[0],{titleAttribution:'editorial_navigation',title:{zh:'掉进兔子洞',en:'Down the Rabbit-Hole'}});const f=await endingFixture({book});
+ try{
+  const caption=f.$('ending-source-label'),source=f.$('ending-source'),original=source.textContent,thought=f.$('ending-comment');thought.value='Unsent 私人 thought';thought.focus();
+  assert.match(caption.textContent,/Down the Rabbit-Hole/);assert.doesNotMatch(caption.textContent,/掉进兔子洞/);const before={uuid:f.uuid(),writes:f.writes.length,posts:f.pending.length};
+  await locale.requestUiRoute('zh-Hans');assert.match(caption.textContent,/掉进兔子洞/);await locale.requestUiRoute('ja');assert.match(caption.textContent,/Down the Rabbit-Hole/);
+  assert.equal(f.$('ending-source'),source);assert.equal(source.textContent,original);assert.equal(f.$('ending-comment'),thought);assert.equal(thought.value,'Unsent 私人 thought');assert.equal(f.document.activeElement,thought);assert.deepEqual({uuid:f.uuid(),writes:f.writes.length,posts:f.pending.length},before);
+ }finally{await f.cleanup();}
 });

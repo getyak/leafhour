@@ -9,6 +9,7 @@ import japaneseUi from '../app/ui-catalogs/ja.mjs';
 import {portalDocument} from '../server/portal-document.mjs';
 import {createReaderServer} from '../server/server.mjs';
 import {homeStringRows,homeAuthErrorRows,homeText,authErrorText,homeLocales,homeDocument} from '../app/home-locale.mjs';
+import {sampleForLocale,sampleSource} from '../app/home-sample.mjs';
 
 const ids=html=>[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
 const styles=html=>[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match=>match[1]);
@@ -31,7 +32,7 @@ test('every catalog row carries each public language beside its authored source'
 
 test('localization never rewrites book sample text and leaves no source text in the English page',()=>{
   const english=homeDocument(source,'en');
-  const allowed=['“一本书如果没有图画，也没有对话，那有什么用呢？”爱丽丝想。','简体中文','繁體中文','日本語'];
+  const allowed=[sampleSource(sampleForLocale('en')).text,'简体中文','繁體中文','日本語'];
   const stripped=allowed.reduce((text,value)=>text.replaceAll(value,''),english);
   assert.doesNotMatch(stripped,/\p{Script=Han}/u,'the English homepage leaked source-language text');
   const traditional=homeDocument(source,'zh-Hant'),japanese=homeDocument(source,'ja');
@@ -43,10 +44,9 @@ test('localization never rewrites book sample text and leaves no source text in 
   assert.match(traditional,/是否納入。未同步的記錄與草稿仍留在原瀏覽器/);
   assert.match(japanese,/任意です。未同期の記録と未保存の下書きは元のブラウザに残ります。処理方法は/);
   assert.doesNotMatch(japanese,/です まで|任意です まで/,'the Japanese FAQ kept a stale bridge across a removed link');
-  const simplified='“一本书如果没有图画，也没有对话，那有什么用呢？”爱丽丝想。';
   const traditionalQuote='「一本書如果沒有圖畫，也沒有對話，那有什麼用呢？」愛麗絲想。';
-  assert.ok(english.includes(simplified));
-  assert.ok(japanese.includes(simplified));
+  assert.ok(english.includes(sampleForLocale('en').text));
+  assert.ok(japanese.includes(sampleForLocale('ja').text));
   assert.ok(traditional.includes(traditionalQuote));
 });
 
