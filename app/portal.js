@@ -9,7 +9,7 @@ import {t,onUiLocaleChange,onBeforeUiPopstate,getUiLocale,getUiNavigationLocale,
 import {uiAuthoredPath} from './ui-locale-codec.mjs';
 import {authEntryReturn,safeMcpReturn} from './auth-return.mjs';
 import {homeLocale,homeText} from './home-locale.mjs';
-import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
+import {bookPresentation,bookResumePresentation} from './book-presentation.mjs';
 import {catalogEditorialCopy} from './catalog-editorial-copy.mjs';
 import {positionStorageKey} from './reading-progress.mjs';
 import {deviceBookStore,prepareOfflineResources} from './offline-reading.mjs';
@@ -52,7 +52,7 @@ const chromeLabels=new Map(),cardLabels=new Map(),ownedLinks=new Set();
 const specText=spec=>typeof spec.render==='function'?spec.render():t(spec.id,spec.params);
 const num=value=>new Intl.NumberFormat(getUiLocale()).format(value);
 let uploadTitleId='portal.upload.title';
-const applySpec=(n,spec)=>{const value=specText(spec);if(spec.attr)n.setAttribute(spec.attr,value);else{n.textContent=value;n.setAttribute('lang',getUiLocale());}};
+const applySpec=(n,spec)=>{const value=specText(spec);if(spec.attr)n.setAttribute(spec.attr,value);else{if(n.textContent!==value)n.textContent=value;n.setAttribute('lang',typeof spec.lang==='function'?spec.lang():spec.lang||getUiLocale());}};
 const own=(n,spec)=>{if(!n)return n;chromeLabels.set(n,spec);applySpec(n,spec);return n;};
 let cardPruneScheduled=false;
 function scheduleCardPrune(){if(cardPruneScheduled)return;cardPruneScheduled=true;queueMicrotask(()=>{cardPruneScheduled=false;for(const node of [...cardLabels.keys()])if(node.isConnected===false)cardLabels.delete(node);});}
@@ -212,24 +212,15 @@ function landingBookCard(book){
   const catalog=!!catalogEditorialCopy(book,'en');
   const titleText=()=>bookCoverLabel(book,getUiLocale()).title;
   const catalogText=value=>catalog?bookPresentation(book,getUiLocale()).description||value:value;
-  const contentLabel=(node,render)=>{node.textContent=render();if(typeof registerCardNode==='function')registerCardNode(node,{render});return node;};
+  const contentLabel=(node,render,lang)=>{node.textContent=render();if(lang)node.setAttribute('lang',lang());if(typeof registerCardNode==='function')registerCardNode(node,{render,lang});return node;};
   const card=make('article','book-card'),art=make('a','book-art '+(book.cover||'private'));art.href='/read?book='+encodeURIComponent(book.bookId);
   const cover=make('div','book-cover'),light=make('span','book-scene-light');light.setAttribute('aria-hidden','true');
   paintBookCover(cover,book);art.append(cover,light);
-  const meta=make('div','book-meta'),label=make('div','book-label');label.append(cardLabel(make('span'),book.visibility==='public'?'portal.card.public':'portal.card.private',book.visibility==='public'?null:{format:String(book.source.format||'').toUpperCase()}));
+  const meta=make('div','book-meta'),label=make('div','book-label');label.append(cardLabel(make('span'),book.visibility==='public'?'portal.card.public':'portal.card.private',book.visibility==='public'?null:{format:String(book.source?.format||'TEXT').toUpperCase()}));
   meta.append(label,contentLabel(make('h3'),titleText),contentLabel(make('p','book-author'),()=>bookCoverLabel(book,getUiLocale()).author||book.source.filename),book.description?contentLabel(make('p','book-description'),()=>catalogText(book.description)):cardLabel(make('p','book-description'),'books.descriptionFallback'));
   let resume=book.resume;if(!session?.user){try{const local=JSON.parse(localStorage.getItem(positionStorageKey(book.bookId))||'null');if(local?.passageId&&local.chapterLabel&&local.contentVersion===book.source.sha256)resume={chapterId:local.chapterId,label:local.chapterLabel,passageId:local.passageId};}catch{}}
   const readerTarget=readingBookUrl(book,resume);art.href=readerTarget;typeof ownedHref==='function'&&ownedHref(art,readerTarget);
-  if(resume){meta.append(contentLabel(make('p','book-resume'),()=>{
-    if(!catalog)return resume.label;
-    // Older guest caches only saved a label. Match it against this edition's
-    // chapter index instead of guessing translations from arbitrary prose.
-    const chapter=(book.chapterIndex||[]).find(row=>row.id===resume.chapterId)||(book.chapterIndex||[]).find(row=>resume.label===row.title?.zh||resume.label==='第 '+row.number+' 章 · '+row.title?.zh);
-    if(!chapter)return resume.label;
-    const locale=getUiLocale(),chapterTitle=chapterDisplayTitle(book,chapter,locale);
-    if(!chapterTitle)return resume.label;
-    return chapter.kind==='body'&&!/^第 .+ [章卷]$/.test(chapterTitle)?t('navigation.chapter',{number:chapter.number})+' · '+chapterTitle:chapterTitle;
-  }));}
+  if(resume){const project=()=>bookResumePresentation(book,resume,getUiLocale(),number=>t('navigation.chapter',{number}));meta.append(contentLabel(make('p','book-resume'),()=>project().text,()=>project().lang));}
   const artLabel={attr:'aria-label',render:()=>t(resume?'portal.card.continueAria':'portal.card.readAria',{title:titleText()})};
   art.setAttribute('aria-label',artLabel.render());if(typeof registerCardNode==='function')registerCardNode(art,artLabel);
   const bottom=make('div','book-bottom'),read=cardLabel(make('a','book-read'),resume?'portal.card.continue':'portal.card.start');read.href=readerTarget;typeof ownedHref==='function'&&ownedHref(read,readerTarget);bottom.append(read);
@@ -243,10 +234,10 @@ function bookCard(book){
   const cover=make('div','book-cover');paintBookCover(cover,book);art.append(cover);
   const meta=make('div','book-meta'),heading=make('h3'),title=make('a','book-title-link'),author=make('p','book-author');paintBookIdentity(title,book);
   // A source filename is literal fallback text, not an author to relocalize.
-  if(bookCoverLabel(book,getUiLocale()).author)paintBookIdentity(author,book,'author');else{author.textContent=book.source?.filename||'';author.setAttribute('lang','und');}
-  title.href=readerTarget;ownedHref(title,readerTarget);heading.append(title);author.title=book.author||author.textContent;meta.append(heading,author);
+  if(bookCoverLabel(book,getUiLocale()).author)paintBookIdentity(author,book,'author');else{author.textContent=book.source?.filename||'';author.setAttribute('lang','und');author.setAttribute('title',author.textContent);}
+  title.href=readerTarget;ownedHref(title,readerTarget);heading.append(title);meta.append(heading,author);
   const label=make('p','book-label');
-  if(book.chineseSample){const sampleTarget=chineseTrialUrl(book);const trial=cardLabel(make('a','source-link'),'portal.card.sampleShort',{count:book.chineseSample.paragraphs});trial.href=sampleTarget;ownedHref(trial,sampleTarget);label.append(trial);}else cardLabel(label,book.visibility==='public'?'portal.card.public':'portal.card.private',book.visibility==='public'?null:{format:String(book.source?.format||'文本').toUpperCase()});meta.append(label);
+  if(book.chineseSample){const sampleTarget=chineseTrialUrl(book);const trial=cardLabel(make('a','source-link'),'portal.card.sampleShort',{count:book.chineseSample.paragraphs});trial.href=sampleTarget;ownedHref(trial,sampleTarget);label.append(trial);}else cardLabel(label,book.visibility==='public'?'portal.card.public':'portal.card.private',book.visibility==='public'?null:{format:String(book.source?.format||'TEXT').toUpperCase()});meta.append(label);
   const bottom=make('div','book-bottom'),read=cardLabel(make('a','book-read'),book.personalizationPending?'arrival.open':book.resume?'portal.card.continue':'portal.card.start');read.href=readerTarget;ownedHref(read,readerTarget);
   bottom.append(read);meta.append(bottom);card.append(art,meta);bookActions?.decorate(card,book);
   const grip=make('button','book-drag-handle');grip.type='button';cardLabel(grip,'portal.drag.hint',null,'data-drag-hint');grip.setAttribute('aria-describedby','shelf-order-help');const symbol=make('span');symbol.dataset.icon='grip-vertical';symbol.setAttribute('aria-hidden','true');grip.append(symbol);card.append(grip);mountCardLabels(card);identityLabel(grip,'portal.drag.aria');grip.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const ids=manualShelfBooks(books).map(b=>b.bookId),index=ids.indexOf(book.bookId),target=ids[index+(event.key==='ArrowLeft'?-1:1)];if(target)saveShelfOrder(moveShelfBook(ids,book.bookId,target,event.key==='ArrowLeft'?'before':'after')).catch(error=>status('library-status',{id:'ui.generic.error'},true));});grip.addEventListener('click',event=>{if(event.detail===0)card.querySelector('.book-action-trigger').click();});shelfDrag?.decorate(card);roomIcons(card);return card;
@@ -281,8 +272,11 @@ function renderReadingBookmark(){
     const link=make('a','resume-bookmark');const target=readingBookUrl(book);ownedHref(link,target);
     const cover=make('div','resume-cover');cover.setAttribute('aria-hidden','true');paintBookCover(cover,book);
     const copy=make('div','resume-copy'),label=cardLabel(make('p','resume-label'),'dash.today.label.resume'),title=make('h2'),chapter=make('p','resume-chapter'),action=cardLabel(make('span','resume-action'),'dash.read.continue');
-    paintBookIdentity(title,book);chapter.textContent=book.resume.label||'';chapter.lang='und';chapter.hidden=!chapter.textContent;copy.append(label,title,chapter);link.append(cover,copy,action);root.append(link);mountCardLabels(root);
+    copy.append(label,title,chapter);link.append(cover,copy,action);root.append(link);mountCardLabels(root);
   }
+  paintBookIdentity(root.querySelector('h2'),book);
+  const chapter=root.querySelector('.resume-chapter'),project=()=>bookResumePresentation(book,book.resume,getUiLocale(),number=>t('navigation.chapter',{number}));
+  registerCardNode(chapter,{render:()=>project().text,lang:()=>project().lang});chapter.hidden=!chapter.textContent;
   root.hidden=false;
 }
 function renderBooks(){

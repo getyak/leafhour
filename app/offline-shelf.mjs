@@ -1,4 +1,5 @@
 import {createOfflineBookStore} from './offline-book-store.mjs';
+import {bookCoverLabel} from './book-binding.mjs';
 
 const copy={
  en:{label:'Local reading',title:'Saved on this device',description:'Open the books and chapters already saved here.',loading:'Opening saved books…',empty:'No books are saved on this device yet.',unavailable:'Saved books could not open. Reconnect and try again.',online:'Return to the reading room when connected',complete:'Saved in full',chapters:(loaded,total)=>`${loaded} of ${total} chapters saved`,untitled:'Untitled book',clear:'Remove books from this device',clearHelp:'Removes saved books here. Notes and drafts are kept.',clearing:'Removing saved books…',cleared:'Books removed from this device.',clearFailed:'Local reading is closed, but some book files could not be removed.'},
@@ -30,7 +31,9 @@ try{
    if(!book.loaded)continue;
    const item=document.createElement('li'),link=document.createElement('a'),range=document.createElement('p');
    link.className='text-link';link.href='/read?book='+encodeURIComponent(book.bookId)+'&ui='+encodeURIComponent(code);
-   link.textContent=typeof book.title==='string'?book.title:book.title?.[code]||book.title?.zh||book.title?.en||c.untitled;
+   // Only cached public provenance authorizes a catalog identity. Legacy
+   // records stay literal, and this offline entry imports no locale runtime.
+   link.textContent=bookCoverLabel(book,code).title||(typeof book.title==='string'?book.title:c.untitled);
    range.textContent=book.complete?c.complete:c.chapters(book.loaded,book.total);item.append(link,range);list.append(item);
   }
   status.textContent=list.children.length?'':c.empty;

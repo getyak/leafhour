@@ -294,7 +294,7 @@ export function mountChoiceControl({document,select,label='',onChange=()=>{}}={}
       // changes still require the separate explicit business sync() path.
       for(let index=0;index<next.length;index++){
         const option=control.options[index];option.label=next[index].label;
-        if(option.node)option.node.textContent=option.label;
+        if(option.node&&option.node.textContent!==option.label)option.node.textContent=option.label;
       }
       control.updateClosedLabel?.();
       return true;

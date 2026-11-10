@@ -1,0 +1,2992 @@
+[
+  {
+    "key": "portal.upload.choose",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Choose a PDF, EPUB, TXT or Markdown file",
+    "after": "Choose a PDF, EPUB, TXT or Markdown file",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "f9c4d6dffda7c14b7ecce8bf278250444c632506af694dd221bbce36efbab9b2",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 410,
+          "column": 46
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+    "after": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "c6578a41d30ca17a1e725ffd1d52ec252a271aa397a39986e9931e30758adebd",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 410,
+          "column": 46
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+    "after": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "a36c793f607ff67ace43c13c34d7beb21982835cdf07940ba1e2c4b581bda443",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 410,
+          "column": 46
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "PDF・EPUB・TXT・Markdown ファイルを選択",
+    "after": "PDF・EPUB・TXT・Markdown ファイルを選択",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "952b37b9e559a0f87bf11bede4ebc6835b8d76837468189dce51990d614d299f",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 410,
+          "column": 46
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+    "after": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "7686f8047664850c1b82785c96f53a70475b3ff859b4730c54d0d602cf456d78",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 409,
+          "column": 41
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+    "after": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "e6c5f635b32918e562d19b9ab3806fc7bf07e548a11116b663ddfe7bb87a2994",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 409,
+          "column": 41
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+    "after": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "87577b140e727cc1e16ce6b27bb907b9ed3fee481a27637642779c08ea5c84bf",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 409,
+          "column": 41
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+    "after": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "7999021c5753b5bec8a33a4a450719ab43a193a14c7beea97237a513d5978bd3",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 409,
+          "column": 41
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Start reading when the text is ready.",
+    "after": "Start reading when the text is ready.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "ef8747e2b49fe26987dcd7ea42e7f7bd2287d09b7fe2e1ba7935d8c4675ab2bd",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 406,
+          "column": 35
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "文字整理完成后即可阅读。",
+    "after": "文字整理完成后即可阅读。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "99b7de4d440330d8936e7d59b37ab2caac946528afac3f71221f397210fac2c3",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 406,
+          "column": 35
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "文字整理完成後即可閱讀。",
+    "after": "文字整理完成後即可閱讀。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "aeb438c42d98ab047c65eaa468978184ffd07a05f60363c995a6b65ba9af7d55",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 406,
+          "column": 35
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "本文の準備ができたら読めます。",
+    "after": "本文の準備ができたら読めます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "34afbb6055723790bdde17a67783bc8638ba7ea62672d62c81dc45d4d114f511",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/portal.js",
+          "line": 406,
+          "column": 35
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Try again →",
+    "after": "Try again →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "2e812ed4961f618bfb71be51837f0604591d6668580c6a981accc51872e688c8",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 33,
+          "column": 114
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 33,
+          "column": 57
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "重试导入 →",
+    "after": "重试导入 →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "bbcb112f7e394450200c62cb2ada44004e7adc061efcf8247decdc989ee304cc",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 33,
+          "column": 114
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 33,
+          "column": 57
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "重試匯入 →",
+    "after": "重試匯入 →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "bc5cade68936d9825412d08557e3c77e43426c4dee8631f54ede6e067a537e89",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 33,
+          "column": 114
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 33,
+          "column": 57
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "もう一度試す →",
+    "after": "もう一度試す →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "f459cd003731ae59747dee3be5543c77665edbea7fb7a7abdfe16b9b0f35c885",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 33,
+          "column": 114
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 33,
+          "column": 57
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Uploading the original file…",
+    "after": "Uploading the original file…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "d854499f56b7d4e73dcbbc3e3a3a87e7fdae6060b5984060efb67854925c5a12",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 8,
+          "column": 226
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 25,
+          "column": 147
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "正在上传原文件…",
+    "after": "正在上传原文件…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "56826758b8df58677be8dffe70068199ad0e05b6ff254c93ec8345d944e8dfd2",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 8,
+          "column": 226
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 25,
+          "column": 147
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "正在上傳原始檔案…",
+    "after": "正在上傳原始檔案…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "2b8177d9ba524f68ea8ef9822708f216452ae3ec6d523fdd5297d359703140eb",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 8,
+          "column": 226
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 25,
+          "column": 147
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "元のファイルをアップロードしています…",
+    "after": "元のファイルをアップロードしています…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "26cb5f3ca570b133e67e978bf64f6fb35e3a40b349a4073420f0dd1b7a26df0c",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 8,
+          "column": 226
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 25,
+          "column": 147
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.help",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+    "after": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "672a736cb0429d33bd73c5dc1ac67350897b055bac8f94a23f810dca200af711",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 56,
+          "column": 54
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.help",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+    "after": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "7086991e4671b128caecca855a617d511f7edd65647e2a20c7c5a77bac6fa9f1",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 56,
+          "column": 54
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.help",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+    "after": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "cad08d7c3edcf09daf30b1ed6765da90a63a0538e0323e3034df28cb9a0b7c44",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 56,
+          "column": 54
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.help",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままです。訳文を選んでも自動翻訳は始まりません。また、人が確認した訳文とは限りません。文字の細かな調整は読書画面で行えます。",
+    "after": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままです。訳文を選んでも自動翻訳は始まりません。また、人が確認した訳文とは限りません。文字の細かな調整は読書画面で行えます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "9a56e6864e9d9ed94a2bcc69960c78250379f94f37e17cd18caa3ad772996937",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 56,
+          "column": 54
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm that your reading preferences were saved. Your choices are still on this page. Choose Save again.",
+    "after": "We couldn’t confirm that your reading preferences were saved. Your choices are still on this page. Choose Save again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "a3f811df1ccd27e04b313f6de9e5009ff0b42725b3b05c303fee9cfef71c3658",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 183,
+          "column": 42
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认阅读习惯是否已保存。你的选择还在此页面，请点“再次保存”。",
+    "after": "暂时无法确认阅读习惯是否已保存。你的选择还在此页面，请点“再次保存”。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "21ced4f692b50725c5fc557d15ca3a105d4b24279d20eb76b9d70e7842f6a1fc",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 183,
+          "column": 42
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認閱讀習慣是否已儲存。你的選擇還在此頁面，請點「再次儲存」。",
+    "after": "暫時無法確認閱讀習慣是否已儲存。你的選擇還在此頁面，請點「再次儲存」。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "27ffdcd47c26324838de7a03bacbb715f8ddede2aedf52988ed2a2e3f76d1aa3",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 183,
+          "column": 42
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書設定の保存を確認できません。選んだ設定はこの画面に残っています。「もう一度保存」を押してください。",
+    "after": "読書設定の保存を確認できません。選んだ設定はこの画面に残っています。「もう一度保存」を押してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/library-reading-preferences.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "e7252da1da07bed31ed5ac281f6a6c7fcc5aca5114b560cd34eae6d5d55a4800",
+      "changedFiles": [
+        {
+          "file": "app/portal.js",
+          "beforeSha256": "a959c4ee4153e494c2916998de54b0dcc7bad5e80ebcc9f163bd63750cddd213",
+          "afterSha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 183,
+          "column": 42
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/ui-locale-portal.test.mjs",
+        "tests/library-reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Kai script",
+    "after": "Kai script",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "8b78e1f024ac9e5624670e84c5d72bda4aae36b139eeb8d27953383300edcf35",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 49,
+          "column": 137
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "文楷",
+    "after": "文楷",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "b3f8010c031b7c7999740d757637b83e0a7c4d2ec52ed12a21ada4f44c591d02",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 49,
+          "column": 137
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "楷體",
+    "after": "楷體",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "21c555dba055b67f4aa546c1c76522dbde098a5ce13cc253d0da319d89873740",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 49,
+          "column": 137
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "楷書体",
+    "after": "楷書体",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "5ace595dc5acd705eeedaeecea9eba50f39dcbb944e79d5cecaf5cec1fc0d6d9",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-reading-preferences.mjs",
+          "line": 49,
+          "column": 137
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "More typography options",
+    "after": "More typography options",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "e94e4b0be3c396e21d1332157c15ba33a6e94dc50d6deea8ce48586d6f316664",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": []
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "7416bbefb76d185ea667c4636e9814257bbf2a082ae86104f4f8d3306a519bbc",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": []
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "cfda689413a3723267b5cceefe5ad6c8be668dad8b7b8ebb5c0a7434068fbb11",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": []
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "その他の文字設定",
+    "after": "その他の文字設定",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+    "inspectedFiles": [
+      "app/choice-control.mjs",
+      "app/library-reading-preferences.mjs",
+      "app/index.html"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "43d0814dd6f2cbc1f05a92a817b1c542688dfdbf47382abc13f3e1e01f22051c",
+      "changedFiles": [
+        {
+          "file": "app/choice-control.mjs",
+          "beforeSha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c",
+          "afterSha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+        }
+      ],
+      "currentConsumers": []
+    },
+    "verification": {
+      "tests": [
+        "tests/choice-control.test.mjs",
+        "tests/reading-preferences.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "memory.noBook",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Import a book from your reading room.",
+    "after": "Import a book from your reading room.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "empty-library reading setup",
+    "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+    "classifications": [
+      "C",
+      "D"
+    ],
+    "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+    "inspectedFiles": [
+      "app/preference-memory-ui.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected; historical GET-218 browser evidence only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "e3b260063637f83c82af054cc02602be7fa999893b4c196aa82f8f5bc3feece1",
+      "changedFiles": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "beforeSha256": "9b162cf446211a16b939fb886b889f3303dfa0d211436b5c6d970a48a596100c",
+          "afterSha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "line": 39,
+          "column": 53
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/preference-memory-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "memory.noBook",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "在书房导入一本书。",
+    "after": "在书房导入一本书。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "empty-library reading setup",
+    "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+    "classifications": [
+      "C",
+      "D"
+    ],
+    "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+    "inspectedFiles": [
+      "app/preference-memory-ui.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected; historical GET-218 browser evidence only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "abb91009d2f695b9cb25cc6f3822845db00b87cd3754640d9bfd3224b6703082",
+      "changedFiles": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "beforeSha256": "9b162cf446211a16b939fb886b889f3303dfa0d211436b5c6d970a48a596100c",
+          "afterSha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "line": 39,
+          "column": 53
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/preference-memory-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "memory.noBook",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "在書房匯入一本書。",
+    "after": "在書房匯入一本書。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "empty-library reading setup",
+    "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+    "classifications": [
+      "C",
+      "D"
+    ],
+    "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+    "inspectedFiles": [
+      "app/preference-memory-ui.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected; historical GET-218 browser evidence only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "95e35cb52c96f550ac0cdea39810bcbf61325e3fdb530715eaf9731f0d0b40d4",
+      "changedFiles": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "beforeSha256": "9b162cf446211a16b939fb886b889f3303dfa0d211436b5c6d970a48a596100c",
+          "afterSha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "line": 39,
+          "column": 53
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/preference-memory-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "memory.noBook",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "書斎で本を読み込んでください。",
+    "after": "書斎で本を読み込んでください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "empty-library reading setup",
+    "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+    "classifications": [
+      "C",
+      "D"
+    ],
+    "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+    "inspectedFiles": [
+      "app/preference-memory-ui.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected; historical GET-218 browser evidence only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "6811d1086074a365eebfe52c8875b549b55f8aa488c99e3b3f90a9a4956122fa",
+      "changedFiles": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "beforeSha256": "9b162cf446211a16b939fb886b889f3303dfa0d211436b5c6d970a48a596100c",
+          "afterSha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/preference-memory-ui.mjs",
+          "line": 39,
+          "column": 53
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/preference-memory-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "sc.mod",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
+    "after": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "59be2101485379a2ea5a4066ac45afe5c7b02c729e2e9d09460400d36e4095ea",
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce",
+          "afterSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "sc.mod",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。",
+    "after": "AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "46cdcaa2ac24e0494a44b259d2542475abb0004d2bcc49e78b7872b7fdf21843",
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce",
+          "afterSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "sc.mod",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。",
+    "after": "AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "89864debda0762b00d9894a3bda52640888652bd193189c260a06d679b7b680b",
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce",
+          "afterSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "sc.mod",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。",
+    "after": "質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "2ccdfcc1e8168d57a370e14cb866c93eec5ceffb0ff4169c312768e826edfc42",
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce",
+          "afterSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "chat.settings",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書とサポートの設定",
+    "after": "読書とサポートの設定",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library conversation settings and assistant attribution",
+    "trigger": "open conversation settings or read an assistant reply",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the existing settings summary and companion-only answer attribution beside the new cached public book/chapter presentation. The Japanese settings label still names reading support, while cm remains AI attribution for a companion answer and is not inserted into user words. Repainting public identities does not rebuild the chooser or resend drafts, and it never translates stored questions, quotations or AI answer prose. Preserve the already reviewed Japanese wording with its exact current consumers.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "acd758fc9614258f7fee4d3a476fd73db88c7cf019b96fdff31d9cdf96485b98",
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce",
+          "afterSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 88,
+          "column": 90
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "cm",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "AI · 読書アシスタント",
+    "after": "AI · 読書アシスタント",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library conversation settings and assistant attribution",
+    "trigger": "open conversation settings or read an assistant reply",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the existing settings summary and companion-only answer attribution beside the new cached public book/chapter presentation. The Japanese settings label still names reading support, while cm remains AI attribution for a companion answer and is not inserted into user words. Repainting public identities does not rebuild the chooser or resend drafts, and it never translates stored questions, quotations or AI answer prose. Preserve the already reviewed Japanese wording with its exact current consumers.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "07ca1f5f1c97a6b8dd8d4183538da73f5835db46f2f802cfc7e5f9a930b0594b",
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce",
+          "afterSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 214,
+          "column": 850
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-chat-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "manual.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "手動入力した読書記録（自己申告）を書斎に保存しました。",
+    "after": "手動入力した読書記録（自己申告）を書斎に保存しました。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "manual reading-time save acknowledgement",
+    "trigger": "confirm a saved manually entered reading session",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the manual form title projection and unchanged confirmation path. Only the cached context-zone display now uses the verified public title; the copied book metadata, datetime-local values, selected range, pending UUID and queued request remain original. confirm still validates the current action, book identity and content version before setting manual.saved, and locale labels never reread getContext/getAction or submit. The Japanese receipt continues to identify a manually entered self-reported reading record, not measured time or demonstrated understanding.",
+    "inspectedFiles": [
+      "app/reading-manual-ui.mjs",
+      "app/reading-session.js"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "110d38528747bf74e48e71ab071e86925deb0ee43706c059ba2e8b5697dc8d73",
+      "changedFiles": [
+        {
+          "file": "app/reading-manual-ui.mjs",
+          "beforeSha256": "ea7370a65a79500c707d61006fc5b6988a85d47e89edc9e3eb0f90d0db0845e7",
+          "afterSha256": "1c68d26b9456b36b391551b3983a3c9a78feb495861e47ebc7a49e8402703253"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/reading-manual-ui.mjs",
+          "line": 25,
+          "column": 198
+        },
+        {
+          "file": "app/reading-session.js",
+          "line": 58,
+          "column": 314
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/reading-manual-ui.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.binding.book",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "『{title}』の読書メモ",
+    "after": "『{title}』の読書メモ",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "f891bd0cab6a6c9e0bc2db70582823c2005bd3f028906c1d201e51d3cc042c87",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 157,
+          "column": 32
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.consent",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "接続する Agent に、この本の現在の原文・読書位置・今日の読書時間の読み取りを許可します。毎日の読書メモに使い、個人のメモは読み取りません。",
+    "after": "接続する Agent に、この本の現在の原文・読書位置・今日の読書時間の読み取りを許可します。毎日の読書メモに使い、個人のメモは読み取りません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "be8ae14e366fbbd11b4417c90722249ee7be6b03f9bab40c4c96f5eb00d442ba",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 93,
+          "column": 64
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 94,
+          "column": 37
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.field.book",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書メモを届ける本",
+    "after": "読書メモを届ける本",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "153e1db848face22196f500a014594c8ca2007866088659bd394c784adbd52d0",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 77,
+          "column": 85
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 78,
+          "column": 121
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 171,
+          "column": 36
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 211,
+          "column": 36
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 211,
+          "column": 95
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 211,
+          "column": 240
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.status.consentRequired",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先に毎日の読書メモで使う範囲を確認し、読み取りを許可してください。",
+    "after": "先に毎日の読書メモで使う範囲を確認し、読み取りを許可してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "723d17be0b0fb9b045e6c64732ac08ff72bcd324935978b527ac70f15d69695c",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 200,
+          "column": 180
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.status.error",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日の読書メモの設定を読み込めませんでした。",
+    "after": "毎日の読書メモの設定を読み込めませんでした。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "467c443be5b4eda5e5ca390038635a8e7633a40eda09ace65f651c3afba0ad38",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 184,
+          "column": 396
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.permission.title",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日の読書メモで使う内容",
+    "after": "毎日の読書メモで使う内容",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "24666eef6c12447d58bf4e27a40adcf7dd133f6da1feb9bbccd27029ee2f6bfd",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 90,
+          "column": 33
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 90,
+          "column": 91
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.permission.description",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書メモを書くため、接続する Agent はこの本の現在の段落、読書位置と今日の読書時間だけを読みます。個人のメモは読みません。",
+    "after": "読書メモを書くため、接続する Agent はこの本の現在の段落、読書位置と今日の読書時間だけを読みます。個人のメモは読みません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "b66d3e11d6b08f715e38bcb14795b50d10ea3ba5d1dbbf1bc436423734944e8b",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 91,
+          "column": 39
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 91,
+          "column": 109
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.pause.toggle",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日の読書メモを休む",
+    "after": "毎日の読書メモを休む",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "f0f44287eb299f49eedf555461e0e4d7814682ada3933c7e4a42b0125bd7fa65",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 98,
+          "column": 65
+        },
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 99,
+          "column": 35
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.pause",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日の読書メモを一時停止",
+    "after": "毎日の読書メモを一時停止",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "retained daily-reading pause/resume vocabulary",
+    "trigger": "retained catalog label; a current caller was not established",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Rechecked the changed daily owner: its visible switch continues to use daily.pause.toggle and the same explicit /pause and /resume operations. No caller for the retained daily.pause and daily.resume catalogue values was established. Preserve their already reviewed Japanese daily-note vocabulary only; current exposure remains unknown and this revision grants no runtime, visual, delivery or human-language acceptance.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "ee9f4543fdea689dfaeef64873e7f0651feab65ac2207d0ff741d007445932d8",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": []
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.resume",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日の読書メモを再開",
+    "after": "毎日の読書メモを再開",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "retained daily-reading pause/resume vocabulary",
+    "trigger": "retained catalog label; a current caller was not established",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Rechecked the changed daily owner: its visible switch continues to use daily.pause.toggle and the same explicit /pause and /resume operations. No caller for the retained daily.pause and daily.resume catalogue values was established. Preserve their already reviewed Japanese daily-note vocabulary only; current exposure remains unknown and this revision grants no runtime, visual, delivery or human-language acceptance.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "a3cf0bdb15b8feb9263c7ec168e233a35608f146d8a3b3aa7b3737f9af8d8e8f",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": []
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+    "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "14f11bf0e4eaba7bbe9d19f6e16b9b5ebe2134ec76f4c0312fa70321e56d4056",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 191,
+          "column": 95
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+    "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "ed6e88d6d5df4cdbe5806d4bbd158dc7729a0ab90f2f1119dabdd9c39e2f95bf",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 191,
+          "column": 95
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+    "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "0b921aa81fc3b19d069fc759f5e1c50e9c78546df860a30491fb873426bc2907",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 191,
+          "column": 95
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+    "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "Current public-identity and unchanged behavior-context re-review only; original source data and all historical evidence retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
+    "contextChange": {
+      "baselineSource": "9e42429ce7e95e4ec8ab5e23cbf6eb94827d8601",
+      "predecessorSha256": "b771e457c2e3151c2194cda9f6503c8b9d2f246f6d3d91bd4702fe39683936a5",
+      "changedFiles": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "beforeSha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+          "afterSha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+        }
+      ],
+      "currentConsumers": [
+        {
+          "file": "app/library-daily-reading.mjs",
+          "line": 191,
+          "column": 95
+        }
+      ]
+    },
+    "verification": {
+      "tests": [
+        "tests/library-daily-reading.test.mjs"
+      ],
+      "evidenceKind": "repository source and synthetic controller tests; no live account, provider or native-device claim"
+    }
+  }
+]

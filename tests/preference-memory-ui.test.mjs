@@ -51,6 +51,17 @@ test('locale commits update recommendation URLs and labels without replacing edi
  const select=document.querySelector('#memory-setting-theme');await requestUiRoute('zh-Hans');assert.equal(new URL(document.querySelector('a').href,'https://synthetic.invalid').searchParams.has('ui'),false);assert.equal(select.getAttribute('aria-label'),'阅读纸面');assert.ok(select===document.querySelector('#memory-setting-theme'),'locale preserves the field node');
 });
 
+test('onboarding localizes only confirmed public editions and retains its active recommendation node',async t=>{
+ const {requestUiRoute}=await import('../app/ui-locale.mjs');await requestUiRoute('en');t.after(()=>requestUiRoute('en'));
+ for(const book of [{bookId:'gutenberg-alice',visibility:'public',title:{zh:'爱丽丝梦游仙境'}},{bookId:'gutenberg-alice',visibility:'private',title:{zh:'私人书名'}},{bookId:'unknown-public',visibility:'public',title:{zh:'未知书名'}},{bookId:'gutenberg-alice',title:{zh:'未确认身份的书名'}}]){
+  const {document}=fixture('<body><section id="root"></section></body>'),root=document.getElementById('root'),memory=initialPreferenceMemory();memory.onboarding.events=[{event:'started',at:new Date().toISOString()}];let reads=0,calls=0;
+  const session={user:{id:'alice'},preferenceMemory:{revision:1,preferences:null,memory}},ui=mountPreferenceMemory({root,kind:'onboarding',getSession:()=>session,getBooks:()=>{reads++;return [book];},api:async()=>{calls++;return session.preferenceMemory;}});ui.update();const link=root.querySelector('a'),choices=[...root.querySelectorAll('[data-memory-choice]')],count=reads,href=link.href;link.focus();
+  const literal=book.visibility!=='public'||book.bookId!=='gutenberg-alice',text=link.childNodes[0];
+  for(const code of ['ja','en']){await requestUiRoute(code);assert.equal(root.querySelector('a'),link);assert.equal(link.textContent,book.visibility==='public'&&book.bookId==='gutenberg-alice'?(code==='ja'?'不思議の国のアリス':'Alice’s Adventures in Wonderland'):book.title.zh);if(literal){assert.equal(link.childNodes[0],text);assert.ok(text.isConnected);}assert.equal(link.href,href);assert.deepEqual([...root.querySelectorAll('[data-memory-choice]')],choices);assert.equal(document.activeElement,link);assert.equal(reads,count);assert.equal(calls,0);}
+  ui.dispose();
+ }
+});
+
 test('a confirmed settings save queues one required read behind an older pending read',async t=>{
  const {document}=fixture('<body><section id="root"></section></body>'),root=document.getElementById('root'),resolves=[];
  const old={revision:1,preferences:{theme:'system'},memory:initialPreferenceMemory()},session={user:{id:'alice'},readingPreferences:old,preferenceMemory:old};let calls=0;

@@ -24462,6 +24462,2932 @@
         "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
       },
       "supersedesSha256": "2329c212917c46899704d3b60b17b4ba2079539ba7eaeb770d94cc92a5da0572"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a19c90ac09ccafa6797c7a31a6a4249ed262f2d2dbadc7d530b802625ff05a2f",
+      "context": {
+        "consumersSha256": "ffcf7b988c14d5e3342f8ba8b4495523e8f2ae32758e911202417d478f827a62",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "8dabb577f6328011fffdb23453ede2ed394908f69a2d7bd16e3a5c48bd2faa5b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "f9c4d6dffda7c14b7ecce8bf278250444c632506af694dd221bbce36efbab9b2"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dd048bb57c64c11bdd6833cf2834437cff8cbe66b074752b78aae4ac163ab490",
+      "context": {
+        "consumersSha256": "ffcf7b988c14d5e3342f8ba8b4495523e8f2ae32758e911202417d478f827a62",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "a31396c267951f86255b5b2d227557de73862b08e1f607a1034790cd43e5871a"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "c6578a41d30ca17a1e725ffd1d52ec252a271aa397a39986e9931e30758adebd"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "78a7e6c20c20d2fe1ce5e6027270b05ce0bc493e8b9dfc6052e4f98b18493563",
+      "context": {
+        "consumersSha256": "ffcf7b988c14d5e3342f8ba8b4495523e8f2ae32758e911202417d478f827a62",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "c2ac8543f75cb5b484644a7131b9afd47af79273770491d38ecd376b25378c74"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "a36c793f607ff67ace43c13c34d7beb21982835cdf07940ba1e2c4b581bda443"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "62675b86045f8c93e78d38cb72c954933016083d752fe684ce9beb700dd413b4",
+      "context": {
+        "consumersSha256": "ffcf7b988c14d5e3342f8ba8b4495523e8f2ae32758e911202417d478f827a62",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "dacb45e1d4485c67328c27477c3df3ff0c9a64557b40ae002f9fff5432b4195e"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "952b37b9e559a0f87bf11bede4ebc6835b8d76837468189dce51990d614d299f"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "5237da9307f3be1c699352e817b59da07d1a12857bdacf3de4c1c2d142b035eb",
+      "context": {
+        "consumersSha256": "ba6c7697cd72dc10a6672d3a8bffcd231da9d975ac1cb9ca719339eae685f5b5",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "bf60e97ed13e83a0aa5e54c238c8fcce44ba4f36bda4945cf379046300372e39"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "7686f8047664850c1b82785c96f53a70475b3ff859b4730c54d0d602cf456d78"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "5783717648677e823e3ed8762a49ba954ae8365b1b8bafe7000e5c81531a916a",
+      "context": {
+        "consumersSha256": "ba6c7697cd72dc10a6672d3a8bffcd231da9d975ac1cb9ca719339eae685f5b5",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "cab2760433e82882f2807c6d82e034a3ddae0f9c100f57e5be48d9c83936cbe1"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "e6c5f635b32918e562d19b9ab3806fc7bf07e548a11116b663ddfe7bb87a2994"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "97bf499130e1d5b4efa1accc39949b6bd7d857437154af3383eba61b31f6e7a5",
+      "context": {
+        "consumersSha256": "ba6c7697cd72dc10a6672d3a8bffcd231da9d975ac1cb9ca719339eae685f5b5",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "bf86afd89dbfcd8f0fb45b188f2550a02d181b51654307bc4d573fb358b18130"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "87577b140e727cc1e16ce6b27bb907b9ed3fee481a27637642779c08ea5c84bf"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "2d2c044479370a05344795f4e244a55502cac2f2554f5967ab6c837e105739ac",
+      "context": {
+        "consumersSha256": "ba6c7697cd72dc10a6672d3a8bffcd231da9d975ac1cb9ca719339eae685f5b5",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "cf776c1f76a5c2d23396ad267ef916d7eadee6e1a0ce6b7136a342ebde9d6236"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "7999021c5753b5bec8a33a4a450719ab43a193a14c7beea97237a513d5978bd3"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "7300a486312af704621daddbffb21384af101e10db05db1cafa3050391aa35bd",
+      "context": {
+        "consumersSha256": "c2daf4e819b83e9fd270f099c79b904cdb627ce364acb7c96c2c0e9c6c498892",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "112171407e4f519c44bedfc9385300a02e0cb47bb38fff23dd736bf6016c0649"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "ef8747e2b49fe26987dcd7ea42e7f7bd2287d09b7fe2e1ba7935d8c4675ab2bd"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "547d688a13e8cf3ebb75bc75228296314e5e9351709f71c00d7d09493896fdf6",
+      "context": {
+        "consumersSha256": "c2daf4e819b83e9fd270f099c79b904cdb627ce364acb7c96c2c0e9c6c498892",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "b9fd564d44096cf7e9f6dc2493773401554c4c278f6c659751ab2408ce10a19d"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "99b7de4d440330d8936e7d59b37ab2caac946528afac3f71221f397210fac2c3"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ebb49c4545622c6f9207e71a100eac5d20e2985147cd11780e33cbfdd94592d3",
+      "context": {
+        "consumersSha256": "c2daf4e819b83e9fd270f099c79b904cdb627ce364acb7c96c2c0e9c6c498892",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "2fc8e8a5f976dd6a743fdc13d04f2c2755efdc1623a7f20265fed9c35e86ae44"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "aeb438c42d98ab047c65eaa468978184ffd07a05f60363c995a6b65ba9af7d55"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "00e466696604067233069e52918204e745225f39efb649b342babbb9dd8c5282",
+      "context": {
+        "consumersSha256": "c2daf4e819b83e9fd270f099c79b904cdb627ce364acb7c96c2c0e9c6c498892",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "5afe7b25353821004c0e2f09065ef1d95fca39622fc170f845609a98236d9277"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "34afbb6055723790bdde17a67783bc8638ba7ea62672d62c81dc45d4d114f511"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "c1d92f627e0bbf5e22f08d8e75144363bd85e3a1291fc6d8118e300d2401b407",
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "2a51679054f54155e482b0953b3efadd94ae7218b21a3719e07f19d79cd94638"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "2e812ed4961f618bfb71be51837f0604591d6668580c6a981accc51872e688c8"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d98ca581ea80d0131d2e7bb5a3581055097814ab4432d118bf8fb95914743220",
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "8bfcf33453b1374be249dc633467d6a78b59bd1629951691aecd1f8e332654d6"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "bbcb112f7e394450200c62cb2ada44004e7adc061efcf8247decdc989ee304cc"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "0220760158266010fdbc1c50c3a9ed2fcfb8077913883e690c200a3a7f7453d8",
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "0f577665e2bf9c53d512f776b5ec092c94735540a1ad9eacef35ce2bff99b559"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "bc5cade68936d9825412d08557e3c77e43426c4dee8631f54ede6e067a537e89"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "61a33d2c279059d007201016b91ff9616c6990c41f489ac375a76f9c75f6d951",
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "48fdae6040cb79bb4f5539d82044ba430bd4d834155df577ced2168a00d80fa2"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "f459cd003731ae59747dee3be5543c77665edbea7fb7a7abdfe16b9b0f35c885"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "953a4bd628915c0c51ba5f18f263efacc404baedd766f0df61ad747fbdb8e00a",
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 16,
+        "recordSha256": "63d8c57fcfa0110f347377b824a9d05be2e1e6bba4cd9ceb407f44fbd0d57b8b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "d854499f56b7d4e73dcbbc3e3a3a87e7fdae6060b5984060efb67854925c5a12"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "41d5c5161395af7d1590bc761c536455d7e26ae7af8ef0151a5e3a6e0031a694",
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 17,
+        "recordSha256": "cea1dfb1e2bc175faf0cde9b35d2ed20de7f46ebceb86875a8a61a391b51944a"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "56826758b8df58677be8dffe70068199ad0e05b6ff254c93ec8345d944e8dfd2"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "a19e1bb50a36d357ff356f53dfc94e6c56eeaeb070d2652045d37d969e2d2573",
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 18,
+        "recordSha256": "0b547f1f0346b9a6f4a5da581e04b82703da12111936ae9136a3e516aea2e020"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "2b8177d9ba524f68ea8ef9822708f216452ae3ec6d523fdd5297d359703140eb"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e022888de152756fea63e7012abb584eba1a6c331a93c87f2a289f6000c830c7",
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 19,
+        "recordSha256": "6c63e5cdcac4ac145678bcdd7ba277c9598c9cd47356fdc8595644ef5849dd52"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book upload entry, status and explicit retry",
+        "trigger": "open upload, choose a supported file, or retry the existing job",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the portal resume/identity diff and the unchanged upload label consumers. The chooser still accepts PDF, EPUB, TXT and Markdown; text readiness, separate external-recognition confirmation and original retention keep their existing meaning. Retry acts on the existing task ID, and storing names only original upload. The portal now projects verified public resume labels and preserves literal private titles; locale publication updates existing labels and links without calling refresh, renderBooks, account adoption or upload start. No upload value is rewritten or new recognition/generation authorized.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "26cb5f3ca570b133e67e978bf64f6fb35e3a40b349a4073420f0dd1b7a26df0c"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "71368c8b83d8fef33df5c435540756d6393f1619cb34d1e74d26b569301b5b4a",
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 20,
+        "recordSha256": "821e1e0413895268f2e65af0516348a2283c7bf244e775796f8485afdd20f561"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "672a736cb0429d33bd73c5dc1ac67350897b055bac8f94a23f810dca200af711"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "cc21c601a7772f8d94f146b7a6fee585e5000af65bf4eb9f893ef6df78c7872d",
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 21,
+        "recordSha256": "969e7e038200fb833420b15a46ebc3198b9d511b7e9b301cf3983991a7e59b30"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "7086991e4671b128caecca855a617d511f7edd65647e2a20c7c5a77bac6fa9f1"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "75fcd88dee6d23dc556152a86655d88764809714833ece1e5e8ac074603e8c2d",
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 22,
+        "recordSha256": "e0bb4904200f9b148212f35b4191dd3dfe17cc3d94d92023e0e72aca1c7d098c"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "cad08d7c3edcf09daf30b1ed6765da90a63a0538e0323e3034df28cb9a0b7c44"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "fa7e2b8e33fab24cacf4261adae89c2aa47eb306a22f163ba3c195f4a6ff4ab9",
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 23,
+        "recordSha256": "a33203fb8d835e180dd1a10d54410f6a8915680551382ec6b8f799602c9b5d00"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "9a56e6864e9d9ed94a2bcc69960c78250379f94f37e17cd18caa3ad772996937"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "477982f82be5bc99768438158b5799df249ccb84a922d6121046883d754ef7ac",
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 24,
+        "recordSha256": "dcebfd9912e0bcc681100852a35d5571466ca1e4ccd389864a52f54f4ff0af32"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "a3f811df1ccd27e04b313f6de9e5009ff0b42725b3b05c303fee9cfef71c3658"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "efa10a3f92914e59d7434ea0a608d218fe3d940e9d5ed069f949c89c51219583",
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 25,
+        "recordSha256": "ce0e6076affba1131cde7eb6dad719e4ee7f201d8416a83caf345a28eb63ae71"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "21ced4f692b50725c5fc557d15ca3a105d4b24279d20eb76b9d70e7842f6a1fc"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "415ac283f3cfaade4971ff06bd3bd4532d5b8dba60717cfd42c11ce7368b6fbe",
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 26,
+        "recordSha256": "8397935ddcecb551b68983d216d6d626c57bbdb8db58aa95079f4f59ac4ae204"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "27ffdcd47c26324838de7a03bacbb715f8ddede2aedf52988ed2a2e3f76d1aa3"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "a3a38e5d54ff667f458f146269efb06a7b34d0248dfc9ffa90ead7c5293ba5be",
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "3591b40fb9465ab9a0b9b7bb95a8125b824ea94e6e52fb5ee1610f4c0df3250b"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 27,
+        "recordSha256": "2e2a12a6e95cc8c79c4ceb3a8b67acb8f957d01b33b0b9fad88ebcd7c57807c6"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the changed portal label/resume ownership and the actual preference help/save handler. New-book display remains original, Chinese or parallel; selecting a translation does not generate one and untranslated passages retain the original. Preference-save errors keep the visible dirty draft, distinguish revision conflict, and require explicit retry. Portal locale refresh still avoids account/default adoption and value writes. Public book identity presentation changes neither translation-language availability nor confirmation of saved settings; all four existing help and uncertain-save values remain accurate.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "e7252da1da07bed31ed5ac281f6a6c7fcc5aca5114b560cd34eae6d5d55a4800"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "67fc3e0a4a0f07cb9d2156e18dbe9f6a4742f380b3f14289673cb3a408a422b8",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 28,
+        "recordSha256": "f6404808f89d33d2f31c6ee7e659bfd9cf85b15fd7c992167dfd4c98a85e11ba"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "8b78e1f024ac9e5624670e84c5d72bda4aae36b139eeb8d27953383300edcf35"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "49e1ab47baf4b30bd3ece2b1fdcbcd98e3eb4897ddce5039d4072c58b35f56ef",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 29,
+        "recordSha256": "c270a91277d4857aa6fd136ba66707d07133bf5e6283c2790c7a59d4622d1356"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "b3f8010c031b7c7999740d757637b83e0a7c4d2ec52ed12a21ada4f44c591d02"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ed54d355ba72f434ed88bbc6dd06d1f4bb6d40b1c56b7489889f8a6c84f8e083",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 30,
+        "recordSha256": "1ee0d8a1baa80ccbeda965735f065453fcc8f545ab240cf951e55d4881632d18"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "21c555dba055b67f4aa546c1c76522dbde098a5ce13cc253d0da319d89873740"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "d0f48b1ffc3b431bcd3e28ad68fa416d861f7e24e38ac60cd25f5502b32ba7bb",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 31,
+        "recordSha256": "2d98f910d254404d999a72c616f6608bde6a75b0ee86b80ef69b9229912ac598"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "5ace595dc5acd705eeedaeecea9eba50f39dcbb944e79d5cecaf5cec1fc0d6d9"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f3c4cca6db29dd68e057aae815d560d6b4d29af1ffc807ff73eb16eb26a511f7",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 32,
+        "recordSha256": "d3d960b3230b4b4dcde6d0944deef12e591c894693b24cb2833a7527c3a72382"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "e94e4b0be3c396e21d1332157c15ba33a6e94dc50d6deea8ce48586d6f316664"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "3112a6c3669cc9264f1ced55e593153db0084f1ecb7a3603245986145c7e3711",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 33,
+        "recordSha256": "c6874486e5a6f7ade6a790f5ec31024249131ee0b2e1ddf4a702afcf7441ee45"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "7416bbefb76d185ea667c4636e9814257bbf2a082ae86104f4f8d3306a519bbc"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "3112a6c3669cc9264f1ced55e593153db0084f1ecb7a3603245986145c7e3711",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 34,
+        "recordSha256": "3b81edf76d6c4f9269a0c694dc7a18fc178d6f71ba80d81dffe16889f5802908"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "cfda689413a3723267b5cceefe5ad6c8be668dad8b7b8ebb5c0a7434068fbb11"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ee079a40ec550f88d2d8a2eb778d0f5814db05bf990f5e18ca3586611e6ba33b",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "ab461da27f5f2f81f70c995fad5f4968828cad06787329df3f5a717e3f0fb3f7"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 35,
+        "recordSha256": "74d58f765ca20640a5a970737592045d095be762a36d997bc575a73d761bea4e"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reading preferences, typeface and uncertain-save recovery",
+        "trigger": "open preference controls, change a font category, or retry a preference save",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the single changed choice-control line: an existing keyed option gets textContent only when its label actually differs. Native option values, selected state, IME query, active descendant and focus remain owned by the existing controls. The Kai category still maps to stored kai and the reader HTML still exposes data-ui=reader.settings.details for additional typography. This does not change saved font selections or claim Japanese-native glyph coverage. The dynamic/HTML discovery limit for the details label remains explicitly recorded; both values are preserved in every locale.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "43d0814dd6f2cbc1f05a92a817b1c542688dfdbf47382abc13f3e1e01f22051c"
+    },
+    {
+      "key": "memory.noBook",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "5d18d37e2a48a5efb54434fc2f6ae9c266a52519ea7004f07c0edf73426b9845",
+      "context": {
+        "consumersSha256": "102c2936a5c23089d31d680b7948fba454490f816cc6cc507193a1f803233d04",
+        "files": [
+          {
+            "file": "app/preference-memory-ui.mjs",
+            "sha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 36,
+        "recordSha256": "e8cc19a81507dc2e785d64e47c7ce03c866c5d520a968522dc3296f578c293fa"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "empty-library reading setup",
+        "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+        "classifications": [
+          "C",
+          "D"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+        "exposure": "source-inspected; historical GET-218 browser evidence only"
+      },
+      "supersedesSha256": "e3b260063637f83c82af054cc02602be7fa999893b4c196aa82f8f5bc3feece1"
+    },
+    {
+      "key": "memory.noBook",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "089291805dea1ab44efc72b1ffbf090252177672e21e89d6fa0053d6fb6ff9b4",
+      "context": {
+        "consumersSha256": "102c2936a5c23089d31d680b7948fba454490f816cc6cc507193a1f803233d04",
+        "files": [
+          {
+            "file": "app/preference-memory-ui.mjs",
+            "sha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 37,
+        "recordSha256": "f30954027ff7b8cb9050086435ecc0ca68abd837d08fe51f4cde4e3a0e4bf8b9"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "empty-library reading setup",
+        "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+        "classifications": [
+          "C",
+          "D"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+        "exposure": "source-inspected; historical GET-218 browser evidence only"
+      },
+      "supersedesSha256": "abb91009d2f695b9cb25cc6f3822845db00b87cd3754640d9bfd3224b6703082"
+    },
+    {
+      "key": "memory.noBook",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "81e77f9633b964a97928404f70e8d8892f9654233c53178317b29fc20c04d858",
+      "context": {
+        "consumersSha256": "102c2936a5c23089d31d680b7948fba454490f816cc6cc507193a1f803233d04",
+        "files": [
+          {
+            "file": "app/preference-memory-ui.mjs",
+            "sha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 38,
+        "recordSha256": "372c83022c106883698a9ac84cfacdd0cac74d6b5ea4cc2a3c9b2a741c8e02ff"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "empty-library reading setup",
+        "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+        "classifications": [
+          "C",
+          "D"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+        "exposure": "source-inspected; historical GET-218 browser evidence only"
+      },
+      "supersedesSha256": "95e35cb52c96f550ac0cdea39810bcbf61325e3fdb530715eaf9731f0d0b40d4"
+    },
+    {
+      "key": "memory.noBook",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "8a7047031c647b2d6da4daab6ee9a004e14cb713a304d896c2db8f63c8435819",
+      "context": {
+        "consumersSha256": "102c2936a5c23089d31d680b7948fba454490f816cc6cc507193a1f803233d04",
+        "files": [
+          {
+            "file": "app/preference-memory-ui.mjs",
+            "sha256": "32493a45280fbb2eaceeb40c934ec9dc556aba9ba6fe04b229667fe59fea76b7"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 39,
+        "recordSha256": "ce4b7089a0668484af791c64bb1b97da13d94e3940b3b96f7582aa9b00725d0c"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "empty-library reading setup",
+        "trigger": "the existing onboarding panel has no available book (preference-memory-ui.mjs)",
+        "classifications": [
+          "C",
+          "D"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected onboarding paint and updateLink. The no-book message remains the no-inventory branch and directs the reader to import a book; it neither invents a recommendation nor starts generation. Only an existing same-account recommendation link gains the verified public title projection. Private, unknown-ID and missing-visibility names remain literal, and locale publication reuses the existing link and choices without rereading getBooks, calling the API or changing onboarding answers. This renews four unchanged no-book messages after their containing source changed.",
+        "exposure": "source-inspected; historical GET-218 browser evidence only"
+      },
+      "supersedesSha256": "6811d1086074a365eebfe52c8875b549b55f8aa488c99e3b3f90a9a4956122fa"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4afa810e01977034000e99f1551553fe3affefc7d998ff547c34add5f6875b75",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 40,
+        "recordSha256": "42f8a0b6485a387bb58859dfbf4ba83eeed277a30ec367fc2aa0bcc6d4d01efb"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "59be2101485379a2ea5a4066ac45afe5c7b02c729e2e9d09460400d36e4095ea"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d2ee29cc5bd91fc233aed4de165f18e8895560beef0b6ad0a90678f36d616f41",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 41,
+        "recordSha256": "31ac7358d5d51cf934b08ae8221f7761c8fd6374efb13e4b3e4f00f2163794d8"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "46cdcaa2ac24e0494a44b259d2542475abb0004d2bcc49e78b7872b7fdf21843"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "e3d5e3d4dcf4e05c48c5541a9de909d9718fd9aa597e4f91ba08e813f832b662",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 42,
+        "recordSha256": "cadcd28761f4daf8a3e08976a34961aeb547ebd4da7bf32709f91390919ee987"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "89864debda0762b00d9894a3bda52640888652bd193189c260a06d679b7b680b"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "983c9de66d7919e04c92155926a5cea3193530617c9e8e943a35eb773bacf013",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 43,
+        "recordSha256": "00867d018eb0f378d3a1c543a9784d03adcab14ceb749196a1910361af9000d8"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "2ccdfcc1e8168d57a370e14cb866c93eec5ceffb0ff4169c312768e826edfc42"
+    },
+    {
+      "key": "chat.settings",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "3cf2eafcea588f7dcc8932648d8279c22746251015aadc64bc4c3c1cac2997a2",
+      "context": {
+        "consumersSha256": "124a38cdabc7664959d843b76ff8d35c7ba5e490d7ff0684272841362e3931ae",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 44,
+        "recordSha256": "8a9a17801222a4c1b18b97fa0ef82eb42c8ace716adc328a357c6682a4014cd6"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library conversation settings and assistant attribution",
+        "trigger": "open conversation settings or read an assistant reply",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the existing settings summary and companion-only answer attribution beside the new cached public book/chapter presentation. The Japanese settings label still names reading support, while cm remains AI attribution for a companion answer and is not inserted into user words. Repainting public identities does not rebuild the chooser or resend drafts, and it never translates stored questions, quotations or AI answer prose. Preserve the already reviewed Japanese wording with its exact current consumers.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "acd758fc9614258f7fee4d3a476fd73db88c7cf019b96fdff31d9cdf96485b98"
+    },
+    {
+      "key": "cm",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "d704806fc600db8f371dc62cffe46b9477fb6690a71fc89a7cf9a0f657ef5247",
+      "context": {
+        "consumersSha256": "04e62657f64efcdebbe10a1f6c18de2a198a89ffaf824e7e1c142b8b4a044c7a",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 45,
+        "recordSha256": "18d8b1f15594c7d61b56d8c8f8a937ada74030ab1beb946c6b6aebe48ae1d559"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library conversation settings and assistant attribution",
+        "trigger": "open conversation settings or read an assistant reply",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the existing settings summary and companion-only answer attribution beside the new cached public book/chapter presentation. The Japanese settings label still names reading support, while cm remains AI attribution for a companion answer and is not inserted into user words. Repainting public identities does not rebuild the chooser or resend drafts, and it never translates stored questions, quotations or AI answer prose. Preserve the already reviewed Japanese wording with its exact current consumers.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "07ca1f5f1c97a6b8dd8d4183538da73f5835db46f2f802cfc7e5f9a930b0594b"
+    },
+    {
+      "key": "manual.saved",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "6c9ae8080f3a7c0729eeb5ac4eacb2f72971a18de7d07f0d784d133652645e2b",
+      "context": {
+        "consumersSha256": "27c90474a4bd05fec4c9b832e2348c64abac5c825001884b5b0ee74b0a43ad8b",
+        "files": [
+          {
+            "file": "app/reading-manual-ui.mjs",
+            "sha256": "1c68d26b9456b36b391551b3983a3c9a78feb495861e47ebc7a49e8402703253"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "adc9277dbfb3c27d89a827efbd6d045c2679d0fd6cad7d84e3d45fdb7b23b028"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 46,
+        "recordSha256": "7239fe6d7d8d60f0fa75cbee238e532cd68503a37b1949f0b24bf6f19642d063"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "manual reading-time save acknowledgement",
+        "trigger": "confirm a saved manually entered reading session",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the manual form title projection and unchanged confirmation path. Only the cached context-zone display now uses the verified public title; the copied book metadata, datetime-local values, selected range, pending UUID and queued request remain original. confirm still validates the current action, book identity and content version before setting manual.saved, and locale labels never reread getContext/getAction or submit. The Japanese receipt continues to identify a manually entered self-reported reading record, not measured time or demonstrated understanding.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "110d38528747bf74e48e71ab071e86925deb0ee43706c059ba2e8b5697dc8d73"
+    },
+    {
+      "key": "daily.binding.book",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "34d8e94828ec1f95a90503f1fa3b545de7d69384b4be30a29623865c7ee2a559",
+      "context": {
+        "consumersSha256": "2d20dc0213fa5f35c69981da00154f98791d84f55623e1bb94e6dacd2ac88483",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 47,
+        "recordSha256": "d7d663d56e08b70cb088bfb070127f4d84410ce5065f379964b0ca14d312adc5"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "f891bd0cab6a6c9e0bc2db70582823c2005bd3f028906c1d201e51d3cc042c87"
+    },
+    {
+      "key": "daily.consent",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "eae2c671e1453f510c10180e57aa964846442c8a0a5a918ecfd456fa329afaa2",
+      "context": {
+        "consumersSha256": "02b117ea453bd3b95770b7e6f0f787c3eb153c50e97417189a221b36b62fddd8",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 48,
+        "recordSha256": "d2e9bc0e1be18fefa54670a1b520e6a6a20c393ac56fd2f59449badc99797b66"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "be8ae14e366fbbd11b4417c90722249ee7be6b03f9bab40c4c96f5eb00d442ba"
+    },
+    {
+      "key": "daily.field.book",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "36d02baf50b1ab1a99430341d37194892ea6e11e01a3654f68ad596d2e326c71",
+      "context": {
+        "consumersSha256": "21089467f525ab110aa3964c2cf3d3a5a8ef3048fbf550cbfe35cad028ecd3c4",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 49,
+        "recordSha256": "f50e55c4802fa864e972d4917d802a3475dc69fe782ea8e6bd2bc6904026218d"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "153e1db848face22196f500a014594c8ca2007866088659bd394c784adbd52d0"
+    },
+    {
+      "key": "daily.status.consentRequired",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "378463dc57fbf6e24ab3e86bcd1007c4796ff89e87be113f3b7e8776dc66a68d",
+      "context": {
+        "consumersSha256": "d0a789a01e4319eb89f421cae2d1f55097776952d38f7d8412ffc484dabcb007",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 50,
+        "recordSha256": "cb56930e216ca30007825a7f3f2f6375c2f0e7d4228de773964ad695f6647107"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "723d17be0b0fb9b045e6c64732ac08ff72bcd324935978b527ac70f15d69695c"
+    },
+    {
+      "key": "daily.status.error",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "7a4c60b44599a2862fe20360fd1e7777ce99ac37515ae2f79db5dbe71c481406",
+      "context": {
+        "consumersSha256": "01e7c419eb08c7b0e52bf569dce00df17470ed548c0466367a81b8d1465fc33c",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 51,
+        "recordSha256": "85dfd4e30b88e6436b12cf009ac5224bb785f9f15dc31c1b138c6ab34560cc1a"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "467c443be5b4eda5e5ca390038635a8e7633a40eda09ace65f651c3afba0ad38"
+    },
+    {
+      "key": "daily.permission.title",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "3c76e8d93b5cb5365626960f04add7fcf39eae9894e2b43e216c6f3eb1f76bdb",
+      "context": {
+        "consumersSha256": "d98c53c2de7d3f81ff3ffa56425cf0ef6e3cd6432dbe22551a98d1c83d4c30be",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 52,
+        "recordSha256": "6e98f26a8854d0bf01bf689a3cd756cd1dbf410859adebd9644eccba8e2c2717"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "24666eef6c12447d58bf4e27a40adcf7dd133f6da1feb9bbccd27029ee2f6bfd"
+    },
+    {
+      "key": "daily.permission.description",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "6abd042c665816183167bca1ea137ec97f3890caad579627661a9537e51001f0",
+      "context": {
+        "consumersSha256": "774ac89050d13c720c35dc880eb9660701e530ce3d6a77b34c4d27156bebcc62",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 53,
+        "recordSha256": "c9279d7993aef7cf6a49f45639d7d1e1825b7047f73dcb58601ad000fc21bd48"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "b66d3e11d6b08f715e38bcb14795b50d10ea3ba5d1dbbf1bc436423734944e8b"
+    },
+    {
+      "key": "daily.pause.toggle",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e9b882b4ba591014742d649db654642b79d985a419b6c516f422c56965e8e029",
+      "context": {
+        "consumersSha256": "72380e53eecbdae73d14949c37060d7661fa048b96bac349c88e16214fa44b8e",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 54,
+        "recordSha256": "a3b0d0d66243744f45a8698fac6c15b161c0b49371d079087f83962bd2c89708"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "daily reading note host settings and permissions",
+        "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the daily plan, consent, enable, pause/resume and inbox presentation diff. Cached verified public identity now fills only the book-title slots and explicitly editorial navigation captions. Saved private/unknown titles, custom labels, source quotes and AI card prose remain literal. The grant still requires fresh unchecked consent, reads only the selected current original passage and reading activity, excludes private notes, and uses the same explicit enable or pause/resume actions. Locale labels preserve native options, edited time, open disclosures and Text nodes without API/getBooks calls or plan/grant writes. Preserve the Japanese daily-note vocabulary and permissions; no automatic delivery or connected host is inferred.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "f0f44287eb299f49eedf555461e0e4d7814682ada3933c7e4a42b0125bd7fa65"
+    },
+    {
+      "key": "daily.pause",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "9b9838b8207187260d8ace77cd5c5bd6b9becde73bb71e5cf2cccd21853d3c7e",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 55,
+        "recordSha256": "d8b9b5f4aba392c6cc4ffbd8d8c8cf66962b4427b10ccbf092740321fc68f993"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "retained daily-reading pause/resume vocabulary",
+        "trigger": "retained catalog label; a current caller was not established",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Rechecked the changed daily owner: its visible switch continues to use daily.pause.toggle and the same explicit /pause and /resume operations. No caller for the retained daily.pause and daily.resume catalogue values was established. Preserve their already reviewed Japanese daily-note vocabulary only; current exposure remains unknown and this revision grants no runtime, visual, delivery or human-language acceptance.",
+        "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed"
+      },
+      "supersedesSha256": "ee9f4543fdea689dfaeef64873e7f0651feab65ac2207d0ff741d007445932d8"
+    },
+    {
+      "key": "daily.resume",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "8b6a00d04db6c19b104a7b84dbc9085ac403cd3caa8c45cdbbb2928dffe6c2a3",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 56,
+        "recordSha256": "8659d5660573353ab59ac62a852cebb4908c598416538157c7afdd628c31a3ba"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "retained daily-reading pause/resume vocabulary",
+        "trigger": "retained catalog label; a current caller was not established",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Rechecked the changed daily owner: its visible switch continues to use daily.pause.toggle and the same explicit /pause and /resume operations. No caller for the retained daily.pause and daily.resume catalogue values was established. Preserve their already reviewed Japanese daily-note vocabulary only; current exposure remains unknown and this revision grants no runtime, visual, delivery or human-language acceptance.",
+        "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed"
+      },
+      "supersedesSha256": "a3cf0bdb15b8feb9263c7ec168e233a35608f146d8a3b3aa7b3737f9af8d8e8f"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a4350786198ff211cbf4be62f99c0a7fc413341b98d40f968bd00f4d2b3f87a8",
+      "context": {
+        "consumersSha256": "704429d9902f576ded915051e5adf6c0143e25c17a57b67a8ddd2d8d597bb679",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 57,
+        "recordSha256": "b491c8422a76ca7fec2037086bf0c534ed2eccc026e637377d25e5e0293dfbb9"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "14f11bf0e4eaba7bbe9d19f6e16b9b5ebe2134ec76f4c0312fa70321e56d4056"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "a66bc090a7d308f4edd182a5c69b03bfc7ddfb82242445abb8d976f4265b2bc9",
+      "context": {
+        "consumersSha256": "704429d9902f576ded915051e5adf6c0143e25c17a57b67a8ddd2d8d597bb679",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 58,
+        "recordSha256": "2e70af2bacbe0cf33ab2015515772f27e51cf923fb0a16eae5f10dc39eb4bccc"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "ed6e88d6d5df4cdbe5806d4bbd158dc7729a0ab90f2f1119dabdd9c39e2f95bf"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "bb681a8669462144b76552504de44fbd027a870dce5cb6efba802410d003af0c",
+      "context": {
+        "consumersSha256": "704429d9902f576ded915051e5adf6c0143e25c17a57b67a8ddd2d8d597bb679",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 59,
+        "recordSha256": "0c6e9824f96e86e0ca242d07189ff476fc5d4f02a783282a84f4f6a78fa12f75"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "0b921aa81fc3b19d069fc759f5e1c50e9c78546df860a30491fb873426bc2907"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ad7e536988809c2e5479ed2e770d0139be119037f2f6447531fac34a4418fa36",
+      "context": {
+        "consumersSha256": "704429d9902f576ded915051e5adf6c0143e25c17a57b67a8ddd2d8d597bb679",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "478c50944411829f857933c645661b1ea67a55eeae43ad0921df219b8308a56f"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
+        "index": 60,
+        "recordSha256": "b56285b4efc5a10244de7fbd91f6c7e0aa8838fe1ca064b469b8ef909010253b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected write and refresh after the daily public-identity changes. A failed committed response still presents the non-conflict uncertain-save notice, keeps the existing plan/editor state and tells the reader to explicitly reopen connection details and refresh authoritative status. Only cached title/option and inbox label presentation changed; locale publication neither retries a write nor refreshes the API. All four values correctly avoid asserting that an unacknowledged change failed or succeeded and retain the same recovery action.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "b771e457c2e3151c2194cda9f6503c8b9d2f246f6d3d91bd4702fe39683936a5"
     }
   ]
 }

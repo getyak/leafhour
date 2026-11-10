@@ -1,6 +1,7 @@
 import {bookCoverLabel} from './book-cover-ui.mjs';
 import {introductionFor} from './book-introduction.mjs';
 import {catalogEditorialCopy} from './catalog-editorial-copy.mjs';
+export {catalogEditorialCopy};
 
 const text=value=>typeof value==='string'?value:'';
 
@@ -24,4 +25,26 @@ export function chapterDisplayTitle(book,chapter,locale='en'){
   // Imported headings and source-attributed public headings are book content,
   // including genuine Chinese titles in an English interface.
   return title;
+}
+
+// A saved label is data, including custom labels on otherwise familiar books.
+// Project only this public edition's identifiable editorial/navigation labels.
+export function bookResumePresentation(book,resume,locale='en',chapterPrefix=number=>'Chapter '+number){
+  const label=typeof resume?.label==='string'?resume.label:'',fallback={text:label,lang:'und'};
+  if(!label||!catalogEditorialCopy(book,'en'))return fallback;
+  const chapters=Array.isArray(book.chapterIndex)?book.chapterIndex:Array.isArray(book.chapters)?book.chapters:[];
+  const sourceTitle=chapter=>text(chapter.title?.zh)||text(chapter.title?.en);
+  const generatedLabel=chapter=>'第 '+chapter.number+' 章 · '+sourceTitle(chapter);
+  const generated=chapter=>chapter.kind==='body'&&!/^第 .+ [章卷]$/.test(sourceTitle(chapter));
+  const matches=chapter=>label===sourceTitle(chapter)||generated(chapter)&&label===generatedLabel(chapter)||chapter.titleAttribution==='editorial_navigation'&&label===chapter.title?.en;
+  const candidates=resume.chapterId?chapters.filter(chapter=>chapter.id===resume.chapterId):chapters.filter(matches),chapter=candidates.length===1?candidates[0]:null;
+  if(!chapter||!matches(chapter))return fallback;
+  const editorial=chapter.titleAttribution==='editorial_navigation',source=chapter.titleAttribution==='source';
+  if(!editorial&&!source)return fallback;
+  const language=book.sourceLanguage==='zh'?'zh-Hans':text(book.sourceLanguage)||'und';
+  if(source&&label===sourceTitle(chapter))return {text:label,lang:language};
+  const title=chapterDisplayTitle(book,chapter,locale);
+  if(!title)return fallback;
+  const value=chapter.kind==='body'&&!/^第 .+ [章卷]$/.test(title)?chapterPrefix(chapter.number)+' · '+title:title;
+  return {text:value,lang:editorial?locale:language.split('-')[0]===locale.split('-')[0]?language:'und'};
 }

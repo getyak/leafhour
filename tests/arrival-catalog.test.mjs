@@ -19,7 +19,7 @@ test('every public structured book has a bounded excerpt from that exact source 
   assert.ok(paragraph,entry.id);assert.equal(quote.contentVersion,book.contentVersion);
   if(entry.format==='structured'){
    assert.ok(quote.original.length<=161);assert.ok(paragraph.original.trim().startsWith(quote.original.endsWith('…')?quote.original.slice(0,-1):quote.original));
-   assert.equal(quote.translation,null);assert.equal(quote.sourceLanguage,'en');
+   assert.equal(quote.translation,null);assert.equal(quote.sourceLanguage,entry.sourceLanguage||'en');
   }
  }
  for(const id of ['unknown-private','constructor','__proto__'])assert.equal(arrivalQuote(id),null);

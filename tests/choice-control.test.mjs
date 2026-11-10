@@ -328,10 +328,12 @@ test('combobox commits refresh selected semantics without a caller sync for keyb
 
 test('label refresh never detaches a focused chip or dispatches a native change',()=>{
   const {doc,select,control}=mount();const count=changeEvents(select),nodes=[...control.chips];nodes[1].focus();
+  let literal=nodes[0].textContent,writes=0;Object.defineProperty(nodes[0],'textContent',{configurable:true,get:()=>literal,set:value=>{writes++;literal=value;}});
   control.root.replaceChildren=()=>assert.fail('label refresh must not detach controls');
   select.options[1].textContent='Second';
   assert.equal(control.updateLabels({label:'Language'}),true);
   assert.equal(control.chips[1],nodes[1]);assert.equal(doc.activeElement,nodes[1]);assert.equal(nodes[1].textContent,'Second');assert.equal(select.value,'a');assert.equal(count(),0);
+  assert.equal(writes,0,'an unchanged literal title must retain its existing text node and selection');
 });
 
 test('combobox label refresh preserves open query, active option, composition and scroll',()=>{

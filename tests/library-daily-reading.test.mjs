@@ -11,11 +11,15 @@ class ClassList{
 }
 class Element extends EventTarget{
  constructor(tag){super();this.tagName=tag;this.children=[];this.attributes={};this.dataset={};this.value='';this.textContent='';this.className='';this.hidden=false;this.disabled=false;this.checked=false;this.type='';this.classList=new ClassList(this);}
+ get textContent(){return (this.textNode?.textContent||'')+this.children.map(node=>node.textContent).join('');}
+ set textContent(value){if(this.textNode)this.textNode.parentNode=null;for(const child of this.children||[])child.parentElement=null;this.children=[];this.textNode=value?{nodeType:3,textContent:String(value),parentNode:this,get isConnected(){return !!this.parentNode?.isConnected;}}:null;}
+ get firstChild(){return this.textNode||this.children[0]||null;}
  get id(){return this.attributes.id||'';}set id(v){this.attributes.id=String(v);}
+ get isConnected(){return this.connectedOverride??(this===document.body||!!this.parentElement?.isConnected);}set isConnected(value){this.connectedOverride=value;}
  get options(){return this.children;}
  append(...nodes){for(const node of nodes){if(node.parentElement)node.parentElement.children=node.parentElement.children.filter(child=>child!==node);node.parentElement=this;this.children.push(node);}}
  appendChild(node){this.append(node);return node;}
- replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+ replaceChildren(...nodes){if(this.textNode)this.textNode.parentNode=null;this.textNode=null;for(const child of this.children)child.parentElement=null;this.children=[];this.append(...nodes);}
  after(...nodes){const siblings=this.parentElement?this.parentElement.children:[];const at=siblings.indexOf(this);for(const node of nodes){node.parentElement=this.parentElement;siblings.splice(at+1,0,node);}}
  remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(child=>child!==this);this.parentElement=null;}
  setAttribute(k,v){this.attributes[k]=String(v);}getAttribute(k){return k in this.attributes?this.attributes[k]:null;}hasAttribute(k){return k in this.attributes;}removeAttribute(k){delete this.attributes[k];}toggleAttribute(k,force){if(force===undefined)force=!(k in this.attributes);if(force)this.attributes[k]='';else delete this.attributes[k];return force;}
@@ -29,10 +33,10 @@ const all=root=>[root,...root.children.flatMap(all)],find=(root,id)=>all(root).f
 function fixture(api){
  const body=new Element('body');
  globalThis.document=Object.assign(new EventTarget(),{createElement:tag=>new Element(tag),activeElement:null,body,querySelector:()=>null,querySelectorAll:()=>[]});
- const root=new Element('section'),inboxRoot=new Element('section');let user={id:'a'};
+ const root=new Element('section'),inboxRoot=new Element('section');body.append(root,inboxRoot);let user={id:'a'},bookReads=0;
  const book={bookId:'book-a',title:{zh:'一本书'}},downloads=[],books=[book];
- const ui=mountLibraryDailyReading({root,inboxRoot,api,getSession:()=>({user}),getBooks:()=>books,getCurrentBook:()=>book,origin:'https://leafhour.com',download:value=>downloads.push(value)});
- return {root,inboxRoot,ui,downloads,books,doc:globalThis.document,find:id=>find(root,id),switch:id=>{user=id?{id}:null;ui.update();}};
+ const ui=mountLibraryDailyReading({root,inboxRoot,api,getSession:()=>({user}),getBooks:()=>{bookReads++;return books;},getCurrentBook:()=>book,origin:'https://leafhour.com',download:value=>downloads.push(value)});
+ return {root,inboxRoot,ui,downloads,books,bookReads:()=>bookReads,doc:globalThis.document,find:id=>find(root,id),switch:id=>{user=id?{id}:null;ui.update();}};
 }
 const plan=(patch={})=>({id:'plan-a',revision:2,bookId:'book-a',status:'awaiting-host',time:'20:00',timeZone:'Asia/Shanghai',channel:'library',grantExpiresAt:'2026-11-17T12:00:00Z',...patch});
 test('opening and refreshing the daily panel only reads, and guests never call owner routes',async()=>{
@@ -235,4 +239,24 @@ test('editor labels follow a language commit without rebuilding values or inputs
  const custom=all(f.root).find(n=>String(n.className).includes('settings-time-custom'));
  assert.equal(custom.textContent,'カスタム時刻','the Custom chip is relabelled in place');
  await requestUiRoute('en');
+});
+
+test('daily public identities join the account shelf and relabel cached options and inbox without touching drafts or prose',async()=>{
+ await requestUiRoute('en');let calls=0;const chapter={id:'c1',number:1,kind:'body',titleAttribution:'editorial_navigation',title:{zh:'第一章 · 兔子洞',en:'Down the Rabbit-Hole'}},inbox=[
+  {bookId:'gutenberg-alice',bookTitle:'爱丽丝梦游仙境',chapterId:'c1',chapterLabel:chapter.title.zh,message:'AI 中文内容保持原样',quote:{text:'作者原话保持原样'},createdAt:'2026-11-01T12:00:00Z'},
+  {bookId:'gutenberg-meditations',bookTitle:'私人保存的原名',chapterLabel:'私人原章节',message:'私人 AI 原话',createdAt:'2026-11-01T11:00:00Z'},
+  {bookId:'unknown-public',bookTitle:'未知保存的原名',chapterId:'c1',chapterLabel:chapter.title.zh,message:'未知 AI 原话',createdAt:'2026-11-01T10:00:00Z'},
+ ],snapshot=JSON.stringify(inbox),f=fixture(async()=>{calls++;return {plan:plan({bookId:'gutenberg-alice',bookTitle:'爱丽丝梦游仙境'}),inbox};});
+ f.books.splice(0,f.books.length,{bookId:'gutenberg-alice',visibility:'public',title:{zh:'爱丽丝梦游仙境'},chapterIndex:[chapter]},{bookId:'gutenberg-meditations',visibility:'private',title:{zh:'当前私人书名'}},{bookId:'unknown-public',visibility:'public',title:{zh:'当前未知书名'},chapterIndex:[chapter]});await f.ui.refresh();
+ const book=f.find('daily-book'),options=[...book.children],token=f.find('daily-book-token'),editor=f.find('daily-time-text'),disclosure=f.inboxRoot.querySelector('details'),cards=f.inboxRoot.querySelectorAll('.daily-card'),sources=f.inboxRoot.querySelectorAll('.daily-card-source');
+ assert.equal(options[0].textContent,'Alice’s Adventures in Wonderland');assert.match(sources[0].textContent,/Alice’s Adventures in Wonderland/);assert.match(sources[1].textContent,/私人保存的原名/);assert.match(sources[2].textContent,/未知保存的原名/);
+ editor.value='09:30';editor.dispatchEvent(new Event('change'));editor.focus();disclosure.open=true;const reads=f.bookReads(),requests=calls,identityNodes=[...options.slice(1),...f.inboxRoot.querySelectorAll('.daily-card-book-title').slice(1),...f.inboxRoot.querySelectorAll('.daily-card-chapter-title')],textNodes=identityNodes.map(node=>node.firstChild),sourceChildren=sources.map(node=>[...node.children]);
+ for(const code of ['ja','en']){await requestUiRoute(code);const expected=code==='ja'?'不思議の国のアリス':'Alice’s Adventures in Wonderland';assert.equal(options[0].textContent,expected);assert.equal(token.textContent,expected);assert.ok(f.find('daily-binding').textContent.includes(expected));assert.deepEqual(book.children,options);assert.equal(book.value,'gutenberg-alice');assert.equal(editor.value,'09:30');assert.equal(f.doc.activeElement,editor);assert.equal(disclosure.open,true);assert.deepEqual(f.inboxRoot.querySelectorAll('.daily-card'),cards);assert.equal(f.inboxRoot.querySelectorAll('.daily-card-source')[0],sources[0]);assert.ok(sources[0].textContent.includes(expected));assert.ok(sources[0].textContent.includes('Down the Rabbit-Hole'));assert.ok(!sources[0].textContent.includes(chapter.title.zh));assert.ok(sources[1].textContent.includes('私人保存的原名'));assert.ok(sources[2].textContent.includes('未知保存的原名'));assert.deepEqual(identityNodes.map(node=>node.firstChild),textNodes);assert.ok(textNodes.every(text=>text.isConnected));assert.deepEqual(sources.map(node=>node.children),sourceChildren);assert.equal(calls,requests);assert.equal(f.bookReads(),reads);assert.equal(JSON.stringify(inbox),snapshot);}
+ assert.deepEqual(f.inboxRoot.querySelectorAll('.daily-card-message').map(n=>n.textContent),inbox.map(card=>card.message));assert.equal(f.inboxRoot.querySelector('.daily-card-quote').textContent,inbox[0].quote.text);f.ui.dispose();await requestUiRoute('en');
+});
+
+test('daily custom labels and source chapter captions keep their text nodes even beside a localized public book',async()=>{
+ await requestUiRoute('en');const chapters=[{id:'c1',number:1,titleAttribution:'editorial_navigation',title:{zh:'第一章 · 兔子洞',en:'Down the Rabbit-Hole'}},{id:'c2',number:2,titleAttribution:'source',title:{zh:'作者原有的中文标题',en:'Another source heading'}}],inbox=[{bookId:'gutenberg-alice',chapterId:'c1',chapterLabel:'用户自定中文标题',message:'AI 回答原样',createdAt:'2026-11-01T12:00:00Z'},{bookId:'gutenberg-alice',chapterId:'c2',chapterLabel:chapters[1].title.zh,createdAt:'2026-11-01T11:00:00Z'},{bookId:'gutenberg-alice',chapterId:'unmatched',chapterLabel:chapters[0].title.zh,createdAt:'2026-11-01T10:00:00Z'}],saved=JSON.stringify(inbox);let calls=0;
+ const f=fixture(async()=>{calls++;return {plan:plan({bookId:'gutenberg-meditations',bookTitle:'私人保存名'}),inbox};});f.books.splice(0,f.books.length,{bookId:'gutenberg-alice',visibility:'public',title:{zh:'爱丽丝梦游仙境'},chapterIndex:chapters},{bookId:'gutenberg-meditations',visibility:'private',title:{zh:'私人保存名'}});await f.ui.refresh();const captions=f.inboxRoot.querySelectorAll('.daily-card-chapter-title'),token=f.find('daily-book-token'),bindingTitle=f.find('daily-binding').querySelector('.daily-binding-title'),nodes=[...captions,token,bindingTitle],texts=nodes.map(node=>node.firstChild),requests=calls,reads=f.bookReads();
+ try{for(const code of ['ja','en']){await requestUiRoute(code);assert.deepEqual(captions.map(node=>node.textContent),inbox.map(card=>card.chapterLabel));assert.deepEqual(nodes.map(node=>node.firstChild),texts);assert.ok(texts.every(text=>text.isConnected));assert.equal(JSON.stringify(inbox),saved);assert.equal(calls,requests);assert.equal(f.bookReads(),reads);}}finally{f.ui.dispose();await requestUiRoute('en');}
 });

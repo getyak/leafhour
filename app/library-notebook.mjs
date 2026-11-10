@@ -1,13 +1,16 @@
 import {t,getUiLocale,onUiLocaleChange,uiHref} from './ui-locale.mjs';
 import {createNotebookLoader,filterNotebookEntries,notebookMarkdown} from './library-notebook-state.mjs';
+import {bookCoverLabel,bookCoverSearchText} from './book-cover-ui.mjs';
 
 export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,onOpen=()=>{},onClose=()=>{},document=globalThis.document}){
-  const labels=new Map(),links=new Map(),rowNodes=new Map(),knownBooks=new Map();let disposed=false,opener=null,owner=null,view={entries:[],failed:[],loading:false,completed:0,total:0},shown=50,filtered=[],searchTimer,bookOptionsKey='';
+  const labels=new Map(),links=new Map(),rowNodes=new Map(),knownBooks=new Map(),bookAliases=new Map();let disposed=false,opener=null,owner=null,view={entries:[],failed:[],loading:false,completed:0,total:0},shown=50,filtered=[],searchTimer,bookOptionsKey='';
   const el=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
-  const own=(node,key,params,attr)=>{const render=typeof key==='function'?key:()=>t(key,params);labels.set(node,{render,attr});if(attr)node.setAttribute(attr,render());else node.textContent=render();return node;};
+  const applyLabel=(node,{render,attr})=>{const value=render();if(attr)node.setAttribute(attr,value);else if(node.textContent!==value)node.textContent=value;};
+  const own=(node,key,params,attr)=>{const render=typeof key==='function'?key:()=>t(key,params),label={render,attr};labels.set(node,label);applyLabel(node,label);return node;};
   const ui=(tag,cls,key,params)=>own(el(tag,cls),key,params);
   const button=(cls,key)=>{const node=ui('button',cls,key);node.type='button';return node;};
   const count=value=>new Intl.NumberFormat(getUiLocale()).format(value);
+  const bookTitle=(book,fallback=book.bookId)=>bookCoverLabel(book,getUiLocale()).title||(typeof book.title==='string'?book.title:fallback);
   const dialog=el('dialog','library-notebook-dialog');dialog.id='library-notebook';dialog.setAttribute('aria-labelledby','library-notebook-title');
   const header=el('header','notebook-heading'),heading=el('div'),title=ui('h2','','notebook.title');title.id='library-notebook-title';
   const subtitle=ui('p','notebook-intro','notebook.intro'),close=button('notebook-close','notebook.close');close.textContent='×';own(close,'notebook.close',null,'aria-label');heading.append(title,subtitle);header.append(heading,close);
@@ -27,8 +30,8 @@ export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,
   function rowNode(row){
     const article=el('article','notebook-entry');article.dataset.kind=row.kind;const meta=el('header','notebook-entry-meta'),kind=ui('span','notebook-entry-kind','notebook.kind.'+row.kind),time=el('time');
     if(row.createdAt){time.dateTime=row.createdAt;own(time,()=>new Intl.DateTimeFormat(getUiLocale(),{year:'numeric',month:'short',day:'numeric'}).format(new Date(row.createdAt)));}else own(time,'notebook.dateUnknown');
-    const bookTitle=el('p','notebook-entry-book');bookTitle.textContent=row.title;
-    meta.append(kind,time);article.append(meta,bookTitle);
+    const titleNode=own(el('p','notebook-entry-book'),()=>bookTitle(knownBooks.get(row.bookId)||{title:{zh:row.title}},row.title));
+    meta.append(kind,time);article.append(meta,titleNode);
     if(row.text){const body=el('p','notebook-entry-text');body.textContent=row.text;article.append(body);}
     if(row.quote){
       // Source quotations stay a distinct object, never styled as the reader's words.
@@ -43,7 +46,7 @@ export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,
     // keeps an independently mounted notebook from painting an earlier account.
     if(owner!==getOwner()){list.replaceChildren();rowNodes.clear();view={entries:[],failed:[],loading:false,completed:0,total:0};filtered=[];}
     const signedIn=!!getSession()?.user,query=search.value,bookId=bookChoice.value,kind=kindChoice.value;
-    filtered=signedIn?filterNotebookEntries(view.entries,{query,bookId,kind}):[];
+    filtered=signedIn?filterNotebookEntries(view.entries,{query,bookId,kind,bookSearchText:row=>bookAliases.get(row.bookId)||''}):[];
     const visible=filtered.slice(0,shown),keys=new Set(visible.map(row=>row.key));
     for(const [key,node] of rowNodes)if(!keys.has(key)){node.remove();rowNodes.delete(key);}
     visible.forEach((row,index)=>{
@@ -68,9 +71,16 @@ export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,
   function populateBooks(available=getBooks()){
     // Page inventories are incomplete during refresh; retain known same-owner options.
     // Only an explicit owner clear discards their metadata and selected filter.
-    for(const book of available)knownBooks.set(book.bookId,book);
+    const current=new Map(getBooks().map(book=>[book.bookId,book]));
+    for(const book of available){
+      // Aggregate note summaries may omit visibility. Join only metadata from
+      // this owner's already available inventory, never catalog-looking IDs.
+      const visibility=book.visibility||current.get(book.bookId)?.visibility||knownBooks.get(book.bookId)?.visibility;
+      const metadata=visibility?{...book,visibility}:book;
+      knownBooks.set(book.bookId,metadata);bookAliases.set(book.bookId,bookCoverSearchText(metadata));
+    }
     const previous=bookChoice.value,all=ui('option','','notebook.allBooks');all.value='';
-    bookChoice.replaceChildren(all,...[...knownBooks.values()].map(book=>{const option=el('option');option.value=book.bookId;option.textContent=typeof book.title==='string'?book.title:book.title?.zh||book.title?.en||book.bookId;return option;}));bookChoice.value=[...bookChoice.options].some(option=>option.value===previous)?previous:'';
+    bookChoice.replaceChildren(all,...[...knownBooks.values()].map(book=>{const option=own(el('option'),()=>bookTitle(knownBooks.get(book.bookId)||book));option.value=book.bookId;return option;}));bookChoice.value=[...bookChoice.options].some(option=>option.value===previous)?previous:'';
   }
   async function load(){if(disposed||!dialog.open||!getSession()?.user)return;owner=getOwner();await loader.load(getBooks(),{includeArchived:true});}
   function open(){
@@ -80,7 +90,7 @@ export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,
     render();void load();
   }
   function clear(){
-    clearTimeout(searchTimer);owner=getOwner();knownBooks.clear();bookOptionsKey='';search.value='';bookChoice.value='';kindChoice.value='';shown=50;loader.clear();
+    clearTimeout(searchTimer);owner=getOwner();knownBooks.clear();bookAliases.clear();bookOptionsKey='';search.value='';bookChoice.value='';kindChoice.value='';shown=50;loader.clear();
     if(dialog.open)dialog.close();render();
   }
   close.addEventListener('click',()=>dialog.close());
@@ -96,7 +106,7 @@ export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,
     const content=notebookMarkdown(filtered,{title:t('notebook.title'),baseUrl:document.defaultView?.location?.origin||'https://leafhour.com',labels:{comment:t('notebook.kind.comment'),question:t('notebook.kind.question'),highlight:t('notebook.kind.highlight'),quote:t('notebook.quote'),'quote.original':t('notebook.quote.original'),'quote.translation':t('notebook.quote.translation'),openBook:t('notebook.openBook'),sourceUnavailable:t('notebook.sourceUnavailable'),created:t('notebook.created'),updated:t('notebook.updated'),source:t('notebook.source')}});
     const blob=new Blob([content],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),download=el('a');download.href=url;download.download='leafhour-notebook.md';document.body.append(download);download.click();download.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  function updateLabels(){if(disposed)return;prune();for(const [node,{render,attr}] of labels){if(attr)node.setAttribute(attr,render());else node.textContent=render();}for(const [link,href] of links)link.href=uiHref(href);}
+  function updateLabels(){if(disposed)return;prune();for(const [node,label] of labels)applyLabel(node,label);for(const [link,href] of links)link.href=uiHref(href);}
   const offLocale=onUiLocaleChange(updateLabels);populateBooks();render();
-  return {open,close(){if(dialog.open)dialog.close();},clear,updateLabels,isOpen:()=>dialog.open,dispose(){if(disposed)return;disposed=true;clearTimeout(searchTimer);loader.dispose();offLocale();dialog.remove();labels.clear();links.clear();rowNodes.clear();knownBooks.clear();}};
+  return {open,close(){if(dialog.open)dialog.close();},clear,updateLabels,isOpen:()=>dialog.open,dispose(){if(disposed)return;disposed=true;clearTimeout(searchTimer);loader.dispose();offLocale();dialog.remove();labels.clear();links.clear();rowNodes.clear();knownBooks.clear();bookAliases.clear();}};
 }

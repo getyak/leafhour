@@ -1,5 +1,6 @@
 import {trackActionFocus} from './action-focus.mjs';
-import {t,onUiLocaleChange,uiHref} from './ui-locale.mjs';
+import {t,getUiLocale,onUiLocaleChange,uiHref} from './ui-locale.mjs';
+import {bookCoverLabel} from './book-cover-ui.mjs';
 import {memoryChoices,onboardingChoices} from './preference-memory-codec.mjs';
 // The caller adopts account defaults; shelf filters remain the reader's view. Responses are accepted
 // only for the exact owner/generation; uncertain writes are recovered by GET.
@@ -36,7 +37,7 @@ export function mountPreferenceMemory({root,kind='settings',api,getSession,getBo
   if(kind==='onboarding'){
    const book=getBooks().find(b=>b.visibility==='public')||getBooks()[0];
    root.append(translated('p',book?'memory.tryBook':'memory.noBook'));
-   if(book){const link=n('a',book.title?.zh||book.title?.en||book.title||t('bk'),'library-chat-source-link');const updateLink=()=>{link.href=uiHref('/read?book='+encodeURIComponent(book.bookId));};labelPaints.push(updateLink);updateLink();root.append(link);}
+   if(book){const link=n('a',undefined,'library-chat-source-link');const updateLink=()=>{const value=bookCoverLabel(book,getUiLocale()).title||(typeof book.title==='string'?book.title:t('bk'));if(link.textContent!==value)link.textContent=value;link.href=uiHref('/read?book='+encodeURIComponent(book.bookId));};labelPaints.push(updateLink);updateLink();root.append(link);}
    root.append(translated('p','memory.noGeneration','settings-description'));
    const key=o.order[o.answers.length];if(!key)return;
    const progress=translated('p','memory.progress','settings-description',{step:o.answers.length+1});root.append(progress,translated('p','memory.question.'+key));

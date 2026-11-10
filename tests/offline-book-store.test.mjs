@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {bookCoverLabel} from '../app/book-binding.mjs';
 const offline=await import('../app/offline-book-store.mjs').catch(()=>({}));
 const clone=value=>structuredClone(value);
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
@@ -25,6 +27,22 @@ function memoryBackend(){
 }
 function setup(options={}){assert.equal(typeof offline.createOfflineBookStore,'function','Persistent offline chapter storage is not implemented');const storage=memoryStorage(),backend=memoryBackend();return {storage,backend,store:offline.createOfflineBookStore({storage,backend,...options})};}
 const rejectsCode=(promise,code)=>assert.rejects(promise,error=>error.code===code);
+
+test('offline shelf uses cached public provenance and preserves private and legacy identities without network or migration',async t=>{
+ const {fixture}=await import('./annotation-dom-fixture.mjs'),{store}=setup();await store.adopt('account-a');
+ const publicBook={...sample('gutenberg-alice'),title:{zh:'来源书名',en:'Source alias'},visibility:'public'},privateBook={...sample('gutenberg-walden'),title:{zh:'私人书名'},visibility:'private'},legacyBook={...sample('gutenberg-meditations'),title:'旧缓存原名'};
+ for(const book of [publicBook,privateBook,legacyBook])await store.saveBook(book);
+ const before=await store.list(),source=await readFile(new URL('../app/offline-shelf.mjs',import.meta.url),'utf8'),html=await readFile(new URL('../app/offline.html',import.meta.url),'utf8'),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor,execute=new AsyncFunction('createOfflineBookStore','bookCoverLabel','location','navigator','document','window',source.replace(/^import[^\n]*\n/gm,''));
+ t.mock.method(globalThis,'fetch',()=>assert.fail('offline identity projection cannot use a provider or network'));
+ for(const [code,title]of [['en','Alice’s Adventures in Wonderland'],['ja','不思議の国のアリス']]){
+  const {document,win}=fixture(html);await execute(()=>store,bookCoverLabel,{href:'https://leafhour.com/offline?ui='+code},{language:code},document,win);
+  const links=document.getElementById('offline-books').querySelectorAll('a'),named=id=>links.find(link=>new URL(link.href,'https://leafhour.com').searchParams.get('book')===id);
+  assert.equal(named(publicBook.bookId).textContent,title);assert.equal(named(privateBook.bookId).textContent,'私人书名');assert.equal(named(legacyBook.bookId).textContent,'旧缓存原名');assert.equal(links.length,3);
+  for(const link of links)assert.equal(new URL(link.href,'https://leafhour.com').searchParams.get('ui'),code);
+  assert.deepEqual(await store.list(),before,'painting never rewrites old cached metadata');
+  if(code==='ja'){await store.clear();win.dispatchEvent(new Event('storage'));assert.equal(document.getElementById('offline-books').children.length,0);assert.equal(document.getElementById('offline-clear').disabled,true);}
+ }
+});
 
 test('complete saved books reopen with exact original and distinct translations',async()=>{
  const {store,storage,backend}=setup(),book=sample();await store.adopt('account-a');await store.saveBook(book,{pin:true});book.sections[0].paragraphs[0].original='Changed after save';

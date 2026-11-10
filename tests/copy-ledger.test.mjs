@@ -14,6 +14,7 @@ const hash=value=>createHash('sha256').update(value).digest('hex');
 const locales=['en','zh-Hans','zh-Hant','ja'];
 const evidenceFile='docs/verification/get-218/copy-decisions.json';
 const enJaEvidenceFile='docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json';
+const publicIdentityEvidenceFile='docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json';
 const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed','audio.autoPrepareFirstChapter','audio.autoPrepareFirstChapterPolicy','prefs.help','prefs.typeface.kai','reader.settings.details','prefs.saveFailed','reader.defaults.failed','translation.savedNotice','translation.backgroundSaved','reader.shell.backupPending','reader.session.markFailed'];
 function fixture(){
   const evidence=locales.map(locale=>({file:'app/ui-catalogs/'+locale+'.mjs',key:'a',locale,after:'Same',surface:'reader',trigger:'open details',handling:'rewrite',rationale:'Preserve the original and review boundaries.'}));
@@ -217,9 +218,36 @@ test('English and Japanese flow review renews only inspected contexts and retain
     }
   }
   const allEvidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))allEvidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
-  const prior=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueReviews:ledger.catalogueReviews.filter(row=>row.evidence.file!==enJaEvidenceFile),catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==enJaEvidenceFile)},evidence:allEvidence});
+  // Removing this supplement's base pairs also removes their later revisions;
+  // an artificial missing-predecessor chain is not prior historical uncertainty.
+  const removedPairs=new Set(additions.map(row=>JSON.stringify([row.key,row.locale])));
+  const prior=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueReviews:ledger.catalogueReviews.filter(row=>row.evidence.file!==enJaEvidenceFile),catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==enJaEvidenceFile&&!removedPairs.has(JSON.stringify([row.key,row.locale])))},evidence:allEvidence});
   const renewed=new Set([...enJaContextKeys,'reader.highlight.saveFailed']);
   assert.deepEqual(inventory.auditLedger.reopened.filter(row=>!renewed.has(row.key)),prior.auditLedger.reopened.filter(row=>!renewed.has(row.key)),'uninspected historical uncertainty cannot disappear through this supplement');
+});
+
+test('public identity context renewals preserve all predecessor records and the sixty existing unknown decisions',async()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===publicIdentityEvidenceFile),evidence={};
+ for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
+ assert.equal(ledger.catalogueReviews.length,295,'a context-only renewal cannot admit new wording');assert.equal(hash(JSON.stringify(ledger.catalogueReviews)),'d64f6a0bfaac0a3c704c5a0d49d5d8bd4cdd865f64608ca72b17f6fea3a73f2a');
+ assert.equal(hash(JSON.stringify(ledger.catalogueRevisions.slice(0,253))),'0b1ebc491703c96ce43f07d9a07543ab60fd498892804a3dbbeb9c81c6a6b888','all predecessor revisions retain their exact serialized bytes');
+ assert.equal(hash(JSON.stringify(ledger.structuralDecisions)),'201913f80a9fd2276d3ddd4c8c37813a7f498d82284726ed3383c13be89d74b2','structural evidence remains historical');
+ const allLocaleKeys=['prefs.help','memory.noBook','sc.mod','portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','prefs.typeface.kai','reader.settings.details','prefs.saveFailed','daily.status.saveFailed'];
+ const japaneseKeys=['chat.settings','cm','manual.saved','daily.binding.book','daily.consent','daily.field.book','daily.pause','daily.resume','daily.status.consentRequired','daily.status.error','daily.permission.title','daily.permission.description','daily.pause.toggle'];
+ const expected=allLocaleKeys.flatMap(key=>locales.map(locale=>JSON.stringify([key,locale]))).concat(japaneseKeys.map(key=>JSON.stringify([key,'ja']))).sort();
+ assert.equal(revisions.length,61);assert.equal(evidence[publicIdentityEvidenceFile].length,61);assert.deepEqual(revisions.map(row=>JSON.stringify([row.key,row.locale])).sort(),expected);
+ const inputs=new Map(inventory.source.inputs.map(row=>[row.file,row.sha256]));
+ for(const row of revisions){
+  const previous=[...ledger.catalogueReviews,...ledger.catalogueRevisions].find(previous=>hash(JSON.stringify(previous))===row.supersedesSha256),record=evidence[publicIdentityEvidenceFile][row.evidence.index],item=inventory.items.find(item=>item.id===row.key);
+  assert.ok(previous);assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);assert.equal(previous.valueSha256,row.valueSha256);assert.equal(record.before,record.after);assert.equal(row.review.decision,'preserve');assert.equal(item.localeReviews[row.locale].state,'reviewed');assert.equal(record.reviewedBy,'agent');assert.equal(record.humanReviewed,false);
+  assert.equal(record.contextChange.predecessorSha256,row.supersedesSha256);assert.deepEqual(record.contextChange.currentConsumers,item.consumers);assert.ok(record.contextChange.changedFiles.length>0);
+  for(const changed of record.contextChange.changedFiles){assert.ok(record.inspectedFiles.includes(changed.file));assert.equal(changed.afterSha256,inputs.get(changed.file));assert.notEqual(changed.beforeSha256,changed.afterSha256);}
+  if(['daily.pause','daily.resume'].includes(row.key)){assert.equal(row.review.exposure,previous.review.exposure);assert.match(record.exposure,/current exposure unknown/);assert.deepEqual(item.consumers,[]);}
+ }
+ const before=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==publicIdentityEvidenceFile)},evidence}),renewed=new Set(expected);
+ assert.equal(before.auditLedger.reopened.length,121);assert.equal(inventory.auditLedger.reopened.length,60);
+ assert.deepEqual(inventory.auditLedger.reopened,before.auditLedger.reopened.filter(row=>!renewed.has(JSON.stringify([row.key,row.locale]))),'all previously unknown key/locale decisions remain unknown without re-review');
 });
 
 test('the ledger retains GET-218 evidence and binds the first-use review with dynamic denominators',async()=>{

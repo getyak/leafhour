@@ -88,6 +88,15 @@ test('adjacent public title and author nodes share cover language while private 
   assert.equal(binding.bookCoverLabel({...publicBook,visibility:'private'},'ja').title,'来源书名');painter.dispose();
 });
 
+test('one identity owner updates public author tooltips with visible text and keeps private and unknown authors literal',()=>{
+ let locale='en',commit;const painter=binding.createBookCoverPainter({getLocale:()=>locale,onLocaleChange:listener=>{commit=listener;return()=>{};}}),author=new Element(),privateAuthor=new Element(),unknownAuthor=new Element(),privateBook={...publicBook,visibility:'private',author:'私人作者 {navigation.chapter}'},unknownBook={...publicBook,bookId:'unknown-edition',author:'来源作者'},before=JSON.stringify({publicBook,privateBook,unknownBook});
+ painter.identity(author,publicBook,'author');painter.identity(privateAuthor,privateBook,'author');painter.identity(unknownAuthor,unknownBook,'author');
+ assert.equal(author.getAttribute('title'),'Henry David Thoreau');
+ locale='ja';commit();assert.equal(author.getAttribute('title'),'ヘンリー・デイヴィッド・ソロー');assert.equal(author.textContent,author.getAttribute('title'));
+ assert.equal(privateAuthor.getAttribute('title'),'私人作者 {navigation.chapter}');assert.equal(unknownAuthor.getAttribute('title'),'来源作者');assert.equal(JSON.stringify({publicBook,privateBook,unknownBook}),before);
+ painter.forget(author);locale='zh-Hans';commit();assert.equal(author.getAttribute('title'),'ヘンリー・デイヴィッド・ソロー','forgotten nodes no longer own locale updates');painter.dispose();
+});
+
 test('duplicate public edition identities include scope while the cover keeps its short title',()=>{
   const groups=[
     ['gutenberg-dream-red-chamber-',{

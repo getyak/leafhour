@@ -1,4 +1,31 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,mkdir,writeFile,readFile,realpath,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';
+test('reader identity consumers share the exact public cover owner and reject alternate owner edges',async()=>{
+ const {buildReaderWeb}=await import('../tools/build-reader-web.mjs'),root=await mkdtemp(path.join(tmpdir(),'leafhour-cover-owner-'));
+ const consumers=['library-chat.mjs','reading-manual-ui.mjs','reading-arrival.mjs'];
+ const consumer=specifier=>'import {bookCoverLabel} from '+JSON.stringify(specifier)+';console.log(bookCoverLabel);';
+ const files={'browser-globals.mjs':await readFile(new URL('../app/browser-globals.mjs',import.meta.url),'utf8'),'reader.js':consumers.map(file=>'import '+JSON.stringify('./'+file)+';').join('\n'),'reader-translation.js':'export {};','book-cover-ui.mjs':'export const bookCoverLabel=()=>"single external owner marker";','styles.css':'body{color:#123}',...Object.fromEntries(consumers.map(file=>[file,consumer('./book-cover-ui.mjs')]))};
+ const allowed=Object.keys(files).map(file=>'app/'+file),html='<head><script type="module" src="/reader.js"></script><script type="module" src="/reader-translation.js"></script><link rel="stylesheet" href="/styles.css"></head>';
+ try{
+  await mkdir(path.join(root,'app'));for(const [file,contents]of Object.entries(files))await writeFile(path.join(root,'app',file),contents);
+  await writeFile(path.join(root,'release-files.json'),JSON.stringify(allowed));
+  const result=await buildReaderWeb({root,outputDir:path.join(root,'out'),html}),js=await readFile(path.join(root,'out',result.files.find(file=>file.endsWith('.js'))),'utf8');
+  assert.ok(!result.inputs.includes('app/book-cover-ui.mjs'),'the shared owner must never be folded into the eager script');
+  assert.match(js,/from["']\/book-cover-ui\.mjs["']/);assert.ok(!js.includes('single external owner marker'));
+  for(const specifier of ['././book-cover-ui.mjs','/book-cover-ui.mjs','./book-cover-ui.mjs?retry=1','./book-cover-ui.mjs#copy','./book-cover-ui']){
+   await writeFile(path.join(root,'app/library-chat.mjs'),consumer(specifier));
+   await assert.rejects(buildReaderWeb({root,outputDir:path.join(root,'invalid'),html}),/Unauthorized shared book cover edge/,'aliases must not create another owner: '+specifier);
+  }
+  await writeFile(path.join(root,'app/library-chat.mjs'),consumer('./book-cover-ui.mjs'));
+  await writeFile(path.join(root,'app/reading-manual-ui.mjs'),'console.log(import('+JSON.stringify('./book-cover-ui.mjs')+'));');
+  await assert.rejects(buildReaderWeb({root,outputDir:path.join(root,'wrong-kind'),html}),/Unauthorized shared book cover edge/);
+  await writeFile(path.join(root,'app/reading-manual-ui.mjs'),consumer('./book-cover-ui.mjs'));
+  await writeFile(path.join(root,'app/reader.js'),consumer('./book-cover-ui.mjs'));
+  await assert.rejects(buildReaderWeb({root,outputDir:path.join(root,'wrong-owner'),html}),/Unauthorized shared book cover edge/);
+  await writeFile(path.join(root,'app/reader.js'),files['reader.js']);
+  await writeFile(path.join(root,'release-files.json'),JSON.stringify(allowed.filter(file=>file!=='app/book-cover-ui.mjs')));
+  await assert.rejects(buildReaderWeb({root,outputDir:path.join(root,'non-public'),html}),/Non-public shared book cover module/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
 test('paper-turn rendering loads only after page mode while the ordinary reader keeps its fixed startup budget',async()=>{
  const {buildReaderWeb}=await import('../tools/build-reader-web.mjs'),root=path.resolve(import.meta.dirname,'..'),out=await mkdtemp(path.join(tmpdir(),'leafhour-paper-web-'));
  try{const result=await buildReaderWeb({root,outputDir:out,html:await readFile(path.join(root,'app/index.html'),'utf8')});
@@ -7,6 +34,7 @@ test('paper-turn rendering loads only after page mode while the ordinary reader 
   assert.equal(result.inputs.includes('app/reader-page-inputs.mjs'),false,'the small stable input owner remains an audited shared module');
   assert.match(js,/from["']\/reader-touch-selection\.mjs["']/);assert.equal(result.inputs.includes('app/reader-touch-selection.mjs'),false,'native touch input is independently served without raising the bundle budget');assert.ok((await readFile(path.join(root,'app/reader-touch-selection.mjs'))).length<8192);
   assert.equal(result.inputs.includes('app/reader-paper.css'),false,'the optional paper surface must not enlarge ordinary reading styles');
+  for(const file of ['book-presentation.mjs','catalog-editorial-copy.mjs'])assert.equal(result.inputs.includes('app/'+file),false,file+' must retain its shared public module identity');
  }finally{await rm(out,{recursive:true,force:true});}
 });
 test('hosted reader keeps one bundled script, deferred full styles and a tiny independent chrome style',async()=>{
