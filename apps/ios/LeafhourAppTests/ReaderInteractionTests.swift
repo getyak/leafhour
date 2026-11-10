@@ -636,6 +636,49 @@ final class ReaderInteractionTests: XCTestCase {
         speech.stop(); _ = await session.flush()
     }
 
+    func testIndependentNaturalResumeValidatesTheSavedSpokenLanguage() async throws {
+        let imported = try await session(source: "这是一段用于测试的中文原文。听书应该继续播放中文，不应该因为阅读英文译文而丢失已经选择的声音。")
+        let owner = "00000000-0000-4000-8000-000000000682"
+        var book = imported.book
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "saved-chinese-voice", contentVersion: "v1", sourceFormat: "txt")
+        let session = ReaderSession(book: book, state: imported.state, original: imported.original, directory: imported.directory, library: SpeechStateStoreProbe())
+        let passage = try XCTUnwrap(session.chapter.passages.first)
+        let content = ReaderSpeechContent(chapterID: session.chapter.id, passage: passage, variant: nil, translation: nil)
+        session.state.listeningPosition = ReaderListeningPosition(sourceVersion: book.sourceVersion, chapterID: session.chapter.id,
+            passageID: passage.id, layer: "original", utf16Offset: 0, textFingerprint: content.fingerprint, viewport: session.currentAnchor)
+        var settings = session.translationSettings; settings.targetLanguage = .en; session.changeTranslationSettings(settings)
+        session.updateTranslations([passage.id: ReadingTranslation(original: passage.text,
+            literal: "This invented English translation is deliberately different from the Chinese original being resumed.", interpretive: "An independent English translation.", targetLanguage: .en)])
+        var preferences = session.state.preferences; preferences.viewMode = .translation; session.changePreferences(preferences)
+        StandardMarkdownAudioProtocol.handler = { request in
+            if request.url!.path.hasSuffix("/capabilities") {
+                return Data(#"{"speechAvailable":true,"naturalVoices":[{"id":"natural-minimax","label":"Synthetic Chinese","provider":"minimax","model":"fixture","languages":["zh"]}]}"#.utf8)
+            }
+            return Data(#"{"autoPrepareFirstChapter":false}"#.utf8)
+        }
+        defer { StandardMarkdownAudioProtocol.handler = nil }
+        let configuration = URLSessionConfiguration.ephemeral; configuration.protocolClasses = [StandardMarkdownAudioProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://standard-markdown.test")!,
+            credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-listening-fixture"), configuration: configuration)
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: SpeechAudioSessionProbe())
+        await speech.prepareNaturalVoices(session, cloud: cloud)
+        XCTAssertEqual(speech.naturalVoices.map(\.id), ["natural-minimax"])
+        XCTAssertEqual(speech.narrationLanguage(for: session), "en")
+        speech.chooseVoice("natural-minimax")
+        speech.resumeListening(session)
+        XCTAssertTrue(speech.playing); XCTAssertFalse(speech.paused); XCTAssertNil(speech.message)
+        XCTAssertEqual(speech.layer, "original"); XCTAssertEqual(speech.voiceID, "natural-minimax")
+        XCTAssertEqual(session.state.preferences.viewMode, .translation)
+        speech.stop()
+        speech.prefersIndependentListeningResume = true
+        XCTAssertFalse(speech.playing); XCTAssertFalse(speech.paused)
+        XCTAssertTrue(speech.narrationLanguage(for: session)?.hasPrefix("zh") == true)
+        XCTAssertEqual(speech.availableNaturalVoices(for: session).map(\.id), ["natural-minimax"])
+        speech.reconcileVoiceChoice(for: session)
+        XCTAssertEqual(speech.voiceID, "natural-minimax", "Opening settings while silently restored preserves the saved spoken language")
+        XCTAssertEqual(session.state.preferences.viewMode, .translation)
+    }
+
     func testStandardMarkdownAudioUsesTheSameCanonicalTextInParallelWithTranslations() async throws {
         let imported = try await session(source: "Read the **quiet** orchard. Next sentence.\n\nAnother paragraph.", filename: "standard.md")
         let owner = "00000000-0000-4000-8000-000000000682"

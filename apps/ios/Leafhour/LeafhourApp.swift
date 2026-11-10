@@ -83,15 +83,17 @@ final class LibraryModel {
     var syncStatus = ""
     var account: CloudAccount?
     private(set) var readingJournalRevision: UInt = 0
+    let listening = ListeningPlayback()
+    var readerSurfaceMode = ReaderSurfaceMode.reading
+    var listeningOpensContents = false
+    @ObservationIgnored private var listeningRestoreAttempted = false
+    @ObservationIgnored private var listeningRestoreTask: Task<Void, Never>?
     var reader: ReaderSession? {
         didSet {
             guard oldValue !== reader else { return }
             if oldValue != nil && reader == nil { readingJournalRevision &+= 1 }
-            openingMaintenance?.cancel()
-            if let owner = readerOwnership, owner.bookID == oldValue?.book.id {
-                readerOwnership = nil
-                Task { await owner.sync.releaseReadingBook(owner.bookID, token: owner.token) }
-            }
+            if let oldValue, !listening.retains(oldValue) { openingMaintenance?.cancel() }
+            releaseUnusedReadingOwnerships()
         }
     }
     var incomingBookRequest: IncomingBookRequest?
@@ -126,7 +128,7 @@ final class LibraryModel {
     private var contextID = UUID()
     private var openingBookID: String?
     private struct ReadingOwnership { let bookID: String; let token: UUID; let sync: CloudBookSync }
-    @ObservationIgnored private var readerOwnership: ReadingOwnership?
+    @ObservationIgnored private var readerOwnerships: [String: ReadingOwnership] = [:]
     @ObservationIgnored private var openingMaintenance: Task<Void, Never>?
     private var migratingBookIDs: Set<String> = []
     private var syncRequested = false
@@ -162,6 +164,7 @@ final class LibraryModel {
     func setSessionActivityForeground(_ active: Bool) {
         foregroundSessionActivity.setForeground(active)
         if active { recordSessionActivity() }
+        else { listening.speech?.applicationDidBackground(); listening.persist() }
     }
     /// Network recovery and background synchronization deliberately never call this.
     func recordSessionActivity() {
@@ -175,6 +178,8 @@ final class LibraryModel {
         }
     }
     private func resetBookActivity() {
+        listeningRestoreTask?.cancel(); listeningRestoreTask = nil
+        listening.reset(); listeningRestoreAttempted = false
         shelfSyncTask?.cancel(); shelfSyncTask = nil; shelfSyncContext = nil; syncRequested = false
         resolveDuplicate(nil)
         importTask?.cancel(); downloadTask?.cancel()
@@ -183,6 +188,7 @@ final class LibraryModel {
         activeBookID = nil; activityCanCancel = false; activityProgress = nil; status = ""
     }
     private func configureLibrary() throws {
+        listening.onSessionChanged = { [weak self] in self?.releaseUnusedReadingOwnerships() }
         localArchivedIDs = []
         guard let root else { return }
         let scope: LibraryScope
@@ -250,6 +256,10 @@ final class LibraryModel {
             if accountActions != pending { accountActions = pending }
             if let snapshot, snapshotGeneration == shelfSnapshotGeneration { publishAccountShelf(snapshot, fromCache: true) }
             if let warning, message == nil { message = warning }
+            reconcileListeningVisibility()
+            if listeningRestoreTask == nil, !listeningRestoreAttempted {
+                listeningRestoreTask = Task { [weak self] in await self?.restoreListeningIfNeeded() }
+            }
         } catch { if marker == contextID, request == reloadID { message = error.localizedDescription } }
     }
     /// Keep identical observations quiet and fence cache reads that predate a network receipt.
@@ -417,7 +427,7 @@ final class LibraryModel {
             if shelf.isAuthoritative { await drainAccountActions(ownerID: account.id, library: library, marker: marker) }
             var errors: [String] = []
             for book in books where book.cloud != nil {
-                do { try await sync.synchronize(book.id, pull: reader == nil && openingBookID != book.id) }
+                do { try await sync.synchronize(book.id, pull: reader?.book.id != book.id && listening.session?.book.id != book.id && openingBookID != book.id) }
                 catch { errors.append(error.localizedDescription) }
                 guard marker == contextID else { return }
                 let metadata = try await library.cloudMetadata(book.id)
@@ -675,7 +685,7 @@ final class LibraryModel {
             guard let id = transaction.bookID, let version = transaction.contentVersion else { throw LibraryError.invalid("上传恢复回执不完整。") }
             func migrationNeedsReaderToClose(_ targetID: String?) -> Bool {
                 let ids = Set([book.id] + (targetID.map { [$0] } ?? []))
-                return reader.map { ids.contains($0.book.id) } == true || openingBookID.map { ids.contains($0) } == true
+                return reader.map { ids.contains($0.book.id) } == true || listening.session.map { ids.contains($0.book.id) } == true || openingBookID.map { ids.contains($0) } == true
             }
             func deferMigration() {
                 activity.stop(cancelled: false, message: "本机可继续阅读 · 阅读记录待迁移")
@@ -812,6 +822,11 @@ final class LibraryModel {
     func open(_ book: LocalBook) async {
         guard let library, openingBookID == nil else { return }
         guard !migratingBookIDs.contains(book.id) else { message = "正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"; return }
+        readerSurfaceMode = .reading; listeningOpensContents = false
+        if let retained = listening.session, retained.book.id == book.id, retained.book.sourceVersion == book.sourceVersion {
+            reader = retained
+            return
+        }
         let marker = contextID
         openingBookID = book.id
         defer { openingBookID = nil }
@@ -838,7 +853,7 @@ final class LibraryModel {
                                         library: store, preferencesStore: library, preparation: opening.preparation)
             let openingIntent = session.openingIntentRevision
             reader = session
-            if let sync { readerOwnership = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
+            if let sync { readerOwnerships[book.id] = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
             presented = true
             openingMaintenance = Task { [weak self, weak session] in
                 // Let the published local reader reach presentation before
@@ -847,40 +862,42 @@ final class LibraryModel {
                 guard let self, let session else { return }
                 do {
                     try await library.verifyReadingOpening(opening)
-                    guard !Task.isCancelled, marker == self.contextID, self.reader === session else { return }
+                    guard !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)) else { return }
                     session.completePackageVerification()
                 } catch is CancellationError { return }
                 catch {
-                    guard !Task.isCancelled, marker == self.contextID, self.reader === session else { return }
+                    guard !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)) else { return }
                     let failure = error.localizedDescription
                     // Freeze the exact live snapshot before the actor hop so a
                     // late viewport/note callback cannot alter recovery work.
                     session.failPackageVerification(failure)
+                    // ReaderScreen may already be gone while the app keeps listening.
+                    if self.listening.retains(session) { self.listening.stop() }
                     var retained = false
                     do { try await library.retainReaderOpeningRecovery(session.openingRecoverySnapshot, opening: opening); retained = true }
                     catch { /* Keep the exact session in memory; repair UI offers an export before exit. */ }
-                    guard marker == self.contextID, self.reader === session else { return }
+                    guard marker == self.contextID else { return }
                     session.failPackageVerification(failure, recoveryRetained: retained)
                     return
                 }
-                guard let identity = verified.cloud, let sync, marker == self.contextID, self.reader === session,
+                guard let identity = verified.cloud, let sync, marker == self.contextID, (self.reader === session || self.listening.retains(session)),
                       await self.cloud.activeAccount()?.id == identity.ownerID else { return }
                 var accepted: ReadingPositionRecovery?
                 do {
                     if let position = try await sync.openingPosition(book.id, token: token, checkpoint: opening.state),
-                       !Task.isCancelled, marker == self.contextID, self.reader === session,
+                       !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)),
                        session.canResumeOpening(opening.state, intent: openingIntent) {
                         let deviceAnchor = session.currentAnchor
                         if let anchor = deviceAnchor, anchor != position.anchor {
                             try await library.retainPositionRecovery(ReadingPositionRecovery(anchor: anchor, activityAt: opening.state.lastActivityAt, revision: 0, origin: "device"), bookID: book.id)
                         }
-                        guard !Task.isCancelled, marker == self.contextID, self.reader === session,
+                        guard !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)),
                               session.canResumeOpening(opening.state, intent: openingIntent) else {
                             try await sync.finishOpening(book.id, token: token); return
                         }
                         session.resumeOpening(position)
                         let receipt = await session.flush()
-                        if marker == self.contextID, self.reader === session, session.isCurrent(receipt),
+                        if marker == self.contextID, (self.reader === session || self.listening.retains(session)), session.isCurrent(receipt),
                            session.currentAnchor == position.anchor, session.state.lastActivityAt == position.activityAt {
                             accepted = position
                             // Small differences need no announcement. The original
@@ -896,11 +913,63 @@ final class LibraryModel {
                     try? await sync.finishOpening(book.id, token: token)
                     // Offline/auth/invalid responses leave the local page intact.
                 }
-                guard !Task.isCancelled, marker == self.contextID, self.reader === session else { return }
+                guard !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)) else { return }
                 self.syncIssues[book.id] = try? await library.cloudMetadata(book.id)
 
             }
         } catch { if marker == contextID { message = "暂时无法打开这本书：\(error.localizedDescription) 可在书籍详情中校验或修复。" } }
+    }
+
+    private func releaseUnusedReadingOwnerships() {
+        let released = readerOwnerships.values.filter { owner in
+            reader?.book.id != owner.bookID && listening.session?.book.id != owner.bookID
+        }
+        for owner in released {
+            readerOwnerships[owner.bookID] = nil
+            Task { await owner.sync.releaseReadingBook(owner.bookID, token: owner.token) }
+        }
+    }
+    private func listeningBookIsVisible(_ id: String) -> Bool {
+        LibraryPresentation.items(local: books, cloud: cloudBooks, snapshot: accountShelf,
+            localArchivedIDs: localArchivedIDs, pendingActions: accountActions).contains { $0.local?.id == id }
+    }
+    private func reconcileListeningVisibility() {
+        if let session = listening.session, !listeningBookIsVisible(session.book.id) { listening.stop() }
+    }
+    func awaitListeningRestoration() async { await listeningRestoreTask?.value }
+    private func restoreListeningIfNeeded() async {
+        guard !listeningRestoreAttempted, listening.session == nil, let library else { return }
+        listeningRestoreAttempted = true
+        let marker = contextID, intent = listening.intentRevision
+        do {
+            guard let resume = try await library.listeningResume(), listeningBookIsVisible(resume.bookID) else { return }
+            guard marker == contextID, intent == listening.intentRevision, reader == nil else { return }
+            let token = UUID(), sync = self.sync
+            if let sync { await sync.claimReadingBook(resume.bookID, token: token) }
+            var retained = false
+            defer { if !retained, let sync { Task { await sync.releaseReadingBook(resume.bookID, token: token) } } }
+            let opening = try await library.readingOpening(resume.bookID)
+            try await library.verifyReadingOpening(opening)
+            guard marker == contextID, intent == listening.intentRevision, reader == nil,
+                  listening.session == nil, listeningBookIsVisible(resume.bookID),
+                  opening.book.sourceVersion == resume.sourceVersion,
+                  opening.book.cloud?.ownerID == nil || opening.book.cloud?.ownerID == account?.id else { return }
+            let store: any ReaderStateStore = opening.book.cloud != nil && sync != nil
+                ? CloudReaderStateStore(library: library, sync: sync!) : library
+            let session = ReaderSession(book: opening.book, state: opening.state, original: opening.original,
+                directory: opening.directory, library: store, preferencesStore: library, preparation: opening.preparation)
+            session.completePackageVerification()
+            // Cached translations are read locally; restoration never starts generation.
+            if let rows = try? await library.readingTranslations(bookID: opening.book.id, targetLanguage: session.translationSettings.targetLanguage) {
+                session.updateTranslations(rows)
+            }
+            guard marker == contextID, intent == listening.intentRevision, reader == nil, listening.session == nil else { return }
+            if let sync { readerOwnerships[resume.bookID] = ReadingOwnership(bookID: resume.bookID, token: token, sync: sync) }
+            retained = true
+            listening.restore(session, speech: ReaderSpeech(), resume: resume, library: library)
+        } catch {
+            if marker == contextID { message = "上次听书入口暂时无法恢复，原来的书籍和听书位置仍保留。" }
+        }
     }
 
     var recentShelfItem: LibraryShelfItem? { latestShelfItem(includingFinished: true) }
@@ -948,6 +1017,10 @@ final class LibraryModel {
             if !localIDs.isEmpty { try await library.setLocalArchived(localIDs, archived: archived) }
             guard marker == contextID else { return }
             localArchivedIDs = try await library.localArchivedBookIDs()
+            if archived, let active = listening.session?.book,
+               localIDs.contains(active.id) || active.cloud.map({ cloudIDs.contains($0.bookID) }) == true {
+                listening.stop()
+            }
             if !cloudIDs.isEmpty { await synchronize() }
         } catch { if marker == contextID { message = error.localizedDescription } }
     }

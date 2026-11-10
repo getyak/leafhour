@@ -78,6 +78,8 @@ struct ReaderScreen: View {
     let systemColorScheme: ColorScheme
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
+    private let playback: ListeningPlayback?
+    private let onReturnToShelf: (() -> Void)?
     var positionConflict = false
     var resolvePosition: ((Bool) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
@@ -139,9 +141,16 @@ struct ReaderScreen: View {
     private enum ChromeFocus: Hashable { case back, bookInformation, tools }
     @FocusState private var focusedControl: ChromeFocus?
     init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
-         positionConflict: Bool = false, resolvePosition: ((Bool) -> Void)? = nil, conversationTools: ReaderCloudTools? = nil) {
+         positionConflict: Bool = false, resolvePosition: ((Bool) -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
+         playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
+         onReturnToShelf: (() -> Void)? = nil) {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
         self.positionConflict = positionConflict; self.resolvePosition = resolvePosition
+        self.playback = playback; self.onReturnToShelf = onReturnToShelf
+        _speech = State(initialValue: playback?.speech(for: session) ?? ReaderSpeech())
+        _surfaceMode = State(initialValue: initialMode)
+        _hasOpenedListening = State(initialValue: initialMode == .listening)
+        _panel = State(initialValue: opensContents ? .contents : nil)
         _tools = State(initialValue: conversationTools ?? ReaderCloudTools())
     }
     private var hasPDFText: Bool { session.chapter.passages.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
@@ -338,7 +347,10 @@ struct ReaderScreen: View {
                     ReaderListeningPanel(session: session, speech: speech, quickAI: AnyView(quickAIControl(unframed: true)), quickCapture: quickCapture,
                         isActive: !returningToLibrary && surfaceMode == .listening && panel == nil && !fullScreenAI,
                         isPresented: surfaceMode == .listening, contentsTarget: listeningContentsTarget,
-                        onRead: returnToReading, onContents: { present(.contents) })
+                        onRead: returnToReading, onContents: { present(.contents) },
+                        onBack: playback == nil ? nil : { Task { await finishAndDismiss() } },
+                        onStop: { if playback?.owns(speech) == true { playback?.stop() } else { speech.stop() } },
+                        canEndListening: playback?.owns(speech) == true)
                         .allowsHitTesting(surfaceMode == .listening && panel == nil)
                         .accessibilityHidden(surfaceMode != .listening || panel?.id == "contents")
                 }
@@ -492,7 +504,10 @@ struct ReaderScreen: View {
             else { synchronizedReader }
         }
         .onChange(of: session.packageVerificationError) { _, error in
-            if error != nil { invalidateAIVoiceSource(); releaseReadingResources(); panel = nil; session.setReadingVisible(false) }
+            if error != nil {
+                if playback?.owns(speech) == true { playback?.stop() }
+                invalidateAIVoiceSource(); releaseReadingResources(); panel = nil; session.setReadingVisible(false)
+            }
         }
         .task(id: "natural:\(session.book.id):\(session.book.cloud?.contentVersion ?? "device"):\(session.book.cloud?.ownerID ?? "device")") {
             await speech.prepareNaturalVoices(session, cloud: cloud)
@@ -511,7 +526,10 @@ struct ReaderScreen: View {
             do { try await Task.sleep(for: .seconds(voiceOverRunning ? 10 : 5)) } catch { return }
             guard !Task.isCancelled else { return }; bookmarkMessage = nil
         }
+        .onChange(of: speech.speed) { _, _ in if playback?.owns(speech) == true { playback?.persist() } }
+        .onChange(of: speech.voiceID) { _, _ in if playback?.owns(speech) == true { playback?.persist() } }
         .onAppear {
+            playback?.connect(session, speech: speech, library: library)
             quickCapture.applicationStateChanged(active: scenePhase == .active, background: scenePhase == .background)
             configureReading()
         }
@@ -565,7 +583,9 @@ struct ReaderScreen: View {
             }
     }
     private func releaseReadingResources() {
-        autoPage.stop(); speech.stop(); speech.releasePresentation(); reading.stop(); guide.cancel()
+        autoPage.stop(); speech.readerIsInteracting = false
+        if playback?.owns(speech) != true { speech.releasePresentation() }
+        reading.stop(); guide.cancel()
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
     @ViewBuilder private var remotePositionNotice: some View {
@@ -747,6 +767,7 @@ struct ReaderScreen: View {
             }
         }
         autoPage.pause(.panel)
+        speech.applicationDidBackground(); playback?.persist()
         invalidateAIVoiceSource(); recordingResumeRevision = nil
         reading.setForeground(false); guide.cancel(); session.setReadingVisible(false)
         session.finishReadingTime()
@@ -757,7 +778,7 @@ struct ReaderScreen: View {
             session.message = session.readingTimeError ?? "阅读时间尚未保存，请打开阅读工具重试。"
             return
         }
-        if session.isCurrent(receipt) { didDismiss = true; dismiss() }
+        if session.isCurrent(receipt) { didDismiss = true; onReturnToShelf?(); dismiss() }
     }
     private func bookTitleButton(compact: Bool) -> some View {
         Button { present(.bookInformation) } label: {
