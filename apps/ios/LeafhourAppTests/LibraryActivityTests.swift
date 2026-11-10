@@ -325,6 +325,12 @@ final class LibraryActivityTests: XCTestCase {
         XCTAssertNil(targetState.anchor, "Explicit new must not migrate the source's position")
     }
     func testUploadingWhileTargetIsOpenPreservesReaderSnapshotAndDefersMigration() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await historyUploadFixture()
         await fixture.model.open(fixture.target)
         let reader = try XCTUnwrap(fixture.model.reader)
@@ -361,6 +367,12 @@ final class LibraryActivityTests: XCTestCase {
     }
 
     func testPartialHistoryBatchFailureRetainsPendingAndSourceThenRetriesStableIDs() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await historyUploadFixture()
         await fixture.probe.failAfterSuccessfulWrites(10)
         await fixture.model.upload(fixture.source)
@@ -531,6 +543,12 @@ final class LibraryActivityTests: XCTestCase {
     }
 
     func testCancellingCloudDownloadDoesNotPublishIncompleteBookOrShowAnError() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: root); ActivityURLProtocol.respond = nil }

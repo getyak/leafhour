@@ -253,6 +253,13 @@ final class ReaderResourcePositionTests: XCTestCase {
     }
 
     func testImageDescriptionCheckpointRestoresTheImageEndpointAfterColdOpen() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await fixture(), host = try await open(fixture, navigationMode: .scroll)
         let description = try descriptionRect(host, fixture: fixture)
         let image = try imageRect(host, fixture: fixture)

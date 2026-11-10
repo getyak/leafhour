@@ -56,6 +56,12 @@ import LeafhourCore
         _ = window
     }
     func testExpiredBrowserOperationClosesWithoutWaitingForAProvider() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let client = client(), flow = try await start(client), stub = NativeSessionStub()
         let browser = NativeProviderAuthentication(factory: { _, _ in stub }), window = UIWindow()
         browser.setAnchor(window)

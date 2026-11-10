@@ -32,6 +32,13 @@ import LeafhourCore
     }
 
     func testPagedTextHasAnIndependentVerticalPanAndPreservesPageAccessibilityActions() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await fixture()
         var preferences = session.state.preferences; preferences.navigationMode = .paged; session.changePreferences(preferences)
         let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {}, onBookmark: { _ in })
@@ -49,6 +56,13 @@ import LeafhourCore
     }
 
     func testContinuousTextRetainsNativeScrollAndSelectionOwnership() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await fixture()
         var preferences = session.state.preferences; preferences.navigationMode = .scroll; session.changePreferences(preferences)
         let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {}, onBookmark: { _ in })
@@ -86,6 +100,13 @@ import LeafhourCore
     }
 
     func testImageOnlyPDFStillReportsExactBookmarkGeometry() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await fixture(pdf: true)
         var ranges: [ReaderBookmarkVisibleRange] = []
         let reading = PDFReadingView(session: session, pageInsets: .zero, selectionDismissalID: UUID(), onSelection: { _ in }, onWake: { _ in }, onReadingScroll: {}, onBookmark: { _ in }, onBookmarkViewport: { ranges = $0 })
@@ -157,6 +178,13 @@ import LeafhourCore
     }
 
     func testMissingMarkdownTranslationKeepsParagraphStatusesOutsideSourceQuoteMapping() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await fixture(filename: "fixture.md", source: "# Synthetic heading\n\nA **bold** source 😀 remains selectable.\n\nAnother source paragraph.")
         var preferences = session.state.preferences
         preferences.viewMode = .parallel; preferences.parallelSourceOpacity = 0.75; preferences.parallelSourceScale = 0.8; preferences.parallelSpacing = 28

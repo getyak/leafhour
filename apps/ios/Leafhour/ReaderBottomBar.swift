@@ -4,6 +4,7 @@ import UIKit
 /// Reading controls only. The reader owns navigation, speech and its idle clock.
 struct ReaderBottomBar: View {
     @Environment(\.locale) private var interfaceLocale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     enum Mode { case reading, listening }
 
     var paper: Color = .readingPaper
@@ -135,7 +136,14 @@ struct ReaderBottomBar: View {
 
     private func modeButton(_ title: String, control: Control, selected: Bool, expanded: Bool, action: @escaping () -> Void) -> some View {
         Button { perform(action, control: control) } label: {
-            Text(title).font(.subheadline.weight(.semibold))
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: control == .read ? "book" : "headphones")
+                        .font(.system(size: iconSize, weight: .semibold))
+                } else {
+                    Text(title).font(.subheadline.weight(.semibold))
+                }
+            }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
                 .frame(minWidth: 50, maxWidth: expanded ? .infinity : nil, minHeight: 44)

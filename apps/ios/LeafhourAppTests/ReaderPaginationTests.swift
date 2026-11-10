@@ -174,6 +174,13 @@ final class ReaderPaginationTests: XCTestCase {
         }
     }
     func testPagedTranslationMarkRemainsVisibleAndHittableWithoutInsertingTranslatedText() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await session(source: "A source paragraph that stays unchanged.")
         let passage = try XCTUnwrap(session.chapter.passages.first)
         session.updateTranslations([passage.id: ReadingTranslation(original: passage.text, literal: "Translated paragraph.")])

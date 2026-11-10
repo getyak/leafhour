@@ -553,6 +553,13 @@ final class ReaderLayoutTests: XCTestCase {
     }
 
     func testCrossParagraphSelectionDisablesEveryAnchoredActionButKeepsCopy() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await session(source: "First paragraph.\n\nSecond paragraph.")
         let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onExplain: { _ in }, onWake: { _ in }, onReadingScroll: {}, onTranslate: { _ in }, onShare: { _ in })
         let coordinator = reading.makeCoordinator()
@@ -576,6 +583,13 @@ final class ReaderLayoutTests: XCTestCase {
     }
 
     func testSystemEditingStaysAheadOfOptionalReadingActionsWithoutReplacingCopy() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await session(source: "First paragraph.")
         let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onExplain: { _ in }, onWake: { _ in }, onReadingScroll: {}, onTranslate: { _ in })
         let coordinator = reading.makeCoordinator()
@@ -592,6 +606,13 @@ final class ReaderLayoutTests: XCTestCase {
     }
 
     func testSingleParagraphSelectionKeepsAllAnchoredActionsAvailable() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await session(source: "First paragraph.\n\nSecond paragraph.")
         let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onExplain: { _ in }, onWake: { _ in }, onReadingScroll: {}, onTranslate: { _ in })
         let coordinator = reading.makeCoordinator()
@@ -609,6 +630,13 @@ final class ReaderLayoutTests: XCTestCase {
     }
 
     func testShareMenuKeepsSystemCopyAndResolvesTheLatestNativeSelectionWhenInvoked() async throws {
+        // Keep this behavior regression's Chinese UI oracle independent of the host locale.
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await session(source: "First paragraph.\n\nSecond paragraph.")
         var shared: SelectedQuote?
         let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {}, onShare: { shared = $0 })

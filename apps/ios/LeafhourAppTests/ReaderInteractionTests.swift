@@ -156,7 +156,15 @@ final class ReaderInteractionTests: XCTestCase {
         let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
         let text = "第一句。第二句🙂。"
         XCTAssertTrue(speech.seek(session, to: .init(chapterID: session.chapter.id, passageID: passage.id, layer: "literal", snapshot: text, utf16Offset: 4)))
-        XCTAssertEqual(speech.layerTitle, "直译")
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for (language, title) in [(InterfaceLanguage.chinese, "直译"), (.english, "Literal"), (.japanese, "直訳")] {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            XCTAssertEqual(speech.layerTitle, title)
+        }
         XCTAssertEqual(engine.spoken.last?.speechString, "第二句🙂。")
         for offset in [-1, 500, (text as NSString).range(of: "🙂").location + 1] {
             XCTAssertFalse(speech.seek(session, to: .init(chapterID: session.chapter.id, passageID: passage.id, layer: "literal", snapshot: text, utf16Offset: offset)))
@@ -826,14 +834,32 @@ final class ReaderInteractionTests: XCTestCase {
 
     func testChangedMarkdownDisplayStopsTheOldUtteranceEvenWhenRawSourceIsUnchanged() async throws {
         let session = try await session(source: "The **quiet** orchard stays.\n\nAnother source paragraph.", filename: "reader.md"), engine = SpeechSynthesizerProbe()
-        var preferences = session.state.preferences; preferences.viewMode = .parallel; session.changePreferences(preferences)
+        var preferences = session.state.preferences; preferences.viewMode = .translation; session.changePreferences(preferences)
         let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe()); speech.start(session)
+        XCTAssertEqual(speech.requestedLayer, "literal"); XCTAssertEqual(speech.layer, "original")
+        let original = session.chapter.passages[0].text
         XCTAssertFalse(try XCTUnwrap(engine.spoken.last).speechString.contains("**"))
         let other = session.chapter.passages[1]
         session.updateTranslations([other.id: ReadingTranslation(original: other.text, literal: "另一段译文", interpretive: "独立意译")])
+        XCTAssertEqual(session.chapter.passages[0].text, original)
         speech.contentChanged()
         XCTAssertFalse(speech.playing); XCTAssertNotNil(speech.message)
         _ = await session.flush()
+    }
+
+    func testUnchangedParallelMarkdownKeepsPlayingWhenAnotherParagraphGetsTranslated() async throws {
+        let session = try await session(source: "The **quiet** orchard stays.\n\nAnother source paragraph.", filename: "reader.md"), engine = SpeechSynthesizerProbe()
+        var preferences = session.state.preferences; preferences.viewMode = .parallel; session.changePreferences(preferences)
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe()); speech.start(session)
+        XCTAssertEqual(speech.requestedLayer, "original"); XCTAssertEqual(speech.layer, "original")
+        let initial = try XCTUnwrap(engine.spoken.last).speechString, count = engine.spoken.count
+        XCTAssertFalse(initial.contains("**"))
+        let other = session.chapter.passages[1]
+        session.updateTranslations([other.id: ReadingTranslation(original: other.text, literal: "另一段译文", interpretive: "独立意译")])
+        speech.contentChanged()
+        XCTAssertTrue(speech.playing); XCTAssertNil(speech.message)
+        XCTAssertEqual(engine.spoken.count, count); XCTAssertEqual(engine.spoken.last?.speechString, initial)
+        speech.stop(); _ = await session.flush()
     }
 
 
