@@ -100,9 +100,9 @@ test('portal serves home, imports private text after explicit local entry, guard
     const response=await fetch(base+asset);assert.equal(response.status,200,asset+' is registered in the self-hosted static map');
     assert.match(response.headers.get('content-type'),asset.endsWith('.css')?/text\/css/:/javascript/);
   }
-  const privacy=await fetch(base+'/privacy');assert.equal(privacy.status,200);assert.match(privacy.headers.get('content-type'),/text\/html/);assert.match(await privacy.text(),/Sign-in and personal data/);
-  assert.match(await (await fetch(base+'/zh-hans/privacy')).text(),/登录与个人数据/);
-  assert.match(await (await fetch(base+'/ja/privacy')).text(),/ログインと個人データ/);
+  const privacy=await fetch(base+'/privacy');assert.equal(privacy.status,200);assert.match(privacy.headers.get('content-type'),/text\/html/);assert.match(await privacy.text(),/Privacy and your account/);
+  assert.match(await (await fetch(base+'/zh-hans/privacy')).text(),/隐私与账号/);
+  assert.match(await (await fetch(base+'/ja/privacy')).text(),/プライバシーとアカウント/);
   assert.match(await (await fetch(base+'/')).text(),/href="\/en\/privacy"/);
   const backupSchema=await fetch(base+'/reading-session-record.mjs');assert.equal(backupSchema.status,200);assert.match(backupSchema.headers.get('content-type'),/javascript/);
   assert.equal((await post('/api/library/upload',{filename:'test.txt',base64:Buffer.from('Private text.').toString('base64')})).status,401);

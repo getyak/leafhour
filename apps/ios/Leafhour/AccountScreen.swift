@@ -35,6 +35,8 @@ struct AccountScreen: View {
                         }.accessibilityIdentifier("account-edit-name")
                     }
                     Section {
+                        NavigationLink("隐私与 AI 服务") { AccountPrivacyScreen(cloud: model.cloud, ownerID: account.id).id(model.importAccountContext) }
+                        NavigationLink("删除账号") { AccountDeletionScreen(model: model, ownerID: account.id).id(model.importAccountContext) }
                         NavigationLink("登录方式") { Form { providerRows }.navigationTitle("登录方式").navigationBarTitleDisplayMode(.inline).refreshable { await model.loadAuthenticationOptions() } }
                         NavigationLink { AccountDataScreen(model: model).id(model.importAccountContext) } label: { Text("导出数据") }
                     }
@@ -66,6 +68,10 @@ struct AccountScreen: View {
                         Button(useCode ? "使用密码登录" : "使用邮箱验证码") { useCode.toggle(); error = nil }.disabled(working)
                     }.disabled(model.nativeAuthenticating)
                     Section { Text("未登录的书籍与草稿保存在本机书房。").font(.footnote).foregroundStyle(.secondary) }
+                }
+                Section {
+                    Link("隐私政策", destination: model.cloud.baseURL.appendingPathComponent("privacy"))
+                    Link("服务条款", destination: model.cloud.baseURL.appendingPathComponent("terms"))
                 }
                 if let error { Section { Text(error).foregroundStyle(.red).font(.footnote).accessibilityIdentifier("leafhour-account-auth-error") } }
             }.accessibilityIdentifier("account-settings-form").scrollContentBackground(.hidden).background(Color(uiColor: .systemGroupedBackground))
@@ -339,5 +345,125 @@ enum AccountRecordsPresentation {
     }
     private static func matches(_ source: String, _ query: String) -> Bool {
         source.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+    }
+}
+
+
+struct AccountPrivacyScreen: View {
+    let cloud: CloudLibraryClient
+    let ownerID: String
+    @State private var snapshot: AccountPrivacy?
+    @State private var grants = AccountPrivacy.Grants()
+    @State private var working = false
+    @State private var message: String?
+    var body: some View {
+        Form {
+            Section {
+                Text("使用前请分别选择。关闭后停止新的云端处理；本机阅读、已有记录与导出仍可使用。Leafhour 不用私人内容训练模型。")
+                Toggle("阅读 AI", isOn: $grants.readingAI)
+                Text("发送你提交的消息、引用、阅读前导的书目信息与开篇取样，或开启翻译时的有限段落，交由配置的模型服务（如 DeepSeek）处理。新书自动封面会将书名、作者发给豆包 Seedream；明确要求插图时会发送场景提示词，普通对话不会自动生成插图。需要识别 PDF 页面时，页面内容会交由配置的 PaddleOCR 服务处理。不会因此授权私人笔记。")
+                Toggle("云端朗读", isOn: $grants.speech)
+                Text("将选中朗读的文字发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 等语音服务。系统本机朗读不需要此授权。")
+                Toggle("语音转录", isOn: $grants.transcription)
+                Text("将录音发送给配置的转录服务（如豆包）；Apple 识别在本机完成；设备不支持时保留录音，不自动改用 Apple 网络识别。录音与转录可随消息发送。")
+            } footer: { Text("供应商的保存与处理规则见其政策；Leafhour 尚不能确认各服务备份的删除期限。三个选项互不代替，默认全部关闭。") }
+            .disabled(snapshot == nil || working || snapshot?.deletion != nil)
+            Section {
+                Button("保存我的选择") { save() }.disabled(snapshot == nil || working || snapshot?.deletion != nil)
+                if working { ProgressView() }
+                if snapshot?.deletion != nil { Text("账号删除申请待处理，不能开启新的 AI 工作。") }
+                if let message { Text(message).textSelection(.enabled) }
+            }
+            Section {
+                Link("隐私政策", destination: cloud.baseURL.appendingPathComponent("privacy"))
+                Link("服务条款", destination: cloud.baseURL.appendingPathComponent("terms"))
+            }
+        }.navigationTitle("隐私与 AI 服务").navigationBarTitleDisplayMode(.inline)
+        .task(id: ownerID) { await load() }
+    }
+    private func load() async {
+        snapshot = nil; grants = .init(); message = nil
+        do {
+            let value = try await cloud.accountPrivacy(ownerID: ownerID)
+            guard await cloud.activeAccount()?.id == ownerID else { return }
+            snapshot = value; grants = value.revision == AccountPrivacy.currentRevision ? value.grants : .init()
+        } catch { if await cloud.activeAccount()?.id == ownerID { message = error.localizedDescription } }
+    }
+    private func save() {
+        working = true; message = nil
+        guard let expectedVersion = snapshot?.stateVersion else { working = false; return }
+        let choice = grants
+        Task {
+            defer { working = false }
+            do {
+                let value = try await cloud.saveAccountPrivacy(choice, stateVersion: expectedVersion, ownerID: ownerID)
+                guard await cloud.activeAccount()?.id == ownerID else { return }
+                snapshot = value; grants = value.grants; message = "选择已保存。"
+            } catch {
+                guard await cloud.activeAccount()?.id == ownerID else { return }
+                if (error as? CloudRequestError)?.status == 409 {
+                    await load()
+                    guard await cloud.activeAccount()?.id == ownerID else { return }
+                    message = "选择已在其他位置更新，已重新读取。请核对后再保存，不会自动覆盖。"
+                } else { message = error.localizedDescription }
+            }
+        }
+    }
+}
+
+struct AccountDeletionScreen: View {
+    @Bindable var model: LibraryModel
+    let ownerID: String
+    @State private var receipt: AccountDeletionReceipt?
+    @State private var loaded = false
+    @State private var working = false
+    @State private var confirming = false
+    @State private var message: String?
+    var body: some View {
+        Form {
+            Section("删除前") {
+                Text("申请由人工处理，目标在收到申请后 30 天内完成。完成删除后无法恢复账号、书房与阅读记录。提交申请不等于数据已经删除。")
+                Text("请先导出需要保留的数据。删除账号不会自动取消 Apple 或其他渠道的订阅，请另行前往购买渠道取消。供应商备份的删除时间可能不同。")
+                NavigationLink("先导出我的数据") { AccountDataScreen(model: model).id(model.importAccountContext) }
+                Link("管理 Apple 订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+            }
+            if let receipt {
+                Section("删除申请已收到 · 待人工处理") {
+                    LabeledContent("申请编号", value: receipt.requestId)
+                    LabeledContent("提交时间", value: receipt.requestedAt)
+                    LabeledContent("目标完成时间", value: receipt.completeBy)
+                    Text("保留此回执。你仍可查看状态、阅读已有内容并导出；新的云端 AI 工作已暂停。")
+                }.textSelection(.enabled)
+            } else {
+                Button("申请删除账号", role: .destructive) { confirming = true }.disabled(!loaded || working || model.account?.id != ownerID)
+            }
+            if working { ProgressView() }
+            if let message { Text(message).foregroundStyle(.secondary) }
+        }.navigationTitle("删除账号").navigationBarTitleDisplayMode(.inline)
+        .task(id: model.importAccountContext) {
+            receipt = nil; loaded = false
+            guard model.account?.id == ownerID else { return }
+            do {
+                let value = try await model.cloud.accountPrivacy(ownerID: ownerID)
+                guard model.account?.id == ownerID else { return }
+                receipt = value.deletion; loaded = true
+            } catch { if model.account?.id == ownerID { message = error.localizedDescription } }
+        }
+        .confirmationDialog("确认申请删除此账号？", isPresented: $confirming, titleVisibility: .visible) {
+            Button("提交删除申请", role: .destructive) { submit() }
+            Button("取消", role: .cancel) {}
+        } message: { Text("请确认已完成导出。申请将在 30 天内由人工处理，完成后无法恢复。") }
+    }
+    private func submit() {
+        guard model.account?.id == ownerID, !working else { return }
+        working = true; message = nil
+        Task {
+            defer { working = false }
+            do {
+                let value = try await model.cloud.requestAccountDeletion(ownerID: ownerID)
+                guard model.account?.id == ownerID else { return }
+                receipt = value
+            } catch { if model.account?.id == ownerID { message = error.localizedDescription } }
+        }
     }
 }

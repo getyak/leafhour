@@ -1,3 +1,4 @@
+import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {withCandidateDelivery,transferExecutionCandidate} from '../packages/domain/execution-delivery.mjs';
 // Gift quotation: a bounded, source-only selection over the current book.
 // The built-in model chooses a locally verified sentence ID; source text and
@@ -232,7 +233,7 @@ export function createDeepSeekGiftQuoteGenerator({env=process.env,fetcher=fetch,
     }
   };
 }
-export function createGiftQuoteService({library,gifts,generator=null,fetcher=fetch,env=process.env,model=DEFAULT_MODELS.reading,poolLimits=null,cacheLimit=16,onDiagnostic=()=>{}}={}){
+export function createGiftQuoteService({library,gifts,generator=null,fetcher=fetch,env=process.env,model=DEFAULT_MODELS.reading,poolLimits=null,cacheLimit=16,authorizeGeneration=async()=>true,onDiagnostic=()=>{}}={}){
   if(!library?.getBook||!gifts?.prepareQuote)throw Error('Gift quote service requires a library and the gifts selection store');
   const provider=generator===null?createDeepSeekGiftQuoteGenerator({env,fetcher,model}):generator;
   const inflight=new Map(),cache=new Map();
@@ -246,7 +247,7 @@ export function createGiftQuoteService({library,gifts,generator=null,fetcher=fet
       const pool=buildQuotePool(book,poolLimits);
       if(!pool.length){diagnose('no-eligible-candidate');return null;}
       let candidate=null,reason=provider?'source-rejected':'provider-unavailable';
-      if(provider)try{candidate=await provider({bookId:book.bookId,contentVersion:book.contentVersion,pool,model});}catch(error){reason=error instanceof QuoteProviderError?error.reason:'provider-unavailable';}
+      if(provider)try{await authorizeGeneration(user);candidate=await withBackendExecutionAuthority(user,async()=>true,()=>provider({bookId:book.bookId,contentVersion:book.contentVersion,pool,model}));}catch(error){reason=error instanceof QuoteProviderError?error.reason:'provider-unavailable';}
       // The candidate must survive both the exact submitted pool and the full
       // current snapshot; anything else degrades to the deterministic fallback.
       const selected=candidate?validateGiftQuoteSelection({...candidate,selection:'ai-selected'},book,{pool}):null;

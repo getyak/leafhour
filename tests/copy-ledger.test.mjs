@@ -202,6 +202,9 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   const bookAudioEvidence='docs/verification/2026-11-10-book-audio-copy/copy-decisions.json';
   const bookAudio=ledger.catalogueReviews.filter(row=>row.evidence.file===bookAudioEvidence);
   const bookAudioRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===bookAudioEvidence);
+  const privacyEvidence='docs/verification/2026-11-10-privacy-web/copy-decisions.json';
+  const privacyRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===privacyEvidence);
+  assert.equal(privacyRevisions.length,80,'20 inspected unchanged keys renew only their revised privacy source context');
   const homeEvidence='docs/verification/2026-11-10-home-listening/copy-decisions.json';
   const homeRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===homeEvidence);
   const homeRenewalKeys=['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed','audio.autoPrepareFirstChapter','audio.autoPrepareFirstChapterPolicy'];
@@ -238,7 +241,7 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   for(const row of bookAudio){
     for(const file of ['app/reader-audio.js','server/portal.mjs','server/book-audio-preferences.mjs','server/book-audio-imports.mjs','server/library-service.mjs'])assert.ok(row.context.files.some(entry=>entry.file===file),'consent binds its explicit choice, account storage and import admission');
   }
-  const inheritedReviews=ledger.catalogueReviews.filter(row=>row.evidence.file!==bookAudioEvidence),inheritedRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file!==bookAudioEvidence&&row.evidence.file!==homeEvidence);
+  const inheritedReviews=ledger.catalogueReviews.filter(row=>row.evidence.file!==bookAudioEvidence),inheritedRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file!==bookAudioEvidence&&row.evidence.file!==homeEvidence&&row.evidence.file!==privacyEvidence);
   for(const row of bookAudioRevisions){
     const previous=[...inheritedReviews,...inheritedRevisions].find(candidate=>hash(JSON.stringify(candidate))===row.supersedesSha256);
     assert.ok(previous,'each renewed review retains its exact historical predecessor');assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);assert.equal(previous.valueSha256,row.valueSha256,'context renewal does not rewrite translated copy');
@@ -246,7 +249,7 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   }
   const evidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
   const prior=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueReviews:inheritedReviews,catalogueRevisions:inheritedRevisions},evidence});
-  const contextRenewals=[...renewalKeys,...homeRenewalKeys];
+  const contextRenewals=[...renewalKeys,...homeRenewalKeys,...privacyRevisions.map(row=>row.key)];
   assert.deepEqual(inventory.auditLedger.reopened.filter(row=>!contextRenewals.includes(row.key)),prior.auditLedger.reopened.filter(row=>!contextRenewals.includes(row.key)),'unrelated historical drift stays unresolved rather than receiving refreshed hashes');
   assert.equal(nonreaderSave.length,12,'three uncertain-save messages have independently bound decisions in every locale');
   const saveConsumers={'profile.saveFailed':'app/library-profile.mjs','daily.status.saveFailed':'app/library-daily-reading.mjs','observability.saveFailed':'app/observability-settings.mjs'};

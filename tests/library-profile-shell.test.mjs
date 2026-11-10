@@ -215,3 +215,17 @@ test('reading preferences lead with the main form while source controls stay in 
  try{for(const code of ['zh-Hans','zh-Hant','ja','en']){await requestUiRoute(code);assert.equal(details.children[0],summary);assert.equal(summary.textContent,t('shell.preferences.advanced'));assert.equal(details.open,true,'language changes preserve the disclosure state');}}
  finally{await requestUiRoute('en');}
 });
+
+test('privacy settings clear old owner grants while a new account loads',async()=>{
+ const f=fixture({id:'a'}),{mountLibraryShell}=await import('../app/library-shell.mjs');let release;
+ const shell=mountLibraryShell({getSession:f.getSession,openAuth:f.openAuth,onLogout:async()=>{},onHistory(){},onOpenChat(){},api:async url=>{if(url==='/api/account/privacy')return f.getSession().user.id==='a'?{revision:'2026-11-10',stateVersion:0,grants:{readingAI:true,speech:false,transcription:false},deletion:null}:new Promise(resolve=>{release=resolve;});return {};}});
+ await new Promise(resolve=>setTimeout(resolve,0));assert.equal(f.get('account-privacy-readingAI').checked,true);
+ f.switch({id:'b'});shell.update();assert.equal(f.get('account-privacy-readingAI').checked,false);assert.equal(f.get('account-privacy-readingAI').disabled,true);
+ release({revision:'2026-11-10',stateVersion:0,grants:{readingAI:false,speech:true,transcription:false},deletion:null});await new Promise(resolve=>setTimeout(resolve,0));assert.equal(f.get('account-privacy-readingAI').checked,false);assert.equal(f.get('account-privacy-speech').checked,true);
+});
+
+test('stale privacy save reloads revoked sibling grants without retrying the stale write',async()=>{
+ const f=fixture({id:'a'}),{mountLibraryShell}=await import('../app/library-shell.mjs');let writes=0,version=0;
+ mountLibraryShell({getSession:f.getSession,openAuth:f.openAuth,onLogout:async()=>{},onHistory(){},onOpenChat(){},api:async(url,data)=>{if(url!=='/api/account/privacy')return {};if(data){writes++;assert.equal(data.stateVersion,0);version=1;throw Object.assign(Error('conflict'),{status:409});}return {revision:'2026-11-10',stateVersion:version,grants:{readingAI:version===0,speech:false,transcription:false},deletion:null};}});
+ await new Promise(resolve=>setTimeout(resolve,0));const input=f.get('account-privacy-speech');input.checked=true;input.dispatchEvent(new Event('change'));await new Promise(resolve=>setTimeout(resolve,0));assert.equal(writes,1);assert.equal(input.checked,false);assert.equal(f.get('account-privacy-readingAI').checked,false);assert.equal(input.disabled,false);
+});

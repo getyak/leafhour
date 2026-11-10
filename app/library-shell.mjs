@@ -1,3 +1,4 @@
+import {mountAccountPrivacy} from './account-privacy.mjs';
 import {mountPreferenceMemory} from './preference-memory-ui.mjs';
 import {t,onUiLocaleChange,onUiLocaleStateChange,getUiLocale,getUiLocaleState,setUiLocale,retryUiLocale,uiReady,uiHref,createUiMessage} from './ui-locale.mjs';
 import {UI_LOCALES,uiAuthoredPath} from './ui-locale-codec.mjs';
@@ -58,7 +59,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
     for(const b of tabButtons){const selected=b.dataset.setting===name;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;panels[b.dataset.setting].hidden=!selected;
       if(selected){description.textContent=t('shell.settings.tabDescription.'+name);if(focus)b.focus();}}
     scrollSelectedTab();
-    if(settings.open){onSettingsTab(name);if(name==='data')accountTools.refresh();}
+    if(settings.open){onSettingsTab(name);if(name==='data'){accountTools.refresh();void privacyControls.refresh();}}
   }
   for(const name of ['account','reading-habits','daily-reading','appearance','data','about']){const b=node('button','',t('shell.settings.tab.'+name));b.type='button';b.dataset.setting=name;b.id='settings-tab-'+name;b.setAttribute('role','tab');b.setAttribute('aria-controls','settings-panel-'+name);b.addEventListener('click',()=>select(name));tabButtons.push(b);tabs.append(b);const p=node('section','settings-panel');p.id='settings-panel-'+name;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);panels[name]=p;content.append(p);}
   tabs.addEventListener('keydown',event=>{const current=tabButtons.indexOf(document.activeElement);if(current<0)return;let index;if(['ArrowRight','ArrowDown'].includes(event.key))index=(current+1)%tabButtons.length;else if(['ArrowLeft','ArrowUp'].includes(event.key))index=(current+tabButtons.length-1)%tabButtons.length;else if(event.key==='Home')index=0;else if(event.key==='End')index=tabButtons.length-1;else return;event.preventDefault();select(tabButtons[index].dataset.setting,true);});
@@ -101,6 +102,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
   const maintenance=node('details','settings-advanced'),maintenanceLabel=node('summary','',maintenanceText()),dataRoot=node('section');
   maintenance.append(maintenanceLabel,dataRoot);panels.data.append(maintenance);
   const data=mountLibraryData({root:dataRoot,getSession,api,onRestored});
+  const privacyControls=mountAccountPrivacy({root:panels.data,getSession,api,getLocale:getUiLocale});
   const accountTools=mountAccountTools({root:panels.data,getSession,api});
   const observability=createBrowserObservability({getOwner:()=>accountUser?.id||null,page:'library'});
   const observabilitySettings=mountObservabilitySettings({document,root:panels.data,client:observability,getOwner:()=>accountUser?.id||null,t});
@@ -118,7 +120,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
   // Label-only account refresh: never clears status, never touches in-flight
   // operations and never triggers a business update.
   function accountLabels(){paintBilling();const user=accountUser;accountDetail.hidden=!!user&&user.kind!=='local';accountTitle.hidden=!!user;accountTitle.textContent=user?t('shell.account.title.signedIn'):t('shell.account.title.guest');accountDetail.textContent=user?(user.kind==='local'?t('shell.account.detail.local'):t('shell.account.detail.email')):t('shell.account.detail.guest');accountName.textContent=user?.displayName||user?.email?.split('@')[0]||(user?t('shell.account.name.local'):t('shell.account.title.guest'));accountEmail.textContent=user?.email||(user?t('shell.account.email.local'):t('shell.account.login'));const accountLabel=user?t('shell.account.settingsLabel',{name:accountName.textContent}):t('shell.account.guestLabel');accountButton.setAttribute('aria-label',accountLabel);accountButton.dataset.hint=accountLabel;if(!logoutBusy)logout.textContent=t('shell.account.logout');}
-  function update(){const user=accountUser=getSession()?.user;const nextOwner=user?.id||null;if(logoutOwner!==nextOwner){logoutOwner=nextOwner;withdrawLogout();}login.hidden=!!user;logout.hidden=!user;accountMessage.clear();renderProfileAvatar(accountAvatar,user);accountLabels();profile.update();habits.update();memory.update();daily.update();data.update();accountTools.update();observeLibrary();appearanceSync();}
+  function update(){const user=accountUser=getSession()?.user;const nextOwner=user?.id||null;if(logoutOwner!==nextOwner){logoutOwner=nextOwner;withdrawLogout();}login.hidden=!!user;logout.hidden=!user;accountMessage.clear();renderProfileAvatar(accountAvatar,user);accountLabels();profile.update();habits.update();memory.update();daily.update();data.update();accountTools.update();privacyControls.update();observeLibrary();appearanceSync();}
   const sidebarToggle=$('sidebar-toggle');let sidebarLabelId=null,sidebarHintId=null;
   function sidebarLabels(){if(sidebarLabelId)sidebarToggle.setAttribute('aria-label',t(sidebarLabelId));if(sidebarHintId)sidebarToggle.dataset.hint=t(sidebarHintId);}
   function syncSidebar(){$('library-menu').setAttribute('aria-expanded',String(navigation.open));document.body.dataset.sidebarCollapsed=String(collapsed);sidebarToggle.setAttribute('aria-expanded',String(media.matches?navigation.open:!collapsed));sidebarLabelId=media.matches?'shell.sidebar.closeNav':collapsed?'shell.sidebar.expand':'shell.sidebar.collapse';sidebarHintId=collapsed?'shell.sidebar.expand':'shell.sidebar.collapse';sidebarLabels();}
@@ -131,7 +133,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
   // to the palette bootstrap without a stale restoration.
   $('sidebar-search-open').addEventListener('click',()=>{if(navigation.open){navigationReturn=null;closeNavigation();}});
   navigation.addEventListener('close',()=>{syncSidebar();if(media.matches)(navigationReturn||$('library-menu')).focus();navigationReturn=null;});media.addEventListener('change',adapt);adapt();
-  function openSettings(name='account'){const opening=!settings.open,changing=tabButtons.find(b=>b.getAttribute('aria-selected')==='true')?.dataset.setting!==name;if(opening)opener=settingsOpenerCandidate(document,settings)||$('library-settings');closeNavigation();update();select(panels[name]?name:'account');if(name==='daily-reading')daily.refresh();if(name==='reading-habits'&&(opening||changing))void memory.refresh();if(opening){settings.showModal();scrollSelectedTab();void document.fonts?.ready.then(scrollSelectedTab);if(name==='data')accountTools.refresh();onSettingsOpen(panels[name]?name:'account');}if(opening||changing)tabButtons.find(b=>b.getAttribute('aria-selected')==='true')?.focus();}
+  function openSettings(name='account'){const opening=!settings.open,changing=tabButtons.find(b=>b.getAttribute('aria-selected')==='true')?.dataset.setting!==name;if(opening)opener=settingsOpenerCandidate(document,settings)||$('library-settings');closeNavigation();update();select(panels[name]?name:'account');if(name==='daily-reading')daily.refresh();if(name==='reading-habits'&&(opening||changing))void memory.refresh();if(opening){settings.showModal();scrollSelectedTab();void document.fonts?.ready.then(scrollSelectedTab);if(name==='data'){accountTools.refresh();void privacyControls.refresh();}onSettingsOpen(panels[name]?name:'account');}if(opening||changing)tabButtons.find(b=>b.getAttribute('aria-selected')==='true')?.focus();}
   settings.addEventListener('close',()=>{if(settings.open)return;withdrawLogout();daily.closeTransient?.();data.closeTransient?.();const target=settingsFocusTarget(settings,opener,$('library-settings'),$('library-menu'));opener=null;target?.focus({preventScroll:true});onSettingsClose();});
   $('library-settings').addEventListener('click',()=>openSettings('account'));
   $('library-calendar').addEventListener('click',()=>{closeNavigation();onHistory();});
@@ -147,7 +149,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
     license.textContent=t('shell.about.license');licenseLine.textContent=t('shell.about.license.agpl');
     about.textContent=t('shell.about.tagline');source.textContent=t('shell.about.source');privacy.textContent=t('shell.about.privacy');privacy.href=uiAuthoredPath('/privacy',getUiLocale());
     appearance.updateLabels();memorySummary.textContent=t('shell.preferences.advanced');
-    maintenanceLabel.textContent=maintenanceText();profile.updateLabels?.();habits.updateLabels?.();memory.updateLabels();daily.updateLabels?.();data.updateLabels?.();observabilitySettings.updateLabels();
+    maintenanceLabel.textContent=maintenanceText();profile.updateLabels?.();habits.updateLabels?.();memory.updateLabels();daily.updateLabels?.();data.updateLabels?.();observabilitySettings.updateLabels();privacyControls.updateLabels();
     accountLabels();sidebarLabels();accountMessage.refresh();
     scrollSelectedTab();
   }

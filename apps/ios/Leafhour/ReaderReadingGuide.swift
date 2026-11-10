@@ -21,8 +21,10 @@ final class ReadingGuideController {
     }
     func retry() async {
         guard let book else { return }
-        await prepare(book: book, library: library, cloud: cloud, action: state == "failed" || state == "missing" ? "retry" : "view")
+        await prepare(book: book, library: library, cloud: cloud, action: state == "failed" || state == "missing" || state == "consent-required" ? "retry" : "view")
     }
+    var privacyCloud: CloudLibraryClient? { cloud }
+    var privacyOwnerID: String? { ownerID }
     func cancel() { generation = UUID(); task?.cancel(); task = nil; loading = false }
     private func prepare(book: LocalBook, library: OfflineLibrary?, cloud: CloudLibraryClient?, action: String) async {
         if self.book?.id == book.id, self.book?.sourceVersion == book.sourceVersion, self.book?.cloud?.contentVersion == book.cloud?.contentVersion, loading, await cloud?.activeAccount()?.id == ownerID { await task?.value; return }
@@ -43,6 +45,13 @@ final class ReadingGuideController {
                 let cached = try await library?.readingGuideRecord(bookID: book.id, ownerID: owner, contentVersion: version, locale: locale)
                 try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
                 if let saved = cached?.guide, saved.bookId == bookID, saved.sourceKind == (book.cloud == nil ? "local-device" : "cloud") { guide = saved; state = "ready"; return }
+                let privacy = try await cloud.accountPrivacy(ownerID: owner)
+                try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
+                guard privacy.permitsReadingAI else {
+                    state = privacy.deletion == nil ? "consent-required" : "deletion-pending"
+                    message = privacy.deletion == nil ? "阅读前导会将书目信息与开篇取样交给网络模型处理。请先在隐私设置中选择是否开启阅读 AI；原书仍可阅读。" : "删除申请待处理，新的 AI 阅读前导已暂停。"
+                    return
+                }
                 var body: [String: CloudJSON] = ["bookId": .string(bookID), "contentVersion": .string(version), "locale": .string(locale), "sourceKind": .string(book.cloud == nil ? "local-device" : "cloud")]
                 if book.cloud == nil {
                     let context = try await Task.detached(priority: .utility) { try ReadingGuideContext.make(book: book) }.value
@@ -94,6 +103,7 @@ struct ReaderReadingGuideContent: View {
     var canSend = true
     var onFollowUp: ((ChatFollowUp) async -> Void)? = nil
     @State private var sending = false
+    @State private var choosingPrivacy = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("阅读前导").font(.headline)
@@ -111,11 +121,23 @@ struct ReaderReadingGuideContent: View {
             } else if controller.loading { ProgressView("前导正在准备，你可以继续阅读…") }
             else {
                 Text(controller.message ?? "前导尚未准备好，原书仍可继续阅读。").font(.subheadline).foregroundStyle(.secondary)
+                if controller.state == "consent-required" {
+                    Button("选择阅读 AI 权限") { choosingPrivacy = true }.frame(minHeight: 44)
+                } else if controller.state != "deletion-pending" {
                 Button(controller.state == "failed" || controller.state == "missing" ? "重试准备前导" : "查看已有结果") { Task { await controller.retry() } }.frame(minHeight: 44)
                     .accessibilityIdentifier("reader-reading-guide-retry")
+                }
             }
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain)
             .accessibilityIdentifier("reader-reading-guide-content")
+            .sheet(isPresented: $choosingPrivacy, onDismiss: { Task { await controller.retry() } }) {
+                NavigationStack {
+                    if let cloud = controller.privacyCloud, let owner = controller.privacyOwnerID {
+                        AccountPrivacyScreen(cloud: cloud, ownerID: owner)
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { choosingPrivacy = false } } }
+                    }
+                }
+            }
     }
 }
 

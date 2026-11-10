@@ -1,3 +1,4 @@
+import {privacyErrorDetails} from '../server/account-privacy.mjs';
 import {billingErrorDetails} from '../server/billing-routes.mjs';
 import {authMessageId} from '../app/auth-errors.mjs';
 import {audioFailureCode} from '../app/audio-errors.mjs';
@@ -27,7 +28,7 @@ return async function handler(req,res){
   try{
     const route=routeOf(req);
     // Legacy single-owner APIs never read the private archive on this public surface.
-    if(route!=='/api/internal/ingestion/wake'&&!/^\/api\/(public-excerpts(?:\/|$)|billing\/|admin\/billing\/summary$|mcp(?:\/|$)|people(?:\/|$)|auth\/|library(?:\/|$)|account\/(?:profile|settings\/export|export(?:\/manifest)?|mcp-server|mcp-connectors(?:\/[a-f0-9-]{36}\/(?:tools|call|remove))?|reading-preferences|book-audio-preferences|preference-memory|ui-preferences|observability(?:\/events)?)$|book-gifts\/|agent\/)/.test(route))return sendJson(404,{error:'请从书房选择一本书再开始阅读'});
+    if(route!=='/api/internal/ingestion/wake'&&!/^\/api\/(public-excerpts(?:\/|$)|billing\/|admin\/billing\/summary$|mcp(?:\/|$)|people(?:\/|$)|auth\/|library(?:\/|$)|account\/(?:privacy|deletion|profile|settings\/export|export(?:\/manifest)?|mcp-server|mcp-connectors(?:\/[a-f0-9-]{36}\/(?:tools|call|remove))?|reading-preferences|book-audio-preferences|preference-memory|ui-preferences|observability(?:\/events)?)$|book-gifts\/|agent\/)/.test(route))return sendJson(404,{error:'请从书房选择一本书再开始阅读'});
     const origin=env.READER_PUBLIC_ORIGIN;
     if(!origin?.startsWith('https://'))throw Object.assign(new Error('线上书房地址尚未配置'),{status:503});
     if(!portalPromise){console.info(configurationSummary({env,speechSupported:true}));const store=storeFactory({env}),additionalWebOrigins=(env.READER_ADDITIONAL_WEB_ORIGINS||'').split(',').map(value=>value.trim()).filter(Boolean);portalPromise=portalFactory({dataDir:'hosted',publicOrigin:origin,additionalWebOrigins,allowLocal:false,dataStore:store,authService:authFactory({store,env}),hostedMcp:true,schedule:background,env}).catch(e=>{portalPromise=null;throw e;});}
@@ -37,7 +38,7 @@ return async function handler(req,res){
     enteredPortal=true;
     const handled=await portal.handle({req,res,url,send:(status,body)=>sendJson(status,body)});
     if(!handled)sendJson(404,{error:'找不到这个操作'});
-  }catch(error){if(!enteredPortal){try{background(Promise.resolve(systemObservability.reportSystemError(error)).catch(()=>false));}catch{}}const retryAfter=Number.isInteger(error.retryAfter)&&error.retryAfter>0?Math.min(3600,error.retryAfter):null;if(retryAfter)res.setHeader('Retry-After',String(retryAfter));sendJson(error.status||500,{error:error.status?error.message:'服务暂时无法完成操作，请重试',...billingErrorDetails(error),...(retryAfter?{retryAfter}:{}),...(error.status&&authMessageId(error.messageId)?{messageId:error.messageId}:{}),...(audioFailureCode(error.status,error.code)?{code:error.code}:{})});}
+  }catch(error){if(!enteredPortal){try{background(Promise.resolve(systemObservability.reportSystemError(error)).catch(()=>false));}catch{}}const retryAfter=Number.isInteger(error.retryAfter)&&error.retryAfter>0?Math.min(3600,error.retryAfter):null;if(retryAfter)res.setHeader('Retry-After',String(retryAfter));sendJson(error.status||500,{error:error.status?error.message:'服务暂时无法完成操作，请重试',...billingErrorDetails(error),...privacyErrorDetails(error),...(retryAfter?{retryAfter}:{}),...(error.status&&authMessageId(error.messageId)?{messageId:error.messageId}:{}),...(audioFailureCode(error.status,error.code)?{code:error.code}:{})});}
 }
 }
 export default createHostedHandler();

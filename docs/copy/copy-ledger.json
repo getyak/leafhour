@@ -13613,6 +13613,3866 @@
         "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
       },
       "supersedesSha256": "7309e689ba0bc5b492087122018b95b4d21c6b00e5f2cc5c63754afb0fa3cc91"
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a9315ca2aab47d937fd47ed8477c48b5f1a6b626629ea7496d1443a9a7bee6fa",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "283bd470bb1d647e768e58ba70dba4176855360eae7d6c5a193bafe15ec44814"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "a4ffc48316cf0944c0421bf65a366ac429e17d465274229c2c0efa4d691136a2"
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "ca2edffcf332803934b7b5edb8f3b427f8f1330fdfd18b417ee205a6f0309ddc",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "a2e1365266f1e0437ea6901e4df216ee626c42541efb63927045208c1516b212"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "0b4d1a07d7fda4f25f71791be8dff633cb46065bffcff047c0c3e18280414036"
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "7ff60dd466a9eac710409a34dc028bece12e5b5a7cf23192fb63c9c97ec9ce1d",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "463fd4dad1691166dbb25cb1d641560128c982b5272c933573321a2519183706"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "1f7dd89b6d90f2b6e5c9dc9fc831f36d5de10dab9b37f05af903b4b31f35e3f0"
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "f5472b644134a7bd2eb08c7eb9973ca6d00c4327184f7c1dfe996dbe99ec9806",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "a45b4e2b26f68b3c74df903a56c85a85bdc7fad3eea7e91c7e71cb9abfe1c912"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "ef0bc6414fc30ea72f47c12d74665cee6065021115bfb76be23395a6cb946883"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4afa810e01977034000e99f1551553fe3affefc7d998ff547c34add5f6875b75",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "25c63d956bc9ac6cfdfea5c92608a113e2e13664992955b3c5013d3f626a23a0"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "489625e46ee6104780b4568e0b5b9e1de376c7e5e398e5594028f4f378cfbca2"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d2ee29cc5bd91fc233aed4de165f18e8895560beef0b6ad0a90678f36d616f41",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "8802c61b452e2949a26d044d4474866299418a7a2bc8e04fb3c6afe6da000ba2"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "ca9a52fda4ac8d07d3d732bda03cbab77165744d5f3223c36d43d6d458729c37"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "e3d5e3d4dcf4e05c48c5541a9de909d9718fd9aa597e4f91ba08e813f832b662",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "64a54ae1f930d9f490e796729c545b8a8d9068ff8687be2d3bc15b48388d7120"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "e75e40f41b2cb348f8af2a2f11ea4709349b9aed10f18584fb036f76da9a0a68"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "983c9de66d7919e04c92155926a5cea3193530617c9e8e943a35eb773bacf013",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "34c3702c5e050ebaa57a2476dadcd3248f06eaede9f76dfc1f44b98a34ad825a"
+      },
+      "context": {
+        "consumersSha256": "8dfc01d6203ae2e5e808e12b576b972d358bd8a7fe224a05bf04aedfd5367010",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "96cba46f05a1408ee9c25e7173d2aca507f777e85b208ab2ac73cd6e7fa064ce"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "95eb9bf1126347c4aaf65fc217515fe5e42d34c1b87fd4e5e76d9df32a8af553"
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "c914aa4164156495d436935732d22a6e33936df55cd9c0e80b1e7f222e5caae4",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "a42ef019e5a35a61a1d534727a324bc1fa1e37c5d1befd34765b6a0fe67cff99"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "1beef9f97fb55a507df47ceb455d5bbce42280d01a679b563e5c6b5d18b8f20c"
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "df6913162e7b32421cc57efe1830b4c283b2ce1b72b4d9697cb7afdd22518949",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "7c4487144002d474f8b044730d67fadc4d3a912d3ed444a258cd8eb92a85f0d5"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "3ca9dd60879dcf15cb8a198acb76937dfacd85e8e813c9f9cb7bfdec5dbde7b2"
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5237b4af78011c955ea67de756aa7faa965cc5134f24cbd14c2fe5a32464d9d0",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "f55cec5ef99db0c6cec9a41af06da4f200ba7736c71585b1999155e740552da0"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "3aa210e7ac1b36a4f871001a6aa2d39f367cc92d0b3bc9824243a967c203e9ec"
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bb34583b89911f694cbf6397eb6e1e7cacd397961d0ac468a91b0325d716d26e",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "cef714de2f5e4fba57814930d406c44dc63b18187eabda32e15e83f07f7b8ac3"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "7934c48228242b7e8d29f24b654fe2a7190307feaea3ab1adc8a3a30ddb2ca67"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "477982f82be5bc99768438158b5799df249ccb84a922d6121046883d754ef7ac",
+      "review": {
+        "by": "agent",
+        "surface": "library settings: reading preferences save feedback",
+        "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "236a10d43beab478ca6c4b361e92c1e3a7af6a94b34e6d20c2496bdecc6372ba"
+      },
+      "supersedesSha256": "f2c2ab9c2053d8a4f19fed2ef2f659fa0e3be04ba7977bee3aa696554b01cb93"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "efa10a3f92914e59d7434ea0a608d218fe3d940e9d5ed069f949c89c51219583",
+      "review": {
+        "by": "agent",
+        "surface": "library settings: reading preferences save feedback",
+        "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "b7abefbe84bac06559b92d0ef58132f002b3cdd378361f87824b9c3010a4f454"
+      },
+      "supersedesSha256": "a999028611321f5f00b3b3de5edde5eca289f5dd9fe9e8b35c1fc90a982e5a33"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "415ac283f3cfaade4971ff06bd3bd4532d5b8dba60717cfd42c11ce7368b6fbe",
+      "review": {
+        "by": "agent",
+        "surface": "library settings: reading preferences save feedback",
+        "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "2196c7ba09ca63657740e8c2927a1a0a1549e7f871318fead5c9ad3da9c750fb"
+      },
+      "supersedesSha256": "71c9f821b360422cefa54fbb25fe9f064e6810f89b443384bfb93a6075a8b961"
+    },
+    {
+      "key": "prefs.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "a3a38e5d54ff667f458f146269efb06a7b34d0248dfc9ffa90ead7c5293ba5be",
+      "review": {
+        "by": "agent",
+        "surface": "library settings: reading preferences save feedback",
+        "trigger": "a non-conflict save error, including an unavailable response after the server may have committed",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "9868a8c05f3a505e54bce980fb9b3f7388323af53ebfcfa3b0c862e6466bd1fd",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          },
+          {
+            "file": "app/settings-save-feedback.mjs",
+            "sha256": "d47ea2307ba7b804b7b36116f851a9282770eabb44f3dfca36014a76abc9fe11"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "9066384dd4de7bc7d75c45cc8e8fc9b91605c42351e49b70c776d45728b290ea"
+      },
+      "supersedesSha256": "941cbba2d6f8e0a6a1212a0aff54ed746105eb20cbb0274675d0f18c357ebf2b"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "71368c8b83d8fef33df5c435540756d6393f1619cb34d1e74d26b569301b5b4a",
+      "review": {
+        "by": "agent",
+        "surface": "library reading-preferences help below the visible controls",
+        "trigger": "inspect the current account new-book display and translation choices",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 16,
+        "recordSha256": "b41cdd49b93145062ca3b7e8c312f885256e4ffc59ff1a5c831489a8fc13419a"
+      },
+      "supersedesSha256": "d49f2fb11bc851a28803f3f6971d41348f8d924a74d3a2861ffb4393ca657723"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "cc21c601a7772f8d94f146b7a6fee585e5000af65bf4eb9f893ef6df78c7872d",
+      "review": {
+        "by": "agent",
+        "surface": "library reading-preferences help below the visible controls",
+        "trigger": "inspect the current account new-book display and translation choices",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 17,
+        "recordSha256": "4fda99cba3d547b6c72decbffa08de7e89ba4575750ad84d2035d8f571af198b"
+      },
+      "supersedesSha256": "bff6ccce7233ea409c074e2c398c7c86939327134a08188dd3f2be0082bec8b2"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "75fcd88dee6d23dc556152a86655d88764809714833ece1e5e8ac074603e8c2d",
+      "review": {
+        "by": "agent",
+        "surface": "library reading-preferences help below the visible controls",
+        "trigger": "inspect the current account new-book display and translation choices",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 18,
+        "recordSha256": "7ba9e75ba1f4e2a25cec314f7124fe59fd8524ab50b7b883564bc08c4afdb9df"
+      },
+      "supersedesSha256": "1be269be3bbbdc88b3e796954d9f12aa781104206c319f33c13964831bc120b6"
+    },
+    {
+      "key": "prefs.help",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "fa7e2b8e33fab24cacf4261adae89c2aa47eb306a22f163ba3c195f4a6ff4ab9",
+      "review": {
+        "by": "agent",
+        "surface": "library reading-preferences help below the visible controls",
+        "trigger": "inspect the current account new-book display and translation choices",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "context": {
+        "consumersSha256": "ec3dc85f1df1de99be70b29ba49189cddb203516c2d08418e513fedc0da38da9",
+        "files": [
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 19,
+        "recordSha256": "fdc14f3f6b19e8222ced0621db37e0503a4d2931138f624bd5001f60535cfa0f"
+      },
+      "supersedesSha256": "e65c331b3c6f351ed102eab82e7e7d6531f3c61b4a72f64fab2375535055091b"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a4350786198ff211cbf4be62f99c0a7fc413341b98d40f968bd00f4d2b3f87a8",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 20,
+        "recordSha256": "022b77cfac2823791e03a9a362c7ae2301383b029b8df7f6346b2d1e8a0d1ce1"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "d36ce2ad8d113f86c0dbde2c242c2c6500899e3eb30f5a70d0c784145ea369a3"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "a66bc090a7d308f4edd182a5c69b03bfc7ddfb82242445abb8d976f4265b2bc9",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 21,
+        "recordSha256": "ce8f9c638f82ffdc0e128cb2134f59c3f8c73d0816d5828f2c1b376b4c9db772"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "be9ee4a2b9fad15889aa64e147c71a0c9826850ace1e005bd766bb712ee069b0"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "bb681a8669462144b76552504de44fbd027a870dce5cb6efba802410d003af0c",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 22,
+        "recordSha256": "94e75912421940210d8b0b7e5278ef40bfcdfb94bc34a41c7020fedbadcf97d8"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "850a8667734eec55baea6163e9fb9e8b6dca600fca9682782853e9f89469be4a"
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ad7e536988809c2e5479ed2e770d0139be119037f2f6447531fac34a4418fa36",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "8ec1284a0d3beb0611b4da903ac3d79e4085d18b0bb1adbfcf3c6b580f4156a0"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 23,
+        "recordSha256": "1ce42910b902f3df4d91c7c3c2f9b559bbe1c7991d178b214da296a89e7ee7ac"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "090df81c482b266ea36b159ea8d833eadec272715fca65b42d2f844785810440"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a19c90ac09ccafa6797c7a31a6a4249ed262f2d2dbadc7d530b802625ff05a2f",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 24,
+        "recordSha256": "224b6f8a54089c975c7d8640fe83056e7e6f41496df6fc137960b0d1f7e2fbab"
+      },
+      "context": {
+        "consumersSha256": "30d124965ebd5d790c3b3dff6a01aa66d7293eb52d57fac80e2b9ae56deb6a5c",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "aedbae045622ea912eeb3e25548c7626dca9cb2b4fc7a6c547caa66ab818f249"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dd048bb57c64c11bdd6833cf2834437cff8cbe66b074752b78aae4ac163ab490",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 25,
+        "recordSha256": "b40db0afe2303b165657ccc54e625b5318aa1e45f917b75ca35eafada9d2f606"
+      },
+      "context": {
+        "consumersSha256": "30d124965ebd5d790c3b3dff6a01aa66d7293eb52d57fac80e2b9ae56deb6a5c",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "48cf4d6895583d92f925d8242c2e938ce85b591a59d82106c9bd55a31ee5ee38"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "78a7e6c20c20d2fe1ce5e6027270b05ce0bc493e8b9dfc6052e4f98b18493563",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 26,
+        "recordSha256": "b0fbf8b59b3e50c4f0142908b6a8f43ecb73f3360bc944cfdd49bd7174a988a8"
+      },
+      "context": {
+        "consumersSha256": "30d124965ebd5d790c3b3dff6a01aa66d7293eb52d57fac80e2b9ae56deb6a5c",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "f1da45dd2d92c2ebbf1316fe8978def3ee4209d6d4ea3613a6890627c57a9f41"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "62675b86045f8c93e78d38cb72c954933016083d752fe684ce9beb700dd413b4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 27,
+        "recordSha256": "524a8918522fb5c227ef7202ae2077ab2d03d43131b3c88fad960f3021e908ab"
+      },
+      "context": {
+        "consumersSha256": "30d124965ebd5d790c3b3dff6a01aa66d7293eb52d57fac80e2b9ae56deb6a5c",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "6f6823b0cafa5df5c9914c3e9d02fda69dcdcd000ecf4b5eb75dd01d6c1fb31e"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "5237da9307f3be1c699352e817b59da07d1a12857bdacf3de4c1c2d142b035eb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 28,
+        "recordSha256": "f8e15b9b3bdb049bf2783d78c43069253f4dcdf9386c3707a82f34262eeac98f"
+      },
+      "context": {
+        "consumersSha256": "5327f292a78bfe6cc25c2a11e1e9144a6722a0f22f3cc7ab11bc4e15088f7858",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "2cb97a4093ec69bd6600454fecf492b69137d5d0f6ab7fec921b30a4288d53b2"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "5783717648677e823e3ed8762a49ba954ae8365b1b8bafe7000e5c81531a916a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 29,
+        "recordSha256": "ea38d2500a31785acef3a4992b36da60c3719aba8569ef3d074fd59559354024"
+      },
+      "context": {
+        "consumersSha256": "5327f292a78bfe6cc25c2a11e1e9144a6722a0f22f3cc7ab11bc4e15088f7858",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "1e0fcca522d70158c224c0a13941b7ac5dee7bed8914083e73df4b5b84cdf9a1"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "97bf499130e1d5b4efa1accc39949b6bd7d857437154af3383eba61b31f6e7a5",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 30,
+        "recordSha256": "c8875b8ec2c528165e0c1ad5de12bce684a926c554fba2ef35894b81f3db06b5"
+      },
+      "context": {
+        "consumersSha256": "5327f292a78bfe6cc25c2a11e1e9144a6722a0f22f3cc7ab11bc4e15088f7858",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "0ec2c278e10e000f65223527ed867d86bc37e26bea289cf52783bbd083447fb1"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "2d2c044479370a05344795f4e244a55502cac2f2554f5967ab6c837e105739ac",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 31,
+        "recordSha256": "4ce575d3a6ef174c44d5f9097d5e7fab5f0f4b807c1ff2178d69dd6c864aaf93"
+      },
+      "context": {
+        "consumersSha256": "5327f292a78bfe6cc25c2a11e1e9144a6722a0f22f3cc7ab11bc4e15088f7858",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "d662bd9cecb54fca80c504cc68393f836c69f01a8fdd9f1c4fe331f0248d6670"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "7300a486312af704621daddbffb21384af101e10db05db1cafa3050391aa35bd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 32,
+        "recordSha256": "f39d395bf49e0f4c410d787a654fc97c52f93cdab295b06dcf7f2b067ef89d8e"
+      },
+      "context": {
+        "consumersSha256": "b41d96346ed0ae2fb01520c81f0fb7b8a1e2a12bfe2007962a17a9afbc543f23",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "fe6f9ef54478a4313f8691435b33b087551f6ae264edf1b98eb5e8ff6f0f288b"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "547d688a13e8cf3ebb75bc75228296314e5e9351709f71c00d7d09493896fdf6",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 33,
+        "recordSha256": "32b6d0dee04625fae8b7a125c9ff9ac21f875262e43c0087d081608ed743be02"
+      },
+      "context": {
+        "consumersSha256": "b41d96346ed0ae2fb01520c81f0fb7b8a1e2a12bfe2007962a17a9afbc543f23",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "d8d56a0c6e2da923213d64a039abd4dc7b36a0b68d334117af6181c1472c3fac"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ebb49c4545622c6f9207e71a100eac5d20e2985147cd11780e33cbfdd94592d3",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 34,
+        "recordSha256": "3864fd621399954792d84d59b038f1a9bac99b2e663b0e8753f5e7fd24ceb67d"
+      },
+      "context": {
+        "consumersSha256": "b41d96346ed0ae2fb01520c81f0fb7b8a1e2a12bfe2007962a17a9afbc543f23",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "ebdb5666dbba4a4ae2ee68c9865cd11b0270633ef421f3b1501be9244b910e1f"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "00e466696604067233069e52918204e745225f39efb649b342babbb9dd8c5282",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 35,
+        "recordSha256": "99fbb0b6c590e808ed06c6a5656d15f41a3b9e1d3c032bc7421c0055f56943d3"
+      },
+      "context": {
+        "consumersSha256": "b41d96346ed0ae2fb01520c81f0fb7b8a1e2a12bfe2007962a17a9afbc543f23",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "dee602577adaf12c8532073ae727dce27eaa07314f213bd0e18f965ce940d0f0"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "c1d92f627e0bbf5e22f08d8e75144363bd85e3a1291fc6d8118e300d2401b407",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 36,
+        "recordSha256": "0c294456b2f66a0ff62f5d86dd3ac5bc4d8d146df5baa2ec4a21599364aab8c5"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "d1a115ba83a53f77fb8ae6fc2bcdffde76da10ec9ddb0260d4ac3642e38e63fa"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d98ca581ea80d0131d2e7bb5a3581055097814ab4432d118bf8fb95914743220",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 37,
+        "recordSha256": "2953c95d9570020bbcb36b1e26f644b747b688ffd2afc207ea03d323d580fe97"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "43fd6d5e6b959d895ce81c7fc431f081e022205dfa87aa14e2f962aa89d3a913"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "0220760158266010fdbc1c50c3a9ed2fcfb8077913883e690c200a3a7f7453d8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 38,
+        "recordSha256": "e3141b2bf8157412b35090151c3e6f130520e93fd0c4e18f69f811b2985ad3ad"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "336857dc52202cb96dbf24c78e5d9039e72af45b7f147084cbcc2a5817a5cac5"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "61a33d2c279059d007201016b91ff9616c6990c41f489ac375a76f9c75f6d951",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 39,
+        "recordSha256": "b7f09f18c8e65007e25a82c6ec716f0a7bec52fc9d48b00005d34661bfc28d8f"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "aceab37194655b144eda7ac55bac59491a0ff7308057d4f64dc6da06205a388a"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "953a4bd628915c0c51ba5f18f263efacc404baedd766f0df61ad747fbdb8e00a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 40,
+        "recordSha256": "4f648afa2c1ceeff8801a55c47df3ae1027f3172e553692eeec4836851109e8b"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "620d82b2d7465bf80e3a0a76422799fcdc43be2aaae9b56e36761a81a9b92364"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "41d5c5161395af7d1590bc761c536455d7e26ae7af8ef0151a5e3a6e0031a694",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 41,
+        "recordSha256": "1d5b003ea2aff1a77d9681b05281ecd102a73c9181bdc2102c6aa76aaf006e2f"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "8f1befa40bb6c0587ce17ab12e2f53cc3de428748a715639b4df682dc4ed011a"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "a19e1bb50a36d357ff356f53dfc94e6c56eeaeb070d2652045d37d969e2d2573",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 42,
+        "recordSha256": "70e0cf772b1ad48b6881afec025007cf67db92d9c5e151390acaec8d59f8f913"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "1763d6f8dfdb8b30a6b56b198ef55f528d808b721c362a2dad2b3f51ad8f5222"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e022888de152756fea63e7012abb584eba1a6c331a93c87f2a289f6000c830c7",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 43,
+        "recordSha256": "1031a97baa3d16e6aafc5884336e3c8b135572cbc73da07d4af02bfd662f6b3a"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "27211acf68e8dec4af520473cdbe582d0e287dab391e7538f62713da3fade68c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "ef0fe9fc276f919153b70a9508f687a408bd5a2a7bd975846e28b15ede98d1b1"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "8a8890650ccc9b24af787126d8c96be73e7ae81bdad44d60bc3c4c3ce818a77d",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 44,
+        "recordSha256": "f736cca717f9102cd5197a607aa75913fd1957cb30f0a7b55d61beb4a128ed34"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "2c994b9871f5ccb52d5904adbd3e94086e1e1f2abc54245534fa86c2d49bc7ef"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "f4af74d74623584259f8e2ac2f46b143033ef5ec97070530745bb0d041619a0a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 45,
+        "recordSha256": "86997b4e35fa7ef29147d5bc08bface8570a705639332673f690ec8d3a1645f2"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "9ff353b27388852fe02eece47cdc02255f2dc63d3117a306c451f845aea65c1b"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8ed064d92b9a6a8530628341eb5e890401696d6c51d3361e8e62b07f8a4ff3c8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 46,
+        "recordSha256": "d118ba78eb934b894e0cc80fbfd6f70d657bed5e4e06ae8f6275a41607ab00b8"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "c7e1780fd87fd3acf41e8797d86561080a80c1886af92f0c84ecaf18d1353244"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bb86bf2043ec29527e74c80423e4d71e9c29149d8a500043253c2f26fadd3b2e",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 47,
+        "recordSha256": "077979e93fd8c4042ecb082323a996fe26c4e0fb48670c2da4d3f1ebd05419bb"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "5063f3f852fe61e804e2922f23b5ce9ed29c1984b020e24d99f476629eb71600"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f08fcf22aeed99389bbb813a93a29dc893710e7746d22c21ecedc3399d599ada",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 48,
+        "recordSha256": "3abcba62eda1e212018453fc2774fca302af2c2edd2efae42cc5744f28878d67"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "47d490cc0f1db3010560490ae863b5b68fbf26f5df6eab6bccc978351be31601"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "1a01270d4265041e31089bd00626dddbd6588cfdf61012efbedb78730fa0b229",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 49,
+        "recordSha256": "88b1cbd57840bd007180a6081f00c1277f4ed73e30e6c7bdfa3bf494b9d3bd6d"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "d89843b7009a28503be9af3381cb456ad29bf9784ff4e73092c00822101bbde6"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8079d78e671a9b43f00086be89fac1192653dd592f5df85381412e2a21a3ef65",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 50,
+        "recordSha256": "5031ee5eeb72216a5f8dcf896dd51fca1a0a8905f6b895bc459329dff9bd1941"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "cf38fc5ec6d5241c5cc5cfbd5653c625ade05c3c5fca0b168ad7645e8a162077"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "20170908adc1a5a997be72685ea4d90eb6175916c6447bd78761bf791904261a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 51,
+        "recordSha256": "6eab027cff7571d64a03a83f917084598e6edce5bc47d9056913ee505373c50b"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "ee34f20759a23408937e7a3089206047abfa8ad22b225d47019ffeac1ab081e9"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "1333fb87b0703db9d73448f4da4e9e7ba3c71e6ec48c08abf8d08c95e88563a8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 52,
+        "recordSha256": "37ecac8844b21b6c14c2e9cca0c63ea9574ea4422198c50b87d48b49a089a7d6"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "6db5e1abd0973fd9a0e6beab808f9a59cc8492def77775615bd170008bc47af4"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "00ab9ae1923eee00fe1faaa8aa843b8c7f22e318e1a9ae886fd50ce023c5240a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 53,
+        "recordSha256": "2ac8f79e58fa4d12c9ae95c5de8487d9e0878df68597ea424248e2bad1b28326"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "c2beb2384d483de5d59cb20aca29007db50bd64885e6e085435b7965f3608cbe"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "cc5a8c96316758c30766312502900860b51fbbb33f2e9ee3409a648a1b715cca",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 54,
+        "recordSha256": "8ee07f7624306627439421dd13aedde844107a655b9bdf3f7ffbdad9982733d4"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "bdad152c294554af527ebbcc5a30222d37f62c18c768bf49cf09c9d7297cd350"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "797174266971e1267c3be0b4f1f69a169f8cb5b9afcfcbb667ad496d86d4a291",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 55,
+        "recordSha256": "151b692d1bb53410524d0aa512e23140de98e6742f7a953f6b65e8ced03b292d"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "637275745a3b70ced24a897920ec8b01f28852ae2f469e7daa3cb7e623a55845"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "abed6aa0ec238a5c32d289ecf435a2869377fe47aeed9c9a4d5c655147e40224",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 56,
+        "recordSha256": "c6d21a1c1154de6d735b62b4e4de97155dc4bd8c9f02b47f1f460097566d5551"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "2692de76b15806cb4dfcc1c36dfecfe1cc8c47f18610a9eec6d642c3a7bb88c7"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d4635d19f8420ccfeb2edd5da0c7f5600e605cd40de6a7bf5de0279a89d86425",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 57,
+        "recordSha256": "3dc586a6714a97ebf59ae98f79429bd965ac5fe4b769b5afcbe637e653580a3d"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "5dd20a6ef8472f57a3191b1eb399cad0142b190d75097036b3178df1078c387c"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "9553e71c9be53e961906d52114148672df053ed39ac2c0d298c9d519c745f200",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 58,
+        "recordSha256": "7008ecac82ae11aaa90d8441336d8b0687ba13775e8c94a93f18e5c1b7e5a096"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "75e7f556eabd143c63037c419e01daea924ad19b63352f1f87de76e2f03d86b8"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "51d0731a4dd9d64812483ccf774d00691beb1baece3a777dc5292546ba949dd4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 59,
+        "recordSha256": "6de9114984b18eebf3bd41633e0efc61fbe7e50a241d6374075ceae8b1754751"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "961d0c19025db580f7d20189400395638c28d742aa371d7eddb8b246470dc4c3"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "0cff883b3a5490101471105f8973a2924bdb0f54e99d69ad252e3f48e343c38b",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 60,
+        "recordSha256": "a7df49955cef1e9ba6651251a4387a5dc41f8adee1a5b2a16d5660a9a6eb2eaa"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "a0312ca64f77d44b49e40156dbbab7d61f518ef8b1563bc5b4c349e61376962f"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "9ace80bab5f4e8a282e2ee451d77888028cfc9340f8f54f42b21662cdee625dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 61,
+        "recordSha256": "a36dd9a0720e6f1830f4dc97531f1948de48adf450f517d426c5ac4261a3d5b4"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "c0d42bdc196e25d24a584300699e0b0dd68e9192edba508cce80d703484b5d58"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "dcb643b8b904678b62241386ebc68f79fc5d74fb7e07b613cfa579ae79d22e85",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 62,
+        "recordSha256": "b59d47a2e055dad2fabb4afb74d8ca75413443336ee37c6f13603a2aca617352"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "4fd7d12f980a05d8440329ff68b7ee65731ea85066bff680b95ba1b58f2cb5a7"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "91ac49be7647d0d6c2ef07d4f375e541345451177b080a7192bae58ce13aba2a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 63,
+        "recordSha256": "8641fd885d06e0c4f60caa2bfc9d7b3f280cb6c872d8a5c1cbe94b0ad5dfec71"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "6c75ebebeed1112f279a3f71659c91825e76bfea4d20a6ea9c16472cc3e1e59d"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "ae2e37491733c8c13b00bdd9f87efb23a62d14842e41558163c6df2e30e62ddb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 64,
+        "recordSha256": "4d64efacb9b100035ed024cc509c435c8197d74ca1d5f5c0cd98f22698d8e224"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "96cdc5ed9e2ee11ab76c6b98554a39dfd57d1f044429aed13da0968c535850db"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "29362c5886ee96fe7c7c93533aaf97fec74fc1e07f70c89f903226eeb3918b30",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 65,
+        "recordSha256": "e533e30d5307c46889fe3daee7d0ebd20568d203702830f474ab14f19560d1c2"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "26d53fbfcbe7410b84b674441d07946c77060a9377c3e2f0bdaa68ab10f1ba4f"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5f2114af16e17f896c810237368055364f2befcc13c1cbf6ef9dcdbeb0bd0739",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 66,
+        "recordSha256": "1f1c10456be957a3bc646ec06dfb4e50e757b8940f4587e321ab48a1e43cd8f8"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "f4e84db48b78259510ae2a7280c960756fdcef0ea0f8b144bd5b19923277defc"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bee3b692cf3f1c92d877c0b23f1dd1385b43e4989df229099dedac5f4b54d8a4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 67,
+        "recordSha256": "6a5f08d2ad9995a29190eb88eeac763dde63f3ffb327117d8e7fa973d62710c9"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "9570713b8c3149bbf47f0d54f63b552894021c2469c3f2dfa8ddce24404b8725"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected unchanged four-locale wording and privacy/account controls integration. Existing upload consent, saved-result recovery, preference, diagnostic and explicit first-chapter controls retain their meaning; hosted AI now additionally requires current independent permission. This renews only inspected context for these 17 keys; it does not renew unrelated historical drift or claim human/browser acceptance.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "0bd9d5a0ae6eb2c31f520b6a49be2a5938ed87bc1f59a996ac7211dc968f3f6f"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4609b0616167b8bfb230c372f76384b8ebccb28fe9db7e575ef2ce747c9aa5ab",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 68,
+        "recordSha256": "750194094b12836f5541646e3a1963d1f1e18fbaf7d1774d34dbfc4b506d9aff"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected reader.js translation event adoption, reader-translation.js hasDualDrafts path, translation-state.mjs saved-result view and library-service.mjs validated dual-draft persistence after the new permission check. The four locale notices describe available saved variants, not a fresh generation or payment success; reading saved results remains allowed after AI revocation.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "a7b670023b6325248781e530089c1d474e5483fa1be81ad2eb5a4a8ff4a1851d"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dabad8bfa83aa29da790300f60058ba9d4a45f2bf522990473125f8d4a5813fd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 69,
+        "recordSha256": "76b15aed34af043de03c4f8d05ec2dbca487a6f86d22481c0d8290178b0900f6"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected reader.js translation event adoption, reader-translation.js hasDualDrafts path, translation-state.mjs saved-result view and library-service.mjs validated dual-draft persistence after the new permission check. The four locale notices describe available saved variants, not a fresh generation or payment success; reading saved results remains allowed after AI revocation.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "3730162708b8860cf37626af706061c6e26808c383256662e80c16a6b23eb6f3"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "6b0afaa76c25009a592c3c49f34c2f836a5bea8cc36ac86a7105cc7898f081e9",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 70,
+        "recordSha256": "756877a8d718d9e0bd9ef7dcd6575f3af8d19b856d1bff46e231d943b9e1fd8a"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected reader.js translation event adoption, reader-translation.js hasDualDrafts path, translation-state.mjs saved-result view and library-service.mjs validated dual-draft persistence after the new permission check. The four locale notices describe available saved variants, not a fresh generation or payment success; reading saved results remains allowed after AI revocation.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "18a1aae1b351575587b476a309aab3dbffcd3e40249a82d812ca087b3e54e2d3"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e93a40d88cca001b51ae5df4f9ff16b0a46f926d4a480f90739eb0b162e47beb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 71,
+        "recordSha256": "d6bd61b0dad6f3a9612eb7a26d302df1ac6a8eb772a53fd1a4034b5005aa22ca"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected reader.js translation event adoption, reader-translation.js hasDualDrafts path, translation-state.mjs saved-result view and library-service.mjs validated dual-draft persistence after the new permission check. The four locale notices describe available saved variants, not a fresh generation or payment success; reading saved results remains allowed after AI revocation.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "a0c737f65cad14ee891c5836cb6eb81c085e58b1e46a3eec0b657b93031a3edf"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "888cfef4d3f4c79be90c4fe844735a28be3682285f7270444ec8a46ed066d631",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 72,
+        "recordSha256": "e6271fd59b1570f1143d8132ee91048f94598b8088e89a882ca3ceefd1352c80"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the reader.js reveal=false announcement for earlier passages, translation-state.mjs completion and library-service.mjs dual-draft validation and persistence after permission checks. All four locale messages describe a confirmed saved earlier-passage result, without implying the currently selected passage changed or revoked permission was granted.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "785fb7ff00399c5c29224504e4ca1c648342568464c3cc65970d058fc6fa5777"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "b1e7406cb7561a38727b5660cbee90007a884f1429f101d779e0d0303cf2faf6",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 73,
+        "recordSha256": "03130e6ce3f269784b2e69987d287021a3772eb087f56a995c6e73c3d90433bb"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the reader.js reveal=false announcement for earlier passages, translation-state.mjs completion and library-service.mjs dual-draft validation and persistence after permission checks. All four locale messages describe a confirmed saved earlier-passage result, without implying the currently selected passage changed or revoked permission was granted.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "0ec67ed0ad68627cb28aad7d220cfa84175fb70d1e7f8c7ee69e9a83342b7630"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "b9df28587ba25053169f755306864118cba234ba634ef7436d8ddad683b3a1ed",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 74,
+        "recordSha256": "a388f4ee596d3d284ba1645150c806a898b53cf787c8eacd49245d0c531027b4"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the reader.js reveal=false announcement for earlier passages, translation-state.mjs completion and library-service.mjs dual-draft validation and persistence after permission checks. All four locale messages describe a confirmed saved earlier-passage result, without implying the currently selected passage changed or revoked permission was granted.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "51f62a9e1eb80644e457beab574b1b0bdf160723a0051fe876ad3a2d509bace6"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "3b1d8c1459d16b06e76baf4a06b9209e2eab9d0783980be71d2a7266867cec9b",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 75,
+        "recordSha256": "95851c38e2a03d7561ef30c8caeef2c9c1c08f588fc9ac9eb74eb4603ef6a48b"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected the reader.js reveal=false announcement for earlier passages, translation-state.mjs completion and library-service.mjs dual-draft validation and persistence after permission checks. All four locale messages describe a confirmed saved earlier-passage result, without implying the currently selected passage changed or revoked permission was granted.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "f5436a3b3f4187f2db262ec8eed1a2204dfde380c1711b4182844ba8d4ce1b79"
+    },
+    {
+      "key": "translation.scopeBrief",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "7e3ebec15bf606e2d7196eb7c953e68888d2b53ceb5349cad86f8caaccfd4e71",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 76,
+        "recordSha256": "19c29905703b07df0a62570dc9864658beb2f307660778d36ceb077783128495"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "passage translation action",
+        "trigger": "before explicit translation",
+        "classifications": [
+          "A",
+          "B",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected library-service.mjs current/previous/next original-only translationContext, size limits and separate literal/interpretive draft persistence; new permission checks precede provider work. All four locale scope messages remain accurate for explicit passage translation: no private notes and one neighboring passage on either side. This is not a grant for automatic translation or ordinary chat.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "a28f361819f8ac27d4440b204fbd5e99d23da358c4277056b30dc188a27fc49b"
+    },
+    {
+      "key": "translation.scopeBrief",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "97e3aeb2eb046badc7c81a8bd2b1efda4fbff93c455d0a72ccdc2d2357200a27",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 77,
+        "recordSha256": "91efec10c3a714275bec4b390011810d80fb359bc911f69ef88edef3bc975611"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "passage translation action",
+        "trigger": "before explicit translation",
+        "classifications": [
+          "A",
+          "B",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected library-service.mjs current/previous/next original-only translationContext, size limits and separate literal/interpretive draft persistence; new permission checks precede provider work. All four locale scope messages remain accurate for explicit passage translation: no private notes and one neighboring passage on either side. This is not a grant for automatic translation or ordinary chat.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "9898f471ae8719df91a96b883d4f22f0d7f6f70f49c076e6b6848a8d4989f85b"
+    },
+    {
+      "key": "translation.scopeBrief",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "f3b61080c776e2f4fa57029cf8536f256c75030f10c9e34dd497081c7ae800ed",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 78,
+        "recordSha256": "e72fad9d2c206bc9b0ecd8eb254b96d7ead1cb0e6337d5556b96f4735869bcc3"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "passage translation action",
+        "trigger": "before explicit translation",
+        "classifications": [
+          "A",
+          "B",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected library-service.mjs current/previous/next original-only translationContext, size limits and separate literal/interpretive draft persistence; new permission checks precede provider work. All four locale scope messages remain accurate for explicit passage translation: no private notes and one neighboring passage on either side. This is not a grant for automatic translation or ordinary chat.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "211f70ef6ea6463f89d4d723319f0b3d685840b35db7d5a5772021eb7e01071b"
+    },
+    {
+      "key": "translation.scopeBrief",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "236b1d8a19e15fc414bb4cabcaac2de524d087eb71a3a1a8c1ec0730a2b8aba5",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-privacy-web/copy-decisions.json",
+        "index": 79,
+        "recordSha256": "94bb88847a486cd292349ce32e3f7fba726d13ab8137e7f8c0885598710d94f8"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "5b178363c2c7b4a478dd7d33d582c49934f0329f581b6a4595ec77e8d7ed0f25"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "passage translation action",
+        "trigger": "before explicit translation",
+        "classifications": [
+          "A",
+          "B",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Inspected library-service.mjs current/previous/next original-only translationContext, size limits and separate literal/interpretive draft persistence; new permission checks precede provider work. All four locale scope messages remain accurate for explicit passage translation: no private notes and one neighboring passage on either side. This is not a grant for automatic translation or ordinary chat.",
+        "exposure": "Agent source review of four-locale unchanged copy and precise saved-result/provider boundary; no browser or human acceptance inferred"
+      },
+      "supersedesSha256": "953adc0383b53ef2eca5b8ea4ebb03077073d78defa009bb319c73208c3452bb"
     }
   ]
 }

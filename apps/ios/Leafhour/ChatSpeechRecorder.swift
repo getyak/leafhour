@@ -179,7 +179,7 @@ final class ChatSpeechRecorder {
             try audioLease?.activate(category: .playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
             let engine = AVAudioEngine(), request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true; request.addsPunctuation = true
-            request.requiresOnDeviceRecognition = recognizer?.supportsOnDeviceRecognition == true
+            request.requiresOnDeviceRecognition = true
             request.taskHint = .dictation
             request.contextualStrings = VoiceRecognitionSettings.contextualStrings(contextualStrings)
             let input = engine.inputNode, format = input.outputFormat(forBus: 0)
@@ -187,7 +187,7 @@ final class ChatSpeechRecorder {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-voice-" + marker.uuidString + ".caf")
             let file = try AVAudioFile(forWriting: url, settings: format.settings)
             let meter = VoiceInputLevelMeter(), finalizer = VoiceRecognitionFinalizer()
-            let previewRequest = authorization == .authorized && recognizer?.isAvailable == true ? request : nil
+            let previewRequest = authorization == .authorized && recognizer?.isAvailable == true && recognizer?.supportsOnDeviceRecognition == true ? request : nil
             self.engine = engine; self.request = previewRequest; self.file = file; self.url = url
             self.inputMeter = meter; self.finalizer = finalizer
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
@@ -208,7 +208,7 @@ final class ChatSpeechRecorder {
             started = Date(); startedAt = started; preparing = false; recording = true
             // Cloud capture never asks for or waits on Speech permission. An
             // already-authorized Apple recognizer may provide provisional text.
-            if authorization == .authorized, let recognizer, recognizer.isAvailable {
+            if authorization == .authorized, let recognizer, recognizer.isAvailable, recognizer.supportsOnDeviceRecognition {
                 task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
                     Task { @MainActor in
                         guard let self, self.identity == marker else { return }
@@ -303,8 +303,8 @@ final class ChatSpeechRecorder {
         let preferred = Locale.preferredLanguages + Bundle.main.preferredLocalizations
         guard let locale = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferred,
                   supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
-              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable else {
-            throw LibraryError.invalid("系统语音识别暂不可用，原录音已保留。")
+              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
+            throw LibraryError.invalid("本机语音识别暂不可用，原录音已保留；可稍后重试云端转录。")
         }
         return try await ChatAppleFileTranscription().recognize(original, with: recognizer)
     }
@@ -324,7 +324,7 @@ final class ChatSpeechRecorder {
                 waiter = continuation
                 let request = SFSpeechURLRecognitionRequest(url: original)
                 request.shouldReportPartialResults = false; request.addsPunctuation = true
-                request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition; request.taskHint = .dictation
+                request.requiresOnDeviceRecognition = true; request.taskHint = .dictation
                 task = recognizer.recognitionTask(with: request) { [weak self] result, error in
                     Task { @MainActor in
                         if let result, result.isFinal {

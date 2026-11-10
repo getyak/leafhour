@@ -1,3 +1,8 @@
+import {createWebSearch} from './reading-agent-search.mjs';
+import {createAccountPrivacy,aiRequestScopes} from './account-privacy.mjs';
+import {createAccountDeletion} from './account-deletion.mjs';
+import {createLockedJsonStore} from './locked-json-store.mjs';
+import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {LOCAL_CHAT_ID} from './local-reader-chat.mjs';
 import {sendStaticAudio} from './static-audio.mjs';
 import {sessionCookie,sessionClient} from './auth-session-policy.mjs';
@@ -103,25 +108,33 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const statisticsOnly=billing.usagePolicy==='beta';
   const sponsored=(user,feature,execute,maxCostUsd=.015)=>(user?.id&&(billing.enabled||statisticsOnly))?withProviderMeter({ownerId:user?.id,feature,funding:statisticsOnly?'beta':'sponsored',...(!statisticsOnly?{maxCostUsd}:{}),record:facts=>billing.recordProviderCall(facts)},execute):execute();
   const auth=authService||await createEmailAuth({dataDir:path.join(dataDir,'auth'),sendCode:sendCode===undefined?await smtpSender():sendCode});
+  const privacyStore=dataStore||createLockedJsonStore({dataDir:path.join(dataDir,'privacy')});
+  const accountDeletion=createAccountDeletion({store:privacyStore});
+  // A local self-hosted instance supplies its own model configuration; the
+  // official hosted instance always requires recorded end-user permission.
+  const privacy=createAccountPrivacy({store:privacyStore,deletion:{view:user=>user.kind==='local'?null:accountDeletion.view(user)},required:!!publicOrigin||env.VERCEL==='1'});
+  const privateFunction=(value,scope='readingAI')=>privacy.guard(value,scope);
+  const privateSpeech=value=>privacy.provider(value,{synthesize:'speech'});
   let bookAudio=null,bookAudioPreferences=null,bookAudioImports=null;
-  const library=await createLibraryService({captureBookAudioImport:async(owner,book)=>bookAudioImports?bookAudioImports.capture(owner,book):{eligible:false},onBookImported:async(owner,book)=>{
+  const library=await createLibraryService({authorizeGeneration:user=>privacy.assert(user,'readingAI'),captureBookAudioImport:async(owner,book)=>bookAudioImports&&(!publicOrigin||(await privacy.view(owner)).grants.speech)?bookAudioImports.capture(owner,book):{eligible:false},onBookImported:async(owner,book)=>{
     if(!bookAudioImports)return {queued:false,reason:'not_configured'};
+    if(publicOrigin&&(!(await privacy.view(owner)).grants.speech||(await accountDeletion.view(owner))))return {queued:false,reason:'consent_required'};
     const result=await bookAudioImports.enqueue(owner,book);if(result.queued)ingestionRunner.tick();return result;
-  },statisticsOnly,dataDir:path.join(dataDir,'library'),catalogDir,documentExtractor,documentMetadata,translator:translator===undefined?createTranslator(env):translator,dataStore,coverGenerator:coverGenerator===undefined?createCoverGenerator(env):coverGenerator,schedule});
+  },statisticsOnly,dataDir:path.join(dataDir,'library'),catalogDir,documentExtractor,documentMetadata,translator:privateFunction(translator===undefined?createTranslator(env):translator),dataStore,coverGenerator:privateFunction(coverGenerator===undefined?createCoverGenerator(env):coverGenerator),schedule});
   const personSeeds=catalogDir===null?[]:await loadPeopleSeeds();
   const publicBookIds=(await library.list(null)).map(book=>book.bookId);
   const people=createPeopleService({dataDir:path.join(dataDir,'library'),dataStore,seeds:personSeeds,publicBookIds});
   const peopleRoutes=createPeopleRoutes({people});
   const peopleFunding=createPeopleFunding({store:people.store,statisticsOnly});
-  const peopleGeneration=createPeopleGeneration({people,generator:personGenerator===undefined?createPersonGenerator({env,validateRecord:people.validateRecord,publicBookIds}):personGenerator,search:searchPeople,sourceReaderFor:(_user,person)=>createSourceReader({sources:person.sources}),store:people.store,schedule,authorize:async(user,{personId})=>{await people.get(user,personId);return true;},fund:peopleFunding.fund});
+  const peopleGeneration=createPeopleGeneration({people,generator:privateFunction(personGenerator===undefined?createPersonGenerator({env,validateRecord:people.validateRecord,publicBookIds}):personGenerator),search:searchPeople,sourceReaderFor:(_user,person)=>createSourceReader({sources:person.sources}),store:people.store,schedule,authorize:async(user,{personId})=>{await people.get(user,personId);return true;},fund:peopleFunding.fund});
   const peopleRuntimeRoutes=createPeopleRuntimeRoutes({people,generation:peopleGeneration,auth,funding:peopleFunding});
   const peopleGrants=createPeopleGrants({store:people.store,people});
-  const provider=paddleProvider===undefined?createPaddleProvider({env}):paddleProvider;
+  const provider=privacy.provider(paddleProvider===undefined?createPaddleProvider({env}):paddleProvider,{submit:'readingAI'});
   const ingestionStore=dataStore||createIngestionStorage({dataDir:path.join(dataDir,'ingestion')});
   bookAudioPreferences=createBookAudioPreferences({store:ingestionStore});
   const observability=createObservability({dataDir:path.join(dataDir,'library'),dataStore,env,schedule});
   const domainOutcome=(user,event,context)=>{const work=observability.event(user,event.name,event.properties,context).catch(()=>false);try{schedule(work);}catch{}};
-  const ingestion=createBookIngestion({statisticsOnly,store:ingestionStore,library,provider,documentExtractor,documentMetadata,pdfProcessor,onOutcome:domainOutcome});
+  const ingestion=createBookIngestion({statisticsOnly,store:ingestionStore,library,provider,documentExtractor,documentMetadata,pdfProcessor,authorizeGeneration:user=>privacy.assert(user,'readingAI'),onOutcome:domainOutcome});
   const ingestionUpload=createIngestionUpload({store:ingestionStore,ingestion});
   const ingestionRunner=createIngestionRunner({store:ingestionStore,ingestion,schedule,env,publicOrigin:dataStore?publicOrigin:null,backgroundTick:async()=>{await bookAudioImports?.tick();return bookAudio?.tick();},hasBackgroundWork:async()=>!!(await bookAudioImports?.hasPending()||await bookAudio?.hasPending()),backgroundNextAt:async()=>{const rows=await Promise.all([bookAudioImports?.nextWakeAt(),bookAudio?.nextWakeAt()]);const times=rows.filter(x=>Number.isFinite(x));return times.length?Math.min(...times):null;}});
   const profile=createAccountProfile({dataDir:path.join(dataDir,'library'),dataStore});
@@ -129,7 +142,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   // owner record beside the profile; it never touches reading language/mode.
   const uiPreferences=createAccountUiPreferences({dataDir:path.join(dataDir,'library'),dataStore});
   const gifts=createBookGifts({library,dataDir:path.join(dataDir,'library'),dataStore,getProfile:profile.get});
-  const giftQuotes=createGiftQuoteService({library,gifts,generator:giftQuoteGenerator,env,onDiagnostic:env.VERCEL==='1'?event=>console.warn(JSON.stringify(event)):undefined});
+  const giftQuotes=createGiftQuoteService({library,gifts,generator:privateFunction(giftQuoteGenerator),authorizeGeneration:user=>privacy.assert(user,'readingAI'),env,onDiagnostic:env.VERCEL==='1'?event=>console.warn(JSON.stringify(event)):undefined});
   const visibleUser=async user=>user?{id:user.id,email:user.email||null,kind:user.kind,...await profile.get(user)}:null;
   async function shelfView(user,rows){
     for(let attempt=0;attempt<3;attempt++){
@@ -138,14 +151,14 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     throw fail('书架正在另一处更新，请稍后刷新',409);
   }
-  const readingWorkspace=createReadingWorkspaceService({library,dataDir:path.join(dataDir,'library'),dataStore,env,generator:notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator});
-  const readingGenerator=chatGenerator===undefined?createReaderChatGenerator():chatGenerator;
-  const readingGuides=createReadingGuideService({dataDir:path.join(dataDir,'library','reading-guides'),dataStore,library,generator:readingGuideGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createReadingGuideGenerator}):readingGuideGenerator});
-  const bookIntroductions=createBookIntroductionService({library,generator:introductionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createIntroductionGenerator}):introductionGenerator});
-  const proactiveGenerator=companionGenerator===undefined?createReaderChatGenerator({makeGenerator:createCompanionGenerator}):companionGenerator;
-  const voice=createChatVoice({store:ingestionStore,transcriber:voiceTranscriber===undefined?createDoubaoTranscriber({env}):voiceTranscriber});
+  const readingWorkspace=createReadingWorkspaceService({library,dataDir:path.join(dataDir,'library'),dataStore,env,generator:privateFunction(notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator)});
+  const readingGenerator=privateFunction(chatGenerator===undefined?createReaderChatGenerator({env}):chatGenerator);
+  const readingGuides=createReadingGuideService({dataDir:path.join(dataDir,'library','reading-guides'),dataStore,library,generator:privateFunction(readingGuideGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createReadingGuideGenerator}):readingGuideGenerator)});
+  const bookIntroductions=createBookIntroductionService({library,generator:privateFunction(introductionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createIntroductionGenerator}):introductionGenerator)});
+  const proactiveGenerator=privateFunction(companionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createCompanionGenerator}):companionGenerator);
+  const voice=createChatVoice({store:ingestionStore,transcriber:privateFunction(voiceTranscriber===undefined?createDoubaoTranscriber({env}):voiceTranscriber,'transcription')});
   const chatImages=createChatImages({store:ingestionStore,env});
-  const chat=await createReaderChatService({statisticsOnly,generateImage:chatImages.available?((user,id,args,options)=>chatImages.generate(user,id,args,options)):null,exportImage:chatImages.exportImage,restoreImage:chatImages.restoreImage,searchWeb:agentSearchWeb,companionGenerator:proactiveGenerator,library,people,dataDir:path.join(dataDir,'library'),dataStore,generator:readingGenerator,resolveGuide:readingGuides.resolveReference,conversationTimeoutMs:chatRuntimeTimeout(env)+30000,validateVoice:(user,receipt)=>voice.validate(user,receipt),exportVoice:(user,receipt)=>voice.exportVoice(user,receipt),restoreVoice:(user,asset,options)=>voice.restoreVoice(user,asset,options),annotationGenerator:annotationGenerator===undefined?createReaderAnnotationGenerator({env}):annotationGenerator,onError:(error,context)=>readingGenerator?.reportFailure?.(error,context),onCompanionOutcome:domainOutcome});
+  const chat=await createReaderChatService({statisticsOnly,generateImage:chatImages.available?(async(user,id,args,options)=>{await privacy.assert(user,'readingAI');return chatImages.generate(user,id,args,options);}):null,exportImage:chatImages.exportImage,restoreImage:chatImages.restoreImage,searchWeb:agentSearchWeb,companionGenerator:proactiveGenerator,library,people,dataDir:path.join(dataDir,'library'),dataStore,generator:readingGenerator,resolveGuide:readingGuides.resolveReference,conversationTimeoutMs:chatRuntimeTimeout(env)+30000,validateVoice:(user,receipt)=>voice.validate(user,receipt),exportVoice:(user,receipt)=>voice.exportVoice(user,receipt),restoreVoice:(user,asset,options)=>voice.restoreVoice(user,asset,options),annotationGenerator:privateFunction(annotationGenerator===undefined?createReaderAnnotationGenerator({env}):annotationGenerator),onError:(error,context)=>readingGenerator?.reportFailure?.(error,context),onCompanionOutcome:domainOutcome});
   const creditGate=createCreditGate({billing,library,chat,record:facts=>billing.recordProviderCall(facts)});
   const billingRoutes=createBillingRoutes({billing,publicOrigin,gate:creditGate,verifyEmail:({req})=>typeof auth.emailVerifiedFor==='function'?auth.emailVerifiedFor(cookieToken(req)):false});
   // One quiet daily companion plan per account; no schedule, model job or
@@ -157,13 +170,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   let legacyBook=null;
   const audioLibrary={getBook:(owner,id)=>owner?.id==='legacy-local'&&legacyBook?.bookId===id?Promise.resolve(legacyBook):library.getBook(owner,id)};
   const durableAudio=dataStore&&['read','mutate','putBlob','blob'].every(k=>typeof dataStore[k]==='function');
-  const audio=durableAudio||allowLocal&&!publicOrigin&&!dataStore?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,speechProvider:speechProvider===undefined?createNaturalSpeechProvider({env}):speechProvider,dialogueGenerator:dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator,schedule,durable:!!durableAudio,env}):null;
+  const audio=durableAudio||allowLocal&&!publicOrigin&&!dataStore?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,speechProvider:privateSpeech(speechProvider===undefined?createNaturalSpeechProvider({env}):speechProvider),dialogueGenerator:privateFunction(dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator),schedule,durable:!!durableAudio,env}):null;
   const audioCatalog=await createAudioCatalogLoader({library,catalogDir});
   const bookAudioStore=audio?await createBookAudioStorage({dataDir:path.join(dataDir,'book-audio'),dataStore:durableAudio?dataStore:null}):null;
   const bookAudioBudget=bookAudioStore?await createAudioStore({dataStore:bookAudioStore,statisticsOnly:false}):null;
-  bookAudio=audio?createBookAudioService({recordProviderCall:facts=>billing.recordProviderCall(facts),store:bookAudioStore,reserveGeneration:(ownerId,requestId,options)=>bookAudioBudget.reserveGeneration(ownerId,requestId,options),getBook:audioLibrary.getBook,getCatalogBook:audioCatalog,provider:bookAudioProvider||createBookAudioProvider({env}),schedule:work=>{const waking=Promise.resolve(work).catch(()=>{}).then(()=>ingestionRunner.tick());try{schedule(waking);}catch{}}}):null;
+  bookAudio=audio?createBookAudioService({authorizeGeneration:owner=>privacy.assert(owner,'speech'),recordProviderCall:facts=>billing.recordProviderCall(facts),store:bookAudioStore,reserveGeneration:(ownerId,requestId,options)=>bookAudioBudget.reserveGeneration(ownerId,requestId,options),getBook:audioLibrary.getBook,getCatalogBook:audioCatalog,provider:privateSpeech(bookAudioProvider||createBookAudioProvider({env})),schedule:work=>{const waking=Promise.resolve(work).catch(()=>{}).then(()=>ingestionRunner.tick());try{schedule(waking);}catch{}}}):null;
   bookAudioImports=bookAudio?createBookAudioImports({store:bookAudioStore,service:bookAudio,getBook:audioLibrary.getBook,preferences:bookAudioPreferences}):null;
-  const audioRoutes=createAudioRoutes({audio,bookAudio,library:audioLibrary,guideGenerator:guideGenerator===undefined?createGuideGenerator({env}):guideGenerator});
+  const audioRoutes=createAudioRoutes({audio,bookAudio,library:audioLibrary,guideGenerator:privateFunction(guideGenerator===undefined?createGuideGenerator({env}):guideGenerator)});
   async function handleRequest({req,res,url,send,requestState}){
     // Keep the JSON contract for native clients while streaming large histories
     // past the hosted buffered-response envelope. Buffer slices preserve UTF-8.
@@ -236,6 +249,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     for(const file of ['library-arrival.mjs','library-arrival-state.mjs','library-arrival.css','library-transfer-limits.mjs'])files['/'+file]=file;
     for(const file of ['home-atmosphere.css','home-atmosphere.mjs','brand-assets/sunlit-room.webp','brand-assets/foliage-canopy.webp'])files['/'+file]=file;
     files['/reading-session-record.mjs']='reading-session-record.mjs';
+    files['/account-privacy.mjs']='account-privacy.mjs';
     for(const file of ['reading-time-policy.mjs','reading-manual.mjs','reading-manual-ui.mjs'])files['/'+file]=file;
     files['/auth-session-activity.mjs']='auth-session-activity.mjs';
     files['/reading-toolbar.mjs']='reading-toolbar.mjs';
@@ -347,7 +361,23 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(!user?.id||user.is_anonymous)throw fail('请先进入自己的书房',401);
       if(req.headers['x-reader-owner']!==user.id){res.setHeader('X-Reader-Session-Changed','1');throw fail('请重新核对当前书房账户，原录音仍保留',409);}
     }
-    const body=req.method==='POST'?await jsonBody(req,transcriptionRequest?MAX_TRANSCRIPTION_BODY_BYTES:p.startsWith('/api/account/mcp-connectors')?65536:p==='/api/library/reading-guide'?24576:p==='/api/library/upload'?Math.ceil(MAX_FILE_BYTES/3)*4+4096:p==='/api/library/chat'||p.startsWith('/api/library/chat/')||p==='/api/library/local-chat'||p.startsWith('/api/library/local-chat/')||/^\/api\/library\/books\/[^/]+\/chat$/.test(p)?4*1024*1024:p==='/api/library/notebook-workspace/analyze'?32768:p==='/api/library/notebook-workspace/import'?3*1024*1024:p==='/api/library/notebook-workspace'?16384:p.startsWith('/api/people')?1024*1024:p.startsWith('/api/billing/')?4*1024*1024:p==='/api/account/observability/events'?16*1024:p==='/api/account/observability'?1024:p==='/api/account/ui-preferences'?4*1024:['/api/account/reading-preferences','/api/account/preference-memory'].includes(p)?8*1024:p.startsWith('/api/library/daily-reading')||p.startsWith('/api/agent/daily-')?8*1024:p.startsWith('/api/auth/')||p.startsWith('/api/book-gifts/')||p.endsWith('/introduction')?4096:p.startsWith('/api/library/restore/')?2*1024*1024:p==='/api/account/profile'?160*1024:p.endsWith('/audio/import')||p.endsWith('/audio/validate')?32*1024*1024:['/api/library/import','/api/library/validate'].includes(p)?200*1024*1024:29*1024*1024):null;
+    const body=req.method==='POST'?await jsonBody(req,transcriptionRequest?MAX_TRANSCRIPTION_BODY_BYTES:['/api/account/privacy','/api/account/deletion'].includes(p)?4096:p.startsWith('/api/account/mcp-connectors')?65536:p==='/api/library/reading-guide'?24576:p==='/api/library/upload'?Math.ceil(MAX_FILE_BYTES/3)*4+4096:p==='/api/library/chat'||p.startsWith('/api/library/chat/')||p==='/api/library/local-chat'||p.startsWith('/api/library/local-chat/')||/^\/api\/library\/books\/[^/]+\/chat$/.test(p)?4*1024*1024:p==='/api/library/notebook-workspace/analyze'?32768:p==='/api/library/notebook-workspace/import'?3*1024*1024:p==='/api/library/notebook-workspace'?16384:p.startsWith('/api/people')?1024*1024:p.startsWith('/api/billing/')?4*1024*1024:p==='/api/account/observability/events'?16*1024:p==='/api/account/observability'?1024:p==='/api/account/ui-preferences'?4*1024:['/api/account/reading-preferences','/api/account/preference-memory'].includes(p)?8*1024:p.startsWith('/api/library/daily-reading')||p.startsWith('/api/agent/daily-')?8*1024:p.startsWith('/api/auth/')||p.startsWith('/api/book-gifts/')||p.endsWith('/introduction')?4096:p.startsWith('/api/library/restore/')?2*1024*1024:p==='/api/account/profile'?160*1024:p.endsWith('/audio/import')||p.endsWith('/audio/validate')?32*1024*1024:['/api/library/import','/api/library/validate'].includes(p)?200*1024*1024:29*1024*1024):null;
+    if(p==='/api/account/privacy'||p==='/api/account/deletion'){
+      res.setHeader('Cache-Control','private, no-store');
+      if(!user?.id||user.is_anonymous)throw fail('请先登录自己的书房',401);
+      if(req.method==='POST'&&req.headers['x-reader-owner']!==user.id)throw fail('账户已切换，请重新进入书房',409);
+      if(p==='/api/account/privacy'){
+        if(req.method==='GET')send(200,await privacy.view(user));
+        else if(req.method==='POST')send(200,await privacy.save(user,body));
+        else throw fail('不支持这个请求',405);
+      }else{
+        if(req.method==='GET')send(200,await accountDeletion.view(user));
+        else if(req.method==='POST')send(202,await accountDeletion.request(user,body));
+        else throw fail('不支持这个请求',405);
+      }
+      return true;
+    }
+    for(const scope of aiRequestScopes(req.method,p,body))await privacy.assert(user,scope);
     if(p==='/api/billing/account'&&user)await creditGate.recover(user);
     if(await billingRoutes.handle({req,res,url,user,body,send}))return true;
     const chatImageRoute=p.match(/^\/api\/library\/chat-images\/([a-f0-9-]{36})$/);
@@ -370,7 +400,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       else if(req.method==='POST'&&action==='complete')send(200,await voice.complete(user,id));
       else if(req.method==='POST'&&action==='transcription'){
         const authorize=async()=>{const active=(await auth.userFor(token))?.id===user.id;if(!active)res.setHeader('X-Reader-Session-Changed','1');return active;};
-        res.setHeader('Cache-Control','private, no-store');send(200,await voice.transcribe(user,id,body,{authorize}));
+        res.setHeader('Cache-Control','private, no-store');send(200,await withBackendExecutionAuthority(user,authorize,()=>voice.transcribe(user,id,body,{authorize})));
       }
       else if(req.method==='GET'&&!action)send(200,await voice.view(user,id));
       else if(req.method==='GET'&&action?.startsWith('parts/')){const bytes=await voice.bytes(user,id,Number(action.slice(6)));res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':bytes.length,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});res.end(bytes);}
@@ -831,5 +861,5 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     const requestState={operationId:typeof operation==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operation)?operation:randomUUID(),page:p.startsWith('/api/library/books/')?'reader':p.startsWith('/api/library')?'library':'other',stage:/\/companion(?:\/|$)/.test(p)?'companion':/\/chat(?:\/|$)/.test(p)?'chat':/\/(?:ingestion|pdf-upload|upload)(?:\/|$)/.test(p)?'ingestion':/\/(?:reading|chapters)(?:\/|$)/.test(p)?'reader_load':'request',observabilityRoute:p.startsWith('/api/account/observability')};
     try{return await handleRequest({...context,requestState});}catch(error){queueFault(requestState,error);throw error;}
   }
-  return {handle,observability,library,people,peopleGeneration,peopleGrants,portability,auth,billing,creditGate,profile,uiPreferences,gifts,giftQuotes,audio,bookAudio,bookAudioPreferences,bookAudioImports,audioRoutes,chat,bookIntroductions,readingGuides,dailyReading,ingestionRunner,setLegacyBook:book=>{legacyBook=book;}};
+  return {handle,privacy,accountDeletion,observability,library,people,peopleGeneration,peopleGrants,portability,auth,billing,creditGate,profile,uiPreferences,gifts,giftQuotes,audio,bookAudio,bookAudioPreferences,bookAudioImports,audioRoutes,chat,bookIntroductions,readingGuides,dailyReading,ingestionRunner,setLegacyBook:book=>{legacyBook=book;}};
 }

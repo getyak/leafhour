@@ -3,46 +3,22 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
   <meta name="description" content="Leafhour 如何使用登录身份、保存阅读数据，以及如何导出、撤回授权和联系删除。">
-  <title>登录与个人数据 · Leafhour</title><link rel="canonical" href="https://leafhour.com/zh-hans/privacy">
+  <title>隐私与账号 · Leafhour</title><link rel="canonical" href="https://leafhour.com/zh-hans/privacy">
   <link rel="alternate" hreflang="en" href="https://leafhour.com/privacy">
   <link rel="alternate" hreflang="zh-Hans" href="https://leafhour.com/zh-hans/privacy">
   <link rel="alternate" hreflang="zh-Hant" href="https://leafhour.com/zh-hant/privacy">
   <link rel="alternate" hreflang="ja" href="https://leafhour.com/ja/privacy">
   <link rel="alternate" hreflang="x-default" href="https://leafhour.com/privacy">
-  <meta property="og:site_name" content="Leafhour"><meta property="og:title" content="登录与个人数据 · Leafhour"><meta property="og:description" content="Leafhour 如何保存你的书和阅读记录，以及如何导出、撤回授权和联系删除。"><meta property="og:url" content="https://leafhour.com/zh-hans/privacy"><meta property="og:type" content="website"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><link rel="stylesheet" href="/typography.css"><link rel="stylesheet" href="/interface-tokens.css"><link rel="stylesheet" href="/portal.css"><link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml">
+  <meta property="og:site_name" content="Leafhour"><meta property="og:title" content="隐私与账号 · Leafhour"><meta property="og:description" content="Leafhour 如何保存你的书和阅读记录，以及如何导出、撤回授权和联系删除。"><meta property="og:url" content="https://leafhour.com/zh-hans/privacy"><meta property="og:type" content="website"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><link rel="stylesheet" href="/typography.css"><link rel="stylesheet" href="/interface-tokens.css"><link rel="stylesheet" href="/portal.css"><link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/interaction-craft.css"><script type="module" src="/interaction-craft.mjs"></script><link rel="stylesheet" href="/leafhour-brand.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://leafhour.com/zh-hans/privacy#page","url":"https://leafhour.com/zh-hans/privacy","name":"登录与个人数据","inLanguage":"zh-Hans","isPartOf":{"@id":"https://leafhour.com/#website"},"about":{"@id":"https://leafhour.com/#application"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Leafhour","item":"https://leafhour.com/zh-hans"},{"@type":"ListItem","position":2,"name":"Leafhour 登录与个人数据","item":"https://leafhour.com/zh-hans/privacy"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://leafhour.com/zh-hans/privacy#page","url":"https://leafhour.com/zh-hans/privacy","name":"隐私与账号","inLanguage":"zh-Hans","isPartOf":{"@id":"https://leafhour.com/#website"},"about":{"@id":"https://leafhour.com/#application"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Leafhour","item":"https://leafhour.com/zh-hans"},{"@type":"ListItem","position":2,"name":"Leafhour 隐私与账号","item":"https://leafhour.com/zh-hans/privacy"}]}]}</script>
 <script type="module" src="/palette-bootstrap.mjs"></script>
 <link rel="stylesheet" href="/home-navigation.css"><script type="module" src="/public-page.mjs"></script>
 </head>
 <body class="privacy-page" data-palette-page="support">
 <a class="skip" href="#main">跳到正文</a>
 <!-- public-header -->
-<main id="main" class="privacy-document">
-  <h1>登录与个人数据</h1><p class="privacy-date">适用于 leafhour.com · 更新于 2026 年 11 月 5 日</p>
-  <p>Leafhour 用登录身份确认书房的归属，保存你选择上传的书和阅读记录。公版样书可以匿名试读。本文说明这个线上实例如何处理数据；自行部署的实例由它的运营者负责。</p>
-  <h2>登录时会用到什么</h2>
-  <p>邮箱登录使用你填写的邮箱地址，由 Supabase Auth 校验密码或验证码，Resend 投递验证邮件。注册与找回密码先验证邮箱，再设置密码。选择 Google 或 Apple 登录时，由相应供应商验证身份，Supabase 接收账户标识、邮箱及供应商提供的基本资料，例如姓名和头像。Leafhour 用这些信息识别账户和维持登录，不申请邮箱正文、联系人、云盘或日历权限。</p>
-  <p>Apple 提供隐藏邮箱时，按这个身份保存账户。登录页显示某种方式可用后，才会发起对应的官方授权。你可以在 Google 或 Apple 的账号设置中撤回对 Leafhour 的授权。</p>
-  <p>供应商访问凭据与刷新凭据保存在服务端。浏览器使用仅供本站会话的 Cookie；普通登录会话最长七天，第三方登录的临时校验 Cookie 最长十分钟。退出会撤销本站会话；退出不会删除书房数据。</p>
-  <h2>你的书和阅读记录</h2>
-  <p>选择上传后，文件与提取出的原文会保存到你的私人书房。评论、问题、阅读位置、阅读时长、明确标记的读完状态和已保存的译文按账户管理。线上存储由 Supabase 提供，网站由 Vercel 托管。匿名公版书与私人上传分别处理，私人文件和记录不会因上传自动公开。</p>
-  <p>开始阅读后，页面只记录可见且处于前台的停留，后台暂停，浏览器挂起的长间隔也不累计；阅读时间不代表理解程度。日历按你的所在时区呈现，跨午夜的时间分别记录。浏览器会缓存阅读设置和部分阅读状态，方便继续阅读；断网时暂存本账户的待同步阅读时段、章节标记和待确认的提交，联网后可以重试。未主动保存的文字作为本机草稿保留。选择文字、切换译文和调整排版在本地完成。网页版的按段 AI 翻译或解释由显式请求触发，将对应功能所需的段落上下文发送到配置的模型服务。当前按段翻译使用 DeepSeek，只发送所选段落及理解所需的邻段。阅读对话可按需查阅当前账号的书房、公版书及网络资料；这些工具只读，不读取私人笔记，不写入阅读进度，也不会自动购买或把推荐书加入书房。登录资料不作为翻译上下文。</p>
-  <p>iPhone App 登录后，首次打开尚无有效缓存的书会默认异步准备 AI 阅读前导，不阻挡正文。本机原件留在设备，只向配置的网络模型发送有界书目、最多 24 个目录标题及最多 6 段开篇原文；原文总计不超过 6,000 个 Unicode scalar，编码后的取样上下文不超过 18,000 bytes，不读取私人笔记。前导标为 AI 开篇取样草稿，按账号、书、来源版本和语言缓存，使用独立赞助额度，不扣普通聊天阅读点；模型未配置、额度不足或失败时可稍后重试。前导追问中的 AI 前导引用与用户问题分别保存。</p>
-  <p>iPhone 随读翻译须显式开启，每个窗口只准备当前页及紧邻的最多两段，止于本章、最多 12 段，不遍历整书。关闭会把取消传到当前请求及后续任务；停止结果未确认时保留原请求和计费凭证核对，已保存结果的取消不承诺回滚或免费。</p>
-  <p>如果你给自己的 Agent 授权，它只能按授权读取指定书籍与数据类型；写入权限需要单独选择。旧版客户端建立的授权仍可使用；需要撤回时，可通过原有客户端或联系下方邮箱处理。撤回会停止后续访问，不能自动清除已经被对方复制的数据。</p>
-  <h2>阅读点与支付</h2>
-  <p>你选择月付或年付订阅时，由 Creem 提供结账页、处理每次付款，并通过登录后的客户门户管理订阅。Leafhour 将账户 ID 与本地订单、结账、交易、订阅、客户及退款标识关联，保存商品、币种、金额、付款与订阅状态、计费周期和不可变额度账本。Creem 处理结账所需的联系与付款信息；Leafhour 不接收或保存完整银行卡资料。私人书籍、提问、回答和笔记不会发送给 Creem。</p>
-  <p>供应商用量记录与阅读正文分开，保存操作及调用尝试编号、功能、模型、供应商报告的 token 用量和可取得的费用估算；缺失的用量保留为未知。运营账单报表使用必要的财务与用量事实，不展示私人正文或笔记。删除阅读数据或账户后，为支付对账、争议处理和法定义务可能仍需保留部分财务记录，这类记录的删除请求会单独核对。免费阅读与导出不以购买点数为前提。</p>
-  <p><a href="/zh-hans/pricing">价格</a> · <a href="/zh-hans/terms">服务条款</a> · <a href="/zh-hans/refunds">退款政策</a></p>
-  <h2>使用情况与故障诊断</h2>
-  <p>你可在书房的数据设置中分别开启使用情况统计和故障诊断，默认均关闭。开启后，PostHog 接收操作结果和耗时，Sentry 接收故障类别。这些记录不包含书籍正文、书名、笔记、选文、对话和登录信息，不录制页面回放。服务中断时，系统还可能向 Sentry 发送不关联账号的故障记录。</p>
-  <h2>保存、导出与删除</h2>
-  <p>书房数据会继续保存，供你恢复阅读和导出。阅读对话可以从对话窗口导出，AI 回答与用户原话分别标记。书房的“设置 → 数据与迁移”提供完整阅读书房 ZIP 备份与恢复，以及个人记录 Markdown/JSON 和选定分享预览，无需订阅。备份保留已同步的原文、译文、评论、对话、引用、位置与时段，原始文件可选择纳入；不包含登录凭据、Agent 授权或未完成的模型任务。听读音频及听读历史使用单独的音频导出。未同步的阅读记录和未保存的草稿仍留在原浏览器，请先完成同步或保存。需要删除账户或私人数据时，请联系下方邮箱；我们会先核对账户归属，再处理相关数据。托管服务为运行、安全和故障排查产生的日志或备份，由相应服务按其保留机制处理。</p>
-  <p>登录数据用于身份验证、会话、安全和你请求的阅读功能，不用于广告投放，也不会出售。Supabase、Resend、Vercel、身份供应商和配置的模型服务，会为提供对应功能处理必要的数据，并适用各自的隐私政策。</p>
-  <h2>联系</h2><address>这个实例由 cubxxw 运营。关于登录、数据导出、删除或本说明，请联系 <a href="mailto:support@leafhour.com">support@leafhour.com</a>。</address>
-  <p><a href="/library?ui=zh-Hans">回到书房 →</a></p>
-</main>
+<main id="main" class="privacy-document"><h1>隐私与账号</h1><p class="privacy-date">更新于 2026 年 11 月 10 日</p><h2>谁在运营</h2><p>leafhour.com 测试版由个人开发者 cubxxw 运营，面向年满 18 岁的用户。本说明适用于这个在线实例；自托管服务由各自的运营者负责。访问、更正、导出、撤回同意或删除相关问题，请联系 support@leafhour.com。</p><h2>保存哪些数据</h2><p>为提供书房，我们保存账号身份、上传原件和提取的原文、译文、问题、AI 回复、笔记、阅读位置与前台阅读时间。你的原话与 AI 输出分开保存。Supabase 提供认证和云端存储，Vercel 托管网站，Resend 发送账号邮件。可选的 Google 或 Apple 登录仅取得服务商提供的身份资料，不读取邮件正文或联系人。本地草稿和离线阅读记录可能保留在设备上，直到保存或同步。退出登录不会删除书房。</p><h2>AI 由你选择</h2><p>设置 → 数据中，AI 阅读、语音生成和语音识别分别征求同意。在你同意当前说明前，三项均关闭。不同意也能正常阅读、记笔记、查看已保存结果和导出。你可分别关闭权限，停止该类新任务；已发送的内容无法收回。普通对话按下发送即提交，无需每条再次确认。阅读前导和可选陪读也需要 AI 阅读权限，随读翻译和陪读另有各自的开关。</p><h2>哪些内容发送给服务商</h2><p>阅读辅助会把相关原文、书目信息、问题和对话上下文发送给配置的模型；目前配置的阅读服务商为 DeepSeek。阅读工具可按权限查阅书籍和公开网页。私人笔记不在读取范围内，除非你主动提交其中内容。你选择 PDF 文字识别时，选定页图像会发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。语音生成将待朗读文本发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini；语音识别将音频发送给配置的豆包识别，或在 iPhone 使用设备端 Apple 识别，后者不向 Apple 发送音频。这些是支持的能力，不代表所有服务商均已启用；实际可用性取决于配置。Leafhour 不用你的私人书籍、笔记或对话训练模型。这不等于对服务商的训练或保留政策作保证。各服务商的保留期限、处理地点和备份到期时间尚未全部核实；请勿提交你无权授权其处理的内容。我们不承诺零保留，也不承诺所有处理都留在你所在的国家或地区。</p><h2>隐私、分享与访问</h2><p>上传内容和阅读记录默认私有。账号保留期间，我们保存书房数据供你继续阅读和导出，不会仅因不活跃自动删除。没有你针对具体支持事项的授权，运营者不会人工阅读私人内容。你可主动创建分享链接；持有链接的人能够查看并复制其中内容。分享页会要求搜索引擎不收录，但无法阻止副本、缓存或忽略指令的爬虫。撤销链接会停止通过该链接的后续访问，不能收回已复制的内容。外部 Agent/MCP 授权另行选择书籍、数据类型和写入权限；撤回 AI 同意不能代替管理这些授权。</p><h2>诊断与支付</h2><p>使用分析和故障诊断可分别选择，默认关闭。PostHog 与 Sentry 接收配置的事件或故障信息，不含书籍正文、笔记或对话，不录制页面回放。服务故障可能产生不带账号标识的记录。开放支付时，由 Creem 处理结账和银行卡资料；Leafhour 保存交易与权益记录，不保存完整卡号，也不向 Creem 发送私人阅读内容。当前测试版的可用范围不会取消此前真实购买产生的权利义务。</p><h2>导出与删除账号</h2><p>设置 → 数据提供无需订阅的备份和导出。请先保存草稿并完成同步；仅在设备上的记录需单独导出。在登录后的数据设置中选择申请删除账号，会提交经账号认证的人工处理申请。回执包含申请编号，以及申请后 30 天的目标完成日期。收到回执不代表已删除。申请待处理时会停止新的 AI 任务，阅读和导出仍可使用。我们核对处理结果后另行通知完成。如需删除部分数据、更正资料或处理申请问题，请联系支持。必要的交易、安全或依法应保留的记录可能继续保留，并说明理由。托管日志、服务商副本和备份有各自的保留安排，确切到期时间尚未核实；30 天是人工处理目标，不是服务商备份清除期限。</p><h2>服务变更或关闭</h2><p>计划关闭服务时，在可行的情况下至少提前 30 天通知并提供导出机会，同时按购买条款与法定权利，评估未使用付费权益的比例退款。紧急情况可能导致更早中断，我们会尽快说明。我们不出售个人数据，也不用这些数据投放广告。AI 处理范围发生实质变化时，会更新说明并重新征求同意，不会直接扩大旧授权。</p><p><a href="mailto:support@leafhour.com">support@leafhour.com</a> · <a href="/library?settings=data">打开数据设置</a></p><p><a href="/zh-hans/pricing">价格</a> · <a href="/zh-hans/terms">条款</a> · <a href="/zh-hans/refunds">退款</a></p></main>
 <footer class="site-footer"><a class="brand" href="/zh-hans"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 32V20A13 13 0 0 1 21 7h11v11a14 14 0 0 1-14 14H8Z"/><path d="M16 23h7v-9"/></svg></span><span class="brand-name" lang="en">Leafhour</span></a><p>读得慢一点，留下自己的思考。</p><a href="/library?ui=zh-Hans">我的书房 ↗</a><a href="https://github.com/getyak/leafhour">GitHub</a><div class="home-languages" role="group" aria-label="切换界面语言"><a href="/privacy" lang="en" hreflang="en">English</a><a aria-current="true" href="/zh-hans/privacy" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="/zh-hant/privacy" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a><a href="/ja/privacy" lang="ja" hreflang="ja">日本語</a><a href="/library?settings=appearance" data-ui="ui.language.settings">界面语言设置</a></div></footer>
 <!-- public-menu -->
 </body>

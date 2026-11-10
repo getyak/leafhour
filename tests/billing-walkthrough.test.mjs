@@ -65,6 +65,7 @@ try{
   await assert.rejects(request('/api/billing/account',{anonymous:true}),{status:401});
   const login=await request('/api/auth/password',{method:'POST',body:{email:'reader@example.com',password:'synthetic-fixture-password'},anonymous:true});
   assert.equal(login.status,200);ownerId=login.data.user.id;cookie=login.headers['Set-Cookie'].split(';')[0];
+  await request('/api/account/privacy',{method:'POST',body:{revision:'2026-11-10',stateVersion:0,grants:{readingAI:true,speech:false,transcription:false}}});
   assert.equal((await request('/api/auth/session')).data.user.id,ownerId);checked('password_login_and_session');
   assert.equal((await account()).availableUnits,0);
   const book=await portal.library.importDocument({id:ownerId},{filename:'synthetic-acceptance.txt',bytes:Buffer.from(Array.from({length:12},(_,i)=>'Synthetic acceptance paragraph '+(i+1)+'.').join('\n\n'))});
