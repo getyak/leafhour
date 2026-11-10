@@ -63,6 +63,26 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
   async function putBlob(file,bytes){if(bytes.length>MAX_FILE_BYTES)throw fail('文件超过 256 MB',413);const key=objectPath(file);if(bytes.length<=BLOB_CHUNK_BYTES){await writeObject(key,bytes);return {parts:[{target:file,size:bytes.length,sha256:digest(bytes)}]};}const slices=[];for(let offset=0;offset<bytes.length;offset+=BLOB_CHUNK_BYTES)slices.push(bytes.subarray(offset,offset+BLOB_CHUNK_BYTES));const parts=await boundedMap(slices,async b=>{const partKey=key+'/parts/'+digest(b);await writeObject(partKey,b);return {key:partKey,size:b.length,sha256:digest(b)};});await writeManifest(file,{kind:'leafhour-blob-chunks-v1',size:bytes.length,sha256:digest(bytes),parts});return {parts};}
   async function putSingleBlob(file,bytes){if(!Buffer.isBuffer(bytes)||bytes.length<1||bytes.length>20*1024*1024)throw fail('这一批扫描文件超过 20 MB，请减小页面图片后重试',413);await writeObject(objectPath(file),bytes);}
 
+  async function deleteBlob(file){
+    const key=objectPath(file);let bytes;
+    try{bytes=await readObject(key);}catch(error){if(error.status===404)return;throw error;}
+    const manifest=manifestOf(bytes),prefixes=[key];
+    if(manifest){
+      if(!Array.isArray(manifest.parts)||manifest.parts.some(p=>typeof p.key!=='string'||!p.key.startsWith(key+'/parts/')||!/^[a-f0-9]{64}$/.test(p.key.slice((key+'/parts/').length))))throw fail('文件删除范围无法核验',409);
+      prefixes.unshift(...manifest.parts.map(p=>p.key));
+    }
+    await request('/storage/v1/object/reader-originals',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes})});
+  }
+  async function deleteDocument(file){
+    const rows=await json('/rest/v1/reader_documents?key=eq.'+encodeURIComponent(keyOf(file))+'&select=value');
+    const value=rows[0]?.value;
+    if(value?.kind==='leafhour-json-blob-v1'){
+      if(typeof value.file!=='string'||!value.file.startsWith('json/'+digest(keyOf(file))+'/'))throw fail('书籍内容引用无效',409);
+      await deleteBlob(value.file);
+    }
+    await request('/rest/v1/reader_documents?key=eq.'+encodeURIComponent(keyOf(file)),{method:'DELETE'});
+  }
+
   async function downloadLayout(file,expected={}){
     const head=await request(objectRoute(objectPath(file)),{method:'HEAD'}),size=Number(head.headers.get('content-length'));
     const m=size<65536?manifestOf(await readObject(objectPath(file))):null;
@@ -159,5 +179,5 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
   async function releaseTranslation(ticket){await mutate('limits/translation',{requests:[],active:{}},data=>{if(data.active[ticket.key]?.id===ticket.id)delete data.active[ticket.key];});}
   const configureIngestionWake=(origin,token)=>json('/rest/v1/rpc/reader_configure_ingestion_wake',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wake_origin:origin,derived_token:token})});
   async function executionReceipt(jobId){if(!/^[a-f0-9-]{36}$/.test(jobId))throw fail('Invalid execution receipt',400);const rows=await json('/rest/v1/reader_execution_deliveries?job_id=eq.'+jobId+'&select=job_id,receipt_id,owner_id,result_digest,document_key');return rows[0]?{jobId:rows[0].job_id,receiptId:rows[0].receipt_id,ownerId:rows[0].owner_id,resultDigest:rows[0].result_digest,documentKey:rows[0].document_key}:null;}
-  return {executionReceipt,configureIngestionWake,read:async(file,fallback)=>(await snapshot(file,fallback)).data,mutate,putBlob,putSingleBlob,adoptBlob,blob,blobInfo,signedBlob,blobDownloads,blobReferences,blobRange,uploadedBlob,uploadedBlobInfo,signedUpload,beginUpload,completeUpload,reserveTranslation,releaseTranslation};
+  return {executionReceipt,configureIngestionWake,deleteBlob,deleteDocument,read:async(file,fallback)=>(await snapshot(file,fallback)).data,mutate,putBlob,putSingleBlob,adoptBlob,blob,blobInfo,signedBlob,blobDownloads,blobReferences,blobRange,uploadedBlob,uploadedBlobInfo,signedUpload,beginUpload,completeUpload,reserveTranslation,releaseTranslation};
 }

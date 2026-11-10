@@ -6,6 +6,8 @@ public struct NaturalNarrationVoice: Codable, Equatable, Identifiable, Sendable 
     public let label: String
     public let provider: String
     public let model: String
+    public let usesBookAudioEdition: Bool?
+    public let editionVoiceID: String?
     public static func isNatural(_ id: String) -> Bool {
         ["natural-auto", "natural-qwen", "natural-minimax", "natural-elevenlabs"].contains(id)
     }
@@ -19,9 +21,16 @@ public struct NaturalNarrationSelection: Sendable {
     public let sourceRange: NSRange
     public let expectedText: String
     public let nativePlainText: Bool
-    public init(identity: CloudBookIdentity, chapterID: String, passageID: String, sourceRange: NSRange, expectedText: String, nativePlainText: Bool) {
+    /// Full raw source for the selected layer. Present only for standard, stable book editions.
+    public let editionSourceText: String?
+    public let targetLanguage: String?
+    public let editionModel: String?
+    public let editionVoiceID: String?
+    public init(identity: CloudBookIdentity, chapterID: String, passageID: String, sourceRange: NSRange, expectedText: String, nativePlainText: Bool, editionSourceText: String? = nil, targetLanguage: String? = nil, editionModel: String? = nil, editionVoiceID: String? = nil) {
         self.identity = identity; self.chapterID = chapterID; self.passageID = passageID
         self.sourceRange = sourceRange; self.expectedText = expectedText; self.nativePlainText = nativePlainText
+        self.editionSourceText = editionSourceText; self.targetLanguage = targetLanguage
+        self.editionModel = editionModel; self.editionVoiceID = editionVoiceID
     }
     var path: String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
@@ -48,23 +57,35 @@ extension CloudLibraryClient {
     public func naturalNarrationVoices(identity: CloudBookIdentity) async throws -> [NaturalNarrationVoice] {
         let marker = try readingDownloadGeneration(ownerID: identity.ownerID)
         let selection = NaturalNarrationSelection(identity: identity, chapterID: "", passageID: "", sourceRange: NSRange(location: 0, length: 0), expectedText: "", nativePlainText: false)
-        let value = try CloudJSON.decode(await data(path: selection.path + "capabilities", ownerID: identity.ownerID))
-        try validateReadingDownload(ownerID: identity.ownerID, generation: marker)
-        guard value["speechAvailable"] == .bool(true) else { return [] }
-        let voices = try JSONDecoder().decode([NaturalNarrationVoice].self, from: JSONEncoder().encode(value["naturalVoices"].array))
-        return voices.filter { NaturalNarrationVoice.isNatural($0.id) }
+        var value: CloudJSON
+        do {
+            value = try CloudJSON.decode(await data(path: selection.path + "capabilities", ownerID: identity.ownerID))
+            try validateReadingDownload(ownerID: identity.ownerID, generation: marker)
+            try? bookAudioDownloads.saveCapability(value["bookAudio"], identity: identity)
+        } catch {
+            try validateReadingDownload(ownerID: identity.ownerID, generation: marker)
+            guard (error as NSError).domain == NSURLErrorDomain, let saved = bookAudioDownloads.capability(identity: identity), saved["available"] == .bool(true) else { throw error }
+            value = .object(["bookAudio": saved])
+        }
+        var voices = value["speechAvailable"] == .bool(true)
+            ? try JSONDecoder().decode([NaturalNarrationVoice].self, from: JSONEncoder().encode(value["naturalVoices"].array)).filter { NaturalNarrationVoice.isNatural($0.id) } : []
+        if value["bookAudio"]["available"] == .bool(true), let model = value["bookAudio"]["model"].string {
+            voices.removeAll { $0.id == "natural-auto" }
+            voices.insert(NaturalNarrationVoice(id: "natural-auto", label: "书籍标准朗读", provider: value["bookAudio"]["provider"].string ?? "elevenlabs", model: model, usesBookAudioEdition: true, editionVoiceID: value["bookAudio"]["voice"].string), at: 0)
+        }
+        return voices
     }
 
     @discardableResult public func cancelNaturalNarration(_ selection: NaturalNarrationSelection, requestID: UUID) async -> NaturalNarrationCancellation {
         do {
             _ = try readingDownloadGeneration(ownerID: selection.identity.ownerID)
-            let request = try NaturalNarrationPendingRequest(ownerID: selection.identity.ownerID, bookID: selection.identity.bookID, requestID: requestID)
-            guard try naturalNarrationJournal.pending(ownerID: request.ownerID) == request else { return .unknown }
+            guard let request = try naturalNarrationJournal.pending(ownerID: selection.identity.ownerID),
+                  request.requestID == requestID, request.bookID == selection.identity.bookID else { return .unknown }
             return await cancelNaturalNarrationRequest(request, authenticatedOwnerID: selection.identity.ownerID)
         } catch { return .unknown }
     }
 
-    private func cancelNaturalNarrationRequest(_ request: NaturalNarrationPendingRequest, authenticatedOwnerID owner: String) async -> NaturalNarrationCancellation {
+    func cancelNaturalNarrationRequest(_ request: NaturalNarrationPendingRequest, authenticatedOwnerID owner: String) async -> NaturalNarrationCancellation {
         do {
             let marker = try readingDownloadGeneration(ownerID: owner)
             guard UUID(uuidString: owner)?.uuidString.lowercased() == request.ownerID else { return .unknown }
@@ -81,6 +102,10 @@ extension CloudLibraryClient {
 
     public func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID,
                                       layer: String = "original", onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
+        if voiceID == "natural-auto", selection.editionSourceText != nil {
+            try await streamBookAudioEdition(selection, requestID: requestID, layer: layer, onClip: onClip)
+            return
+        }
         let owner = selection.identity.ownerID, marker = try readingDownloadGeneration(ownerID: selection.identity.ownerID)
         guard NaturalNarrationVoice.isNatural(voiceID), ["original", "literal", "interpretive"].contains(layer),
               !selection.expectedText.isEmpty, selection.expectedText.utf16.count <= 1200,

@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 import AVFoundation
 @testable import LeafhourCore
 @testable import Leafhour
@@ -28,6 +29,48 @@ import AVFoundation
     func testActualGeneratedElevenTurboAudioPlaysPausesAndFinishes() async throws {
         try await actualAudioSample(file: "elevenlabs-en.mp3", receipt: "elevenlabs-receipt.json", mime: "audio/mpeg")
     }
+    func testActualGeneratedElevenV4BookAudioPlaysPausesAndDoesNotDuplicateBufferedClips() async throws {
+        guard let directory = ProcessInfo.processInfo.environment["LEAFHOUR_BOOK_AUDIO_SAMPLES"] else {
+            throw XCTSkip("Opt in with task-owned, verified Eleven v4 book audio and its sanitized receipt.")
+        }
+        let root = URL(fileURLWithPath: directory), file = root.appendingPathComponent("elevenlabs-v4.mp3")
+        let metadata = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("elevenlabs-v4-receipt.json"))) as! [String: Any]
+        let text = try XCTUnwrap(metadata["text"] as? String), duration = try XCTUnwrap(metadata["durationSeconds"] as? Double)
+        let bytes = try Data(contentsOf: file)
+        XCTAssertEqual(metadata["model"] as? String, "eleven_v4")
+        XCTAssertEqual(metadata["sha256"] as? String, SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined())
+        let decoded = try AVAudioFile(forReading: file)
+        XCTAssertEqual(Double(decoded.length) / decoded.processingFormat.sampleRate, duration, accuracy: 0.1)
+        let started = expectation(description: "Actual v4 MP3 reached native output"), finished = expectation(description: "Both distinct v4 source clips finished")
+        let loader = V4ResumingSampleLoader(bytes: bytes, text: text)
+        let player = ReaderNaturalSpeechPlayer(), probe = NaturalPlaybackProbe(finished: finished)
+        player.client = loader; player.delegate = probe; player.playbackRate = 4
+        let combined = text + text
+        player.selection = NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: "isolated", bookID: "actual-v4-book-audio", contentVersion: "real-v4-sample", sourceFormat: "txt"),
+            chapterID: "ch1", passageID: "p1", sourceRange: NSRange(location: 0, length: combined.utf16.count), expectedText: combined, nativePlainText: false,
+            editionSourceText: combined, editionModel: "eleven_v4")
+        var first = true
+        player.onOutputStateChange = { playing in if playing && first { first = false; started.fulfill() } }
+        player.speak(AVSpeechUtterance(string: combined))
+        await fulfillment(of: [started], timeout: 8)
+        XCTAssertTrue(player.isOutputPlaying)
+        XCTAssertTrue(player.pauseSpeaking(at: .immediate))
+        let pausedBuffer = player.bufferedPlaybackSeconds
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertFalse(player.isOutputPlaying)
+        XCTAssertEqual(player.bufferedPlaybackSeconds, pausedBuffer, accuracy: 0.06)
+        XCTAssertTrue(player.continueSpeaking())
+        await fulfillment(of: [finished], timeout: 40)
+        XCTAssertFalse(player.isOutputPlaying)
+        let calls = await loader.requestIDs
+        XCTAssertEqual(calls.count, 2)
+        if calls.count == 2 { XCTAssertNotEqual(calls[0], calls[1]) }
+        XCTAssertEqual(probe.boundaries.filter { $0.location == 0 }.count, 2, "Initial output plus explicit resume; the first file must not be queued a third time")
+        XCTAssertEqual(probe.boundaries.filter { $0.location == text.utf16.count }.count, 1)
+        _ = player.stopSpeaking(at: .immediate)
+        withExtendedLifetime(probe) { }
+    }
+
     func testPauseAndResumeDoesNotQueueADownloadedClipTwice() async throws {
         guard let directory = ProcessInfo.processInfo.environment["LEAFHOUR_NATURAL_AUDIO_SAMPLES"] else { throw XCTSkip("Requires actual audio samples") }
         let root = URL(fileURLWithPath: directory)
@@ -128,5 +171,21 @@ private actor PausedNarrationLoader: NaturalSpeechLoading {
         if index == 1 { first.fulfill() } else if index == 2 { resumed.fulfill() }
         do { try await Task.sleep(for: .seconds(60)) }
         catch { if index == 1 { cancelled.fulfill() }; throw error }
+    }
+}
+
+private actor V4ResumingSampleLoader: NaturalSpeechLoading {
+    let bytes: Data, text: String
+    private(set) var requestIDs: [UUID] = []
+    init(bytes: Data, text: String) { self.bytes = bytes; self.text = text }
+    func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
+                                onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
+        requestIDs.append(requestID)
+        let firstCall = requestIDs.count == 1
+        try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/mpeg", range: NSRange(location: 0, length: text.utf16.count), text: text, provider: "elevenlabs", model: "eleven_v4"))
+        if firstCall { try await Task.sleep(for: .seconds(60)) }
+        else {
+            try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/mpeg", range: NSRange(location: text.utf16.count, length: text.utf16.count), text: text, provider: "elevenlabs", model: "eleven_v4"))
+        }
     }
 }

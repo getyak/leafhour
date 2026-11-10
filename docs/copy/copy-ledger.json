@@ -8261,6 +8261,390 @@
         "decision": "rewrite",
         "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation."
       }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "0cff883b3a5490101471105f8973a2924bdb0f54e99d69ad252e3f48e343c38b",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 24,
+        "recordSha256": "f7e1334e509a5f62fbe9806f492baa3ab1a5f9b3a996a2ff3ead0205ba83a1be"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "9ace80bab5f4e8a282e2ee451d77888028cfc9340f8f54f42b21662cdee625dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 25,
+        "recordSha256": "23b19a68fd22ede77431c88243939c061555a69c6514234ef422c6dfd0623e2b"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "dcb643b8b904678b62241386ebc68f79fc5d74fb7e07b613cfa579ae79d22e85",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 26,
+        "recordSha256": "81f9388188db576c8468b95872ae1c4883c32cc5dab716d44200b5848f908abb"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "91ac49be7647d0d6c2ef07d4f375e541345451177b080a7192bae58ce13aba2a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 27,
+        "recordSha256": "2bed2545d4a425e2e17e2515167dbd6955250ec8da744ab8a5d855be77ca4f17"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "ae2e37491733c8c13b00bdd9f87efb23a62d14842e41558163c6df2e30e62ddb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 28,
+        "recordSha256": "27d8753b8375975668e3b4880afe79a474714945cbb8cb049f49ee9570b0eca8"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "29362c5886ee96fe7c7c93533aaf97fec74fc1e07f70c89f903226eeb3918b30",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 29,
+        "recordSha256": "fa06fe63bac82ce80828764d34b780532b8b901db42389dec44cb1fd6b3d4d46"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5f2114af16e17f896c810237368055364f2befcc13c1cbf6ef9dcdbeb0bd0739",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 30,
+        "recordSha256": "6442a94a9e3695797b916223b055e7f280cd6bcb7629deebd1cf1d30057513c5"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bee3b692cf3f1c92d877c0b23f1dd1385b43e4989df229099dedac5f4b54d8a4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 31,
+        "recordSha256": "50a8401725875a1d063850f41084e85bbbd336ea160a569952edcdb5af718c74"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      }
     }
   ],
   "structuralDecisions": [
@@ -9629,6 +10013,1214 @@
         "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button."
       },
       "supersedesSha256": "5a2bc2c83c3c1895bcc48c5966949fad5cad3bbefa933cdf17c02eb8dd42b1c9"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "8a8890650ccc9b24af787126d8c96be73e7ae81bdad44d60bc3c4c3ce818a77d",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "4c6200cccc4c0315aec747baade571e6fc2f3fedc6b9ea4a459e6b6a5140a78e"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "73c4e055bd0830ce3dfe198150d76b03c5bdf008b56dcd7c78c4e13113e7cb98"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "f4af74d74623584259f8e2ac2f46b143033ef5ec97070530745bb0d041619a0a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "28ecbc427c633002d6813b0619c28c153534af2bc1bbea77fd4c9b2be4779af4"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "9b4f4b2bba90c5e5b05dc038fb0a173050a904dc8e94264621d0701f164bdafc"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8ed064d92b9a6a8530628341eb5e890401696d6c51d3361e8e62b07f8a4ff3c8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "5162deec1f89c7a04c2cf546878666975f5d14aa9f2b05983b1adbec28e7c62e"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "6b8d7e8a6518de6b6b3294f501840467caa9da4f6f3ac3d6f051c59a940c58d1"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bb86bf2043ec29527e74c80423e4d71e9c29149d8a500043253c2f26fadd3b2e",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "61017b1a3c0b830279efa3b1e1462f25528455d074591a43b06fee219d09de53"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "9ccdaef88b4b62b568b16bc90b12345238810af516b4bcc6c0a939992ad01790"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f08fcf22aeed99389bbb813a93a29dc893710e7746d22c21ecedc3399d599ada",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "ff0263199f00a2876e5fa7361a8945aaabb675a4c6fe3073665988ed2be55ae4"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "4a340a761bcf7d848af9c394bd25e1d8ea300074800a3894c1a679dd813102fc"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "1a01270d4265041e31089bd00626dddbd6588cfdf61012efbedb78730fa0b229",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "c376d7bf5e36780efd9bc2580b0062d8dec40c837bfa84584529da9146069ee6"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "6bd9cfc7d715bc553228b6ef7d7f0101d6e6c026536eb6a8e4e002e8191f75b1"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8079d78e671a9b43f00086be89fac1192653dd592f5df85381412e2a21a3ef65",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "a773ab5dd9ae10b8036da8df7e215d375fc98c79acd253095d3bd4bca60c6124"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "76611479d8988003dee340860c761c1d560fbb1cd8c3ae9ab5cd2c46dbafdffb"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "20170908adc1a5a997be72685ea4d90eb6175916c6447bd78761bf791904261a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "b9cae06974d2a03e37ebe8b4158bf57bd7bb3a742b5113e5bc454f4a00c5d67d"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "c008f11bd615413bea78bf392c7135af9f8e80e507ca00e870d1395fe788515a"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "abed6aa0ec238a5c32d289ecf435a2869377fe47aeed9c9a4d5c655147e40224",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "583c0ede716af229cda3447849e67c2ab04634a030f2b46a01ee90149b6e4f06"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "6d2f00c39c844c3a058b7e31f80aeb64e9725536a8ef91c8ad41b4f50b36e301"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d4635d19f8420ccfeb2edd5da0c7f5600e605cd40de6a7bf5de0279a89d86425",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "6d8fd9198b82c8e46d7f102512b38abd7cd35c79173175ca99229142925c8de6"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "5c02321d99e74b0fdbbc9d40c37de688e7f1f671fc6af819f261a67d9598fe5a"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "9553e71c9be53e961906d52114148672df053ed39ac2c0d298c9d519c745f200",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "e330f306c9d40b73cbf87e51b86130ca03fdfb88cf0b7c0dfb2d1fe61b4fe473"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "12577e3ed66d251fc83647cbb419c22e82e22b02f3bf74266bbd26ee041b9eb3"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "51d0731a4dd9d64812483ccf774d00691beb1baece3a777dc5292546ba949dd4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "e02843cb5c01f6b7d5374cab99fc0e7c5f34561041f33402fac301d1e9437cd0"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "2fe33304389b70b7067bf660d8db17657cb2b89cb756705c4e91415ad38a9457"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "1333fb87b0703db9d73448f4da4e9e7ba3c71e6ec48c08abf8d08c95e88563a8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "dcdfcd7a97adf7df0d8ca0cb8f4af04cb7eabbb867770b586039e1fde5efbf88"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "25a209dca40fa8bba3a02241711962b1e7286f16cf2b660a582afd1693a4c695"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "00ab9ae1923eee00fe1faaa8aa843b8c7f22e318e1a9ae886fd50ce023c5240a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "30c8dc2b4b0d9e080d9f8dd83c58afc42a71b46a193992fbde55db53e56d7e9a"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "2caec6c7e8c653c3ef6f3da22d84679b88af52f303c75c680c46d03a40e71da1"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "cc5a8c96316758c30766312502900860b51fbbb33f2e9ee3409a648a1b715cca",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "f179160712dc099fb9c67da838cd7fd153f3d411a55184943423330ae2be803f"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "be0bd119f5d52246f9f9795df0c9520ea22baaede75d65b7d6068a15ae194b25"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "797174266971e1267c3be0b4f1f69a169f8cb5b9afcfcbb667ad496d86d4a291",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "abe88a5668e7bc3cb33d18df7220eb9e580adbe15acda5c80a257619df5bcd34"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "de2c0a4deea1750833b28cd660147b5a340b4d48333f6db5e99902fd2af55ac3"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "f25434c6c66062e2af2a07c9a68e0577e7db49a03cefc6daf4f9acbde5af74c1"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4609b0616167b8bfb230c372f76384b8ebccb28fe9db7e575ef2ce747c9aa5ab",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 16,
+        "recordSha256": "1450be05305797e1d14479cf0837b05d1f38a96d63f0bf65e38071104f2d1ebd"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "7329fe79cf7b4e435fbaa3c5d98f899aa2f1cca307cbf9243808f442092dfe9c"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dabad8bfa83aa29da790300f60058ba9d4a45f2bf522990473125f8d4a5813fd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 17,
+        "recordSha256": "ce33422a304803537d32360754ca0a0c1045e318763d00838e940d1e7a84a80c"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "7440591eb1aedd5bc9ffcf58a0d93c75df13346da9eea4c639fa80d7701c3ba9"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "6b0afaa76c25009a592c3c49f34c2f836a5bea8cc36ac86a7105cc7898f081e9",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 18,
+        "recordSha256": "023689ac8cafb1d7ffc46481a4f9fd089c5c3ebb9d005e6b479f983a17e35ab1"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "8ed2ecb526ab80572ce8b4c4d4a6b5c17e184bfc467e63c74bafc3c209307f44"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e93a40d88cca001b51ae5df4f9ff16b0a46f926d4a480f90739eb0b162e47beb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 19,
+        "recordSha256": "ddbf5dfe9faecc3b6c6f7e4f647a22e9b688121b07c6270014545492151cfac1"
+      },
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "09674366b9d618dbbfad5b29eea242379d164f5878133b7e472d6558285a2601"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "888cfef4d3f4c79be90c4fe844735a28be3682285f7270444ec8a46ed066d631",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 20,
+        "recordSha256": "218476e5c3b2ecad7b5d2474a3644256560c7995a75591f989fefcf7472d4296"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "e7c68549a0c15b166ef920b1ab6101db4418f588acfbe076c889e8351dc4ee04"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "b1e7406cb7561a38727b5660cbee90007a884f1429f101d779e0d0303cf2faf6",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 21,
+        "recordSha256": "f17d5733a881df5d3d340087912c3089950be9c014483e60733369600bcb264b"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "dd16bc631a96a1d5605540c13ca4360599d53e60f2c56f57893214e336d296d7"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "b9df28587ba25053169f755306864118cba234ba634ef7436d8ddad683b3a1ed",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 22,
+        "recordSha256": "8c90743abf6ac0a038119a889d57811857cd7c06f0d8d487fbea62dd2d7228b5"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "ec150650bfc738eab871f52b045bd6ecaaf08cb02b956381f04a20b4cf1be67a"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "3b1d8c1459d16b06e76baf4a06b9209e2eab9d0783980be71d2a7266867cec9b",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-book-audio-copy/copy-decisions.json",
+        "index": 23,
+        "recordSha256": "03f5b5e157b92400b885d823b627f2edd07d9c8ec1b424186e4d8876274af211"
+      },
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "receive a saved translation result after the selected passage has changed",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+        "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
+      },
+      "supersedesSha256": "11ca6da50567eb647c4a128cb5b9207290263eac8fd1c1da3de51629bbeb9087"
     }
   ]
 }

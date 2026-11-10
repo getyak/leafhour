@@ -2,6 +2,16 @@ import XCTest
 @testable import LeafhourCore
 
 final class MarkdownDocumentTests: XCTestCase {
+    func testBookAudioCommonMarkRetainsLiteralGFMDelimitersWithoutChangingReaderRendering() {
+        let source = "~~quiet~~\n\n- [x] ready"
+        let audio = MarkdownDocument(source: source, gfmExtensions: false)
+        // Literal output from the shared server nativeAudioText CommonMark contract.
+        XCTAssertEqual(audio.text, "~~quiet~~\n• [x] ready\n")
+        let reader = MarkdownDocument(source: source)
+        XCTAssertTrue(reader.runs.contains { $0.style.strikethrough })
+        XCTAssertFalse(reader.text.contains("~~"))
+    }
+
     func testTableCellRangesComeFromASTAndPreserveDecodedWhitespaceAndUnicode() throws {
         let document = MarkdownDocument(source: "| [源](https://leafhour.com) | B | C | D |\n|---|---|---|---|\n| 🙂&#9;尾 | x&#10;y | *third* | fourth |")
         let table = try XCTUnwrap(document.tables.first)

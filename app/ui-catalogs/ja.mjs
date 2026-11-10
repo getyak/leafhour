@@ -1971,6 +1971,8 @@ export default Object.freeze({
   "audio.finished": "最後まで聞き終えました。原文に戻って考えてみましょう。",
   "audio.save": "変更を保存",
   "audio.previewTitle": "音声プレビュー",
+  "audio.autoPrepareFirstChapter": "アップロード後に第1章の音声を準備",
+  "audio.autoPrepareFirstChapterPolicy": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
   "audio.voiceHint": "音声サービスの準備後、ここで音声を選んで試聴できます。",
   "audio.editableScript": "AI台本 · 編集後に音声化できます",
   "audio.loginNotice": "ログインすると音声を準備し、再生位置を保存できます。",

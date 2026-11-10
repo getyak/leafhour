@@ -83,10 +83,10 @@ function validateShelfBackup(entry){
 // sample translations remain defaults, so a clean import can replace them.
 const restoreTranslationValue=(value,current,base,preserveExisting)=>preserveExisting?{contentVersion:value.contentVersion,translations:{...value.translations,...base?.translations,...(current?.contentVersion===value.contentVersion?current.translations:{})},translationsByLanguage:mergeLanguageMaps(value.translationsByLanguage,base?.translationsByLanguage,current?.contentVersion===value.contentVersion?current.translationsByLanguage:null)}:value;
 
-export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,schedule=null,documentExtractor=extractDocument,documentMetadata}={}){
+export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,schedule=null,documentExtractor=extractDocument,documentMetadata,onBookImported=null,captureBookAudioImport=null,bookAudioImportClock=Date.now,bookAudioImportCaptureMs=1000,bookAudioImportHandoffMs=1000}={}){
   if(!dataStore)await mkdir(dataDir,{recursive:true,mode:0o700});
   const introductions=createBookIntroductionStore({statisticsOnly,dataDir:path.join(dataDir,'book-introductions'),dataStore});
-  const publicBooks=new Map(),queues=new Map(),translationsRunning=new Set();
+  const publicBooks=new Map(),queues=new Map(),translationsRunning=new Set(),bookAudioRepairing=new Set(),bookAudioSettled=new Map();
   const userDir=user=>path.join(dataDir,'users',digest(requireUser(user).id));
   const read=async(file,fallback)=>{if(dataStore)return dataStore.read(file,fallback);try{return JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT')return structuredClone(fallback);throw e;}};
   const rawMutate=async(file,fallback,operation,{beforeCommit}={})=>{
@@ -113,6 +113,42 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     for(const entry of entries){const book=publicBooks.get(entry.id);for(const key of ['scopeNote','scope','translation','originalLanguage','edition','credits'])if(entry[key]!==undefined)book.source[key]=entry[key];if(metadata[entry.id])applyCatalogReadingMetadata(book,metadata[entry.id]);}
     for(const id of Object.keys(metadata))if(!publicBooks.has(id))throw Error('Unknown catalog reading metadata: '+id);
   }
+  const bookAudioKey=(user,id)=>requireUser(user).id+'|'+id;
+  async function captureBookAudioIntent(user,book){
+    if(typeof captureBookAudioImport!=='function'||book.visibility!=='private')return null;
+    let timer;
+    try{
+      const captured=await Promise.race([Promise.resolve().then(()=>captureBookAudioImport(user,book)),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),bookAudioImportCaptureMs);})]);
+      if(captured?.eligible!==true||!book.chapters.some(c=>c.id===captured.chapterId))return null;
+      return {id:'import-'+digest(JSON.stringify([user.id,book.bookId,book.contentVersion])),bookId:book.bookId,contentVersion:book.contentVersion,chapterId:captured.chapterId,visibility:'private',consentCaptured:true,state:'pending',retryAt:0};
+    }catch{return null;}finally{clearTimeout(timer);}
+  }
+  async function repairBookAudioIntent(user,id,contentVersion){
+    if(!user?.id||typeof onBookImported!=='function')return false;
+    const key=bookAudioKey(user,id);if(bookAudioRepairing.has(key)||bookAudioSettled.get(key)===contentVersion)return false;
+    bookAudioRepairing.add(key);
+    try{
+      const file=path.join(userDir(user),'index.json'),index=await read(file,{books:[]}),row=index.books.find(row=>row.bookId===id),marker=row?._bookAudioImport;
+      if(!marker||marker.state!=='pending'){if(row)bookAudioSettled.set(key,contentVersion);return false;}
+      if(marker.consentCaptured!==true||marker.id!=='import-'+digest(JSON.stringify([user.id,id,marker.contentVersion]))||marker.visibility!=='private'||row.visibility!=='private')return false;
+      if(marker.contentVersion!==contentVersion){await mutate(file,{books:[]},index=>{const current=index.books.find(row=>row.bookId===id)?._bookAudioImport;if(current?.id===marker.id)current.state='cancelled';});bookAudioSettled.set(key,contentVersion);return false;}
+      if(marker.retryAt>bookAudioImportClock())return false;
+      const intent=await mutate(file,{books:[]},index=>{const current=index.books.find(row=>row.bookId===id)?._bookAudioImport;if(current?.id!==marker.id||current.state!=='pending'||current.retryAt>bookAudioImportClock())return null;current.retryAt=bookAudioImportClock()+60000;return {id:current.id,bookId:id,contentVersion:current.contentVersion,chapterId:current.chapterId,visibility:'private',consentCaptured:true};});
+      if(!intent)return false;
+      const handoff=Promise.resolve().then(async()=>{
+        const result=await onBookImported(user,intent),handedOff=result?.queued===true&&result.id===intent.id,cancelled=result?.queued===false&&['consent_disabled','source_changed','not_private','no_chapter'].includes(result.reason);
+        if(!handedOff&&!cancelled)return false;
+        await mutate(file,{books:[]},index=>{const current=index.books.find(row=>row.bookId===id)?._bookAudioImport;if(current?.id===intent.id&&current.state==='pending')current.state=handedOff?'handed_off':'cancelled';});
+        bookAudioSettled.set(key,contentVersion);return true;
+      });
+      try{schedule?.(handoff.catch(()=>false));}catch{}
+      let timer;try{return await Promise.race([handoff,new Promise(resolve=>{timer=setTimeout(()=>resolve(false),bookAudioImportHandoffMs);})]);}finally{clearTimeout(timer);}
+    }catch{return false;}finally{bookAudioRepairing.delete(key);}
+  }
+  async function repairBookAudioIntents(user){
+    if(!user?.id||typeof onBookImported!=='function')return;
+    try{const index=await read(path.join(userDir(user),'index.json'),{books:[]}),pending=index.books.filter(row=>row._bookAudioImport?.state==='pending'&&!(row._bookAudioImport.retryAt>bookAudioImportClock())).slice(0,2);for(const row of pending)await repairBookAudioIntent(user,row.bookId,row.contentVersion);}catch{}
+  }
   const bookFile=(user,id)=>path.join(userDir(user),'books',digest(id)+'.json');
   const recordFile=(user,id)=>path.join(userDir(user),'records',digest(id)+'.json');
   async function getBook(user,id){
@@ -120,6 +156,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     let book=publicBooks.get(id);
     if(!book){if(!user)throw fail('找不到这本书',404);book=await read(bookFile(user,id),null);}
     if(!book)throw fail('找不到这本书',404);
+    if(user&&book.visibility==='private')await repairBookAudioIntent(user,id,book.contentVersion);
     book=structuredClone(book);
     delete book._giftReceive;
     delete book.introduction;
@@ -226,7 +263,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   const shelfFile=user=>path.join(userDir(user),'shelf.json');
   const publicRows=[...publicBooks.values()].map(brief);
-  async function allShelfRows(user){const index=user?await read(path.join(userDir(user),'index.json'),{books:[]}):{books:[]};return publicRows.concat(index.books);}
+  async function allShelfRows(user){const index=user?await read(path.join(userDir(user),'index.json'),{books:[]}):{books:[]};return publicRows.concat(index.books.map(({_bookAudioImport,...row})=>row));}
   const activeOrder=(shelf,rows)=>{const visible=rows.filter(row=>!Object.hasOwn(shelf.archived,row.bookId)).map(row=>row.bookId),available=new Set(visible);return [...shelf.order.filter(id=>available.has(id)),...visible.filter(id=>!shelf.order.includes(id))];};
   function visibleShelf(shelf,rows){const available=new Set(rows.map(row=>row.bookId));return {revision:shelf.revision,order:shelf.order.length?activeOrder(shelf,rows):[],archived:Object.fromEntries(Object.entries(shelf.archived).filter(([id])=>available.has(id)))};}
   async function shelfState(user){if(!user)return emptyShelf();const [shelf,rows]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]);return visibleShelf(shelf,rows);}
@@ -283,6 +320,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   const restoreBook=(user,id,input)=>changeArchive(user,id,input,true);
   async function trash(user){if(!user)return [];const [shelf,rows]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]);return rows.filter(row=>Object.hasOwn(shelf.archived,row.bookId)).map(row=>({...row,archivedAt:shelf.archived[row.bookId]}));}
   async function list(user,{metadataOnly=false}={}){
+    await repairBookAudioIntents(user);
     const [all,shelf]=await Promise.all([allShelfRows(user),user?read(shelfFile(user),emptyShelf()):emptyShelf()]),order=shelf.order.length?activeOrder(shelf,all):null,positions=order&&new Map(order.map((id,index)=>[id,index])),rows=all.filter(row=>!Object.hasOwn(shelf.archived,row.bookId));
     if(positions)rows.sort((a,b)=>positions.get(a.bookId)-positions.get(b.bookId));
     return Promise.all(rows.map(async originalRow=>{
@@ -386,9 +424,17 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     // Publish the shelf entry after chapter storage is readable. A failed build
     // keeps the canonical source private and lets the same import reconcile it.
     await chapterReads.manifest(user,id);
-    await mutate(path.join(userDir(user),'index.json'),{books:[]},data=>{if(!data.books.some(b=>b.bookId===id))data.books.push(brief(book));});
+    const indexFile=path.join(userDir(user),'index.json');
+    let alreadyVisible=false;try{alreadyVisible=(await read(indexFile,{books:[]})).books.some(row=>row.bookId===id);}catch{}
+    const audioIntent=alreadyVisible?null:await captureBookAudioIntent(user,book);
+    // Shelf visibility and the captured consent intent share the same CAS.
+    await mutate(indexFile,{books:[]},data=>{if(!data.books.some(b=>b.bookId===id))data.books.push({...brief(book),...(audioIntent?{_bookAudioImport:audioIntent}:{})});});
+    bookAudioSettled.delete(bookAudioKey(user,id));
     if(existing)await mutate(shelfFile(user),emptyShelf(),shelf=>{if(Object.hasOwn(shelf.archived,id)){if(shelf.revision>=Number.MAX_SAFE_INTEGER)throw fail('书架版本已超过可保存范围',409);delete shelf.archived[id];shelf.revision++;}});
     const result=await getBook(user,id);
+    // Persist the audio job after publication; synthesis itself is independent.
+    // Audio setup failure must never revoke a readable, committed source.
+    if(!captureBookAudioImport&&onBookImported)try{await onBookImported(user,result);}catch{}
     if(!existing&&coverGenerator&&schedule&&['txt','md','markdown'].includes(book.source?.format)){
       // Register with the host's waitUntil before returning the upload receipt.
       // A visible card joins this same job; text never waits for image generation.

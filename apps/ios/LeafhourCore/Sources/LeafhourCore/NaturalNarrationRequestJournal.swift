@@ -12,17 +12,18 @@ struct NaturalNarrationPendingRequest: Codable, Equatable, Sendable {
     let ownerID: String
     let bookID: String
     let requestID: UUID
-    init(ownerID: String, bookID: String, requestID: UUID) throws {
+    let bookEdition: Bool?
+    init(ownerID: String, bookID: String, requestID: UUID, bookEdition: Bool? = nil) throws {
         guard let owner = UUID(uuidString: ownerID), !bookID.isEmpty, bookID.count <= 128,
               bookID.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_")).contains($0) }) else {
             throw NaturalNarrationRequestJournal.unavailable()
         }
-        self.ownerID = owner.uuidString.lowercased(); self.bookID = bookID; self.requestID = requestID
+        self.ownerID = owner.uuidString.lowercased(); self.bookID = bookID; self.requestID = requestID; self.bookEdition = bookEdition
     }
     var cancellationPath: String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         return "/api/library/books/" + (bookID.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")
-            + "/audio/requests/" + requestID.uuidString.lowercased() + "/cancel"
+            + (bookEdition == true ? "/audio/editions/requests/" : "/audio/requests/") + requestID.uuidString.lowercased() + "/cancel"
     }
 }
 
@@ -77,7 +78,7 @@ struct NaturalNarrationRequestJournal {
             guard envelope.version == 1 else { throw Self.unavailable() }
             if let request = envelope.request {
                 guard request.ownerID == owner,
-                      try NaturalNarrationPendingRequest(ownerID: request.ownerID, bookID: request.bookID, requestID: request.requestID) == request else { throw Self.unavailable() }
+                      try NaturalNarrationPendingRequest(ownerID: request.ownerID, bookID: request.bookID, requestID: request.requestID, bookEdition: request.bookEdition) == request else { throw Self.unavailable() }
             }
             // A failed clearing write or an externally missing file cannot
             // erase the original key that this live client already knows.

@@ -111,18 +111,186 @@ import AVFoundation
         _ = player.stopSpeaking(at: .immediate)
     }
 
+    func testStandardEditionPreparesFullNextPassageAcrossChapterBeforeOutputEnds() async throws {
+        let prepared = expectation(description: "Next chapter prepared before current output ends")
+        let firstFinished = expectation(description: "First output finished"), lastFinished = expectation(description: "Next chapter output finished")
+        let nextText = String(repeating: "Next chapter. ", count: 100)
+        let loader = EditionWindowLoader(bytes: try Self.wave(), prepared: prepared)
+        let player = ReaderNaturalSpeechPlayer(), probe = ContinuityProbe(finished: firstFinished)
+        player.client = loader; player.selection = Self.selection("First."); player.delegate = probe
+        player.speak(AVSpeechUtterance(string: "First."))
+        let next = NaturalNarrationSelection(identity: Self.selection("First.").identity, chapterID: "ch2", passageID: "p2",
+            sourceRange: NSRange(location: 0, length: nextText.utf16.count), expectedText: nextText, nativePlainText: false, editionSourceText: nextText)
+        player.prepareNext(next)
+        await fulfillment(of: [prepared], timeout: 2)
+        XCTAssertEqual(probe.finishCount, 0)
+        await fulfillment(of: [firstFinished], timeout: 3)
+        probe.finished = lastFinished; player.selection = next
+        player.speak(AVSpeechUtterance(string: nextText), continuing: true)
+        await fulfillment(of: [lastFinished], timeout: 3)
+        let chapters = await loader.chapters
+        XCTAssertEqual(chapters, ["ch1", "ch2"], "Adopt the exact prepared request without paying again")
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testSpeedChangePrefetchesUsingActualBufferedSeconds() async throws {
+        let prepared = expectation(description: "Next window enters buffer at double speed")
+        let loader = EditionWindowLoader(bytes: try Self.wave(seconds: 180), prepared: prepared)
+        let player = ReaderNaturalSpeechPlayer()
+        player.client = loader; player.selection = Self.selection("First.")
+        player.speak(AVSpeechUtterance(string: "First."))
+        let next = NaturalNarrationSelection(identity: Self.selection("First.").identity, chapterID: "ch2", passageID: "p2",
+            sourceRange: NSRange(location: 0, length: 5), expectedText: "Next.", nativePlainText: false, editionSourceText: "Next.")
+        player.prepareNext(next)
+        try await Task.sleep(for: .milliseconds(200))
+        let normalSpeed = await loader.chapters
+        XCTAssertEqual(normalSpeed, ["ch1"], "180 seconds is already above the 120-second lookahead threshold at normal speed")
+        player.playbackRate = 2
+        await fulfillment(of: [prepared], timeout: 2)
+        let doubleSpeed = await loader.chapters
+        XCTAssertEqual(doubleSpeed, ["ch1", "ch2"])
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testTenShortPassagesArePreparedWhileFirstAudioContinues() async throws {
+        let ready = expectation(description: "All ten short passages entered the buffer")
+        let rows = (0..<10).map { Self.editionSelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 2), lastPassage: "p9", ready: ready)
+        let player = ReaderNaturalSpeechPlayer()
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText))
+        player.prepareNext(rows[1])
+        await fulfillment(of: [ready], timeout: 1.5)
+        let calls = await loader.passageIDs, concurrent = await loader.maxConcurrent
+        XCTAssertEqual(calls, (0..<10).map { "p\($0)" })
+        XCTAssertEqual(concurrent, 1, "Durable request journal remains serial")
+        XCTAssertTrue(player.isOutputPlaying, "The first two-second paragraph must continue while several successors are prepared")
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testStandardBufferTargetsRealSecondsAndRefillsForDoubleSpeed() async throws {
+        let normalReady = expectation(description: "At least three minutes of original-speed audio prepared")
+        let doubleReady = expectation(description: "At least six minutes of original-speed audio prepared")
+        let rows = (0..<30).map { Self.editionSelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 30), lastPassage: "p5", ready: normalReady)
+        let player = ReaderNaturalSpeechPlayer()
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [normalReady], timeout: 4)
+        try await Task.sleep(for: .milliseconds(250))
+        let normal = await loader.passageIDs
+        XCTAssertTrue((6...7).contains(normal.count), "Stop filling near 180 actual seconds, rather than processing the entire book")
+        XCTAssertGreaterThan(player.bufferedPlaybackSeconds, 178)
+        XCTAssertLessThanOrEqual(player.bufferedPlaybackSeconds, 210)
+        await loader.signal(passage: "p11", ready: doubleReady)
+        player.playbackRate = 2
+        await fulfillment(of: [doubleReady], timeout: 4)
+        try await Task.sleep(for: .milliseconds(250))
+        let doubled = await loader.passageIDs
+        XCTAssertTrue((12...13).contains(doubled.count), "Two-times playback needs twice the saved source audio")
+        XCTAssertGreaterThan(player.bufferedPlaybackSeconds, 178)
+        XCTAssertLessThanOrEqual(player.bufferedPlaybackSeconds, 195)
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testBufferedWindowsAdoptAcrossAChapterWithoutAnotherGenerationRequest() async throws {
+        let ready = expectation(description: "Whole short fixture prepared"), firstFinished = expectation(description: "First window finished")
+        let rows = (0..<10).map { Self.editionSelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(), lastPassage: "p9", ready: ready)
+        let player = ReaderNaturalSpeechPlayer(), probe = ContinuityProbe(finished: firstFinished)
+        player.client = loader; player.selection = rows[0]; player.delegate = probe
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [ready, firstFinished], timeout: 3)
+        for index in 1...5 {
+            let finished = expectation(description: "Prepared window \(index) played")
+            probe.finished = finished; player.selection = rows[index]
+            player.speak(AVSpeechUtterance(string: rows[index].expectedText), continuing: true)
+            await fulfillment(of: [finished], timeout: 2)
+        }
+        let calls = await loader.passageIDs, concurrent = await loader.maxConcurrent
+        XCTAssertEqual(calls, (0..<10).map { "p\($0)" })
+        XCTAssertEqual(concurrent, 1)
+        XCTAssertEqual(probe.words.last, rows[5].expectedText)
+        XCTAssertEqual(rows[5].chapterID, "ch2")
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testSourceBlockCeilingStopsShortPassageLookaheadBeforeTheWholeBook() async throws {
+        let ready = expectation(description: "A bounded set of short windows prepared")
+        let rows = (0..<30).map { Self.editionSelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 2), lastPassage: "p3", ready: ready)
+        let player = ReaderNaturalSpeechPlayer(maximumBufferedBlocks: 4)
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [ready], timeout: 1.5)
+        try await Task.sleep(for: .milliseconds(250))
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, ["p0", "p1", "p2", "p3"])
+        XCTAssertTrue(player.isOutputPlaying)
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testPauseRetiresEveryPreparedAndInFlightSuccessor() async throws { try await assertBufferRetires(navigating: false) }
+    func testNavigationRetiresLookaheadWithoutRestartingItsTimer() async throws { try await assertBufferRetires(navigating: true) }
+
+    private func assertBufferRetires(navigating: Bool) async throws {
+        let started = expectation(description: "Fourth window has an in-flight request"), cancelled = expectation(description: "That exact request cancelled")
+        let rows = (0..<20).map { Self.editionSelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 2), lastPassage: "p19", ready: nil,
+            blockedPassage: "p3", blockedStarted: started, blockedCancelled: cancelled)
+        let player = ReaderNaturalSpeechPlayer()
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [started], timeout: 1.5)
+        if navigating { player.cancelPreparedNext() } else { XCTAssertTrue(player.pauseSpeaking(at: .immediate)) }
+        await fulfillment(of: [cancelled], timeout: 1)
+        try await Task.sleep(for: .milliseconds(600))
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, ["p0", "p1", "p2", "p3"], "Retired work may not silently grow again")
+        XCTAssertEqual(player.isOutputPlaying, navigating)
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    private static func editionSelection(index: Int, version: String = "v1") -> NaturalNarrationSelection {
+        let text = "Passage \(index)."
+        return NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: "isolated", bookID: "buffer", contentVersion: version, sourceFormat: "txt"),
+            chapterID: index < 5 ? "ch1" : "ch2", passageID: "p\(index)", sourceRange: NSRange(location: 0, length: text.utf16.count),
+            expectedText: text, nativePlainText: false, editionSourceText: text, editionModel: "fixture", editionVoiceID: "fixture")
+    }
+
     private static func selection(_ text: String, start: Int = 0, passage: String = "p1", version: String = "v1") -> NaturalNarrationSelection {
         NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: "isolated", bookID: "continuity", contentVersion: version, sourceFormat: "txt"),
             chapterID: "ch1", passageID: passage, sourceRange: NSRange(location: start, length: text.utf16.count), expectedText: text, nativePlainText: false)
     }
 
     /// Local deterministic PCM exercises real scheduling without a paid provider.
-    private static func wave() throws -> Data {
+    static func wave(seconds: Double = 0.5) throws -> Data {
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 24_000, channels: 1))
-        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 12_000))
-        buffer.frameLength = 12_000
+        let frames = Int(24_000 * seconds)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)))
+        buffer.frameLength = AVAudioFrameCount(frames)
         let samples = try XCTUnwrap(buffer.floatChannelData?[0])
-        for index in 0..<12_000 { samples[index] = 0.01 * sin(Float(index) * 2 * .pi * 220 / 24_000) }
+        for index in 0..<frames { samples[index] = 0.01 * sin(Float(index) * 2 * .pi * 220 / 24_000) }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
         defer { try? FileManager.default.removeItem(at: url) }
         do {
@@ -194,5 +362,48 @@ private actor WindowLoader: NaturalSpeechLoading {
             while delayNext && !nextReleased { try await Task.sleep(for: .milliseconds(10)) }
         }
         try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: nil))
+    }
+}
+
+private actor EditionWindowLoader: NaturalSpeechLoading {
+    let bytes: Data, prepared: XCTestExpectation
+    var chapters: [String] = []
+    init(bytes: Data, prepared: XCTestExpectation) { self.bytes = bytes; self.prepared = prepared }
+    func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
+                                onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
+        chapters.append(selection.chapterID)
+        try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: nil))
+        if selection.chapterID == "ch2" { prepared.fulfill() }
+    }
+}
+
+private actor BufferWindowLoader: NaturalSpeechLoading {
+    let bytes: Data, lastPassage: String, ready: XCTestExpectation?
+    var passageIDs: [String] = []
+    var concurrent = 0, maxConcurrent = 0
+    private var extraSignals: [String: XCTestExpectation] = [:]
+    private var signalled = false
+    private let blockedPassage: String?
+    private let blockedStarted: XCTestExpectation?
+    private let blockedCancelled: XCTestExpectation?
+    func signal(passage: String, ready: XCTestExpectation) { extraSignals[passage] = ready }
+    init(bytes: Data, lastPassage: String, ready: XCTestExpectation?, blockedPassage: String? = nil, blockedStarted: XCTestExpectation? = nil, blockedCancelled: XCTestExpectation? = nil) {
+        self.bytes = bytes; self.lastPassage = lastPassage; self.ready = ready
+        self.blockedPassage = blockedPassage; self.blockedStarted = blockedStarted; self.blockedCancelled = blockedCancelled
+    }
+    func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
+                                onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
+        concurrent += 1; maxConcurrent = max(maxConcurrent, concurrent)
+        defer { concurrent -= 1 }
+        passageIDs.append(selection.passageID)
+        try await Task.sleep(for: .milliseconds(20))
+        if selection.passageID == blockedPassage {
+            blockedStarted?.fulfill()
+            do { try await Task.sleep(for: .seconds(60)) }
+            catch { blockedCancelled?.fulfill(); throw error }
+        }
+        try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: "fixture"))
+        if selection.passageID == lastPassage, !signalled { signalled = true; ready?.fulfill() }
+        extraSignals.removeValue(forKey: selection.passageID)?.fulfill()
     }
 }

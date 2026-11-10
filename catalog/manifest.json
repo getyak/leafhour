@@ -16,7 +16,14 @@
     "scopeNote": "本版保留英文文字及目录；插图请查看原文出处。",
     "originalLanguage": "en",
     "translation": null,
-    "edition": "Project Gutenberg 11 · plain-text reading edition"
+    "edition": "Project Gutenberg 11 · plain-text reading edition",
+    "audioSharing": {
+      "permitted": true,
+      "basis": "public-domain-in-USA",
+      "sourceSha256": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/11",
+      "reviewedAt": "2026-11-10"
+    }
   },
   {
     "id": "gutenberg-meditations",
@@ -34,7 +41,14 @@
     "scopeNote": "本版为 Meric Casaubon 英译的古登堡整理阅读本；底本自身删去译者注、括注及备选译法，并非 1634 年原刊影印。",
     "originalLanguage": "grc",
     "translation": "Meric Casaubon",
-    "edition": "Project Gutenberg 2680 · edited Casaubon reading text; not a facsimile of 1634"
+    "edition": "Project Gutenberg 2680 · edited Casaubon reading text; not a facsimile of 1634",
+    "audioSharing": {
+      "permitted": true,
+      "basis": "public-domain-in-USA",
+      "sourceSha256": "6977474f82a39dd88a4af31a59504821658174d33c177732c54357e4d680b96c",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/2680",
+      "reviewedAt": "2026-11-10"
+    }
   },
   {
     "id": "gutenberg-walden",
@@ -53,7 +67,14 @@
     "scopeNote": "本版包含《瓦尔登湖》18 章及《论公民的不服从义务》，保留底本文字。",
     "originalLanguage": "en",
     "translation": null,
-    "edition": "Project Gutenberg 205 · Walden and Civil Disobedience"
+    "edition": "Project Gutenberg 205 · Walden and Civil Disobedience",
+    "audioSharing": {
+      "permitted": true,
+      "basis": "public-domain-in-USA",
+      "sourceSha256": "2d9a76a2e3e8195c69430516ebd33c4d0757a53ad432ff6186b7b794e6fe99f9",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/205",
+      "reviewedAt": "2026-11-10"
+    }
   },
   {
     "id": "gutenberg-flatland",
@@ -76,7 +97,14 @@
     "bodyChapters": 22,
     "opening": "I call our world Flatland, not because we call it so, b",
     "ending": "ing of a diseased imagination, or the baseless fabric of a dream.",
-    "scopeNote": "本版收录 22 节正文；作者第二版序言、献辞及插图见原文出处。"
+    "scopeNote": "本版收录 22 节正文；作者第二版序言、献辞及插图见原文出处。",
+    "audioSharing": {
+      "permitted": true,
+      "basis": "public-domain-in-USA",
+      "sourceSha256": "036a5e8fd197c0371daef9f5816845b2109d17ba290d4c052b8809bcdcf61951",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/201",
+      "reviewedAt": "2026-11-10"
+    }
   },
   {
     "id": "gutenberg-frankenstein",
@@ -99,7 +127,14 @@
     "bodyChapters": 28,
     "opening": "To Mrs. Saville, England.",
     "ending": "s soon borne away by the waves and lost in darkness and distance.",
-    "scopeNote": "本版收录 4 封开篇书信、24 章小说及末尾续信；插图未纳入。"
+    "scopeNote": "本版收录 4 封开篇书信、24 章小说及末尾续信；插图未纳入。",
+    "audioSharing": {
+      "permitted": true,
+      "basis": "public-domain-in-USA",
+      "sourceSha256": "50ff55785f190ba3d548930fa850f99f1aa9f2e98e5de2fc2f127173dc5dd5b6",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/84",
+      "reviewedAt": "2026-11-10"
+    }
   },
   {
     "id": "gutenberg-erewhon",

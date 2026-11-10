@@ -2,7 +2,7 @@ import {createHmac,randomUUID,timingSafeEqual} from 'node:crypto';
 import {fail} from './document-import.mjs';
 const QUEUE='ingestion/queue/v1',runnable=new Set(['preparing','running','publishing']);
 export const ingestionWakeToken=env=>env.SUPABASE_SECRET_KEY?createHmac('sha256',env.SUPABASE_SECRET_KEY).update('leafhour-ingestion-wake-v1').digest('hex'):null;
-export function createIngestionRunner({store,ingestion,schedule=()=>{},env=process.env,fetcher=fetch,publicOrigin=null,now=Date.now,sliceMs=20000,stepDelayMs=1500,maxSteps=8}={}){
+export function createIngestionRunner({store,ingestion,schedule=()=>{},env=process.env,fetcher=fetch,publicOrigin=null,now=Date.now,sliceMs=20000,stepDelayMs=1500,maxSteps=8,backgroundTick=null,hasBackgroundWork=async()=>false,backgroundNextAt=async()=>null}={}){
  if(!store?.mutate||!ingestion?.advance||sliceMs<1||sliceMs>60000||maxSteps<1||maxSteps>16)throw new TypeError('Invalid ingestion runner configuration');
  let active=null,timer=null,closed=false,wakeConfigured=false;const secret=ingestionWakeToken(env),empty=()=>({jobs:[],lease:null});
  const authorized=header=>{const expected=secret&&'Bearer '+secret;if(typeof header!=='string'||!expected)return false;const a=Buffer.from(header),b=Buffer.from(expected);return a.length===b.length&&timingSafeEqual(a,b);};
@@ -31,17 +31,19 @@ export function createIngestionRunner({store,ingestion,schedule=()=>{},env=proce
   }finally{await store.mutate(QUEUE,empty(),q=>{if(q.lease?.token===token)q.lease=null;});}
  }
  async function continueLater(){
-  if(closed)return;const q=await store.read(QUEUE,empty());if(!q.jobs.length||q.lease?.until>now())return;
-  const delay=Math.max(0,Math.min(...q.jobs.map(j=>j.nextAt))-now());
+  if(closed)return;const q=await store.read(QUEUE,empty()),background=await hasBackgroundWork(),nextBackground=await backgroundNextAt();
+  if((!q.jobs.length&&!background&&!Number.isFinite(nextBackground))||q.lease?.until>now())return;
+  const deadlines=[...q.jobs.map(j=>j.nextAt),...(background?[now()]:[]),...(Number.isFinite(nextBackground)?[nextBackground]:[])];
+  const delay=Math.max(0,Math.min(...deadlines)-now());
   if(publicOrigin&&secret){
    // Longer backoffs are resumed by the durable, idle-aware database wake.
    if(delay>5000)return;if(delay)await new Promise(r=>setTimeout(r,delay));
    try{await fetcher(new URL('/api/internal/ingestion/wake',publicOrigin),{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});}catch{}
-  }else{timer=setTimeout(()=>tick(),Math.max(10,delay));timer.unref?.();}
+  }else{timer=setTimeout(()=>tick(),Math.min(2147483647,Math.max(10,delay)));timer.unref?.();}
  }
  function tick(){
   if(closed||active)return active;
-  const work=Promise.resolve().then(async()=>{if(publicOrigin&&secret&&!wakeConfigured&&store.configureIngestionWake){try{await store.configureIngestionWake(publicOrigin,secret);wakeConfigured=true;}catch{}}await runSlice();}).catch(()=>{}).finally(async()=>{active=null;await continueLater().catch(()=>{});});active=work;
+  const work=Promise.resolve().then(async()=>{if(publicOrigin&&secret&&!wakeConfigured&&store.configureIngestionWake){try{await store.configureIngestionWake(publicOrigin,secret);wakeConfigured=true;}catch{}}await runSlice();await backgroundTick?.();}).catch(()=>{}).finally(async()=>{active=null;await continueLater().catch(()=>{});});active=work;
   try{schedule(work);}catch{closed=true;}return work;
  }
  async function close(){closed=true;clearTimeout(timer);await active;}

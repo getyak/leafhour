@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 export const EXECUTION_PROTOCOL=1;
-export const EXECUTION_TYPES=Object.freeze(['document-extract','document-metadata','pdf-structure','pdf-split','pdf-inspect','web-search','chat','annotation','companion','introduction','reading-guide','notebook','person','translation','gift-quote','speech','dialogue','listening-guide','cover','ocr-submit','ocr-recover','ocr-status','ocr-result']);
+export const EXECUTION_TYPES=Object.freeze(['document-extract','document-metadata','pdf-structure','pdf-split','pdf-inspect','web-search','chat','annotation','companion','introduction','reading-guide','notebook','person','translation','gift-quote','speech','book-speech','dialogue','listening-guide','cover','ocr-submit','ocr-recover','ocr-status','ocr-result']);
 export const executionError=(code,status=409)=>Object.assign(Error(code),{code,status});
 export function exactObject(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!keys.includes(key)))throw executionError('invalid_execution_message',400);return value;}
 export function identifier(value){if(typeof value!=='string'||!value||value.length>512||/[\u0000-\u001f]/u.test(value))throw executionError('invalid_execution_identifier',400);return value;}

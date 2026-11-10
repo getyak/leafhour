@@ -34,7 +34,7 @@ export function createLockedJsonStore({dataDir,busyMessage='正在保存，请�
       await delay(10);
     }
   }
-  return {read,mutate:async(key,fallback,fn)=>{
+  return {read,deleteDocument:async key=>{const file=filename(key),release=await lock(file);try{await unlink(file).catch(error=>{if(error.code!=='ENOENT')throw error;});}finally{await release();}},mutate:async(key,fallback,fn)=>{
     const file=filename(key),release=await lock(file);let pending;
     try{const row=await read(key,fallback),result=await fn(row);pending=file+'.'+randomUUID()+'.pending';await writeFile(pending,JSON.stringify(row),{mode:0o600});await rename(pending,file);pending=null;return structuredClone(result);}
     finally{if(pending)await unlink(pending).catch(()=>{});await release();}

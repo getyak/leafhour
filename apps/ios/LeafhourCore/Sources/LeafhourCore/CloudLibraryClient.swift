@@ -74,6 +74,7 @@ public actor CloudLibraryClient {
     }
     private var nativeStartingID: UUID?
     private var nativePending: NativePending?
+    var bookAudioDownloads: BookAudioDownloadStore
     var naturalNarrationJournal: NaturalNarrationRequestJournal
     var naturalNarrationOwnersInFlight: [String: UUID] = [:]
     var naturalNarrationRetiredRequests = Set<UUID>()
@@ -81,6 +82,7 @@ public actor CloudLibraryClient {
                 naturalNarrationJournalDirectory: URL? = nil) {
         self.baseURL = baseURL; self.credential = credential
         naturalNarrationJournal = NaturalNarrationRequestJournal(directory: naturalNarrationJournalDirectory, origin: baseURL)
+        bookAudioDownloads = BookAudioDownloadStore(directory: naturalNarrationJournalDirectory?.appendingPathComponent("downloads", isDirectory: true), origin: baseURL)
         let preview = configuration.copy() as! URLSessionConfiguration
         preview.httpShouldSetCookies = false; preview.httpCookieStorage = nil; preview.urlCredentialStorage = nil
         preview.httpAdditionalHeaders = nil; preview.urlCache = nil
@@ -130,6 +132,7 @@ public actor CloudLibraryClient {
         let expected = credential?.account.id
         let value = try CloudJSON.decode(await data(path: "/api/auth/session"))
         guard let account = Self.account(value["user"]), expected == nil || expected == account.id else {
+            if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
             credential = nil; generation = UUID(); return nil
         }
         guard UUID(uuidString: account.id) != nil else { throw CloudRequestError(status: 409, message: "这个账号暂不支持原生同步，请使用邮箱账号进入自己的书房。") }
@@ -138,6 +141,7 @@ public actor CloudLibraryClient {
     }
     public func signIn(email: String, password: String) async throws -> CloudAccount {
         nativeStartingID = nil; nativePending = nil
+        if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
         credential = nil; generation = UUID()
         let marker = generation
         let (bytes, response) = try await perform(path: "/api/auth/password", method: "POST", body: CloudJSON.encode(["email": .string(email), "password": .string(password), "client": .string("ios")]), ownerID: nil)
@@ -155,6 +159,7 @@ public actor CloudLibraryClient {
     }
     public func verifyCode(email: String, code: String) async throws -> CloudAccount {
         nativeStartingID = nil; nativePending = nil
+        if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
         credential = nil; generation = UUID()
         let marker = generation
         let (bytes, response) = try await perform(path: "/api/auth/verify", method: "POST", body: CloudJSON.encode(["email": .string(email), "code": .string(code), "purpose": .string("login"), "client": .string("ios")]), ownerID: nil)
@@ -168,6 +173,7 @@ public actor CloudLibraryClient {
     public func signOut() async {
         await cancelNativeOAuth()
         let old = credential
+        if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
         credential = nil; generation = UUID()
         guard let old else { return }
         var request = URLRequest(url: baseURL.appendingPathComponent("api/auth/logout"))

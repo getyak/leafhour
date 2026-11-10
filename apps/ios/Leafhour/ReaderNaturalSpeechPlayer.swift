@@ -13,7 +13,10 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     weak var delegate: (any AVSpeechSynthesizerDelegate)?
     var onOutputStateChange: (@MainActor (Bool) -> Void)?
     var onProviderChange: ((String?, String?) -> Void)?
-    var playbackRate: Float = 1 { didSet { pitch.rate = min(5, max(0.5, playbackRate)) } }
+    var onWindowPrepared: ((NaturalNarrationSelection, Int) -> Void)?
+    var nextEditionSelection: ((NaturalNarrationSelection, Int, String) -> (selection: NaturalNarrationSelection, layer: String)?)?
+    var currentPreparedEnd: Int? { active.flatMap { $0.finished ? $0.receivedRanges.map(NSMaxRange).max() : nil } }
+    var playbackRate: Float = 1 { didSet { pitch.rate = min(5, max(0.5, playbackRate)); prepareNextIfPossible() } }
     private(set) var isOutputPlaying = false {
         didSet { if oldValue != isOutputPlaying { onOutputStateChange?(isOutputPlaying) } }
     }
@@ -32,10 +35,18 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     private var generation = UUID()
     private var utterance: AVSpeechUtterance?
     private var active: Window?
-    private var next: Window?
+    private var preparedWindows: [Window] = []
+    private var next: Window? { preparedWindows.first }
+    private var lookaheadAllowed = true
+    private var refilling = false
+    private var lookaheadExhausted = false
+    private let maximumBufferedBlocks: Int
+    private let maximumBufferedSourceCharacters = 32_000
     private var scheduled: [AudioClip] = []
     private var outputClip: AudioClip?
     private var paused = false
+    private var scheduledFrameEnd: AVAudioFramePosition = 0
+    private var prefetchMonitor: Task<Void, Never>?
 
     @MainActor private final class Window {
         let selection: NaturalNarrationSelection
@@ -53,6 +64,8 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             selection.identity == other.identity && selection.chapterID == other.chapterID
                 && selection.passageID == other.passageID && selection.sourceRange == other.sourceRange
                 && selection.expectedText == other.expectedText && selection.nativePlainText == other.nativePlainText
+                && selection.editionSourceText == other.editionSourceText && selection.targetLanguage == other.targetLanguage
+                && selection.editionModel == other.editionModel && selection.editionVoiceID == other.editionVoiceID
                 && self.voice == voice && self.layer == layer
         }
     }
@@ -76,21 +89,27 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         deinit { try? FileManager.default.removeItem(at: url) }
     }
 
-    override init() { super.init(); engine.attach(player); engine.attach(pitch) }
-    deinit { for task in loadTasks.values { task.cancel() } }
+    init(maximumBufferedBlocks: Int = 480) {
+        precondition(maximumBufferedBlocks > 0)
+        self.maximumBufferedBlocks = maximumBufferedBlocks
+        super.init(); engine.attach(player); engine.attach(pitch)
+    }
+    deinit { prefetchMonitor?.cancel(); for task in loadTasks.values { task.cancel() } }
 
     func speak(_ utterance: AVSpeechUtterance) { speak(utterance, continuing: false) }
     func speak(_ utterance: AVSpeechUtterance, continuing: Bool) {
         // Detach the exact prepared window before clearing any old playback.
         // An in-progress request keeps its original identity on adoption.
+        let allowsLookahead = continuing ? lookaheadAllowed : true
         let prepared = continuing && self.utterance == nil && scheduled.isEmpty
             ? next.flatMap { window in selection.flatMap { window.matches($0, voice: voiceID, layer: layer) ? window : nil } } : nil
-        if prepared != nil { next = nil }
+        if prepared != nil { prefetchMonitor?.cancel(); prefetchMonitor = nil; preparedWindows.removeFirst() }
         if let prepared {
             retire(active); active = prepared; paused = false
         } else {
             _ = stopSpeaking(at: .immediate)
         }
+        lookaheadAllowed = allowsLookahead
         self.utterance = utterance; errorNotice = nil
         guard let client, let selection, selection.expectedText == utterance.speechString else {
             fail("请先同步这本书，再使用自然朗读；系统声音可离线使用。"); return
@@ -99,22 +118,31 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         guard let active else { return }
         if let error = active.error { fail(error); return }
         if active.task == nil, !active.finished { startLoading(active, client: client) }
+        publishPreparedWindow(active)
         scheduleAvailable(); finishIfNeeded()
     }
 
-    /// One bounded lookahead is sufficient to overlap network preparation with
-    /// output. It starts only after the current stream releases its owner gate.
+    /// Seed the next exact window. Standard editions extend this queue only
+    /// from validated local successors and measured downloaded audio durations.
     func prepareNext(_ selection: NaturalNarrationSelection, layer requestedLayer: String? = nil) {
         let nextLayer = requestedLayer ?? layer
-        guard utterance != nil, !paused, let active,
-              !selection.expectedText.isEmpty, selection.expectedText.utf16.count <= 1000,
-              selection.identity == active.selection.identity else { return }
+        guard utterance != nil, !paused, lookaheadAllowed, let active,
+              !selection.expectedText.isEmpty, selection.editionSourceText != nil || selection.expectedText.utf16.count <= 1000,
+              selection.identity == active.selection.identity,
+              active.selection.editionSourceText == nil || (selection.editionSourceText != nil
+                && selection.editionModel == active.selection.editionModel && selection.editionVoiceID == active.selection.editionVoiceID) else { return }
         if next?.matches(selection, voice: voiceID, layer: nextLayer) != true {
-            retire(next); next = Window(selection: selection, voice: voiceID, layer: nextLayer)
+            clearPreparedWindows()
+            preparedWindows = [Window(selection: selection, voice: voiceID, layer: nextLayer)]
         }
         prepareNextIfPossible()
     }
-    func cancelPreparedNext() { retire(next); next = nil }
+    func cancelPreparedNext() { lookaheadAllowed = false; clearPreparedWindows() }
+    private func clearPreparedWindows() {
+        prefetchMonitor?.cancel(); prefetchMonitor = nil
+        for window in preparedWindows { retire(window) }
+        preparedWindows = []; refilling = false; lookaheadExhausted = false
+    }
 
     private func startLoading(_ window: Window, client: any NaturalSpeechLoading) {
         let marker = generation, requestID = UUID(), previous = retiredLoad
@@ -132,8 +160,10 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 guard let self, self.owns(window, generation: marker, requestID: requestID) else { return }
                 window.finished = true; window.task = nil; self.loadTasks[requestID] = nil
                 if self.active === window {
-                    self.prepareNextIfPossible(); self.finishIfNeeded()
+                    self.publishPreparedWindow(window)
+                    self.finishIfNeeded()
                 }
+                self.prepareNextIfPossible()
             } catch {
                 guard let self, self.owns(window, generation: marker, requestID: requestID), !Task.isCancelled else { return }
                 window.task = nil; self.loadTasks[requestID] = nil; window.error = error.localizedDescription
@@ -143,28 +173,103 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         loadTasks[requestID] = window.task
     }
     private func owns(_ window: Window, generation marker: UUID, requestID: UUID) -> Bool {
-        generation == marker && window.loadingID == requestID && (active === window || next === window)
+        generation == marker && window.loadingID == requestID && (active === window || preparedWindows.contains(where: { $0 === window }))
+    }
+    private func publishPreparedWindow(_ window: Window) {
+        guard active === window, window.finished, window.selection.editionSourceText != nil,
+              let end = window.receivedRanges.map(NSMaxRange).max() else { return }
+        onWindowPrepared?(window.selection, end)
+    }
+    /// Remaining duration comes from scheduled samples and decoded files. It
+    /// never advances a source anchor or invents per-word playback timestamps.
+    var bufferedPlaybackSeconds: Double {
+        var seconds = 0.0
+        if let format = connectedFormat {
+            let played = player.lastRenderTime.flatMap({ player.playerTime(forNodeTime: $0) })?.sampleTime ?? 0
+            seconds = max(0, Double(scheduledFrameEnd - played) / format.sampleRate)
+        }
+        seconds += (active?.clips ?? []).reduce(0) { $0 + Double($1.file.length) / $1.file.processingFormat.sampleRate }
+        seconds += preparedWindows.flatMap(\.clips).reduce(0) { $0 + Double($1.file.length) / $1.file.processingFormat.sampleRate }
+        return seconds / Double(max(0.5, playbackRate))
     }
     private func prepareNextIfPossible() {
-        guard !paused, let active, active.finished, active.task == nil,
-              let next, next.task == nil, !next.finished, next.error == nil, let client else { return }
-        startLoading(next, client: client)
+        guard !paused, lookaheadAllowed, utterance != nil, let active, active.finished, active.task == nil, let client else { return }
+        let standard = active.selection.editionSourceText != nil && nextEditionSelection != nil
+        if !standard {
+            guard let next, next.task == nil, !next.finished, next.error == nil else { return }
+            if bufferedPlaybackSeconds > 120 { monitorPrefetch(); return }
+            prefetchMonitor?.cancel(); prefetchMonitor = nil
+            startLoading(next, client: client)
+            return
+        }
+        if bufferedPlaybackSeconds < 120 { refilling = true }
+        if bufferedPlaybackSeconds >= 180 { refilling = false }
+        if lookaheadExhausted { prefetchMonitor?.cancel(); prefetchMonitor = nil; return }
+        monitorPrefetch()
+        guard refilling, !preparedWindows.contains(where: { $0.task != nil }),
+              !preparedWindows.contains(where: { $0.error != nil }) else { return }
+        if let pending = preparedWindows.first(where: { !$0.finished }) {
+            guard canPrepare(pending.selection) else { return }
+            startLoading(pending, client: client)
+            return
+        }
+        let tail = preparedWindows.last ?? active
+        guard tail.finished, let end = tail.receivedRanges.map(NSMaxRange).max(),
+              let successor = nextEditionSelection?(tail.selection, end, tail.layer) else {
+            lookaheadExhausted = true; prefetchMonitor?.cancel(); prefetchMonitor = nil; return
+        }
+        let candidate = successor.selection
+        guard candidate.identity == active.selection.identity, candidate.editionSourceText != nil,
+              candidate.editionModel == active.selection.editionModel, candidate.editionVoiceID == active.selection.editionVoiceID,
+              !candidate.expectedText.isEmpty, ["original", "literal", "interpretive"].contains(successor.layer),
+              !([active] + preparedWindows).contains(where: { $0.matches(candidate, voice: active.voice, layer: successor.layer) }) else {
+            lookaheadExhausted = true; return
+        }
+        if candidate.chapterID == tail.selection.chapterID, candidate.passageID == tail.selection.passageID {
+            guard candidate.sourceRange.location == end, candidate.expectedText == tail.selection.expectedText,
+                  candidate.editionSourceText == tail.selection.editionSourceText, successor.layer == tail.layer,
+                  candidate.targetLanguage == tail.selection.targetLanguage else { lookaheadExhausted = true; return }
+        }
+        guard canPrepare(candidate) else { return }
+        let window = Window(selection: candidate, voice: active.voice, layer: successor.layer)
+        preparedWindows.append(window)
+        startLoading(window, client: client)
+    }
+    private func canPrepare(_ selection: NaturalNarrationSelection) -> Bool {
+        let clips = scheduled + (active?.clips ?? []) + preparedWindows.flatMap(\.clips)
+        // A server window contains at most twelve 1200-unit blocks. Reserve
+        // that upper bound before submission, including a possible block snap.
+        let reservedCharacters = min(selection.expectedText.utf16.count, 12 * 1200)
+        let reservedBlocks = selection.expectedText.utf16.count <= 1200 ? 1 : 12
+        return clips.count + reservedBlocks <= maximumBufferedBlocks
+            && clips.reduce(0, { $0 + $1.clip.text.utf16.count }) + reservedCharacters <= maximumBufferedSourceCharacters
+    }
+    private func monitorPrefetch() {
+        guard prefetchMonitor == nil else { return }
+        let marker = generation
+        prefetchMonitor = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                guard let self, self.generation == marker, self.utterance != nil, !self.paused, self.lookaheadAllowed else { return }
+                self.prepareNextIfPossible()
+            }
+        }
     }
     @discardableResult func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool {
         generation = UUID(); retire(active); cancelPreparedNext(); active = nil; utterance = nil
         player.stop(); engine.stop(); engine.reset()
-        scheduled = []; outputClip = nil; paused = false; isOutputPlaying = false
+        scheduled = []; outputClip = nil; scheduledFrameEnd = 0; paused = false; isOutputPlaying = false
         return true
     }
     @discardableResult func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool {
         guard utterance != nil else { return false }
         paused = true; player.pause(); engine.pause(); isOutputPlaying = false
-        retire(active); retire(next)
+        retire(active); cancelPreparedNext()
         return true
     }
     func continueSpeaking() -> Bool {
         guard utterance != nil, paused else { return false }
-        paused = false
+        paused = false; lookaheadAllowed = true
         if let active, !active.finished, active.task == nil, let client { startLoading(active, client: client) }
         do {
             if !scheduled.isEmpty {
@@ -194,8 +299,12 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                     engine.disconnectNodeOutput(player); engine.disconnectNodeOutput(pitch)
                     engine.connect(player, to: pitch, format: format)
                     engine.connect(pitch, to: engine.mainMixerNode, format: format)
-                    connectedFormat = format
+                    connectedFormat = format; scheduledFrameEnd = 0
                 }
+                if scheduled.isEmpty, let time = player.lastRenderTime.flatMap({ player.playerTime(forNodeTime: $0) }) {
+                    scheduledFrameEnd = max(scheduledFrameEnd, time.sampleTime)
+                }
+                scheduledFrameEnd += item.file.length
                 active.clips.removeFirst(); scheduled.append(item)
                 let marker = generation
                 pitch.rate = playbackRate
@@ -227,7 +336,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     }
     private func finishIfNeeded() {
         guard let active, active.finished, active.clips.isEmpty, scheduled.isEmpty, !paused, let utterance else { return }
-        // Preserve the graph and one prepared window for automatic advance.
+        // Preserve the graph and bounded prepared queue for automatic advance.
         // Manual commands still stop both generation and queued output.
         self.active = nil; self.utterance = nil; outputClip = nil; isOutputPlaying = false
         delegate?.speechSynthesizer?(callbackSynth, didFinish: utterance)
