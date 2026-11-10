@@ -59,4 +59,30 @@ final class ReaderBottomBarTests: XCTestCase {
         }
     }
 
+    func testChapterAndTranslationTransportKeepsOneEnlargedRowAcrossLanguages() throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for language in InterfaceLanguage.allCases {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            for width in [CGFloat(240), 296] {
+                for typeSize in [DynamicTypeSize.large, .accessibility5] {
+                    for preparing in [false, true] {
+                        let transport = ReaderReadingTransport(canPreviousChapter: true, canNextChapter: true,
+                            onPreviousChapter: {}, onNextChapter: {}, onTranslatePage: {}, translationPreparing: preparing)
+                            .frame(width: width)
+                            .environment(\.locale, language.locale)
+                            .environment(\.dynamicTypeSize, typeSize)
+                        let image = try XCTUnwrap(ImageRenderer(content: transport).uiImage)
+                        XCTAssertEqual(image.size.width, width, accuracy: 0.5)
+                        XCTAssertGreaterThanOrEqual(image.size.height, 44)
+                        XCTAssertLessThanOrEqual(image.size.height, 90, "Transport must not become a multiline label column in \(language.rawValue)")
+                    }
+                }
+            }
+        }
+    }
+
 }
