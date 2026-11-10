@@ -1,0 +1,12 @@
+{
+  "scripts/ios/release-changes.mjs": "9e8160963323f72fb14b9cf06d6211520fa687d01bab3c53368622ed9e09d344",
+  "tests/ios-release-changes.test.mjs": "8832b32101e8946675090a5779c3e8f9526ed4cc701346bc3e967db525cd1609",
+  "tests/ios-prepare-changes.test.mjs": "97fe831d54b3aeee699695c26ff270abc9b375cfadf0e2599ca8cead2158562e",
+  "apps/ios/project.yml": "70f50dbe3e20568687c323d09d3b78c2011f57914b8d91de8854ad555d728794",
+  "apps/ios/Leafhour.xcodeproj/project.pbxproj": "7ff8bfaf1370f605cdd9b5d8cd40de68892b10eea93f1337e76158ea281530c6",
+  "scripts/ios/archive.sh": "ecdef2cf4ae267ce98c4d055147ab11c896e8c3d82ba00a033a8bd80d0ed3c1e",
+  "scripts/ios/upload.sh": "5aadf76615d1f8a3f4811a4bf11f6e5af3c456c5f8be90d7fe9f547b166ce348",
+  "scripts/ios/release.mjs": "0f8dff518154a673e6707064fbd18b930d9b2e7c8200b3c72e6ac2a1cb1ab2fd",
+  ".github/workflows/release-ios.yml": "d815edffd448d7bf83979f0e7e4dad865dbfcd6b76dc76c85ab1c6e0064e73b0",
+  "scripts/copy-ledger.mjs": "a21fcccc37782fe0b3b4d2688e94cc8c8f71c8e45542f9b2530cd7286e5aeb11"
+}

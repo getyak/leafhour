@@ -116,6 +116,14 @@ test('automatic preparation skips the exact reviewed QA-only batch after a trust
   assertDecision(await runPrepare(),false);
 });
 
+test('a host copy-ledger edit skips automatic upload before requiring a new native version',async()=>{
+  const releaseConfig={marketingVersion:'0.1.0',previousMarketingVersion:'0.0.0',changeType:'patch'};
+  assertDecision(await runPrepare({files:[change('scripts/copy-ledger.mjs')],releaseConfig}),false);
+  const product=await runPrepare({files:[change('scripts/copy-ledger.mjs'),change('apps/ios/Leafhour/ReaderScreen.swift')],releaseConfig});
+  assert.match(product.error?.message??'',/trusted previous marketing version/);
+  assert.equal(product.planExists,false);
+});
+
 test('automatic preparation still writes a release plan when QA changes accompany product code',async()=>{
   assertDecision(await runPrepare({files:[...testOnlyFiles(),change('apps/ios/Leafhour/ReaderScreen.swift')]}),true);
 });
