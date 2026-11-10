@@ -24,7 +24,12 @@ struct BookDetailScreen: View {
         List {
             Section {
                 HStack(spacing: 18) { BookCover(book: book, resource: model.coverResource(book)); VStack(alignment: .leading, spacing: 8) { Text(book.title).font(.title3).bold(); Text(book.author).foregroundStyle(.secondary); Text("\(book.chapters.count) \(book.kind == .pdf ? "页" : "章") · \(book.kind.rawValue.uppercased())").font(.footnote).foregroundStyle(.secondary) } }.padding(.vertical, 12)
-                Button("继续阅读", systemImage: "book") { Task { await model.open(book) } }
+                Button {
+                    Task { await model.open(book) }
+                } label: {
+                    Label("继续阅读", systemImage: "book")
+                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityIdentifier("book-details-read")
             }
             Section("离线文件") {
                 Label(book.cloud == nil ? "原件已保存在此设备" : "正文与已有译文已下载", systemImage: "iphone")

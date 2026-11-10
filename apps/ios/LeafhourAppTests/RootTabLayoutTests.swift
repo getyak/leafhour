@@ -1,8 +1,32 @@
 import XCTest
 import UIKit
+import SwiftUI
 @testable import Leafhour
 
 @MainActor final class RootTabLayoutTests: XCTestCase {
+    func testPlayerReservesMeasuredSpaceAboveTabsAndKeyboardAndReleasesIt() throws {
+        let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal)
+        pager.setViewControllers([UIViewController()], direction: .forward, animated: false)
+        let container = RootTabContainerController(pager: pager)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene); window.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
+        window.rootViewController = container; window.makeKeyAndVisible()
+        container.setPlayer(AnyView(Text("Synthetic audiobook").frame(height: 72)))
+        window.layoutIfNeeded(); container.view.layoutIfNeeded(); container.view.layoutIfNeeded()
+        let player = try XCTUnwrap(container.playerView)
+        XCTAssertLessThanOrEqual(player.frame.maxY, container.tabBar.frame.minY + 0.5)
+        XCTAssertGreaterThanOrEqual(pager.view.safeAreaInsets.bottom, container.tabBar.frame.height + 72 - 0.5)
+        container.updateKeyboardOcclusion(CGRect(x: 0, y: 539, width: 402, height: 335))
+        container.view.layoutIfNeeded(); container.view.layoutIfNeeded()
+        XCTAssertEqual(player.frame.maxY, 539, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(pager.view.safeAreaInsets.bottom, 72 - 0.5)
+        container.setPlayer(nil)
+        container.updateKeyboardOcclusion(nil)
+        container.view.layoutIfNeeded(); container.view.layoutIfNeeded()
+        XCTAssertNil(container.playerView)
+        XCTAssertLessThan(pager.additionalSafeAreaInsets.bottom, 72)
+        window.isHidden = true
+    }
     func testHostedPageDrawsBehindTheBarAndReservesItsSafeActionArea() throws {
         for size in [CGSize(width: 402, height: 874), CGSize(width: 874, height: 402)] {
             let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal)

@@ -33,6 +33,9 @@ struct ReaderListeningPanel: View {
     var contentsTarget: ReaderListeningContentsTarget? = nil
     var onRead: (() -> Void)? = nil
     var onContents: (() -> Void)? = nil
+    var onBack: (() -> Void)? = nil
+    var onStop: (() -> Void)? = nil
+    var canEndListening = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -235,12 +238,15 @@ struct ReaderListeningPanel: View {
         .onChange(of: scenePhase) { _, phase in if phase != .active { speech.endSpeedBoost() } }
         .onDisappear { projection.cancel(); speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID() }
     }
+    private func endListening() {
+        if let onStop { onStop() } else { speech.stop() }
+    }
     private var navigationHeader: some View {
         HStack(spacing: 4) {
-            Button(action: returnToReading) {
-                Image(systemName: "chevron.left").font(.system(size: 18, weight: .regular))
+            Button(action: { if let onBack { onBack() } else { returnToReading() } }) {
+                Image(systemName: onBack == nil ? "chevron.left" : "chevron.down").font(.system(size: 18, weight: .regular))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
-            }.accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-return")
+            }.accessibilityLabel(onBack == nil ? "继续读" : "返回书房，保留听书").accessibilityIdentifier("reader-listening-return")
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.book.title).font(.subheadline.weight(.medium)).lineLimit(1)
                 if chapter.title != session.book.title {
@@ -252,11 +258,16 @@ struct ReaderListeningPanel: View {
             if hasComparison { comparisonToggle }
             Menu {
                 Button("声音与语速", systemImage: "waveform") { sheet = .settings }
-                if hasPlayback { Button("结束听书", systemImage: "stop") { speech.stop() } }
+                if hasPlayback || canEndListening { Button("结束听书", systemImage: "stop") { endListening() } }
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 18))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
             }.accessibilityLabel("听书设置").accessibilityIdentifier("reader-listening-settings")
+            if onBack != nil {
+                Button(action: returnToReading) {
+                    Image(systemName: "book").frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-read")
+            }
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
             .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 10)
             .background(paper).accessibilityElement(children: .contain)
@@ -526,7 +537,7 @@ struct ReaderListeningPanel: View {
                 Text(hasComparison ? "字体、字号、行距与纸面和阅读共用；对照开关只改变显示，不切换朗读语言。" : "字体、字号、行距与纸面和阅读共用。").font(.footnote).foregroundStyle(.secondary)
                 Button("从当前书页重新开始", systemImage: "play.circle") { browsingChapterID = nil; chosenStartAnchor = nil; speech.start(session, useSavedPosition: false); sheet = nil }
                     .accessibilityIdentifier("reader-speech-start-here")
-                if hasPlayback { Button("结束听书", systemImage: "stop.fill") { speech.stop(); sheet = nil } }
+                if hasPlayback || canEndListening { Button("结束听书", systemImage: "stop.fill") { endListening(); sheet = nil } }
             }
             Section { Text(NaturalNarrationVoice.isNatural(speech.voiceID)
                 ? (speech.usesBookAudioEdition ? "首次准备时，当前片段与前方有限内容会发送给语音服务。已下载的声音可离线重听；退出账号会移除此设备的声音副本。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。" : "当前播放片段会发送给所选语音服务，需要联网。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。")
