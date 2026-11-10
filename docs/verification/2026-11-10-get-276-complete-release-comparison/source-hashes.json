@@ -1,0 +1,8 @@
+{
+  "scripts/ios/release-tree-comparison.mjs": "232b72bbb5ad0d6a695cbc7b2ed4a8a036c968fe8da9f07fc5b563ff0e680fcd",
+  "scripts/ios/release-changes.mjs": "2ef47f9a36270ff4e0df3afa5ba724180e6a7d6a6430f488e3010fdd6cbce335",
+  "scripts/ios/prepare.mjs": "16599bd6a9100f9f45f3187b4a49f9ca9a135db939c88ce69e99751683e29895",
+  "tests/ios-release-tree-comparison.test.mjs": "8880e2e762236e7bff494cc54467c94ef52c9e377ecee79d257b6184847c7aa4",
+  "tests/release-tree-fixture.mjs": "95873f3707647af21f1ef7435de80fa72a7d48b9b7b3607cc169efe8b39c4aaf",
+  "tests/ios-prepare-changes.test.mjs": "6b4f68e646b86be03cd7e81736fc4233439ffd103d626fb68103ee6d2947c12c"
+}

@@ -682,7 +682,7 @@
       },
       {
         "file": "app/reader-annotations.mjs",
-        "sha256": "4bf625f219a5463716e9429b2fbae0ad8e9e2683568c30042eac2f2554d80a11"
+        "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
       },
       {
         "file": "app/reader-api.mjs",
@@ -1637,7 +1637,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "51c1399eac7ee98a8d6145c85427f7f7e950897d28c54a4cc88fcf4645bb52ca"
+    "inputDigest": "e5e13d9406ac992adc7a62eb4663a5bb8c046461b1dc50cfcfa1003662e4869e"
   },
   "locales": [
     "en",
@@ -319232,7 +319232,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-annotations.mjs",
-      "line": 178,
+      "line": 179,
       "expression": "endpoint()+'/explain'",
       "fragments": [
         "/explain"
@@ -319242,7 +319242,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-annotations.mjs",
-      "line": 200,
+      "line": 201,
       "expression": "activeId",
       "fragments": [],
       "unresolved": true
@@ -319250,7 +319250,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-annotations.mjs",
-      "line": 203,
+      "line": 204,
       "expression": "endpoint()+'/requests/'+encodeURIComponent(request.id)+'/cancel'",
       "fragments": [
         "/requests/",
@@ -319261,7 +319261,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-annotations.mjs",
-      "line": 203,
+      "line": 204,
       "expression": "endpoint()+'/requests/'",
       "fragments": [
         "/requests/"
@@ -319271,7 +319271,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-annotations.mjs",
-      "line": 204,
+      "line": 205,
       "expression": "endpoint()+'/threads/'+encodeURIComponent(held.id)+'/remove'",
       "fragments": [
         "/threads/",
@@ -319282,7 +319282,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-annotations.mjs",
-      "line": 204,
+      "line": 205,
       "expression": "endpoint()+'/threads/'",
       "fragments": [
         "/threads/"

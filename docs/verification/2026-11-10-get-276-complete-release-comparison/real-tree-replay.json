@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-10T01:00:46.306Z",
+  "source": "commit-bound-complete-git-trees",
+  "baseSha": "399294dca366be660199010969cfd7fbbe5f329d",
+  "headSha": "b22ea02a6a20e56c56b02b8ca4c8ef7a442479ef",
+  "baseTree": "d6f867fe3426f351c275006801a1d1219176b9b1",
+  "headTree": "5dda986190a883988173d255551eeef0a60c459d",
+  "beforeLeaves": 5167,
+  "afterLeaves": 5431,
+  "changedPaths": 295,
+  "inventorySha256": "32b1bcd195023ad5b93e6433c40ff36c273cbe05a6aba976df6d70d109181cae",
+  "localGitRawInventoryExactlyMatches": true,
+  "compareFiles": 295,
+  "readOnly": true,
+  "notNewCI": true,
+  "notRelease": true
+}
