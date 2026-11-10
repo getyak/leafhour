@@ -53,3 +53,9 @@ All three patched Web narrow-screen profiles used a 390×844 viewport. They trav
 The iOS capability is declared as minor version 0.6.0, following the trusted Apple 0.5.0 (141) VALID/COMPLETE receipt. The workflow reserves build numbers independently. The final local Simulator build, including the localized core audio fallback, completed successfully. Source merge, Simulator acceptance, TestFlight processing, released installation and physical-device audio remain separate evidence states.
 
 Production Web publishing must use the existing protected production chain. The observed hourly entry was disabled; this task does not enable it, push production directly, create a second deployment chain or treat a queue-only workflow as a release. GET-486 remains open until required acceptance is complete. No blanket claim that all six released journeys exceed 95 is made while an applicable blocking or unverified state remains.
+
+## CI follow-up
+
+The first PR run found a test-lane integration failure: the new native catalogue consistency test imported the runtime EPUB parser, while the offline iOS release-contract job deliberately installs no Node dependencies. The test was moved to the normal dependency-installed Web suite as `tests/native-public-book-presentation.test.mjs`; it was not skipped. Changes to its cross-platform generator explicitly select both Web and native/release checks.
+
+The corrected local selection passed 324 Node tests and 326 Python tests. The offline release Node group was also executed with this worktree's owned `node_modules` temporarily absent: 317/317 passed, and the directory was restored in a finally block. The actual catalogue consistency test passed in its dependency-installed lane. These results do not replace the latest PR CI gate.
