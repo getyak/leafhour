@@ -64,11 +64,13 @@
   line-break: auto;
 }
 :where([lang|="ja"]) {
-  --font-serif: "Leafhour Serif", "Iowan Old Style", Georgia, "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", IPAexMincho, serif;
-  --font-latin: "Leafhour Serif", "Iowan Old Style", Georgia, "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif;
-  --font-cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", IPAexMincho, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", sans-serif;
-  --font-hand: "Leafhour Serif", "Iowan Old Style", Georgia, YuKyokasho, "Yu Kyokasho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  /* Existing SC coverage is the final fallback on stock hosts with no JP
+     faces. It keeps characters visible; it is not native Japanese glyph proof. */
+  --font-serif: "Leafhour Serif", "Iowan Old Style", Georgia, "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", IPAexMincho, "Leafhour CJK", serif;
+  --font-latin: "Leafhour Serif", "Iowan Old Style", Georgia, "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Leafhour CJK", serif;
+  --font-cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", IPAexMincho, "Leafhour CJK", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", "Leafhour CJK", sans-serif;
+  --font-hand: "Leafhour Serif", "Iowan Old Style", Georgia, YuKyokasho, "Yu Kyokasho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Leafhour CJK", serif;
   line-break: strict;
   word-break: normal;
 }

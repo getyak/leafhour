@@ -121,7 +121,12 @@ try{
     assert.ok(executable,'Installed runner Chrome required; no download fallback');receipt.browserExecutable=executable;
     lifecycle.guard('desktop Chrome process creation');
     child=spawn(executable,['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+browserProfile,'--window-size=1200,900','about:blank'],{stdio:['ignore','ignore','pipe']});
-    let stderr='';child.stderr.on('data',data=>{stderr=(stderr+data).slice(-20000);});child.on('error',error=>failures.push(error.message));
+    // Startup may fail before a CDP session or screenshot exists. Retain facts
+    // from this exact owned process; they never count as font acceptance.
+    receipt.desktopLaunch={executable,profile:browserProfile,pid:child.pid??null,stderrTail:'',exitCode:null,signalCode:null};
+    let stderr='';child.stderr.on('data',data=>{stderr=(stderr+data).slice(-20000);receipt.desktopLaunch.stderrTail=stderr;});
+    child.on('error',error=>{receipt.desktopLaunch.spawnError=error.message;failures.push(error.message);});
+    child.on('exit',(code,signal)=>{receipt.desktopLaunch.exitCode=code;receipt.desktopLaunch.signalCode=signal;});
     const active=await until(async()=>{if(child.exitCode!==null)throw Error('Owned Chrome exited: '+stderr);return(await readFile(path.join(browserProfile,'DevToolsActivePort'),'utf8')).split('\n')[0];},'owned Chrome debugger',30000,failures);endpoint='http://127.0.0.1:'+active;ownedDesktopEndpoint=endpoint;
   }else{
     // Internal adapter only: one task-owned AVD, exact serial, exact forward and
@@ -231,11 +236,17 @@ try{
   await session.navigateProduct(origin+'/en');
   await session.until(async()=>session.paused.size&&await cdp.evaluate(`location.pathname==='/en'&&document.readyState!=='loading'&&!!document.querySelector('#home-view .hero-copy h1')`),'font-paused authored homepage');
   if(args.mode==='android')viewport=await bindAndroidProductViewport({receipt,label:'home-cold',read:()=>session.viewport('home-cold')});
-  // The current authored headline and source quotation both use Leafhour Serif.
-  // Exercise their real font owners without restyling or adding probe wrappers.
-  await delay(500);const cold=await session.fonts('#home-view .sample-original','cold font-withheld source quotation',{awaitFonts:false});assert.ok(cold.fonts.some(font=>!font.isCustomFont&&font.glyphCount>0),'Cold fallback must have visible actual glyphs');assert.ok(!cold.fonts.some(font=>font.isCustomFont&&font.glyphCount>0),'Cold run must not use warmed custom face');await session.capture('home-controlled-font-delay');
+  // The English example keeps the Chinese original and an English AI draft.
+  // Observe the actual Latin owner for Newsreader, and verify source CJK
+  // coverage separately without restyling or relabelling either text layer.
+  const latinQuotation='#home-view .sample-translation p[lang="en"]';
+  await delay(500);const cold=await session.fonts(latinQuotation,'cold font-withheld English interpretation',{awaitFonts:false});assert.ok(cold.fonts.some(font=>!font.isCustomFont&&font.glyphCount>0),'Cold fallback must have visible actual glyphs');assert.ok(!cold.fonts.some(font=>font.isCustomFont&&font.glyphCount>0),'Cold run must not use warmed custom face');await session.capture('home-controlled-font-delay');
   await session.releaseFontHold();
-  await cdp.evaluate('document.fonts.ready.then(()=>true)');await session.capture('home-loaded');customNewsreader(await session.fonts('#home-view .sample-original','loaded source quotation'));
+  // The cold observation already centered this same text box. Nearest keeps
+  // a fully visible loaded box in place while still requiring any necessary
+  // native scrolling and the observer's actual-visibility/font assertions.
+  await cdp.evaluate('document.fonts.ready.then(()=>true)');await session.capture('home-loaded');customNewsreader(await session.fonts(latinQuotation,'loaded English interpretation',{alignment:'nearest'}));
+  await session.cjkGlyphs('#home-view .sample-original','actual Chinese source quotation CJK fallback',{serif:true});
   customNewsreader(await session.fonts('#home-view .hero-copy h1','current serif headline'));
   await session.navigateProduct(origin+'/',{page:'home-root-entry'});
   await session.until(()=>cdp.evaluate(`({'/en':'en','/zh-hans':'zh-Hans','/zh-hant':'zh-Hant','/ja':'ja'})[location.pathname]===document.documentElement.lang&&document.readyState!=='loading'&&!!document.querySelector('#home-view .hero-copy h1')`),'automatic root entry to an authored locale homepage');

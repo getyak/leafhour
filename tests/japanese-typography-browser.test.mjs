@@ -34,6 +34,12 @@ test('text language selects its font stack without losing the reader font choice
     assert.equal(japanese.tracking,'1.54px','the saved .07em tracking remains effective');
     assert.equal(japanese.line,'50.6px','the saved 2.3 line height remains effective');
     assert.match((await style('#ui')).family,/Hiragino Sans|Yu Gothic/,'UI controls keep a Japanese sans stack');
+    const japaneseStacks=await page.locator('#ja').evaluate(node=>Object.fromEntries(['--font-serif','--font-latin','--font-cjk-serif','--font-sans','--font-hand'].map(key=>[key,getComputedStyle(node).getPropertyValue(key).trim()])));
+    for(const [key,native]of [['--font-serif','Hiragino Mincho ProN'],['--font-latin','Hiragino Mincho ProN'],['--font-cjk-serif','Hiragino Mincho ProN'],['--font-sans','Hiragino Sans'],['--font-hand','YuKyokasho']]){
+      const stack=japaneseStacks[key];
+      assert.ok(stack.includes('Leafhour CJK')&&stack.indexOf(native)<stack.indexOf('Leafhour CJK'),key+' must prefer native Japanese faces while keeping the existing CJK coverage fallback for stock hosts');
+      assert.match(stack,/"Leafhour CJK", (?:sans-serif|serif)$/);
+    }
 
     await page.locator('#book-page').evaluate(node=>{node.dataset.fontFamily='kai';node.style.setProperty('--book','var(--font-hand)');});
     assert.match((await style('#ja')).family,/Yu Kyokasho/,'the Japanese handwritten choice must survive a language boundary');
