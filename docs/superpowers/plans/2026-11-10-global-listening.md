@@ -49,4 +49,5 @@
 - [x] Add geometry and UI regressions for controls, capsule, tab navigation and relaunch.
 - [x] Implement full bar, capsule, explicit stop menu and full-player routing.
 - [x] Run affected checks, inspect native UI, request independent review, fix confirmed issues and update evidence.
-- [ ] Commit, push once, open linked PR, wait for current CI and merge normally. Record unavailable Linear linkage truthfully if its plugin remains unavailable.
+- [x] Commit and open linked PR #389 / Linear GET-481.
+- [ ] Current-candidate CI and normal merge are tracked by PR #389; this file records the pre-merge verification snapshot.

@@ -4,6 +4,7 @@ import LeafhourCore
 
 struct LibraryScreen: View {
     @Bindable var model: LibraryModel
+    var rootReturnID: UUID? = nil
     @Environment(\.rootNavigationDepthChanged) private var rootNavigationDepthChanged
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
@@ -109,6 +110,7 @@ struct LibraryScreen: View {
                 Button("知道了") { model.message = nil }
             } message: { Text(model.message ?? "") }
         }
+        .onChange(of: rootReturnID) { _, _ in path = []; rootNavigationDepthChanged(false) }
     }
 
     // Keep the shelf structure separate from lifecycle modifiers so the

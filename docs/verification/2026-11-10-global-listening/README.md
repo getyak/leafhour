@@ -20,7 +20,7 @@ An independent read-only agent reviewed the implementation. Four findings were a
 | Check | Result |
 |---|---|
 | Scoped persistence, invalid identity/speed, archived book and bounded-save tests | 3 passed |
-| Playback lifetime, replacement, silent restore, stop suppression, obsolete account callback, hidden failure, layer restore; root layout; Now Playing/system controls; existing opening behavior | 22 passed in the native test bundle; its first driver was interrupted before UI acceptance to switch to the isolated acceptance identity |
+| Playback lifetime, replacement, silent restore, stop suppression, obsolete account callback, hidden failure, layer restore; root layout; Now Playing/system controls; existing opening behavior; cross-language voice restore | 23 passed across the focused native drivers (22 existing + 1 new voice regression) |
 | Native interaction/vendor/reading-copy and semantic release/Apple-baseline/package host contracts | 97 passed, 0 failed, 0 skipped |
 | Product copy export | Passed; no tracked inventory changes |
 | End-to-end native synthetic UI | Passed in 159.190s: live shelf return, capsule, tabs, expand without restarting, silent relaunch, explicit end and suppression across relaunch |
@@ -43,3 +43,15 @@ The first full UI run failed because a container accessibility identifier overro
 ## Tracking and release
 
 Linear read/create tools were unavailable. The existing authorized browser session and Linear's documented prefilled creation URL were used to create [GET-481](https://linear.app/getyak/issue/GET-481/keep-audiobooks-playing-from-the-shelf-with-a-persistent-mini-player), and its real title/project were read back before linking the delivery. The source declares minor version `0.5.0` from Apple-confirmed `0.4.0 (137)`; the existing workflow independently allocates the next build number. See [release notes](../../releases/ios/0.5.0.md).
+
+## Final integration regressions
+
+After merging the latest main (`7489bdbf`, narration language fixes), independent review also checked returning through a pushed book detail, ending from the full player, and resuming an original-language voice after reading another translation. Returning now clears only the detail navigation path and its swipe-depth flag; shelf query, arrangement and scroll state remain owned by the existing shelf. Both full-player End Listening actions use the same app-owned ending operation as the mini player, including a silent restored session that has not started output.
+
+The cross-language regression first loaded the real synthetic voice capabilities successfully, then failed with the previous “confirm natural narration online” message despite a valid Chinese voice. Playback now validates against the recovered content language. Silent resume also derives voice lists and settings reconciliation from a source-version, passage, layer, fingerprint and offset-validated checkpoint. All network transport in that regression is a local URLProtocol fixture.
+
+The initial detail-route UI attempt failed before entering the reader. Temporary fixture-only traces proved that the row-center tap did not invoke the detail button action; the button now defines its entire visible row as its hit region. Those temporary traces were removed before final acceptance. Dependency reuse was refreshed after another completed task removed its own module directory; no lockfile or fetch policy was changed.
+
+The final detail-route UI flow passed in **181.664s**, including center-tap opening, complete navigation-stack return, a horizontal tab swipe after return, live collapse/expand, silent cold restore, and ending the silent session from the full-player menu followed by another cold launch with no entry. The same driver passed 22 existing native cases; the new voice test passed its playback/voice assertions but initially expected `zh` exactly while the local recognizer returned `zh-Hans`. Its assertion now accepts the Chinese language family; the focused rerun is recorded separately. This driver is not reported as entirely green because of that initial assertion failure. The earlier 159.190s flow and two existing reader regressions remain separate passing evidence.
+
+The corrected voice regression passed in **1.078s** with `TEST EXECUTE SUCCEEDED`, using the previously compiled test bundle. A preceding build-and-test driver never injected XCTest into its idle app host; its process samples were preserved and only that task-owned driver was stopped. The replay is an infrastructure retry, not a second product fix. The final verification set is 3 core persistence tests, 23 focused native unit cases, 97 host checks, the 181.664s complete detail-route UI flow, and the two existing reader/listening UI regressions.

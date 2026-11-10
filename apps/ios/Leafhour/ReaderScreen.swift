@@ -348,7 +348,9 @@ struct ReaderScreen: View {
                         isActive: !returningToLibrary && surfaceMode == .listening && panel == nil && !fullScreenAI,
                         isPresented: surfaceMode == .listening, contentsTarget: listeningContentsTarget,
                         onRead: returnToReading, onContents: { present(.contents) },
-                        onBack: playback == nil ? nil : { Task { await finishAndDismiss() } })
+                        onBack: playback == nil ? nil : { Task { await finishAndDismiss() } },
+                        onStop: { if playback?.owns(speech) == true { playback?.stop() } else { speech.stop() } },
+                        canEndListening: playback?.owns(speech) == true)
                         .allowsHitTesting(surfaceMode == .listening && panel == nil)
                         .accessibilityHidden(surfaceMode != .listening || panel?.id == "contents")
                 }

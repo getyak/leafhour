@@ -268,7 +268,19 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
     func narrationLanguage(for session: ReaderSession) -> String? {
         let current = self.session === session && (playing || paused) ? content : nil
-        return narrationLanguage(for: session, current: current)
+        return narrationLanguage(for: session, current: current ?? independentResumeContent(for: session))
+    }
+    private func independentResumeContent(for session: ReaderSession) -> ReaderSpeechContent? {
+        guard prefersIndependentListeningResume, let saved = session.state.listeningPosition,
+              saved.sourceVersion == session.book.sourceVersion,
+              saved.layer == "original" || ReaderTranslationVariant(rawValue: saved.layer) != nil,
+              let chapter = session.book.chapters.first(where: { $0.id == saved.chapterID }),
+              let passage = chapter.passages.first(where: { $0.id == saved.passageID }) else { return nil }
+        let value = ReaderSpeechContent(chapterID: chapter.id, passage: passage,
+            variant: ReaderTranslationVariant(rawValue: saved.layer), translation: session.translations[passage.id])
+        guard value.layer == saved.layer, value.fingerprint == saved.textFingerprint,
+              (0...value.source.utf16.count).contains(saved.utf16Offset) else { return nil }
+        return value
     }
     private func narrationLanguage(for session: ReaderSession, current: ReaderSpeechContent?) -> String? {
         let chapter = current.flatMap { value in session.book.chapters.first { $0.id == value.chapterID } } ?? session.chapter
@@ -612,7 +624,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         let value = AVSpeechUtterance(string: (text as NSString).substring(with: NSRange(location: utteranceStart, length: utteranceEnd - utteranceStart)))
         if cloudPlaybackActive {
             guard let session, let identity = session.book.cloud, identity == naturalIdentity,
-                  availableNaturalVoices(for: session).contains(where: { $0.id == voiceID }) else {
+                  naturalVoices.contains(where: { $0.id == voiceID && $0.supports(language: narrationLanguage(for: session, current: content)) }) else {
                 message = "请联网确认自然朗读，或在声音设置中选择系统声音。"
                 playing = false; paused = true; deactivateAudioSession(); return
             }
