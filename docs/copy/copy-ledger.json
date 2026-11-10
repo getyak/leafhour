@@ -6353,6 +6353,822 @@
         "index": 10,
         "recordSha256": "abb2cc8f7adff6a64c1d993b4bb907c0f6f387a3177773ba7466f4829a72d064"
       }
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "8a8890650ccc9b24af787126d8c96be73e7ae81bdad44d60bc3c4c3ce818a77d",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "b636dada6281a9e6e30271a96428735e8f7c4291f3e1ad4d5b6dac5d7a627f35"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery."
+      }
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "f4af74d74623584259f8e2ac2f46b143033ef5ec97070530745bb0d041619a0a",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "f1ee1b1097610255ccf663badc9f597a076f59a8455f804c183dcebe53139786"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery."
+      }
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8ed064d92b9a6a8530628341eb5e890401696d6c51d3361e8e62b07f8a4ff3c8",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "475a942b959e1de4d1fccd813b2f0f709e10b4e615e25899c7d257619b050678"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery."
+      }
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bb86bf2043ec29527e74c80423e4d71e9c29149d8a500043253c2f26fadd3b2e",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "6cfe6f8f05c88ab3c05a516b05ec212a0f4afd68032acdcc525445d3c8a62c82"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response may be lost after the import commits. Require a fresh check before another import, keep the backup, and block stale record writes until recovery."
+      }
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f08fcf22aeed99389bbb813a93a29dc893710e7746d22c21ecedc3399d599ada",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "dc73c5160cc519ef4ec46c8ed0fda79c41b16c20c23013b8b973f8e13a908d0a"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed."
+      }
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "1a01270d4265041e31089bd00626dddbd6588cfdf61012efbedb78730fa0b229",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "0bc661446cf29796698ecb33f4963c103393d68dfa8f0211566407c8a2e1c4f1"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed."
+      }
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8079d78e671a9b43f00086be89fac1192653dd592f5df85381412e2a21a3ef65",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "145295db27c69ee5d034baa86cef95deb9660dab0d67baed70578c3f7b462e27"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed."
+      }
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "20170908adc1a5a997be72685ea4d90eb6175916c6447bd78761bf791904261a",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "1063ba252a847e8cb6fd0959eb64d984febbfa1754e42287c79d4dfb9eb18ab0"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The import response succeeded, but the subsequent records read failed or was incomplete. Report the refresh problem without replaying the import or claiming it failed."
+      }
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "abed6aa0ec238a5c32d289ecf435a2869377fe47aeed9c9a4d5c655147e40224",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "95cba9b1a790737a36f7229349b3868cbcbc1a4c4a3cd88789a93f33dfa1e97b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise."
+      }
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d4635d19f8420ccfeb2edd5da0c7f5600e605cd40de6a7bf5de0279a89d86425",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "6fa9853672e439b760460800e1125defbccec38e0b76c971862780b0fc7ac2aa"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise."
+      }
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "9553e71c9be53e961906d52114148672df053ed39ac2c0d298c9d519c745f200",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "1987b005a41b8718b91c9490575cf544c6dafbdf692e430e821d9a5045084ac5"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise."
+      }
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "51d0731a4dd9d64812483ccf774d00691beb1baece3a777dc5292546ba949dd4",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "141af9c0db08e76f2ed9a9fc9d40f3ed864f241b9a99b3b5a11fcd42deaf99dc"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Only a fully refreshed import reaches success. Position and appearance are restored only when the backup includes a position, so avoid an unconditional restoration promise."
+      }
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "1333fb87b0703db9d73448f4da4e9e7ba3c71e6ec48c08abf8d08c95e88563a8",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "026a13ff07cff82cab362610296dbc995fa88082efaf2487a5ca728b2b62042b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available."
+      }
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "00ab9ae1923eee00fe1faaa8aa843b8c7f22e318e1a9ae886fd50ce023c5240a",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "c09e7127f9cc1159020774114ad334e1ec60ad1f5135afc079156308b27aad02"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available."
+      }
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "cc5a8c96316758c30766312502900860b51fbbb33f2e9ee3409a648a1b715cca",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "674791c8b4bf9c8cef1adff90d8a51a65ffceb9765c0e05920c0178988d471b1"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available."
+      }
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "797174266971e1267c3be0b4f1f69a169f8cb5b9afcfcbb667ad496d86d4a291",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "5b6d3fa717a14f7731edb23064c45393d894d423abff26da71386330e6113152"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "aab426c0b48ddec5cb8dec80ed275cae0b3027e5919b0536819748b5619b3f60"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "choose a reading-record backup in the actual reader Data settings",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available."
+      }
     }
   ],
   "structuralDecisions": [
@@ -6745,6 +7561,982 @@
         "recordSha256": "9890860ae795e78548eee30e19b0571a5ddc990951be19c4a04849f5d6ec745a"
       },
       "supersedesSha256": "f50023de6f17985f59ba5f7da8e0a6fd102f3bf89922fcade3292b9b12a411cd"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4609b0616167b8bfb230c372f76384b8ebccb28fe9db7e575ef2ce747c9aa5ab",
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 16,
+        "recordSha256": "8a0cf66bf5e65594b5792a7fb4673f84d18e0612589a8b4f12720cce0fce7533"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing pair of translations",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review."
+      },
+      "supersedesSha256": "0fe30904aac9ffe8e1d2a5bb45388718483c838e5493eb994bfd3163b2d82b0d"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dabad8bfa83aa29da790300f60058ba9d4a45f2bf522990473125f8d4a5813fd",
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 17,
+        "recordSha256": "8e1258136b189d20693b053fa7e2936ec6121460f936dd054c77481ed8ae6d1d"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing pair of translations",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review."
+      },
+      "supersedesSha256": "11bb1e8d90479d83aeeeefb196d8290cf9d12fe2f54857174b34103040e7d19c"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "6b0afaa76c25009a592c3c49f34c2f836a5bea8cc36ac86a7105cc7898f081e9",
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 18,
+        "recordSha256": "23671065a0c33a14ae03572952d6eb4c0fa9bfa40db9a4768206bc0f19b52063"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing pair of translations",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review."
+      },
+      "supersedesSha256": "17d412ce69c98b388e697f7435906ecf1c4cb5d9161c8d4d0840adf31ec02496"
+    },
+    {
+      "key": "translation.savedNotice",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e93a40d88cca001b51ae5df4f9ff16b0a46f926d4a480f90739eb0b162e47beb",
+      "context": {
+        "consumersSha256": "f3f52abeca6ba45df15740a872ee70aa3b049442320b7c3e8ed2ec758b6faa14",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 19,
+        "recordSha256": "a94c5dae5121296f1704b4396949facd7d999aac5d52304a5659d559916b1782"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "open an existing pair of translations",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Opening existing reviewed, mixed, draft or unknown translations and revealing a new returned pair all establish availability, without implying draft status or human review."
+      },
+      "supersedesSha256": "69a6e7f8b8d13a56921e30e5ca1e5f7bd0d10a37efb55df881efd90cb164f8b8"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "888cfef4d3f4c79be90c4fe844735a28be3682285f7270444ec8a46ed066d631",
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 20,
+        "recordSha256": "152060e12a98b4a3fa5d3622ba24c0e834c9f0990b148d01367917b94c634db8"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "a saved result arrives after the reader selected another passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed."
+      },
+      "supersedesSha256": "3a0613d73eca3f61483c0b78af02e6c2a0b20e007cedd1b73aa5ccdd4f766d14"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "b1e7406cb7561a38727b5660cbee90007a884f1429f101d779e0d0303cf2faf6",
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 21,
+        "recordSha256": "3e061eb543fc425f15b90ea92a0c9e091e122a237e0186aa890911ca426dad52"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "a saved result arrives after the reader selected another passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed."
+      },
+      "supersedesSha256": "0c4bb97dbdb894cd83dd6ef6d9d76fa04b060b55b636f61bcd106f7ded082e93"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "b9df28587ba25053169f755306864118cba234ba634ef7436d8ddad683b3a1ed",
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 22,
+        "recordSha256": "a87a216fc82c433b6421c7eeb995e904c83ede12fe3decca7a4aca2a8541a974"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "a saved result arrives after the reader selected another passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed."
+      },
+      "supersedesSha256": "803e6fdb30d91233bec11f51e64416050d6e328ae0461c79a841530006b1ab5c"
+    },
+    {
+      "key": "translation.backgroundSaved",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "3b1d8c1459d16b06e76baf4a06b9209e2eab9d0783980be71d2a7266867cec9b",
+      "context": {
+        "consumersSha256": "4563507c81fba1b1085554e997e5dcd5b10fea2ff56c557e25ae5456e219962b",
+        "files": [
+          {
+            "file": "app/reader-translation.js",
+            "sha256": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/translation-state.mjs",
+            "sha256": "e344f67ba3944a412f297402ff9449a89e1aa4e99dee2c0888a8185149d8da15"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "af4538db2594cad68e1f9c9168089a1749fefea35603375842356a1851e84ddd"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 23,
+        "recordSha256": "98dbff9f44b864adcb08396eb92d543a8d529af2217b0e586f9e38310dd1344b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader translation live region",
+        "trigger": "a saved result arrives after the reader selected another passage",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "A successful saved result received after selection moved elsewhere belongs to its earlier passage. Preserve the neutral status without classifying the pair as drafts or human-reviewed."
+      },
+      "supersedesSha256": "8348603ad85fc87f827ec1e3ebda78d6fc26105e2f314bb4491c1c8300c0c740"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f3c4cca6db29dd68e057aae815d560d6b4d29af1ffc807ff73eb16eb26a511f7",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 24,
+        "recordSha256": "c7b44d5d68aa706421526dbc1a41494490ddf160283cf2a0686bbf92f7e347d3"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged."
+      },
+      "supersedesSha256": "d7f93ae6d8820923867d69f8089d2d9db4fe005a88ffcf16daf5d0e108bb598f"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "3112a6c3669cc9264f1ced55e593153db0084f1ecb7a3603245986145c7e3711",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 25,
+        "recordSha256": "750e545016689b0248baebe58e70d6f11ced5f8c73824821ce9d0cb153fa652d"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged."
+      },
+      "supersedesSha256": "cbe271095a9eac6ad9628b177850d3f285c987e413200d8932a30a2b8facf992"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "3112a6c3669cc9264f1ced55e593153db0084f1ecb7a3603245986145c7e3711",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 26,
+        "recordSha256": "4a78498c4cb615e8f583b0e69a0ef97e8c40dff3501c44c78df01e49f9a9e629"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged."
+      },
+      "supersedesSha256": "add6c575571e67999c5fc2ac3127a637bb6710883cf951ba8149ee8c6b0787ed"
+    },
+    {
+      "key": "reader.settings.details",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ee079a40ec550f88d2d8a2eb778d0f5814db05bf990f5e18ca3586611e6ba33b",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 27,
+        "recordSha256": "ef826791e8ff836682c9a8ba28a950e2ce83f8878fc96bc0aaf52c83b41faa89"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader advanced typography disclosure summary",
+        "trigger": "open the Text settings and choose whether to reveal additional typography controls",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the advanced typography disclosure still contains spacing, weight and indentation controls; its label and trigger are unchanged."
+      },
+      "supersedesSha256": "c3ae6e41067f209296075929af7fdc10497ecdd35a62040b8e1e9d49fb2477a0"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "67fc3e0a4a0f07cb9d2156e18dbe9f6a4742f380b3f14289673cb3a408a422b8",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 28,
+        "recordSha256": "aa7ae74dddf29702607541eb36e8fbe5b2975df178bc82a4019960cbacd97fd6"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state."
+      },
+      "supersedesSha256": "c595ad6e97d13db431ab167a59186b5806c58cc2c112213cca60837b2f204152"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "49e1ab47baf4b30bd3ece2b1fdcbcd98e3eb4897ddce5039d4072c58b35f56ef",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 29,
+        "recordSha256": "4120ce43d6dd5c9958a1a3d107b9b3d57629d9ff7ce7a47a689591b3cef57057"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state."
+      },
+      "supersedesSha256": "bc03d059fc6851587df27f5310dd95ac74a48b79a23960294923ebc7653d3557"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ed54d355ba72f434ed88bbc6dd06d1f4bb6d40b1c56b7489889f8a6c84f8e083",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 30,
+        "recordSha256": "cca2ddd7bd370932d588953a77ac258b80824eb45fcb552a593c127ed437a71c"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state."
+      },
+      "supersedesSha256": "1ba91344d4362b1cc7ff7b4950653fb144a9a65d574628a00eba83b740e2a97d"
+    },
+    {
+      "key": "prefs.typeface.kai",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "d0f48b1ffc3b431bcd3e28ad68fa416d861f7e24e38ac60cd25f5502b32ba7bb",
+      "context": {
+        "consumersSha256": "3c2c09dcd79e27fa25c58055fb36d4ca437eda5a9ceb525bedb9fd5250ee7bae",
+        "files": [
+          {
+            "file": "app/choice-control.mjs",
+            "sha256": "161f783f01864ce601a146376a8d8efbf9bf6d7531a9b2df98a3f11392c2fc0c"
+          },
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/library-reading-preferences.mjs",
+            "sha256": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2"
+          },
+          {
+            "file": "app/reader-settings-choices.mjs",
+            "sha256": "a7a15e6f6f27f03700299ff68bbeadb31a4f1fd45dddb1eaa0ba72a97a6c9f94"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 31,
+        "recordSha256": "974e43c6560263053f70c77cbccd07ea580dd7da45ab307d61d1437fc626bb2a"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader typeface button and library new-book typeface choice",
+        "trigger": "inspect or explicitly choose the Kai typeface in reading settings or new-book defaults",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly re-inspected after the reader import and live-region changes: the reader and new-book choices still map kai to the same typography and retain the actual selected state."
+      },
+      "supersedesSha256": "40ed2448c42387ce3f0bcee05fd14d48657e4c8ae16535b9d02bb4c6d246e282"
+    },
+    {
+      "key": "reader.defaults.failed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "786b0f32f174f66edf3c9fbaa7efae3d8c93be58992d19ee0f9642b4741ab862",
+      "context": {
+        "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 32,
+        "recordSha256": "b4f026def295a67310b47f61e46fd340b00ed70850289ad5e459589b4b524514"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings: save this book’s settings as new-book defaults",
+        "trigger": "non-409 error after requesting an account-default update, including a lost response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button."
+      },
+      "supersedesSha256": "d51118321d4bd74f32ce31d179f9bae2c86671b49e61ae646176db27723009d0"
+    },
+    {
+      "key": "reader.defaults.failed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "e1cfc161121baba56e374a387e131ed64ee72a1eeb2e9b082d386a18ecba568f",
+      "context": {
+        "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 33,
+        "recordSha256": "4c2879ddac69cc20e99ea2e424872548168eeace7497ed66dc162d1e880dc410"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings: save this book’s settings as new-book defaults",
+        "trigger": "non-409 error after requesting an account-default update, including a lost response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button."
+      },
+      "supersedesSha256": "e6291ff3c4c0beb435e8915887b62b1b7751694ce9ebcad353882e05e57283a9"
+    },
+    {
+      "key": "reader.defaults.failed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "d0da25be37b3213af86091249629b1f0acf5633f01a4ef7a633db8b19024ad27",
+      "context": {
+        "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 34,
+        "recordSha256": "50d8bc16974d0bb10b3792e54d3fc4fa84e9bf897d45341e2283b7bd3f41becf"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings: save this book’s settings as new-book defaults",
+        "trigger": "non-409 error after requesting an account-default update, including a lost response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button."
+      },
+      "supersedesSha256": "9056374431d163f9c5c56de4929cab46d6485e95931abe1f954d25569ef7be8e"
+    },
+    {
+      "key": "reader.defaults.failed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "d0f865dbd11ebdf5856d6de6b323c4a13bbde5e3435b95fcbbc28f6a30a2fbbb",
+      "context": {
+        "consumersSha256": "cc8b7ba4cbde07608d89733fe26a7c97c1597db7a7b017436ea3ae819337723c",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/reader-settings.mjs",
+            "sha256": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-preferences.mjs",
+            "sha256": "53c4254f68c78755ea1b520a8f75d182755ee46d6b655493c3282f33fcada853"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json",
+        "index": 35,
+        "recordSha256": "ced6796ae89b37eedfd0b61a4256da7837334de967039ce708f6e25b5665be9e"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings: save this book’s settings as new-book defaults",
+        "trigger": "non-409 error after requesting an account-default update, including a lost response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Explicitly preserve the reviewed PR377 uncertainty wording: mountReadingDefaults still handles non-409 failures without changing this book and restores the existing manual retry button."
+      },
+      "supersedesSha256": "5a2bc2c83c3c1895bcc48c5966949fad5cad3bbefa933cdf17c02eb8dd42b1c9"
     }
   ]
 }

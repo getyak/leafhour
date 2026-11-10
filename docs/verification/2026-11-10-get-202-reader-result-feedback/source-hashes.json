@@ -1,0 +1,22 @@
+{
+  "app/ui-catalogs/en.mjs": "dac2d8a53322ccaa3514375edf41515716d2ac0d129ce668e10e776603614978",
+  "app/ui-catalogs/zh-Hans.mjs": "d63a4d3d9a84634ef5b34121ae9fca470667378e548f8162f52c901c71ed1efa",
+  "app/ui-catalogs/zh-Hant.mjs": "91e60175ae03092c61c1830445249396dc4da38876bba91727e7519897d17173",
+  "app/ui-catalogs/ja.mjs": "6be27ae4dcb761c34329a781ca63a51f0e9a2a7092b7242e86cad66cca555471",
+  "app/reader.js": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963",
+  "app/reader-progress-refresh.mjs": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83",
+  "app/reader-translation.js": "5d6e491f119b2b194cf848bb6a7987bbeba8b98e1619b687d6c7d94969e1c705",
+  "app/reading-load.mjs": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab",
+  "app/reader-settings.mjs": "a620f3f5e846f343cab7fba1f3f0c74b9eae7148497766dd9f9c11fb89349635",
+  "app/library-reading-preferences.mjs": "8458f3377c42ca44709a7af1be11f3702d03d2392064169f1d972e440f603dd2",
+  "app/index.html": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201",
+  "app/typography.css": "3eec939300c6ee894f676a4c4fdf3bcf78948b798177e50579f95717ccb381c2",
+  "scripts/copy-ledger.mjs": "a21fcccc37782fe0b3b4d2688e94cc8c8f71c8e45542f9b2530cd7286e5aeb11",
+  "tests/reader-import-feedback.test.mjs": "954431b9b5dee1a72ba9a9d99f888c7e75679f548a4d95c11f51b83a8ef51dbb",
+  "tests/reader-note-refresh.test.mjs": "a66e0f1d0286fddc9f139bbf441d9b4bfe0639aec2cacb46165f3a5f56b5f9f6",
+  "tests/reading-preferences.test.mjs": "4074864dffb1995d0e9b33534ab3f06bae5498949e81bbff07a36cb7af5c4674",
+  "tests/copy-ledger.test.mjs": "c7de8192383ebcc9ce705d7f308d69943bc6b53e00c6f7f1aa9ee2e1ab138b3f",
+  "docs/copy/copy-ledger.json": "1ed7737163b9d0dc8404155b71af9455031d44a96a021094567819b2efb54c0f",
+  "tests/offline-position.test.mjs": "60596ae5d7f5ccd2f81f0292eec1b29390647a44b23e86fdf39d1996bcb9a17f",
+  "tests/reading-view.test.mjs": "380241ffaaffb1df679f9381b398d2b167973049871d897603225ac483fdcbdf"
+}

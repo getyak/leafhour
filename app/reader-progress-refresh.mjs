@@ -20,8 +20,8 @@ export function adoptForegroundProgress(host,{fresh,revision}){
 }
 export function createReaderProgressRefresh(host){
  return createForegroundRefresh({
-  capture:()=>{const value=host.current();return {owner:value.owner,epoch:value.epoch,bookId:value.book?.bookId,version:value.book?.contentVersion};},
-  isCurrent:ticket=>{const value=host.current();return value.ready&&!!ticket.owner&&ticket.owner===value.owner&&ticket.epoch===value.epoch&&ticket.bookId===value.book?.bookId&&ticket.version===value.book?.contentVersion;},
+  capture:()=>{const value=host.current();return {owner:value.owner,epoch:value.epoch,recordsGeneration:value.recordsGeneration??0,bookId:value.book?.bookId,version:value.book?.contentVersion};},
+  isCurrent:ticket=>{const value=host.current();return value.ready&&!!ticket.owner&&ticket.owner===value.owner&&ticket.epoch===value.epoch&&ticket.recordsGeneration===(value.recordsGeneration??0)&&ticket.bookId===value.book?.bookId&&ticket.version===value.book?.contentVersion;},
   read:async()=>{
    await host.sync.settle();const revision=host.sync.revision,version=host.current().book.contentVersion;
    const fresh=await host.read();
