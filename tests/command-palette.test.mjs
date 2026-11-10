@@ -662,6 +662,28 @@ test('language refresh preserves palette result identity, query, active choice a
   }finally{f.palette.dispose();await requestUiRoute('en');}
 });
 
+test('real palette searches public localized names and relabels identities without disturbing query, IME or handoff',async()=>{
+ const {requestUiRoute}=await import('../app/ui-locale.mjs');await requestUiRoute('en');
+ const publicBook={bookId:'gutenberg-alice',visibility:'public',title:{zh:'来源书名',en:'Source alias'},author:'来源作者',resume:{passageId:'p7'}},original=structuredClone(publicBook),calls=[],nav=[],doc=fixture();
+ const palette=openCommandPalette({document:doc,getOwner:()=> 'a',navigate:url=>nav.push(url),request:async url=>{calls.push(url);return {ok:true,headers:{get:()=>null},json:async()=>url==='/api/auth/session'?{user:{id:'a'}}:{books:[publicBook]}};}});
+ try{
+  palette.open();await new Promise(setImmediate);const input=doc.getElementById('command-palette-input');input.value='不思議の国';input.dispatchEvent(new Event('input'));
+  const option=doc.querySelectorAll('[role=option]')[0];assert.equal(option.dataset.command,'book:gutenberg-alice');assert.match(option.textContent,/Alice’s Adventures in Wonderland/);assert.match(option.getAttribute('aria-label'),/Lewis Carroll/);
+  input.selectionStart=1;input.selectionEnd=3;input.focus();const active=input.getAttribute('aria-activedescendant'),requests=calls.length;palette.dialog.scrollTop=37;
+  for(const [code,title,author]of [['ja','不思議の国のアリス','ルイス・キャロル'],['zh-Hant','愛麗絲夢遊仙境','路易斯·卡洛爾'],['en','Alice’s Adventures in Wonderland','Lewis Carroll']]){
+   await requestUiRoute(code);assert.equal(doc.querySelectorAll('[role=option]')[0],option);assert.match(option.textContent,new RegExp(title));assert.match(option.getAttribute('aria-label'),new RegExp(author));assert.equal(calls.length,requests);assert.equal(input.value,'不思議の国');assert.equal(input.getAttribute('aria-activedescendant'),active);assert.equal(input.selectionStart,1);assert.equal(input.selectionEnd,3);assert.equal(doc.activeElement,input);assert.equal(palette.dialog.scrollTop,37);
+  }
+  input.dispatchEvent(key(input,{key:'Enter',isComposing:true,keyCode:229}));assert.deepEqual(nav,[]);
+  input.dispatchEvent(key(input,{key:'Enter'}));assert.deepEqual(nav,['/read?book=gutenberg-alice&passage=p7']);assert.deepEqual(publicBook,original);
+ }finally{palette.dispose();await requestUiRoute('en');}
+});
+
+test('palette source identities stay literal for private and unverified catalog-looking IDs',async()=>{
+ const {requestUiRoute}=await import('../app/ui-locale.mjs');await requestUiRoute('en');const privateBook={bookId:'gutenberg-alice',visibility:'private',title:{zh:'我的爱丽丝'},author:'我的作者'},unknownBook={bookId:'gutenberg-meditations',title:{zh:'未核实的沉思录'},author:'原样作者'};
+ const f=openFixture({library:{view:()=>({phase:'ready'}),search:()=>[privateBook,unknownBook]}});
+ try{f.palette.open();f.input().value='source';f.input().dispatchEvent(new Event('input'));const options=f.options();for(const code of ['ja','zh-Hant','en']){await requestUiRoute(code);assert.deepEqual(f.options(),options);assert.equal(options[0].getAttribute('aria-label'),'我的爱丽丝 · 我的作者');assert.equal(options[1].getAttribute('aria-label'),'未核实的沉思录 · 原样作者');}}finally{f.palette.dispose();await requestUiRoute('en');}
+});
+
 test('palette destinations carry Japanese through authored home and canonical pages, including without a saved preference',async()=>{
   const {requestUiRoute,createUiLocale}=await import('../app/ui-locale.mjs');
   const ja=(await import('../app/ui-catalogs/ja.mjs')).default;

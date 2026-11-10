@@ -25,7 +25,7 @@ export function bookCoverLabel(book,locale='en'){
 }
 
 function paintIdentity(node,book,field,locale){
-  const value=bookCoverLabel(book,locale)[field]||'',language=book?.visibility==='public'&&Object.hasOwn(bookCoverLabels,String(book?.bookId||''))?locale:'und';node.textContent=value;node.lang=language;node.setAttribute?.('lang',language);return node;
+  const value=bookCoverLabel(book,locale)[field]||'',language=book?.visibility==='public'&&Object.hasOwn(bookCoverLabels,String(book?.bookId||''))?locale:'und';if(node.textContent!==value)node.textContent=value;if(field==='author')node.setAttribute?.('title',value);node.lang=language;node.setAttribute?.('lang',language);return node;
 }
 
 // Search the identities people can actually see, without rewriting source data

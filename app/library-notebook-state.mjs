@@ -16,8 +16,8 @@ export function collectNotebookEntries(book,records){
   return entries;
 }
 const searchable=value=>String(value||'').normalize('NFKC').toLocaleLowerCase();
-export function filterNotebookEntries(entries,{query='',bookId='',kind=''}={}){
-  const needle=searchable(query.trim());return entries.filter(entry=>(!bookId||entry.bookId===bookId)&&(!kind||entry.kind===kind)&&(!needle||searchable([entry.text,entry.quote,entry.title,entry.titleEn,entry.author].join('\n')).includes(needle))).sort((a,b)=>Date.parse(b.updatedAt||b.createdAt||0)-Date.parse(a.updatedAt||a.createdAt||0)||a.key.localeCompare(b.key));
+export function filterNotebookEntries(entries,{query='',bookId='',kind='',bookSearchText=()=>''}={}){
+  const needle=searchable(query.trim());return entries.filter(entry=>(!bookId||entry.bookId===bookId)&&(!kind||entry.kind===kind)&&(!needle||searchable([entry.text,entry.quote,entry.title,entry.titleEn,entry.author,bookSearchText(entry)].join('\n')).includes(needle))).sort((a,b)=>Date.parse(b.updatedAt||b.createdAt||0)-Date.parse(a.updatedAt||a.createdAt||0)||a.key.localeCompare(b.key));
 }
 const markdownTitle=value=>String(value).replace(/\r?\n/g,' ').replace(/[\\`*_[\]<>#]/g,'\\$&');
 export function notebookMarkdown(entries,{title='My notebook',labels={},baseUrl='https://leafhour.com'}={}){

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPaletteLibrary,normalizePaletteQuery,matchPaletteBooks,PALETTE_RESULT_LIMIT} from '../app/palette-library.mjs';
+import {bookCoverSearchText} from '../app/book-binding.mjs';
 
 const headers=value=>({get:name=>value?.[name]??null});
 const json=(body,extra={})=>({ok:true,status:200,headers:headers(extra.headers),json:async()=>body});
@@ -82,6 +83,17 @@ test('palette queries stay bounded, fast and never persist private names',()=>{
   const library=createPaletteLibrary({request:async()=>json({books:[]}),getOwner:()=>null});
   assert.equal(typeof library.search==='function',true);
   assert.deepEqual(library.search('alice'),[]);
+});
+
+test('injected public identity search retains source aliases and fences catalog-looking private and unknown IDs',async()=>{
+ const publicBook=book('gutenberg-alice','来源书名',{author:'来源作者'}),privateBook=book('gutenberg-walden','私人名称',{visibility:'private'}),unknownBook=book('gutenberg-meditations','未知名称',{visibility:undefined}),source=structuredClone([publicBook,privateBook,unknownBook]);
+ const options={searchText:bookCoverSearchText};
+ for(const query of ['不思議の国','Lewis Carroll','愛麗絲','来源书名'])assert.deepEqual(matchPaletteBooks(source,query,options),[source[0]],query);
+ for(const query of ['ウォールデン','Meditations'])assert.deepEqual(matchPaletteBooks(source,query,options),[],query+' cannot localize a private or unknown identity');
+ assert.deepEqual(matchPaletteBooks(source,'私人名称',options),[source[1]]);assert.deepEqual(matchPaletteBooks(source,'未知名称',options),[source[2]]);
+ let owner='a';const library=createPaletteLibrary({getOwner:()=>owner,searchText:bookCoverSearchText,request:async url=>json(url==='/api/auth/session'?{user:{id:'a'}}:{books:source})});
+ try{await library.load();assert.equal(library.search('不思議').length,1);owner='b';assert.deepEqual(library.search('不思議'),[]);assert.deepEqual(library.search('私人'),[]);}finally{library.dispose();}
+ assert.deepEqual(source,[publicBook,privateBook,unknownBook],'the index never rewrites source metadata');
 });
 
 // ---- repair batch: owner boundary fences in search/view/load/adoption ----

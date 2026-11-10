@@ -406,7 +406,7 @@ export async function buildReaderWeb({root,outputDir,html}){
  // prior six exceptions are unchanged.
  const lazyModules={
   // Immutable public editorial presentation is shared across book surfaces.
-  'book-presentation.mjs':{kind:'import-statement',importers:['reader.js','reader-navigation.mjs','reading-session.js']},
+  'book-presentation.mjs':{kind:'import-statement',importers:['reader.js','reader-navigation.mjs','reading-session.js','library-chat.mjs','reading-arrival.mjs']},
   'account-privacy.mjs':{kind:'dynamic-import',importer:'reader-api.mjs'},
   'auth-session-activity.mjs':{kind:'dynamic-import',importer:'reader.js'},
   // Optional observability loads after usable paint; it has one literal lazy owner.
@@ -436,7 +436,6 @@ export async function buildReaderWeb({root,outputDir,html}){
   'reader-companion-loader.mjs':{kind:'dynamic-import',importer:'reader-conversation.mjs'},
   'reader-reading-guide.mjs':{kind:'dynamic-import',importer:'reader-conversation.mjs'},
   'gift-compose.mjs':{kind:'dynamic-import',importer:'reader-book-actions.mjs'},
-  'book-cover-ui.mjs':{kind:'dynamic-import',importer:'reader-book-actions.mjs'},
   'arrival-catalog.mjs':{kind:'import-statement',importer:'reading-arrival.mjs'},
   'share-fonts.mjs':{kind:'dynamic-import',importer:'share.js'},
   'reader-settings-choices.mjs':{kind:'dynamic-import',importer:'reader-settings.mjs'},
@@ -473,6 +472,18 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!allowed.has('app/reader-audio.js'))throw Error('Non-public audio boundary');
    return {path:'/'+args.path.slice(2),external:true};
   });
+  // Public identities share the same renderer across the eager reader and
+  // optional bookplate. Keep only these reviewed edges; aliases must not fold
+  // a second renderer and its catalogue into the reader bundle.
+  b.onResolve({filter:/book-cover-ui/},args=>{
+   const relative=path.relative(root,args.importer).replaceAll('\\','/'),target=targetFileOf(relative,args.path);
+   if(![target,target&&target+'.mjs',target&&target+'.js'].includes('app/book-cover-ui.mjs'))return undefined;
+   const identityOwner=args.kind==='import-statement'&&['app/library-chat.mjs','app/reading-manual-ui.mjs','app/reading-arrival.mjs'].includes(relative);
+   const bookplateOwner=args.kind==='dynamic-import'&&relative==='app/reader-book-actions.mjs';
+   if(args.path!=='./book-cover-ui.mjs'||!identityOwner&&!bookplateOwner)throw Error('Unauthorized shared book cover edge: '+relative+' '+args.path);
+   if(!allowed.has('app/book-cover-ui.mjs'))throw Error('Non-public shared book cover module');
+   return {path:'/book-cover-ui.mjs',external:true};
+  });
   // GET-192 mutable runtime: every resolution/alias/query/hash/kind/caller
   // edge to app/ui-locale.mjs is either an exact reviewed static owner edge
   // externalized to /ui-locale.mjs or a hard failure. Catalogue data may never
@@ -508,7 +519,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|book-cover-ui|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];

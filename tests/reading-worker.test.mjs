@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {createHash,webcrypto} from 'node:crypto';
 import {createOfflineBookStore} from '../app/offline-book-store.mjs';
+import {bookCoverLabel} from '../app/book-binding.mjs';
 
 const origin='https://reader.invalid',digest=value=>createHash('sha256').update(value).digest('hex');
 const resource=(url,body)=>({url,bytes:Buffer.byteLength(body),sha256:digest(body)});
@@ -121,13 +122,13 @@ test('installation bounds concurrent public fetches and settles started work bef
 
 test('offline shelf removes displayed book names when another page revokes the local account scope',async()=>{
  let owner='account-a';const {nodes,handlers}=await shelf({owner:()=>owner,list:async()=>[{bookId:'saved',title:'Private saved title',loaded:1,total:2,complete:false}]});
- assert.equal(nodes.get('offline-books').children.length,1);owner=null;assert.equal(typeof handlers.get('storage'),'function');handlers.get('storage')();assert.equal(nodes.get('offline-books').children.length,0,'old account book names leave the visible shelf immediately');
+ assert.equal(nodes.get('offline-books').children.length,1);assert.equal(nodes.get('offline-books').children[0].children[0].textContent,'Private saved title');owner=null;assert.equal(typeof handlers.get('storage'),'function');handlers.get('storage')();assert.equal(nodes.get('offline-books').children.length,0,'old account book names leave the visible shelf immediately');
 });
 
 async function shelf(store,{locale='en'}={}){
  const handlers=new Map(),node=()=>({textContent:'',children:[],disabled:false,events:new Map(),append(...values){this.children.push(...values);},replaceChildren(...values){this.children=values;},addEventListener(type,handler){this.events.set(type,handler);},trigger(type){return this.events.get(type)?.();}}),nodes=new Map(['label','title','description','online','status','books','clear','clear-help'].map(key=>['offline-'+key,node()]));
- const source=(await readFile(new URL('../app/offline-shelf.mjs',import.meta.url),'utf8')).replace(/^import[^\n]+\n/,'');const document={documentElement:{},getElementById:id=>nodes.get(id),createElement:()=>node()};
- await vm.runInNewContext('(async()=>{'+source+'})()',{document,window:{addEventListener(type,handler){handlers.set(type,handler);}},navigator:{language:locale},location:{href:origin+'/offline?ui='+encodeURIComponent(locale)},URL,createOfflineBookStore:()=>store});return {nodes,handlers,document};
+ const source=(await readFile(new URL('../app/offline-shelf.mjs',import.meta.url),'utf8')).replace(/^import[^\n]+\n/gm,'');const document={documentElement:{},getElementById:id=>nodes.get(id),createElement:()=>node()};
+ await vm.runInNewContext('(async()=>{'+source+'})()',{document,window:{addEventListener(type,handler){handlers.set(type,handler);}},navigator:{language:locale},location:{href:origin+'/offline?ui='+encodeURIComponent(locale)},URL,bookCoverLabel,createOfflineBookStore:()=>store});return {nodes,handlers,document};
 }
 async function savedShelfStore(){
  const values=new Map([['note-drafts|account-a','keep my draft']]),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)},rows={books:new Map(),chapters:new Map()};
@@ -142,7 +143,7 @@ for(const [locale,label,working,done]of [
  ['zh-Hant','清除本機書籍','正在清除本機書籍…','已清除本機書籍。'],
  ['ja','この端末から本を削除','保存した本を削除しています…','この端末から本を削除しました。']
 ])test('shelf clear revokes actual local scope and titles before deletion finishes ['+locale+']',async()=>{
- const {store,storage,backend,rows}=await savedShelfStore(),{nodes}=await shelf(store,{locale}),button=nodes.get('offline-clear');assert.equal(button.disabled,false);assert.equal(button.textContent,label);assert.equal(nodes.get('offline-books').children.length,1);
+ const {store,storage,backend,rows}=await savedShelfStore(),{nodes}=await shelf(store,{locale}),button=nodes.get('offline-clear');assert.equal(button.disabled,false);assert.equal(button.textContent,label);assert.equal(nodes.get('offline-books').children.length,1);assert.equal(nodes.get('offline-books').children[0].children[0].textContent,'Private saved title');
  let finish;backend.gate=new Promise(resolve=>{finish=resolve;});const clearing=button.trigger('click');assert.equal(store.owner(),null,'the real store revokes access synchronously');assert.equal(nodes.get('offline-books').children.length,0,'titles are removed before deletion finishes');assert.equal(button.disabled,true);assert.equal(nodes.get('offline-status').textContent,working);finish();await clearing;
  assert.equal(nodes.get('offline-status').textContent,done);assert.equal(rows.books.size,0);assert.equal(rows.chapters.size,0);assert.equal(storage.getItem('note-drafts|account-a'),'keep my draft');assert.equal(createOfflineBookStore({storage,backend}).owner(),null);
 });

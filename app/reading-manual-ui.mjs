@@ -1,5 +1,6 @@
 import {localReadingTimestamp} from './reading-manual.mjs';
 import {t,getUiLocale,onUiLocaleChange} from './ui-locale.mjs';
+import {bookCoverLabel} from './book-cover-ui.mjs';
 
 const localMinute=stamp=>{const d=new Date(stamp),pad=n=>String(n).padStart(2,'0');return String(d.getFullYear()).padStart(4,'0')+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());};
 const actualRange=row=>{const f=new Intl.DateTimeFormat(getUiLocale(),{timeZone:row.timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZoneName:'shortOffset'});return f.format(new Date(row.startedAt))+' → '+f.format(new Date(row.endedAt));};
@@ -12,7 +13,7 @@ export function mountManualReading({root,getContext,getAction,onOpen=()=>{},onSa
   if(disposed)return;
   save.textContent=t(busy?'manual.saving':!contextInvalid&&pendingRow?'manual.retry':'manual.save');
   status.textContent=statusId?t(statusId):'';
-  if(context)$('#manual-reading-zone').textContent=t('manual.zone',{zone:context.timeZone,title:context.book.title.zh||context.book.title.en||''});
+  if(context)$('#manual-reading-zone').textContent=t('manual.zone',{zone:context.timeZone,title:bookCoverLabel(context.book,getUiLocale()).title});
   if(previewRow)preview.textContent=actualRange(previewRow);else if(context)preview.textContent=t('manual.preview');
  }
  const offLocale=onUiLocaleChange(updateLabels);

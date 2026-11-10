@@ -8,6 +8,7 @@ import {readingBookUrl} from './library-workspace.mjs';
 import {otherOverlayOpen,focusableTrigger} from './popover-controls.mjs';
 import {registerDialogFocusOwner} from './interaction-craft.mjs';
 import {t,uiHref,getUiLocale,onUiLocaleChange,uiReady,bindUi} from './ui-locale.mjs';
+import {bookCoverLabel} from './book-cover-ui.mjs';
 const defaultUi={t,uiHref,getUiLocale,onUiLocaleChange,uiReady,bindUi};
 
 const mountedMenus=new WeakMap();
@@ -47,7 +48,7 @@ export function mountHomeNavigation({
   const linksSlot=document.getElementById('home-menu-links');
   const languageSlot=document.getElementById('home-menu-languages');
   const nav=document.querySelector('.home-navigation');
-  let opener=null,pendingReason=null,lastReason=null,destinationGeneration=0,disposed=false,resumeHref=null;
+  let opener=null,pendingReason=null,lastReason=null,destinationGeneration=0,disposed=false,resumeHref=null,resumeBook=null;
   const created=[],rowListeners=[];
   const unbind=bindUi(dialog),unbindNav=nav?bindUi(nav):()=>{};
   const hoverMedia=typeof matchMedia==='function'?matchMedia('(hover: hover) and (pointer: fine)'):null;
@@ -62,6 +63,7 @@ export function mountHomeNavigation({
     if(title){title.removeAttribute('data-ui');title.textContent=t(desktop?.matches?'ui.language.label':'nav.main');}
     if(accountRow)accountRow.setAttribute('href',uiHref(HOME_ACCOUNT_URL));
     if(resumeHref&&resumeRow&&!resumeRow.hidden)resumeRow.setAttribute('href',uiHref(resumeHref));
+    if(resumeBook)paintResumeIdentity();
     for(const {node,href} of documentLinks)node.setAttribute('href',uiHref(href));
     for(const node of document.querySelectorAll?.('a[data-public-page]')||[])node.setAttribute('href',publicPageHref(node.getAttribute('data-public-page'),getUiLocale()));
   }
@@ -124,7 +126,7 @@ export function mountHomeNavigation({
   }
 
   const clear=()=>{
-    resumeHref=null;
+    resumeHref=null;resumeBook=null;
     if(!resumeRow)return;
     resumeRow.hidden=true;
     resumeRow.removeAttribute('href');
@@ -132,6 +134,11 @@ export function mountHomeNavigation({
     if(resumeTitle)resumeTitle.textContent='';
     if(resumeAuthor)resumeAuthor.textContent='';
   };
+  function paintResumeIdentity(){
+    const identity=bookCoverLabel(resumeBook,getUiLocale());
+    if(resumeTitle&&resumeTitle.textContent!==identity.title)resumeTitle.textContent=identity.title;
+    const author=identity.author||resumeBook?.source?.filename||'';if(resumeAuthor&&resumeAuthor.textContent!==author)resumeAuthor.textContent=author;
+  }
   // Updates apply only against the captured current owner revision: a slow
   // refresh from a previous account can never write into this menu. Identity
   // rows sync on their own hook the moment a session settles; the optional
@@ -153,8 +160,7 @@ export function mountHomeNavigation({
     if(book&&resumeRow){
       resumeRow.hidden=false;
       resumeHref=readingBookUrl(book,null);resumeRow.setAttribute('href',uiHref(resumeHref));
-      if(resumeTitle)resumeTitle.textContent=book.title?.zh||book.title?.en||'';
-      if(resumeAuthor)resumeAuthor.textContent=book.author||book.source?.filename||'';
+      resumeBook=book;paintResumeIdentity();
     }
     return true;
   };

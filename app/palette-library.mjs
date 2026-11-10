@@ -23,7 +23,7 @@ const fold=value=>String(value||'').normalize('NFKC').toLowerCase();
 
 // Modest, bounded matching: cheap folded substring hits on title and author,
 // title prefixes rank first, and the result list never exceeds the limit.
-export function matchPaletteBooks(books,query,{limit=PALETTE_RESULT_LIMIT}={}){
+export function matchPaletteBooks(books,query,{limit=PALETTE_RESULT_LIMIT,searchText=()=>''}={}){
   const needle=normalizePaletteQuery(query);
   if(!needle||!Array.isArray(books))return [];
   const target=fold(needle),hits=[];
@@ -31,7 +31,7 @@ export function matchPaletteBooks(books,query,{limit=PALETTE_RESULT_LIMIT}={}){
     const zh=fold(book?.title?.zh),en=fold(book?.title?.en),author=fold(book?.author);
     let score=-1;
     if(zh.startsWith(target)||en.startsWith(target))score=0;
-    else if(zh.includes(target)||en.includes(target))score=1;
+    else if(zh.includes(target)||en.includes(target)||fold(searchText(book)).includes(target))score=1;
     else if(author.includes(target))score=2;
     if(score>=0)hits.push({book,score});
   }
@@ -44,7 +44,7 @@ const instances=new Set();
 // library synchronously at the exact owner transition point.
 export function invalidatePaletteLibraries(){for(const library of instances)library.invalidate();}
 
-export function createPaletteLibrary({request=fetch,getOwner=null,subscribe=null,onChange=()=>{}}={}){
+export function createPaletteLibrary({request=fetch,getOwner=null,subscribe=null,onChange=()=>{},searchText=()=>''}={}){
   // getOwner=null means "unknown identity" (support pages with no owner source):
   // the session identity is authoritative. A getter means a known owner —
   // including known guest (getter returning null) — and any incompatible
@@ -69,7 +69,7 @@ export function createPaletteLibrary({request=fetch,getOwner=null,subscribe=null
   const library={
     view(){fence();return {phase,books:[...books],error,owner:loadedOwner,count:books.length};},
     invalidate(){invalidate();},
-    search(query){fence();return matchPaletteBooks(books,query);},
+    search(query){fence();return matchPaletteBooks(books,query,{searchText});},
     watch(fn){watchers.add(fn);return ()=>watchers.delete(fn);},
     dispose(){instances.delete(library);release?.();},
     async load(){

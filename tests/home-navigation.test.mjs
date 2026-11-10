@@ -21,6 +21,9 @@ class Node{
     this.attributes=new Map();this.dataset={};this.className='';this.id='';this.textContent='';this.hidden=false;this.disabled=false;
     this.listeners=new Map();this._visible=true;this.isConnected=true;this.open=false;this.focusLog=[];
   }
+  get textContent(){return this.textNode?.textContent||'';}
+  set textContent(value){if(this.textNode)this.textNode.parentNode=null;this.textNode={nodeType:3,textContent:String(value??''),parentNode:this,get isConnected(){return !!this.parentNode?.isConnected;}};}
+  get firstChild(){return this.textNode||this.children[0]||null;}
   addEventListener(type,fn){this.listeners.set(type,[...(this.listeners.get(type)||[]),fn]);}
   removeEventListener(type,fn){this.listeners.set(type,(this.listeners.get(type)||[]).filter(x=>x!==fn));}
   dispatchEvent(event){dispatch(this,event);return !event.defaultPrevented;}
@@ -519,6 +522,16 @@ test('home locale labels and existing owned links change without querying identi
   assert.equal(f.account.getAttribute('href'),"/library");assert.equal(f.resume.getAttribute('href'),"/read?book=walden");assert.equal(f.links.querySelector('a').getAttribute('href'),"/library");assert.equal(f.dialog.getAttribute('lang'),'ja');
   f.menu.clear();await requestUiRoute('zh-Hant');assert.equal(f.resume.hidden,true);assert.equal(f.resume.getAttribute('href'),null);assert.equal(f.calls.books,booksBefore);
   f.menu.dispose();await requestUiRoute('en');assert.equal(f.account.getAttribute('href'),"/library");
+});
+
+test('the cached public resume identity follows locale while private and unknown names remain literal',async()=>{
+ const book={bookId:'gutenberg-alice',visibility:'public',title:{zh:'爱丽丝梦游仙境'},author:'刘易斯·卡罗尔',journey:{lastReadAt:'2026-10-19T00:00:00Z'}},f=menuFixture({user:{id:'a'},books:[book]});
+ f.menu.update({owner:'guest',revision:0});f.trigger.click();f.search.focus();const title=f.resumeTitle,author=f.resumeAuthor,href=f.resume.getAttribute('href'),reads={...f.calls};
+ assert.equal(title.textContent,'Alice’s Adventures in Wonderland');assert.equal(author.textContent,'Lewis Carroll');
+ await requestUiRoute('ja');assert.equal(title.textContent,'不思議の国のアリス');assert.equal(author.textContent,'ルイス・キャロル');assert.equal(f.resumeTitle,title);assert.equal(f.resumeAuthor,author);assert.equal(f.resume.getAttribute('href'),href);assert.equal(f.document.activeElement,f.search);assert.equal(f.dialog.open,true);assert.deepEqual(f.calls,reads);assert.equal(book.title.zh,'爱丽丝梦游仙境');assert.equal(book.author,'刘易斯·卡罗尔');
+ for(const value of [{...book,visibility:'private',title:{zh:'私人原名'},author:'私人作者'},{...book,bookId:'unknown-public',title:{zh:'未知原名'},author:'未知作者'},{...book,visibility:undefined,title:{zh:'身份未定原名'},author:'原作者'}]){
+  f.setBooks([value]);f.menu.update({owner:'guest',revision:0});const literal=[f.resumeTitle.textContent,f.resumeAuthor.textContent],texts=[f.resumeTitle.firstChild,f.resumeAuthor.firstChild];await requestUiRoute('en');await requestUiRoute('ja');assert.deepEqual([f.resumeTitle.textContent,f.resumeAuthor.textContent],literal);assert.deepEqual([f.resumeTitle.firstChild,f.resumeAuthor.firstChild],texts);assert.ok(texts.every(text=>text.isConnected));
+ }
 });
 
 

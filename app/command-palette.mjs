@@ -1,4 +1,5 @@
-import {t,onUiLocaleChange,uiReady,uiHref,getUiNavigationLocale,getUiLinkLocale} from './ui-locale.mjs';
+import {t,onUiLocaleChange,uiReady,uiHref,getUiLocale,getUiNavigationLocale,getUiLinkLocale} from './ui-locale.mjs';
+import {bookCoverLabel,bookCoverSearchText} from './book-cover-ui.mjs';
 import {uiAuthoredPath} from './ui-locale-codec.mjs';
 import {createPaletteLibrary} from './palette-library.mjs';
 import {matchPaletteBook} from './palette-book.mjs';
@@ -103,7 +104,7 @@ export function openCommandPalette({document=globalThis.document,page='home',ada
     throw error;
   }
   function build(){
-  const books=library||(ownedLibrary=createPaletteLibrary({request,getOwner:owner,subscribe:adapter?.subscribe}));
+  const books=library||(ownedLibrary=createPaletteLibrary({request,getOwner:owner,subscribe:adapter?.subscribe,searchText:bookCoverSearchText}));
   unwatch=books.watch?.(()=>refresh())??null;
   if(!document.getElementById('command-palette')&&document.head?.append){const link=document.createElement('link');link.rel='stylesheet';link.href='/command-palette.css';created.push(link);document.head.append(link);}
   let dialog=document.getElementById('command-palette');
@@ -157,7 +158,7 @@ export function openCommandPalette({document=globalThis.document,page='home',ada
       }catch{if(validate())announceFailure();}
     }}));
     const commands=paletteCommands(page,adapter,navigate,fullscreen?{fullscreen}:{}).filter(command=>matches(command.label,query));
-    const found=query?books.search(query).map(book=>({id:'book:'+book.bookId,label:book.title?.zh||book.title?.en||book.bookId,hint:book.author||'',handoff:true,run:()=>navigate(uiHref(readingBookUrl(book)))})):[];
+    const found=query?books.search(query).map(book=>{const identity=bookCoverLabel(book,getUiLocale());return {id:'book:'+book.bookId,book,label:identity.title||book.bookId,hint:identity.author||'',handoff:true,run:()=>navigate(uiHref(readingBookUrl(book)))};}):[];
     const labels=paletteLabels();const retry=books.view?.().phase==='error'?[{id:'palette-retry',label:labels.retry,keepOpen:true,run:()=>{const task=books.load?.();refresh();void Promise.resolve(task).then(()=>refresh(),()=>refresh());}}]:[];
     const reopen=bookView?.phase==='error'?[{id:'palette-book-retry',label:t('reader.shell.retryOpen'),handoff:true,run:()=>document.getElementById('retry-load')?.click()}]:[];
     return [...passages,...commands,...found,...retry,...reopen];
@@ -246,12 +247,14 @@ export function openCommandPalette({document=globalThis.document,page='home',ada
     const commands=new Map(paletteCommands(page,adapter,navigate,fullscreen?{fullscreen}:{}).map(entry=>[entry.id,entry]));
     for(let index=0;index<results.length;index++){
       const entry=results[index],command=commands.get(entry.id);
-      if(command)entry.label=command.label;
+      if(entry.book){const identity=bookCoverLabel(entry.book,getUiLocale());entry.label=identity.title||entry.book.bookId;entry.hint=identity.author||'';}
+      else if(command)entry.label=command.label;
       else if(entry.id==='palette-retry')entry.label=labels.retry;
       else if(entry.id==='palette-book-retry')entry.label=t('reader.shell.retryOpen');
       else if(entry.chapter)entry.hint=t(entry.id.startsWith('chapter:')?'palette.chapterHit':'palette.passageHit',{chapter:entry.chapter});
       // Keep the same option, active identity and scroll position. Actual book
-      // titles/authors remain data, even when equal to an interface label.
+      // source/private titles remain data; verified public identities use the
+      // shared projection without searching again or replacing the option.
       const item=list.children[index];if(item)paintEntry(item,entry);
     }
     paintStatus();

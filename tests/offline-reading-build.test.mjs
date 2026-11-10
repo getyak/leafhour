@@ -32,6 +32,15 @@ test('offline build follows public read dependencies and binds every byte to one
  await writeFile(path.join(f.outputDir,'nested.mjs'),'export const nested="changed";');const updated=await buildOfflineReading(f);assert.notEqual(updated.version,result.version,'raw dependency changes advance the whole release group');
 });
 
+test('actual offline shelf identity imports stay inside the approved provider-free cache closure',async t=>{
+ const {buildOfflineReading}=await import('../tools/build-offline-reading.mjs'),f=await fixture(t),files=['offline-shelf.mjs','book-binding.mjs','book-cover-artwork.mjs','book-cover-labels.mjs'];
+ for(const name of files){const source=await readFile(new URL('../app/'+name,import.meta.url),'utf8');await writeFile(path.join(f.root,'app',name),source);await writeFile(path.join(f.outputDir,name),source);assert.doesNotMatch(source,/from ['"]\.\/book-cover-ui\.mjs['"]|from ['"]\.\/ui-locale\.mjs['"]|\bfetch\s*\(/,name+' does not import online/global UI owners or fetch');}
+ const allowed=JSON.parse(await readFile(path.join(f.root,'release-files.json'),'utf8'));await writeFile(path.join(f.root,'release-files.json'),JSON.stringify([...new Set([...allowed,...files.map(name=>'app/'+name)])]));
+ await buildOfflineReading(f);const resources=JSON.parse(await readFile(path.join(f.outputDir,'offline-resources.json'),'utf8')).resources;
+ for(const name of files)assert.ok(resources.some(row=>row.url==='/'+name),name+' is verified and cached with the offline shelf');
+ assert.ok(!resources.some(row=>/book-cover-ui|reader-api|chat-provider/.test(row.url)));
+});
+
 test('offline build refuses an unreviewed dependency even when present in the public directory',async t=>{
  const {buildOfflineReading}=await import('../tools/build-offline-reading.mjs');const f=await fixture(t);await writeFile(path.join(f.outputDir,'lazy.mjs'),`import ${modulePath('private.mjs')};`);
  await assert.rejects(buildOfflineReading(f),/Non-public offline resource/);

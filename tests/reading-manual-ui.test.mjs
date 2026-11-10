@@ -72,3 +72,19 @@ test('a background confirmation cannot publish through a replaced manual action'
  ui.open();action=b;ui.confirm({bookId:readingBook.bookId,contentVersion:readingBook.contentVersion,timeZone:'UTC',startedAt:'2026-10-14T12:00:00Z',endedAt:'2026-10-14T12:10:00Z'});
  assert.equal(saved,0);assert.match(s.fields.get('#manual-reading-status').textContent,/重新打开补记/);ui.unmount();
 });
+
+test('manual context localizes only verified public identity while keeping frozen input and queued source metadata',async t=>{
+ const {mountManualReading}=await import('../app/reading-manual-ui.mjs');
+ for(const visibility of ['public','private',undefined]){
+  const s=fixture(),book={...structuredClone(readingBook),bookId:'gutenberg-alice',title:{zh:'原始书名',en:'Source alias'},author:'来源作者',...(visibility?{visibility}:{})},source=structuredClone(book),submitted=[];let reads=0;
+  const action={pending:()=>null,submit:async input=>{submitted.push(input);return manualReadingSession(input);}};
+  const ui=mountManualReading({root:s.root,getContext:()=>{reads++;return {book,anchor:{chapterId:'ch01',passageId:'p1'},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};},getAction:()=>action,now:()=>Date.parse('2026-10-14T13:00:00Z')});
+  try{
+   ui.open();const start=s.fields.get('#manual-reading-start'),end=s.fields.get('#manual-reading-end'),values=[start.value,end.value],baseline=reads;start.selectionStart=2;start.selectionEnd=5;start.focus();
+   for(const [code,title]of [['en','Alice’s Adventures in Wonderland'],['ja','不思議の国のアリス'],['zh-Hant','愛麗絲夢遊仙境'],['zh-Hans','爱丽丝梦游仙境']]){
+    await requestUiRoute(code);assert.ok(s.fields.get('#manual-reading-zone').textContent.includes(visibility==='public'?title:'原始书名'));assert.equal(reads,baseline);assert.deepEqual([start.value,end.value],values);assert.equal(start.selectionStart,2);assert.equal(start.selectionEnd,5);assert.equal(s.doc.activeElement,start);assert.equal(submitted.length,0);
+   }
+   s.fields.get('form').dispatchEvent(new Event('submit',{cancelable:true}));await flush();assert.equal(submitted.length,1);assert.deepEqual(submitted[0].book,source);assert.deepEqual(book,source);
+  }finally{ui.unmount();}
+ }
+});

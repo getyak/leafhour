@@ -18,7 +18,7 @@ export function mountReadingDashboard({root,overviewRoot,historyRoot,api,getSess
   // focus, preview, calendar selection or arrival lifecycle state.
   const labels=new Map(),links=new Set();
   const specText=spec=>typeof spec.render==='function'?spec.render():t(spec.id,spec.params);
-  const apply=(n,spec)=>{const value=specText(spec);if(spec.attr)n.setAttribute(spec.attr,value);else n.textContent=value;return n;};
+  const apply=(n,spec)=>{const value=specText(spec);if(spec.attr)n.setAttribute(spec.attr,value);else if(n.textContent!==value)n.textContent=value;return n;};
   const own=(n,spec)=>{labels.set(n,spec);apply(n,spec);return n;};
   const ui=(tag,cls,id,params)=>own(node(tag,cls),{id,params});
   const attr=(n,attrName,id,params)=>own(n,{attr:attrName,id,params});
@@ -133,10 +133,11 @@ export function mountReadingDashboard({root,overviewRoot,historyRoot,api,getSess
     if(day.durationSeconds>0){const share=ui('button','text-link journal-day-share','journal.share.open');share.addEventListener('click',()=>openShare(day,share));detail.append(share);}
     if(!day.details.length){detail.append(own(node('p','day-empty'),{render:()=>selectedDate===today()?t('dash.detail.empty.today'):t('dash.detail.empty.day')}));return;}
     const href=item=>'/read?book='+encodeURIComponent(item.bookId)+(item.passageId?'&passage='+encodeURIComponent(item.passageId):'')+(['comment','question'].includes(item.type)?'&note='+item.type:'');
-    const books=node('ul','day-books');books.setAttribute('aria-label',t('dash.detail.booksAria'));
+    const books=node('ul','day-books'),shelf=getBooks();books.setAttribute('aria-label',t('dash.detail.booksAria'));
+    const identity=record=>{const current=shelf.find(book=>book.bookId===record.bookId);return current?{...current,title:record.title}:record;};
     for(const book of [...(day.books||[])].sort((a,b)=>b.durationSeconds-a.durationSeconds)){
       const source=book.source||day.details.find(item=>item.bookId===book.bookId&&item.type==='reading')||day.details.find(item=>item.bookId===book.bookId),li=node('li'),link=node('a');
-      ownedLink(link,href(source||book));link.append(node('strong','',book.title.zh));
+      const displayBook=identity(book);ownedLink(link,href(source||book));link.append(own(node('strong'),{render:()=>bookCoverLabel(displayBook,getUiLocale()).title}));
       link.append(own(node('span'),{render:()=>{const s=[];if(book.durationSeconds)s.push(duration(book.durationSeconds));if(book.notes)s.push(t('dash.detail.notes',{count:num(book.notes)}));if(book.questions)s.push(t('dash.detail.questions',{count:num(book.questions)}));if(book.chapterMarks)s.push(t('dash.detail.marks',{count:num(book.chapterMarks)}));return s.join(' · ');}}));li.append(link);books.append(li);
       if(book.sourceDurationSeconds)link.append(own(node('small','reading-time-breakdown'),{render:()=>READING_TIME_SOURCES.filter(source=>book.sourceDurationSeconds[source]>0).map(source=>timeSourceLabel(source)+' '+duration(book.sourceDurationSeconds[source])).join(' · ')}));
     }
@@ -146,7 +147,7 @@ export function mountReadingDashboard({root,overviewRoot,historyRoot,api,getSess
     const stamp=date=>new Intl.DateTimeFormat(getUiLocale(),{timeZone:zone,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date);
     for(const item of day.details){
       const li=node('li'),link=node('a','day-record');ownedLink(link,href(item));
-      link.append(own(node('small'),{render:()=>item.type==='reading'?timeSourceLabel(item.source):({comment:t('dash.record.comment'),question:t('dash.record.question'),chapter_read:t('dash.record.chapterRead'),book_finished:t('dash.mark.finished')}[item.type])||t('dash.record.other')}),node('strong','',item.title.zh));
+      const displayBook=identity(item);link.append(own(node('small'),{render:()=>item.type==='reading'?timeSourceLabel(item.source):({comment:t('dash.record.comment'),question:t('dash.record.question'),chapter_read:t('dash.record.chapterRead'),book_finished:t('dash.mark.finished')}[item.type])||t('dash.record.other')}),own(node('strong'),{render:()=>bookCoverLabel(displayBook,getUiLocale()).title}));
       if(item.createdAt&&Number.isFinite(Date.parse(item.createdAt))){const createdAt=new Date(item.createdAt);const timeNode=own(node('time','record-time'),{render:()=>stamp(createdAt)});timeNode.dateTime=item.createdAt;link.append(timeNode);}
       if(item.text)link.append(node('p','',item.text));link.append(ui('span','record-return','dash.record.return'));li.append(link);list.append(li);
       if(item.type==='reading'&&item.segments?.length){const intervals=node('details','reading-time-intervals'),intervalList=node('ol'),format=date=>new Intl.DateTimeFormat(getUiLocale(),{timeZone:zone,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'shortOffset'}).format(date);intervals.append(own(node('summary'),{render:()=>t('dash.intervals.summary',{count:num(item.segments.length)})}),own(node('p'),{render:()=>t('dash.intervals.zone',{zone,timeZone:item.timeZone})}),intervalList);for(const segment of item.segments)intervalList.append(own(node('li'),{render:()=>format(new Date(segment.startedAt))+' → '+format(new Date(segment.endedAt))}));li.append(intervals);}

@@ -25,7 +25,7 @@ export function paintBookAbout(document,book){
   const illustrated=['illustrated','imported'].includes(cover.dataset.coverStyle);sourceCover.classList.toggle('book-info-source-cover',illustrated);sourceCover.hidden=illustrated;
   if(!illustrated){painter.forget(cover);cover.remove();}
   const title=document.getElementById('book-info-title'),author=document.getElementById('book-info-author');
-  if(title)paintBookIdentity(title,book);if(author){paintBookIdentity(author,book,'author');author.setAttribute('title',book?.author||'');author.hidden=!author.textContent;}
+  if(title)paintBookIdentity(title,book);if(author){paintBookIdentity(author,book,'author');author.hidden=!author.textContent;}
 }
 
 export function clearBookAbout(document){

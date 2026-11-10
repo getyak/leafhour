@@ -8,6 +8,16 @@ test('public action trigger names retain the localized edition and volume throug
  await requestUiRoute('en');assert.match(trigger.getAttribute('aria-label'),/Dream of the Red Chamber/);assert.match(trigger.getAttribute('aria-label'),/1/);assert.equal(JSON.stringify(book),source);assert.equal(f.calls.length,0);
 });
 
+test('trash public title and author relabel on the same row while private and unknown source identities stay literal',async t=>{
+ const books=[{bookId:'gutenberg-alice',visibility:'public',title:{zh:'来源标题'},author:'来源作者'},{bookId:'gutenberg-walden',visibility:'private',title:{zh:'私人标题'},author:'私人作者'},{bookId:'gutenberg-meditations',title:{zh:'未知标题'},source:{filename:'原文件名.epub'}}],original=structuredClone(books);
+ const f=await fixture(t,{action:0,request:async path=>path==='/api/library/trash'?{books,revision:1}:{}});await f.controller.trash();
+ const rows=f.dialog.querySelectorAll('.trash-book-row'),restore=rows[0].querySelector('button'),calls=f.calls.length;restore.focus();
+ for(const [code,title,author]of [['ja','不思議の国のアリス','ルイス・キャロル'],['zh-Hant','愛麗絲夢遊仙境','路易斯·卡洛爾'],['en','Alice’s Adventures in Wonderland','Lewis Carroll']]){
+  await requestUiRoute(code);assert.deepEqual(f.dialog.querySelectorAll('.trash-book-row'),rows);assert.equal(rows[0].querySelector('strong').textContent,title);assert.equal(rows[0].querySelector('small').textContent,author);assert.equal(rows[1].querySelector('strong').textContent,'私人标题');assert.equal(rows[1].querySelector('small').textContent,'私人作者');assert.equal(rows[2].querySelector('strong').textContent,'未知标题');assert.equal(rows[2].querySelector('small').textContent,'原文件名.epub');assert.equal(f.doc.activeElement,restore);assert.equal(f.calls.length,calls);
+ }
+ assert.deepEqual(books,original);
+});
+
 class Node extends EventTarget{
  constructor(tag,doc){super();this.tagName=tag.toUpperCase();this.ownerDocument=doc;this.children=[];this.attrs=new Map();this.dataset={};this.style={};this.className='';this.textContent='';this.hidden=false;this.disabled=false;this.open=false;this.offsetWidth=200;this.offsetHeight=200;this._value='';this.classList={add:()=>{},remove:()=>{},toggle:()=>{}};}
  append(...nodes){for(const node of nodes){node.remove();node.parentElement=this;this.children.push(node);}}
@@ -26,6 +36,7 @@ class Node extends EventTarget{
  querySelectorAll(selector){const all=this.children.flatMap(node=>[node,...node.querySelectorAll('*')]);if(selector==='*')return all;
   if(selector.startsWith(':scope > .'))return this.children.filter(node=>node.className.split(' ').includes(selector.slice(10)));
   if(selector.startsWith('#'))return all.filter(node=>node.id===selector.slice(1));
+  if(selector.startsWith('.'))return all.filter(node=>node.className.split(' ').includes(selector.slice(1)));
   if(selector.startsWith('[role=menuitem]'))return all.filter(node=>node.getAttribute('role')==='menuitem'&&!node.disabled);
   if(selector==='[data-ui-owned-href]')return all.filter(node=>node.dataset.uiOwnedHref);
   if(selector==='[data-icon]')return [];

@@ -1708,15 +1708,17 @@ candidate:app/book-gift.mjs:193:39,js-cjk-literal,app/book-gift.mjs,193,,unknown
 candidate:app/book-import-shelf.mjs:19:288,js-attribute,app/book-import-shelf.mjs,19,aria-hidden,unknown,reviewable,,true
 candidate:app/book-import-shelf.mjs:19:323,js-attribute,app/book-import-shelf.mjs,19,role,unknown,reviewable,,status
 candidate:app/book-introduction.mjs:2:39,js-cjk-literal,app/book-introduction.mjs,2,,unknown,reviewable,,AI 简介的来源或格式不完整
-candidate:app/book-presentation.mjs:19:81,js-cjk-literal,app/book-presentation.mjs,19,,unknown,reviewable,,开始阅读
-candidate:app/book-presentation.mjs:19:97,js-cjk-literal,app/book-presentation.mjs,19,,unknown,reviewable,,"阅读片段 "
-candidate:app/book-presentation.mjs:20:64,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,読み始める
-candidate:app/book-presentation.mjs:20:72,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,"読書区分 "
-candidate:app/book-presentation.mjs:20:92,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,开始阅读
-candidate:app/book-presentation.mjs:20:99,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,"阅读片段 "
-candidate:app/book-presentation.mjs:20:119,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,開始閱讀
-candidate:app/book-presentation.mjs:20:126,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,"閱讀片段 "
-candidate:app/book-presentation.mjs:21:20,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,开始阅读
+candidate:app/book-presentation.mjs:20:81,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,开始阅读
+candidate:app/book-presentation.mjs:20:97,js-cjk-literal,app/book-presentation.mjs,20,,unknown,reviewable,,"阅读片段 "
+candidate:app/book-presentation.mjs:21:64,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,読み始める
+candidate:app/book-presentation.mjs:21:72,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,"読書区分 "
+candidate:app/book-presentation.mjs:21:92,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,开始阅读
+candidate:app/book-presentation.mjs:21:99,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,"阅读片段 "
+candidate:app/book-presentation.mjs:21:119,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,開始閱讀
+candidate:app/book-presentation.mjs:21:126,js-cjk-literal,app/book-presentation.mjs,21,,unknown,reviewable,,"閱讀片段 "
+candidate:app/book-presentation.mjs:22:20,js-cjk-literal,app/book-presentation.mjs,22,,unknown,reviewable,,开始阅读
+candidate:app/book-presentation.mjs:37:33,js-cjk-literal,app/book-presentation.mjs,37,,unknown,reviewable,,"第 "
+candidate:app/book-presentation.mjs:37:53,js-cjk-literal,app/book-presentation.mjs,37,,unknown,reviewable,," 章 · "
 candidate:app/book-transfer.mjs:1:25,js-cjk-literal,app/book-transfer.mjs,1,,unknown,reviewable,,正文传输未完整通过校验，请重新载入；原文件仍保留。
 candidate:app/catalog-editorial-copy.mjs:6:24,js-cjk-literal,app/catalog-editorial-copy.mjs,6,,unknown,reviewable,,跟着白兔进入一个熟悉的陌生世界。
 candidate:app/catalog-editorial-copy.mjs:7:22,js-cjk-literal,app/catalog-editorial-copy.mjs,7,,unknown,reviewable,,本版保留英文文字及目录；插图请查看原文出处。
@@ -1999,13 +2001,13 @@ candidate:app/choice-control.mjs:102:46,js-attribute,app/choice-control.mjs,102,
 candidate:app/choice-control.mjs:109:35,js-attribute,app/choice-control.mjs,109,role,unknown,reviewable,,listbox
 candidate:app/choice-control.mjs:175:38,js-attribute,app/choice-control.mjs,175,role,unknown,reviewable,,option
 candidate:app/choice-control.mjs:184:64,js-attribute,app/choice-control.mjs,184,aria-disabled,unknown,reviewable,,true
-candidate:app/command-palette.mjs:112:151,js-attribute,app/command-palette.mjs,112,role,unknown,reviewable,,combobox
-candidate:app/command-palette.mjs:112:198,js-attribute,app/command-palette.mjs,112,aria-controls,unknown,protected,identifier,command-palette-list
-candidate:app/command-palette.mjs:112:257,js-attribute,app/command-palette.mjs,112,aria-expanded,unknown,reviewable,,true
-candidate:app/command-palette.mjs:113:108,js-attribute,app/command-palette.mjs,113,role,unknown,reviewable,,status
-candidate:app/command-palette.mjs:114:101,js-attribute,app/command-palette.mjs,114,role,unknown,reviewable,,listbox
-candidate:app/command-palette.mjs:115:216,js-dom-literal,app/command-palette.mjs,115,textContent,unknown,reviewable,,×
-candidate:app/command-palette.mjs:180:112,js-attribute,app/command-palette.mjs,180,role,unknown,reviewable,,option
+candidate:app/command-palette.mjs:113:151,js-attribute,app/command-palette.mjs,113,role,unknown,reviewable,,combobox
+candidate:app/command-palette.mjs:113:198,js-attribute,app/command-palette.mjs,113,aria-controls,unknown,protected,identifier,command-palette-list
+candidate:app/command-palette.mjs:113:257,js-attribute,app/command-palette.mjs,113,aria-expanded,unknown,reviewable,,true
+candidate:app/command-palette.mjs:114:108,js-attribute,app/command-palette.mjs,114,role,unknown,reviewable,,status
+candidate:app/command-palette.mjs:115:101,js-attribute,app/command-palette.mjs,115,role,unknown,reviewable,,listbox
+candidate:app/command-palette.mjs:116:216,js-dom-literal,app/command-palette.mjs,116,textContent,unknown,reviewable,,×
+candidate:app/command-palette.mjs:181:112,js-attribute,app/command-palette.mjs,181,role,unknown,reviewable,,option
 candidate:app/commerce-pages.mjs:11:20,js-cjk-literal,app/commerce-pages.mjs,11,,unknown,reviewable,,首页
 candidate:app/commerce-pages.mjs:11:35,js-cjk-literal,app/commerce-pages.mjs,11,,unknown,reviewable,,价格
 candidate:app/commerce-pages.mjs:11:48,js-cjk-literal,app/commerce-pages.mjs,11,,unknown,reviewable,,服务条款
@@ -3661,14 +3663,14 @@ candidate:app/home-locale.mjs:316:61,js-cjk-literal,app/home-locale.mjs,316,,unk
 candidate:app/home-locale.mjs:317:61,js-cjk-literal,app/home-locale.mjs,317,,unknown,reviewable,,繁體中文
 candidate:app/home-locale.mjs:318:46,js-cjk-literal,app/home-locale.mjs,318,,unknown,reviewable,,日本語
 candidate:app/home-locale.mjs:349:78,js-cjk-literal,app/home-locale.mjs,349,,unknown,reviewable,,ログインを完了できませんでした。もう一度試すか、別のログイン方法をお選びください。
-candidate:app/home-navigation.mjs:103:158,js-attribute,app/home-navigation.mjs,103,tabindex,unknown,reviewable,,-1
-candidate:app/home-navigation.mjs:168:42,js-attribute,app/home-navigation.mjs,168,aria-expanded,unknown,reviewable,,false
-candidate:app/home-navigation.mjs:177:42,js-attribute,app/home-navigation.mjs,177,aria-expanded,unknown,reviewable,,false
-candidate:app/home-navigation.mjs:203:42,js-attribute,app/home-navigation.mjs,203,aria-expanded,unknown,reviewable,,true
-candidate:app/home-navigation.mjs:205:38,js-attribute,app/home-navigation.mjs,205,aria-modal,unknown,reviewable,,false
-candidate:app/home-navigation.mjs:256:40,js-attribute,app/home-navigation.mjs,256,aria-haspopup,unknown,reviewable,,dialog
-candidate:app/home-navigation.mjs:257:40,js-attribute,app/home-navigation.mjs,257,aria-controls,unknown,protected,identifier,home-menu
-candidate:app/home-navigation.mjs:258:40,js-attribute,app/home-navigation.mjs,258,aria-expanded,unknown,reviewable,,false
+candidate:app/home-navigation.mjs:105:158,js-attribute,app/home-navigation.mjs,105,tabindex,unknown,reviewable,,-1
+candidate:app/home-navigation.mjs:174:42,js-attribute,app/home-navigation.mjs,174,aria-expanded,unknown,reviewable,,false
+candidate:app/home-navigation.mjs:183:42,js-attribute,app/home-navigation.mjs,183,aria-expanded,unknown,reviewable,,false
+candidate:app/home-navigation.mjs:209:42,js-attribute,app/home-navigation.mjs,209,aria-expanded,unknown,reviewable,,true
+candidate:app/home-navigation.mjs:211:38,js-attribute,app/home-navigation.mjs,211,aria-modal,unknown,reviewable,,false
+candidate:app/home-navigation.mjs:262:40,js-attribute,app/home-navigation.mjs,262,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/home-navigation.mjs:263:40,js-attribute,app/home-navigation.mjs,263,aria-controls,unknown,protected,identifier,home-menu
+candidate:app/home-navigation.mjs:264:40,js-attribute,app/home-navigation.mjs,264,aria-expanded,unknown,reviewable,,false
 candidate:app/home-public.mjs:4:70,js-attribute,app/home-public.mjs,4,aria-expanded,unknown,reviewable,,false
 candidate:app/home-public.mjs:8:124,js-attribute,app/home-public.mjs,8,aria-expanded,unknown,reviewable,,true
 candidate:app/home-public.mjs:10:74,js-attribute,app/home-public.mjs,10,aria-expanded,unknown,reviewable,,false
@@ -4619,53 +4621,53 @@ candidate:app/library-book-actions.mjs:98:220,js-attribute,app/library-book-acti
 candidate:app/library-book-actions.mjs:98:265,js-attribute,app/library-book-actions.mjs,98,aria-expanded,unknown,reviewable,,false
 candidate:app/library-chat-markdown.mjs:123:204,js-attribute,app/library-chat-markdown.mjs,123,aria-expanded,unknown,reviewable,,false
 candidate:app/library-chat-markdown.mjs:129:331,js-attribute,app/library-chat-markdown.mjs,129,aria-expanded,unknown,reviewable,,true
-candidate:app/library-chat.mjs:46:81,js-attribute,app/library-chat.mjs,46,aria-labelledby,unknown,protected,identifier,library-chat-title
-candidate:app/library-chat.mjs:47:34,js-attribute,app/library-chat.mjs,47,aria-modal,unknown,reviewable,,false
-candidate:app/library-chat.mjs:60:157,js-attribute,app/library-chat.mjs,60,aria-haspopup,unknown,reviewable,,dialog
-candidate:app/library-chat.mjs:60:250,js-attribute,app/library-chat.mjs,60,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:64:171,js-attribute,app/library-chat.mjs,64,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:72:83,js-attribute,app/library-chat.mjs,72,role,unknown,reviewable,,log
-candidate:app/library-chat.mjs:72:162,js-attribute,app/library-chat.mjs,72,aria-live,unknown,reviewable,,polite
-candidate:app/library-chat.mjs:72:210,js-attribute,app/library-chat.mjs,72,aria-relevant,unknown,reviewable,,additions text
-candidate:app/library-chat.mjs:73:155,js-attribute,app/library-chat.mjs,73,role,unknown,reviewable,,status
-candidate:app/library-chat.mjs:76:266,js-attribute,app/library-chat.mjs,76,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
-candidate:app/library-chat.mjs:169:374,js-attribute,app/library-chat.mjs,169,aria-busy,unknown,reviewable,,true
-candidate:app/library-chat.mjs:169:414,js-attribute,app/library-chat.mjs,169,aria-live,unknown,reviewable,,off
-candidate:app/library-chat.mjs:184:113,js-attribute,app/library-chat.mjs,184,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:312:234,js-attribute,app/library-chat.mjs,312,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:312:294,js-attribute,app/library-chat.mjs,312,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:318:159,js-cjk-literal,app/library-chat.mjs,318,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:348:263,js-attribute,app/library-chat.mjs,348,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:374:168,js-attribute,app/library-chat.mjs,374,aria-expanded,unknown,reviewable,,true
-candidate:app/library-daily-reading.mjs:9:27,js-cjk-literal,app/library-daily-reading.mjs,9,,unknown,reviewable,,每日陪读
-candidate:app/library-daily-reading.mjs:51:172,js-attribute,app/library-daily-reading.mjs,51,aria-hidden,unknown,reviewable,,true
-candidate:app/library-daily-reading.mjs:56:81,js-attribute,app/library-daily-reading.mjs,56,popover,unknown,reviewable,,auto
-candidate:app/library-daily-reading.mjs:56:125,js-attribute,app/library-daily-reading.mjs,56,role,unknown,reviewable,,dialog
-candidate:app/library-daily-reading.mjs:58:100,js-attribute,app/library-daily-reading.mjs,58,aria-expanded,unknown,reviewable,,false
-candidate:app/library-daily-reading.mjs:58:148,js-attribute,app/library-daily-reading.mjs,58,aria-haspopup,unknown,reviewable,,dialog
-candidate:app/library-daily-reading.mjs:66:35,js-attribute,app/library-daily-reading.mjs,66,popover,unknown,reviewable,,auto
-candidate:app/library-daily-reading.mjs:66:73,js-attribute,app/library-daily-reading.mjs,66,role,unknown,reviewable,,dialog
-candidate:app/library-daily-reading.mjs:68:94,js-attribute,app/library-daily-reading.mjs,68,aria-expanded,unknown,reviewable,,false
-candidate:app/library-daily-reading.mjs:68:142,js-attribute,app/library-daily-reading.mjs,68,aria-haspopup,unknown,reviewable,,dialog
-candidate:app/library-daily-reading.mjs:89:95,js-attribute,app/library-daily-reading.mjs,89,role,unknown,reviewable,,status
-candidate:app/library-daily-reading.mjs:89:137,js-attribute,app/library-daily-reading.mjs,89,aria-live,unknown,reviewable,,polite
-candidate:app/library-daily-reading.mjs:175:115,js-cjk-literal,app/library-daily-reading.mjs,175,,unknown,reviewable,,我的陪读宿主
-candidate:app/library-data.mjs:28:87,js-attribute,app/library-data.mjs,28,role,unknown,reviewable,,status
-candidate:app/library-data.mjs:28:129,js-attribute,app/library-data.mjs,28,aria-live,unknown,reviewable,,polite
-candidate:app/library-data.mjs:113:157,js-cjk-literal,app/library-data.mjs,113,,unknown,reviewable,,JSON 备份无法读取
-candidate:app/library-data.mjs:135:246,js-cjk-literal,app/library-data.mjs,135,,unknown,reviewable,,操作已取消或账户已切换，请重新操作。
-candidate:app/library-data.mjs:140:350,js-cjk-literal,app/library-data.mjs,140,,unknown,reviewable,,含原文件的备份超过 512 MiB，请在本机分批整理
-candidate:app/library-data.mjs:140:841,js-cjk-literal,app/library-data.mjs,140,,unknown,reviewable,,原文件分段校验失败
-candidate:app/library-data.mjs:170:326,js-cjk-literal,app/library-data.mjs,170,,unknown,reviewable,,JSON 备份无法读取
+candidate:app/library-chat.mjs:49:81,js-attribute,app/library-chat.mjs,49,aria-labelledby,unknown,protected,identifier,library-chat-title
+candidate:app/library-chat.mjs:50:34,js-attribute,app/library-chat.mjs,50,aria-modal,unknown,reviewable,,false
+candidate:app/library-chat.mjs:63:157,js-attribute,app/library-chat.mjs,63,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/library-chat.mjs:63:250,js-attribute,app/library-chat.mjs,63,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:67:171,js-attribute,app/library-chat.mjs,67,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:75:83,js-attribute,app/library-chat.mjs,75,role,unknown,reviewable,,log
+candidate:app/library-chat.mjs:75:162,js-attribute,app/library-chat.mjs,75,aria-live,unknown,reviewable,,polite
+candidate:app/library-chat.mjs:75:210,js-attribute,app/library-chat.mjs,75,aria-relevant,unknown,reviewable,,additions text
+candidate:app/library-chat.mjs:76:155,js-attribute,app/library-chat.mjs,76,role,unknown,reviewable,,status
+candidate:app/library-chat.mjs:79:266,js-attribute,app/library-chat.mjs,79,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
+candidate:app/library-chat.mjs:181:374,js-attribute,app/library-chat.mjs,181,aria-busy,unknown,reviewable,,true
+candidate:app/library-chat.mjs:181:414,js-attribute,app/library-chat.mjs,181,aria-live,unknown,reviewable,,off
+candidate:app/library-chat.mjs:196:113,js-attribute,app/library-chat.mjs,196,aria-hidden,unknown,reviewable,,true
+candidate:app/library-chat.mjs:324:234,js-attribute,app/library-chat.mjs,324,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:324:294,js-attribute,app/library-chat.mjs,324,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:330:159,js-cjk-literal,app/library-chat.mjs,330,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:360:263,js-attribute,app/library-chat.mjs,360,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:387:168,js-attribute,app/library-chat.mjs,387,aria-expanded,unknown,reviewable,,true
+candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
+candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
+candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
+candidate:app/library-daily-reading.mjs:68:125,js-attribute,app/library-daily-reading.mjs,68,role,unknown,reviewable,,dialog
+candidate:app/library-daily-reading.mjs:70:100,js-attribute,app/library-daily-reading.mjs,70,aria-expanded,unknown,reviewable,,false
+candidate:app/library-daily-reading.mjs:70:148,js-attribute,app/library-daily-reading.mjs,70,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/library-daily-reading.mjs:78:35,js-attribute,app/library-daily-reading.mjs,78,popover,unknown,reviewable,,auto
+candidate:app/library-daily-reading.mjs:78:73,js-attribute,app/library-daily-reading.mjs,78,role,unknown,reviewable,,dialog
+candidate:app/library-daily-reading.mjs:80:94,js-attribute,app/library-daily-reading.mjs,80,aria-expanded,unknown,reviewable,,false
+candidate:app/library-daily-reading.mjs:80:142,js-attribute,app/library-daily-reading.mjs,80,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/library-daily-reading.mjs:101:95,js-attribute,app/library-daily-reading.mjs,101,role,unknown,reviewable,,status
+candidate:app/library-daily-reading.mjs:101:137,js-attribute,app/library-daily-reading.mjs,101,aria-live,unknown,reviewable,,polite
+candidate:app/library-daily-reading.mjs:188:115,js-cjk-literal,app/library-daily-reading.mjs,188,,unknown,reviewable,,我的陪读宿主
+candidate:app/library-data.mjs:29:87,js-attribute,app/library-data.mjs,29,role,unknown,reviewable,,status
+candidate:app/library-data.mjs:29:129,js-attribute,app/library-data.mjs,29,aria-live,unknown,reviewable,,polite
+candidate:app/library-data.mjs:114:157,js-cjk-literal,app/library-data.mjs,114,,unknown,reviewable,,JSON 备份无法读取
+candidate:app/library-data.mjs:136:246,js-cjk-literal,app/library-data.mjs,136,,unknown,reviewable,,操作已取消或账户已切换，请重新操作。
+candidate:app/library-data.mjs:141:350,js-cjk-literal,app/library-data.mjs,141,,unknown,reviewable,,含原文件的备份超过 512 MiB，请在本机分批整理
+candidate:app/library-data.mjs:141:841,js-cjk-literal,app/library-data.mjs,141,,unknown,reviewable,,原文件分段校验失败
+candidate:app/library-data.mjs:171:326,js-cjk-literal,app/library-data.mjs,171,,unknown,reviewable,,JSON 备份无法读取
 candidate:app/library-export.mjs:4:25,js-cjk-literal,app/library-export.mjs,4,,unknown,reviewable,,备份分段未通过校验，尚未生成备份，请重试。
 candidate:app/library-export.mjs:15:53,js-cjk-literal,app/library-export.mjs,15,,unknown,reviewable,,当前连接无法校验备份，请使用HTTPS或本机localhost打开书房后再导出。
 candidate:app/library-export.mjs:30:107,js-cjk-literal,app/library-export.mjs,30,,unknown,reviewable,,备份总容量超过限制，请在本机分批整理
 candidate:app/library-export.mjs:40:113,js-cjk-literal,app/library-export.mjs,40,,unknown,reviewable,,这本书的记录仍在更新，尚未生成备份。请先结束阅读，再重试导出。
 candidate:app/library-incremental.mjs:6:70,js-attribute,app/library-incremental.mjs,6,role,unknown,reviewable,,status
 candidate:app/library-incremental.mjs:8:80,js-attribute,app/library-incremental.mjs,8,aria-hidden,unknown,reviewable,,true
-candidate:app/library-notebook.mjs:11:122,js-attribute,app/library-notebook.mjs,11,aria-labelledby,unknown,protected,identifier,library-notebook-title
-candidate:app/library-notebook.mjs:13:126,js-dom-literal,app/library-notebook.mjs,13,textContent,unknown,reviewable,,×
-candidate:app/library-notebook.mjs:20:185,js-attribute,app/library-notebook.mjs,20,role,unknown,reviewable,,status
+candidate:app/library-notebook.mjs:14:122,js-attribute,app/library-notebook.mjs,14,aria-labelledby,unknown,protected,identifier,library-notebook-title
+candidate:app/library-notebook.mjs:16:126,js-dom-literal,app/library-notebook.mjs,16,textContent,unknown,reviewable,,×
+candidate:app/library-notebook.mjs:23:185,js-attribute,app/library-notebook.mjs,23,role,unknown,reviewable,,status
 candidate:app/library-portability.mjs:14:19,js-cjk-literal,app/library-portability.mjs,14,,unknown,reviewable,,备份内容嵌套过深
 candidate:app/library-portability.mjs:21:19,js-cjk-literal,app/library-portability.mjs,21,,unknown,reviewable,,备份内容嵌套过深
 candidate:app/library-portability.mjs:24:29,js-cjk-literal,app/library-portability.mjs,24,,unknown,reviewable,,内容包不能包含凭据或访问令牌
@@ -4760,48 +4762,48 @@ candidate:app/offline-reading.mjs:18:167,js-dom-literal,app/offline-reading.mjs,
 candidate:app/offline-reading.mjs:137:103,js-attribute,app/offline-reading.mjs,137,role,unknown,reviewable,,status
 candidate:app/offline-reading.mjs:137:139,js-attribute,app/offline-reading.mjs,137,role,unknown,reviewable,,status
 candidate:app/offline-reading.mjs:137:268,js-attribute,app/offline-reading.mjs,137,aria-describedby,unknown,protected,identifier,offline-reading-help
-candidate:app/offline-shelf.mjs:5:19,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,本机阅读
-candidate:app/offline-shelf.mjs:5:32,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,已保存到此设备
-candidate:app/offline-shelf.mjs:5:54,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,打开已经保存的书籍和章节。
-candidate:app/offline-shelf.mjs:5:78,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,正在打开本机书籍…
-candidate:app/offline-shelf.mjs:5:96,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,此设备还没有保存书籍。
-candidate:app/offline-shelf.mjs:5:122,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,暂时无法打开本机书籍，请联网后重试。
-candidate:app/offline-shelf.mjs:5:150,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,联网后返回书房
-candidate:app/offline-shelf.mjs:5:169,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,已保存整本
-candidate:app/offline-shelf.mjs:5:240,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,未命名书籍
-candidate:app/offline-shelf.mjs:5:254,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,清除本机书籍
-candidate:app/offline-shelf.mjs:5:273,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,清除已保存的书籍，保留笔记和草稿。
-candidate:app/offline-shelf.mjs:5:302,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,正在清除本机书籍…
-candidate:app/offline-shelf.mjs:5:322,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,已清除本机书籍。
-candidate:app/offline-shelf.mjs:5:345,js-cjk-literal,app/offline-shelf.mjs,5,,unknown,reviewable,,本机阅读已关闭，但部分书籍文件未能清除。
-candidate:app/offline-shelf.mjs:6:19,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,本機閱讀
-candidate:app/offline-shelf.mjs:6:32,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,已儲存到此裝置
-candidate:app/offline-shelf.mjs:6:54,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,開啟已經儲存的書籍和章節。
-candidate:app/offline-shelf.mjs:6:78,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,正在開啟本機書籍…
-candidate:app/offline-shelf.mjs:6:96,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,此裝置還沒有儲存書籍。
-candidate:app/offline-shelf.mjs:6:122,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,暫時無法開啟本機書籍，請連線後重試。
-candidate:app/offline-shelf.mjs:6:150,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,連線後返回書房
-candidate:app/offline-shelf.mjs:6:169,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,已儲存整本
-candidate:app/offline-shelf.mjs:6:240,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,未命名書籍
-candidate:app/offline-shelf.mjs:6:254,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,清除本機書籍
-candidate:app/offline-shelf.mjs:6:273,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,清除已儲存的書籍，保留筆記和草稿。
-candidate:app/offline-shelf.mjs:6:302,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,正在清除本機書籍…
-candidate:app/offline-shelf.mjs:6:322,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,已清除本機書籍。
-candidate:app/offline-shelf.mjs:6:345,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,本機閱讀已關閉，但部分書籍檔案未能清除。
-candidate:app/offline-shelf.mjs:7:12,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,ローカル読書
-candidate:app/offline-shelf.mjs:7:27,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,この端末に保存した本
-candidate:app/offline-shelf.mjs:7:52,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,保存済みの本と章を開けます。
-candidate:app/offline-shelf.mjs:7:77,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,保存した本を開いています…
-candidate:app/offline-shelf.mjs:7:99,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,この端末にはまだ本が保存されていません。
-candidate:app/offline-shelf.mjs:7:134,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,保存した本を開けませんでした。接続してからもう一度お試しください。
-candidate:app/offline-shelf.mjs:7:177,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,接続後に書斎へ戻る
-candidate:app/offline-shelf.mjs:7:198,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,全章保存済み
-candidate:app/offline-shelf.mjs:7:272,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,無題の本
-candidate:app/offline-shelf.mjs:7:285,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,この端末から本を削除
-candidate:app/offline-shelf.mjs:7:308,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,保存した本を削除します。メモと下書きは残ります。
-candidate:app/offline-shelf.mjs:7:344,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,保存した本を削除しています…
-candidate:app/offline-shelf.mjs:7:369,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,この端末から本を削除しました。
-candidate:app/offline-shelf.mjs:7:399,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,ローカル読書を閉じましたが、一部の本のファイルを削除できませんでした。
+candidate:app/offline-shelf.mjs:6:19,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,本机阅读
+candidate:app/offline-shelf.mjs:6:32,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,已保存到此设备
+candidate:app/offline-shelf.mjs:6:54,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,打开已经保存的书籍和章节。
+candidate:app/offline-shelf.mjs:6:78,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,正在打开本机书籍…
+candidate:app/offline-shelf.mjs:6:96,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,此设备还没有保存书籍。
+candidate:app/offline-shelf.mjs:6:122,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,暂时无法打开本机书籍，请联网后重试。
+candidate:app/offline-shelf.mjs:6:150,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,联网后返回书房
+candidate:app/offline-shelf.mjs:6:169,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,已保存整本
+candidate:app/offline-shelf.mjs:6:240,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,未命名书籍
+candidate:app/offline-shelf.mjs:6:254,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,清除本机书籍
+candidate:app/offline-shelf.mjs:6:273,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,清除已保存的书籍，保留笔记和草稿。
+candidate:app/offline-shelf.mjs:6:302,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,正在清除本机书籍…
+candidate:app/offline-shelf.mjs:6:322,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,已清除本机书籍。
+candidate:app/offline-shelf.mjs:6:345,js-cjk-literal,app/offline-shelf.mjs,6,,unknown,reviewable,,本机阅读已关闭，但部分书籍文件未能清除。
+candidate:app/offline-shelf.mjs:7:19,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,本機閱讀
+candidate:app/offline-shelf.mjs:7:32,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,已儲存到此裝置
+candidate:app/offline-shelf.mjs:7:54,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,開啟已經儲存的書籍和章節。
+candidate:app/offline-shelf.mjs:7:78,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,正在開啟本機書籍…
+candidate:app/offline-shelf.mjs:7:96,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,此裝置還沒有儲存書籍。
+candidate:app/offline-shelf.mjs:7:122,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,暫時無法開啟本機書籍，請連線後重試。
+candidate:app/offline-shelf.mjs:7:150,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,連線後返回書房
+candidate:app/offline-shelf.mjs:7:169,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,已儲存整本
+candidate:app/offline-shelf.mjs:7:240,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,未命名書籍
+candidate:app/offline-shelf.mjs:7:254,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,清除本機書籍
+candidate:app/offline-shelf.mjs:7:273,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,清除已儲存的書籍，保留筆記和草稿。
+candidate:app/offline-shelf.mjs:7:302,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,正在清除本機書籍…
+candidate:app/offline-shelf.mjs:7:322,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,已清除本機書籍。
+candidate:app/offline-shelf.mjs:7:345,js-cjk-literal,app/offline-shelf.mjs,7,,unknown,reviewable,,本機閱讀已關閉，但部分書籍檔案未能清除。
+candidate:app/offline-shelf.mjs:8:12,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,ローカル読書
+candidate:app/offline-shelf.mjs:8:27,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,この端末に保存した本
+candidate:app/offline-shelf.mjs:8:52,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,保存済みの本と章を開けます。
+candidate:app/offline-shelf.mjs:8:77,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,保存した本を開いています…
+candidate:app/offline-shelf.mjs:8:99,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,この端末にはまだ本が保存されていません。
+candidate:app/offline-shelf.mjs:8:134,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,保存した本を開けませんでした。接続してからもう一度お試しください。
+candidate:app/offline-shelf.mjs:8:177,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,接続後に書斎へ戻る
+candidate:app/offline-shelf.mjs:8:198,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,全章保存済み
+candidate:app/offline-shelf.mjs:8:272,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,無題の本
+candidate:app/offline-shelf.mjs:8:285,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,この端末から本を削除
+candidate:app/offline-shelf.mjs:8:308,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,保存した本を削除します。メモと下書きは残ります。
+candidate:app/offline-shelf.mjs:8:344,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,保存した本を削除しています…
+candidate:app/offline-shelf.mjs:8:369,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,この端末から本を削除しました。
+candidate:app/offline-shelf.mjs:8:399,js-cjk-literal,app/offline-shelf.mjs,8,,unknown,reviewable,,ローカル読書を閉じましたが、一部の本のファイルを削除できませんでした。
 candidate:app/offline.html:4:80,html-attribute,app/offline.html,4,aria-label,unknown,reviewable,,Leafhour
 candidate:app/offline.html:3:207,html-text,app/offline.html,3,,unknown,reviewable,,Leafhour · Saved on this device
 candidate:app/offline.html:4:115,html-text,app/offline.html,4,,unknown,reviewable,,Leafhour
@@ -5361,15 +5363,12 @@ candidate:app/portable-chat.mjs:99:116,js-cjk-literal,app/portable-chat.mjs,99,,
 candidate:app/portal.js:98:646,js-cjk-literal,app/portal.js,98,,unknown,reviewable,,网络暂时无法连接，请稍后重试。
 candidate:app/portal.js:123:230,js-attribute,app/portal.js,123,role,unknown,reviewable,,status
 candidate:app/portal.js:217:111,js-attribute,app/portal.js,217,aria-hidden,unknown,reviewable,,true
-candidate:app/portal.js:227:160,js-cjk-literal,app/portal.js,227,,unknown,reviewable,,"第 "
-candidate:app/portal.js:227:176,js-cjk-literal,app/portal.js,227,,unknown,reviewable,," 章 · "
-candidate:app/portal.js:246:165,js-attribute,app/portal.js,246,lang,unknown,reviewable,,und
-candidate:app/portal.js:249:412,js-cjk-literal,app/portal.js,249,,unknown,reviewable,,文本
-candidate:app/portal.js:252:161,js-attribute,app/portal.js,252,aria-describedby,unknown,protected,identifier,shelf-order-help
-candidate:app/portal.js:252:277,js-attribute,app/portal.js,252,aria-hidden,unknown,reviewable,,true
-candidate:app/portal.js:282:77,js-attribute,app/portal.js,282,aria-hidden,unknown,reviewable,,true
-candidate:app/portal.js:295:47,js-attribute,app/portal.js,295,aria-busy,unknown,reviewable,,false
-candidate:app/portal.js:339:209,js-attribute,app/portal.js,339,aria-busy,unknown,reviewable,,false
+candidate:app/portal.js:237:165,js-attribute,app/portal.js,237,lang,unknown,reviewable,,und
+candidate:app/portal.js:243:161,js-attribute,app/portal.js,243,aria-describedby,unknown,protected,identifier,shelf-order-help
+candidate:app/portal.js:243:277,js-attribute,app/portal.js,243,aria-hidden,unknown,reviewable,,true
+candidate:app/portal.js:273:77,js-attribute,app/portal.js,273,aria-hidden,unknown,reviewable,,true
+candidate:app/portal.js:289:47,js-attribute,app/portal.js,289,aria-busy,unknown,reviewable,,false
+candidate:app/portal.js:333:209,js-attribute,app/portal.js,333,aria-busy,unknown,reviewable,,false
 candidate:app/pricing-checkout-markup.mjs:2:48,js-cjk-literal,app/pricing-checkout-markup.mjs,2,,unknown,protected,path+quotation,"<dialog autofocus id=""auth-dialog"" class=""auth-dialog"" aria-labelledby=""auth-title"" aria-describedby=""auth-intro"">
   <button class=""dialog-close"" id=""billing-auth-close"" data-close=""auth-dialog"" data-ui-aria-label=""auth.close"" aria-label=""关闭登录"">×</button>
   <div class=""auth-brand"" aria-hidden=""true""><svg viewBox=""0 0 40 40"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true""><path d=""M8 32V20A13 13 0 0 1 21 7h11v11a14 14 0 0 1-14 14H8Z""/><path d=""M16 23h7v-9""/></svg><span lang=""en"">Leafhour</span></div>
@@ -5601,20 +5600,19 @@ candidate:app/reader.js:659:84,js-cjk-literal,app/reader.js,659,,unknown,reviewa
 candidate:app/reader.js:662:44,js-attribute,app/reader.js,662,role,unknown,reviewable,,status
 candidate:app/reader.js:669:44,js-attribute,app/reader.js,669,role,unknown,reviewable,,alert
 candidate:app/reader.js:688:41,js-cjk-literal,app/reader.js,688,,unknown,reviewable,,较新的位置暂时无法对应原文，请继续读这里。
-candidate:app/reading-arrival.mjs:8:36,js-cjk-literal,app/reading-arrival.mjs,8,,unknown,reviewable,,瓦尔登湖
-candidate:app/reading-arrival.mjs:8:50,js-cjk-literal,app/reading-arrival.mjs,8,,unknown,reviewable,,亨利·戴维·梭罗
-candidate:app/reading-arrival.mjs:8:69,js-cjk-literal,app/reading-arrival.mjs,8,,unknown,reviewable,,经济篇
-candidate:app/reading-arrival.mjs:8:234,js-cjk-literal,app/reading-arrival.mjs,8,,unknown,reviewable,,若我同样了解另一个人，就不会说这么多自己的事。
-candidate:app/reading-arrival.mjs:9:41,js-cjk-literal,app/reading-arrival.mjs,9,,unknown,reviewable,,沉思录
-candidate:app/reading-arrival.mjs:9:54,js-cjk-literal,app/reading-arrival.mjs,9,,unknown,reviewable,,马可·奥勒留
-candidate:app/reading-arrival.mjs:9:71,js-cjk-literal,app/reading-arrival.mjs,9,,unknown,reviewable,,卷一 · 第一节
-candidate:app/reading-arrival.mjs:9:260,js-cjk-literal,app/reading-arrival.mjs,9,,unknown,reviewable,,祖父维鲁斯教我待人温和、保持谦逊，不任由怒气和激情支配自己。
-candidate:app/reading-arrival.mjs:14:49,js-cjk-literal,app/reading-arrival.mjs,14,,unknown,reviewable,,书中一句
-candidate:app/reading-arrival.mjs:22:77,js-cjk-literal,app/reading-arrival.mjs,22,,unknown,reviewable,,当前书籍
-candidate:app/reading-arrival.mjs:30:263,js-cjk-literal,app/reading-arrival.mjs,30,,unknown,reviewable,,书中一段
-candidate:app/reading-arrival.mjs:62:74,js-cjk-literal,app/reading-arrival.mjs,62,,unknown,reviewable,,书房拾句
-candidate:app/reading-arrival.mjs:100:70,js-attribute,app/reading-arrival.mjs,100,role,unknown,reviewable,,status
-candidate:app/reading-arrival.mjs:100:112,js-attribute,app/reading-arrival.mjs,100,aria-live,unknown,reviewable,,polite
+candidate:app/reading-arrival.mjs:10:36,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,瓦尔登湖
+candidate:app/reading-arrival.mjs:10:50,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,亨利·戴维·梭罗
+candidate:app/reading-arrival.mjs:10:69,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,经济篇
+candidate:app/reading-arrival.mjs:10:234,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,若我同样了解另一个人，就不会说这么多自己的事。
+candidate:app/reading-arrival.mjs:11:41,js-cjk-literal,app/reading-arrival.mjs,11,,unknown,reviewable,,沉思录
+candidate:app/reading-arrival.mjs:11:54,js-cjk-literal,app/reading-arrival.mjs,11,,unknown,reviewable,,马可·奥勒留
+candidate:app/reading-arrival.mjs:11:71,js-cjk-literal,app/reading-arrival.mjs,11,,unknown,reviewable,,卷一 · 第一节
+candidate:app/reading-arrival.mjs:11:260,js-cjk-literal,app/reading-arrival.mjs,11,,unknown,reviewable,,祖父维鲁斯教我待人温和、保持谦逊，不任由怒气和激情支配自己。
+candidate:app/reading-arrival.mjs:19:48,js-cjk-literal,app/reading-arrival.mjs,19,,unknown,reviewable,,书中一句
+candidate:app/reading-arrival.mjs:36:268,js-cjk-literal,app/reading-arrival.mjs,36,,unknown,reviewable,,书中一段
+candidate:app/reading-arrival.mjs:68:74,js-cjk-literal,app/reading-arrival.mjs,68,,unknown,reviewable,,书房拾句
+candidate:app/reading-arrival.mjs:113:70,js-attribute,app/reading-arrival.mjs,113,role,unknown,reviewable,,status
+candidate:app/reading-arrival.mjs:113:112,js-attribute,app/reading-arrival.mjs,113,aria-live,unknown,reviewable,,polite
 candidate:app/reading-book.mjs:4:68,js-cjk-literal,app/reading-book.mjs,4,,unknown,reviewable,,找不到这一章
 candidate:app/reading-book.mjs:9:191,js-cjk-literal,app/reading-book.mjs,9,,unknown,reviewable,,章节版本无法核对，请重新打开这本书
 candidate:app/reading-book.mjs:12:245,js-cjk-literal,app/reading-book.mjs,12,,unknown,reviewable,,章节原文不完整，请重试读取
@@ -5644,7 +5642,7 @@ candidate:app/reading-dashboard.mjs:69:811,js-attribute,app/reading-dashboard.mj
 candidate:app/reading-dashboard.mjs:74:139,js-attribute,app/reading-dashboard.mjs,74,role,unknown,reviewable,,img
 candidate:app/reading-dashboard.mjs:74:178,js-attribute,app/reading-dashboard.mjs,74,role,unknown,reviewable,,status
 candidate:app/reading-dashboard.mjs:114:695,js-attribute,app/reading-dashboard.mjs,114,aria-current,unknown,reviewable,,date
-candidate:app/reading-dashboard.mjs:175:55,js-attribute,app/reading-dashboard.mjs,175,aria-current,unknown,reviewable,,date
+candidate:app/reading-dashboard.mjs:176:55,js-attribute,app/reading-dashboard.mjs,176,aria-current,unknown,reviewable,,date
 candidate:app/reading-draft-store.mjs:7:88,js-cjk-literal,app/reading-draft-store.mjs,7,,unknown,reviewable,,草稿无法对应这本书的原文，原数据已保留。
 candidate:app/reading-draft-store.mjs:11:101,js-cjk-literal,app/reading-draft-store.mjs,11,,unknown,reviewable,,本机阅读草稿格式不完整。
 candidate:app/reading-draft-store.mjs:15:234,js-cjk-literal,app/reading-draft-store.mjs,15,,unknown,reviewable,,本机阅读草稿的标识、文字或时间不完整。
@@ -5726,13 +5724,13 @@ candidate:app/reading-time-policy.mjs:10:93,js-cjk-literal,app/reading-time-poli
 candidate:app/reading-time-policy.mjs:10:111,js-cjk-literal,app/reading-time-policy.mjs,10,,unknown,reviewable,,旧预览记录
 candidate:app/reading-time-policy.mjs:14:35,js-cjk-literal,app/reading-time-policy.mjs,14,,unknown,reviewable,,总时长按所有书籍、设备与口径的区间合并，重叠只计一次；各口径分别去重，彼此可能重叠，不能相加。前台估计在2分钟无操作后暂停；主动专注允许停留思考，隐藏、失焦或手动暂停时不计。手动补记为自报，时长不代表理解程度。
 candidate:app/reading-toolbar.mjs:102:53,js-attribute,app/reading-toolbar.mjs,102,aria-hidden,unknown,reviewable,,true
-candidate:app/reading-workspace.mjs:48:62,js-attribute,app/reading-workspace.mjs,48,role,unknown,reviewable,,status
-candidate:app/reading-workspace.mjs:54:19,js-dom-literal,app/reading-workspace.mjs,54,textContent,unknown,reviewable,,←
-candidate:app/reading-workspace.mjs:54:40,js-dom-literal,app/reading-workspace.mjs,54,textContent,unknown,reviewable,,→
-candidate:app/reading-workspace.mjs:73:364,js-attribute,app/reading-workspace.mjs,73,aria-current,unknown,reviewable,,date
-candidate:app/reading-workspace.mjs:93:108,js-attribute,app/reading-workspace.mjs,93,role,unknown,reviewable,,status
-candidate:app/reading-workspace.mjs:120:295,js-attribute,app/reading-workspace.mjs,120,aria-disabled,unknown,reviewable,,true
-candidate:app/reading-workspace.mjs:129:319,js-attribute,app/reading-workspace.mjs,129,aria-current,unknown,reviewable,,page
+candidate:app/reading-workspace.mjs:53:62,js-attribute,app/reading-workspace.mjs,53,role,unknown,reviewable,,status
+candidate:app/reading-workspace.mjs:59:19,js-dom-literal,app/reading-workspace.mjs,59,textContent,unknown,reviewable,,←
+candidate:app/reading-workspace.mjs:59:40,js-dom-literal,app/reading-workspace.mjs,59,textContent,unknown,reviewable,,→
+candidate:app/reading-workspace.mjs:78:364,js-attribute,app/reading-workspace.mjs,78,aria-current,unknown,reviewable,,date
+candidate:app/reading-workspace.mjs:98:108,js-attribute,app/reading-workspace.mjs,98,role,unknown,reviewable,,status
+candidate:app/reading-workspace.mjs:125:295,js-attribute,app/reading-workspace.mjs,125,aria-disabled,unknown,reviewable,,true
+candidate:app/reading-workspace.mjs:134:319,js-attribute,app/reading-workspace.mjs,134,aria-current,unknown,reviewable,,page
 candidate:app/save-receipts.mjs:6:33,js-cjk-literal,app/save-receipts.mjs,6,,unknown,reviewable,,保存尚未确认。文字仅在当前页面，请先复制；刷新或离开可能丢失。 重试会先确认同一次提交。
 candidate:app/save-receipts.mjs:7:36,js-cjk-literal,app/save-receipts.mjs,7,,unknown,reviewable,,本次时段仅在当前页面，请重试保存或另存记录。
 candidate:app/save-receipts.mjs:8:27,js-cjk-literal,app/save-receipts.mjs,8,,unknown,reviewable,,当前文字是草稿，尚未提交。仅在当前页面，请先复制；刷新或离开可能丢失。

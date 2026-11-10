@@ -3,12 +3,24 @@ import {trackActionFocus} from './action-focus.mjs';
 import {settingGroup,switchRow,mountTimeEditor} from './settings-controls.mjs';
 import {mountChoiceControl} from './choice-control.mjs';
 import {mountPopover} from './popover-controls.mjs';
+import {bookCoverLabel} from './book-cover-ui.mjs';
+import {chapterDisplayTitle} from './book-presentation.mjs';
+import {catalogEditorialCopy} from './catalog-editorial-copy.mjs';
 const node=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;};
+const setText=(n,value)=>{if(n.textContent!==value)n.textContent=value;return n;};
 // Literal server-default card label: custom labels stay literal data, this
 // default is filtered as data, never matched against UI text for translation.
 const DEFAULT_INBOX_LABEL='每日陪读';
 const KNOWN_STATES=new Set(['awaiting-host','active','paused','expired','revoked']);
-const title=book=>book?.title?.zh||book?.title?.en||t('book.fallback');
+const title=book=>bookCoverLabel(book,getUiLocale()).title||t('book.fallback');
+// History supplies literal labels, while only the current account shelf can
+// establish public edition identity. Keep unknown/private snapshot names.
+const summaryBook=(book,literal)=>book||literal?{...book,...(literal?{title:{zh:literal}}:{})}:null;
+const chapterLabel=(book,card)=>{
+ const literal=card.chapterLabel||'',chapters=book?.chapterIndex||book?.chapters||[];
+ const chapter=catalogEditorialCopy(book,'en')&&card.chapterId&&Array.isArray(chapters)?chapters.find(value=>value.id===card.chapterId&&value.titleAttribution==='editorial_navigation'&&literal===(value.title?.zh||value.title?.en||'')):null;
+ return chapter?chapterDisplayTitle(book,chapter,getUiLocale()):literal;
+};
 function sourceLink(value){
  if(typeof value!=='string'||!value.startsWith('/read?'))return null;
  try{const url=new URL(value,'https://leafhour.invalid');if(url.pathname!=='/read'||url.origin!=='https://leafhour.invalid'||!url.searchParams.get('book')||!url.searchParams.get('passage')||!url.searchParams.get('contentVersion')||url.searchParams.get('layer')!=='original')return null;return url.pathname+url.search;}catch{return null;}
@@ -28,9 +40,9 @@ function downloadConfig(config){
 // no API call, no option or inbox rebuild, no session/book read and no
 // plan/grant write.
 export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,getBooks=()=>[],getCurrentBook=()=>null,origin=globalThis.location?.origin,download=downloadConfig}){
- const labels=new Map(),links=new Set();
+ const labels=new Map(),links=new Set(),bookOptionLabels=new Map();
  const text=spec=>spec.render?spec.render():t(spec.id,spec.params);
- const own=(n,spec)=>{labels.set(n,spec);n.textContent=text(spec);return n;};
+ const own=(n,spec)=>{labels.set(n,spec);setText(n,text(spec));return n;};
  const ui=(tag,cls,id,params)=>own(node(tag,cls),{id,params});
  const heading=ui('h3','','daily.title'),intro=ui('p','settings-description','daily.intro');
  // One plain sentence: book and time appear here, once.
@@ -99,7 +111,8 @@ export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,get
  let owner=null,generation=0,view=null,busy=false,credential=null,credentialBinding=null,dirty=false,loaded=false,disposed=false,noticeEdited=false;
  // Cached public presentation for label-only language updates: it never reads
  // sessions, books or the server and never rebuilds options or the inbox.
- let model={stateKey:'unset',time:'20:00',zoneId:'Asia/Shanghai',boundTitle:null,bookBound:false,hostLabel:null,connected:false,paused:false,hasPlan:false,expiryDate:null};
+ let model={stateKey:'unset',time:'20:00',zoneId:'Asia/Shanghai',boundIdentity:null,bookBound:false,hostLabel:null,connected:false,paused:false,hasPlan:false,expiryDate:null};
+ const titleMarker='\uFFFC',bindingPrefix=node('span'),bindingTitle=node('span','daily-binding-title'),bindingSuffix=node('span'),bindingRemoved=node('span');labels.delete(binding);binding.replaceChildren(bindingPrefix,bindingTitle,bindingSuffix,bindingRemoved);
  const bindingKey=p=>p?JSON.stringify([p.id,p.revision,p.grantId,p.bookId,p.time,p.timeZone]):null;
  const currentOwner=()=>getSession()?.user?.id||null;
  const localeDate=(date,options)=>new Intl.DateTimeFormat(getUiLocale(),{timeZone:'Asia/Shanghai',...options}).format(date);
@@ -121,13 +134,13 @@ export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,get
    inboxDisclosure.append(inboxSummary,inboxCardsRoot);inboxRoot.replaceChildren(inboxDisclosure);inboxOwner=owner;inboxSignature=null;
   }
   own(inboxSummary,{id:'daily.inbox.summary',params:{count:cards.length}});
-  const books=getBooks(),entries=cards.map(card=>({card,bookTitle:card.bookTitle||books.find(b=>b.bookId===card.bookId)?.title?.zh})),signature=JSON.stringify(entries);
+  const books=getBooks(),entries=cards.map(card=>({card,identity:summaryBook(books.find(b=>b.bookId===card.bookId),card.bookTitle)})),signature=JSON.stringify(entries);
   if(signature===inboxSignature)return;inboxSignature=signature;inboxCardsRoot.replaceChildren();
-  for(const {card,bookTitle} of entries){
+  for(const {card,identity} of entries){
    const article=node('article','daily-card'),meta=node('div','daily-card-meta');meta.append(own(node('span',''),{id:'daily.inbox.label'}));
    if(card.label&&card.label!==DEFAULT_INBOX_LABEL)meta.append(node('span','daily-card-label',card.label));
    const date=new Date(card.deliveredAt||card.createdAt);if(!Number.isNaN(date.getTime())){const stamp=node('time','',localeDate(date,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}));stamp.dateTime=date.toISOString();own(stamp,{render:()=>localeDate(date,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})});meta.append(stamp);}
-   if(bookTitle)article.append(own(node('p','daily-card-source'),{render:()=>t('daily.inbox.source',{title:bookTitle})+(card.chapterLabel?' · '+card.chapterLabel:'')}));
+   if(identity){const source=node('p','daily-card-source'),frame=()=>t('daily.inbox.source',{title:titleMarker}).split(titleMarker);source.append(own(node('span'),{render:()=>frame()[0]}),own(node('span','daily-card-book-title'),{render:()=>title(identity)}),own(node('span'),{render:()=>frame()[1]||''}));if(card.chapterLabel)source.append(node('span','',' · '),own(node('span','daily-card-chapter-title'),{render:()=>chapterLabel(identity,card)}));article.append(source);}
    article.append(meta,node('p','daily-card-message',card.message||''));
    if(card.quote?.text)article.append(node('blockquote','daily-card-quote',card.quote.text));
    const link=sourceLink(card.link);if(link){const back=own(node('a','text-link'),{id:'daily.inbox.back'});back.href=uiHref(link);back.setAttribute('data-ui-owned-href',link);links.add(back);article.append(back);}inboxCardsRoot.append(article);
@@ -136,12 +149,12 @@ export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,get
  // The sentence always shows the editor's current 24-hour value, so the page
  // states each fact once instead of repeating a status log.
  const selectedBookLabel=()=>[...(book.options||[])].find(option=>option.value===book.value)?.textContent||'';
- const paintToken=()=>{timeToken.textContent=time.value||model.time;timeToken.setAttribute('aria-label',t('daily.field.time'));bookToken.textContent=model.bookLabel||t('daily.binding.boundBook');};
+ const paintToken=()=>{setText(timeToken,time.value||model.time);timeToken.setAttribute('aria-label',t('daily.field.time'));setText(bookToken,model.bookLabel||t('daily.binding.boundBook'));};
  const syncSwitches=()=>{consentSwitch.sync();pauseSwitch.sync();};
  function renderChrome(){
   state.textContent=t('daily.state.'+model.stateKey);state.dataset.state=model.stateKey;
   paintToken();
-  binding.textContent=model.hasPlan?t('daily.binding.book',{title:model.boundTitle})+(model.bookBound?'':t('daily.binding.removed')):t('daily.binding.none');
+  const frame=(model.hasPlan?t('daily.binding.book',{title:titleMarker}):t('daily.binding.none')).split(titleMarker);setText(bindingPrefix,frame[0]);setText(bindingTitle,model.hasPlan?(model.boundIdentity?title(model.boundIdentity):t('daily.binding.boundBook')):'');setText(bindingSuffix,frame[1]||'');setText(bindingRemoved,model.hasPlan&&!model.bookBound?t('daily.binding.removed'):'');
   connection.textContent=model.connected?t('daily.connection.active',{host:model.hostLabel||t('daily.host.default')}):model.paused?t('daily.connection.paused'):model.hasPlan?t('daily.connection.pending'):t('daily.connection.none');
   expiry.textContent=model.expiryDate?t('daily.expiry',{date:localeDate(model.expiryDate,{year:'numeric',month:'long',day:'numeric'})}):'';
  }
@@ -150,10 +163,10 @@ export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,get
   model.stateKey=p?(KNOWN_STATES.has(rawState)?rawState:'reconnect'):'unset';model.hasPlan=!!p;model.time=p?.time||'20:00';
   model.zoneId=p?.timeZone||'Asia/Shanghai';
   const boundBook=p&&books.find(b=>b.bookId===p.bookId);model.bookBound=!!boundBook;
-  model.boundTitle=p?.bookTitle||(boundBook?title(boundBook):p?t('daily.binding.boundBook'):'');
+  model.boundIdentity=summaryBook(boundBook,p?.bookTitle);
   model.connected=p?.status==='active'&&!!p.connectedAt;model.paused=p?.status==='paused';model.hostLabel=p?.hostLabel||null;
   const end=new Date(p?.grantExpiresAt);model.expiryDate=p&&!Number.isNaN(end.getTime())?end:null;
-  if(!dirty){book.replaceChildren();if(p&&!boundBook){const option=node('option','',model.boundTitle+t('daily.boundSuffix'));option.value=p.bookId;book.append(option);}for(const b of books){const option=node('option','',title(b));option.value=b.bookId;book.append(option);}book.value=p?.bookId||getCurrentBook()?.bookId||books[0]?.bookId||'';time.value=p?.time||'20:00';}
+  if(!dirty){book.replaceChildren();bookOptionLabels.clear();if(p&&!boundBook){const identity=model.boundIdentity,paint=()=> (identity?title(identity):t('daily.binding.boundBook'))+t('daily.boundSuffix'),option=node('option','',paint());bookOptionLabels.set(option,paint);option.value=p.bookId;book.append(option);}for(const b of books){const paint=()=>title(b),option=node('option','',paint());bookOptionLabels.set(option,paint);option.value=b.bookId;book.append(option);}book.value=p?.bookId||getCurrentBook()?.bookId||books[0]?.bookId||'';time.value=p?.time||'20:00';}
   model.bookLabel=selectedBookLabel();
   book.setAttribute('aria-label',t('daily.field.book'));
   // The sentence always shows the hydrated or edited value, never a stale one.
@@ -192,7 +205,9 @@ export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,get
  configButton.addEventListener('click',onDownload);update();
  function updateLabels(){
   if(disposed)return;
-  for(const [n,spec] of labels){if(!n.isConnected){labels.delete(n);links.delete(n);continue;}n.textContent=text(spec);}
+  for(const [option,paint] of bookOptionLabels)setText(option,paint());
+  model.bookLabel=selectedBookLabel();
+  for(const [n,spec] of labels){if(!n.isConnected){labels.delete(n);links.delete(n);continue;}setText(n,text(spec));}
   book.setAttribute('aria-label',t('daily.field.book'));bookPanel.setAttribute('aria-label',t('daily.field.book'));timeEditor.updateLabels({customLabel:t('daily.time.custom'),label:t('daily.field.time')});bookChoice?.updateLabels({label:t('daily.field.book')});paintToken();
   renderChrome();
   for(const link of [...links]){if(!link.isConnected){links.delete(link);continue;}link.href=uiHref(link.getAttribute('data-ui-owned-href')||'');}
@@ -200,7 +215,7 @@ export function mountLibraryDailyReading({root,inboxRoot=null,api,getSession,get
  }
  const offLocale=onUiLocaleChange(updateLabels);void uiReady.then(updateLabels);
  return {update,refresh,updateLabels,closeTransient,dispose(){
-   if(disposed)return;closeTransient();disposed=true;generation++;offLocale();labels.clear();links.clear();lastNotice=null;view=null;credential=null;credentialBinding=null;busy=false;loaded=false;dirty=false;
+   if(disposed)return;closeTransient();disposed=true;generation++;offLocale();labels.clear();links.clear();bookOptionLabels.clear();lastNotice=null;view=null;credential=null;credentialBinding=null;busy=false;loaded=false;dirty=false;
    book.removeEventListener('change',onBookChange);time.removeEventListener('input',onTimeInput);form.removeEventListener('submit',onSubmit);
    pauseInput.removeEventListener('change',onPauseToggle);reload.removeEventListener('click',onReload);configButton.removeEventListener('click',onDownload);
    timeEditor.destroy?.();

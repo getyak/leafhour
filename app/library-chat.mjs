@@ -5,6 +5,8 @@ import {readChatScope} from './reading-chat-scope.mjs';
 import {trackActionFocus} from './action-focus.mjs';
 import {normalizeReadingChatQuote} from './reading-chat-quote.mjs';
 import {LIBRARY_CHAT_ID} from './library-chat-context.mjs';
+import {bookCoverLabel} from './book-cover-ui.mjs';
+import {chapterDisplayTitle,catalogEditorialCopy} from './book-presentation.mjs';
 
 // GET-184: explicit owning-component labels for the injected AI trigger.
 export const CHAT_TEXT={get trigger(){return t('chat.entry');},get triggerLabel(){return t('open');}};
@@ -12,7 +14,7 @@ export const CHAT_TEXT={get trigger(){return t('chat.entry');},get triggerLabel(
 
 const node=(tag,className,text)=>{const element=document.createElement(tag);if(className)element.className=className;if(text!==undefined)element.textContent=text;return element;};
 const button=(text,className='library-chat-button')=>{const element=node('button',className,text);element.type='button';return element;};
-const bookTitle=book=>book?.title?.zh||book?.title?.en||t('bk');
+const bookTitle=book=>bookCoverLabel(book,getUiLocale()).title||t('bk');
 const chapterTitle=value=>typeof value==='string'?value:value?.zh||value?.en||t('currentPosition');
 const readUrl=(bookId,passageId)=>'/read?book='+encodeURIComponent(bookId)+(passageId?'&passage='+encodeURIComponent(passageId):'');
 const draftKey=(owner,book)=>'marginalia:chat-draft:'+encodeURIComponent(owner)+':'+encodeURIComponent(book);
@@ -36,7 +38,8 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   const ui=(tag,cls,id)=>{const n=node(tag,cls);n.setAttribute('data-ui',id);n.textContent=t(id);return n;};
   const uiAttr=(n,attr,id)=>{n.setAttribute('data-ui-'+attr,id);n.setAttribute(attr,t(id));return n;};
   const sourceHref=(link,target)=>{link.href=uiHref(target);link.setAttribute('data-ui-owned-href',target);links.add(link);return link;};
-  const links=new Set(),rowPaints=new Map();
+  const links=new Set(),rowPaints=new Map(),bookOptions=new Map();
+  let identityBook=null,contextBook=null,contextItem=null;
   let disposed=false,currentView=state.view(),followedQuote=null,restingComposer=null;
   const listeners=[];
   const listen=(target,type,fn,options)=>{const owned=event=>{if(!disposed)return fn(event);};target.addEventListener(type,owned,options);listeners.push(()=>target.removeEventListener(type,owned,options));};
@@ -138,9 +141,18 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   function finishSourceNavigation(){close();}
   function sourceLink(id,passageId,bookId=selectedBook){const link=ui('a','library-chat-source-link',id);sourceHref(link,readUrl(bookId,passageId));live(link,'click',event=>{if(event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;if(bookId===currentBookId()&&onNavigateToPassage?.(bookId,passageId)===true){event.preventDefault();finishSourceNavigation();}});return link;}
   function renderContext(view){
-    const item=accountChat()?null:view.data?.context;context.hidden=!item||!!view.quote;const signature=JSON.stringify([owner,selectedBook,item]);if(signature===contextSignature)return;contextSignature=signature;contextChapter.textContent=chapterTitle(item?.chapterTitle);
+    const item=accountChat()?null:view.data?.context;contextItem=item;contextBook=identityBook;paintContextChapter();context.hidden=!item||!!view.quote;const signature=JSON.stringify([owner,selectedBook,item]);if(signature===contextSignature)return;contextSignature=signature;
     if(!item){contextBody.replaceChildren();return;}
     decorations.renderContext({item,contextBody,sourceLink,node,ui,uiAttr,live});
+  }
+  function paintContextChapter(){
+    const literal=chapterTitle(contextItem?.chapterTitle),chapters=contextBook?.chapterIndex||contextBook?.chapters||[];
+    const chapter=catalogEditorialCopy(contextBook,'en')&&contextItem?.chapterId&&Array.isArray(chapters)?chapters.find(value=>value.id===contextItem.chapterId&&value.titleAttribution==='editorial_navigation'&&literal===chapterTitle(value.title)):null;
+    const value=chapter?chapterDisplayTitle(contextBook,chapter,getUiLocale()):literal;if(contextChapter.textContent!==value)contextChapter.textContent=value;
+  }
+  function paintBookLabels(){
+    for(const [option,book] of bookOptions){const value=bookTitle(book);if(option.textContent!==value)option.textContent=value;}
+    const value=accountChat()?t('chat.companion'):bookTitle(identityBook);if(singleBookTitle.textContent!==value)singleBookTitle.textContent=value;
   }
   function emptyState(headingId,bodyId){const empty=node('section','library-chat-empty');empty.append(node('span','library-chat-empty-rule'),ui('h3','',headingId));if(bodyId)empty.append(ui('p','',bodyId));return empty;}
   const turnNodes=new Map(),latestTurns=new WeakMap();
@@ -245,7 +257,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   function render(){
     applyFollowedQuote();
     const view=currentView=state.view();title.setAttribute('data-ui',accountChat()?'chat.companion':'dg');title.textContent=t(accountChat()?'chat.companion':'dg');const list=books(),visibleDraft=view.pending?'':view.draft;if(input.value!==visibleDraft)input.value=visibleDraft;
-    const listSignature=JSON.stringify(list.map(book=>[book.bookId,bookTitle(book)]));if(listSignature!==booksSignature){booksSignature=listSignature;const companion=ui('option','','chat.noBook');companion.value=LIBRARY_CHAT_ID;chooser.replaceChildren(companion,...list.map(book=>{const option=node('option','',bookTitle(book));option.value=book.bookId;return option;}));}chooser.value=selectedBook||'';chooser.hidden=!accountDefault&&list.length<2;singleBookTitle.hidden=!chooser.hidden;singleBookTitle.textContent=accountChat()?t('chat.companion'):bookTitle(list.find(book=>book.bookId===selectedBook));chooser.disabled=!!view.pending||!!view.retry?.uncertain||!!view.scopePending;bookRow.hidden=!signedIn()||!selectedBook;
+    const listSignature=JSON.stringify(list.map(book=>[book.bookId,book.visibility,book.title,book.author]));if(listSignature!==booksSignature){booksSignature=listSignature;bookOptions.clear();const companion=ui('option','','chat.noBook');companion.value=LIBRARY_CHAT_ID;chooser.replaceChildren(companion,...list.map(book=>{const option=node('option','',bookTitle(book));option.value=book.bookId;bookOptions.set(option,book);return option;}));}identityBook=list.find(book=>book.bookId===selectedBook)||null;chooser.value=selectedBook||'';chooser.hidden=!accountDefault&&list.length<2;singleBookTitle.hidden=!chooser.hidden;paintBookLabels();chooser.disabled=!!view.pending||!!view.retry?.uncertain||!!view.scopePending;bookRow.hidden=!signedIn()||!selectedBook;
     quoteChip.hidden=!view.quote;
     const nextQuoteSignature=JSON.stringify(view.quote);if(nextQuoteSignature!==quoteSignature){quoteSignature=nextQuoteSignature;quoteText.textContent=view.quote?.parts.map(part=>part.text).join('\n\n')||'';}
     quoteRemove.disabled=!view.canChangeQuote;quoteStale.hidden=!view.quoteStale;quoteLocal.hidden=!view.quoteLocalOnly;
@@ -353,6 +365,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   listen(form,'submit',event=>{event.preventDefault();if(!composing)send();});listen(stopButton,'click',stop);listen(refreshButton,'click',async()=>{const focus=trackActionFocus(document,refreshButton),captured=owner,bookId=selectedBook;pollCount=0;try{await load();}finally{if(root.open&&captured===owner&&bookId===selectedBook)focus.restore(!refreshButton.hidden&&!refreshButton.disabled?refreshButton:!input.disabled&&!form.hidden?input:closeButton);else focus.stop();}});listen(exportButton,'click',()=>{exportChat();menu.open=false;menuSummary.focus();});
   function updateLabels(){
     if(disposed)return;
+    paintBookLabels();paintContextChapter();
     if(trigger){trigger.textContent=CHAT_TEXT.trigger;uiAttr(trigger,'aria-label','open');}
     for(const paints of rowPaints.values())for(const paint of paints)paint();
     for(const link of [...links]){if(link.isConnected===false){links.delete(link);continue;}link.href=uiHref(link.getAttribute('data-ui-owned-href')||'');}
