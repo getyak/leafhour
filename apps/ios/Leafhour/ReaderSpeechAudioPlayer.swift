@@ -315,6 +315,7 @@ final class ReaderSpeechAudioCapture: @unchecked Sendable {
     private var bytesPerFrame = 1
     private var sealed = false
     private var cancelled = false
+    private var hasSignal = false
     init(id: UUID) { fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-speech-\(id.uuidString).caf") }
     deinit { cancel() }
 
@@ -323,7 +324,9 @@ final class ReaderSpeechAudioCapture: @unchecked Sendable {
         guard !cancelled, !sealed else { return nil }
         guard let pcm = buffer as? AVAudioPCMBuffer else { throw CocoaError(.fileReadCorruptFile) }
         if pcm.frameLength == 0 {
-            guard writer != nil else { throw CocoaError(.fileReadCorruptFile) }
+            // Some incompatible system voices return 256 silent frames for
+            // Chinese text. That is a failed synthesis, not a finished passage.
+            guard writer != nil, hasSignal else { throw CocoaError(.fileReadCorruptFile) }
             writer = nil; sealed = true
             let result = Result(fileURL: fileURL, bytesPerFrame: bytesPerFrame, markers: markers)
             markers = []
@@ -333,6 +336,25 @@ final class ReaderSpeechAudioCapture: @unchecked Sendable {
             bytesPerFrame = max(1, Int(pcm.format.streamDescription.pointee.mBytesPerFrame))
             writer = try AVAudioFile(forWriting: fileURL, settings: pcm.format.settings,
                                      commonFormat: pcm.format.commonFormat, interleaved: pcm.format.isInterleaved)
+        }
+        if !hasSignal {
+            for buffer in UnsafeMutableAudioBufferListPointer(pcm.mutableAudioBufferList) {
+                guard let data = buffer.mData else { continue }
+                switch pcm.format.commonFormat {
+                case .pcmFormatFloat32:
+                    hasSignal = UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self), count: Int(buffer.mDataByteSize) / MemoryLayout<Float>.size)
+                        .contains { $0.isFinite && abs($0) > 0.000_01 }
+                case .pcmFormatFloat64:
+                    hasSignal = UnsafeBufferPointer(start: data.assumingMemoryBound(to: Double.self), count: Int(buffer.mDataByteSize) / MemoryLayout<Double>.size)
+                        .contains { $0.isFinite && abs($0) > 0.000_01 }
+                case .pcmFormatInt16:
+                    hasSignal = UnsafeBufferPointer(start: data.assumingMemoryBound(to: Int16.self), count: Int(buffer.mDataByteSize) / MemoryLayout<Int16>.size).contains { $0 != 0 }
+                case .pcmFormatInt32:
+                    hasSignal = UnsafeBufferPointer(start: data.assumingMemoryBound(to: Int32.self), count: Int(buffer.mDataByteSize) / MemoryLayout<Int32>.size).contains { $0 != 0 }
+                default: break
+                }
+                if hasSignal { break }
+            }
         }
         try writer?.write(from: pcm)
         return nil

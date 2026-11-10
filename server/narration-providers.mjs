@@ -1,5 +1,5 @@
 // Multi-voice audiobook TTS providers: ElevenLabs, Alibaba Qwen, MiniMax, Fish Audio
-// Language routing: Chinese → Qwen/MiniMax, English/others → ElevenLabs
+// Language routing: Chinese → MiniMax/Qwen, English/others → ElevenLabs
 
 import {audioError} from './audio-content.mjs';
 
@@ -35,9 +35,9 @@ export function selectProvider(language, env = process.env, override = null) {
   }
 
   if (language === 'zh') {
-    // Chinese: prefer Qwen → MiniMax → ElevenLabs (fallback)
-    if ((env.QWEN_API_KEY || env.DASHSCOPE_API_KEY)) return 'qwen';
+    // Chinese: prefer MiniMax → Qwen → ElevenLabs (before submission only)
     if (env.MINIMAX_API_KEY) return 'minimax';
+    if ((env.QWEN_API_KEY || env.DASHSCOPE_API_KEY)) return 'qwen';
     if (env.ELEVENLABS_API_KEY) return 'elevenlabs'; // Fallback
     throw audioError('中文语音服务尚未配置，请填写 QWEN_API_KEY 或 MINIMAX_API_KEY。', 503, 'no_chinese_provider');
   }

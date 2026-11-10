@@ -8,6 +8,38 @@ public struct NaturalNarrationVoice: Codable, Equatable, Identifiable, Sendable 
     public let model: String
     public let usesBookAudioEdition: Bool?
     public let editionVoiceID: String?
+    public let voiceName: String?
+    public let languages: [String]?
+    public func supports(language: String?) -> Bool {
+        guard let language else { return false }
+        // Older servers did not publish language capabilities. Preserve their
+        // working choices until their advertised metadata becomes available.
+        guard let languages else { return true }
+        func base(_ value: String) -> String {
+            let code = String(value.lowercased().split(separator: "-").first ?? "")
+            return code == "nb" ? "no" : code == "tl" ? "fil" : code
+        }
+        return languages.contains { base($0) == base(language) }
+    }
+    public var displayLabel: String {
+        let name: String
+        switch provider {
+        case "minimax": name = "MiniMax"
+        case "qwen": name = "Qwen"
+        case "elevenlabs": name = "ElevenLabs"
+        default: return label
+        }
+        let modelName: String
+        switch model {
+        case "speech-2.8-hd": modelName = "Speech 2.8 HD"
+        case "speech-2.8-turbo": modelName = "Speech 2.8 Turbo"
+        case "qwen3-tts-flash": modelName = "Qwen3 TTS Flash"
+        case "eleven_v4_turbo": modelName = "Eleven v4 Turbo"
+        case "eleven_v4": modelName = "Eleven v4"
+        default: modelName = model
+        }
+        return name + " · " + modelName
+    }
     public static func isNatural(_ id: String) -> Bool {
         ["natural-auto", "natural-qwen", "natural-minimax", "natural-elevenlabs"].contains(id)
     }
@@ -71,7 +103,7 @@ extension CloudLibraryClient {
             ? try JSONDecoder().decode([NaturalNarrationVoice].self, from: JSONEncoder().encode(value["naturalVoices"].array)).filter { NaturalNarrationVoice.isNatural($0.id) } : []
         if value["bookAudio"]["available"] == .bool(true), let model = value["bookAudio"]["model"].string {
             voices.removeAll { $0.id == "natural-auto" }
-            voices.insert(NaturalNarrationVoice(id: "natural-auto", label: "书籍标准朗读", provider: value["bookAudio"]["provider"].string ?? "elevenlabs", model: model, usesBookAudioEdition: true, editionVoiceID: value["bookAudio"]["voice"].string), at: 0)
+            voices.insert(NaturalNarrationVoice(id: "natural-auto", label: "书籍标准朗读", provider: value["bookAudio"]["provider"].string ?? "elevenlabs", model: model, usesBookAudioEdition: true, editionVoiceID: value["bookAudio"]["voice"].string, voiceName: nil, languages: voices.first(where: { $0.provider == (value["bookAudio"]["provider"].string ?? "elevenlabs") })?.languages), at: 0)
         }
         return voices
     }

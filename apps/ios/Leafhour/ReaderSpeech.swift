@@ -75,11 +75,16 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     var usesBookAudioEdition: Bool { voiceID == "natural-auto" && naturalVoices.first(where: { $0.id == voiceID })?.usesBookAudioEdition == true }
     var voiceLabel: String {
         if voiceID == "natural-auto", let activeNaturalProvider {
-            return "自然朗读 · " + (["qwen": "Qwen", "minimax": "MiniMax", "elevenlabs": "ElevenLabs"][activeNaturalProvider] ?? activeNaturalProvider)
+            return naturalVoices.first(where: { $0.provider == activeNaturalProvider })?.displayLabel ?? activeNaturalProvider
         }
-        return naturalVoices.first { $0.id == voiceID }?.label ?? "系统声音"
+        if let voice = naturalVoices.first(where: { $0.id == voiceID }) { return voice.displayLabel }
+        return voiceID.isEmpty ? "系统声音" : (AVSpeechSynthesisVoice(identifier: voiceID)?.name ?? "系统声音")
     }
-    func chooseVoice(_ id: String) { voiceChoiceMade = true; voiceID = id }
+    func chooseVoice(_ id: String) {
+        voiceChoiceMade = true
+        guard voiceID != id else { return }
+        voiceID = id; restartVoice()
+    }
 
     func prepareNaturalVoices(_ session: ReaderSession, cloud: CloudLibraryClient?) async {
         let marker = UUID(); naturalConfiguration = marker
@@ -102,7 +107,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                   await cloud.activeAccount()?.id == identity.ownerID else { return }
             naturalIdentity = identity; naturalPlayer.client = cloud; naturalVoices = voices
             naturalVoiceNotice = voices.isEmpty ? "自然朗读暂不可用，系统声音可继续使用。" : nil
-            if !voiceChoiceMade, voiceID.isEmpty, !playing, !paused, voices.contains(where: { $0.id == "natural-auto" }) { voiceID = "natural-auto" }
+            if !voiceChoiceMade, !playing, !paused {
+                voiceID = Self.defaultVoiceID(language: narrationLanguage(for: session), voices: availableNaturalVoices(for: session))
+            }
             if let enabled = try? await cloud.bookAudioPreferences(ownerID: identity.ownerID), naturalConfiguration == marker {
                 bookAudioAutoPrepareFirstChapter = enabled; bookAudioPreferenceAvailable = true; bookAudioPreferenceNotice = nil
             }
@@ -219,6 +226,74 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
     var voices: [AVSpeechSynthesisVoice] { AVSpeechSynthesisVoice.speechVoices().sorted { ($0.language, $0.name) < ($1.language, $1.name) } }
+    func systemVoices(for session: ReaderSession) -> [AVSpeechSynthesisVoice] {
+        let language = narrationLanguage(for: session)
+        return voices.filter { Self.voiceLanguage($0.language, matches: language) }
+    }
+    func availableNaturalVoices(for session: ReaderSession) -> [NaturalNarrationVoice] {
+        let language = narrationLanguage(for: session)
+        return naturalVoices.filter { $0.supports(language: language) }
+    }
+    func reconcileVoiceChoice(for session: ReaderSession) {
+        let available = availableNaturalVoices(for: session)
+        let valid = voiceID.isEmpty || available.contains(where: { $0.id == voiceID })
+            || systemVoices(for: session).contains(where: { $0.identifier == voiceID })
+        guard !valid else { return }
+        // Changing an incompatible choice in settings must not start a new
+        // cloud request. Playback remains paused until the person resumes it.
+        if playing { pause() }
+        voiceChoiceMade = false
+        voiceID = Self.defaultVoiceID(language: narrationLanguage(for: session), voices: available)
+        restartVoice()
+    }
+    static func voiceLanguage(_ voice: String, matches language: String?) -> Bool {
+        guard let language, !language.isEmpty else { return false }
+        return voice.lowercased().split(separator: "-").first == language.lowercased().split(separator: "-").first
+    }
+    static func defaultVoiceID(language: String?, voices: [NaturalNarrationVoice]) -> String {
+        if voiceLanguage("zh", matches: language), voices.contains(where: { $0.id == "natural-minimax" }) { return "natural-minimax" }
+        return voices.contains(where: { $0.id == "natural-auto" }) ? "natural-auto" : ""
+    }
+    private func selectDefaultVoice(for session: ReaderSession, content: ReaderSpeechContent) {
+        guard !voiceChoiceMade else { return }
+        let language = narrationLanguage(for: session, current: content)
+        let configured = session.book.cloud != nil && naturalIdentity == session.book.cloud ? naturalVoices : []
+        voiceID = Self.defaultVoiceID(language: language, voices: configured.filter { $0.supports(language: language) })
+    }
+    private static func detectedLanguage(_ text: String) -> String? {
+        let recognizer = NLLanguageRecognizer(); recognizer.processString(String(text.prefix(4000)))
+        return recognizer.dominantLanguage?.rawValue
+    }
+    func narrationLanguage(for session: ReaderSession) -> String? {
+        let current = self.session === session && (playing || paused) ? content : nil
+        return narrationLanguage(for: session, current: current)
+    }
+    private func narrationLanguage(for session: ReaderSession, current: ReaderSpeechContent?) -> String? {
+        let chapter = current.flatMap { value in session.book.chapters.first { $0.id == value.chapterID } } ?? session.chapter
+        let passageID = current?.passageID
+            ?? visible.flatMap { $0.chapterID == chapter.id ? $0.passageID : nil } ?? session.currentAnchor?.passageID
+        let start = chapter.passages.firstIndex { $0.id == passageID } ?? 0
+        let variant: ReaderTranslationVariant?
+        if let current { variant = ReaderTranslationVariant(rawValue: current.layer) }
+        else {
+            variant = session.state.preferences.viewMode == .translation
+                || (session.state.preferences.viewMode == .parallel && visible?.layer == session.state.preferences.translationVariant.rawValue)
+                ? session.state.preferences.translationVariant : nil
+        }
+        // Chapter numbers and short headings have no reliable detected language.
+        // Use nearby local text in the actual spoken layer, never the UI locale.
+        let sample = chapter.passages.dropFirst(max(0, start - 2)).prefix(6).compactMap { passage -> String? in
+            guard !passage.heading else { return nil }
+            let value = ReaderSpeechContent(chapterID: chapter.id, passage: passage, variant: variant, translation: session.translations[passage.id])
+            guard value.layer == (current?.layer ?? variant?.rawValue ?? "original") else { return nil }
+            return value.text
+        }.joined(separator: "\n")
+        let configured = variant == nil ? session.translationSettings.sourceLanguage?.rawValue : session.translationSettings.targetLanguage.rawValue
+        if sample.unicodeScalars.filter({ CharacterSet.letters.contains($0) }).count >= 4,
+           let detected = Self.detectedLanguage(sample) { return detected }
+        return configured ?? current.flatMap { Self.detectedLanguage($0.text) }
+            ?? AVSpeechSynthesisVoice(identifier: voiceID)?.language ?? AVSpeechSynthesisVoice.currentLanguageCode()
+    }
     var canPrevious: Bool { position > 0 }
     var canNext: Bool { position + 1 < count }
     var canPreviousChapter: Bool { chapterTarget(-1) != nil }
@@ -334,7 +409,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             position = resumeIndex; content = makeContent()
             if let content, content.layer == saved.layer, content.fingerprint == saved.textFingerprint,
                (0...content.source.utf16.count).contains(saved.utf16Offset) {
-                manuallyMoved = false; speakCurrent(sourceOffset: saved.utf16Offset); return
+                manuallyMoved = false; selectDefaultVoice(for: session, content: content); speakCurrent(sourceOffset: saved.utf16Offset); return
             }
             variant = previousVariant; position = readingPosition
         }
@@ -343,6 +418,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         let offset = location.flatMap { $0.snapshot == content.source && $0.layer == content.layer ? $0.utf16Offset : nil }
             ?? (content.layer == "original" ? SourceTextOffsets(content.source).utf16Offset(forScalarOffset: anchor?.characterOffset ?? 0) : 0)
         manuallyMoved = false
+        selectDefaultVoice(for: session, content: content)
         speakCurrent(sourceOffset: offset)
     }
     func toggle(_ session: ReaderSession) {
@@ -520,7 +596,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         let value = AVSpeechUtterance(string: (text as NSString).substring(with: NSRange(location: utteranceStart, length: utteranceEnd - utteranceStart)))
         if cloudPlaybackActive {
             guard let session, let identity = session.book.cloud, identity == naturalIdentity,
-                  naturalVoices.contains(where: { $0.id == voiceID }) else {
+                  availableNaturalVoices(for: session).contains(where: { $0.id == voiceID }) else {
                 message = "请联网确认自然朗读，或在声音设置中选择系统声音。"
                 playing = false; paused = true; deactivateAudioSession(); return
             }
@@ -538,8 +614,15 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         // actual multiplier without hitting AVSpeechUtterance's rate ceiling.
         value.rate = AVSpeechUtteranceDefaultSpeechRate
         outputSynthesizer.playbackRate = Float(speed)
-        let recognizer = NLLanguageRecognizer(); recognizer.processString(String(value.speechString.prefix(4000)))
-        value.voice = voiceID.isEmpty ? recognizer.dominantLanguage.flatMap { AVSpeechSynthesisVoice(language: $0.rawValue) } : AVSpeechSynthesisVoice(identifier: voiceID)
+        if !cloudPlaybackActive {
+            let language = session.map { narrationLanguage(for: $0, current: content) } ?? Self.detectedLanguage(value.speechString)
+            let voice = voiceID.isEmpty ? language.flatMap { AVSpeechSynthesisVoice(language: $0) } : AVSpeechSynthesisVoice(identifier: voiceID)
+            guard let voice, Self.voiceLanguage(voice.language, matches: language) else {
+                message = "请选择与当前正文语言匹配的声音。"
+                playing = false; paused = true; voiceChangePending = true; refreshNowPlaying(); deactivateAudioSession(); return
+            }
+            value.voice = voice
+        }
         utterance = value; voiceChangePending = false; paused = false; playing = true
         if cloudPlaybackActive {
             naturalPlayer.speak(value, continuing: naturalContinuation)
@@ -783,7 +866,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             guard let self, self.utterance === utterance, self.playing else { return }
             self.checkpoint(force: true); self.utterance = nil; self.playing = false; self.paused = true; self.voiceChangePending = true
             self.endSpeedBoost(); self.isOutputPlaying = false; self.refreshNowPlaying()
-            self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? "自然朗读已中断，可重试或切换系统声音。") : "系统朗读已中断，可从当前句继续。"
+            self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? "自然朗读已中断，可重试或切换系统声音。") : "系统声音未能读出当前文字，请更换声音后重试。"
             self.deactivateAudioSession()
         }
     }

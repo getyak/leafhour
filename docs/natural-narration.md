@@ -2,7 +2,7 @@
 
 Implemented 2026-11-08. Merge, hosted deployment, installed app version and physical-device acceptance are separate states; see the verification record for executed checks.
 
-For an authenticated book already synchronized to the account, the iOS player loads the server's configured natural voices. Automatic selection prefers Qwen for Chinese and ElevenLabs for English/other text, then another configured provider if the preferred provider is absent. This selects before submission; a failed or potentially billed request is not silently retried with another provider. Manual Qwen, MiniMax and ElevenLabs choices are available. System voices remain selectable for offline use. Opening a device-local book does not upload it or start speech generation.
+For an authenticated book already synchronized to the account, the iOS player loads the server's configured natural voices. Automatic selection prefers MiniMax for Chinese and ElevenLabs for English/other text, then another configured provider if the preferred provider is absent. This selects before submission; a failed or potentially billed request is not silently retried with another provider. Manual Qwen, MiniMax and ElevenLabs choices are available. System voices remain selectable for offline use. Opening a device-local book does not upload it or start speech generation.
 
 The default verified models are `qwen3-tts-flash`, `speech-2.8-hd` and `eleven_v4_turbo`. The ElevenLabs integration uses its official Text to Dialogue WebSocket. Provider keys and provider voice identifiers stay on the server; `.env.example` lists configuration names and public example voice IDs.
 
