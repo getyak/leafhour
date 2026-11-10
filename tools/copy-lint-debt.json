@@ -1554,15 +1554,6 @@
       "state": "unreviewed"
     },
     {
-      "itemId": "reader.session.markFailed",
-      "locale": "zh-Hans",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "72a03301fc5b1183c7f364b45317752e8b327a307a0ad8aedfb53c6bb4256405",
-      "match": "提交",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
       "itemId": "reader.session.noDrafts",
       "locale": "zh-Hans",
       "rule": "Leafhour.DevSpeak",
@@ -1603,15 +1594,6 @@
       "locale": "zh-Hans",
       "rule": "Leafhour.DevSpeak",
       "valueSha256": "56b279915e76aeb44effd59572fe8cf8d2344b62b9fa47734a536fd538f1f4ab",
-      "match": "同步",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
-      "itemId": "reader.shell.backupPending",
-      "locale": "zh-Hans",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "120f3205f1a2638a42f825ae59b8953d51a0a13e34c4b29aac15836e6575f7b2",
       "match": "同步",
       "kind": "existing-debt",
       "state": "unreviewed"
@@ -2580,15 +2562,6 @@
       "state": "unreviewed"
     },
     {
-      "itemId": "reader.session.markFailed",
-      "locale": "zh-Hant",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "63cd9417e31ef3ab2e3f96e8aa440d9ab948aff9f2a977ff171db658a25ae83a",
-      "match": "提交",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
       "itemId": "reader.session.noDrafts",
       "locale": "zh-Hant",
       "rule": "Leafhour.DevSpeak",
@@ -2620,15 +2593,6 @@
       "locale": "zh-Hant",
       "rule": "Leafhour.DevSpeak",
       "valueSha256": "af281884b13db81a933b9d230826d20f253094c8c8d88dd79d1b89fee4e35649",
-      "match": "同步",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
-      "itemId": "reader.shell.backupPending",
-      "locale": "zh-Hant",
-      "rule": "Leafhour.DevSpeak",
-      "valueSha256": "7cf1058b2c2613cb3e162d63e1219680320b2bff942e7694e4e1f77885f94ae9",
       "match": "同步",
       "kind": "existing-debt",
       "state": "unreviewed"

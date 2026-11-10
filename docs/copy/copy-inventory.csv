@@ -1271,7 +1271,7 @@ reader.shell.closeNotes,catalogue,app/ui-catalogs/en.mjs,1279,unknown,unknown,un
 reader.shell.aboutTranslation,catalogue,app/ui-catalogs/en.mjs,1280,unknown,unknown,unknown,unknown,unreviewed,Source and translations,来源与译文,來源與譯文,出典と訳文
 reader.shell.checkSource,catalogue,app/ui-catalogs/en.mjs,1281,unknown,unknown,unknown,unknown,unreviewed,Check against the original,回到原文核对,回到原文核對,原文と照らし合わせる
 reader.shell.followStyle,catalogue,app/ui-catalogs/en.mjs,1282,unknown,unknown,unknown,unknown,unreviewed,Follow style,跟随风格,跟隨風格,スタイルに合わせる
-reader.session.markFailed,catalogue,app/ui-catalogs/en.mjs,1283,unknown,unknown,unknown,unknown,unreviewed,This mark is unconfirmed. Retrying keeps the same submission.,标记尚未确认，重试会保留同一次提交。,標記尚未確認，重試會保留同一次提交。,読了記録は未確認です。同じ送信で再試行します。
+reader.session.markFailed,catalogue,app/ui-catalogs/en.mjs,1283,chapter reading status failure,mark the current chapter read or reopen it and lose the committed response,A+E+F,preserve,reviewed,We couldn’t confirm the chapter’s reading status was saved. Try again.,未能确认这一章的阅读状态是否已保存。请再试一次。,未能確認這一章的閱讀狀態是否已儲存。請再試一次。,この章の読了状態を保存できたか確認できません。もう一度お試しください。
 reader.b1.chapterFailed,catalogue,app/ui-catalogs/en.mjs,1284,unknown,unknown,unknown,unknown,unreviewed,This chapter could not load. Retry shortly.,这一章暂时无法读取，请重试。,這一章暫時無法讀取，請重試。,この章を読み込めません。再試行してください。
 reader.atmosphere.sea.music,catalogue,app/ui-catalogs/en.mjs,1285,unknown,unknown,unknown,unknown,unreviewed,Morning harmonies,晨光和声,晨光和聲,朝のハーモニー
 reader.b1.returnQuote,catalogue,app/ui-catalogs/en.mjs,1286,unknown,unknown,unknown,unknown,unreviewed,Return to text: {quote},回到正文：{quote},回到正文：{quote},本文に戻る：{quote}
@@ -1618,7 +1618,7 @@ reader.b1.imported,catalogue,app/ui-catalogs/en.mjs,1626,reader settings import 
 reader.shell.chooseHint,catalogue,app/ui-catalogs/en.mjs,1627,unknown,unknown,unknown,unknown,unreviewed,", open contents to choose a chapter",，打开目录选择章节,，開啟目錄選擇章節,、目次で章を選ぶ
 reader.shell.inspect,catalogue,app/ui-catalogs/en.mjs,1628,unknown,unknown,unknown,unknown,unreviewed,Inspect,透视,透視,詳しく見る
 reader.shell.copyImage,catalogue,app/ui-catalogs/en.mjs,1629,unknown,unknown,unknown,unknown,unreviewed,Copy image,复制图片,複製圖片,画像をコピー
-reader.shell.backupPending,catalogue,app/ui-catalogs/en.mjs,1630,unknown,unknown,unknown,unknown,unreviewed,Save a recovery copy,另存待同步时段,另存待同步時段,未同期の時間を保存
+reader.shell.backupPending,catalogue,app/ui-catalogs/en.mjs,1630,reader time tools and book information recovery actions,download either an unreadable pending-reading recovery or retained position recovery copy,A+E+F,preserve,reviewed,Save a recovery copy,下载恢复副本,下載復原副本,復旧用コピーをダウンロード
 reader.b1.highlightChanged,catalogue,app/ui-catalogs/en.mjs,1631,unknown,unknown,unknown,unknown,unreviewed,The current text changed. The original highlight excerpt is kept; check and mark again.,当前文字已更新，保留当时的高亮摘录；请核对后重新标记。,目前文字已更新，保留當時的標記摘錄；請核對後重新標記。,本文が更新されました。当時の抜粋は保持します。確認して再度ハイライトしてください。
 reader.shell.keepQuestionHelp,catalogue,app/ui-catalogs/en.mjs,1632,unknown,unknown,unknown,unknown,unreviewed,"Write a question to return to. With fiction, you can simply keep a scene or feeling.",记下问题，下次从这里继续。读小说也可以只留住一个场景或一种感受。,記下問題，下次從這裡繼續。讀小說也可以只留住一個場景或感受。,次に戻れるよう問いを残しましょう。小説なら場面や感情だけでも構いません。
 reader.b1.recordsUnavailable,catalogue,app/ui-catalogs/en.mjs,1633,unknown,unknown,unknown,unknown,unreviewed,"Your records could not load. Existing records are kept, and reading can continue.",个人记录暂时无法读取。原来的记录不会被覆盖，正文仍可继续阅读。,個人記錄暫時無法讀取。原記錄不會覆寫，正文仍可繼續閱讀。,個人記録を読み込めません。既存の記録は保持し、読書は続けられます。
@@ -1632,7 +1632,7 @@ reader.b1.type.lineHeight.decrease,catalogue,app/ui-catalogs/en.mjs,1640,unknown
 reader.b1.chapterLoading,catalogue,app/ui-catalogs/en.mjs,1641,unknown,unknown,unknown,unknown,unreviewed,Opening this chapter. The current page is kept.,正在展开这一章，当前书页保留。,正在展開這一章，目前書頁保留。,この章を開いています。現在のページは保持します。
 reader.shell.ducking,catalogue,app/ui-catalogs/en.mjs,1642,unknown,unknown,unknown,unknown,unreviewed,Background sounds soften during narration.,朗读时背景声音会自动降低。,朗讀時背景聲音會自動降低。,読み上げ中は背景音が小さくなります。
 reader.session.chapterMarked,catalogue,app/ui-catalogs/en.mjs,1643,unknown,unknown,unknown,unknown,unreviewed,You marked this chapter as read,你已标记读完这一章,你已標記讀完這一章,この章を読了にしました
-reader.highlight.saveFailed,catalogue,app/ui-catalogs/en.mjs,1644,unknown,unknown,unknown,unknown,unreviewed,Saving the annotation is unconfirmed. Retry the same submission.,保存尚未确认。再试一次会核对刚才的批注。,儲存尚未確認。再試一次會核對剛才的批註。,保存を確認できません。同じ送信を再試行してください。
+reader.highlight.saveFailed,catalogue,app/ui-catalogs/en.mjs,1644,selected-text annotation failure,lose the committed annotation response before opening its annotation card,A+E+F,preserve,reviewed,We couldn’t confirm your annotation was saved. Select the same text and choose Annotate to try again.,未能确认批注是否已保存。请按原来的范围选中文字，再点“批注”重试。,未能確認批註是否已儲存。請按原來的範圍選取文字，再點「批註」重試。,注釈の保存を確認できません。先ほどと同じ範囲を選び直し、「注釈」を押してください。
 reader.b1.type.letterSpacing.decrease,catalogue,app/ui-catalogs/en.mjs,1645,unknown,unknown,unknown,unknown,unreviewed,Decrease Letter spacing,减小字距,減小字距,字間を減らす
 reader.shell.more,catalogue,app/ui-catalogs/en.mjs,1646,unknown,unknown,unknown,unknown,unreviewed,More,更多,更多,その他
 reader.shell.continuous,catalogue,app/ui-catalogs/en.mjs,1647,unknown,unknown,unknown,unknown,unreviewed,Continuous reading,连续阅读,連續閱讀,連続して読む
@@ -2284,7 +2284,7 @@ reader.annotation.saveNote,catalogue,app/ui-catalogs/en.mjs,2252,unknown,unknown
 reader.annotation.explain,catalogue,app/ui-catalogs/en.mjs,2253,unknown,unknown,unknown,unknown,unreviewed,Ask AI to explain,请 AI 解释,請 AI 解釋,AIに説明を頼む
 reader.annotation.savingNote,catalogue,app/ui-catalogs/en.mjs,2254,unknown,unknown,unknown,unknown,unreviewed,Saving your note…,正在保存想法…,正在儲存想法…,メモを保存中…
 reader.annotation.savedNote,catalogue,app/ui-catalogs/en.mjs,2255,unknown,unknown,unknown,unknown,unreviewed,Note saved.,想法已保存。,想法已儲存。,メモを保存しました。
-reader.annotation.noteUnconfirmed,catalogue,app/ui-catalogs/en.mjs,2256,unknown,unknown,unknown,unknown,unreviewed,Saving is unconfirmed. Try saving again to check the same submission.,保存尚未确认。再次保存会核对刚才的想法。,儲存尚未確認。再次儲存會核對剛才的想法。,保存を確認できません。もう一度保存すると同じ送信を確認します。
+reader.annotation.noteUnconfirmed,catalogue,app/ui-catalogs/en.mjs,2256,annotation own-note pending save,"lose the committed own-note response, preserve the draft, then explicitly save again",A+E+F,preserve,reviewed,We couldn’t confirm your note was saved. Choose Save note again.,未能确认刚才的想法是否已保存。请再点“保存想法”。,未能確認剛才的想法是否已儲存。請再點「儲存想法」。,先ほどのメモを保存できたか確認できません。「メモを保存」をもう一度押してください。
 reader.annotation.previous,catalogue,app/ui-catalogs/en.mjs,2257,unknown,unknown,unknown,unknown,unreviewed,Previous annotation,上一条批注,上一條批註,前の注釈
 reader.annotation.next,catalogue,app/ui-catalogs/en.mjs,2258,unknown,unknown,unknown,unknown,unreviewed,Next annotation,下一条批注,下一條批註,次の注釈
 reader.annotation.longSelection,catalogue,app/ui-catalogs/en.mjs,2259,unknown,unknown,unknown,unknown,unreviewed,This selection is long. You can save a thought; select a shorter passage to ask AI.,选文较长，可以保存想法；请选取其中一小段来问 AI。,選文較長，可以儲存想法；請選取其中一小段來問 AI。,選択した文章が長いため、AI に質問するには短い部分を選んでください。自分のメモは保存できます。

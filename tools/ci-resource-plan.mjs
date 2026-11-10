@@ -5,12 +5,19 @@ import {pathToFileURL} from 'node:url';
 export const areas = ['web', 'native', 'catalog', 'ios_release'];
 const full = () => Object.fromEntries(areas.map(area => [area, true]));
 
+// These two frozen data files feed the Web job's copy lint, not the native
+// package. Keep executable tooling and unfamiliar evidence formats conservative.
+const copyLintData = new Set(['tools/copy-lint-debt.json', 'tools/copy-lint-allowances.json']);
+// The final assertion also rejects a literal trailing newline in a Git path.
+const copyReviewData = /^docs\/verification\/(?:\d{4}-\d{2}-\d{2}-)?get-202-[a-z0-9-]+\/(?:(?:copy-decisions|source-hashes|ui-proof|retired-debt)\.json|screenshots\/[A-Za-z0-9-]+\.png)(?![\s\S])/;
+
 // Only known independent inputs may omit a job. New directories and shared
 // manifests deliberately run everything until their consumers are understood.
 export function planChanges(files) {
   if (!files.length) return full();
   const plan = Object.fromEntries(areas.map(area => [area, false]));
   for (const file of files) {
+    if (copyLintData.has(file) || copyReviewData.test(file)) { plan.web = true; continue; }
     if (file.startsWith('docs/copy/')) { plan.web = true; continue; }
     if (/^(?:README(?:\.[\w-]+)?|SECURITY(?:\.[\w-]+)?|AGENTS|architecture)\.md$/.test(file)
         || /^(?:docs|_briefs)\/.*\.md$/.test(file)) continue;

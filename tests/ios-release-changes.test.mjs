@@ -55,6 +55,26 @@ test('host copy-ledger edits do not require a binary or exempt adjacent build in
   assert.equal((await classify([file('scripts/copy-ledger.mjs',{status:'renamed',previous_filename:'scripts/ios/archive.sh'})])).releaseRelevant,true);
 });
 
+test('host copy lint data does not require a binary or exempt its runtime and build neighbors',async()=>{
+  for(const path of ['tools/copy-lint-debt.json','tools/copy-lint-allowances.json']) {
+    assert.equal((await classify([file(path)])).releaseRelevant,false,path);
+    for(const neighbor of ['tools/copy-lint-runtime.json','tools/copy-lint.mjs','tools/copy-tooling/package-lock.json',
+      '.github/workflows/release-ios.yml','scripts/ios/archive.sh','apps/ios/Leafhour/ReaderScreen.swift']) {
+      assert.equal((await classify([file(path),file(neighbor)])).releaseRelevant,true,neighbor);
+      assert.equal((await classify([file(path,{status:'renamed',previous_filename:neighbor})])).releaseRelevant,true,neighbor+' rename');
+    }
+  }
+});
+
+test('the host CI area selector is not an archive input or a directory-wide CI exemption',async()=>{
+  assert.equal((await classify([file('tools/ci-resource-plan.mjs')])).releaseRelevant,false);
+  for(const path of ['tools/ci-resource-gate.mjs','.github/workflows/ci.yml','.github/workflows/release-ios.yml',
+    'package-lock.json','scripts/ios/archive.sh','apps/ios/project.yml']) {
+    assert.equal((await classify([file('tools/ci-resource-plan.mjs'),file(path)])).releaseRelevant,true,path);
+    assert.equal((await classify([file('tools/ci-resource-plan.mjs',{status:'renamed',previous_filename:path})])).releaseRelevant,true,path+' rename');
+  }
+});
+
 test('renames cannot hide a native input behind a test filename or the reverse',async t=>{
   for(const [from,to] of [
     ['apps/ios/Leafhour/ReaderScreen.swift','apps/ios/LeafhourUITests/ReaderScreen.swift'],

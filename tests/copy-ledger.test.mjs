@@ -198,13 +198,16 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   const readerResult=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json');
   const outcomeRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-result-feedback/copy-decisions.json');
   const nonreaderSave=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json');
+  const readerRecovery=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json');
   assert.equal(historical.length,92,'original reviewed evidence is retained');
   assert.equal(new Set(historical.map(row=>row.key)).size,23);
   assert.equal(firstUse.length,20,'all five first-use labels have four locale decisions');
   assert.equal(chatScope.length,4,'the corrected chat disclosure is independently bound in every locale');
   assert.equal(preferenceRecovery.length,16,'four recovery labels have individually bound decisions in every locale');
   assert.equal(upload.length,20,'five visible upload labels have individually bound decisions in every locale');
-  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length+readerResult.length+nonreaderSave.length);
+  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length+readerResult.length+nonreaderSave.length+readerRecovery.length);
+  assert.equal(readerRecovery.length,16,'four reader recovery keys have individually bound decisions in every locale');
+  assert.deepEqual(readerRecovery.filter(row=>row.review.decision==='preserve').map(row=>[row.key,row.locale]),[['reader.shell.backupPending','en']],'accurate existing English action remains an explicit preserve decision');
   assert.equal(nonreaderSave.length,12,'three uncertain-save messages have independently bound decisions in every locale');
   const saveConsumers={'profile.saveFailed':'app/library-profile.mjs','daily.status.saveFailed':'app/library-daily-reading.mjs','observability.saveFailed':'app/observability-settings.mjs'};
   for(const [key,consumer] of Object.entries(saveConsumers)){

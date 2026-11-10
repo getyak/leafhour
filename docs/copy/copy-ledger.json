@@ -7605,6 +7605,662 @@
         "decision": "rewrite",
         "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings."
       }
+    },
+    {
+      "key": "reader.shell.backupPending",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4600f0a4baca1fd0000bdc09a56ee1967901e404bd95af07fc95dd5a872238fc",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/offline-position.mjs",
+            "sha256": "55f7f1f6277798b173bf37d0cd9abfacac83942f36c67ddfc5d9d33ee6af31a8"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-pending-backup.mjs",
+            "sha256": "fb8c2a8df230323cf450b53635bc6dd5f336df177ec0f310aa8f27f86ac84e48"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "1683101de932ce2d9d3bacede26e863dbbd9cf67f3286a5df598791f8919413d"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader time tools and book information recovery actions",
+        "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate."
+      }
+    },
+    {
+      "key": "reader.shell.backupPending",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "77c3a8f0227f56fc3ab1b533257886278a0476828f9936bae87a0dec9d1766ee",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/offline-position.mjs",
+            "sha256": "55f7f1f6277798b173bf37d0cd9abfacac83942f36c67ddfc5d9d33ee6af31a8"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-pending-backup.mjs",
+            "sha256": "fb8c2a8df230323cf450b53635bc6dd5f336df177ec0f310aa8f27f86ac84e48"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "441a5f71f687648d9bae1365d304d126a20522d97c2b1282afe7b6fa8c818de9"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader time tools and book information recovery actions",
+        "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate."
+      }
+    },
+    {
+      "key": "reader.shell.backupPending",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "a0bf6c88b297f145ffd4eeb14255e7585357002ab353f96a294eb33f94cd8fbe",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/offline-position.mjs",
+            "sha256": "55f7f1f6277798b173bf37d0cd9abfacac83942f36c67ddfc5d9d33ee6af31a8"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-pending-backup.mjs",
+            "sha256": "fb8c2a8df230323cf450b53635bc6dd5f336df177ec0f310aa8f27f86ac84e48"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "21dd340a623894d7256dbce3b6d52a387f4950ca0251faf24e15b047089e5234"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader time tools and book information recovery actions",
+        "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate."
+      }
+    },
+    {
+      "key": "reader.shell.backupPending",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e72d4ee63f541dff374ad51789b88ffe89ded88218508247a3c501fb3d9baa52",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/index.html",
+            "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+          },
+          {
+            "file": "app/offline-position.mjs",
+            "sha256": "55f7f1f6277798b173bf37d0cd9abfacac83942f36c67ddfc5d9d33ee6af31a8"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-pending-backup.mjs",
+            "sha256": "fb8c2a8df230323cf450b53635bc6dd5f336df177ec0f310aa8f27f86ac84e48"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "b28399b33ac67f34c903738b6b0400270d018469d10f9bc6438ee724864f3612"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader time tools and book information recovery actions",
+        "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate."
+      }
+    },
+    {
+      "key": "reader.session.markFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "29f329b03d1f5a820612828e848246cbe67e7490f2c4adc1c229ad25d8677079",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reading-mark-actions.mjs",
+            "sha256": "178830289b513291c53ceb5f62611780d93e9b35391a98debc6214d4ccc0001d"
+          },
+          {
+            "file": "app/reading-mark-store.mjs",
+            "sha256": "cd5d9951cfc500c2678dffe8b27b5286cc17d80d10ea07c0b140927a23dc087e"
+          },
+          {
+            "file": "app/reading-session-record.mjs",
+            "sha256": "dc992b8b68797500dc61732d04f9bb1aa11cfc710555931cedfe6e5c369a48a2"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "eae4ea0a02982ca55b32820a0f2b9c2cd43dbb2b3b44d6f12487bf71d9dde408"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chapter reading status failure",
+        "trigger": "mark the current chapter read or reopen it and lose the committed response",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry."
+      }
+    },
+    {
+      "key": "reader.session.markFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "747561963be956dac91c7f0b73f4953c1173990f4df051eaaba9b9b7db52640d",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reading-mark-actions.mjs",
+            "sha256": "178830289b513291c53ceb5f62611780d93e9b35391a98debc6214d4ccc0001d"
+          },
+          {
+            "file": "app/reading-mark-store.mjs",
+            "sha256": "cd5d9951cfc500c2678dffe8b27b5286cc17d80d10ea07c0b140927a23dc087e"
+          },
+          {
+            "file": "app/reading-session-record.mjs",
+            "sha256": "dc992b8b68797500dc61732d04f9bb1aa11cfc710555931cedfe6e5c369a48a2"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "2c1026c2d446aebd35f284f0a60653100302d3ea6fac5885a332cb06ad6c1040"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chapter reading status failure",
+        "trigger": "mark the current chapter read or reopen it and lose the committed response",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry."
+      }
+    },
+    {
+      "key": "reader.session.markFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "93980f5cfc5ed6bc2f07b9097ac8fc3d6a1ea9d15a8cb416d493dd589d71dad9",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reading-mark-actions.mjs",
+            "sha256": "178830289b513291c53ceb5f62611780d93e9b35391a98debc6214d4ccc0001d"
+          },
+          {
+            "file": "app/reading-mark-store.mjs",
+            "sha256": "cd5d9951cfc500c2678dffe8b27b5286cc17d80d10ea07c0b140927a23dc087e"
+          },
+          {
+            "file": "app/reading-session-record.mjs",
+            "sha256": "dc992b8b68797500dc61732d04f9bb1aa11cfc710555931cedfe6e5c369a48a2"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "f3bcd3ecba293c108f19c5efbfcde0f54bda1d3d22aa54b1b2098c4a38a7f00f"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chapter reading status failure",
+        "trigger": "mark the current chapter read or reopen it and lose the committed response",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry."
+      }
+    },
+    {
+      "key": "reader.session.markFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "a6445546c58b974f1641c60383af1ba177c9349b1823a189f2fd1b3541c5796c",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reading-mark-actions.mjs",
+            "sha256": "178830289b513291c53ceb5f62611780d93e9b35391a98debc6214d4ccc0001d"
+          },
+          {
+            "file": "app/reading-mark-store.mjs",
+            "sha256": "cd5d9951cfc500c2678dffe8b27b5286cc17d80d10ea07c0b140927a23dc087e"
+          },
+          {
+            "file": "app/reading-session-record.mjs",
+            "sha256": "dc992b8b68797500dc61732d04f9bb1aa11cfc710555931cedfe6e5c369a48a2"
+          },
+          {
+            "file": "app/reading-session.js",
+            "sha256": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "a7abc047dd1db7e530ac3d08fba6dc72ec4eec1f603f8b03679efe0435e1ad8a"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chapter reading status failure",
+        "trigger": "mark the current chapter read or reopen it and lose the committed response",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry."
+      }
+    },
+    {
+      "key": "reader.highlight.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "1390705b229ecb38dcc5feedbb55b43e1653062a8f20cd503b4c68c928b93475",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/highlights.mjs",
+            "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
+          },
+          {
+            "file": "app/reader-highlights.mjs",
+            "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "bdba84b699994be367dcb3be5ea21e749f54f57962cc3eca5281f42985faba77"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "selected-text annotation failure",
+        "trigger": "lose the committed annotation response before opening its annotation card",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID."
+      }
+    },
+    {
+      "key": "reader.highlight.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "47f62a6aa666765cbfd2c36ad9d72750bff57043f76aacd657e8c0edd9e6fc35",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/highlights.mjs",
+            "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
+          },
+          {
+            "file": "app/reader-highlights.mjs",
+            "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "de894e7c39fa8984cac29298a819b3732bf0aa17b5433f58b3945ec0e61f72bb"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "selected-text annotation failure",
+        "trigger": "lose the committed annotation response before opening its annotation card",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID."
+      }
+    },
+    {
+      "key": "reader.highlight.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "232edb638de799643bcda50e35512f4949068ad2b14ad9a7b4edc13d40964ac8",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/highlights.mjs",
+            "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
+          },
+          {
+            "file": "app/reader-highlights.mjs",
+            "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "0c7f64424cc84a130b672f42a28c91e46b1613af88563578ef625477ad0700fd"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "selected-text annotation failure",
+        "trigger": "lose the committed annotation response before opening its annotation card",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID."
+      }
+    },
+    {
+      "key": "reader.highlight.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "8cf909ea5efca6997710169379902a7d32a5a385190dca12fbd85edaf469e90c",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/highlights.mjs",
+            "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
+          },
+          {
+            "file": "app/reader-highlights.mjs",
+            "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "001c3c2d8720110c2acbdb3a7964f53108433aaf42982c57891e0d01044fbf76"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "selected-text annotation failure",
+        "trigger": "lose the committed annotation response before opening its annotation card",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID."
+      }
+    },
+    {
+      "key": "reader.annotation.noteUnconfirmed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "d20fa49d52f22e889f02e2d3d55d506b83df88bccf421222994741f6144dabfb",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/note-drafts.mjs",
+            "sha256": "296c2c87ba856dec1643d2346d6a066bbc1ee0ba1702f06c417e46d91bf1b38b"
+          },
+          {
+            "file": "app/reader-annotations.mjs",
+            "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "1b0f30ed175f282833ccd3ad227340162abde810fb8496fc31b9a62d76b44d6b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "annotation own-note pending save",
+        "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation."
+      }
+    },
+    {
+      "key": "reader.annotation.noteUnconfirmed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "fc102a6a3b0caa32e0ad08b13002d01656c451a2966b9bcfda02eb73271849fd",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/note-drafts.mjs",
+            "sha256": "296c2c87ba856dec1643d2346d6a066bbc1ee0ba1702f06c417e46d91bf1b38b"
+          },
+          {
+            "file": "app/reader-annotations.mjs",
+            "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "76860aa1b4395e1f216ed3d60b7c1c8332e54fee1df5b6098f387c185a911b73"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "annotation own-note pending save",
+        "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation."
+      }
+    },
+    {
+      "key": "reader.annotation.noteUnconfirmed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "95139e67c0ff8f0a700c87c3676375e5f16ad0ed12621630011d3e52d15e67b1",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/note-drafts.mjs",
+            "sha256": "296c2c87ba856dec1643d2346d6a066bbc1ee0ba1702f06c417e46d91bf1b38b"
+          },
+          {
+            "file": "app/reader-annotations.mjs",
+            "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "9ba837d9bda2e79a0fb5b0b49654b09b4a7ed7cd6b4234aa4181c790f8c6cff3"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "annotation own-note pending save",
+        "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation."
+      }
+    },
+    {
+      "key": "reader.annotation.noteUnconfirmed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ca9f7a6458522220cf2dafb4f42579853046cd1f60b827a76c8b101aa9329196",
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/note-drafts.mjs",
+            "sha256": "296c2c87ba856dec1643d2346d6a066bbc1ee0ba1702f06c417e46d91bf1b38b"
+          },
+          {
+            "file": "app/reader-annotations.mjs",
+            "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "d831a8fcdb1c630be1bdb33e119aa89cc6948d101841d9a9f61d6bb6d0f0d24f"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "annotation own-note pending save",
+        "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "rewrite",
+        "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation."
+      }
     }
   ],
   "structuralDecisions": [

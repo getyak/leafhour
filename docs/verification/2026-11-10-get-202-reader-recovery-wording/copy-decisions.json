@@ -1,0 +1,306 @@
+[
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Save a recovery copy",
+    "after": "Save a recovery copy",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "reader time tools and book information recovery actions",
+    "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+    "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "另存待同步时段",
+    "after": "下载恢复副本",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "reader time tools and book information recovery actions",
+    "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+    "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "另存待同步時段",
+    "after": "下載復原副本",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "reader time tools and book information recovery actions",
+    "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+    "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "未同期の時間を保存",
+    "after": "復旧用コピーをダウンロード",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "reader time tools and book information recovery actions",
+    "trigger": "download either an unreadable pending-reading recovery or retained position recovery copy",
+    "rationale": "The shared action downloads two different recovery formats. Do not restrict it to time or promise a full importable library backup. The existing English action remains accurate.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "This mark is unconfirmed. Retrying keeps the same submission.",
+    "after": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "chapter reading status failure",
+    "trigger": "mark the current chapter read or reopen it and lose the committed response",
+    "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "标记尚未确认，重试会保留同一次提交。",
+    "after": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "chapter reading status failure",
+    "trigger": "mark the current chapter read or reopen it and lose the committed response",
+    "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "標記尚未確認，重試會保留同一次提交。",
+    "after": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "chapter reading status failure",
+    "trigger": "mark the current chapter read or reopen it and lose the committed response",
+    "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読了記録は未確認です。同じ送信で再試行します。",
+    "after": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "chapter reading status failure",
+    "trigger": "mark the current chapter read or reopen it and lose the committed response",
+    "rationale": "A response failure cannot prove that a chapter status was not saved. Both read and reopened directions retain the pending ID for an explicit retry.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.highlight.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Saving the annotation is unconfirmed. Retry the same submission.",
+    "after": "We couldn’t confirm your annotation was saved. Select the same text and choose Annotate to try again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "selected-text annotation failure",
+    "trigger": "lose the committed annotation response before opening its annotation card",
+    "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.highlight.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "保存尚未确认。再试一次会核对刚才的批注。",
+    "after": "未能确认批注是否已保存。请按原来的范围选中文字，再点“批注”重试。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "selected-text annotation failure",
+    "trigger": "lose the committed annotation response before opening its annotation card",
+    "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.highlight.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "儲存尚未確認。再試一次會核對剛才的批註。",
+    "after": "未能確認批註是否已儲存。請按原來的範圍選取文字，再點「批註」重試。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "selected-text annotation failure",
+    "trigger": "lose the committed annotation response before opening its annotation card",
+    "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.highlight.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "保存を確認できません。同じ送信を再試行してください。",
+    "after": "注釈の保存を確認できません。先ほどと同じ範囲を選び直し、「注釈」を押してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "selected-text annotation failure",
+    "trigger": "lose the committed annotation response before opening its annotation card",
+    "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.annotation.noteUnconfirmed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Saving is unconfirmed. Try saving again to check the same submission.",
+    "after": "We couldn’t confirm your note was saved. Choose Save note again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "annotation own-note pending save",
+    "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+    "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.annotation.noteUnconfirmed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "保存尚未确认。再次保存会核对刚才的想法。",
+    "after": "未能确认刚才的想法是否已保存。请再点“保存想法”。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "annotation own-note pending save",
+    "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+    "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.annotation.noteUnconfirmed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "儲存尚未確認。再次儲存會核對剛才的想法。",
+    "after": "未能確認剛才的想法是否已儲存。請再點「儲存想法」。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "annotation own-note pending save",
+    "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+    "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  },
+  {
+    "key": "reader.annotation.noteUnconfirmed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "保存を確認できません。もう一度保存すると同じ送信を確認します。",
+    "after": "先ほどのメモを保存できたか確認できません。「メモを保存」をもう一度押してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "surface": "annotation own-note pending save",
+    "trigger": "lose the committed own-note response, preserve the draft, then explicitly save again",
+    "rationale": "The result is unknown. Name the actual Save note action without calling its repeated same-ID POST a read-only check; late responses remain isolated to the original annotation.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "four bounded reader recovery keys; actual paired synthetic source-entry cases"
+  }
+]

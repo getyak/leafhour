@@ -1,0 +1,54 @@
+{
+  "base": "b3dca550d8ebb75795a60a6d746e945b63709f03",
+  "head": "c4297b3577d7a14c2ca86b74e50a9499a431a972",
+  "files": [
+    "app/ui-catalogs/en.mjs",
+    "app/ui-catalogs/ja.mjs",
+    "app/ui-catalogs/zh-Hans.mjs",
+    "app/ui-catalogs/zh-Hant.mjs",
+    "docs/copy/copy-inventory.csv",
+    "docs/copy/copy-inventory.json",
+    "docs/copy/copy-ledger.json",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/README.md",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/retired-debt.json",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/screenshots/after-ja-390-note.png",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/screenshots/after-zh-Hans-390-highlight.png",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/screenshots/before-ja-390-note.png",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/screenshots/before-zh-Hans-390-highlight.png",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/source-hashes.json",
+    "docs/verification/2026-11-10-get-202-reader-recovery-wording/ui-proof.json",
+    "tests/copy-ledger.test.mjs",
+    "tools/copy-lint-debt.json"
+  ],
+  "before": {
+    "web": true,
+    "native": true,
+    "catalog": true,
+    "ios_release": true
+  },
+  "after": {
+    "web": true,
+    "native": false,
+    "catalog": false,
+    "ios_release": false
+  },
+  "mixedNative": {
+    "web": true,
+    "native": true,
+    "catalog": false,
+    "ios_release": true
+  },
+  "mixedUnknown": {
+    "web": true,
+    "native": true,
+    "catalog": true,
+    "ios_release": true
+  },
+  "ownPlanner": {
+    "web": true,
+    "native": true,
+    "catalog": true,
+    "ios_release": true
+  }
+}
