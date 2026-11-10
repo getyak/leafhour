@@ -16,5 +16,7 @@
   "tests/reader-note-refresh.test.mjs": "a66e0f1d0286fddc9f139bbf441d9b4bfe0639aec2cacb46165f3a5f56b5f9f6",
   "tests/reading-preferences.test.mjs": "4074864dffb1995d0e9b33534ab3f06bae5498949e81bbff07a36cb7af5c4674",
   "tests/copy-ledger.test.mjs": "c7de8192383ebcc9ce705d7f308d69943bc6b53e00c6f7f1aa9ee2e1ab138b3f",
-  "docs/copy/copy-ledger.json": "1ed7737163b9d0dc8404155b71af9455031d44a96a021094567819b2efb54c0f"
+  "docs/copy/copy-ledger.json": "1ed7737163b9d0dc8404155b71af9455031d44a96a021094567819b2efb54c0f",
+  "tests/offline-position.test.mjs": "60596ae5d7f5ccd2f81f0292eec1b29390647a44b23e86fdf39d1996bcb9a17f",
+  "tests/reading-view.test.mjs": "380241ffaaffb1df679f9381b398d2b167973049871d897603225ac483fdcbdf"
 }
