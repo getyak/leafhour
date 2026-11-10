@@ -1458,7 +1458,7 @@
       },
       {
         "file": "server/narration-providers.mjs",
-        "sha256": "af8fc2a68e344fce321a33ea949dcff6475e1f060dfcc95b5e3cd25d6a0e0327"
+        "sha256": "fcdcfbdb2e321a0bfc7f02d7a9a5593b698e56e491f943d226cffff37e97185f"
       },
       {
         "file": "server/narration-service.mjs",
@@ -1474,11 +1474,11 @@
       },
       {
         "file": "server/natural-speech-config.mjs",
-        "sha256": "55a82adfd5c098a14356ddca8166941d51288eb58432485f832dc6d05a125973"
+        "sha256": "feb40e77e8da6f4154a145ded6cd06a07d193fc1da8cc354b88e80a04c74af02"
       },
       {
         "file": "server/natural-speech-provider.mjs",
-        "sha256": "8f1d9976ec9a1466dc5c899d1dc01799cda2d6a6d691936a4b78332f292bc5c9"
+        "sha256": "03aac20ac377fc50a5f6f03d83b53384cd82fe02e32b8cc3fa9a86bebbddc9af"
       },
       {
         "file": "server/observability.mjs",
@@ -1669,7 +1669,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "0c1cb4112877142eff62aaf50adb801a2e040337af7b577e52c2573507eeaef4"
+    "inputDigest": "0a0246d4e9512199734c14b12fba316b7d9cfacd545ac9bad02b7ce243ba9fef"
   },
   "locales": [
     "en",
@@ -31736,6 +31736,11 @@
           "file": "app/library-chat.mjs",
           "line": 261,
           "column": 157
+        },
+        {
+          "file": "server/natural-speech-config.mjs",
+          "line": 27,
+          "column": 51
         }
       ],
       "hints": [
@@ -294478,9 +294483,9 @@
       }
     },
     {
-      "id": "candidate:server/natural-speech-config.mjs:12:35",
+      "id": "candidate:server/natural-speech-config.mjs:31:35",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
+      "line": 31,
       "column": 35,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294498,10 +294503,10 @@
       }
     },
     {
-      "id": "candidate:server/natural-speech-config.mjs:12:148",
+      "id": "candidate:server/natural-speech-config.mjs:32:61",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
-      "column": 148,
+      "line": 32,
+      "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "自然朗读 · Qwen",
@@ -294518,10 +294523,10 @@
       }
     },
     {
-      "id": "candidate:server/natural-speech-config.mjs:12:170",
+      "id": "candidate:server/natural-speech-config.mjs:32:83",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
-      "column": 170,
+      "line": 32,
+      "column": 83,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "自然朗读 · MiniMax",
@@ -294538,10 +294543,10 @@
       }
     },
     {
-      "id": "candidate:server/natural-speech-config.mjs:12:198",
+      "id": "candidate:server/natural-speech-config.mjs:32:111",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
-      "column": 198,
+      "line": 32,
+      "column": 111,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "自然朗读 · ElevenLabs",
@@ -340711,15 +340716,47 @@
     {
       "kind": "computed-member",
       "file": "server/natural-speech-config.mjs",
-      "line": 10,
+      "line": 24,
       "expression": "k",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 26,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 27,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 27,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 30,
+      "expression": "provider",
       "fragments": [],
       "unresolved": true
     },
     {
       "kind": "concatenation",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
+      "line": 32,
       "expression": "'natural-'+provider",
       "fragments": [
         "natural-"
@@ -340729,7 +340766,7 @@
     {
       "kind": "computed-member",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
+      "line": 32,
       "expression": "provider",
       "fragments": [],
       "unresolved": true
@@ -340737,7 +340774,31 @@
     {
       "kind": "computed-member",
       "file": "server/natural-speech-config.mjs",
-      "line": 12,
+      "line": 33,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 33,
+      "expression": "configuration[provider].voice",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 33,
+      "expression": "provider",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/natural-speech-config.mjs",
+      "line": 33,
       "expression": "provider",
       "fragments": [],
       "unresolved": true
@@ -347512,8 +347573,8 @@
     "candidatesUnreviewed": 7396,
     "candidatesProtected": 140,
     "itemsProtected": 11,
-    "dynamicConsumers": 4536,
-    "consumerReferences": 2190,
+    "dynamicConsumers": 4543,
+    "consumerReferences": 2191,
     "keysWithoutStaticConsumers": 1359,
     "reviewedLocaleValues": 160,
     "unreviewedLocaleValues": 9916,

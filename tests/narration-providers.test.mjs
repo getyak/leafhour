@@ -27,14 +27,14 @@ test('detectLanguage: mixed content with majority Chinese', () => {
   assert.equal(detectLanguage(mixed), 'zh');
 });
 
-test('selectProvider: Chinese prefers Qwen', () => {
-  const env = {QWEN_API_KEY: 'qwen-key'};
-  assert.equal(selectProvider('zh', env), 'qwen');
+test('selectProvider: Chinese prefers MiniMax', () => {
+  const env = {QWEN_API_KEY: 'qwen-key', MINIMAX_API_KEY: 'minimax-key'};
+  assert.equal(selectProvider('zh', env), 'minimax');
 });
 
-test('selectProvider: Chinese falls back to MiniMax', () => {
-  const env = {MINIMAX_API_KEY: 'minimax-key'};
-  assert.equal(selectProvider('zh', env), 'minimax');
+test('selectProvider: Chinese falls back to Qwen when MiniMax is not configured', () => {
+  const env = {QWEN_API_KEY: 'qwen-key'};
+  assert.equal(selectProvider('zh', env), 'qwen');
 });
 
 test('selectProvider: Chinese falls back to ElevenLabs', () => {

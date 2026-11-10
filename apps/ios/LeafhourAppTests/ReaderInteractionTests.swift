@@ -449,6 +449,78 @@ final class ReaderInteractionTests: XCTestCase {
         speech.releasePresentation(); _ = await session.flush()
     }
 
+    func testChineseVoiceSettingsHideUnrelatedLanguagesAndFollowTheTranslatedLayer() async throws {
+        let session = try await session(source: "窗外的风停了，读者翻开书页，继续读下一段。")
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: SpeechAudioSessionProbe())
+        let chinese = speech.systemVoices(for: session)
+        XCTAssertFalse(chinese.isEmpty)
+        XCTAssertTrue(chinese.allSatisfy { $0.language.hasPrefix("zh") })
+        XCTAssertFalse(chinese.contains { $0.language == "bn-IN" })
+        let passage = try XCTUnwrap(session.chapter.passages.first { !$0.heading })
+        session.updateTranslations([passage.id: ReadingTranslation(original: passage.text, literal: "The wind outside has stopped. The reader opens a quiet book and continues to the next paragraph.")])
+        var preferences = session.state.preferences; preferences.viewMode = .translation
+        session.changePreferences(preferences)
+        let english = speech.systemVoices(for: session)
+        XCTAssertFalse(english.isEmpty)
+        XCTAssertTrue(english.allSatisfy { $0.language.hasPrefix("en") })
+    }
+
+    func testAnIncompatibleSavedSystemVoicePausesAtTheCurrentChinesePassage() async throws {
+        let session = try await session(source: "窗外的风停了，读者翻开书页，继续读下一段。\n\n院子里的树叶静静地落下，书页仍留在原来的位置。")
+        let engine = SpeechSynthesizerProbe(), speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
+        speech.chooseVoice(try XCTUnwrap(AVSpeechSynthesisVoice(language: "en-US")).identifier)
+        speech.start(session)
+        XCTAssertFalse(speech.playing); XCTAssertTrue(speech.paused)
+        XCTAssertTrue(engine.spoken.isEmpty)
+        XCTAssertEqual(speech.position, 0)
+        XCTAssertNotNil(speech.message)
+        speech.chooseVoice(try XCTUnwrap(AVSpeechSynthesisVoice(language: "zh-CN")).identifier)
+        speech.restartVoice(); speech.toggle(session)
+        XCTAssertTrue(speech.playing); XCTAssertEqual(engine.spoken.count, 1)
+        XCTAssertEqual(speech.position, 0)
+        speech.stop()
+    }
+
+    func testChoosingACompatibleVoiceReplacesTheCurrentUtteranceOnce() async throws {
+        let session = try await session(), engine = SpeechSynthesizerProbe()
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
+        speech.start(session)
+        let voice = try XCTUnwrap(speech.systemVoices(for: session).first)
+        speech.chooseVoice(voice.identifier)
+        XCTAssertEqual(engine.spoken.count, 2)
+        speech.chooseVoice(voice.identifier)
+        XCTAssertEqual(engine.spoken.count, 2, "Selecting the existing voice cannot restart preparation")
+        speech.stop()
+    }
+
+    func testShortNumericAndLetterPassagesUseTheSurroundingReadingLanguage() async throws {
+        for source in ["123", "I", "A"] {
+            let session = try await session(source: source)
+            let engine = SpeechSynthesizerProbe(), speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
+            speech.chooseVoice(try XCTUnwrap(AVSpeechSynthesisVoice(language: "en-US")).identifier)
+            speech.start(session)
+            XCTAssertTrue(speech.playing, "A short chapter marker must not be mistaken for a foreign language: \(source)")
+            XCTAssertEqual(engine.spoken.count, 1)
+            speech.stop()
+        }
+    }
+
+    func testChineseDefaultsToConfiguredMiniMaxAndOtherLanguagesKeepStandardAudio() throws {
+        let voices = try JSONDecoder().decode([NaturalNarrationVoice].self, from: Data(#"[{"id":"natural-auto","label":"Standard","provider":"elevenlabs","model":"eleven_v4","usesBookAudioEdition":true},{"id":"natural-minimax","label":"MiniMax","provider":"minimax","model":"speech-2.8-hd","voiceName":"Warm Bestie"}]"#.utf8))
+        XCTAssertEqual(ReaderSpeech.defaultVoiceID(language: "zh-Hans", voices: voices), "natural-minimax")
+        XCTAssertEqual(ReaderSpeech.defaultVoiceID(language: "en", voices: voices), "natural-auto")
+        XCTAssertEqual(ReaderSpeech.defaultVoiceID(language: "zh", voices: Array(voices.prefix(1))), "natural-auto")
+        XCTAssertEqual(ReaderSpeech.defaultVoiceID(language: "zh", voices: []), "")
+        XCTAssertEqual(voices[1].displayLabel, "MiniMax · Speech 2.8 HD")
+        XCTAssertEqual(voices[1].voiceName, "Warm Bestie")
+        let qwen = try JSONDecoder().decode(NaturalNarrationVoice.self, from: Data(#"{"id":"natural-qwen","label":"Qwen","provider":"qwen","model":"qwen3-tts-flash","languages":["zh","en"]}"#.utf8))
+        XCTAssertTrue(qwen.supports(language: "zh-Hans"))
+        XCTAssertFalse(qwen.supports(language: "bn"))
+        XCTAssertFalse(qwen.supports(language: nil))
+        XCTAssertTrue(ReaderSpeech.voiceLanguage("zh-TW", matches: "zh-Hant"))
+        XCTAssertFalse(ReaderSpeech.voiceLanguage("bn-IN", matches: "zh-Hans"))
+    }
+
     private func session(source: String = "A quiet passage to read aloud.", filename: String = "reader.txt") async throws -> ReaderSession {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -772,7 +844,7 @@ final class ReaderInteractionTests: XCTestCase {
         let speech = ReaderSpeech(synthesizer: synthesizer, audioSession: audio)
         speech.start(session)
         speech.pause()
-        let voice = try XCTUnwrap(speech.voices.first)
+        let voice = try XCTUnwrap(speech.systemVoices(for: session).first)
 
         speech.voiceID = voice.identifier
         speech.restartVoice()

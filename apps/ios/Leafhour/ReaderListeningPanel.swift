@@ -233,7 +233,6 @@ struct ReaderListeningPanel: View {
         .onChange(of: projection.chapterIndex) { _, _ in
             if voiceOver, browsingChapterID == nil { browsingChapterID = chapter.id }
         }
-        .onChange(of: speech.voiceID) { _, _ in speech.restartVoice() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { speech.endSpeedBoost() } }
         .onDisappear { projection.cancel(); speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID() }
     }
@@ -412,7 +411,7 @@ struct ReaderListeningPanel: View {
                 VStack(spacing: 4) {
                     Text(message).font(.caption).foregroundStyle(.secondary)
                     if NaturalNarrationVoice.isNatural(speech.voiceID) {
-                        Button("改用系统声音") { speech.chooseVoice(""); speech.restartVoice() }
+                        Button("改用系统声音") { speech.chooseVoice("") }
                             .font(.caption).frame(minHeight: 44).accessibilityIdentifier("reader-natural-use-system")
                     }
                 }
@@ -507,9 +506,12 @@ struct ReaderListeningPanel: View {
             Section("声音与语速") {
                 ReaderSpeechSpeedControl(session: session, speech: speech)
                 Picker("朗读声音", selection: Binding(get: { speech.voiceID }, set: { speech.chooseVoice($0) })) {
-                    ForEach(speech.naturalVoices) { voice in Text(voice.label).tag(voice.id) }
+                    ForEach(speech.availableNaturalVoices(for: session)) { voice in Text(voice.displayLabel).tag(voice.id) }
                     Text("系统声音 · 自动匹配语言").tag("")
-                    ForEach(speech.voices, id: \.identifier) { voice in Text("\(voice.name) · \(voice.language)").tag(voice.identifier) }
+                    ForEach(speech.systemVoices(for: session), id: \.identifier) { voice in Text("\(voice.name) · \(Locale.current.localizedString(forIdentifier: voice.language) ?? voice.language)").tag(voice.identifier) }
+                }
+                if let voice = speech.naturalVoices.first(where: { $0.id == speech.voiceID }), let name = voice.voiceName {
+                    LabeledContent("音色", value: name)
                 }
                 if !speech.naturalVoices.isEmpty {
                     Text("书籍标准朗读会保存已准备的声音，下载后可离线重听；系统声音可离线使用。").font(.footnote).foregroundStyle(.secondary)
@@ -537,6 +539,7 @@ struct ReaderListeningPanel: View {
                 : "使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。")
                 .font(.footnote).foregroundStyle(.secondary) }
         }.navigationTitle("声音与语速")
+        .onAppear { speech.reconcileVoiceChoice(for: session) }
     }
 }
 
