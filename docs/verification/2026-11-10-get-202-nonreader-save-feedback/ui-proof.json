@@ -1,0 +1,1238 @@
+{
+  "syntheticOnly": true,
+  "sourceEntry": true,
+  "notCompiledRuntimeOrNativeAcceptance": true,
+  "base": "117b26aaafd8ff7757cd51517b9020652cf13cf5",
+  "formalBeforeCases": 48,
+  "formalAfterCases": 48,
+  "pairedScreenshots": 48,
+  "totalScreenshots": 96,
+  "perPhase": {
+    "expectedLostResponseConsoleErrors": 48,
+    "unexpectedConsoleErrors": 0,
+    "pageErrors": 0,
+    "foreignRequests": 0,
+    "unexpectedAPIRequests": 0
+  },
+  "coverageLimit": "The raw scenario daily-enable starts with an active plan and exercises updating it. First-time activation is not claimed.",
+  "rejectedEarlierFixtureAttempt": "48 earlier snapshots are excluded because Data-tab MCP GET coverage was incomplete. Their raw log/images are retained separately.",
+  "sourceBindingRecordedAfterSuccessfulBrowserRunsBeforeAdmission": true,
+  "pairs": [
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "Your profile is not saved yet. Please retry.",
+      "after": "We couldn’t confirm that your profile was saved. Choose Save profile to try again.",
+      "images": {
+        "before": {
+          "file": "before-en-390-profile.png",
+          "sha256": "d0e3986e9f1ecee67a0617049c787360126b5ce079c9d6321226aa763f5b069a"
+        },
+        "after": {
+          "file": "after-en-390-profile.png",
+          "sha256": "8aa00cf7f5af022979cebc51a5531640747687f98765d889fb0c731a99d996f2"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "Save profile",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "Settings could not be saved. Try again.",
+      "after": "We couldn’t confirm that these settings were saved. Reload the page to check before trying again.",
+      "images": {
+        "before": {
+          "file": "before-en-390-observability-enable.png",
+          "sha256": "56a1572bf3bb757ce6f285f37f66e39e7341296a31e7817c1aa1c30d04c0cacd"
+        },
+        "after": {
+          "file": "after-en-390-observability-enable.png",
+          "sha256": "b742cc9af1ff754ae2003af80c69dd888a454b90620e812177e5706439966580"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "Settings could not be saved. Try again.",
+      "after": "We couldn’t confirm that these settings were saved. Reload the page to check before trying again.",
+      "images": {
+        "before": {
+          "file": "before-en-390-observability-revoke.png",
+          "sha256": "3bc03d29beb3339754a4e99d1efafd5da176f3e7775049fad5f6f70146f8c067"
+        },
+        "after": {
+          "file": "after-en-390-observability-revoke.png",
+          "sha256": "c97dff8b8c61c8c09c3da8ab660c680f9010969cac8c6e6751b22255afdceceb"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "The settings were not saved.",
+      "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+      "images": {
+        "before": {
+          "file": "before-en-390-daily-enable.png",
+          "sha256": "0e740a3661ef00d3b7c149cea1d569f34d8a14f0582a56c433d7e2142846f1a0"
+        },
+        "after": {
+          "file": "after-en-390-daily-enable.png",
+          "sha256": "8573e63817cde06378f77e0e4a6366dcfaa1ea24934bc2e984530d27f7729419"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "The settings were not saved.",
+      "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+      "images": {
+        "before": {
+          "file": "before-en-390-daily-pause.png",
+          "sha256": "1dda2c86968dfcca8ae6f5abc77e8e239f3c1001bf679c5aae6b58feadace52f"
+        },
+        "after": {
+          "file": "after-en-390-daily-pause.png",
+          "sha256": "b5b9dc67b00b96dc6c684fc1655cbc0918f7775db5cc3b2e0206a02f42b48f16"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "The settings were not saved.",
+      "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+      "images": {
+        "before": {
+          "file": "before-en-390-daily-resume.png",
+          "sha256": "b2e27e31cb739ef755e340bff06051ba5b041542f554993159c1c0e3ef60db13"
+        },
+        "after": {
+          "file": "after-en-390-daily-resume.png",
+          "sha256": "aaa0c0d54af4bab1299d3d7fafbebbeed081633c6d61162128be90679243f5db"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "Your profile is not saved yet. Please retry.",
+      "after": "We couldn’t confirm that your profile was saved. Choose Save profile to try again.",
+      "images": {
+        "before": {
+          "file": "before-en-1440-profile.png",
+          "sha256": "fce8fdbf4709ff346051f723377ece7e8386960606086d006e5d98c9a7980a81"
+        },
+        "after": {
+          "file": "after-en-1440-profile.png",
+          "sha256": "560e49a352dde73a9a2ae7ac69793f7801068cc9f022d6b8ef68104587379d53"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "Save profile",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "Settings could not be saved. Try again.",
+      "after": "We couldn’t confirm that these settings were saved. Reload the page to check before trying again.",
+      "images": {
+        "before": {
+          "file": "before-en-1440-observability-enable.png",
+          "sha256": "d8b14149ef8c82e85eb043fb7c1de488f79d8fb997215f1d4d023692b829ea2e"
+        },
+        "after": {
+          "file": "after-en-1440-observability-enable.png",
+          "sha256": "b9a889de911130a4c8cbddadaee3e5516f05abb937b21ef03264fe59e202f48e"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "Settings could not be saved. Try again.",
+      "after": "We couldn’t confirm that these settings were saved. Reload the page to check before trying again.",
+      "images": {
+        "before": {
+          "file": "before-en-1440-observability-revoke.png",
+          "sha256": "d73da877012c9d16868b0abcebb3cee275d7df1c2f22f152c65f4b1ada624d3b"
+        },
+        "after": {
+          "file": "after-en-1440-observability-revoke.png",
+          "sha256": "2f46348af7ba3fbaa9eefd4d2d483742fd3da49682377a82a08b7c0242689052"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "The settings were not saved.",
+      "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+      "images": {
+        "before": {
+          "file": "before-en-1440-daily-enable.png",
+          "sha256": "9e54bb2e11125486318905549a8128946a2becfa4a07ce21c1c34cc237099d54"
+        },
+        "after": {
+          "file": "after-en-1440-daily-enable.png",
+          "sha256": "fcbac142dbebdcd4831aef95c18d1cee0589369f1439854149275ae8ec9cbbea"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "The settings were not saved.",
+      "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+      "images": {
+        "before": {
+          "file": "before-en-1440-daily-pause.png",
+          "sha256": "54bc01fb40d1740bc1196969e9e762e8ca624f2858738a4bd6d414cf38394581"
+        },
+        "after": {
+          "file": "after-en-1440-daily-pause.png",
+          "sha256": "639dd0abc3bb90a8a5ef0bd111b3e2fe688485ce14559e86db546a8b1a8f57d2"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "The settings were not saved.",
+      "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+      "images": {
+        "before": {
+          "file": "before-en-1440-daily-resume.png",
+          "sha256": "dc9c0b8a6a6054272f07b1d588b0b0ae02da5a83d877cb262e93d4184c7ba1b0"
+        },
+        "after": {
+          "file": "after-en-1440-daily-resume.png",
+          "sha256": "d70b65576303efd467b2987f15f1b302e644bee4c6ab68576d0e29457ee6cc71"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "个人资料暂未保存，请重试。",
+      "after": "未能确认个人资料是否已保存。请点“保存个人资料”重试。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-390-profile.png",
+          "sha256": "43b7ec74d4de435cd2c3784954d25d1cfa8097465e9f1da5714eb12222842ac2"
+        },
+        "after": {
+          "file": "after-zh-Hans-390-profile.png",
+          "sha256": "67c74246b0dc8db84d8b8f5de57220eece12c6e6b944c077087c6ecba2ddb677"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "保存个人资料",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "设置未保存，请重试。",
+      "after": "未能确认这些设置是否已保存。请刷新页面查看后再试。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-390-observability-enable.png",
+          "sha256": "11a2ecb88c5af10a0c679f3d5d189a14aa78bed694e7f0033121159a90fd6541"
+        },
+        "after": {
+          "file": "after-zh-Hans-390-observability-enable.png",
+          "sha256": "4d3db7e7a5749353febba6807673a2274bcd3e2022363d8b391f35586a415e80"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "设置未保存，请重试。",
+      "after": "未能确认这些设置是否已保存。请刷新页面查看后再试。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-390-observability-revoke.png",
+          "sha256": "ab4353d96df895e682c5dafcb6a07ac9be2069b10faa95734116b29475d52976"
+        },
+        "after": {
+          "file": "after-zh-Hans-390-observability-revoke.png",
+          "sha256": "04a31520ea217a60359d3eeadc9f6c374bdd7c81afdc6885f5029b56edafa1d3"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "设置暂未保存。",
+      "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-390-daily-enable.png",
+          "sha256": "816ffb99d7217d5b5ebe8aede44d54fd1f041eafb8fe251396f0ed4b509b8ae9"
+        },
+        "after": {
+          "file": "after-zh-Hans-390-daily-enable.png",
+          "sha256": "e27faaf11a464627f75a0e63c09453850e0b36a0ad301c30bc4ed01cdf8250c9"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "设置暂未保存。",
+      "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-390-daily-pause.png",
+          "sha256": "bed352ca4eda8d5f4348e3da783ab625b56a576f9ff228f56ce36a2ebb2cc5a8"
+        },
+        "after": {
+          "file": "after-zh-Hans-390-daily-pause.png",
+          "sha256": "232cff997c58f6e0ed9f4082215fbeb40dc9b03ca024557c4c525c909143a409"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "设置暂未保存。",
+      "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-390-daily-resume.png",
+          "sha256": "90c65e9df8794903535ff98fed1907ba25285c0c235770b7d3ad70f78f1fc328"
+        },
+        "after": {
+          "file": "after-zh-Hans-390-daily-resume.png",
+          "sha256": "21c64b78693e0fc590561b016f50c3489b6586bbe8935e1968cc972b97b8a745"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "个人资料暂未保存，请重试。",
+      "after": "未能确认个人资料是否已保存。请点“保存个人资料”重试。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-1440-profile.png",
+          "sha256": "4293697266e692d188a420c164d3cc93161375456272d69e7f31dfd4e73894de"
+        },
+        "after": {
+          "file": "after-zh-Hans-1440-profile.png",
+          "sha256": "a2b86932be3f66950434ae8f25cc0751cea3ede8c26d0eea44883904f586c747"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "保存个人资料",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "设置未保存，请重试。",
+      "after": "未能确认这些设置是否已保存。请刷新页面查看后再试。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-1440-observability-enable.png",
+          "sha256": "a3de982ab95e6daa750c356c5b1c7eb9b435bb337abc768dcfc2dd7c77a42ac4"
+        },
+        "after": {
+          "file": "after-zh-Hans-1440-observability-enable.png",
+          "sha256": "9a6cd0bab50b0ae155a38a8cac2142d1a75d94f4a4606a0b7e3b90866877aa04"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "设置未保存，请重试。",
+      "after": "未能确认这些设置是否已保存。请刷新页面查看后再试。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-1440-observability-revoke.png",
+          "sha256": "a3de982ab95e6daa750c356c5b1c7eb9b435bb337abc768dcfc2dd7c77a42ac4"
+        },
+        "after": {
+          "file": "after-zh-Hans-1440-observability-revoke.png",
+          "sha256": "6bf85240485bb044dfe7b72df64b3c49c2ef7a95dd958c229c90ee4439a367b5"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "设置暂未保存。",
+      "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-1440-daily-enable.png",
+          "sha256": "7266c5c6d839a7cc82b0333572f8fb9e48ea76519b292c6c13f8f90b1de1e076"
+        },
+        "after": {
+          "file": "after-zh-Hans-1440-daily-enable.png",
+          "sha256": "dfae221fa2a11de4d0bd045066c7a31ded9e0f57e011606448459704e1182729"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "设置暂未保存。",
+      "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-1440-daily-pause.png",
+          "sha256": "326894814b0d3025bd53dc7ec4223b06aa625d611d2c22cdcb2d9b9b625fecec"
+        },
+        "after": {
+          "file": "after-zh-Hans-1440-daily-pause.png",
+          "sha256": "347f8a60093e9d63d31f51ab3bce03b732cadcb9dbc246679a59be1d3927ddad"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "设置暂未保存。",
+      "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hans-1440-daily-resume.png",
+          "sha256": "add145634f9eed4aee6fed10bd480abb485dadcedb2e803309b2d47c2d623982"
+        },
+        "after": {
+          "file": "after-zh-Hans-1440-daily-resume.png",
+          "sha256": "d3d9e6bfac05f3a79fb8353db44f20a25d875cafbe7984bbdbc985e357eaca1d"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "個人資料暫未保存，請重試。",
+      "after": "未能確認個人資料是否已儲存。請點「保存個人資料」重試。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-390-profile.png",
+          "sha256": "45276068b6ab6f12c7824c24f8a93a6d148a7deff7ababb700e85166eeeb41f6"
+        },
+        "after": {
+          "file": "after-zh-Hant-390-profile.png",
+          "sha256": "1ab8384b967a76b4b75acbe8bdac76d1a5e453e0a4583270b5b6561b50f2a042"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "保存個人資料",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "設定未儲存，請再試一次。",
+      "after": "未能確認這些設定是否已儲存。請重新載入頁面查看後再試。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-390-observability-enable.png",
+          "sha256": "0eabcf2d0ca2804c829b5eae934312fa863e7bde23a5bc43ed9282a2ab7eca3f"
+        },
+        "after": {
+          "file": "after-zh-Hant-390-observability-enable.png",
+          "sha256": "5dc4bd3f637cf06daa7239136ba11c8645e1289b260a429a6f164be84fd9d385"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "設定未儲存，請再試一次。",
+      "after": "未能確認這些設定是否已儲存。請重新載入頁面查看後再試。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-390-observability-revoke.png",
+          "sha256": "77ff7ba131cee58f62a1db089ed71b1ee72bd47c65dc87016cdd3b64fceaee44"
+        },
+        "after": {
+          "file": "after-zh-Hant-390-observability-revoke.png",
+          "sha256": "38883780495e16b776ec01df00fa6f44d77f6463e421470493dfb3f3d2f152f0"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "設置暫未保存。",
+      "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-390-daily-enable.png",
+          "sha256": "4474383344e34ac13c9880029849d9f32f265611b1a69a29570c7decd00a9071"
+        },
+        "after": {
+          "file": "after-zh-Hant-390-daily-enable.png",
+          "sha256": "f2fe0fdd27482723ae9c37efe2e16398fdd903c1c1524678c627ea91eb972205"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "設置暫未保存。",
+      "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-390-daily-pause.png",
+          "sha256": "5c4b973b070c09d5562f75aff6dfb9d4810abb5d101d660c36c3d340bba0a386"
+        },
+        "after": {
+          "file": "after-zh-Hant-390-daily-pause.png",
+          "sha256": "9e0f77c65cc7a0de8bd8db1632efe3f877fe759a6cc5112a35eb65258c7dc45a"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "設置暫未保存。",
+      "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-390-daily-resume.png",
+          "sha256": "317242dd81cb57c2525cbcf06bed000db1b9d50cf48cc1dfa84fc69d85d56e96"
+        },
+        "after": {
+          "file": "after-zh-Hant-390-daily-resume.png",
+          "sha256": "b9a03d203e70b4d5baa5b2118a46a4338a51a212e4c5a41a89cfb89c29924c06"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "個人資料暫未保存，請重試。",
+      "after": "未能確認個人資料是否已儲存。請點「保存個人資料」重試。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-1440-profile.png",
+          "sha256": "f8e77930938e9ef079ca7a8d9b4f9a7ec1c3aa676591e0d868fa80527bcb3561"
+        },
+        "after": {
+          "file": "after-zh-Hant-1440-profile.png",
+          "sha256": "f3d03cb80e08ebadca19367b6a0dedca8987edccfa250dffbed56f4c29e50623"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "保存個人資料",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "設定未儲存，請再試一次。",
+      "after": "未能確認這些設定是否已儲存。請重新載入頁面查看後再試。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-1440-observability-enable.png",
+          "sha256": "71437e179c5c9966c14b3e0530660b2eb9db6953ae4adaebd5000ad1492f0664"
+        },
+        "after": {
+          "file": "after-zh-Hant-1440-observability-enable.png",
+          "sha256": "5c73b75a3903161224de7340e1997c955917c69f9a01357eacf0ad2f9a5b2021"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "設定未儲存，請再試一次。",
+      "after": "未能確認這些設定是否已儲存。請重新載入頁面查看後再試。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-1440-observability-revoke.png",
+          "sha256": "ec3c125f85ac1b4d56a29c2897cdedd01ebedfb0c58f9fd7a63ec66b7135565d"
+        },
+        "after": {
+          "file": "after-zh-Hant-1440-observability-revoke.png",
+          "sha256": "8a3684810da8a1abe33e903bc7eb9ec8114e1f37e5c6a3365663f15a7e9416f5"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "設置暫未保存。",
+      "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-1440-daily-enable.png",
+          "sha256": "c8860242c0f03b00b7523cbd146197e09eff9f78684c1a2acccfa5ea3ebb7818"
+        },
+        "after": {
+          "file": "after-zh-Hant-1440-daily-enable.png",
+          "sha256": "ef79d6b9b56ac5ef5498daa284314288dbf692dc6d73ac594abfcf9ad8c2ff90"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "設置暫未保存。",
+      "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-1440-daily-pause.png",
+          "sha256": "86c8a9d2668b14d2d6503fb5c5e7d5ee8d4d0dbdec2cecdae43261f7eb06fa35"
+        },
+        "after": {
+          "file": "after-zh-Hant-1440-daily-pause.png",
+          "sha256": "8b14d1a6a62c0803d46332d8a9da9f7e4bd271cf80c9ae17683981e560bd87b5"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "設置暫未保存。",
+      "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+      "images": {
+        "before": {
+          "file": "before-zh-Hant-1440-daily-resume.png",
+          "sha256": "712ac9201cd2f4ee81debbe5e82d2f602ab3326b662c6f3d5ee70bf9a1b3c9ab"
+        },
+        "after": {
+          "file": "after-zh-Hant-1440-daily-resume.png",
+          "sha256": "e4b34670fc5e6a836ab5a600f98a2b1bbdcb02915e961c212adf9ebcbf1e1795"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "プロフィールをまだ保存できませんでした。もう一度お試しください。",
+      "after": "プロフィールを保存できたか確認できません。「プロフィールを保存」を押して、もう一度お試しください。",
+      "images": {
+        "before": {
+          "file": "before-ja-390-profile.png",
+          "sha256": "1da880193ddd03f71f35db26d3dc6d87e9f3c67184ba8704171358938e55ed79"
+        },
+        "after": {
+          "file": "after-ja-390-profile.png",
+          "sha256": "bd7558d2fa7948a4d631c17bb03e90e0da8236480c67976f1edfe998607b1966"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "プロフィールを保存",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "設定を保存できませんでした。もう一度お試しください。",
+      "after": "設定を保存できたか確認できません。ページを読み込み直して、現在の設定を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-390-observability-enable.png",
+          "sha256": "cdf0b4e0ff22a9b4698628fa5a275565e33976eb740f5eb89913a708551f4a04"
+        },
+        "after": {
+          "file": "after-ja-390-observability-enable.png",
+          "sha256": "696facc13e91b5e648e2b29abb1e62496d970e3b4d95a355ef8fb610c5f70196"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "設定を保存できませんでした。もう一度お試しください。",
+      "after": "設定を保存できたか確認できません。ページを読み込み直して、現在の設定を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-390-observability-revoke.png",
+          "sha256": "5ea86703cf6eedd354f707650b4f85230d3832ec677ffc7d6e064dd8b52cbd4f"
+        },
+        "after": {
+          "file": "after-ja-390-observability-revoke.png",
+          "sha256": "8ed02a0a19e5eeb432ff92e658e432bed236362901c960f20bea4f2287781aa8"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "設定は保存できませんでした。",
+      "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-390-daily-enable.png",
+          "sha256": "6d56679f459cdb14cb8e6dcd7b7c753314c4f78af8b059b0501ad654d2b5cdb1"
+        },
+        "after": {
+          "file": "after-ja-390-daily-enable.png",
+          "sha256": "698f1ba5d10e981c1b06cf23112e103e8ad30a5e1c1fe07d36e181c371dba636"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "設定は保存できませんでした。",
+      "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-390-daily-pause.png",
+          "sha256": "de90929403f44540eceac0db292607720457b04aa0232beff7e1acb93f174b00"
+        },
+        "after": {
+          "file": "after-ja-390-daily-pause.png",
+          "sha256": "b2ff6f815ca2fe01ee97632b8177bca6bf934eddc65e956c43e885b47d012ff0"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "設定は保存できませんでした。",
+      "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-390-daily-resume.png",
+          "sha256": "2f0262c82ca8a1dd88b00952fc00d0a5c20ab94103031f3b89b28867c28126ba"
+        },
+        "after": {
+          "file": "after-ja-390-daily-resume.png",
+          "sha256": "691226603e0fb1395f3a06b29c89eae90914d71c9bee8b51b9dcac703f78f505"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "profile",
+      "rawScenarioId": "profile",
+      "before": "プロフィールをまだ保存できませんでした。もう一度お試しください。",
+      "after": "プロフィールを保存できたか確認できません。「プロフィールを保存」を押して、もう一度お試しください。",
+      "images": {
+        "before": {
+          "file": "before-ja-1440-profile.png",
+          "sha256": "739fc7bcc7944096b4118f8535fefe0c568cd79af3a67af8d3c3c1e4f295e214"
+        },
+        "after": {
+          "file": "after-ja-1440-profile.png",
+          "sha256": "90410d2b205fc62581daa08c472bc99389b7fa36511330f13511dd688682a748"
+        }
+      },
+      "afterRecovery": {
+        "retryLabel": "プロフィールを保存",
+        "inputRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "explicitRetryVerified": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "observability-enable",
+      "rawScenarioId": "observability-enable",
+      "before": "設定を保存できませんでした。もう一度お試しください。",
+      "after": "設定を保存できたか確認できません。ページを読み込み直して、現在の設定を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-1440-observability-enable.png",
+          "sha256": "bb07e7d89b571ff9a96fa7288dfcf8226a0d87cc857c066276bfbfcec5d4b918"
+        },
+        "after": {
+          "file": "after-ja-1440-observability-enable.png",
+          "sha256": "5378c55cd1bb862fac4f355f7618f5ee746434e2d6da2bf6cabe0b4dfc664f20"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": true,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "observability-revoke",
+      "rawScenarioId": "observability-revoke",
+      "before": "設定を保存できませんでした。もう一度お試しください。",
+      "after": "設定を保存できたか確認できません。ページを読み込み直して、現在の設定を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-1440-observability-revoke.png",
+          "sha256": "dabb0ca34a93187325fbff8e9b8fdec6d073ea3cc693d53b2b5e58466316138b"
+        },
+        "after": {
+          "file": "after-ja-1440-observability-revoke.png",
+          "sha256": "abade87f6433fa3a0eb0c7ece90fcb03d494e91f89536d31a6d20564b29d92ad"
+        }
+      },
+      "afterRecovery": {
+        "renderedAnalytics": false,
+        "syntheticServerAnalytics": false,
+        "doesNotClaimAttemptRetained": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "reloadReadbackWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "daily-update",
+      "rawScenarioId": "daily-enable",
+      "before": "設定は保存できませんでした。",
+      "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-1440-daily-enable.png",
+          "sha256": "119bd2c22ebe10fface1f37d2ce4db107c26ee3b5b601477e1b9d3a593632faa"
+        },
+        "after": {
+          "file": "after-ja-1440-daily-enable.png",
+          "sha256": "e86d91c73d19bb2c13885b9f89047e2b7fb6af5c80fd6238d2b59ccfb7a8b651"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "daily-pause",
+      "rawScenarioId": "daily-pause",
+      "before": "設定は保存できませんでした。",
+      "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-1440-daily-pause.png",
+          "sha256": "ce909b640f4f92c97f0cc28249953091f68257f35c980342e397370c493dcc65"
+        },
+        "after": {
+          "file": "after-ja-1440-daily-pause.png",
+          "sha256": "79620c7e09e683756d1ee2df65629f1d634b84e16baeda6d2d03fc2f92b1a623"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "paused",
+        "renderedPause": false,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "scenario": "daily-resume",
+      "rawScenarioId": "daily-resume",
+      "before": "設定は保存できませんでした。",
+      "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+      "images": {
+        "before": {
+          "file": "before-ja-1440-daily-resume.png",
+          "sha256": "ee0571049a0a07cb2f19e8d5144869a221a8c7336680ac5c2d85cf8d1ab0508d"
+        },
+        "after": {
+          "file": "after-ja-1440-daily-resume.png",
+          "sha256": "be13dac9c3bdb1876f7b68bc2ebb6ecc6bb937d910d6765e49317e9a638321c1"
+        }
+      },
+      "afterRecovery": {
+        "syntheticServerStatus": "active",
+        "renderedPause": true,
+        "syntheticPostsAtScreenshot": 1,
+        "horizontalOverflow": false,
+        "connectionRefreshWithoutWrite": true
+      }
+    }
+  ]
+}
