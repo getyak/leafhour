@@ -84,12 +84,20 @@ struct LeafhourRootScreen: View {
             AnyView(LibraryScreen(model: model).environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
             AnyView(GlobalChatScreen(model: model, bookID: $companionBookID).id(model.importAccountContext)),
             AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
-        ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion)
+        ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion, player: miniPlayer)
         .ignoresSafeArea()
         .onChange(of: model.importAccountContext) { _, _ in companionBookID = nil }
         .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }
             .fullScreenCover(item: $model.reader, onDismiss: { Task { await model.reload(); await model.synchronize() } }) { session in
-                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in Task { await model.resolveActivePosition(useDevice: useDevice) } }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id))
+                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in Task { await model.resolveActivePosition(useDevice: useDevice) } }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
+                    playback: model.listening, initialMode: model.readerSurfaceMode, opensContents: model.listeningOpensContents,
+                    onReturnToShelf: { tab = 0 })
             }
+    }
+    private var miniPlayer: AnyView? {
+        guard model.reader == nil, model.listening.session != nil else { return nil }
+        return AnyView(ListeningMiniPlayer(playback: model.listening,
+            open: { model.showListening() }, contents: { model.showListening(contents: true) },
+            toggle: { Task { await model.toggleListening() } }))
     }
 }

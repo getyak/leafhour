@@ -33,6 +33,7 @@ struct ReaderListeningPanel: View {
     var contentsTarget: ReaderListeningContentsTarget? = nil
     var onRead: (() -> Void)? = nil
     var onContents: (() -> Void)? = nil
+    var onBack: (() -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -238,10 +239,10 @@ struct ReaderListeningPanel: View {
     }
     private var navigationHeader: some View {
         HStack(spacing: 4) {
-            Button(action: returnToReading) {
-                Image(systemName: "chevron.left").font(.system(size: 18, weight: .regular))
+            Button(action: { if let onBack { onBack() } else { returnToReading() } }) {
+                Image(systemName: onBack == nil ? "chevron.left" : "chevron.down").font(.system(size: 18, weight: .regular))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
-            }.accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-return")
+            }.accessibilityLabel(onBack == nil ? "继续读" : "返回书房，保留听书").accessibilityIdentifier("reader-listening-return")
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.book.title).font(.subheadline.weight(.medium)).lineLimit(1)
                 if chapter.title != session.book.title {
@@ -258,6 +259,11 @@ struct ReaderListeningPanel: View {
                 Image(systemName: "ellipsis").font(.system(size: 18))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
             }.accessibilityLabel("听书设置").accessibilityIdentifier("reader-listening-settings")
+            if onBack != nil {
+                Button(action: returnToReading) {
+                    Image(systemName: "book").frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-read")
+            }
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
             .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 10)
             .background(paper).accessibilityElement(children: .contain)

@@ -32,6 +32,7 @@ extension AVAudioSession: ReaderSpeechAudioSession { }
 /// local sentence ranges provide display semantics, never an invented timer.
 @MainActor @Observable
 final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
+    @ObservationIgnored var onPlaybackStarted: (() -> Void)?
     private(set) var playing = false
     private(set) var paused = false
     private(set) var isOutputPlaying = false
@@ -46,6 +47,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private var quickResumeOwnership: (revision: UInt, generation: UInt, audioIntent: UInt)?
     private(set) var position = 0
     private(set) var count = 0
+    var prefersIndependentListeningResume = false
     var following = true
     private(set) var boosting = false
     var speed = 1.0 {
@@ -229,6 +231,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     var layer: String { content?.layer ?? "original" }
     var requestedLayer: String { variant?.rawValue ?? "original" }
     var allowsPositionResume: Bool { !manuallyMoved }
+    var savedSpeed: Double { speedBeforeBoost ?? speed }
     func beginSpeedBoost() {
         guard playing, speedBeforeBoost == nil else { return }
         speedBeforeBoost = speed; boosting = true; speed = min(5, max(2, speed + 0.5))
@@ -240,6 +243,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
     /// Validate a transcript's immutable source before interrupting live audio.
     @discardableResult func seek(_ session: ReaderSession, to location: ReaderSpeechLocation) -> Bool {
+        guard session.packageVerificationError == nil else { return false }
         session.protectOpeningPosition()
         playbackCommandRevision &+= 1
         guard let chapterIndex = session.book.chapters.firstIndex(where: { $0.id == location.chapterID }),
@@ -292,17 +296,24 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         if playing || paused { following = false }
     }
 
-    func start(_ session: ReaderSession, useSavedPosition: Bool = true) {
+    func resumeListening(_ session: ReaderSession) {
+        manuallyMoved = false
+        start(session, independentPosition: true)
+    }
+    func start(_ session: ReaderSession, useSavedPosition: Bool = true, independentPosition: Bool = false) {
+        guard session.packageVerificationError == nil else { stop(); return }
         session.protectOpeningPosition()
         playbackCommandRevision &+= 1
         stop(); self.session = session; bindPresentation(session); message = nil; following = true; markdown = nil
         let anchor = session.currentAnchor
+        let saved = useSavedPosition && !manuallyMoved ? session.state.listeningPosition : nil
         let location = visible.flatMap { $0.chapterID == session.chapter.id && (anchor == nil || $0.passageID == anchor?.passageID) ? $0 : nil }
         switch session.state.preferences.viewMode {
         case .source: variant = nil
         case .translation: variant = session.state.preferences.translationVariant
         case .parallel: variant = location?.layer == session.state.preferences.translationVariant.rawValue ? session.state.preferences.translationVariant : nil
         }
+        if independentPosition, let saved { variant = ReaderTranslationVariant(rawValue: saved.layer) }
         passages = session.book.chapters.enumerated().flatMap { chapter, value in
             value.passages.enumerated().compactMap { passage, item in
                 item.resourcePath == nil && !item.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (chapter, passage) : nil
@@ -322,21 +333,24 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         }
         position = initialPosition
         let readingPosition = position
-        let saved = useSavedPosition && !manuallyMoved ? session.state.listeningPosition : nil
-        if let saved, saved.sourceVersion == session.book.sourceVersion, saved.viewport == anchor,
-           saved.layer == "original" || saved.layer == session.state.preferences.translationVariant.rawValue,
+        if let saved, saved.sourceVersion == session.book.sourceVersion, (independentPosition || saved.viewport == anchor),
+           saved.layer == "original" || (independentPosition && ReaderTranslationVariant(rawValue: saved.layer) != nil) || saved.layer == session.state.preferences.translationVariant.rawValue,
            let resumeIndex = passages.firstIndex(where: { ref in
                let chapter = session.book.chapters[ref.chapter]
                return chapter.id == saved.chapterID && chapter.passages[ref.passage].id == saved.passageID
            }) {
             let previousVariant = variant
-            if session.state.preferences.viewMode == .parallel { variant = ReaderTranslationVariant(rawValue: saved.layer) }
+            if independentPosition || session.state.preferences.viewMode == .parallel { variant = ReaderTranslationVariant(rawValue: saved.layer) }
             position = resumeIndex; content = makeContent()
             if let content, content.layer == saved.layer, content.fingerprint == saved.textFingerprint,
                (0...content.source.utf16.count).contains(saved.utf16Offset) {
                 manuallyMoved = false; speakCurrent(sourceOffset: saved.utf16Offset); return
             }
             variant = previousVariant; position = readingPosition
+        }
+        if independentPosition, saved != nil {
+            message = "上次听书的文字已更新，请在听书页选择新的开始位置。"
+            return
         }
         content = makeContent()
         guard let content else { return }
@@ -346,9 +360,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         speakCurrent(sourceOffset: offset)
     }
     func toggle(_ session: ReaderSession) {
+        guard session.packageVerificationError == nil else { stop(); return }
         playbackCommandRevision &+= 1
         if playing { pause(); return }
-        guard paused, self.session === session else { start(session); return }
+        guard paused, self.session === session else { start(session, independentPosition: prefersIndependentListeningResume); return }
         if voiceChangePending { speakCurrent(sourceOffset: content?.sourceOffset(at: spokenOffset) ?? 0); return }
         do {
             claimAudioSession()
@@ -472,8 +487,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         let position = requestedPosition ?? self.position
         guard let session, passages.indices.contains(position) else { return nil }
         let ref = passages[position], chapter = session.book.chapters[ref.chapter], passage = chapter.passages[ref.passage]
-        let usesMarkdown = session.book.rendersMarkdown && (session.state.preferences.viewMode == .source
-            || !chapter.passages.contains { session.translations[$0.id]?.text(session.state.preferences.translationVariant) != nil })
+        let usesMarkdown = session.book.rendersMarkdown && (variant == nil
+            || !chapter.passages.contains { session.translations[$0.id]?.text(variant ?? session.state.preferences.translationVariant) != nil })
         var layout: MarkdownChapterLayout?
         if usesMarkdown {
             if markdown?.chapter == ref.chapter { layout = markdown?.layout }
@@ -490,6 +505,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             canonicalMarkdownAudio: usesBookAudioEdition && session.book.rendersMarkdown)
     }
     private func speakCurrent(sourceOffset: Int, exactSpokenOffset: Int? = nil, continuing: Bool = false) {
+        guard session?.packageVerificationError == nil else { stop(); return }
         let naturalContinuation = continuing && cloudPlaybackActive && NaturalNarrationVoice.isNatural(voiceID)
         utterance = nil; isOutputPlaying = false
         if !naturalContinuation { outputSynthesizer.stopSpeaking(at: .immediate) }
@@ -546,6 +562,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             prepareNaturalNext()
         } else { outputSynthesizer.speak(value) }
         isOutputPlaying = outputSynthesizer.isOutputPlaying; refreshNowPlaying()
+        onPlaybackStarted?()
     }
     private func prepareNaturalNext() {
         guard cloudPlaybackActive, playing, !paused, let session, let identity = session.book.cloud,

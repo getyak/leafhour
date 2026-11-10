@@ -198,3 +198,12 @@ The seven-day overview publishes validated account/timezone disk data before net
 Conversations use attributed user/assistant bubbles with native selectable text. Long press adds reactions, reply, copy, multiple selection and system sharing. Marking a reaction never starts a model; the next explicit send resolves its saved owner/book/version message targets before passing them to AI. Sharing previews exact selected messages, optionally adds visible neighboring excerpts, and exports a single measured long image in three styles with a QR instead of a printed URL. The generic chat QR opens Leafhour's homepage and never publishes private chat. Accessible complete text remains available. Oversized images fail explicitly with complete-text export retained.
 
 See [design, independent assessments and actual image evidence](../../docs/verification/2026-11-04-ios-experience/README.md). Local simulator evidence, merge, web deployment, TestFlight distribution and physical-device acceptance are separate.
+
+
+## Persistent listening player (November 10)
+
+Listening can return directly to the shelf while keeping the same playback session. A shared bottom player appears above the main tabs, with play/pause, chapter contents and a direct return to the full listening screen. Its full bar can be manually collapsed into a small capsule; the keyboard uses the compact presentation above the composer. Long press the player to end listening.
+
+A cold launch restores a silent “继续听” entry for the current profile and source version. It does not generate or play audio until explicitly requested. Ending listening suppresses this entry across relaunch but retains the exact book checkpoint. Browsing another book does not replace audio, and switching accounts stops the old profile's output. Opening the current audiobook reuses the same session and sync ownership.
+
+See [design](../../docs/superpowers/specs/2026-11-10-global-listening-design.md), [verification](../../docs/verification/2026-11-10-global-listening/README.md) and [0.5.0 release notes](../../docs/releases/ios/0.5.0.md). Synthetic simulator tests, real-account continuity, audible physical-device playback and TestFlight availability are separate evidence.

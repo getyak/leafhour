@@ -16,6 +16,7 @@ struct ReaderListeningProjectionRequest: Sendable {
         let contentRevision: Int
         let savedPosition: ReaderListeningPosition?
         let viewport: ReadingAnchor?
+        let independentResume: Bool
     }
     let key: Key
     let book: LocalBook
@@ -24,15 +25,16 @@ struct ReaderListeningProjectionRequest: Sendable {
 
     @MainActor init(session: ReaderSession, speech: ReaderSpeech, browsingChapterID: String?) {
         let hasPlayback = speech.playing || speech.paused
-        let mayResume = !hasPlayback && browsingChapterID == nil && speech.allowsPositionResume
+        let independent = speech.prefersIndependentListeningResume
+        let mayResume = !hasPlayback && browsingChapterID == nil && (speech.allowsPositionResume || independent)
         key = Key(sessionID: ObjectIdentifier(session), sourceVersion: session.book.sourceVersion,
             chapterIndex: session.chapterIndex,
             requestedChapterID: browsingChapterID ?? (hasPlayback ? speech.chapterID : nil),
-            playbackLayer: hasPlayback ? speech.requestedLayer : nil,
+            playbackLayer: hasPlayback ? speech.requestedLayer : (mayResume && independent ? session.state.listeningPosition?.layer : nil),
             viewMode: session.state.preferences.viewMode, translationVariant: session.state.preferences.translationVariant,
             contentRevision: session.contentRevision,
             savedPosition: mayResume ? session.state.listeningPosition : nil,
-            viewport: mayResume ? session.currentAnchor : nil)
+            viewport: mayResume ? session.currentAnchor : nil, independentResume: independent)
         book = session.book; original = session.original; translations = session.translations
     }
 }
@@ -108,11 +110,12 @@ struct ReaderListeningPreparedChapter: Sendable {
             return book.chapters.firstIndex { $0.id == id }
         }
         var resume: ReaderListeningPosition?
-        if let saved = key.savedPosition, saved.sourceVersion == key.sourceVersion, saved.viewport == key.viewport,
-           saved.layer == "original" || (key.viewMode != .source && saved.layer == key.translationVariant.rawValue),
+        if let saved = key.savedPosition, saved.sourceVersion == key.sourceVersion, (key.independentResume || saved.viewport == key.viewport),
+           saved.layer == "original" || (key.independentResume && ReaderTranslationVariant(rawValue: saved.layer) != nil) || (key.viewMode != .source && saved.layer == key.translationVariant.rawValue),
            let chapterIndex = index(of: saved.chapterID),
            let passage = book.chapters[chapterIndex].passages.first(where: { $0.id == saved.passageID }) {
-            let variant: ReaderTranslationVariant? = key.viewMode == .source || (key.viewMode == .parallel && saved.layer == "original") ? nil : key.translationVariant
+            let variant: ReaderTranslationVariant? = key.independentResume ? ReaderTranslationVariant(rawValue: saved.layer)
+                : key.viewMode == .source || (key.viewMode == .parallel && saved.layer == "original") ? nil : key.translationVariant
             let content = ReaderSpeechContent(chapterID: saved.chapterID, passage: passage, variant: variant, translation: request.translations[passage.id])
             if content.layer == saved.layer, content.fingerprint == saved.textFingerprint,
                (0...content.source.utf16.count).contains(saved.utf16Offset) { resume = saved }
@@ -123,7 +126,8 @@ struct ReaderListeningPreparedChapter: Sendable {
         let targetID = key.requestedChapterID ?? resume?.chapterID
         let chapterIndex = targetID.flatMap { index(of: $0) } ?? key.chapterIndex
         let chapter = book.chapters[chapterIndex]
-        let usesMarkdown = book.rendersMarkdown && (key.viewMode == .source || !chapter.passages.contains { request.translations[$0.id]?.text(key.translationVariant) != nil })
+        let originalLayer = key.playbackLayer.map { $0 == "original" } ?? (key.viewMode == .source)
+        let usesMarkdown = book.rendersMarkdown && (originalLayer || !chapter.passages.contains { request.translations[$0.id]?.text(key.translationVariant) != nil })
         let markdown: MarkdownChapterDocument?
         if usesMarkdown {
             let retained: String?
