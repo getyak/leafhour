@@ -34,6 +34,15 @@ begin
     where d.key='ingestion/queue/v1'
       and (j->>'nextAt')::numeric <= extract(epoch from clock_timestamp())*1000
       and coalesce((d.value->'lease'->>'until')::numeric,0) <= extract(epoch from clock_timestamp())*1000
+  ) and not exists (
+    select 1 from public.reader_documents d,
+    lateral jsonb_array_elements(coalesce(d.value->'jobs','[]'::jsonb)) j
+    where d.key='book-audio/queue/v1' and j->>'status' in ('queued','generating')
+      and coalesce((j->>'retryAt')::numeric,0) <= extract(epoch from clock_timestamp())*1000
+  ) and not exists (
+    select 1 from public.reader_documents d,
+    lateral jsonb_array_elements(coalesce(d.value->'jobs','[]'::jsonb)) j
+    where d.key='book-audio/imports/v1' and coalesce((j->>'retryAt')::numeric,0) <= extract(epoch from clock_timestamp())*1000
   ) then return null; end if;
   select decrypted_secret into origin from vault.decrypted_secrets where name='leafhour_ingestion_origin';
   select decrypted_secret into token from vault.decrypted_secrets where name='leafhour_ingestion_wake';

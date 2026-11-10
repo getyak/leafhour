@@ -1972,6 +1972,8 @@ export default Object.freeze({
   "audio.finished": "You have reached the end. Return to the text when you are ready.",
   "audio.save": "Save changes",
   "audio.previewTitle": "Voice preview",
+  "audio.autoPrepareFirstChapter": "Prepare first-chapter audio after upload",
+  "audio.autoPrepareFirstChapterPolicy": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
   "audio.voiceHint": "Choose and preview voices here when speech is available.",
   "audio.editableScript": "AI script · edit before voicing",
   "audio.loginNotice": "Sign in to prepare audio and save your listening position.",

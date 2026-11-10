@@ -1971,6 +1971,8 @@ export default Object.freeze({
   "audio.finished": "这一段旅程听完了。可以回到原文，停一会儿。",
   "audio.save": "保存修改",
   "audio.previewTitle": "试听声音",
+  "audio.autoPrepareFirstChapter": "上传后自动准备首章音频",
+  "audio.autoPrepareFirstChapterPolicy": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
   "audio.voiceHint": "声音服务就绪后，可以在这里选择与试听。",
   "audio.editableScript": "AI 讲稿 · 可修改后配音",
   "audio.loginNotice": "进入自己的书房后，即可准备声音和保存听读位置。",

@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 import AVFoundation
 import MediaPlayer
 import SwiftUI
@@ -563,6 +564,57 @@ final class ReaderInteractionTests: XCTestCase {
         speech.stop(); _ = await session.flush()
     }
 
+    func testStandardMarkdownAudioUsesTheSameCanonicalTextInParallelWithTranslations() async throws {
+        let imported = try await session(source: "Read the **quiet** orchard. Next sentence.\n\nAnother paragraph.", filename: "standard.md")
+        let owner = "00000000-0000-4000-8000-000000000682"
+        var book = imported.book
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "markdown-standard", contentVersion: "v1", sourceFormat: "md")
+        let session = ReaderSession(book: book, state: imported.state, original: imported.original, directory: imported.directory, library: SpeechStateStoreProbe())
+        var preferences = session.state.preferences; preferences.viewMode = .parallel; session.changePreferences(preferences)
+        let other = try XCTUnwrap(session.chapter.passages.last), passage = try XCTUnwrap(session.chapter.passages.first)
+        session.updateTranslations([other.id: ReadingTranslation(original: other.text, literal: "另一段译文", interpretive: "独立意译")])
+        let bytes = try NaturalSpeechContinuityTests.wave(seconds: 1)
+        let checksum = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let paragraphs = Dictionary(uniqueKeysWithValues: session.chapter.passages.map { ($0.id, $0.text) })
+        let chapterID = session.chapter.id
+        StandardMarkdownAudioProtocol.handler = { request in
+            let path = request.url!.path
+            if path.hasSuffix("/capabilities") { return Data(#"{"speechAvailable":false,"bookAudio":{"available":true,"model":"fixture","voice":"fixture"}}"#.utf8) }
+            if path.hasSuffix("book-audio-preferences") { return Data(#"{"autoPrepareFirstChapter":false}"#.utf8) }
+            if path.hasSuffix("/cancel") { return try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!]) }
+            if path.contains("/clips/") { return bytes }
+            let input = try JSONSerialization.jsonObject(with: StandardMarkdownAudioProtocol.body(request)) as! [String: Any]
+            let id = (input["from"] as! [String: Any])["passageId"] as! String
+            let raw = paragraphs[id]!, plain = MarkdownDocument(source: raw, gfmExtensions: false).text
+            let sourceHash = SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+            let clip: [String: Any] = ["id": "md-clip-" + id, "chapterId": chapterID, "passageId": id, "start": 0, "end": plain.utf16.count,
+                "text": plain, "sourceHash": sourceHash, "textRepresentation": "native-plain-v1", "status": "ready", "mimeType": "audio/wav", "bytes": bytes.count, "sha256": checksum]
+            return try JSONSerialization.data(withJSONObject: ["id": "md-job-" + id, "idempotencyKey": input["idempotencyKey"]!, "editionId": "md-edition", "bookId": "markdown-standard", "contentVersion": "v1",
+                "variant": "original", "targetLanguage": NSNull(), "model": "fixture", "voice": "fixture", "provider": "fixture", "status": "ready", "clips": [clip], "continuation": NSNull()])
+        }
+        defer { StandardMarkdownAudioProtocol.handler = nil }
+        let configuration = URLSessionConfiguration.ephemeral; configuration.protocolClasses = [StandardMarkdownAudioProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://standard-markdown.test")!, credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-md-fixture"), configuration: configuration)
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: SpeechAudioSessionProbe())
+        await speech.prepareNaturalVoices(session, cloud: cloud)
+        speech.start(session)
+        for _ in 0..<100 where speech.highlight == nil && speech.playing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(speech.usesBookAudioEdition)
+        XCTAssertEqual(speech.text, "Read the quiet orchard. Next sentence.\n")
+        XCTAssertNil(speech.message, "The standard edition must be accepted regardless of parallel display mode")
+        XCTAssertNil(speech.spokenWordRange, "A raw parallel transcript must not receive canonical-word offsets")
+        let highlight = try XCTUnwrap(speech.highlight)
+        XCTAssertEqual(highlight.location.utf16Offset, 0)
+        XCTAssertEqual(highlight.wordRange, NSRange(location: 0, length: passage.text.utf16.count), "Highlight only the honest raw-source paragraph")
+        let rawTranscript = ReaderSpeechContent(chapterID: chapterID, passage: passage, variant: nil, translation: nil)
+        XCTAssertEqual(speech.transcriptSentenceRange(for: rawTranscript), NSRange(location: 0, length: rawTranscript.text.utf16.count))
+        speech.stop()
+        preferences.viewMode = .source; session.changePreferences(preferences)
+        speech.start(session, useSavedPosition: false)
+        XCTAssertEqual(speech.text, "Read the quiet orchard. Next sentence.\n", "Switching display mode cannot select another canonical edition")
+        speech.stop(); try await Task.sleep(for: .milliseconds(60)); _ = await session.flush()
+    }
+
     func testMarkdownSpeechReusesTheChaptersCrossParagraphReferenceRendering() async throws {
         let session = try await session(source: "# Heading\n\nRead the [quiet link][target]. Next sentence.\n\n[target]: https://example.invalid\n", filename: "reader.md"), engine = SpeechSynthesizerProbe()
         let passage = try XCTUnwrap(session.chapter.passages.first { $0.text.contains("quiet link") })
@@ -821,4 +873,27 @@ private actor SpeechStateStoreProbe: ReaderStateStore {
         await withCheckedContinuation { pending = $0; started?.fulfill() }
     }
     func complete(_ image: UIImage?) { let continuation = pending; pending = nil; continuation?.resume(returning: image) }
+}
+
+private final class StandardMarkdownAudioProtocol: URLProtocol {
+    static var handler: ((URLRequest) throws -> Data)?
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "standard-markdown.test" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        do {
+            guard let handler = Self.handler else { throw URLError(.cancelled) }
+            let bytes = try handler(request)
+            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: bytes); client?.urlProtocolDidFinishLoading(self)
+        } catch { client?.urlProtocol(self, didFailWithError: error) }
+    }
+    override func stopLoading() { }
+    static func body(_ request: URLRequest) -> Data {
+        if let body = request.httpBody { return body }
+        guard let stream = request.httpBodyStream else { return Data() }
+        stream.open(); defer { stream.close() }
+        var bytes = Data(), buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable { let count = stream.read(&buffer, maxLength: buffer.count); if count <= 0 { break }; bytes.append(contentsOf: buffer.prefix(count)) }
+        return bytes
+    }
 }

@@ -10,7 +10,7 @@ const HOUR=3600000,LEASE=600000;
 
 // One reusable owner slot, <=512 fixed part keys. Staged bytes never become books
 // until the complete immutable package has passed all domain/conflict checks.
-export function createLibraryPortability({library,chat,store,clock=Date.now}){
+export function createLibraryPortability({library,chat,store,clock=Date.now,getBookAudio=()=>null}){
  const key=user=>{if(!user?.id||user.is_anonymous)fail('请先进入自己的书房',401);return 'portability/'+hash(user.id);};
  const partKey=(user,n)=>key(user)+'/parts/'+n;
  const metadata=user=>key(user)+'/operation';
@@ -48,6 +48,7 @@ export function createLibraryPortability({library,chat,store,clock=Date.now}){
    const target=finalById.get(entry.book.bookId);
    if(entry.chat)try{await chat.validateHistory(user,target,entry.chat,finalBooks);}catch(error){if([400,409].includes(error.status))fail('备份对话引用与目标保留的原文或译文冲突，未开始恢复',409);throw error;}
    if(Object.hasOwn(entry,'readerAnnotations'))await chat.annotations.validateArchive(user,target,entry.readerAnnotations);
+   if(Object.hasOwn(entry,'bookEditions')){const audio=getBookAudio();if(!audio)fail('此实例暂未开启书籍声音，尚未恢复备份。',503);await audio.validateBookBackup(user,target.bookId,entry.bookEditions,{book:target});}
   }
   for(const original of originals){const book=books.find(book=>book.bookId===original.bookId);if(book.visibility==='public'||!hasOriginalSourceVersion(book))fail('备份原文件无法对应自己的来源版本');let existing;try{existing=await library.getBook(user,book.bookId);}catch(error){if(error.status!==404)throw error;}if(existing&&(existing.visibility!=='private'||existing.source.sha256!==book.source.sha256))fail('备份原文件与目标书籍的来源冲突，未开始恢复',409);}
   return summary;
@@ -59,23 +60,24 @@ export function createLibraryPortability({library,chat,store,clock=Date.now}){
   // All archives/history are checked again before any of them is restored.
   // Concurrent later mutations still recheck in each domain CAS; this is not
   // a transaction across books or records and never claims a global rollback.
-  try{for(const entry of backup.books){const target=appliedById.get(entry.book.bookId);if(entry.chat)await chat.validateHistory(user,target,entry.chat,appliedBooks);if(Object.hasOwn(entry,'readerAnnotations'))await chat.annotations.validateArchive(user,target,entry.readerAnnotations);}}
+  try{for(const entry of backup.books){const target=appliedById.get(entry.book.bookId);if(entry.chat)await chat.validateHistory(user,target,entry.chat,appliedBooks);if(Object.hasOwn(entry,'readerAnnotations'))await chat.annotations.validateArchive(user,target,entry.readerAnnotations);if(Object.hasOwn(entry,'bookEditions'))await getBookAudio().validateBookBackup(user,target.bookId,entry.bookEditions,{book:target});}}
   catch(error){if([400,409,413].includes(error.status))fail('目标内容在恢复期间发生变化，恢复未完成；书籍或记录可能已恢复，对话和批注尚未写入。请核对后重新恢复。',409);throw error;}
-  for(const entry of backup.books){const target=appliedById.get(entry.book.bookId);if(entry.chat)await chat.restoreHistory(user,target,entry.chat,appliedBooks);if(Object.hasOwn(entry,'readerAnnotations'))await chat.annotations.restoreArchive(user,target,entry.readerAnnotations);}
+  for(const entry of backup.books){const target=appliedById.get(entry.book.bookId);if(entry.chat)await chat.restoreHistory(user,target,entry.chat,appliedBooks);if(Object.hasOwn(entry,'readerAnnotations'))await chat.annotations.restoreArchive(user,target,entry.readerAnnotations);if(Object.hasOwn(entry,'bookEditions'))await getBookAudio().restoreBook(user,target.bookId,entry.bookEditions);}
   for(const original of originals)await library.restoreOriginal(user,original.bookId,Buffer.from(original.bytes.buffer,original.bytes.byteOffset,original.bytes.byteLength));
   return {restored:backup.books.length,originals:originals.length};
  }
  async function validateRestore(user,backup){return preflight(user,backup);}
  async function restoreLibrary(user,backup){await preflight(user,backup);return apply(user,backup);}
- async function enrichedEntry(user,id){
+ async function enrichedEntry(user,id,{includeAudio=false}={}){
   const entry=await library.exportBookEntry(user,id),archive=await chat.annotations.exportArchive(user,id);
   // Fail if source changed between reads instead of emitting an invalid backup.
   const readerAnnotations=validateAnnotationArchive(archive,entry.book,{historical:true});
-  const value=portableExportContent({...entry,chat:await chat.exportHistory(user,id),readerAnnotations});assertPortableContent(value);return value;
+  const audio=includeAudio?getBookAudio():null,exportedAudio=audio?await audio.exportBook(user,id,{includeAudio:true}):null,bookEditions=exportedAudio?.editions.length?exportedAudio:null;
+  const value=portableExportContent({...entry,chat:await chat.exportHistory(user,id),readerAnnotations,...(bookEditions?{bookEditions}:{})});assertPortableContent(value);return value;
  }
- async function exportLibrary(user){
+ async function exportLibrary(user,{includeAudio=false}={}){
   const backup=await library.exportLibrary(user);
-  const books=[];for(const entry of backup.books)books.push(await enrichedEntry(user,entry.book.bookId));
+  const books=[];for(const entry of backup.books)books.push(await enrichedEntry(user,entry.book.bookId,{includeAudio}));
   const value=portableExportContent({...backup,books});assertPortableContent(value);return value;
  }
  async function commit(user,id){

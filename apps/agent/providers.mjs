@@ -13,6 +13,7 @@ import {createPersonGenerator} from '../../harness/person-generator.mjs';
 import {createReaderChatGenerator,createReaderAnnotationGenerator} from '../../server/reader-chat-generator.mjs';
 import {createTranslator} from '../../server/translation.mjs';
 import {createDeepSeekGiftQuoteGenerator} from '../../server/gift-quote.mjs';
+import {createBookAudioProvider} from '../../server/book-audio-provider.mjs';
 import {createSpeechProvider} from '../../server/audio-provider.mjs';
 import {createDialogueGenerator} from '../../server/dialogue-generator.mjs';
 import {createGuideGenerator} from '../../server/listening-guide-generator.mjs';
@@ -31,6 +32,7 @@ export function createAgentProviders({env=process.env}={}){
   Object.assign(handlers,{chat:createReaderChatGenerator({env}),annotation:createReaderAnnotationGenerator({env}),companion:createCompanionGenerator({env}),introduction:createIntroductionGenerator({env}),'reading-guide':createReadingGuideGenerator({env}),notebook:createNotebookGenerator({env}),person:createPersonGenerator({env}),'gift-quote':createDeepSeekGiftQuoteGenerator({env}),dialogue:createDialogueGenerator({env}),'listening-guide':createGuideGenerator({env})});
   const translate=createTranslator(env);handlers.translation=job=>translate(job.context,{signal:job.signal});
  }
+ const bookSpeech=createBookAudioProvider({env});if(bookSpeech.available)handlers['book-speech']=job=>{if(job.operation==='reconcile')return bookSpeech.reconcile(job);if(job.operation===undefined||job.operation==='synthesize')return bookSpeech.synthesize(job);throw Object.assign(Error('invalid_book_speech_operation'),{status:400});};
  const speech=createSpeechProvider({env});if(speech.available)handlers.speech=job=>speech.synthesize(job);
  const cover=createCoverGenerator(env);if(cover)handlers.cover=job=>cover(job.book);
  const ocr=createPaddleProvider({env});if(ocr){handlers['ocr-submit']=job=>ocr.submit(job.bytes,job.options);handlers['ocr-recover']=job=>ocr.recover(job.batchId);handlers['ocr-status']=job=>ocr.status(job.handle);handlers['ocr-result']=job=>ocr.result(job.handle);}

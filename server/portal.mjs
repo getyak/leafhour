@@ -29,6 +29,12 @@ import {fail,MAX_FILE_BYTES} from './document-import.mjs';
 import {documentByteLimit} from '../app/import-limits.mjs';
 import {audioHash} from './audio-content.mjs';
 import {createAudioStore} from './audio-store.mjs';
+import {createBookAudioService} from './book-audio-service.mjs';
+import {createBookAudioStorage} from './book-audio-storage.mjs';
+import {createBookAudioProvider} from './book-audio-provider.mjs';
+import {createBookAudioPreferences} from './book-audio-preferences.mjs';
+import {createBookAudioImports} from './book-audio-imports.mjs';
+import {createAudioCatalogLoader} from './catalog-audio-grants.mjs';
 import {createAudioService} from './audio-service.mjs';
 import {createNaturalSpeechProvider} from './natural-speech-provider.mjs';
 import {createDialogueGenerator} from './dialogue-generator.mjs';
@@ -84,7 +90,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const publicCoverPaths=new Set(Object.values(bookCoverArtwork).flatMap(artwork=>[artwork.src,...String(artwork.srcSet||'').split(',').map(source=>source.trim().split(/\s+/)[0])]).map(url=>String(url).split('?')[0]).filter(url=>/^\/book-covers\/[a-z0-9-]+-(320|640)\.webp$/.test(url)));
 const cookieToken=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('marginalia_session='))?.slice('marginalia_session='.length);
 const jsonBody=async(req,limit=29*1024*1024)=>{if(!req.headers['content-type']?.startsWith('application/json'))throw fail('请使用 JSON 请求',415);if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>limit)throw fail('这次导入内容过大，请分书恢复',413);return req.body;}let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('这次导入内容过大，请分书恢复',413);chunks.push(chunk);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('请求格式不正确');}};
-export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,voiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist')}={}){
+export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist')}={}){
   const webOrigins=new Set(publicOrigin?[publicOrigin]:[]);
   if(!Array.isArray(additionalWebOrigins))throw fail('额外网页来源配置无效',503);
   for(const value of additionalWebOrigins){
@@ -96,7 +102,11 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const statisticsOnly=billing.usagePolicy==='beta';
   const sponsored=(user,feature,execute,maxCostUsd=.015)=>(user?.id&&(billing.enabled||statisticsOnly))?withProviderMeter({ownerId:user?.id,feature,funding:statisticsOnly?'beta':'sponsored',...(!statisticsOnly?{maxCostUsd}:{}),record:facts=>billing.recordProviderCall(facts)},execute):execute();
   const auth=authService||await createEmailAuth({dataDir:path.join(dataDir,'auth'),sendCode:sendCode===undefined?await smtpSender():sendCode});
-  const library=await createLibraryService({statisticsOnly,dataDir:path.join(dataDir,'library'),catalogDir,documentExtractor,documentMetadata,translator:translator===undefined?createTranslator(env):translator,dataStore,coverGenerator:coverGenerator===undefined?createCoverGenerator(env):coverGenerator,schedule});
+  let bookAudio=null,bookAudioPreferences=null,bookAudioImports=null;
+  const library=await createLibraryService({captureBookAudioImport:async(owner,book)=>bookAudioImports?bookAudioImports.capture(owner,book):{eligible:false},onBookImported:async(owner,book)=>{
+    if(!bookAudioImports)return {queued:false,reason:'not_configured'};
+    const result=await bookAudioImports.enqueue(owner,book);if(result.queued)ingestionRunner.tick();return result;
+  },statisticsOnly,dataDir:path.join(dataDir,'library'),catalogDir,documentExtractor,documentMetadata,translator:translator===undefined?createTranslator(env):translator,dataStore,coverGenerator:coverGenerator===undefined?createCoverGenerator(env):coverGenerator,schedule});
   const personSeeds=catalogDir===null?[]:await loadPeopleSeeds();
   const publicBookIds=(await library.list(null)).map(book=>book.bookId);
   const people=createPeopleService({dataDir:path.join(dataDir,'library'),dataStore,seeds:personSeeds,publicBookIds});
@@ -107,11 +117,12 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const peopleGrants=createPeopleGrants({store:people.store,people});
   const provider=paddleProvider===undefined?createPaddleProvider({env}):paddleProvider;
   const ingestionStore=dataStore||createIngestionStorage({dataDir:path.join(dataDir,'ingestion')});
+  bookAudioPreferences=createBookAudioPreferences({store:ingestionStore});
   const observability=createObservability({dataDir:path.join(dataDir,'library'),dataStore,env,schedule});
   const domainOutcome=(user,event,context)=>{const work=observability.event(user,event.name,event.properties,context).catch(()=>false);try{schedule(work);}catch{}};
   const ingestion=createBookIngestion({statisticsOnly,store:ingestionStore,library,provider,documentExtractor,documentMetadata,pdfProcessor,onOutcome:domainOutcome});
   const ingestionUpload=createIngestionUpload({store:ingestionStore,ingestion});
-  const ingestionRunner=createIngestionRunner({store:ingestionStore,ingestion,schedule,env,publicOrigin:dataStore?publicOrigin:null});
+  const ingestionRunner=createIngestionRunner({store:ingestionStore,ingestion,schedule,env,publicOrigin:dataStore?publicOrigin:null,backgroundTick:async()=>{await bookAudioImports?.tick();return bookAudio?.tick();},hasBackgroundWork:async()=>!!(await bookAudioImports?.hasPending()||await bookAudio?.hasPending()),backgroundNextAt:async()=>{const rows=await Promise.all([bookAudioImports?.nextWakeAt(),bookAudio?.nextWakeAt()]);const times=rows.filter(x=>Number.isFinite(x));return times.length?Math.min(...times):null;}});
   const profile=createAccountProfile({dataDir:path.join(dataDir,'library'),dataStore});
   // GET-198 bounded batch: the account UI-language choice lives in its own
   // owner record beside the profile; it never touches reading language/mode.
@@ -139,14 +150,19 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   // One quiet daily companion plan per account; no schedule, model job or
   // generation happens in this process. The external host owns the heartbeat.
   const dailyReading=createDailyReadingService({library,dataDir:path.join(dataDir,'library','daily'),dataStore});
-  const portability=createLibraryPortability({library,chat,store:ingestionStore});
+  const portability=createLibraryPortability({library,chat,store:ingestionStore,getBookAudio:()=>bookAudio});
   const connectors=createMcpConnectors({store:ingestionStore,dataDir:path.join(dataDir,'mcp-connectors'),env});
   const remoteMcp=createRemoteMcp({origin:publicOrigin,dataDir:path.join(dataDir,'mcp'),dataStore,library,auth,annotations:chat.annotations,people,peopleGrants,generation:peopleGeneration});
   let legacyBook=null;
   const audioLibrary={getBook:(owner,id)=>owner?.id==='legacy-local'&&legacyBook?.bookId===id?Promise.resolve(legacyBook):library.getBook(owner,id)};
   const durableAudio=dataStore&&['read','mutate','putBlob','blob'].every(k=>typeof dataStore[k]==='function');
   const audio=durableAudio||allowLocal&&!publicOrigin&&!dataStore?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,speechProvider:speechProvider===undefined?createNaturalSpeechProvider({env}):speechProvider,dialogueGenerator:dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator,schedule,durable:!!durableAudio,env}):null;
-  const audioRoutes=createAudioRoutes({audio,library:audioLibrary,guideGenerator:guideGenerator===undefined?createGuideGenerator({env}):guideGenerator});
+  const audioCatalog=await createAudioCatalogLoader({library,catalogDir});
+  const bookAudioStore=audio?await createBookAudioStorage({dataDir:path.join(dataDir,'book-audio'),dataStore:durableAudio?dataStore:null}):null;
+  const bookAudioBudget=bookAudioStore?await createAudioStore({dataStore:bookAudioStore,statisticsOnly:false}):null;
+  bookAudio=audio?createBookAudioService({recordProviderCall:facts=>billing.recordProviderCall(facts),store:bookAudioStore,reserveGeneration:(ownerId,requestId,options)=>bookAudioBudget.reserveGeneration(ownerId,requestId,options),getBook:audioLibrary.getBook,getCatalogBook:audioCatalog,provider:bookAudioProvider||createBookAudioProvider({env}),schedule:work=>{const waking=Promise.resolve(work).catch(()=>{}).then(()=>ingestionRunner.tick());try{schedule(waking);}catch{}}}):null;
+  bookAudioImports=bookAudio?createBookAudioImports({store:bookAudioStore,service:bookAudio,getBook:audioLibrary.getBook,preferences:bookAudioPreferences}):null;
+  const audioRoutes=createAudioRoutes({audio,bookAudio,library:audioLibrary,guideGenerator:guideGenerator===undefined?createGuideGenerator({env}):guideGenerator});
   async function handleRequest({req,res,url,send,requestState}){
     // Keep the JSON contract for native clients while streaming large histories
     // past the hosted buffered-response envelope. Buffer slices preserve UTF-8.
@@ -193,7 +209,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     for(const file of ['reader-audio.js','reader-audio-bootstrap.mjs','reader-audio-metadata.mjs','audio-state.mjs','listening-guide-state.mjs','action-focus.mjs'])files['/'+file]=file;
     for(const file of ['ui-first-paint-codec.mjs','ui-first-paint-bootstrap.mjs','ui-locale.mjs','ui-locale-codec.mjs','ui-locale-controls.mjs','ui-catalogs/en.mjs','ui-catalogs/zh-Hans.mjs','ui-catalogs/zh-Hant.mjs','ui-catalogs/ja.mjs'])files['/'+file]=file;
     for(const file of ['library-portability.mjs','portable-chat.mjs','chat-guide-context.mjs','chat-reactions.mjs','library-data.mjs','library-data.css','fflate.mjs','fflate-LICENSE.txt'])files['/'+file]=file;
-    files['/document-source.mjs']='document-source.mjs';files['/pdf-ingestion.mjs']='pdf-ingestion.mjs';files['/pdf-onboarding.mjs']='pdf-onboarding.mjs';files['/pdf-onboarding-state.mjs']='pdf-onboarding-state.mjs';files['/book-transfer.mjs']='book-transfer.mjs';files['/book-upload-controller.mjs']='book-upload-controller.mjs';files['/chat-book-upload.mjs']='chat-book-upload.mjs';files['/book-import-shelf.mjs']='book-import-shelf.mjs';
+    files['/book-audio-playback.mjs']='book-audio-playback.mjs';files['/document-source.mjs']='document-source.mjs';files['/pdf-ingestion.mjs']='pdf-ingestion.mjs';files['/pdf-onboarding.mjs']='pdf-onboarding.mjs';files['/pdf-onboarding-state.mjs']='pdf-onboarding-state.mjs';files['/book-transfer.mjs']='book-transfer.mjs';files['/book-upload-controller.mjs']='book-upload-controller.mjs';files['/chat-book-upload.mjs']='chat-book-upload.mjs';files['/book-import-shelf.mjs']='book-import-shelf.mjs';
     files['/source-review']='source-review.html';for(const file of ['source-review.mjs','source-review.css','source-revisions.mjs'])files['/'+file]=file;
     files['/original-download.mjs']='original-download.mjs';files['/reading-book.mjs']='reading-book.mjs';
     // GET-186/190 reader modules: shared entry policy and the conservative
@@ -374,6 +390,12 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(await peopleRuntimeRoutes.handle({req,url,user,body,token,send}))return true;
       if(await peopleRoutes.handle({req,res,url,user,body,send,authorize:async()=>{const active=(await auth.userFor(token))?.id===(user?.id);if(!active&&!res.headersSent)res.setHeader('X-Reader-Session-Changed','1');return active;}}))return true;
       throw fail('找不到这个人物操作。',404);
+    }
+    if(p==='/api/account/book-audio-preferences'){
+      if(!user?.id)throw fail('请先进入自己的书房。',401);
+      if(req.method==='GET')send(200,await bookAudioPreferences.get(user));
+      else if(req.method==='POST'){if(req.headers['x-reader-owner']!==user.id)throw fail('账户已切换，请重新进入书房。',409);send(200,await bookAudioPreferences.set(user,body));}
+      else throw fail('不支持这个请求',405);return true;
     }
     if(p==='/api/auth/session'&&req.method==='GET'){
       const capabilities=auth.capabilities?await auth.capabilities():{email:auth.emailAvailable,providers:{google:false,apple:false},otp:{digits:6,expiresIn:600,retryAfter:60}};
@@ -594,7 +616,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     if(p==='/api/library/restore/start'&&req.method==='POST'){send(201,await portability.start(user,body));return true;}
     const restoreOperation=p.match(/^\/api\/library\/restore\/([a-f0-9-]{36})\/(part|commit|cancel)$/);
     if(restoreOperation&&req.method==='POST'){const [,id,action]=restoreOperation;send(200,await portability[action](user,id,body));return true;}
-    if(p==='/api/library/export'&&req.method==='GET'){res.setHeader('Content-Disposition','attachment; filename="leafhour-library.json"');send(200,await portability.exportLibrary(user));return true;}
+    if(p==='/api/library/export'&&req.method==='GET'){res.setHeader('Content-Disposition','attachment; filename="leafhour-library.json"');await sendChat(200,await portability.exportLibrary(user,{includeAudio:url.searchParams.get('audio')==='1'}));return true;}
     if(p==='/api/library/export/manifest'&&req.method==='GET'){send(200,await library.exportManifest(user));return true;}
     if(p==='/api/library/import'&&req.method==='POST'){send(200,await portability.restoreLibrary(user,body));return true;}
     if(p==='/api/library/validate'&&req.method==='POST'){send(200,await portability.validateRestore(user,body));return true;}
@@ -657,7 +679,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       // Preparing a quotation only stages a private, owner-bound suggestion; it
       // never publishes a link and the sealing endpoint alone creates a gift.
       if(action==='gift-quote'&&req.method==='POST'){send(200,await sponsored(user,'gift-quote',()=>giftQuotes.prepare(user,id)));return true;}
-      if(action?.startsWith('audio/'))return audioRoutes.handle({req,res,url,user,bookId:id,action:action.slice(6),body,send});
+      if(action?.startsWith('audio/'))return audioRoutes.handle({req,res,url,user,bookId:id,action:action.slice(6),body,send:sendChat});
       if(['native-copy','native-copy/part','native-copy/verify'].includes(action)){
         res.setHeader('Cache-Control','private, no-store');
         if(req.method!=='GET')throw fail('不支持这个请求',405);
@@ -807,5 +829,5 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     const requestState={operationId:typeof operation==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operation)?operation:randomUUID(),page:p.startsWith('/api/library/books/')?'reader':p.startsWith('/api/library')?'library':'other',stage:/\/companion(?:\/|$)/.test(p)?'companion':/\/chat(?:\/|$)/.test(p)?'chat':/\/(?:ingestion|pdf-upload|upload)(?:\/|$)/.test(p)?'ingestion':/\/(?:reading|chapters)(?:\/|$)/.test(p)?'reader_load':'request',observabilityRoute:p.startsWith('/api/account/observability')};
     try{return await handleRequest({...context,requestState});}catch(error){queueFault(requestState,error);throw error;}
   }
-  return {handle,observability,library,people,peopleGeneration,peopleGrants,portability,auth,billing,creditGate,profile,uiPreferences,gifts,giftQuotes,audio,audioRoutes,chat,bookIntroductions,readingGuides,dailyReading,ingestionRunner,setLegacyBook:book=>{legacyBook=book;}};
+  return {handle,observability,library,people,peopleGeneration,peopleGrants,portability,auth,billing,creditGate,profile,uiPreferences,gifts,giftQuotes,audio,bookAudio,bookAudioPreferences,bookAudioImports,audioRoutes,chat,bookIntroductions,readingGuides,dailyReading,ingestionRunner,setLegacyBook:book=>{legacyBook=book;}};
 }

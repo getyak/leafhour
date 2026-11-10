@@ -342,9 +342,9 @@ struct ReaderListeningPanel: View {
                         let idle = !hasPlayback && row.id == focusID
                         VStack(alignment: .leading, spacing: 18) {
                         ReaderListeningText(text: row.content.text, preferences: session.state.preferences,
-                            wordRange: current ? speech.spokenWordRange : nil,
+                            wordRange: current && row.content.text == speech.text ? speech.spokenWordRange : nil,
                             active: current || idle,
-                            sentenceRange: current ? row.content.sentence(at: speech.displayOffset) : idle ? row.content.sentence(at: idleOffset(row)) : nil,
+                            sentenceRange: current ? speech.transcriptSentenceRange(for: row.content) : idle ? row.content.sentence(at: idleOffset(row)) : nil,
                             follows: current && speech.playing && followsTranscript && selectedLines.isEmpty && !voiceOver,
                             paragraphHeight: paragraphHeights[row.id], bottomClearance: expandedTrayClearance,
                             followRevision: followRevision,
@@ -506,9 +506,17 @@ struct ReaderListeningPanel: View {
                     ForEach(speech.voices, id: \.identifier) { voice in Text("\(voice.name) · \(voice.language)").tag(voice.identifier) }
                 }
                 if !speech.naturalVoices.isEmpty {
-                    Text("自然朗读需要联网，只准备当前播放片段；系统声音可离线使用。").font(.footnote).foregroundStyle(.secondary)
+                    Text("书籍标准朗读会保存已准备的声音，下载后可离线重听；系统声音可离线使用。").font(.footnote).foregroundStyle(.secondary)
                 } else if let notice = speech.naturalVoiceNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                 Text("播放时长按倍速，逐步加速；松开恢复原速。").font(.footnote).foregroundStyle(.secondary)
+            }
+            if speech.bookAudioPreferenceAvailable {
+                Section {
+                    Toggle("上传后准备首章音频", isOn: Binding(get: { speech.bookAudioAutoPrepareFirstChapter }, set: { speech.setBookAudioAutoPrepareFirstChapter($0) }))
+                        .disabled(speech.bookAudioPreferenceSaving)
+                    Text("首章文字会发送给语音服务，正文可先阅读。").font(.footnote).foregroundStyle(.secondary)
+                    if let notice = speech.bookAudioPreferenceNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
+                }
             }
             Section(hasComparison ? "对照与跟随" : "逐句跟随") {
                 if hasComparison { Toggle("显示段落对照", isOn: Binding(get: { session.state.preferences.listeningShowsComparison }, set: { value in var prefs = session.state.preferences; prefs.listeningShowsComparison = value; session.changePreferences(prefs) })) }
@@ -519,7 +527,7 @@ struct ReaderListeningPanel: View {
                 if hasPlayback { Button("结束听书", systemImage: "stop.fill") { speech.stop(); sheet = nil } }
             }
             Section { Text(NaturalNarrationVoice.isNatural(speech.voiceID)
-                ? "当前播放片段会发送给所选语音服务，需要联网。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。"
+                ? (speech.usesBookAudioEdition ? "首次准备时，当前片段与前方有限内容会发送给语音服务。已下载的声音可离线重听；退出账号会移除此设备的声音副本。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。" : "当前播放片段会发送给所选语音服务，需要联网。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。")
                 : "使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。")
                 .font(.footnote).foregroundStyle(.secondary) }
         }.navigationTitle("声音与语速")

@@ -1,0 +1,890 @@
+[
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "after": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "submit a reading-record backup and lose or reject the import response",
+    "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "after": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "submit a reading-record backup and lose or reject the import response",
+    "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "after": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "submit a reading-record backup and lose or reject the import response",
+    "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "after": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "submit a reading-record backup and lose or reject the import response",
+    "rationale": "The submit stage may fail after the server committed records. The reader pauses stale writes and asks the user to reopen the book before retrying, while preserving the backup. First-chapter audio admission does not establish whether record import committed.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "after": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+    "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "after": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+    "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "after": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+    "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "after": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+    "rationale": "The reader reaches this status only after the import POST succeeded and the refresh stage failed. Preserve the distinction between committed records and a page that could not reload them; keep the backup and avoid a second import or any claim about audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Reading records imported. Duplicate records aren’t added again.",
+    "after": "Reading records imported. Duplicate records aren’t added again.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "finish a record import and load complete current comments and questions",
+    "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "阅读记录已导入，重复记录不会再次添加。",
+    "after": "阅读记录已导入，重复记录不会再次添加。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "finish a record import and load complete current comments and questions",
+    "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "after": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "finish a record import and load complete current comments and questions",
+    "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "after": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "finish a record import and load complete current comments and questions",
+    "rationale": "The reader announces success only after a complete refresh. The library restore merges stable record IDs rather than duplicating them; appearance and position restoration remain conditional. New audio assets and chapter intents do not turn this records receipt into an audio completion receipt.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "This backup couldn’t be imported. Check the file and try again.",
+    "after": "This backup couldn’t be imported. Check the file and try again.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+    "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "这份备份暂时无法导入，请检查文件后重试。",
+    "after": "这份备份暂时无法导入，请检查文件后重试。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+    "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "after": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+    "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "after": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader settings import status",
+    "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+    "rationale": "The validation-stage failure occurs before any records import request. Preserve the file-check and retry instruction without calling an uncertain submitted import a confirmed failure or implying any audio-generation result.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ]
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Literal and interpretive translations are available.",
+    "after": "Literal and interpretive translations are available.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+    "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "已有直译与意译。",
+    "after": "已有直译与意译。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+    "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "已有直譯與意譯。",
+    "after": "已有直譯與意譯。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+    "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "直訳と意訳があります。",
+    "after": "直訳と意訳があります。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "open an existing translation pair or reveal a saved returned pair for the selected passage",
+    "rationale": "A complete literal and interpretive pair establishes availability, regardless of draft or reviewed state. The source/version/language checks and saved overlay remain separate from narration. Preserve neutral availability without claiming human review, translation quality or book-audio readiness.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The earlier passage’s translations are saved.",
+    "after": "The earlier passage’s translations are saved.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "receive a saved translation result after the selected passage has changed",
+    "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "先前段落的译文已保存。",
+    "after": "先前段落的译文已保存。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "receive a saved translation result after the selected passage has changed",
+    "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "先前段落的譯文已保存。",
+    "after": "先前段落的譯文已保存。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "receive a saved translation result after the selected passage has changed",
+    "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先ほどの段落の訳文を保存しました。",
+    "after": "先ほどの段落の訳文を保存しました。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader translation live region",
+    "trigger": "receive a saved translation result after the selected passage has changed",
+    "rationale": "The saved result still belongs to its original source passage when selection moves elsewhere. The reader keeps the current passage and announces the earlier result; preserve neutral saved-state wording without claiming draft status, human review or audio completion.",
+    "localeCheck": "Checked the exact locale wording against the retained import or translation outcome; no locale text changed.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "A-F source-context renewal only; wording is unchanged.",
+    "sourceInspection": [
+      "app/reader.js",
+      "app/reader-translation.js",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent checkbox",
+    "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+    "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+    "localeCheck": "English label and consequence wording retain explicit user choice and the first-chapter scope.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue label; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent checkbox",
+    "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+    "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+    "localeCheck": "逐句复查简体中文，保留用户选择、首章文字外发及正文可读的条件；未扩大至旧书批量制作。",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue label; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent checkbox",
+    "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+    "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+    "localeCheck": "逐句複查繁體中文，保留使用者選擇、首章文字外傳及正文可讀的條件；未擴大至舊書批次製作。",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue label; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent checkbox",
+    "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+    "rationale": "The account choice defaults to false and the checkbox waits for the confirmed account value. Only a newly visible private book captures enabled consent at publication, storing its pending chapter intent with the shelf entry. Saving the switch does not arm or batch-generate existing unmarked books. A lost handoff is retried only for that captured intent during a later authorized open or list, with bounded work and a current-consent check.",
+    "localeCheck": "日本語の選択ラベルと説明を確認。保存済みの選択、新規アップロードの第1章、音声サービスへの送信、本文の閲覧を区別し、既存の本の一括生成や人手の承認を意味させない。",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue label; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent explanation",
+    "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+    "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+    "localeCheck": "English label and consequence wording retain explicit user choice and the first-chapter scope.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue explanation; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent explanation",
+    "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+    "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+    "localeCheck": "逐句复查简体中文，保留用户选择、首章文字外发及正文可读的条件；未扩大至旧书批量制作。",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue explanation; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent explanation",
+    "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+    "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+    "localeCheck": "逐句複查繁體中文，保留使用者選擇、首章文字外傳及正文可讀的條件；未擴大至舊書批次製作。",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue explanation; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "reader voice settings first-chapter consent explanation",
+    "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+    "rationale": "The explanation discloses first-chapter text sent to a speech provider under the explicit saved choice. Only a new private-book publication captures eligibility. The outbox keeps readable text independent of a failed or stalled enqueue; a later current-account get or list repairs only previously captured intents, at most two per list. Enabling the switch later, or reimporting an existing unmarked book, does not bulk-arm old books.",
+    "localeCheck": "日本語の選択ラベルと説明を確認。保存済みの選択、新規アップロードの第1章、音声サービスへの送信、本文の閲覧を区別し、既存の本の一括生成や人手の承認を意味させない。",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "First agent review of this delivered catalogue explanation; no wording change.",
+    "sourceInspection": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "Preference storage defaults off; an explicit save only changes the account boolean.",
+      "Only newly visible private source publication captures enabled consent and atomically stores an eligible chapter outbox intent with its shelf row.",
+      "A current-account get retries only its own captured pending intent; list repairs at most two due intents. Capture and handoff have bounded timeouts, so an unavailable or stalled queue does not revoke readable source.",
+      "Consent is checked again before enqueue and worker preparation. No captured marker means no repair; enabling later or reimporting an existing unmarked book does not arm old books."
+    ]
+  }
+]

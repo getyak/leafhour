@@ -38,8 +38,8 @@ public struct MarkdownDocument: Sendable {
     public let tables: [Table]
     private let sourceOffsets: [Int]
 
-    public init(source: String) {
-        var builder = Builder(source: source)
+    public init(source: String, gfmExtensions: Bool = true) {
+        var builder = Builder(source: source, gfmExtensions: gfmExtensions)
         builder.parse()
         text = builder.text; runs = builder.runs; tables = builder.tables; sourceOffsets = builder.sourceOffsets
     }
@@ -58,6 +58,7 @@ public struct MarkdownDocument: Sendable {
 
     private struct Builder {
         let source: String
+        let gfmExtensions: Bool
         let sourceText: NSString
         let lines: [String]
         let lineOffsets: [Int]
@@ -66,8 +67,8 @@ public struct MarkdownDocument: Sendable {
         var tables: [Table] = []
         var activeTable: Int?
         var sourceOffsets: [Int] = []
-        init(source: String) {
-            self.source = source; sourceText = source as NSString
+        init(source: String, gfmExtensions: Bool) {
+            self.source = source; self.gfmExtensions = gfmExtensions; sourceText = source as NSString
             lines = source.components(separatedBy: "\n")
             var offset = 0, offsets: [Int] = []
             for line in lines { offsets.append(offset); offset += line.utf16.count + 1 }
@@ -77,7 +78,7 @@ public struct MarkdownDocument: Sendable {
             _ = MarkdownDocument.registered
             guard let parser = cmark_parser_new(CMARK_OPT_DEFAULT | CMARK_OPT_VALIDATE_UTF8) else { finish(); return }
             defer { cmark_parser_free(parser) }
-            for name in ["table", "strikethrough", "autolink", "tasklist"] {
+            for name in gfmExtensions ? ["table", "strikethrough", "autolink", "tasklist"] : [] {
                 name.withCString { if let ext = cmark_find_syntax_extension($0) { cmark_parser_attach_syntax_extension(parser, ext) } }
             }
             source.withCString { cmark_parser_feed(parser, $0, source.utf8.count) }

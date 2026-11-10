@@ -31,7 +31,7 @@ struct ReaderSpeechContent {
     private let documentStart: Int
     private let sourceStart: Int
 
-    init(chapterID: String, passage: Passage, variant: ReaderTranslationVariant?, translation: ReadingTranslation?, markdown: MarkdownChapterLayout? = nil, markdownDocument: MarkdownChapterDocument? = nil, passageIndex: Int = 0) {
+    init(chapterID: String, passage: Passage, variant: ReaderTranslationVariant?, translation: ReadingTranslation?, markdown: MarkdownChapterLayout? = nil, markdownDocument: MarkdownChapterDocument? = nil, passageIndex: Int = 0, canonicalMarkdownAudio: Bool = false) {
         self.chapterID = chapterID; passageID = passage.id
         if !passage.heading, let variant, let translation, translation.original == passage.text, let translated = translation.text(variant) {
             layer = variant.rawValue; source = translated; text = translated
@@ -40,7 +40,12 @@ struct ReaderSpeechContent {
             layer = "original"; source = passage.text
             let parsed = markdownDocument?.document ?? markdown?.document
             let ranges = markdownDocument?.sourceRanges ?? markdown?.sourceRanges
-            if let parsed, let ranges, ranges.indices.contains(passageIndex) {
+            if canonicalMarkdownAudio {
+                // Standard editions canonicalize each immutable passage, not
+                // the current display mode or its chapter-wide translation UI.
+                let audio = MarkdownDocument(source: passage.text, gfmExtensions: false)
+                text = audio.text; document = audio; documentStart = 0; sourceStart = 0
+            } else if let parsed, let ranges, ranges.indices.contains(passageIndex) {
                 let raw = ranges[passageIndex]
                 let start = parsed.displayedUTF16Offset(forSourceUTF16Offset: raw.location)
                 let end = parsed.displayedUTF16Offset(forSourceUTF16Offset: NSMaxRange(raw))

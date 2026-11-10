@@ -1,0 +1,50 @@
+{
+  "updatedAt": "2026-11-10T04:14:37.558Z",
+  "provider": "elevenlabs",
+  "model": "eleven_v4",
+  "reason": "quota_exceeded",
+  "complete": [
+    {
+      "bookId": "gutenberg-alice",
+      "ready": 31,
+      "total": 31,
+      "durationSeconds": 732.4995918367418
+    },
+    {
+      "bookId": "gutenberg-meditations",
+      "ready": 27,
+      "total": 27,
+      "durationSeconds": 1425.1624489796072
+    },
+    {
+      "bookId": "gutenberg-flatland",
+      "ready": 9,
+      "total": 9,
+      "durationSeconds": 247.37959183673712
+    },
+    {
+      "bookId": "gutenberg-frankenstein",
+      "ready": 13,
+      "total": 13,
+      "durationSeconds": 442.1224489795965
+    }
+  ],
+  "incomplete": {
+    "bookId": "gutenberg-walden",
+    "ready": 58,
+    "total": 199,
+    "reason": "provider_quota_exceeded"
+  },
+  "singleBlockRetry": {
+    "explicitlyConfirmed": true,
+    "submittedOnce": true,
+    "outcome": "provider_rejected_quota_exceeded",
+    "originalUncertaintyRetained": true
+  },
+  "hostedWake": {
+    "queuePredicateApplied": true,
+    "importsPredicateApplied": true,
+    "existingCronCount": 1
+  },
+  "productionApplicationUpdated": false
+}
