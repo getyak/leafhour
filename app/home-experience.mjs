@@ -13,25 +13,14 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  if(!root||root.hidden||!stage||!win)return ()=>{};
  const cleanups=[],demo=root.querySelector('.web-reader-demo'),preference=win.matchMedia('(prefers-reduced-motion: reduce)');
  let engaged=false;
- let disposed=false,visible=true,motion=null,scene=null,loading=false,generation=0,utterance=null;
+ let disposed=false,visible=true,motion=null,scene=null,loading=false,generation=0;
  const listen=(target,type,fn,options)=>{target.addEventListener(type,fn,options);cleanups.push(()=>target.removeEventListener(type,fn,options));};
  for(const button of demo.querySelectorAll('[data-demo-mode]'))listen(button,'click',()=>selectDemoMode(demo,button.dataset.demoMode));
  listen(demo.querySelector('[data-demo-return]'),'click',()=>{selectDemoMode(demo,'read');demo.querySelector('[data-demo-mode="read"]').focus({preventScroll:true});});
- const voice=root.querySelector('[data-voice-preview]'),label=voice.querySelector('[data-voice-label]'),status=root.querySelector('[data-voice-status]'),idleStatus=status.textContent;
- const finishVoice=()=>{utterance=null;voice.setAttribute('aria-pressed','false');label.textContent=voice.dataset.playLabel;};
- const stopVoice=()=>{if(utterance){utterance.onend=null;utterance.onerror=null;win.speechSynthesis?.cancel();finishVoice();}};
- listen(voice,'click',()=>{
-  if(utterance){stopVoice();return;}
-  if(!win.speechSynthesis||!win.SpeechSynthesisUtterance){status.textContent=status.dataset.unavailable;return;}
-  try{
-   utterance=new win.SpeechSynthesisUtterance('Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do.');
-   utterance.lang='en-US';utterance.rate=.88;
-   const playing=utterance;
-   utterance.onend=()=>{if(utterance===playing)finishVoice();};utterance.onerror=event=>{if(utterance!==playing)return;if(!['canceled','interrupted'].includes(event.error))status.textContent=status.dataset.unavailable;finishVoice();};
-   voice.setAttribute('aria-pressed','true');label.textContent=voice.dataset.stopLabel;status.textContent=idleStatus;
-   win.speechSynthesis.speak(utterance);
-  }catch{status.textContent=status.dataset.unavailable;finishVoice();}
- });
+ // Native controls remain usable without JavaScript. The recording is a saved
+ // public excerpt: loading the homepage never submits text to a speech service.
+ const audio=root.querySelector('[data-home-audio]');
+ const stopPreview=()=>audio?.pause();
  const stopEffects=()=>{generation++;motion?.revert();motion=null;scene?.dispose();scene=null;};
  async function startEffects(){
   if(disposed||root.hidden||doc.hidden||!visible||preference.matches||win.navigator.connection?.saveData||loading||motion||!engaged)return;
@@ -59,13 +48,13 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  }
  let observer=null;
  if(win.IntersectionObserver){observer=new win.IntersectionObserver(entries=>{visible=entries.some(row=>row.isIntersecting);if(visible)startEffects();},{rootMargin:'150px'});observer.observe(stage);cleanups.push(()=>observer.disconnect());}
- const update=()=>{stopEffects();if(!doc.hidden&&!root.hidden)startEffects();else stopVoice();};
- listen(preference,'change',update);listen(doc,'visibilitychange',update);listen(win,'pagehide',()=>{stopEffects();stopVoice();});listen(win,'pageshow',()=>startEffects());
+ const update=()=>{stopEffects();if(!doc.hidden&&!root.hidden)startEffects();else stopPreview();};
+ listen(preference,'change',update);listen(doc,'visibilitychange',update);listen(win,'pagehide',()=>{stopEffects();stopPreview();});listen(win,'pageshow',()=>startEffects());
  let mutation=null;
- if(win.MutationObserver){mutation=new win.MutationObserver(()=>{if(root.hidden||!root.contains(stage)){stopEffects();stopVoice();}else startEffects();});mutation.observe(root,{attributes:true,attributeFilter:['hidden'],childList:true});cleanups.push(()=>mutation.disconnect());}
+ if(win.MutationObserver){mutation=new win.MutationObserver(()=>{if(root.hidden||!root.contains(stage)){stopEffects();stopPreview();}else startEffects();});mutation.observe(root,{attributes:true,attributeFilter:['hidden'],childList:true});cleanups.push(()=>mutation.disconnect());}
  const engage=()=>{engaged=true;startEffects();};
  listen(win,'scroll',engage,{passive:true});listen(stage,'pointerdown',engage,{passive:true});listen(stage,'focusin',engage);
- return ()=>{if(disposed)return;disposed=true;stopEffects();stopVoice();for(const cleanup of cleanups)cleanup();};
+ return ()=>{if(disposed)return;disposed=true;stopEffects();stopPreview();for(const cleanup of cleanups)cleanup();};
 }
 
 function createPaperScene({THREE:T,canvas,context,win}){

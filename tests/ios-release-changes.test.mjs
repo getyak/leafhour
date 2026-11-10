@@ -75,6 +75,16 @@ test('the host CI area selector is not an archive input or a directory-wide CI e
   }
 });
 
+test('public software export inventory and local home preview do not create a new native archive',async()=>{
+ for(const host of ['release-files.json','tools/preview-homepage.mjs','tools/check-public-build.mjs']){
+  assert.equal((await classify([file(host)])).releaseRelevant,false,host);
+  for(const native of ['apps/ios/Leafhour/ReaderScreen.swift','apps/ios/release.json','scripts/ios/archive.sh','.github/workflows/release-ios.yml','package-lock.json']){
+   assert.equal((await classify([file(host),file(native)])).releaseRelevant,true,native);
+   assert.equal((await classify([file(host,{status:'renamed',previous_filename:native})])).releaseRelevant,true,native+' rename');
+  }
+ }
+});
+
 test('renames cannot hide a native input behind a test filename or the reverse',async t=>{
   for(const [from,to] of [
     ['apps/ios/Leafhour/ReaderScreen.swift','apps/ios/LeafhourUITests/ReaderScreen.swift'],

@@ -48,25 +48,25 @@ test('public delivery keeps marketing independent while the private entry retain
  for(const img of marketing.matchAll(/<img\b[^>]*>/g))assert.match(img[0],/loading="lazy"/);
 });
 
-test('stopping and replaying voice cannot let an old callback clear the new preview',async()=>{
+test('native recorded preview pauses on hide, departure and disposal without invoking device speech',async()=>{
  const {mountHomeExperience}=await import('../app/home-experience.mjs');
  const node=()=>Object.assign(new EventTarget(),{dataset:{},attributes:{},setAttribute(key,value){this.attributes[key]=value;}});
- const root=node(),stage=node(),voice=node(),label={textContent:''},status={textContent:'Voice preview',dataset:{unavailable:'Unavailable'}};
- voice.dataset={playLabel:'Play',stopLabel:'Stop'};voice.querySelector=()=>label;
+ const root=node(),stage=node();let paused=0;
+ const audio={pause(){paused++;}};
+ const oldVoice=node();oldVoice.querySelector=()=>({textContent:''});
  const buttons=['read','translate','ask'].map(mode=>Object.assign(node(),{dataset:{demoMode:mode}}));const back=node();
  const demo={querySelectorAll:()=>buttons,querySelector:()=>back};
- const nodes={'#product-stage':stage,'.web-reader-demo':demo,'[data-voice-preview]':voice,'[data-voice-status]':status};root.querySelector=s=>nodes[s];root.contains=()=>true;
+ const nodes={'#product-stage':stage,'.web-reader-demo':demo,'[data-home-audio]':audio,'[data-voice-preview]':oldVoice,'[data-voice-status]':{textContent:'Old device voice'}};root.querySelector=s=>nodes[s];root.contains=()=>true;
  const doc=new EventTarget();doc.hidden=false;root.ownerDocument=doc;
- const win=new EventTarget(),media=new EventTarget(),spoken=[];let canceled=0;media.matches=true;
- Object.assign(win,{matchMedia:()=>media,navigator:{connection:{saveData:true}},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{speak(value){spoken.push(value);},cancel(){canceled++;spoken.at(-1).onerror?.({error:'canceled'});}}});
+ const win=new EventTarget(),media=new EventTarget();media.matches=true;
+ Object.assign(win,{matchMedia:()=>media,navigator:{connection:{saveData:true}}});
  const dispose=mountHomeExperience(root,win);
- voice.dispatchEvent(new Event('click'));const oldError=spoken[0].onerror;
- assert.equal(voice.attributes['aria-pressed'],'true');
- voice.dispatchEvent(new Event('click'));assert.equal(canceled,1);assert.equal(status.textContent,'Voice preview');
- voice.dispatchEvent(new Event('click'));oldError({error:'network'});
- assert.equal(voice.attributes['aria-pressed'],'true');assert.equal(label.textContent,'Stop');
- doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(canceled,2);assert.equal(voice.attributes['aria-pressed'],'false');
- dispose();
+ assert.equal(paused,0);
+ doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(paused,1);
+ doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(paused,1);
+ win.dispatchEvent(new Event('pagehide'));assert.equal(paused,2);
+ dispose();assert.equal(paused,3);
+ doc.dispatchEvent(new Event('visibilitychange'));win.dispatchEvent(new Event('pagehide'));assert.equal(paused,3);
 });
 
 test('public CJK fallback also covers translations revealed by the sample controls',async()=>{

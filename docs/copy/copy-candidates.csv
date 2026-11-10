@@ -2434,8 +2434,60 @@ candidate:app/home-experience-copy.mjs:277:5,js-cjk-literal,app/home-experience-
 candidate:app/home-experience-copy.mjs:280:5,js-cjk-literal,app/home-experience-copy.mjs,280,,unknown,reviewable,,iOS 真实界面：公版样书听读
 candidate:app/home-experience-copy.mjs:282:5,js-cjk-literal,app/home-experience-copy.mjs,282,,unknown,reviewable,,iOS 真實介面：公版樣書聽讀
 candidate:app/home-experience-copy.mjs:283:5,js-cjk-literal,app/home-experience-copy.mjs,283,,unknown,reviewable,,iOS の実画面：公開作品を聴く
-candidate:app/home-experience.mjs:21:74,js-attribute,app/home-experience.mjs,21,aria-pressed,unknown,reviewable,,false
-candidate:app/home-experience.mjs:31:38,js-attribute,app/home-experience.mjs,31,aria-pressed,unknown,reviewable,,true
+candidate:app/home-experience-copy.mjs:286:4,js-cjk-literal,app/home-experience-copy.mjs,286,,unknown,reviewable,,先听一段
+candidate:app/home-experience-copy.mjs:286:35,js-cjk-literal,app/home-experience-copy.mjs,286,,unknown,reviewable,,先聽一段
+candidate:app/home-experience-copy.mjs:286:43,js-cjk-literal,app/home-experience-copy.mjs,286,,unknown,reviewable,,一節を聴く
+candidate:app/home-experience-copy.mjs:287:4,js-cjk-literal,app/home-experience-copy.mjs,287,,unknown,reviewable,,听一段 Alice
+candidate:app/home-experience-copy.mjs:287:36,js-cjk-literal,app/home-experience-copy.mjs,287,,unknown,reviewable,,聽一段 Alice
+candidate:app/home-experience-copy.mjs:287:49,js-cjk-literal,app/home-experience-copy.mjs,287,,unknown,reviewable,,アリスを聴く
+candidate:app/home-experience-copy.mjs:288:4,js-cjk-literal,app/home-experience-copy.mjs,288,,unknown,reviewable,,已准备的英文原文录音。
+candidate:app/home-experience-copy.mjs:288:68,js-cjk-literal,app/home-experience-copy.mjs,288,,unknown,reviewable,,已準備的英文原文錄音。
+candidate:app/home-experience-copy.mjs:288:83,js-cjk-literal,app/home-experience-copy.mjs,288,,unknown,reviewable,,用意済みの英語原文の音声です。
+candidate:app/home-experience-copy.mjs:289:4,js-cjk-literal,app/home-experience-copy.mjs,289,,unknown,reviewable,,读一会儿，也听一会儿。
+candidate:app/home-experience-copy.mjs:289:54,js-cjk-literal,app/home-experience-copy.mjs,289,,unknown,reviewable,,讀一會兒，也聽一會兒。
+candidate:app/home-experience-copy.mjs:289:69,js-cjk-literal,app/home-experience-copy.mjs,289,,unknown,reviewable,,読んだり、聴いたり。
+candidate:app/home-experience-copy.mjs:290:4,js-cjk-literal,app/home-experience-copy.mjs,290,,unknown,reviewable,,从这一页，<br>接着听下去。
+candidate:app/home-experience-copy.mjs:290:66,js-cjk-literal,app/home-experience-copy.mjs,290,,unknown,reviewable,,從這一頁，<br>接著聽下去。
+candidate:app/home-experience-copy.mjs:290:85,js-cjk-literal,app/home-experience-copy.mjs,290,,unknown,reviewable,,この一節から、<br>耳で読みつづける。
+candidate:app/home-experience-copy.mjs:291:4,js-cjk-literal,app/home-experience-copy.mjs,291,,unknown,reviewable,,在 Web 或 iPhone，从正在读的段落换成听读。后面的内容会提前准备，已生成的音频保存下来，回来可以再听。
+candidate:app/home-experience-copy.mjs:291:212,js-cjk-literal,app/home-experience-copy.mjs,291,,unknown,reviewable,,在 Web 或 iPhone，從正在讀的段落換成聽讀。後面的內容會提前準備，已生成的音訊保存下來，回來可以再聽。
+candidate:app/home-experience-copy.mjs:291:272,js-cjk-literal,app/home-experience-copy.mjs,291,,unknown,reviewable,,Web でも iPhone でも、読んでいる一節から音声に切り替えられます。先の文章は再生中に準備し、できた音声は保存して、また聴けます。
+candidate:app/home-experience-copy.mjs:292:4,js-cjk-literal,app/home-experience-copy.mjs,292,,unknown,reviewable,,精选公版开篇预先准备。自己的书，可选择导入后先准备首章。
+candidate:app/home-experience-copy.mjs:292:166,js-cjk-literal,app/home-experience-copy.mjs,292,,unknown,reviewable,,精選公版開篇預先準備。自己的書，可選擇匯入後先準備首章。
+candidate:app/home-experience-copy.mjs:292:198,js-cjk-literal,app/home-experience-copy.mjs,292,,unknown,reviewable,,公開作品の一部は、冒頭の音声を用意しています。自分の本は、取り込み後に最初の章を準備する設定を選べます。
+candidate:app/home-experience-copy.mjs:293:4,js-cjk-literal,app/home-experience-copy.mjs,293,,unknown,reviewable,,打开这段原文
+candidate:app/home-experience-copy.mjs:293:35,js-cjk-literal,app/home-experience-copy.mjs,293,,unknown,reviewable,,打開這段原文
+candidate:app/home-experience-copy.mjs:293:45,js-cjk-literal,app/home-experience-copy.mjs,293,,unknown,reviewable,,この原文を読む
+candidate:app/home-experience-copy.mjs:294:4,js-cjk-literal,app/home-experience-copy.mjs,294,,unknown,reviewable,,试听 Alice 英文原文
+candidate:app/home-experience-copy.mjs:294:64,js-cjk-literal,app/home-experience-copy.mjs,294,,unknown,reviewable,,試聽 Alice 英文原文
+candidate:app/home-experience-copy.mjs:294:81,js-cjk-literal,app/home-experience-copy.mjs,294,,unknown,reviewable,,アリスの英語原文を試聴
+candidate:app/home-experience-copy.mjs:295:4,js-cjk-literal,app/home-experience-copy.mjs,295,,unknown,reviewable,,打开试听音频
+candidate:app/home-experience-copy.mjs:295:39,js-cjk-literal,app/home-experience-copy.mjs,295,,unknown,reviewable,,開啟試聽音訊
+candidate:app/home-experience-copy.mjs:295:49,js-cjk-literal,app/home-experience-copy.mjs,295,,unknown,reviewable,,試聴音声を開く
+candidate:app/home-experience-copy.mjs:296:4,js-cjk-literal,app/home-experience-copy.mjs,296,,unknown,reviewable,,英文原文 · 合成朗读 · 约 19 秒
+candidate:app/home-experience-copy.mjs:296:91,js-cjk-literal,app/home-experience-copy.mjs,296,,unknown,reviewable,,英文原文 · 合成朗讀 · 約 19 秒
+candidate:app/home-experience-copy.mjs:296:115,js-cjk-literal,app/home-experience-copy.mjs,296,,unknown,reviewable,,英語原文 · 合成音声 · 約19秒
+candidate:app/home-experience-copy.mjs:297:4,js-cjk-literal,app/home-experience-copy.mjs,297,,unknown,reviewable,,保存这一段
+candidate:app/home-experience-copy.mjs:297:34,js-cjk-literal,app/home-experience-copy.mjs,297,,unknown,reviewable,,保存這一段
+candidate:app/home-experience-copy.mjs:297:43,js-cjk-literal,app/home-experience-copy.mjs,297,,unknown,reviewable,,この一節を保存
+candidate:app/home-experience-copy.mjs:298:4,js-cjk-literal,app/home-experience-copy.mjs,298,,unknown,reviewable,,这四本书的英文开篇音频已准备好。原文可直接试读，登录后收听。
+candidate:app/home-experience-copy.mjs:298:143,js-cjk-literal,app/home-experience-copy.mjs,298,,unknown,reviewable,,這四本書的英文開篇音訊已準備好。原文可直接試讀，登入後收聽。
+candidate:app/home-experience-copy.mjs:298:177,js-cjk-literal,app/home-experience-copy.mjs,298,,unknown,reviewable,,この4冊は英語の冒頭音声を用意しています。原文はそのまま読め、ログインすると音声も聴けます。
+candidate:app/home-experience-copy.mjs:299:4,js-cjk-literal,app/home-experience-copy.mjs,299,,unknown,reviewable,,英文开篇已准备
+candidate:app/home-experience-copy.mjs:299:43,js-cjk-literal,app/home-experience-copy.mjs,299,,unknown,reviewable,,英文開篇已準備
+candidate:app/home-experience-copy.mjs:299:54,js-cjk-literal,app/home-experience-copy.mjs,299,,unknown,reviewable,,英語の冒頭音声あり
+candidate:app/home-experience-copy.mjs:300:4,js-cjk-literal,app/home-experience-copy.mjs,300,,unknown,reviewable,,听书需要每次重新生成吗？
+candidate:app/home-experience-copy.mjs:300:74,js-cjk-literal,app/home-experience-copy.mjs,300,,unknown,reviewable,,聽書需要每次重新生成嗎？
+candidate:app/home-experience-copy.mjs:300:90,js-cjk-literal,app/home-experience-copy.mjs,300,,unknown,reviewable,,聴くたびに音声を作り直しますか？
+candidate:app/home-experience-copy.mjs:301:4,js-cjk-literal,app/home-experience-copy.mjs,301,,unknown,reviewable,,已准备好的音频会保存复用。部分公版书预备了英文开篇；自己的书可在设置中开启首章预备。播放时提前准备后续段落，实际等待取决于网络和语音服务。
+candidate:app/home-experience-copy.mjs:301:330,js-cjk-literal,app/home-experience-copy.mjs,301,,unknown,reviewable,,已準備好的音訊會保存重用。部分公版書預備了英文開篇；自己的書可在設定中開啟首章預備。播放時提前準備後續段落，實際等待取決於網路和語音服務。
+candidate:app/home-experience-copy.mjs:301:403,js-cjk-literal,app/home-experience-copy.mjs,301,,unknown,reviewable,,準備できた音声は保存して再利用します。一部の公開作品は英語の冒頭を用意済みです。自分の本は設定で最初の章の準備を有効にできます。再生中に先の文章を準備しますが、待ち時間は通信や音声サービスによって変わります。
+candidate:app/home-experience-copy.mjs:302:4,js-cjk-literal,app/home-experience-copy.mjs,302,,unknown,reviewable,,译文会覆盖原文吗？
+candidate:app/home-experience-copy.mjs:302:61,js-cjk-literal,app/home-experience-copy.mjs,302,,unknown,reviewable,,譯文會覆蓋原文嗎？
+candidate:app/home-experience-copy.mjs:302:74,js-cjk-literal,app/home-experience-copy.mjs,302,,unknown,reviewable,,訳文で原文が上書きされますか？
+candidate:app/home-experience-copy.mjs:303:4,js-cjk-literal,app/home-experience-copy.mjs,303,,unknown,reviewable,,原文、直译和意译分别保存，不同目标语言也各自保留。切换已有译文不会重新生成；修改文本后，相关音频需要重新准备。AI 译文仍标为草稿，缺译处保留原文。
+candidate:app/home-experience-copy.mjs:303:366,js-cjk-literal,app/home-experience-copy.mjs,303,,unknown,reviewable,,原文、直譯和意譯分別保存，不同目標語言也各自保留。切換已有譯文不會重新生成；修改文字後，相關音訊需要重新準備。AI 譯文仍標為草稿，缺譯處保留原文。
+candidate:app/home-experience-copy.mjs:303:444,js-cjk-literal,app/home-experience-copy.mjs,303,,unknown,reviewable,,原文・直訳・意訳は、訳す言語ごとに別々に保存します。保存済みの訳文を切り替えても、作り直しません。文章を編集した箇所は音声も再準備が必要です。AI 訳文は下書きと表示し、未翻訳の箇所には原文を残します。
 candidate:app/home-locale.mjs:11:4,js-cjk-literal,app/home-locale.mjs,11,,unknown,reviewable,,书架排序
 candidate:app/home-locale.mjs:11:26,js-cjk-literal,app/home-locale.mjs,11,,unknown,reviewable,,書架排序
 candidate:app/home-locale.mjs:11:34,js-cjk-literal,app/home-locale.mjs,11,,unknown,reviewable,,本の並び順
@@ -2547,9 +2599,9 @@ candidate:app/home-locale.mjs:49:94,js-cjk-literal,app/home-locale.mjs,49,,unkno
 candidate:app/home-locale.mjs:50:4,js-cjk-literal,app/home-locale.mjs,50,,unknown,reviewable,,在一句话旁边停一停，用自己的话记下理解。还没想通的，就先留成问题，下一次回到原页。
 candidate:app/home-locale.mjs:50:188,js-cjk-literal,app/home-locale.mjs,50,,unknown,reviewable,,在一句話旁邊停一停，用自己的話記下理解。還沒想通的，就先留成問題，下一次回到原頁。
 candidate:app/home-locale.mjs:50:232,js-cjk-literal,app/home-locale.mjs,50,,unknown,reviewable,,ひとつの文のそばで立ち止まり、理解したことを自分の言葉で書き留めます。まだ腑に落ちないことは、質問として残し、次にその頁へ戻れます。
-candidate:app/home-locale.mjs:51:4,js-cjk-literal,app/home-locale.mjs,51,,unknown,reviewable,,遇见难句，可以对照原文、直译与意译。AI 译文标为草稿；没有译文的地方，原文始终保留。
-candidate:app/home-locale.mjs:51:223,js-cjk-literal,app/home-locale.mjs,51,,unknown,reviewable,,遇見難句，可以對照原文、直譯與意譯。AI 譯文標為草稿；沒有譯文的地方，原文始終保留。
-candidate:app/home-locale.mjs:51:269,js-cjk-literal,app/home-locale.mjs,51,,unknown,reviewable,,難しい文は、原文・直訳・意訳と見比べられます。AI 訳文は下書きと表示し、訳のない箇所には常に原文を残します。
+candidate:app/home-locale.mjs:51:4,js-cjk-literal,app/home-locale.mjs,51,,unknown,reviewable,,原文、直译与意译分别保存，切换已有译文不必重译。AI 译文标为草稿；缺译处保留原文。
+candidate:app/home-locale.mjs:51:268,js-cjk-literal,app/home-locale.mjs,51,,unknown,reviewable,,原文、直譯與意譯分別保存，切換已有譯文不必重譯。AI 譯文標為草稿；缺譯處保留原文。
+candidate:app/home-locale.mjs:51:314,js-cjk-literal,app/home-locale.mjs,51,,unknown,reviewable,,原文・直訳・意訳は別々に保存されます。保存済みの訳文は、再翻訳せずに切り替えられます。AI 訳文は下書きと表示し、訳のない箇所には原文を残します。
 candidate:app/home-locale.mjs:52:4,js-cjk-literal,app/home-locale.mjs,52,,unknown,reviewable,,打开这本书
 candidate:app/home-locale.mjs:52:29,js-cjk-literal,app/home-locale.mjs,52,,unknown,reviewable,,打開這本書
 candidate:app/home-locale.mjs:52:37,js-cjk-literal,app/home-locale.mjs,52,,unknown,reviewable,,この本を開く
@@ -3321,35 +3373,36 @@ candidate:app/home.html:55:293,html-attribute,app/home.html,55,alt,unknown,revie
 candidate:app/home.html:56:311,html-attribute,app/home.html,56,alt,unknown,reviewable,,Web 真实界面：原文与中文译文并排阅读
 candidate:app/home.html:60:88,html-attribute,app/home.html,60,alt,unknown,reviewable,,iOS 真实界面：公版样书听读
 candidate:app/home.html:79:579,html-attribute,app/home.html,79,aria-label,unknown,reviewable,,打开爱丽丝梦游仙境
-candidate:app/home.html:95:73,html-attribute,app/home.html,95,aria-label,unknown,reviewable,,Leafhour 首页
-candidate:app/home.html:95:551,html-attribute,app/home.html,95,aria-label,unknown,reviewable,,打开书房导航
-candidate:app/home.html:97:53,html-attribute,app/home.html,97,aria-label,unknown,reviewable,,筛选书架
-candidate:app/home.html:99:101,html-attribute,app/home.html,99,aria-label,unknown,reviewable,,阅读状态
-candidate:app/home.html:100:276,html-attribute,app/home.html,100,placeholder,unknown,reviewable,,搜索书名或作者
-candidate:app/home.html:100:413,html-attribute,app/home.html,100,aria-label,unknown,reviewable,,清空搜索
-candidate:app/home.html:100:604,html-attribute,app/home.html,100,aria-label,unknown,reviewable,,书架排序
-candidate:app/home.html:100:1107,html-attribute,app/home.html,100,aria-label,unknown,reviewable,,筛选书籍
-candidate:app/home.html:106:77,html-attribute,app/home.html,106,aria-label,unknown,reviewable,,阅读习惯
-candidate:app/home.html:107:424,html-attribute,app/home.html,107,aria-label,unknown,reviewable,,每日陪读纸条
-candidate:app/home.html:107:511,html-attribute,app/home.html,107,aria-label,unknown,reviewable,,书架
-candidate:app/home.html:107:1005,html-attribute,app/home.html,107,aria-label,unknown,reviewable,,阅读近况
-candidate:app/home.html:118:68,html-attribute,app/home.html,118,aria-label,unknown,reviewable,,开始阅读
-candidate:app/home.html:119:68,html-attribute,app/home.html,119,aria-label,unknown,reviewable,,开放项目
-candidate:app/home.html:120:89,html-attribute,app/home.html,120,aria-label,unknown,reviewable,,阅读保障
-candidate:app/home.html:124:129,html-attribute,app/home.html,124,aria-label,unknown,reviewable,,切换页面外观
-candidate:app/home.html:128:83,html-attribute,app/home.html,128,aria-label,unknown,reviewable,,阅读日历
-candidate:app/home.html:129:82,html-attribute,app/home.html,129,aria-label,unknown,reviewable,,书房导航
-candidate:app/home.html:133:101,html-attribute,app/home.html,133,aria-label,unknown,reviewable,,关闭登录
-candidate:app/home.html:138:185,html-attribute,app/home.html,138,placeholder,unknown,reviewable,,you@example.com
-candidate:app/home.html:139:383,html-attribute,app/home.html,139,aria-label,unknown,reviewable,,显示登录密码
-candidate:app/home.html:148:418,html-attribute,app/home.html,148,aria-label,unknown,reviewable,,显示新密码
-candidate:app/home.html:152:116,html-attribute,app/home.html,152,aria-label,unknown,reviewable,,使用 Google 登录
-candidate:app/home.html:153:114,html-attribute,app/home.html,153,aria-label,unknown,reviewable,,使用 Apple 登录
-candidate:app/home.html:158:159,html-attribute,app/home.html,158,aria-label,unknown,reviewable,,关闭上传
-candidate:app/home.html:158:351,html-attribute,app/home.html,158,aria-label,unknown,reviewable,,选择 PDF、EPUB、TXT 或 Markdown 文件
-candidate:app/home.html:160:98,html-attribute,app/home.html,160,aria-label,unknown,reviewable,,关闭菜单
-candidate:app/home.html:162:95,html-attribute,app/home.html,162,aria-label,unknown,reviewable,,主导航
-candidate:app/home.html:163:102,html-attribute,app/home.html,163,aria-label,unknown,reviewable,,切换界面语言
+candidate:app/home.html:91:66,html-attribute,app/home.html,91,aria-label,unknown,reviewable,,试听 Alice 英文原文
+candidate:app/home.html:108:73,html-attribute,app/home.html,108,aria-label,unknown,reviewable,,Leafhour 首页
+candidate:app/home.html:108:551,html-attribute,app/home.html,108,aria-label,unknown,reviewable,,打开书房导航
+candidate:app/home.html:110:53,html-attribute,app/home.html,110,aria-label,unknown,reviewable,,筛选书架
+candidate:app/home.html:112:101,html-attribute,app/home.html,112,aria-label,unknown,reviewable,,阅读状态
+candidate:app/home.html:113:276,html-attribute,app/home.html,113,placeholder,unknown,reviewable,,搜索书名或作者
+candidate:app/home.html:113:413,html-attribute,app/home.html,113,aria-label,unknown,reviewable,,清空搜索
+candidate:app/home.html:113:604,html-attribute,app/home.html,113,aria-label,unknown,reviewable,,书架排序
+candidate:app/home.html:113:1107,html-attribute,app/home.html,113,aria-label,unknown,reviewable,,筛选书籍
+candidate:app/home.html:119:77,html-attribute,app/home.html,119,aria-label,unknown,reviewable,,阅读习惯
+candidate:app/home.html:120:424,html-attribute,app/home.html,120,aria-label,unknown,reviewable,,每日陪读纸条
+candidate:app/home.html:120:511,html-attribute,app/home.html,120,aria-label,unknown,reviewable,,书架
+candidate:app/home.html:120:1005,html-attribute,app/home.html,120,aria-label,unknown,reviewable,,阅读近况
+candidate:app/home.html:131:68,html-attribute,app/home.html,131,aria-label,unknown,reviewable,,开始阅读
+candidate:app/home.html:132:68,html-attribute,app/home.html,132,aria-label,unknown,reviewable,,开放项目
+candidate:app/home.html:133:89,html-attribute,app/home.html,133,aria-label,unknown,reviewable,,阅读保障
+candidate:app/home.html:137:129,html-attribute,app/home.html,137,aria-label,unknown,reviewable,,切换页面外观
+candidate:app/home.html:141:83,html-attribute,app/home.html,141,aria-label,unknown,reviewable,,阅读日历
+candidate:app/home.html:142:82,html-attribute,app/home.html,142,aria-label,unknown,reviewable,,书房导航
+candidate:app/home.html:146:101,html-attribute,app/home.html,146,aria-label,unknown,reviewable,,关闭登录
+candidate:app/home.html:151:185,html-attribute,app/home.html,151,placeholder,unknown,reviewable,,you@example.com
+candidate:app/home.html:152:383,html-attribute,app/home.html,152,aria-label,unknown,reviewable,,显示登录密码
+candidate:app/home.html:161:418,html-attribute,app/home.html,161,aria-label,unknown,reviewable,,显示新密码
+candidate:app/home.html:165:116,html-attribute,app/home.html,165,aria-label,unknown,reviewable,,使用 Google 登录
+candidate:app/home.html:166:114,html-attribute,app/home.html,166,aria-label,unknown,reviewable,,使用 Apple 登录
+candidate:app/home.html:171:159,html-attribute,app/home.html,171,aria-label,unknown,reviewable,,关闭上传
+candidate:app/home.html:171:351,html-attribute,app/home.html,171,aria-label,unknown,reviewable,,选择 PDF、EPUB、TXT 或 Markdown 文件
+candidate:app/home.html:173:98,html-attribute,app/home.html,173,aria-label,unknown,reviewable,,关闭菜单
+candidate:app/home.html:175:95,html-attribute,app/home.html,175,aria-label,unknown,reviewable,,主导航
+candidate:app/home.html:176:102,html-attribute,app/home.html,176,aria-label,unknown,reviewable,,切换界面语言
 candidate:app/home.html:12:10,html-text,app/home.html,12,,unknown,reviewable,,Leafhour — AI 辅助的私人阅读书房
 candidate:app/home.html:33:30,html-text,app/home.html,33,,unknown,reviewable,,跳到正文
 candidate:app/home.html:35:402,html-text,app/home.html,35,,unknown,reviewable,,Leafhour
@@ -3374,8 +3427,8 @@ candidate:app/home.html:48:80,html-text,app/home.html,48,,unknown,reviewable,,�
 candidate:app/home.html:48:93,html-text,app/home.html,48,,unknown,reviewable,,把想法留在原句旁。
 candidate:app/home.html:48:185,html-text,app/home.html,48,,unknown,reviewable,,先读几页
 candidate:app/home.html:48:215,html-text,app/home.html,48,,unknown,reviewable,,→
-candidate:app/home.html:48:264,html-text,app/home.html,48,,unknown,reviewable,,加入内测
-candidate:app/home.html:48:303,html-text,app/home.html,48,,unknown,reviewable,,公版书可直接试读。登录后保存自己的书与记录。
+candidate:app/home.html:48:266,html-text,app/home.html,48,,unknown,reviewable,,先听一段
+candidate:app/home.html:48:305,html-text,app/home.html,48,,unknown,reviewable,,公版书可直接试读。登录后保存自己的书与记录。
 candidate:app/home.html:52:111,html-text,app/home.html,52,,unknown,protected,identifier,leafhour.com
 candidate:app/home.html:52:158,html-text,app/home.html,52,,unknown,reviewable,,Web 阅读器
 candidate:app/home.html:53:68,html-text,app/home.html,53,,unknown,reviewable,,Leafhour
@@ -3405,9 +3458,9 @@ candidate:app/home.html:68:127,html-text,app/home.html,68,,unknown,reviewable,,�
 candidate:app/home.html:70:147,html-text,app/home.html,70,,unknown,reviewable,,❧
 candidate:app/home.html:70:202,html-text,app/home.html,70,,unknown,reviewable,,听见书里的声音。
 candidate:app/home.html:70:218,html-text,app/home.html,70,,unknown,reviewable,,沿着原文读，也可以从当前段落开始听。iOS 支持逐句跟读与锁屏播放。
-candidate:app/home.html:70:434,html-text,app/home.html,70,,unknown,reviewable,,▷
-candidate:app/home.html:70:465,html-text,app/home.html,70,,unknown,reviewable,,试听这一句
-candidate:app/home.html:70:580,html-text,app/home.html,70,,unknown,reviewable,,浏览器声音示例，音色因设备而异。
+candidate:app/home.html:70:300,html-text,app/home.html,70,,unknown,reviewable,,听一段 Alice
+candidate:app/home.html:70:335,html-text,app/home.html,70,,unknown,reviewable,,↗
+candidate:app/home.html:70:369,html-text,app/home.html,70,,unknown,reviewable,,已准备的英文原文录音。
 candidate:app/home.html:71:137,html-text,app/home.html,71,,unknown,reviewable,,a curious world
 candidate:app/home.html:71:192,html-text,app/home.html,71,,unknown,reviewable,,⌁
 candidate:app/home.html:71:206,html-text,app/home.html,71,,unknown,reviewable,,一段话，一个新世界。
@@ -3432,9 +3485,9 @@ candidate:app/home.html:75:476,html-text,app/home.html,75,,unknown,reviewable,,i
 candidate:app/home.html:77:35,html-text,app/home.html,77,,unknown,reviewable,,读到难句，
 candidate:app/home.html:77:44,html-text,app/home.html,77,,unknown,reviewable,,也不用离开书页。
 candidate:app/home.html:77:60,html-text,app/home.html,77,,unknown,reviewable,,在一句话旁边停一停，用自己的话记下理解。还没想通的，就先留成问题，下一次回到原页。
-candidate:app/home.html:77:122,html-text,app/home.html,77,,unknown,reviewable,,遇见难句，可以对照原文、直译与意译。AI 译文标为草稿；没有译文的地方，原文始终保留。
-candidate:app/home.html:77:224,html-text,app/home.html,77,,unknown,reviewable,,打开这本书
-candidate:app/home.html:77:255,html-text,app/home.html,77,,unknown,reviewable,,→
+candidate:app/home.html:77:122,html-text,app/home.html,77,,unknown,reviewable,,原文、直译与意译分别保存，切换已有译文不必重译。AI 译文标为草稿；缺译处保留原文。
+candidate:app/home.html:77:223,html-text,app/home.html,77,,unknown,reviewable,,打开这本书
+candidate:app/home.html:77:254,html-text,app/home.html,77,,unknown,reviewable,,→
 candidate:app/home.html:79:112,html-text,app/home.html,79,,unknown,reviewable,,LEWIS CARROLL
 candidate:app/home.html:79:138,html-text,app/home.html,79,,unknown,reviewable,,《爱丽丝梦游仙境》· 阅读示例
 candidate:app/home.html:79:203,html-text,app/home.html,79,,unknown,protected,quotation,"“What is the use of a book,” thought Alice, “without pictures or conversations?”"
@@ -3443,154 +3496,175 @@ candidate:app/home.html:79:361,html-text,app/home.html,79,,unknown,protected,quo
 candidate:app/home.html:79:456,html-text,app/home.html,79,,unknown,reviewable,,读到这里，你想起了什么？
 candidate:app/home.html:79:590,html-text,app/home.html,79,,unknown,reviewable,,读这一页
 candidate:app/home.html:79:620,html-text,app/home.html,79,,unknown,reviewable,,→
-candidate:app/home.html:82:44,html-text,app/home.html,82,,unknown,reviewable,,今天读到这里。
-candidate:app/home.html:82:55,html-text,app/home.html,82,,unknown,reviewable,,明天，接着读。
-candidate:app/home.html:82:70,html-text,app/home.html,82,,unknown,reviewable,,下次打开，回到读到的那一段。
-candidate:app/home.html:82:88,html-text,app/home.html,82,,unknown,reviewable,,笔记和问题，仍跟着那句话。
-candidate:app/home.html:82:142,html-text,app/home.html,82,,unknown,reviewable,,打开我的书房
-candidate:app/home.html:82:174,html-text,app/home.html,82,,unknown,reviewable,,→
-candidate:app/home.html:85:92,html-text,app/home.html,85,,unknown,reviewable,,选一本书
-candidate:app/home.html:85:371,html-text,app/home.html,85,,unknown,reviewable,,Alice’s Adventures in Wonderland
-candidate:app/home.html:85:411,html-text,app/home.html,85,,unknown,reviewable,,Lewis Carroll
-candidate:app/home.html:85:665,html-text,app/home.html,85,,unknown,reviewable,,Meditations
-candidate:app/home.html:85:684,html-text,app/home.html,85,,unknown,reviewable,,Marcus Aurelius
-candidate:app/home.html:85:925,html-text,app/home.html,85,,unknown,reviewable,,Walden
-candidate:app/home.html:85:939,html-text,app/home.html,85,,unknown,reviewable,,Henry David Thoreau
-candidate:app/home.html:85:996,html-text,app/home.html,85,,unknown,reviewable,,默认书籍来自 Project Gutenberg，原文在美国属于公版；各书保留来源和许可说明，使用时请核对所在地规则。
-candidate:app/home.html:86:62,html-text,app/home.html,86,,unknown,reviewable,,你的书，
-candidate:app/home.html:86:70,html-text,app/home.html,86,,unknown,reviewable,,你的书房。
-candidate:app/home.html:86:117,html-text,app/home.html,86,,unknown,reviewable,,带来自己的 PDF、EPUB、Markdown 或纯文本。原文和译文各自保留，你写下的笔记也有自己的位置。
-candidate:app/home.html:86:177,html-text,app/home.html,86,,unknown,reviewable,,Leafhour 以 AGPL-3.0 开源，可在本地运行或自行托管。
-candidate:app/home.html:87:119,html-text,app/home.html,87,,unknown,reviewable,,开始之前，你也许想知道。
-candidate:app/home.html:88:23,html-text,app/home.html,88,,unknown,reviewable,,可以导入哪些格式？
-candidate:app/home.html:88:45,html-text,app/home.html,88,,unknown,reviewable,,目前支持 PDF、EPUB、Markdown（.md）和纯文本（.txt）。PDF 提取的文字需要与原稿核对；扫描页会在你确认后自动识别。EPUB 按内置阅读顺序提取，暂不支持加密或 DRM 版本。
-candidate:app/home.html:89:23,html-text,app/home.html,89,,unknown,reviewable,,书籍与记录可以带走吗？
-candidate:app/home.html:89:47,html-text,app/home.html,89,,unknown,protected,quotation,服务支持整库导出和恢复，不要求订阅。登录后在书房“设置 → 数据与迁移”下载 ZIP 备份、恢复书房或导出选定记录，原文件可自行选择是否纳入。未同步的记录与草稿仍留在原浏览器，处理方式见
-candidate:app/home.html:89:160,html-text,app/home.html,89,,unknown,reviewable,,隐私与数据说明
-candidate:app/home.html:89:171,html-text,app/home.html,89,,unknown,reviewable,,。
-candidate:app/home.html:90:23,html-text,app/home.html,90,,unknown,reviewable,,使用 AI 和朋友共读有哪些限制？
-candidate:app/home.html:90:53,html-text,app/home.html,90,,unknown,reviewable,,直接阅读公版样书不需要调用模型。翻译与对话需要配置模型服务，自托管时由运营者承担供应商费用。赠书信可以分享所选阅读材料；在线好友的实时共读仍是后续设想。
-candidate:app/home.html:93:147,html-text,app/home.html,93,,unknown,reviewable,,Opening your reading records…
-candidate:app/home.html:95:407,html-text,app/home.html,95,,unknown,reviewable,,Leafhour
-candidate:app/home.html:96:49,html-text,app/home.html,96,,unknown,reviewable,,我的书房
-candidate:app/home.html:96:156,html-text,app/home.html,96,,unknown,reviewable,,自己的书与阅读记录。
-candidate:app/home.html:96:211,html-text,app/home.html,96,,unknown,reviewable,,拖动整本书调整位置，触屏可长按后移动。键盘聚焦调整位置按钮后使用左右方向键；更多操作中也可向前或向后移动。
-candidate:app/home.html:99:175,html-text,app/home.html,99,,unknown,reviewable,,全部
-candidate:app/home.html:99:259,html-text,app/home.html,99,,unknown,reviewable,,在读
-candidate:app/home.html:99:342,html-text,app/home.html,99,,unknown,reviewable,,未读
-candidate:app/home.html:99:427,html-text,app/home.html,99,,unknown,reviewable,,读完
-candidate:app/home.html:100:174,html-text,app/home.html,100,,unknown,reviewable,,搜索书名或作者
-candidate:app/home.html:100:426,html-text,app/home.html,100,,unknown,reviewable,,×
-candidate:app/home.html:100:504,html-text,app/home.html,100,,unknown,reviewable,,书架排序
-candidate:app/home.html:100:662,html-text,app/home.html,100,,unknown,reviewable,,最近阅读与添加
-candidate:app/home.html:100:728,html-text,app/home.html,100,,unknown,reviewable,,最近添加
-candidate:app/home.html:100:807,html-text,app/home.html,100,,unknown,reviewable,,出版时间：由早到晚
-candidate:app/home.html:100:893,html-text,app/home.html,100,,unknown,reviewable,,出版时间：由晚到早
-candidate:app/home.html:100:963,html-text,app/home.html,100,,unknown,reviewable,,手动排列
-candidate:app/home.html:100:1219,html-text,app/home.html,100,,unknown,reviewable,,筛选
-candidate:app/home.html:102:237,html-text,app/home.html,102,,unknown,reviewable,,清除筛选
-candidate:app/home.html:103:177,html-text,app/home.html,103,,unknown,reviewable,,筛选书籍
-candidate:app/home.html:103:293,html-text,app/home.html,103,,unknown,reviewable,,主题
-candidate:app/home.html:103:348,html-text,app/home.html,103,,unknown,reviewable,,全部主题
-candidate:app/home.html:103:484,html-text,app/home.html,103,,unknown,reviewable,,来源
-candidate:app/home.html:103:540,html-text,app/home.html,103,,unknown,reviewable,,全部来源
-candidate:app/home.html:103:576,html-text,app/home.html,103,,unknown,reviewable,,内置书
-candidate:app/home.html:103:612,html-text,app/home.html,103,,unknown,reviewable,,我上传的
-candidate:app/home.html:103:753,html-text,app/home.html,103,,unknown,reviewable,,阅读语言
-candidate:app/home.html:103:813,html-text,app/home.html,103,,unknown,reviewable,,全部阅读语言
-candidate:app/home.html:103:948,html-text,app/home.html,103,,unknown,reviewable,,阅读形态
-candidate:app/home.html:103:1004,html-text,app/home.html,103,,unknown,reviewable,,全部形态
-candidate:app/home.html:103:1042,html-text,app/home.html,103,,unknown,reviewable,,原版
-candidate:app/home.html:103:1080,html-text,app/home.html,103,,unknown,reviewable,,有译本
-candidate:app/home.html:103:1118,html-text,app/home.html,103,,unknown,reviewable,,双语对照
-candidate:app/home.html:103:1204,html-text,app/home.html,103,,unknown,reviewable,,有译本也可能只有部分段落，缺译处保留原文。
-candidate:app/home.html:105:125,html-text,app/home.html,105,,unknown,reviewable,,重新打开书房
-candidate:app/home.html:106:94,html-text,app/home.html,106,,unknown,reviewable,,设置阅读习惯
-candidate:app/home.html:106:108,html-text,app/home.html,106,,unknown,reviewable,,选好新书默认的阅读方式、译文与文字，之后打开的新书都从这里开始。每本书自己的选择仍然保留。
-candidate:app/home.html:106:254,html-text,app/home.html,106,,unknown,reviewable,,设置阅读习惯
-candidate:app/home.html:106:333,html-text,app/home.html,106,,unknown,reviewable,,暂不设置
-candidate:app/home.html:107:335,html-text,app/home.html,107,,unknown,reviewable,,正在打开书房…
-candidate:app/home.html:107:543,html-text,app/home.html,107,,unknown,reviewable,,书架上的其他书
-candidate:app/home.html:107:739,html-text,app/home.html,107,,unknown,reviewable,,还没有自己的书
-candidate:app/home.html:107:754,html-text,app/home.html,107,,unknown,reviewable,,带来一份 PDF、EPUB、TXT 或 Markdown。
-candidate:app/home.html:107:843,html-text,app/home.html,107,,unknown,reviewable,,带来第一本书
-candidate:app/home.html:107:922,html-text,app/home.html,107,,unknown,reviewable,,清空搜索
-candidate:app/home.html:114:356,html-text,app/home.html,114,,unknown,reviewable,,Leafhour
-candidate:app/home.html:115:44,html-text,app/home.html,115,,unknown,reviewable,,开源的私人阅读书房。
-candidate:app/home.html:115:58,html-text,app/home.html,115,,unknown,reviewable,,把原文、译文和自己的思考留在一起。
-candidate:app/home.html:116:76,html-text,app/home.html,116,,unknown,reviewable,,先读几页
-candidate:app/home.html:116:112,html-text,app/home.html,116,,unknown,reviewable,,→
-candidate:app/home.html:118:42,html-text,app/home.html,118,,unknown,reviewable,,开始阅读
-candidate:app/home.html:118:93,html-text,app/home.html,118,,unknown,reviewable,,Web 书房
-candidate:app/home.html:118:118,html-text,app/home.html,118,,unknown,reviewable,,阅读的方法
-candidate:app/home.html:118:153,html-text,app/home.html,118,,unknown,reviewable,,加入内测
-candidate:app/home.html:118:189,html-text,app/home.html,118,,unknown,reviewable,,↗
-candidate:app/home.html:119:42,html-text,app/home.html,119,,unknown,reviewable,,开放项目
-candidate:app/home.html:119:167,html-text,app/home.html,119,,unknown,reviewable,,GitHub
-candidate:app/home.html:119:205,html-text,app/home.html,119,,unknown,reviewable,,↗
-candidate:app/home.html:119:317,html-text,app/home.html,119,,unknown,reviewable,,使用文档
-candidate:app/home.html:119:353,html-text,app/home.html,119,,unknown,reviewable,,↗
-candidate:app/home.html:119:465,html-text,app/home.html,119,,unknown,reviewable,,反馈问题
-candidate:app/home.html:119:501,html-text,app/home.html,119,,unknown,reviewable,,↗
-candidate:app/home.html:120:63,html-text,app/home.html,120,,unknown,reviewable,,阅读保障
-candidate:app/home.html:120:114,html-text,app/home.html,120,,unknown,reviewable,,隐私说明
-candidate:app/home.html:120:139,html-text,app/home.html,120,,unknown,reviewable,,服务条款
-candidate:app/home.html:120:166,html-text,app/home.html,120,,unknown,reviewable,,退款政策
-candidate:app/home.html:120:218,html-text,app/home.html,120,,unknown,reviewable,,联系支持
-candidate:app/home.html:120:254,html-text,app/home.html,120,,unknown,reviewable,,↗
-candidate:app/home.html:123:47,html-text,app/home.html,123,,unknown,reviewable,,© 2026 Leafhour
-candidate:app/home.html:123:174,html-text,app/home.html,123,,unknown,protected,identifier,AGPL-3.0
-candidate:app/home.html:123:258,html-text,app/home.html,123,,unknown,reviewable,,cubxxw 的作品
-candidate:app/home.html:124:49,html-text,app/home.html,124,,unknown,reviewable,,页面外观
-candidate:app/home.html:124:137,html-text,app/home.html,124,,unknown,reviewable,,◐
-candidate:app/home.html:133:107,html-text,app/home.html,133,,unknown,reviewable,,×
-candidate:app/home.html:134:297,html-text,app/home.html,134,,unknown,reviewable,,Leafhour
-candidate:app/home.html:135:23,html-text,app/home.html,135,,unknown,reviewable,,回到你的书房
-candidate:app/home.html:135:53,html-text,app/home.html,135,,unknown,reviewable,,从上次停下的地方继续。
-candidate:app/home.html:138:53,html-text,app/home.html,138,,unknown,reviewable,,邮箱
-candidate:app/home.html:139:122,html-text,app/home.html,139,,unknown,reviewable,,密码
-candidate:app/home.html:139:412,html-text,app/home.html,139,,unknown,reviewable,,显示
-candidate:app/home.html:140:69,html-text,app/home.html,140,,unknown,reviewable,,进入书房
-candidate:app/home.html:144:143,html-text,app/home.html,144,,unknown,reviewable,,更换邮箱
-candidate:app/home.html:145:78,html-text,app/home.html,145,,unknown,reviewable,,登录验证码
-candidate:app/home.html:145:325,html-text,app/home.html,145,,unknown,reviewable,,进入书房
-candidate:app/home.html:146:122,html-text,app/home.html,146,,unknown,reviewable,,重新发送
-candidate:app/home.html:148:126,html-text,app/home.html,148,,unknown,reviewable,,新密码
-candidate:app/home.html:148:446,html-text,app/home.html,148,,unknown,reviewable,,显示
-candidate:app/home.html:148:518,html-text,app/home.html,148,,unknown,reviewable,,至少 8 个字符。
-candidate:app/home.html:148:588,html-text,app/home.html,148,,unknown,reviewable,,保存并进入书房
-candidate:app/home.html:149:127,html-text,app/home.html,149,,unknown,reviewable,,登录服务准备中，可以先试读。
-candidate:app/home.html:150:129,html-text,app/home.html,150,,unknown,reviewable,,验证码登录
-candidate:app/home.html:150:228,html-text,app/home.html,150,,unknown,reviewable,,返回密码登录
-candidate:app/home.html:150:319,html-text,app/home.html,150,,unknown,reviewable,,忘记密码？
-candidate:app/home.html:151:81,html-text,app/home.html,151,,unknown,reviewable,,或
-candidate:app/home.html:152:201,html-text,app/home.html,152,,unknown,reviewable,,Google
-candidate:app/home.html:152:277,html-text,app/home.html,152,,unknown,reviewable,,准备中
-candidate:app/home.html:153:197,html-text,app/home.html,153,,unknown,reviewable,,Apple
-candidate:app/home.html:153:272,html-text,app/home.html,153,,unknown,reviewable,,准备中
-candidate:app/home.html:155:91,html-text,app/home.html,155,,unknown,reviewable,,本机使用
-candidate:app/home.html:155:181,html-text,app/home.html,155,,unknown,reviewable,,进入本机书房 ↗
-candidate:app/home.html:155:246,html-text,app/home.html,155,,unknown,reviewable,,仅在这台电脑使用，无需邮箱；与邮箱账户分开保存。
-candidate:app/home.html:156:97,html-text,app/home.html,156,,unknown,reviewable,,第一次来？
-candidate:app/home.html:156:184,html-text,app/home.html,156,,unknown,reviewable,,创建书房
-candidate:app/home.html:156:284,html-text,app/home.html,156,,unknown,reviewable,,先试读几页
-candidate:app/home.html:156:322,html-text,app/home.html,156,,unknown,reviewable,,↗
-candidate:app/home.html:158:165,html-text,app/home.html,158,,unknown,reviewable,,×
-candidate:app/home.html:158:197,html-text,app/home.html,158,,unknown,reviewable,,这次，你想读什么？
-candidate:app/home.html:158:232,html-text,app/home.html,158,,unknown,reviewable,,原文件保存在自己的书房，提取后即可阅读。
-candidate:app/home.html:158:427,html-text,app/home.html,158,,unknown,reviewable,,↥
-candidate:app/home.html:158:466,html-text,app/home.html,158,,unknown,reviewable,,拖放一本书，或点击选择
-candidate:app/home.html:158:511,html-text,app/home.html,158,,unknown,reviewable,,PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB
-candidate:app/home.html:158:750,html-text,app/home.html,158,,unknown,reviewable,,自动整理文字版与扫描版。需要借助外部识别时，再由你确认；原文件始终保留。
-candidate:app/home.html:158:940,html-text,app/home.html,158,,unknown,reviewable,,放进我的书房
-candidate:app/home.html:158:953,html-text,app/home.html,158,,unknown,reviewable,,→
-candidate:app/home.html:160:104,html-text,app/home.html,160,,unknown,reviewable,,×
-candidate:app/home.html:161:47,html-text,app/home.html,161,,unknown,reviewable,,主导航
-candidate:app/home.html:163:163,html-text,app/home.html,163,,unknown,reviewable,,English
-candidate:app/home.html:163:244,html-text,app/home.html,163,,unknown,reviewable,,简体中文
-candidate:app/home.html:163:322,html-text,app/home.html,163,,unknown,reviewable,,繁體中文
-candidate:app/home.html:163:385,html-text,app/home.html,163,,unknown,reviewable,,日本語
-candidate:app/home.html:163:462,html-text,app/home.html,163,,unknown,reviewable,,界面语言设置
+candidate:app/home.html:83:36,html-text,app/home.html,83,,unknown,reviewable,,读一会儿，也听一会儿。
+candidate:app/home.html:84:32,html-text,app/home.html,84,,unknown,reviewable,,从这一页，
+candidate:app/home.html:84:41,html-text,app/home.html,84,,unknown,reviewable,,接着听下去。
+candidate:app/home.html:85:40,html-text,app/home.html,85,,unknown,reviewable,,在 Web 或 iPhone，从正在读的段落换成听读。后面的内容会提前准备，已生成的音频保存下来，回来可以再听。
+candidate:app/home.html:86:40,html-text,app/home.html,86,,unknown,reviewable,,精选公版开篇预先准备。自己的书，可选择导入后先准备首章。
+candidate:app/home.html:87:117,html-text,app/home.html,87,,unknown,reviewable,,打开这段原文
+candidate:app/home.html:87:149,html-text,app/home.html,87,,unknown,reviewable,,→
+candidate:app/home.html:90:191,html-text,app/home.html,90,,unknown,reviewable,,LEWIS CARROLL
+candidate:app/home.html:90:222,html-text,app/home.html,90,,unknown,reviewable,,Alice’s Adventures
+candidate:app/home.html:90:244,html-text,app/home.html,90,,unknown,reviewable,,in Wonderland
+candidate:app/home.html:90:291,html-text,app/home.html,90,,unknown,reviewable,,第一章：掉进兔子洞
+candidate:app/home.html:91:257,html-text,app/home.html,91,,unknown,reviewable,,打开试听音频
+candidate:app/home.html:92:84,html-text,app/home.html,92,,unknown,protected,quotation,"Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”"
+candidate:app/home.html:93:48,html-text,app/home.html,93,,unknown,reviewable,,英文原文 · 合成朗读 · 约 19 秒
+candidate:app/home.html:93:161,html-text,app/home.html,93,,unknown,reviewable,,保存这一段
+candidate:app/home.html:93:192,html-text,app/home.html,93,,unknown,reviewable,,↓
+candidate:app/home.html:96:92,html-text,app/home.html,96,,unknown,reviewable,,选一本书
+candidate:app/home.html:96:134,html-text,app/home.html,96,,unknown,reviewable,,这四本书的英文开篇音频已准备好。原文可直接试读，登录后收听。
+candidate:app/home.html:96:448,html-text,app/home.html,96,,unknown,reviewable,,Alice’s Adventures in Wonderland
+candidate:app/home.html:96:488,html-text,app/home.html,96,,unknown,reviewable,,Lewis Carroll
+candidate:app/home.html:96:535,html-text,app/home.html,96,,unknown,reviewable,,英文开篇已准备
+candidate:app/home.html:96:796,html-text,app/home.html,96,,unknown,reviewable,,Meditations
+candidate:app/home.html:96:815,html-text,app/home.html,96,,unknown,reviewable,,Marcus Aurelius
+candidate:app/home.html:96:864,html-text,app/home.html,96,,unknown,reviewable,,英文开篇已准备
+candidate:app/home.html:96:1116,html-text,app/home.html,96,,unknown,reviewable,,Flatland
+candidate:app/home.html:96:1132,html-text,app/home.html,96,,unknown,reviewable,,Edwin A. Abbott
+candidate:app/home.html:96:1181,html-text,app/home.html,96,,unknown,reviewable,,英文开篇已准备
+candidate:app/home.html:96:1445,html-text,app/home.html,96,,unknown,reviewable,,Frankenstein
+candidate:app/home.html:96:1465,html-text,app/home.html,96,,unknown,reviewable,,Mary Shelley
+candidate:app/home.html:96:1511,html-text,app/home.html,96,,unknown,reviewable,,英文开篇已准备
+candidate:app/home.html:96:1559,html-text,app/home.html,96,,unknown,reviewable,,默认书籍来自 Project Gutenberg，原文在美国属于公版；各书保留来源和许可说明，使用时请核对所在地规则。
+candidate:app/home.html:97:62,html-text,app/home.html,97,,unknown,reviewable,,你的书，
+candidate:app/home.html:97:70,html-text,app/home.html,97,,unknown,reviewable,,你的书房。
+candidate:app/home.html:97:117,html-text,app/home.html,97,,unknown,reviewable,,带来自己的 PDF、EPUB、Markdown 或纯文本。原文和译文各自保留，你写下的笔记也有自己的位置。
+candidate:app/home.html:97:177,html-text,app/home.html,97,,unknown,reviewable,,Leafhour 以 AGPL-3.0 开源，可在本地运行或自行托管。
+candidate:app/home.html:98:119,html-text,app/home.html,98,,unknown,reviewable,,开始之前，你也许想知道。
+candidate:app/home.html:99:23,html-text,app/home.html,99,,unknown,reviewable,,可以导入哪些格式？
+candidate:app/home.html:99:45,html-text,app/home.html,99,,unknown,reviewable,,目前支持 PDF、EPUB、Markdown（.md）和纯文本（.txt）。PDF 提取的文字需要与原稿核对；扫描页会在你确认后自动识别。EPUB 按内置阅读顺序提取，暂不支持加密或 DRM 版本。
+candidate:app/home.html:100:23,html-text,app/home.html,100,,unknown,reviewable,,听书需要每次重新生成吗？
+candidate:app/home.html:100:48,html-text,app/home.html,100,,unknown,reviewable,,已准备好的音频会保存复用。部分公版书预备了英文开篇；自己的书可在设置中开启首章预备。播放时提前准备后续段落，实际等待取决于网络和语音服务。
+candidate:app/home.html:101:23,html-text,app/home.html,101,,unknown,reviewable,,译文会覆盖原文吗？
+candidate:app/home.html:101:45,html-text,app/home.html,101,,unknown,reviewable,,原文、直译和意译分别保存，不同目标语言也各自保留。切换已有译文不会重新生成；修改文本后，相关音频需要重新准备。AI 译文仍标为草稿，缺译处保留原文。
+candidate:app/home.html:102:23,html-text,app/home.html,102,,unknown,reviewable,,书籍与记录可以带走吗？
+candidate:app/home.html:102:47,html-text,app/home.html,102,,unknown,protected,quotation,服务支持整库导出和恢复，不要求订阅。登录后在书房“设置 → 数据与迁移”下载 ZIP 备份、恢复书房或导出选定记录，原文件可自行选择是否纳入。未同步的记录与草稿仍留在原浏览器，处理方式见
+candidate:app/home.html:102:160,html-text,app/home.html,102,,unknown,reviewable,,隐私与数据说明
+candidate:app/home.html:102:171,html-text,app/home.html,102,,unknown,reviewable,,。
+candidate:app/home.html:103:23,html-text,app/home.html,103,,unknown,reviewable,,使用 AI 和朋友共读有哪些限制？
+candidate:app/home.html:103:53,html-text,app/home.html,103,,unknown,reviewable,,直接阅读公版样书不需要调用模型。翻译与对话需要配置模型服务，自托管时由运营者承担供应商费用。赠书信可以分享所选阅读材料；在线好友的实时共读仍是后续设想。
+candidate:app/home.html:106:147,html-text,app/home.html,106,,unknown,reviewable,,Opening your reading records…
+candidate:app/home.html:108:407,html-text,app/home.html,108,,unknown,reviewable,,Leafhour
+candidate:app/home.html:109:49,html-text,app/home.html,109,,unknown,reviewable,,我的书房
+candidate:app/home.html:109:156,html-text,app/home.html,109,,unknown,reviewable,,自己的书与阅读记录。
+candidate:app/home.html:109:211,html-text,app/home.html,109,,unknown,reviewable,,拖动整本书调整位置，触屏可长按后移动。键盘聚焦调整位置按钮后使用左右方向键；更多操作中也可向前或向后移动。
+candidate:app/home.html:112:175,html-text,app/home.html,112,,unknown,reviewable,,全部
+candidate:app/home.html:112:259,html-text,app/home.html,112,,unknown,reviewable,,在读
+candidate:app/home.html:112:342,html-text,app/home.html,112,,unknown,reviewable,,未读
+candidate:app/home.html:112:427,html-text,app/home.html,112,,unknown,reviewable,,读完
+candidate:app/home.html:113:174,html-text,app/home.html,113,,unknown,reviewable,,搜索书名或作者
+candidate:app/home.html:113:426,html-text,app/home.html,113,,unknown,reviewable,,×
+candidate:app/home.html:113:504,html-text,app/home.html,113,,unknown,reviewable,,书架排序
+candidate:app/home.html:113:662,html-text,app/home.html,113,,unknown,reviewable,,最近阅读与添加
+candidate:app/home.html:113:728,html-text,app/home.html,113,,unknown,reviewable,,最近添加
+candidate:app/home.html:113:807,html-text,app/home.html,113,,unknown,reviewable,,出版时间：由早到晚
+candidate:app/home.html:113:893,html-text,app/home.html,113,,unknown,reviewable,,出版时间：由晚到早
+candidate:app/home.html:113:963,html-text,app/home.html,113,,unknown,reviewable,,手动排列
+candidate:app/home.html:113:1219,html-text,app/home.html,113,,unknown,reviewable,,筛选
+candidate:app/home.html:115:237,html-text,app/home.html,115,,unknown,reviewable,,清除筛选
+candidate:app/home.html:116:177,html-text,app/home.html,116,,unknown,reviewable,,筛选书籍
+candidate:app/home.html:116:293,html-text,app/home.html,116,,unknown,reviewable,,主题
+candidate:app/home.html:116:348,html-text,app/home.html,116,,unknown,reviewable,,全部主题
+candidate:app/home.html:116:484,html-text,app/home.html,116,,unknown,reviewable,,来源
+candidate:app/home.html:116:540,html-text,app/home.html,116,,unknown,reviewable,,全部来源
+candidate:app/home.html:116:576,html-text,app/home.html,116,,unknown,reviewable,,内置书
+candidate:app/home.html:116:612,html-text,app/home.html,116,,unknown,reviewable,,我上传的
+candidate:app/home.html:116:753,html-text,app/home.html,116,,unknown,reviewable,,阅读语言
+candidate:app/home.html:116:813,html-text,app/home.html,116,,unknown,reviewable,,全部阅读语言
+candidate:app/home.html:116:948,html-text,app/home.html,116,,unknown,reviewable,,阅读形态
+candidate:app/home.html:116:1004,html-text,app/home.html,116,,unknown,reviewable,,全部形态
+candidate:app/home.html:116:1042,html-text,app/home.html,116,,unknown,reviewable,,原版
+candidate:app/home.html:116:1080,html-text,app/home.html,116,,unknown,reviewable,,有译本
+candidate:app/home.html:116:1118,html-text,app/home.html,116,,unknown,reviewable,,双语对照
+candidate:app/home.html:116:1204,html-text,app/home.html,116,,unknown,reviewable,,有译本也可能只有部分段落，缺译处保留原文。
+candidate:app/home.html:118:125,html-text,app/home.html,118,,unknown,reviewable,,重新打开书房
+candidate:app/home.html:119:94,html-text,app/home.html,119,,unknown,reviewable,,设置阅读习惯
+candidate:app/home.html:119:108,html-text,app/home.html,119,,unknown,reviewable,,选好新书默认的阅读方式、译文与文字，之后打开的新书都从这里开始。每本书自己的选择仍然保留。
+candidate:app/home.html:119:254,html-text,app/home.html,119,,unknown,reviewable,,设置阅读习惯
+candidate:app/home.html:119:333,html-text,app/home.html,119,,unknown,reviewable,,暂不设置
+candidate:app/home.html:120:335,html-text,app/home.html,120,,unknown,reviewable,,正在打开书房…
+candidate:app/home.html:120:543,html-text,app/home.html,120,,unknown,reviewable,,书架上的其他书
+candidate:app/home.html:120:739,html-text,app/home.html,120,,unknown,reviewable,,还没有自己的书
+candidate:app/home.html:120:754,html-text,app/home.html,120,,unknown,reviewable,,带来一份 PDF、EPUB、TXT 或 Markdown。
+candidate:app/home.html:120:843,html-text,app/home.html,120,,unknown,reviewable,,带来第一本书
+candidate:app/home.html:120:922,html-text,app/home.html,120,,unknown,reviewable,,清空搜索
+candidate:app/home.html:127:356,html-text,app/home.html,127,,unknown,reviewable,,Leafhour
+candidate:app/home.html:128:44,html-text,app/home.html,128,,unknown,reviewable,,开源的私人阅读书房。
+candidate:app/home.html:128:58,html-text,app/home.html,128,,unknown,reviewable,,把原文、译文和自己的思考留在一起。
+candidate:app/home.html:129:76,html-text,app/home.html,129,,unknown,reviewable,,先读几页
+candidate:app/home.html:129:112,html-text,app/home.html,129,,unknown,reviewable,,→
+candidate:app/home.html:131:42,html-text,app/home.html,131,,unknown,reviewable,,开始阅读
+candidate:app/home.html:131:93,html-text,app/home.html,131,,unknown,reviewable,,Web 书房
+candidate:app/home.html:131:118,html-text,app/home.html,131,,unknown,reviewable,,阅读的方法
+candidate:app/home.html:131:153,html-text,app/home.html,131,,unknown,reviewable,,加入内测
+candidate:app/home.html:131:189,html-text,app/home.html,131,,unknown,reviewable,,↗
+candidate:app/home.html:132:42,html-text,app/home.html,132,,unknown,reviewable,,开放项目
+candidate:app/home.html:132:167,html-text,app/home.html,132,,unknown,reviewable,,GitHub
+candidate:app/home.html:132:205,html-text,app/home.html,132,,unknown,reviewable,,↗
+candidate:app/home.html:132:317,html-text,app/home.html,132,,unknown,reviewable,,使用文档
+candidate:app/home.html:132:353,html-text,app/home.html,132,,unknown,reviewable,,↗
+candidate:app/home.html:132:465,html-text,app/home.html,132,,unknown,reviewable,,反馈问题
+candidate:app/home.html:132:501,html-text,app/home.html,132,,unknown,reviewable,,↗
+candidate:app/home.html:133:63,html-text,app/home.html,133,,unknown,reviewable,,阅读保障
+candidate:app/home.html:133:114,html-text,app/home.html,133,,unknown,reviewable,,隐私说明
+candidate:app/home.html:133:139,html-text,app/home.html,133,,unknown,reviewable,,服务条款
+candidate:app/home.html:133:166,html-text,app/home.html,133,,unknown,reviewable,,退款政策
+candidate:app/home.html:133:218,html-text,app/home.html,133,,unknown,reviewable,,联系支持
+candidate:app/home.html:133:254,html-text,app/home.html,133,,unknown,reviewable,,↗
+candidate:app/home.html:136:47,html-text,app/home.html,136,,unknown,reviewable,,© 2026 Leafhour
+candidate:app/home.html:136:174,html-text,app/home.html,136,,unknown,protected,identifier,AGPL-3.0
+candidate:app/home.html:136:258,html-text,app/home.html,136,,unknown,reviewable,,cubxxw 的作品
+candidate:app/home.html:137:49,html-text,app/home.html,137,,unknown,reviewable,,页面外观
+candidate:app/home.html:137:137,html-text,app/home.html,137,,unknown,reviewable,,◐
+candidate:app/home.html:146:107,html-text,app/home.html,146,,unknown,reviewable,,×
+candidate:app/home.html:147:297,html-text,app/home.html,147,,unknown,reviewable,,Leafhour
+candidate:app/home.html:148:23,html-text,app/home.html,148,,unknown,reviewable,,回到你的书房
+candidate:app/home.html:148:53,html-text,app/home.html,148,,unknown,reviewable,,从上次停下的地方继续。
+candidate:app/home.html:151:53,html-text,app/home.html,151,,unknown,reviewable,,邮箱
+candidate:app/home.html:152:122,html-text,app/home.html,152,,unknown,reviewable,,密码
+candidate:app/home.html:152:412,html-text,app/home.html,152,,unknown,reviewable,,显示
+candidate:app/home.html:153:69,html-text,app/home.html,153,,unknown,reviewable,,进入书房
+candidate:app/home.html:157:143,html-text,app/home.html,157,,unknown,reviewable,,更换邮箱
+candidate:app/home.html:158:78,html-text,app/home.html,158,,unknown,reviewable,,登录验证码
+candidate:app/home.html:158:325,html-text,app/home.html,158,,unknown,reviewable,,进入书房
+candidate:app/home.html:159:122,html-text,app/home.html,159,,unknown,reviewable,,重新发送
+candidate:app/home.html:161:126,html-text,app/home.html,161,,unknown,reviewable,,新密码
+candidate:app/home.html:161:446,html-text,app/home.html,161,,unknown,reviewable,,显示
+candidate:app/home.html:161:518,html-text,app/home.html,161,,unknown,reviewable,,至少 8 个字符。
+candidate:app/home.html:161:588,html-text,app/home.html,161,,unknown,reviewable,,保存并进入书房
+candidate:app/home.html:162:127,html-text,app/home.html,162,,unknown,reviewable,,登录服务准备中，可以先试读。
+candidate:app/home.html:163:129,html-text,app/home.html,163,,unknown,reviewable,,验证码登录
+candidate:app/home.html:163:228,html-text,app/home.html,163,,unknown,reviewable,,返回密码登录
+candidate:app/home.html:163:319,html-text,app/home.html,163,,unknown,reviewable,,忘记密码？
+candidate:app/home.html:164:81,html-text,app/home.html,164,,unknown,reviewable,,或
+candidate:app/home.html:165:201,html-text,app/home.html,165,,unknown,reviewable,,Google
+candidate:app/home.html:165:277,html-text,app/home.html,165,,unknown,reviewable,,准备中
+candidate:app/home.html:166:197,html-text,app/home.html,166,,unknown,reviewable,,Apple
+candidate:app/home.html:166:272,html-text,app/home.html,166,,unknown,reviewable,,准备中
+candidate:app/home.html:168:91,html-text,app/home.html,168,,unknown,reviewable,,本机使用
+candidate:app/home.html:168:181,html-text,app/home.html,168,,unknown,reviewable,,进入本机书房 ↗
+candidate:app/home.html:168:246,html-text,app/home.html,168,,unknown,reviewable,,仅在这台电脑使用，无需邮箱；与邮箱账户分开保存。
+candidate:app/home.html:169:97,html-text,app/home.html,169,,unknown,reviewable,,第一次来？
+candidate:app/home.html:169:184,html-text,app/home.html,169,,unknown,reviewable,,创建书房
+candidate:app/home.html:169:284,html-text,app/home.html,169,,unknown,reviewable,,先试读几页
+candidate:app/home.html:169:322,html-text,app/home.html,169,,unknown,reviewable,,↗
+candidate:app/home.html:171:165,html-text,app/home.html,171,,unknown,reviewable,,×
+candidate:app/home.html:171:197,html-text,app/home.html,171,,unknown,reviewable,,这次，你想读什么？
+candidate:app/home.html:171:232,html-text,app/home.html,171,,unknown,reviewable,,原文件保存在自己的书房，提取后即可阅读。
+candidate:app/home.html:171:427,html-text,app/home.html,171,,unknown,reviewable,,↥
+candidate:app/home.html:171:466,html-text,app/home.html,171,,unknown,reviewable,,拖放一本书，或点击选择
+candidate:app/home.html:171:511,html-text,app/home.html,171,,unknown,reviewable,,PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB
+candidate:app/home.html:171:750,html-text,app/home.html,171,,unknown,reviewable,,自动整理文字版与扫描版。需要借助外部识别时，再由你确认；原文件始终保留。
+candidate:app/home.html:171:940,html-text,app/home.html,171,,unknown,reviewable,,放进我的书房
+candidate:app/home.html:171:953,html-text,app/home.html,171,,unknown,reviewable,,→
+candidate:app/home.html:173:104,html-text,app/home.html,173,,unknown,reviewable,,×
+candidate:app/home.html:174:47,html-text,app/home.html,174,,unknown,reviewable,,主导航
+candidate:app/home.html:176:163,html-text,app/home.html,176,,unknown,reviewable,,English
+candidate:app/home.html:176:244,html-text,app/home.html,176,,unknown,reviewable,,简体中文
+candidate:app/home.html:176:322,html-text,app/home.html,176,,unknown,reviewable,,繁體中文
+candidate:app/home.html:176:385,html-text,app/home.html,176,,unknown,reviewable,,日本語
+candidate:app/home.html:176:462,html-text,app/home.html,176,,unknown,reviewable,,界面语言设置
 candidate:app/import-limits.mjs:8:35,js-cjk-literal,app/import-limits.mjs,8,,unknown,reviewable,,PDF 最多 256 MB，EPUB 最多 20 MB，TXT 与 Markdown 最多 64 MB
 candidate:app/index.html:12:48,html-attribute,app/index.html,12,aria-label,unknown,reviewable,,Reading navigation
 candidate:app/index.html:12:287,html-attribute,app/index.html,12,aria-label,unknown,reviewable,,Account
@@ -7001,116 +7075,116 @@ candidate:server/people-runtime-routes.mjs:28:41,js-cjk-literal,server/people-ru
 candidate:server/portal-document.mjs:19:50,js-cjk-literal,server/portal-document.mjs,19,,unknown,reviewable,,简体中文
 candidate:server/portal-document.mjs:19:69,js-cjk-literal,server/portal-document.mjs,19,,unknown,reviewable,,繁體中文
 candidate:server/portal-document.mjs:19:83,js-cjk-literal,server/portal-document.mjs,19,,unknown,reviewable,,日本語
-candidate:server/portal.mjs:92:123,js-cjk-literal,server/portal.mjs,92,,unknown,reviewable,,请使用 JSON 请求
-candidate:server/portal.mjs:92:247,js-cjk-literal,server/portal.mjs,92,,unknown,reviewable,,这次导入内容过大，请分书恢复
-candidate:server/portal.mjs:92:387,js-cjk-literal,server/portal.mjs,92,,unknown,reviewable,,这次导入内容过大，请分书恢复
-candidate:server/portal.mjs:92:509,js-cjk-literal,server/portal.mjs,92,,unknown,reviewable,,请求格式不正确
-candidate:server/portal.mjs:95:54,js-cjk-literal,server/portal.mjs,95,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:97:116,js-cjk-literal,server/portal.mjs,97,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:98:91,js-cjk-literal,server/portal.mjs,98,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:138:16,js-cjk-literal,server/portal.mjs,138,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
-candidate:server/portal.mjs:193:65,js-cjk-literal,server/portal.mjs,193,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:195:69,js-cjk-literal,server/portal.mjs,195,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:196:134,js-cjk-literal,server/portal.mjs,196,,unknown,reviewable,,找不到这个操作
-candidate:server/portal.mjs:273:58,js-cjk-literal,server/portal.mjs,273,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:283:61,js-cjk-literal,server/portal.mjs,283,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:290:70,js-cjk-literal,server/portal.mjs,290,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:291:59,js-cjk-literal,server/portal.mjs,291,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:294:54,js-cjk-literal,server/portal.mjs,294,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:295:85,js-cjk-literal,server/portal.mjs,295,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:296:148,js-cjk-literal,server/portal.mjs,296,,unknown,reviewable,,"请在 "
-candidate:server/portal.mjs:296:167,js-cjk-literal,server/portal.mjs,296,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
-candidate:server/portal.mjs:303:79,js-cjk-literal,server/portal.mjs,303,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:304:107,js-cjk-literal,server/portal.mjs,304,,unknown,reviewable,,登录地址已失效，请重新开始。
-candidate:server/portal.mjs:309:79,js-cjk-literal,server/portal.mjs,309,,unknown,reviewable,,这个登录入口尚未开放
-candidate:server/portal.mjs:313:68,js-cjk-literal,server/portal.mjs,313,,unknown,reviewable,,原生登录服务暂不可用。
-candidate:server/portal.mjs:333:40,js-cjk-literal,server/portal.mjs,333,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:334:134,js-cjk-literal,server/portal.mjs,334,,unknown,reviewable,,公版定位参数不正确
-candidate:server/portal.mjs:340:162,js-cjk-literal,server/portal.mjs,340,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
-candidate:server/portal.mjs:342:73,js-cjk-literal,server/portal.mjs,342,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:345:50,js-cjk-literal,server/portal.mjs,345,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:346:108,js-cjk-literal,server/portal.mjs,346,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
-candidate:server/portal.mjs:353:40,js-cjk-literal,server/portal.mjs,353,,unknown,reviewable,,不支持这个图片操作
-candidate:server/portal.mjs:355:64,js-cjk-literal,server/portal.mjs,355,,unknown,reviewable,,账户已切换，请重新打开图片
-candidate:server/portal.mjs:360:40,js-cjk-literal,server/portal.mjs,360,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:375:23,js-cjk-literal,server/portal.mjs,375,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:380:27,js-cjk-literal,server/portal.mjs,380,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:381:108,js-cjk-literal,server/portal.mjs,381,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:382:59,js-cjk-literal,server/portal.mjs,382,,unknown,reviewable,,登录更新正在准备中，请稍后重试
-candidate:server/portal.mjs:384:30,js-cjk-literal,server/portal.mjs,384,,unknown,reviewable,,登录已失效，请重新进入
-candidate:server/portal.mjs:388:52,js-cjk-literal,server/portal.mjs,388,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:389:82,js-cjk-literal,server/portal.mjs,389,,unknown,reviewable,,请重新核对当前书房账户。
-candidate:server/portal.mjs:392:18,js-cjk-literal,server/portal.mjs,392,,unknown,reviewable,,找不到这个人物操作。
-candidate:server/portal.mjs:395:31,js-cjk-literal,server/portal.mjs,395,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:397:90,js-cjk-literal,server/portal.mjs,397,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:server/portal.mjs:398:23,js-cjk-literal,server/portal.mjs,398,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:407:60,js-cjk-literal,server/portal.mjs,407,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
-candidate:server/portal.mjs:411:63,js-cjk-literal,server/portal.mjs,411,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:415:66,js-cjk-literal,server/portal.mjs,415,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:419:64,js-cjk-literal,server/portal.mjs,419,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:424:27,js-cjk-literal,server/portal.mjs,424,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:426:41,js-cjk-literal,server/portal.mjs,426,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:427:61,js-cjk-literal,server/portal.mjs,427,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:441:27,js-cjk-literal,server/portal.mjs,441,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:443:94,js-cjk-literal,server/portal.mjs,443,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:446:41,js-cjk-literal,server/portal.mjs,446,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:447:61,js-cjk-literal,server/portal.mjs,447,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:452:27,js-cjk-literal,server/portal.mjs,452,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:454:41,js-cjk-literal,server/portal.mjs,454,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:455:61,js-cjk-literal,server/portal.mjs,455,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:464:40,js-cjk-literal,server/portal.mjs,464,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:465:27,js-cjk-literal,server/portal.mjs,465,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:466:61,js-cjk-literal,server/portal.mjs,466,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:472:40,js-cjk-literal,server/portal.mjs,472,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:473:27,js-cjk-literal,server/portal.mjs,473,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:482:27,js-cjk-literal,server/portal.mjs,482,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:483:61,js-cjk-literal,server/portal.mjs,483,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:487:95,js-cjk-literal,server/portal.mjs,487,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:490:30,js-cjk-literal,server/portal.mjs,490,,unknown,reviewable,,找不到这个连接
-candidate:server/portal.mjs:493:115,js-cjk-literal,server/portal.mjs,493,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:497:95,js-cjk-literal,server/portal.mjs,497,,unknown,reviewable,,这个登录方式正在准备中
-candidate:server/portal.mjs:501:146,js-cjk-literal,server/portal.mjs,501,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
-candidate:server/portal.mjs:502:146,js-cjk-literal,server/portal.mjs,502,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:504:151,js-cjk-literal,server/portal.mjs,504,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:508:80,js-cjk-literal,server/portal.mjs,508,,unknown,reviewable,,本机书房只在本机模式可用
-candidate:server/portal.mjs:515:50,js-cjk-literal,server/portal.mjs,515,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:516:82,js-cjk-literal,server/portal.mjs,516,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:524:51,js-cjk-literal,server/portal.mjs,524,,unknown,reviewable,,找不到这个本机对话操作
-candidate:server/portal.mjs:525:41,js-cjk-literal,server/portal.mjs,525,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:526:115,js-cjk-literal,server/portal.mjs,526,,unknown,reviewable,,本机对话需要流式连接
-candidate:server/portal.mjs:543:50,js-cjk-literal,server/portal.mjs,543,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:544:82,js-cjk-literal,server/portal.mjs,544,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:549:45,js-cjk-literal,server/portal.mjs,549,,unknown,reviewable,,找不到这个对话操作
-candidate:server/portal.mjs:550:41,js-cjk-literal,server/portal.mjs,550,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:586:27,js-cjk-literal,server/portal.mjs,586,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:587:149,js-cjk-literal,server/portal.mjs,587,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
-candidate:server/portal.mjs:588:35,js-cjk-literal,server/portal.mjs,588,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
-candidate:server/portal.mjs:599:446,js-cjk-literal,server/portal.mjs,599,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:601:45,js-cjk-literal,server/portal.mjs,601,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:606:48,js-cjk-literal,server/portal.mjs,606,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:607:92,js-cjk-literal,server/portal.mjs,607,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:611:27,js-cjk-literal,server/portal.mjs,611,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:611:222,js-cjk-literal,server/portal.mjs,611,,unknown,reviewable,,文件编码不正确
-candidate:server/portal.mjs:612:92,js-cjk-literal,server/portal.mjs,612,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:627:27,js-cjk-literal,server/portal.mjs,627,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:627:98,js-cjk-literal,server/portal.mjs,627,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:629:41,js-cjk-literal,server/portal.mjs,629,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:642:164,js-cjk-literal,server/portal.mjs,642,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
-candidate:server/portal.mjs:648:41,js-cjk-literal,server/portal.mjs,648,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:649:50,js-cjk-literal,server/portal.mjs,649,,unknown,reviewable,,请先登录以准备阅读前导
-candidate:server/portal.mjs:652:65,js-cjk-literal,server/portal.mjs,652,,unknown,reviewable,,阅读前导操作不正确
-candidate:server/portal.mjs:668:25,js-cjk-literal,server/portal.mjs,668,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:685:42,js-cjk-literal,server/portal.mjs,685,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:785:120,js-cjk-literal,server/portal.mjs,785,,unknown,reviewable,,本书尚未开启探索体验统计
-candidate:server/portal.mjs:786:175,js-cjk-literal,server/portal.mjs,786,,unknown,reviewable,,请选择这本书的记录包
-candidate:server/portal.mjs:787:99,js-cjk-literal,server/portal.mjs,787,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
-candidate:server/portal.mjs:794:43,js-cjk-literal,server/portal.mjs,794,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:799:430,js-cjk-literal,server/portal.mjs,799,,unknown,reviewable,,找不到这个工具
-candidate:server/portal.mjs:802:30,js-cjk-literal,server/portal.mjs,802,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
-candidate:server/portal.mjs:808:20,js-cjk-literal,server/portal.mjs,808,,unknown,reviewable,,不支持这个听读操作
-candidate:server/portal.mjs:817:86,js-cjk-literal,server/portal.mjs,817,,unknown,reviewable,,只保存用户明确提供的原话
-candidate:server/portal.mjs:818:18,js-cjk-literal,server/portal.mjs,818,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:820:16,js-cjk-literal,server/portal.mjs,820,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:93:123,js-cjk-literal,server/portal.mjs,93,,unknown,reviewable,,请使用 JSON 请求
+candidate:server/portal.mjs:93:247,js-cjk-literal,server/portal.mjs,93,,unknown,reviewable,,这次导入内容过大，请分书恢复
+candidate:server/portal.mjs:93:387,js-cjk-literal,server/portal.mjs,93,,unknown,reviewable,,这次导入内容过大，请分书恢复
+candidate:server/portal.mjs:93:509,js-cjk-literal,server/portal.mjs,93,,unknown,reviewable,,请求格式不正确
+candidate:server/portal.mjs:96:54,js-cjk-literal,server/portal.mjs,96,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:98:116,js-cjk-literal,server/portal.mjs,98,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:99:91,js-cjk-literal,server/portal.mjs,99,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:139:16,js-cjk-literal,server/portal.mjs,139,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
+candidate:server/portal.mjs:194:65,js-cjk-literal,server/portal.mjs,194,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:196:69,js-cjk-literal,server/portal.mjs,196,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:197:134,js-cjk-literal,server/portal.mjs,197,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:275:58,js-cjk-literal,server/portal.mjs,275,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:285:61,js-cjk-literal,server/portal.mjs,285,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:292:70,js-cjk-literal,server/portal.mjs,292,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:293:59,js-cjk-literal,server/portal.mjs,293,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:296:54,js-cjk-literal,server/portal.mjs,296,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:297:85,js-cjk-literal,server/portal.mjs,297,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:298:148,js-cjk-literal,server/portal.mjs,298,,unknown,reviewable,,"请在 "
+candidate:server/portal.mjs:298:167,js-cjk-literal,server/portal.mjs,298,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
+candidate:server/portal.mjs:305:79,js-cjk-literal,server/portal.mjs,305,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:306:107,js-cjk-literal,server/portal.mjs,306,,unknown,reviewable,,登录地址已失效，请重新开始。
+candidate:server/portal.mjs:311:79,js-cjk-literal,server/portal.mjs,311,,unknown,reviewable,,这个登录入口尚未开放
+candidate:server/portal.mjs:315:68,js-cjk-literal,server/portal.mjs,315,,unknown,reviewable,,原生登录服务暂不可用。
+candidate:server/portal.mjs:335:40,js-cjk-literal,server/portal.mjs,335,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:336:134,js-cjk-literal,server/portal.mjs,336,,unknown,reviewable,,公版定位参数不正确
+candidate:server/portal.mjs:342:162,js-cjk-literal,server/portal.mjs,342,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
+candidate:server/portal.mjs:344:73,js-cjk-literal,server/portal.mjs,344,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:347:50,js-cjk-literal,server/portal.mjs,347,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:348:108,js-cjk-literal,server/portal.mjs,348,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
+candidate:server/portal.mjs:355:40,js-cjk-literal,server/portal.mjs,355,,unknown,reviewable,,不支持这个图片操作
+candidate:server/portal.mjs:357:64,js-cjk-literal,server/portal.mjs,357,,unknown,reviewable,,账户已切换，请重新打开图片
+candidate:server/portal.mjs:362:40,js-cjk-literal,server/portal.mjs,362,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:377:23,js-cjk-literal,server/portal.mjs,377,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:382:27,js-cjk-literal,server/portal.mjs,382,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:383:108,js-cjk-literal,server/portal.mjs,383,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:384:59,js-cjk-literal,server/portal.mjs,384,,unknown,reviewable,,登录更新正在准备中，请稍后重试
+candidate:server/portal.mjs:386:30,js-cjk-literal,server/portal.mjs,386,,unknown,reviewable,,登录已失效，请重新进入
+candidate:server/portal.mjs:390:52,js-cjk-literal,server/portal.mjs,390,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:391:82,js-cjk-literal,server/portal.mjs,391,,unknown,reviewable,,请重新核对当前书房账户。
+candidate:server/portal.mjs:394:18,js-cjk-literal,server/portal.mjs,394,,unknown,reviewable,,找不到这个人物操作。
+candidate:server/portal.mjs:397:31,js-cjk-literal,server/portal.mjs,397,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:399:90,js-cjk-literal,server/portal.mjs,399,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:server/portal.mjs:400:23,js-cjk-literal,server/portal.mjs,400,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:409:60,js-cjk-literal,server/portal.mjs,409,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
+candidate:server/portal.mjs:413:63,js-cjk-literal,server/portal.mjs,413,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:417:66,js-cjk-literal,server/portal.mjs,417,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:421:64,js-cjk-literal,server/portal.mjs,421,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:426:27,js-cjk-literal,server/portal.mjs,426,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:428:41,js-cjk-literal,server/portal.mjs,428,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:429:61,js-cjk-literal,server/portal.mjs,429,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:443:27,js-cjk-literal,server/portal.mjs,443,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:445:94,js-cjk-literal,server/portal.mjs,445,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:448:41,js-cjk-literal,server/portal.mjs,448,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:449:61,js-cjk-literal,server/portal.mjs,449,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:454:27,js-cjk-literal,server/portal.mjs,454,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:456:41,js-cjk-literal,server/portal.mjs,456,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:457:61,js-cjk-literal,server/portal.mjs,457,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:466:40,js-cjk-literal,server/portal.mjs,466,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:467:27,js-cjk-literal,server/portal.mjs,467,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:468:61,js-cjk-literal,server/portal.mjs,468,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:474:40,js-cjk-literal,server/portal.mjs,474,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:475:27,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:484:27,js-cjk-literal,server/portal.mjs,484,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:485:61,js-cjk-literal,server/portal.mjs,485,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:489:95,js-cjk-literal,server/portal.mjs,489,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:492:30,js-cjk-literal,server/portal.mjs,492,,unknown,reviewable,,找不到这个连接
+candidate:server/portal.mjs:495:115,js-cjk-literal,server/portal.mjs,495,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:499:95,js-cjk-literal,server/portal.mjs,499,,unknown,reviewable,,这个登录方式正在准备中
+candidate:server/portal.mjs:503:146,js-cjk-literal,server/portal.mjs,503,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
+candidate:server/portal.mjs:504:146,js-cjk-literal,server/portal.mjs,504,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:506:151,js-cjk-literal,server/portal.mjs,506,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:510:80,js-cjk-literal,server/portal.mjs,510,,unknown,reviewable,,本机书房只在本机模式可用
+candidate:server/portal.mjs:517:50,js-cjk-literal,server/portal.mjs,517,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:518:82,js-cjk-literal,server/portal.mjs,518,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:526:51,js-cjk-literal,server/portal.mjs,526,,unknown,reviewable,,找不到这个本机对话操作
+candidate:server/portal.mjs:527:41,js-cjk-literal,server/portal.mjs,527,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:528:115,js-cjk-literal,server/portal.mjs,528,,unknown,reviewable,,本机对话需要流式连接
+candidate:server/portal.mjs:545:50,js-cjk-literal,server/portal.mjs,545,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:546:82,js-cjk-literal,server/portal.mjs,546,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:551:45,js-cjk-literal,server/portal.mjs,551,,unknown,reviewable,,找不到这个对话操作
+candidate:server/portal.mjs:552:41,js-cjk-literal,server/portal.mjs,552,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:588:27,js-cjk-literal,server/portal.mjs,588,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:589:149,js-cjk-literal,server/portal.mjs,589,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
+candidate:server/portal.mjs:590:35,js-cjk-literal,server/portal.mjs,590,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
+candidate:server/portal.mjs:601:446,js-cjk-literal,server/portal.mjs,601,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:603:45,js-cjk-literal,server/portal.mjs,603,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:608:48,js-cjk-literal,server/portal.mjs,608,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:609:92,js-cjk-literal,server/portal.mjs,609,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:613:27,js-cjk-literal,server/portal.mjs,613,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:613:222,js-cjk-literal,server/portal.mjs,613,,unknown,reviewable,,文件编码不正确
+candidate:server/portal.mjs:614:92,js-cjk-literal,server/portal.mjs,614,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:629:27,js-cjk-literal,server/portal.mjs,629,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:629:98,js-cjk-literal,server/portal.mjs,629,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:631:41,js-cjk-literal,server/portal.mjs,631,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:644:164,js-cjk-literal,server/portal.mjs,644,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
+candidate:server/portal.mjs:650:41,js-cjk-literal,server/portal.mjs,650,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:651:50,js-cjk-literal,server/portal.mjs,651,,unknown,reviewable,,请先登录以准备阅读前导
+candidate:server/portal.mjs:654:65,js-cjk-literal,server/portal.mjs,654,,unknown,reviewable,,阅读前导操作不正确
+candidate:server/portal.mjs:670:25,js-cjk-literal,server/portal.mjs,670,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:687:42,js-cjk-literal,server/portal.mjs,687,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:787:120,js-cjk-literal,server/portal.mjs,787,,unknown,reviewable,,本书尚未开启探索体验统计
+candidate:server/portal.mjs:788:175,js-cjk-literal,server/portal.mjs,788,,unknown,reviewable,,请选择这本书的记录包
+candidate:server/portal.mjs:789:99,js-cjk-literal,server/portal.mjs,789,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
+candidate:server/portal.mjs:796:43,js-cjk-literal,server/portal.mjs,796,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:801:430,js-cjk-literal,server/portal.mjs,801,,unknown,reviewable,,找不到这个工具
+candidate:server/portal.mjs:804:30,js-cjk-literal,server/portal.mjs,804,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
+candidate:server/portal.mjs:810:20,js-cjk-literal,server/portal.mjs,810,,unknown,reviewable,,不支持这个听读操作
+candidate:server/portal.mjs:819:86,js-cjk-literal,server/portal.mjs,819,,unknown,reviewable,,只保存用户明确提供的原话
+candidate:server/portal.mjs:820:18,js-cjk-literal,server/portal.mjs,820,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:822:16,js-cjk-literal,server/portal.mjs,822,,unknown,reviewable,,找不到这个操作
 candidate:server/preference-memory.mjs:5:97,js-cjk-literal,server/preference-memory.mjs,5,,unknown,reviewable,,阅读偏好记录无法识别，已保持原样
 candidate:server/preference-memory.mjs:15:245,js-cjk-literal,server/preference-memory.mjs,15,,unknown,reviewable,,阅读偏好请求格式不正确
 candidate:server/preference-memory.mjs:16:56,js-cjk-literal,server/preference-memory.mjs,16,,unknown,reviewable,,阅读偏好已在另一处更新，请读取最新版本

@@ -8,6 +8,12 @@ const approvedAssets=new Set(['forest.jpg','rain.jpg','hearth.jpg','sea.jpg','wi
 // Original book illustrations are approved by this immutable source registry,
 // never by a caller-controlled book JSON or build-directory manifest.
 const approvedBookAssets=new Map(catalogBookAssets.map(({file,bytes,sha256})=>[file,{bytes,sha256}]));
+// One deliberately published public-domain narration excerpt. A mutable
+// distribution manifest cannot authorize new or substituted recordings.
+const approvedNarration=new Map([
+ ['brand-assets/audio/alice-opening.mp3',{bytes:298047,sha256:'d79288ebdd7b3265190fcfee4e9a252ac05d98dbeee3eaa07780b494bc6610a3'}],
+]);
+const narrationNotices=new Set(['brand-assets/audio/alice-opening.json','brand-assets/audio/NOTICE.md']);
 // GET-167: the self-hosted Newsreader faces may exceed the generic large-file
 // limit only while every byte matches these independently reviewed assets.
 // A changed distribution manifest cannot authorize a new large-file exemption.
@@ -124,6 +130,15 @@ export async function checkPublicBuild(directory){
       }else{
         files++;const info=await lstat(file);
         const bookRelative=relative.split(path.sep).join('/');
+        if(bookRelative.startsWith('brand-assets/audio/')){
+          const approved=approvedNarration.get(bookRelative);
+          if(!approved&&!narrationNotices.has(bookRelative))throw Error('Unregistered narration sample: '+relative);
+          if(approved){
+            if(!info.isFile()||info.size!==approved.bytes||createHash('sha256').update(await readFile(file)).digest('hex')!==approved.sha256)throw Error('Narration sample integrity mismatch: '+relative);
+            if(info.size>limit)largeAssets++;
+            continue;
+          }
+        }
         if(bookRelative.startsWith('book-assets/')){
           const approved=approvedBookAssets.get(bookRelative);
           if(!approved&&bookRelative!=='book-assets/README.md')throw Error('Unregistered book illustration: '+relative);

@@ -19,7 +19,8 @@ test('calendar and notes arrive with the shared companion and contextual status 
 });
 test('the expanded reading story is public-only and keeps its exact source entry',async()=>{
  const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
- assert.match(source,/href="\/home-story\.css"/);assert.match(source,/class="story-continuity"/);
+ assert.match(source,/href="\/home-story\.css"/);assert.match(source,/class="story-listening"/);
+ assert.match(source,/<audio data-home-audio controls preload="none"/);
  assert.match(source,/book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original/);
  const library=portalDocument(source,'/library');assert.doesNotMatch(library,/href="\/home-story\.css"/);assert.match(library,/<div id="home-view" hidden>/);
 });
