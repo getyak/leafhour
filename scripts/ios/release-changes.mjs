@@ -1,3 +1,5 @@
+import {completeReleaseTreeChanges} from './release-tree-comparison.mjs';
+
 // Finite Release-equivalence proof for the reviewed GET-328 preparation and
 // DEBUG-only App trait observation. These are Git blob IDs, not commit IDs. Do not turn this
 // into a directory-wide DEBUG/project exemption or infer equivalence from a patch.
@@ -11,7 +13,7 @@ const qaOnly=new Set([
   'apps/ios/Config/GET328Acceptance-Info.plist',
   'apps/ios/Leafhour.xcodeproj/xcshareddata/xcschemes/LeafhourGET328CurrentAcceptance.xcscheme',
 ]);
-const decisionOnly=new Set(['scripts/ios/prepare.mjs','scripts/ios/release-changes.mjs']);
+const decisionOnly=new Set(['scripts/ios/prepare.mjs','scripts/ios/release-changes.mjs','scripts/ios/release-tree-comparison.mjs']);
 // The copy ledger validates host-side editorial evidence; the native archive,
 // signing and upload graph does not execute or bundle it. Keep this exact-path
 // exception narrow: other scripts still require their own archive-impact proof.
@@ -36,24 +38,36 @@ function nonBinary(path) {
 
 /** Only a trusted Apple receipt may supply baseSha. This function does no I/O
  * except exact baseline metadata reads supplied by the existing GitHub client. */
-export async function classifyIOSReleaseChanges({comparison,baseSha,headSha,readBaseFile}) {
+export async function classifyIOSReleaseChanges({comparison,baseSha,headSha,readBaseFile,readCommit,readTree}) {
   if(!isSha(baseSha) || !isSha(headSha) || !comparison
     || !['ahead','identical'].includes(comparison.status)
     || comparison.base_commit?.sha!==baseSha || comparison.merge_base_commit?.sha!==baseSha
-    || !Array.isArray(comparison.files) || comparison.files.length>=300
+    || !Array.isArray(comparison.files)
     || (comparison.status==='identical' && (headSha!==baseSha || comparison.files.length!==0))) {
     return relevant('Cannot prove a complete comparison from the trusted receipt commit');
   }
+  let files=comparison.files,comparisonProof;
+  if(files.length>=300) {
+    // Compare's first-page file list is capped at 300. It cannot authorize a
+    // skip; only independently commit-bound, content-verified full trees can.
+    if(typeof readCommit!=='function' || typeof readTree!=='function')return relevant('Cannot prove a complete comparison from the trusted receipt commit');
+    ({files,proof:comparisonProof}=await completeReleaseTreeChanges({baseSha,headSha,comparison,readCommit,readTree}));
+  }
   const pending=[];
-  for(const file of comparison.files) {
+  for(const file of files) {
     if(!file || !isPath(file.filename) || !statuses.has(file.status) || !isSha(file.sha)
       || (file.previous_filename!==undefined && !isPath(file.previous_filename))
       || (file.status==='renamed' && !file.previous_filename)) return relevant('Unrecognized change metadata');
+    if(comparisonProof) {
+      const endpoints=[file.before,file.after].filter(Boolean);
+      if(endpoints.some(entry=>entry.type!=='blob'||!['100644','100755'].includes(entry.mode))
+        || (file.before&&file.after&&file.before.mode!==file.after.mode))return relevant('Release input mode or type changed: '+file.filename);
+    }
     const paths=[file.filename,...(file.previous_filename ? [file.previous_filename] : [])];
     for(const path of paths) {
       if(nonBinary(path)) continue;
       const pair=reviewedPairs.get(path);
-      if(!pair || path!==file.filename || file.status!=='modified' || file.previous_filename!==undefined || file.sha!==pair[1]) {
+      if((comparisonProof&&(file.before?.mode!=='100644'||file.after?.mode!=='100644')) || !pair || path!==file.filename || file.status!=='modified' || file.previous_filename!==undefined || file.sha!==pair[1]) {
         return relevant('Release product or unreviewed build input changed: '+path);
       }
       pending.push({path,before:pair[0]});
@@ -68,5 +82,5 @@ export async function classifyIOSReleaseChanges({comparison,baseSha,headSha,read
     }
     if(base?.type!=='file' || base.path!==path || base.sha!==before) return relevant('Release equivalence has a different baseline: '+path);
   }
-  return {releaseRelevant:false,reason:'Only non-binary tests/support or exact reviewed Release-equivalent changes since the trusted Apple VALID receipt'};
+  return {releaseRelevant:false,reason:'Only non-binary tests/support or exact reviewed Release-equivalent changes since the trusted Apple VALID receipt',...(comparisonProof?{comparisonProof}:{})};
 }

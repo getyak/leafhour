@@ -63,8 +63,10 @@ export async function prepare({github,context,core,env=process.env}) {
       }else if(context.eventName==='workflow_run') {
         const comparison=await github.rest.repos.compareCommitsWithBasehead({owner,repo,basehead:`${previousReceipt.commitSha}...${sha}`,per_page:100});
         const change=await classifyIOSReleaseChanges({comparison:comparison.data,baseSha:previousReceipt.commitSha,headSha:sha,
-          readBaseFile:async path=>(await github.rest.repos.getContent({owner,repo,path,ref:previousReceipt.commitSha})).data});
-        if(!change.releaseRelevant){decision.publish=false;decision.reason=change.reason;}
+          readBaseFile:async path=>(await github.rest.repos.getContent({owner,repo,path,ref:previousReceipt.commitSha})).data,
+          readCommit:async commit_sha=>(await github.rest.git.getCommit({owner,repo,commit_sha})).data,
+          readTree:async tree_sha=>(await github.rest.git.getTree({owner,repo,tree_sha,recursive:'1'})).data});
+        if(!change.releaseRelevant){decision.publish=false;decision.reason=change.reason+(change.comparisonProof?'; complete-tree evidence: '+JSON.stringify(change.comparisonProof):'');}
       }
     }
   }

@@ -19,7 +19,7 @@ function setup({storage=new Map(),held=false,brokenStorage=false,deniedStorage=f
  if(deniedStorage)Object.defineProperty(f.win,'localStorage',{get(){throw Error('denied');}});else f.win.localStorage=store;
  const mount=()=>mountReaderAnnotations({document:f.document,api,getSelection:()=>source,getRecords:()=>records,signedIn:()=>!!currentOwner,available:()=>true,accept:r=>records.highlights.push(r),notify:(...a)=>notices.push(a),storage:deniedStorage?undefined:store,mountWorkspace:mountReaderChatWorkspace});let controller=mount();
  const $=s=>f.document.querySelector(s),settle=(entry,status='completed')=>{const request={id:entry.input.id,threadId:entry.input.threadId,status},row={id:entry.input.threadId,quote:entry.input.quote,highlightId:entry.input.highlightId,messages:[...(entry.input.text?[{id:'user-'+entry.input.id,origin:'user',body:entry.input.text}]:[]),{id:'ai-'+entry.input.id,origin:'ai',body:'A precise explanation.',provenance:{source:'site-agent'}}]};server.archive.threads=[row];server.requests=[request];entry.resolve({request,thread:row});};
- return {...f,$,api,book,calls,pending,storage,notices,dismissals,quote,thread,settle,get controller(){return controller;},remount(){controller.dispose();controller=mount();},dispose(){controller.dispose();},setOwner(value){currentOwner=value;},session(){f.document.dispatchEvent(new Event('reader:session-changed'));},set server(v){server=v;},get server(){return server;}};
+ return {...f,$,api,book,calls,pending,storage,notices,dismissals,quote,thread,settle,get controller(){return controller;},remount(){controller.dispose();controller=mount();},dispose(){controller.dispose();},setOwner(value){currentOwner=value;},session(){f.document.dispatchEvent(new Event('reader:session-changed'));},set server(v){server=v;},get server(){return server;},get records(){return records;}};
 }
 test.afterEach(()=>requestUiRoute('en'));
 test('opening an annotation takes keyboard focus and Escape returns to its visible opener',async()=>{
@@ -160,5 +160,86 @@ test('an explanation citation closes once before same-chapter navigation and fen
   const target='/read?book='+encodeURIComponent(f.book.bookId)+'&passage=p2';f.thread.messages[0].body='Read [the source]('+target+').';f.thread.messages[0].sourceRefs=[{passageId:'p2',quote:'Keep your own question.',layer:'original'}];
   await f.controller.refresh();f.win.marginaliaReader.goToPassage=async(passageId,options)=>{assert.equal(f.$('#reader-annotation-card').hidden,true);assert.equal(options.validate(),true);jumped=passageId;};
   f.controller.openThread(f.thread.id);const link=f.$('.reader-annotation-messages a');assert.ok(link);link.dispatchEvent(new Event('click',{cancelable:true}));await tick();assert.equal(jumped,'p2');assert.equal(backs,1);assert.equal(f.$('#book-page').inert,false);
+ }finally{f.dispose();}
+});
+
+for (const outcome of ['success', 'failure']) test('late note '+outcome+' stays with its original annotation and preserves another draft', async()=>{
+ const saving=gate(),f=setup({held:true,commentReplies:[input=>saving.promise.then(()=>({...input,origin:'user'}))]});
+ try {
+  f.server.archive.threads.push({...structuredClone(f.thread),id:'thread-b',quote:readingChatQuoteFromExcerpt({...selection(),parts:[{...selection().parts[0],start:0,end:4,text:'Read'}]},f.book)});
+  await f.controller.refresh();f.controller.openThread('thread-a');
+  const area=f.$('textarea'),save=f.$('.reader-annotation-save-note'),status=f.$('.reader-annotation-status');
+  area.value='Original note A';area.dispatchEvent(new Event('input'));save.dispatchEvent(new Event('click'));await tick();
+  const first=structuredClone(f.calls.find(c=>c.url==='/api/comments').input);
+  f.controller.openThread('thread-b');area.value='New draft B';area.dispatchEvent(new Event('input'));
+  const statusB=status.textContent;
+  if(outcome==='success')saving.resolve();else saving.reject(Error('lost A receipt'));
+  await tick();await tick();
+  assert.equal(area.value,'New draft B');assert.equal(status.textContent,statusB,'A result must not label B as saved or unconfirmed');
+  assert.equal(save.disabled,false);assert.equal(f.calls.filter(c=>c.url==='/api/comments').length,1);
+  f.controller.openThread('thread-a');
+  if(outcome==='failure') {
+   assert.equal(status.textContent,text('reader.annotation.noteUnconfirmed'));
+   save.dispatchEvent(new Event('click'));await tick();
+   assert.deepEqual(f.calls.filter(c=>c.url==='/api/comments')[1].input,first,'reopening A retries A exact input');
+  }
+  assert.match(f.$('.reader-annotation-messages').textContent,/Original note A/);
+  f.controller.openThread('thread-b');assert.equal(area.value,'New draft B');
+  assert.doesNotMatch(f.$('.reader-annotation-messages').textContent,/Original note A/);
+ } finally {f.dispose();}
+});
+
+test('finishing a different annotation keeps the current empty pending note retryable',async()=>{
+ const saving=gate(),f=setup({held:true,commentReplies:[Error('lost B receipt'),input=>saving.promise.then(()=>({...input,origin:'user'}))]});
+ try {
+  f.server.archive.threads.push({...structuredClone(f.thread),id:'thread-b',quote:readingChatQuoteFromExcerpt({...selection(),parts:[{...selection().parts[0],start:0,end:4,text:'Read'}]},f.book)});await f.controller.refresh();
+  const area=f.$('textarea'),save=f.$('.reader-annotation-save-note');
+  f.controller.openThread('thread-b');area.value='Pending note B';area.dispatchEvent(new Event('input'));save.dispatchEvent(new Event('click'));await tick();
+  const firstB=structuredClone(f.calls.find(c=>c.url==='/api/comments').input);
+  area.value='';area.dispatchEvent(new Event('input'));
+  f.controller.openThread('thread-a');area.value='Note A';area.dispatchEvent(new Event('input'));save.dispatchEvent(new Event('click'));await tick();
+  f.controller.openThread('thread-b');area.value='';area.dispatchEvent(new Event('input'));saving.resolve();await tick();await tick();
+  assert.equal(save.disabled,false,'current B pending input remains retryable even with an empty editor');
+  save.dispatchEvent(new Event('click'));await tick();
+  assert.deepEqual(f.calls.filter(c=>c.url==='/api/comments')[2].input,firstB);
+ } finally {f.dispose();}
+});
+
+test('reopening the annotation being saved restores its own in-flight notice',async()=>{
+ const saving=gate(),f=setup({held:true,commentReplies:[input=>saving.promise.then(()=>({...input,origin:'user'}))]});
+ try {
+  f.server.archive.threads.push({...structuredClone(f.thread),id:'thread-b',quote:readingChatQuoteFromExcerpt({...selection(),parts:[{...selection().parts[0],start:0,end:4,text:'Read'}]},f.book)});await f.controller.refresh();f.controller.openThread('thread-a');
+  const area=f.$('textarea'),status=f.$('.reader-annotation-status');
+  area.value='Still saving A';area.dispatchEvent(new Event('input'));f.$('.reader-annotation-save-note').dispatchEvent(new Event('click'));await tick();
+  f.controller.openThread('thread-b');assert.notEqual(status.textContent,text('reader.annotation.savingNote'));
+  f.controller.openThread('thread-a');assert.equal(status.textContent,text('reader.annotation.savingNote'));
+ } finally {saving.resolve();await tick();f.dispose();}
+});
+
+for (const variant of ['exact','newer-draft','wrong-id','wrong-text','wrong-passage']) test('fresh note readback before a late POST failure: '+variant,async()=>{
+ const saving=gate(),f=setup({held:true,commentReplies:[()=>saving.promise]});
+ try {
+  await tick();f.controller.openThread('thread-a');
+  const area=f.$('textarea'),save=f.$('.reader-annotation-save-note'),status=f.$('.reader-annotation-status');
+  area.value='Confirmed original';area.dispatchEvent(new Event('input'));save.dispatchEvent(new Event('click'));await tick();
+  const input=structuredClone(f.calls.find(c=>c.url==='/api/comments').input),receipt={...input,origin:'user'};
+  if(variant==='wrong-id')receipt.id+='-different';
+  if(variant==='wrong-text')receipt.text+=' different';
+  if(variant==='wrong-passage')receipt.passageId='p2';
+  if(variant==='newer-draft'){area.value='Keep my newer thought';area.dispatchEvent(new Event('input'));}
+  f.records.comments.push(receipt);f.document.dispatchEvent(new Event('reader:records-updated'));await tick();await tick();
+  saving.reject(Error('old POST lost its acknowledgement'));await tick();await tick();
+  if(['exact','newer-draft'].includes(variant)){
+   assert.equal(status.textContent,text('reader.annotation.savedNote'));
+   assert.equal(area.value,variant==='exact'?'':'Keep my newer thought');
+   assert.match(f.$('.reader-annotation-messages').textContent,/Confirmed original/);
+   const pending=[...f.storage.values()].filter(v=>v.includes('Confirmed original')).map(v=>{try{return JSON.parse(v);}catch{return null;}}).filter(Boolean);
+   assert.equal(pending.some(v=>Object.values(v.entries||{}).some(e=>e.pending?.id===input.id)),false);
+   if(variant==='exact'){assert.equal(save.disabled,true);save.dispatchEvent(new Event('click'));await tick();assert.equal(f.calls.filter(c=>c.url==='/api/comments').length,1);}
+  }else{
+   assert.equal(status.textContent,text('reader.annotation.noteUnconfirmed'));
+   save.dispatchEvent(new Event('click'));await tick();
+   assert.deepEqual(f.calls.filter(c=>c.url==='/api/comments')[1].input,input,'an unrelated readback must not acknowledge the original tuple');
+  }
  }finally{f.dispose();}
 });

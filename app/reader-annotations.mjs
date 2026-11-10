@@ -15,7 +15,7 @@ const failureKey=error=>({401:'login',403:'login',409:'stale',413:'capacity',422
 export function mountReaderAnnotations({document,api,getSession=()=>null,getSelection,getRecords,signedIn,available,accept,notify,isCurrent=()=>true,storage,mountWorkspace}){
  const view=document.defaultView,labels=createUiLabels(),listeners=[],controllers=new Set();
  const reader=()=>view.marginaliaReader,owner=()=>view.marginaliaPaletteAdapter?.getOwner?.();
- let disposed=false,epoch=0,readEpoch=0,scope=null,outbox=null,archive=null,requests=[],activeId=null,opener=null,busy=false,cancelling=false,composing=false,draftVersion=0,poll=null,drafts=Object.create(null),lastMessages='',refusal=null,markThread=null,noteDrafts=createNoteDrafts(),noteBusy=false,noteStorageBad=false;
+ let disposed=false,epoch=0,readEpoch=0,scope=null,outbox=null,archive=null,requests=[],activeId=null,opener=null,busy=false,cancelling=false,composing=false,draftVersion=0,poll=null,drafts=Object.create(null),lastMessages='',refusal=null,markThread=null,noteDrafts=createNoteDrafts(),noteBusy=false,noteSavingKey=null,noteStorageBad=false;
  try{storage??=view.localStorage;}catch{}
  const node=(tag,className)=>{const el=document.createElement(tag);if(className)el.className=className;return el;};
  const write=(el,key,attribute)=>attribute?labels.attr(el,attribute,PREFIX+key):labels.text(el,PREFIX+key);
@@ -70,7 +70,7 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
  function ensureScope(){
   const next=identity();if(next===scope)return !!next;
   epoch++;readEpoch++;clearTimeout(poll);for(const controller of controllers)controller.abort();controllers.clear();
-  card.hidden=true;workspace.setOpen(false);card.remove();margins.reset();activeId=null;busy=false;cancelling=false;archive=null;requests=[];drafts=Object.create(null);lastMessages='';refusal=null;scope=next;markThread=null;noteBusy=false;noteStorageBad=false;noteDrafts=createNoteDrafts();margins.reset();margins.state('pending');
+  card.hidden=true;workspace.setOpen(false);card.remove();margins.reset();activeId=null;busy=false;cancelling=false;archive=null;requests=[];drafts=Object.create(null);lastMessages='';refusal=null;scope=next;markThread=null;noteBusy=false;noteSavingKey=null;noteStorageBad=false;noteDrafts=createNoteDrafts();margins.reset();margins.state('pending');
   delete document.body.dataset.annotationPane;delete document.body.dataset.annotationCompact;document.body.style.removeProperty('--annotation-visible-height');
   if(!next){outbox=null;return false;}
   outbox=createAnnotationPending({storage,owner:owner(),bookId:book().bookId,contentVersion:book().contentVersion});document.body.append(card);
@@ -125,7 +125,7 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   const pending=outbox?.current(),request=lastRequest();
   const key=ownKey(),pendingNote=noteDrafts.pending(key);if(noteDrafts.reconcile(key,getRecords()?.comments||[])){if(area.value===pendingNote.text&&!composing){area.value=noteDrafts.text(key);saveDraft();}else if(composing)noteDrafts.edit(key,area.value);persistOwn();}
   saveNote.disabled=noteBusy||stale||!area.value.trim()&&!noteDrafts.pending(key);send.hidden=held.markOnly===true;explain.hidden=!!pending||request?.status==='running';explain.disabled=stale||busy||noteBusy||!allowsAi(held.quote);
-  state(pending&&!outbox.status().durable?'requestStorage':pending&&!request?'unconfirmed':request?.status==='running'?'pending':request?.status==='failed'?'failed':request?.status==='cancelled'?'cancelled':held.messages.length?'':'noAi');
+  state(noteDrafts.pending(key)?(noteSavingKey===key?'savingNote':'noteUnconfirmed'):pending&&!outbox.status().durable?'requestStorage':pending&&!request?'unconfirmed':request?.status==='running'?'pending':request?.status==='failed'?'failed':request?.status==='cancelled'?'cancelled':held.messages.length?'':'noAi');
   const billingError=paintRefusal();
   if(!pending&&!billingError&&!allowsAi(held.quote))state('longSelection');
   retry.hidden=busy||stale&&!pending||!pending&&!['failed','cancelled'].includes(request?.status)&&!billingError;cancel.hidden=request?.status!=='running';cancel.disabled=cancelling;remove.hidden=busy||!!pending||request?.status==='running'||!archive?.threads.some(row=>row.id===held.id);send.disabled=stale||busy||!!pending||!area.value.trim();
@@ -164,10 +164,11 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   noteDrafts.edit(key,area.value);
   const first=held.quote.parts[0],input=noteDrafts.begin(key,{passageId:first.passageId,contentVersion:held.quote.contentVersion,quote:held.quote.parts.map(p=>p.text).join('\n\n'),quoteLanguage:first.layer==='original'?book().sourceLanguage||'en':first.language||'zh',quoteOrigin:first.layer==='original'?'original':'translation'},()=>crypto.randomUUID());
   if(!persistOwn()){noteDrafts.finish(key);return;}
-  noteBusy=true;saveNote.disabled=true;state('savingNote');
-  try{const record=await call('/api/comments',input);if(!current(token,own))return;if(!noteDrafts.acknowledge(key,record))throw Error('Unconfirmed note');const records=getRecords();records.comments??=[];if(!records.comments.some(r=>r.id===record.id))records.comments.push(record);if(activeId===held.id){if(area.value===input.text&&!composing&&draftVersion===version){area.value='';saveDraft();}else noteDrafts.edit(key,area.value);}persistOwn();lastMessages='';paintBadges();render();state('savedNote');}
-  catch(error){if(current(token,own)&&!error.stale)state('noteUnconfirmed');}
-  finally{scopeDrafts.finish(key);if(current(token,own)){noteBusy=false;saveNote.disabled=!area.value.trim()&&!noteDrafts.pending(key);}}
+  noteBusy=true;noteSavingKey=key;saveNote.disabled=true;state('savingNote');
+  const acknowledge=record=>{if(!scopeDrafts.acknowledge(key,record))return false;const records=getRecords();records.comments??=[];if(!records.comments.some(r=>r.id===record.id))records.comments.push(record);if(activeId===held.id){if(area.value===input.text&&!composing&&draftVersion===version){area.value='';saveDraft();}else scopeDrafts.edit(key,area.value);}persistOwn();lastMessages='';paintBadges();render();if(activeId===held.id)state('savedNote');return true;};
+  try{const record=await call('/api/comments',input);if(!current(token,own))return;if(!acknowledge(record))throw Error('Unconfirmed note');}
+  catch(error){if(current(token,own)&&!error.stale){const confirmed=(getRecords()?.comments||[]).find(record=>record.id===input.id&&record.text===input.text&&record.passageId===input.passageId);if(confirmed)acknowledge(confirmed);else if(activeId===held.id&&scopeDrafts.pending(key))state('noteUnconfirmed');}}
+  finally{scopeDrafts.finish(key);if(current(token,own)){noteBusy=false;noteSavingKey=null;saveNote.disabled=!area.value.trim()&&!noteDrafts.pending(ownKey());}}
  }
  async function resume(operation){
   if(busy||!operation||!ensureScope())return;busy=true;refusal=null;const token=epoch,own=scope,submitted=operation.input.text;readEpoch++;
@@ -211,9 +212,9 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
  listen(view,'resize',place);listen(view.visualViewport,'resize',place);listen(view.visualViewport,'scroll',place);listen(view,'scroll',()=>{if(!card.hidden)place();},{passive:true});
  listen(document,'reader:layout',()=>{paintBadges();place();});listen(document,'reader:content',()=>{paintBadges();place();});
  listen(document,'reader:chat-layout',()=>{paintBadges();place();});
- listen(document,'reader:chapter',event=>{if(event.detail?.chapterId===thread()?.quote.chapterId){paintBadges();place();refresh();return;}epoch++;readEpoch++;busy=false;noteBusy=false;for(const key of Object.keys(noteDrafts.snapshot().entries))noteDrafts.finish(key);cancelling=false;hide({restoreFocus:false});refresh();});
+ listen(document,'reader:chapter',event=>{if(event.detail?.chapterId===thread()?.quote.chapterId){paintBadges();place();refresh();return;}epoch++;readEpoch++;busy=false;noteBusy=false;noteSavingKey=null;for(const key of Object.keys(noteDrafts.snapshot().entries))noteDrafts.finish(key);cancelling=false;hide({restoreFocus:false});refresh();});
  listen(document,'reader:ready',()=>refresh());
- listen(document,'reader:session-changed',()=>{saveDraft();epoch++;readEpoch++;clearTimeout(poll);for(const controller of controllers)controller.abort();card.hidden=true;workspace.setOpen(false);card.remove();margins.reset();scope=null;margins.reset();outbox=null;archive=null;requests=[];refusal=null;markThread=null;noteBusy=false;busy=false;cancelling=false;delete document.body.dataset.annotationPane;delete document.body.dataset.annotationCompact;document.body.style.removeProperty('--annotation-visible-height');});
+ listen(document,'reader:session-changed',()=>{saveDraft();epoch++;readEpoch++;clearTimeout(poll);for(const controller of controllers)controller.abort();card.hidden=true;workspace.setOpen(false);card.remove();margins.reset();scope=null;margins.reset();outbox=null;archive=null;requests=[];refusal=null;markThread=null;noteBusy=false;noteSavingKey=null;busy=false;cancelling=false;delete document.body.dataset.annotationPane;delete document.body.dataset.annotationCompact;document.body.style.removeProperty('--annotation-visible-height');});
  listen(document,'reader:records-updated',()=>{paintBadges();refresh();});listen(view,'focus',()=>refresh());
  const offLocale=onUiLocaleChange(()=>{labels.refresh();backLabel();paintRefusal();});
  ensureScope();refresh();

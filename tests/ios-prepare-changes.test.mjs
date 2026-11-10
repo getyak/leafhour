@@ -6,6 +6,7 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {prepare} from '../scripts/ios/prepare.mjs';
+import {releaseTreeFixture} from './release-tree-fixture.mjs';
 
 const repository='getyak/leafhour';
 const baseSha='a'.repeat(40),headSha='d'.repeat(40),otherSha='e'.repeat(40);
@@ -60,7 +61,7 @@ async function runPrepare(options={}) {
   const sourceRun={id:100,head_sha:baseSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',conclusion:'success',path:'.github/workflows/release-ios.yml',event:'workflow_run',...options.sourceRun};
   const receiptCIRun={id:99,head_sha:baseSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',conclusion:'success',path:'.github/workflows/ci.yml',event:'push',...options.receiptCIRun};
   const currentCIRun={id:199,head_sha:headSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',conclusion:'success',path:'.github/workflows/ci.yml',event:'push',...options.currentCIRun};
-  const comparison={base_commit:{sha:baseSha},merge_base_commit:{sha:baseSha},status:'ahead',ahead_by:1,behind_by:0,total_commits:1,commits:[{sha:headSha}],files:options.files??testOnlyFiles(),...options.comparison};
+  const comparison={base_commit:{sha:baseSha,...(options.trees?{commit:{tree:{sha:options.trees.base.sha}}}:{})},merge_base_commit:{sha:baseSha},status:'ahead',ahead_by:1,behind_by:0,total_commits:1,commits:[{sha:headSha}],files:options.files??testOnlyFiles(),...options.comparison};
   const bounded=args=>{
     assert.equal(args.owner,'getyak');
     assert.equal(args.repo,'leafhour');
@@ -76,6 +77,9 @@ async function runPrepare(options={}) {
       const data=Object.hasOwn(options.baseFiles??{},args.path)?options.baseFiles[args.path]:{type:'file',path:args.path,sha:reviewed.base};
       return {data};
     },
+  },git:{
+    getCommit:async args=>{bounded(args);assert.ok([baseSha,headSha].includes(args.commit_sha));options.treeReads?.push(['commit',args.commit_sha]);if(!options.trees)throw Error('Complete release tree evidence unavailable');return {data:{sha:args.commit_sha,tree:{sha:args.commit_sha===baseSha?options.trees.base.sha:options.trees.head.sha}}};},
+    getTree:async args=>{bounded(args);assert.equal(args.recursive,'1');assert.ok([options.trees.base.sha,options.trees.head.sha].includes(args.tree_sha));options.treeReads?.push(['tree',args.tree_sha]);if(options.treeReadError)throw options.treeReadError;return {data:args.tree_sha===options.trees.base.sha?options.trees.base:options.trees.head};},
   },actions:{
     listWorkflowRuns:async args=>{bounded(args);assert.equal(args.workflow_id,'ci.yml');assert.equal(args.head_sha,headSha);assert.equal(args.event,'push');return {data:{workflow_runs:options.manualCIRuns??[currentCIRun]}};},
     listWorkflowRunArtifacts:async args=>{bounded(args);if(options.artifactsByRun?.[args.run_id]){const artifacts=options.artifactsByRun[args.run_id];return {data:{artifacts,total_count:artifacts.length}};}assert.equal(args.run_id,100);return {data:{artifacts:[artifact],total_count:options.totalArtifactCount??1}};},
@@ -234,7 +238,6 @@ for(const [label,baseFile] of [
 for(const [label,comparison] of [
   ['missing file list',{files:undefined}],
   ['null file list',{files:null}],
-  ['300-file truncation boundary',{files:Array.from({length:300},(_,index)=>change(`docs/verification/evidence-${index}.md`))}],
   ['diverged history',{status:'diverged'}],
   ['different comparison base',{base_commit:{sha:otherSha}}],
   ['different merge base',{merge_base_commit:{sha:otherSha}}],
@@ -304,4 +307,30 @@ test('manual publish requires the explicit publish setting',async()=>{
 test('manual publish refuses a newer failed exact CI run',async()=>{
   const ci={head_sha:headSha,head_branch:'main',head_repository:{full_name:repository},status:'completed',event:'push'};
   assertDecision(await runPrepare({context:{eventName:'workflow_dispatch'},env:{PUBLISH_TESTFLIGHT:'true'},manualCIRuns:[{...ci,id:198,conclusion:'success'},{...ci,id:199,conclusion:'failure'}]}),false);
+});
+
+
+test('a capped comparison without complete tree evidence stops before creating an archive plan',async()=>{
+ const treeReads=[];const result=await runPrepare({files:Array.from({length:300},(_,i)=>change('docs/evidence-'+i+'.md')),treeReads});
+ assert.match(result.error.message,/Complete release tree evidence unavailable/);assert.equal(result.planExists,false);assert.notEqual(result.outputs.publish,'true');assert.ok(treeReads.length>0);
+});
+for(const variant of ['web-only','mixed-native','truncated','missing-truncated','missing-leaf','read-error'])test('actual preparation from complete endpoint trees: '+variant,async()=>{
+ const fixture=releaseTreeFixture();
+ try {
+  const web=Array.from({length:301},(_,i)=>({path:'app/evidence-'+i+'.mjs'}));
+  const trees={base:fixture.tree([]),head:fixture.tree(variant==='mixed-native'?web.concat({path:'apps/ios/Leafhour/Reader.swift'}):web)};
+  if(variant==='truncated')trees.head.truncated=true;
+  if(variant==='missing-truncated')delete trees.head.truncated;
+  if(variant==='missing-leaf')trees.head.tree.splice(0,1);
+  const treeReads=[];const result=await runPrepare({trees,treeReads,files:Array.from({length:300},(_,i)=>change('app/capped-'+i+'.mjs')),
+   releaseConfig:{marketingVersion:'0.1.0'},...(variant==='read-error'?{treeReadError:Error('tree read unavailable')}:{})});
+  if(variant==='web-only'){
+   assertDecision(result,false);assert.match(result.summaries.join(' '),/commit-bound-complete-git-trees/);assert.match(result.summaries.join(' '),/"changedPaths":301/);
+  }else{
+   assert.ok(result.error);assert.equal(result.planExists,false);
+   if(variant==='mixed-native')assert.match(result.error.message,/trusted previous marketing version/);
+   else assert.notEqual(result.outputs.publish,'true');
+  }
+  assert.ok(treeReads.length>=2);
+ }finally{fixture.dispose();}
 });
