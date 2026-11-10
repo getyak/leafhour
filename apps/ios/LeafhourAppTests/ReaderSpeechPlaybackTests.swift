@@ -77,7 +77,7 @@ final class ReaderSpeechPlaybackTests: XCTestCase {
     func testCaptureDeduplicatesDelegateAndClosureMarkersIncludingLateMetadata() throws {
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
         let pcm = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 64))
-        pcm.frameLength = 64
+        pcm.frameLength = 64; pcm.floatChannelData![0].initialize(repeating: 0.25, count: 64)
         let capture = ReaderSpeechAudioCapture(id: UUID())
         let first = AVSpeechSynthesisMarker(wordRange: NSRange(location: 0, length: 4), atByteSampleOffset: 0)
         XCTAssertNil(capture.appendMarkers([first, first]))
@@ -90,6 +90,18 @@ final class ReaderSpeechPlaybackTests: XCTestCase {
         XCTAssertEqual(capture.appendMarkers([second, second])?.map(\.textRange), [NSRange(location: 5, length: 3)])
         capture.cancel()
         XCTAssertNil(capture.appendMarkers([second]))
+    }
+
+    func testSilentPCMIsAnExplicitFailureRatherThanACompletedPassage() throws {
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1))
+        let silence = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 256))
+        silence.frameLength = 256
+        for index in 0..<256 { silence.floatChannelData![0][index] = 0 }
+        let capture = ReaderSpeechAudioCapture(id: UUID())
+        defer { capture.cancel() }
+        XCTAssertNil(try capture.receive(silence))
+        let end = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1))
+        XCTAssertThrowsError(try capture.receive(end), "A nonempty silent file must not advance to the next passage")
     }
 
     func testEmptyAudioIsAnExplicitFailureAndCancellationRejectsFurtherChunks() throws {
@@ -137,7 +149,7 @@ final class ReaderSpeechPlaybackTests: XCTestCase {
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1))
         let pcm = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 97_493))
         pcm.frameLength = 97_493
-        pcm.floatChannelData![0].initialize(repeating: 0, count: Int(pcm.frameLength))
+        pcm.floatChannelData![0].initialize(repeating: 0.25, count: Int(pcm.frameLength))
         XCTAssertNil(try capture.receive(pcm))
         let end = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1))
         let result = try XCTUnwrap(capture.receive(end))
@@ -154,7 +166,7 @@ final class ReaderSpeechPlaybackTests: XCTestCase {
         let collector = ReaderSpeechMarkerCollector(utterance: value, capture: capture, lateMarkers: { received.record($0) }, cancelled: {})
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
         let pcm = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16))
-        pcm.frameLength = 16; pcm.floatChannelData![0].initialize(repeating: 0, count: 16)
+        pcm.frameLength = 16; pcm.floatChannelData![0].initialize(repeating: 0.25, count: 16)
         XCTAssertNil(try capture.receive(pcm))
         let marker = AVSpeechSynthesisMarker(wordRange: NSRange(location: 41, length: 2), atByteSampleOffset: 315392)
         collector.speechSynthesizer(synth, willSpeak: marker, utterance: value)
@@ -310,6 +322,24 @@ final class ReaderSpeechPlaybackTests: XCTestCase {
             _ = player.stopSpeaking(at: .immediate)
         }
         XCTAssertLessThan(measurements[1], measurements[0] * 0.5, "The two slider endpoints must produce distinctly different real output durations")
+    }
+
+    func testPiyaCannotFinishSilentChineseAudioOrStartOutput() async throws {
+        guard let voice = AVSpeechSynthesisVoice.speechVoices().first(where: { $0.language == "bn-IN" && $0.name == "Piya" }) else {
+            throw XCTSkip("This device does not have the Piya system voice.")
+        }
+        let completed = expectation(description: "Silent synthesis is rejected")
+        let player = ReaderSpeechAudioPlayer(), probe = PlaybackProbe(completed: completed)
+        player.delegate = probe
+        let value = AVSpeechUtterance(string: "窗外的风停了，读者翻开书页，继续读下一段。")
+        value.voice = voice
+        player.speak(value)
+        await fulfillment(of: [completed], timeout: 20)
+        XCTAssertTrue(probe.cancelled)
+        XCTAssertNil(probe.finishedAt, "Silence must never be reported as a completed passage")
+        XCTAssertFalse(player.isOutputPlaying)
+        XCTAssertTrue(probe.ranges.isEmpty)
+        _ = player.stopSpeaking(at: .immediate)
     }
 
     func testPlaybackRateBoundsRemainFinite() {

@@ -19,19 +19,38 @@ test('configured natural voices are advertised alongside unchanged Gemini defaul
  assert.ok(c.naturalVoices.every(v=>c.voices.some(x=>x.id===v.id)));assert.ok(!JSON.stringify(c).includes('fixture-'));
  assert.deepEqual(mediaConfiguration({}).public.naturalVoices,[]);
 });
+test('Chinese automatic narration prefers configured MiniMax and advertises its real model and voice name',()=>{
+ const provider=createNaturalSpeechProvider({env}),voice=mediaConfiguration(env).public.naturalVoices.find(v=>v.id==='natural-minimax');
+ assert.equal(provider.resolve({voice:'natural-auto',text:'慢慢读这一段。'}).provider,'minimax');
+ assert.equal(voice.model,'speech-2.8-hd');assert.equal(voice.voiceName,'Warm Bestie');
+ assert.equal(createNaturalSpeechProvider({env:{QWEN_API_KEY:'fixture'}}).resolve({voice:'natural-auto',text:'中文正文。'}).provider,'qwen');
+});
+test('voice capabilities hide unsupported languages and keep configured model limitations',()=>{
+ const voices=mediaConfiguration(env).public.naturalVoices;
+ assert.ok(voices.find(v=>v.id==='natural-qwen').languages.includes('zh'));
+ assert.ok(!voices.find(v=>v.id==='natural-qwen').languages.includes('bn'));
+ assert.ok(!voices.find(v=>v.id==='natural-minimax').languages.includes('bn'));
+ assert.ok(voices.find(v=>v.id==='natural-elevenlabs').languages.includes('bn'));
+ const mixed=mediaConfiguration({QWEN_API_KEY:'fixture',MINIMAX_API_KEY:'fixture'}).public.naturalVoices;
+ assert.ok(!mixed.find(v=>v.id==='natural-auto').languages.includes('ar'),'Automatic choices must match the selected route, not a different provider');
+ assert.ok(mixed.find(v=>v.id==='natural-minimax').languages.includes('ar'));
+ const legacy=mediaConfiguration({MINIMAX_API_KEY:'fixture',READER_NARRATION_MINIMAX_MODEL:'speech-02-hd'}).public.naturalVoices.find(v=>v.id==='natural-minimax');
+ assert.ok(!legacy.languages.includes('fa'));assert.ok(!legacy.languages.includes('ta'));
+ assert.equal(mediaConfiguration({MINIMAX_API_KEY:'fixture',READER_NATURAL_MINIMAX_VOICE:'custom-private-identifier'}).public.naturalVoices.find(v=>v.id==='natural-minimax').voiceName,undefined);
+});
 test('router resolves language and server voice/model configuration into distinct non-secret cache identities',()=>{
  const provider=createNaturalSpeechProvider({env});
  const zh=provider.resolve({voice:'natural-auto',text:'慢慢读这一段。'}),en=provider.resolve({voice:'natural-auto',text:'Read this carefully.'});
- assert.equal(zh.provider,'qwen');assert.equal(en.provider,'elevenlabs');assert.equal(zh.providerVoice,'Cherry');assert.equal(en.model,'eleven_v4_turbo');
+ assert.equal(zh.provider,'minimax');assert.equal(en.provider,'elevenlabs');assert.equal(zh.providerVoice,'Chinese (Mandarin)_Warm_Bestie');assert.equal(en.model,'eleven_v4_turbo');
  assert.notEqual(zh.configFingerprint,en.configFingerprint);
- const different=createNaturalSpeechProvider({env:{...env,READER_NATURAL_QWEN_VOICE:'Serena'}}).resolve({voice:'natural-auto',text:'慢慢读这一段。'});
+ const different=createNaturalSpeechProvider({env:{...env,READER_NATURAL_MINIMAX_VOICE:'Chinese (Mandarin)_Gentleman'}}).resolve({voice:'natural-auto',text:'慢慢读这一段。'});
  assert.notEqual(different.configFingerprint,zh.configFingerprint);assert.ok(!JSON.stringify(zh).includes('fixture-'));
  assert.throws(()=>createNaturalSpeechProvider({env:{QWEN_API_KEY:'fixture'}}).resolve({voice:'natural-elevenlabs',text:'Read'}),{code:'provider_not_configured'});
  assert.equal(createNaturalSpeechProvider({env:{MINIMAX_API_KEY:'fixture'}}).resolve({voice:'natural-auto',text:'Read'}).provider,'minimax');
 });
 test('natural provider routes exact text to Qwen and records the actual model and voice',async()=>{
  const calls=[];const provider=createNaturalSpeechProvider({env,fetcher:async(url,options)=>{calls.push({url,options});return calls.length===1?Response.json({request_id:'q1',output:{audio:{url:'https://fixture.oss-cn-beijing.aliyuncs.com/audio.wav'}}}):new Response(pcmWav());}});
- const result=await provider.synthesize({turns:[{voice:'natural-auto',text:'慢慢读这一段。'}]});
+ const result=await provider.synthesize({turns:[{voice:'natural-qwen',text:'慢慢读这一段。'}]});
  assert.equal(calls[0].options.redirect,'error');assert.equal(JSON.parse(calls[0].options.body).input.voice,'Cherry');assert.equal(JSON.parse(calls[0].options.body).input.text,'慢慢读这一段。');
  assert.equal(result.provider,'qwen');assert.equal(result.model,'qwen3-tts-flash');assert.equal(result.providerVoice,'Cherry');assert.deepEqual(result.bytes,pcmWav());
  await assert.rejects(provider.synthesize({turns:[{voice:'natural-qwen',text:'一'},{voice:'natural-qwen',text:'二'}]}),{code:'invalid_audio_request'});
