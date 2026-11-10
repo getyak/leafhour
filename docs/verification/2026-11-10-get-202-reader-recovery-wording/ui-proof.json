@@ -1,0 +1,1263 @@
+{
+  "synthetic": true,
+  "sourceEntry": true,
+  "frozenBase": "b3dca550d8ebb75795a60a6d746e945b63709f03",
+  "locales": [
+    "en",
+    "zh-Hans",
+    "zh-Hant",
+    "ja"
+  ],
+  "widths": [
+    390,
+    1440
+  ],
+  "states": [
+    "mark-read",
+    "mark-reopen",
+    "highlight",
+    "note",
+    "time-backup",
+    "position-backup"
+  ],
+  "beforeCases": 48,
+  "afterCases": 48,
+  "pngPairs": 48,
+  "rawPNGs": 96,
+  "realDownloadFiles": 32,
+  "expectedAbortedResponsesPerPhase": 32,
+  "pageErrorsPerPhase": 0,
+  "foreignRequestsPerPhase": 0,
+  "unexpectedAPIRequestsPerPhase": 0,
+  "unexpectedConsoleErrorsPerPhase": 0,
+  "accountAPI": "all intercepted, in-memory synthetic commit then response abort where specified",
+  "sourceBindings": "before/after capture hashes frozen before each formal capture; all reports, runners, raw PNGs and downloads frozen again before admission",
+  "scopeLimits": [
+    "not compiled/native runtime",
+    "not real account/provider/offline acceptance",
+    "not human-reader or full-site review",
+    "four public representative images; all96 originals and32downloads retained in the registered local evidence artifact"
+  ],
+  "cases": [
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "This mark is unconfirmed. Retrying keeps the same submission.",
+        "buttonLabel": "Mark this chapter as read",
+        "pngSha256": "c43842a243bb91e207f0203c0dec8cb2fcc6204f6f2153ce209588115952af98",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+        "buttonLabel": "Mark this chapter as read",
+        "pngSha256": "e98ab3beb981cebe3c48cc20313f7c960538a18ff67c000523b565e40ea21666",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "This mark is unconfirmed. Retrying keeps the same submission.",
+        "buttonLabel": "Read · Read again",
+        "pngSha256": "bb5b0123ca844a470f66e31cb80aefe7c31e7ce8d44a49f4cd69b9bc4cc7be61",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+        "buttonLabel": "Read · Read again",
+        "pngSha256": "ad4012d022a4040ad5adf6837ea977a366e966b9a06052682da0c2941a11dd6e",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Saving the annotation is unconfirmed. Retry the same submission.",
+        "buttonLabel": "Annotate",
+        "pngSha256": "2c6f5d024afcd119212c8492fabeb330743864e69c1432beebcbc45700cf722a",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "We couldn’t confirm your annotation was saved. Select the same text and choose Annotate to try again.",
+        "buttonLabel": "Annotate",
+        "pngSha256": "04a12c735e977a6274ca32b56fa9f7be3713ddfffdf2eb3617deb1db15f91cb3",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Saving is unconfirmed. Try saving again to check the same submission.",
+        "buttonLabel": "Save note",
+        "pngSha256": "8270ce397180dfa5444a5c3e6dbdbdedcf4dd708433ae7dd6ee36e84b2cc3027",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "We couldn’t confirm your note was saved. Choose Save note again.",
+        "buttonLabel": "Save note",
+        "pngSha256": "22458be776715d545dde1ae1b304f5b67bbcb32cb0791fa9e2701f581bce250e",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "a2ff4a81643ffed27b1184330f4d73a2c09cb24cecef8ef6fb9cd1027266c02d",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "a2ff4a81643ffed27b1184330f4d73a2c09cb24cecef8ef6fb9cd1027266c02d",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "c57a86cd5b7d85dd8425ddf35188aad385622fa19245ab840ed0ba6b37a1cbfe",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "c57a86cd5b7d85dd8425ddf35188aad385622fa19245ab840ed0ba6b37a1cbfe",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "This mark is unconfirmed. Retrying keeps the same submission.",
+        "buttonLabel": "Mark this chapter as read",
+        "pngSha256": "31d48eec118cf4a7b6e4bbe5e9c57bd9186eea8ec567a09f9d1a1e36b53c2460",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+        "buttonLabel": "Mark this chapter as read",
+        "pngSha256": "9f2def209fc3586508ec8aa50a72924c7d3708da4fdc044deafce5f54049b08a",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "This mark is unconfirmed. Retrying keeps the same submission.",
+        "buttonLabel": "Read · Read again",
+        "pngSha256": "c792fe1867004aaf8ea3e34da90b600daba9355741a1d9dbfdf13dfa15d2e7f0",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+        "buttonLabel": "Read · Read again",
+        "pngSha256": "cc026242d3183c606d9f3837fadb1d0af7cccaac1271a1a05b8a7bb2a35a6755",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Saving the annotation is unconfirmed. Retry the same submission.",
+        "buttonLabel": "Annotate",
+        "pngSha256": "87ea306468d807ec2fdc75c20005306204def3460939f39272dede450e49da93",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "We couldn’t confirm your annotation was saved. Select the same text and choose Annotate to try again.",
+        "buttonLabel": "Annotate",
+        "pngSha256": "cf62b73baaf51f80570e0e1418d1a1088bc6d1ccea2d406e83821819ea4c49df",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Saving is unconfirmed. Try saving again to check the same submission.",
+        "buttonLabel": "Save note",
+        "pngSha256": "e86a82abbbadf7594cc1e7576cadff827a4fe9842b39a8496a8f6ec47e11a3a6",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "We couldn’t confirm your note was saved. Choose Save note again.",
+        "buttonLabel": "Save note",
+        "pngSha256": "3131b55dd5c874012f531540dc3d52c48eab159ea7439f7a77e82be3cb11d346",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "321158e6c70d882d72717bab346b976094910dfb3799ff3f9842d78cd1b45756",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "321158e6c70d882d72717bab346b976094910dfb3799ff3f9842d78cd1b45756",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "1e3e9f5e2509b9d6cb2db13073b6677bd97e48e02258f1ae94b252e45a024d51",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "Save a recovery copy",
+        "buttonLabel": "Save a recovery copy",
+        "pngSha256": "1e3e9f5e2509b9d6cb2db13073b6677bd97e48e02258f1ae94b252e45a024d51",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "标记尚未确认，重试会保留同一次提交。",
+        "buttonLabel": "标记本章读完",
+        "pngSha256": "1322fff0d063d18e4f07762da56fbde2283e969d52d39dd904eb4e86f56eba44",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+        "buttonLabel": "标记本章读完",
+        "pngSha256": "23d689755f1905599f143e74e59f8500bab6d5a1ef91d3d69d922ffe5dae1916",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "标记尚未确认，重试会保留同一次提交。",
+        "buttonLabel": "已读完 · 重新阅读",
+        "pngSha256": "bd2f78a86061d5a66548af420f7bbbfcba8c07afa66e5aec8e45d2f80cfff12a",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+        "buttonLabel": "已读完 · 重新阅读",
+        "pngSha256": "1e2c1d064b41fa3c38e357911bcbddab2c931e2bda4e29a5ff3f2d2bfd4d990b",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存尚未确认。再试一次会核对刚才的批注。",
+        "buttonLabel": "批注",
+        "pngSha256": "a5dcdade95602c811f0ef8bcf61f67770e51af03b4297961d545ee498a120a15",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2,
+        "representativeImage": "screenshots/before-zh-Hans-390-highlight.png"
+      },
+      "after": {
+        "message": "未能确认批注是否已保存。请按原来的范围选中文字，再点“批注”重试。",
+        "buttonLabel": "批注",
+        "pngSha256": "5afe80cdaf4236d428f7103182d7f34e87928802494b9a8e38615cca17e46e62",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2,
+        "representativeImage": "screenshots/after-zh-Hans-390-highlight.png"
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存尚未确认。再次保存会核对刚才的想法。",
+        "buttonLabel": "保存想法",
+        "pngSha256": "9b44b9d237b67b18a96713c9ccb2e697605b72facb9ffd7410b9f60b8c0b898b",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "未能确认刚才的想法是否已保存。请再点“保存想法”。",
+        "buttonLabel": "保存想法",
+        "pngSha256": "fabbaa9d1696f7728a97ced288993cb043f9bba937e4ae4af93e0579796f0283",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步时段",
+        "buttonLabel": "另存待同步时段",
+        "pngSha256": "1f58490f35332d92651c6932e41b33e879ccb35399f64932f024a36d09433f8a",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下载恢复副本",
+        "buttonLabel": "下载恢复副本",
+        "pngSha256": "ff9a03de56612881b7d61050053ae583388a7eb588da67dcb1a2c20cee0389b5",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 390,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步时段",
+        "buttonLabel": "另存待同步时段",
+        "pngSha256": "f40aaf6436128b87d80c537b1786ad9b113601723fce157491cd3ffe7b1eed4c",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下载恢复副本",
+        "buttonLabel": "下载恢复副本",
+        "pngSha256": "3775df5884b435d795e27ac5636cbd3b269ee719bad5510b5803a293a47a3f5d",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "标记尚未确认，重试会保留同一次提交。",
+        "buttonLabel": "标记本章读完",
+        "pngSha256": "768d2c17cecaa6493bb321c3772336769689c8c45cb244b6ea67c2603bceb46d",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+        "buttonLabel": "标记本章读完",
+        "pngSha256": "1db4f6a47c67125d4409c78be7bc48055407c168eb07ac79fc1d286174cac742",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "标记尚未确认，重试会保留同一次提交。",
+        "buttonLabel": "已读完 · 重新阅读",
+        "pngSha256": "60f099aa7604232aa7bbba123233a0cfbf91e0348acbf2f3818f38f83642cced",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+        "buttonLabel": "已读完 · 重新阅读",
+        "pngSha256": "6155b11e9abd386519370b8ed574517b4cf216d8e045c19f8350ad336ffb4290",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存尚未确认。再试一次会核对刚才的批注。",
+        "buttonLabel": "批注",
+        "pngSha256": "ef0c695f1ae3e067536b1ba3bff4c1f0315aa050d64a67f5d83ff044da16c3bf",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能确认批注是否已保存。请按原来的范围选中文字，再点“批注”重试。",
+        "buttonLabel": "批注",
+        "pngSha256": "a479da4bba950c044662f3077fd3898fe93e6921db935abf53cd84e75a5c323c",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存尚未确认。再次保存会核对刚才的想法。",
+        "buttonLabel": "保存想法",
+        "pngSha256": "c301e7a4aa2c8957d936ea86b8e70edc98b05eb25582eaa7b8a6089a1a19702a",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "未能确认刚才的想法是否已保存。请再点“保存想法”。",
+        "buttonLabel": "保存想法",
+        "pngSha256": "74d494aff41e46ac66424a8a71d29d448b73aae0477580f3770346f423bdf9d4",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步时段",
+        "buttonLabel": "另存待同步时段",
+        "pngSha256": "1d6a21861659db306a4f1b5f2cf039555d192663278240c6c55d03510d8f83cb",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下载恢复副本",
+        "buttonLabel": "下载恢复副本",
+        "pngSha256": "9c1c0040e9066ba1bfb29383b2bf91475e4f93623fde07ab31e0855a56eadaea",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hans",
+      "width": 1440,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步时段",
+        "buttonLabel": "另存待同步时段",
+        "pngSha256": "73e4597bf681452831ede6584efe1b6f15cfc0fe3995d88f703c2b4780c4b47f",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下载恢复副本",
+        "buttonLabel": "下载恢复副本",
+        "pngSha256": "cb1353e42a9b99ac7a065d41ce8d194242e7cf235d2acabecc4afcc7d19ab7c5",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "標記尚未確認，重試會保留同一次提交。",
+        "buttonLabel": "標記本章讀完",
+        "pngSha256": "76add09c2672c5a13d968027787f6218334c800b7cb855988c68221029d29510",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+        "buttonLabel": "標記本章讀完",
+        "pngSha256": "9b84fbd279e93ed641822e755d83aab5c0187f597ce362207653500c6a86238d",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "標記尚未確認，重試會保留同一次提交。",
+        "buttonLabel": "已讀完 · 重新閱讀",
+        "pngSha256": "88c61aa2f761e70e2a207394b6bcce6b8fab22c42f62fa6ea1269288adf82919",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+        "buttonLabel": "已讀完 · 重新閱讀",
+        "pngSha256": "c5bf085006d796dde3a3484329cfdf292cd26a82fc8c1d81529365c72d5c8f47",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "儲存尚未確認。再試一次會核對剛才的批註。",
+        "buttonLabel": "批註",
+        "pngSha256": "84877f8570bb1c3d48d7028236580dce894855832d153cab06abd2b1611c71c9",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能確認批註是否已儲存。請按原來的範圍選取文字，再點「批註」重試。",
+        "buttonLabel": "批註",
+        "pngSha256": "01917d44453b67745b6095fea97ed16b688f364cb9462b611e9d1f1b5318e67f",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "儲存尚未確認。再次儲存會核對剛才的想法。",
+        "buttonLabel": "儲存想法",
+        "pngSha256": "ecaab404aee8b82586c069ee987538b9c3b7ee88be47d5021c6c17d043e01c59",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "未能確認剛才的想法是否已儲存。請再點「儲存想法」。",
+        "buttonLabel": "儲存想法",
+        "pngSha256": "afa522e6e2fd8a01ee9ac3bb80d36734fadd1283cba84890600ad9e69e55d1f9",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步時段",
+        "buttonLabel": "另存待同步時段",
+        "pngSha256": "e7d049faf057fff7a46eabcf33523f2f0595aea0895e2dca6a75daa18c4917cd",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下載復原副本",
+        "buttonLabel": "下載復原副本",
+        "pngSha256": "7d4f7e9be4d56a1b3467dee3d95e0b46bcbfa6445e49540158605263f4071966",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 390,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步時段",
+        "buttonLabel": "另存待同步時段",
+        "pngSha256": "900c28b373c33dc1f045a39229f55535cf83d29062c098b6957e12a525e19418",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下載復原副本",
+        "buttonLabel": "下載復原副本",
+        "pngSha256": "9b426ac4f62a4306b8a5f39e0298f37bbec1c638d6a1d82048aa598f2ff60150",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "標記尚未確認，重試會保留同一次提交。",
+        "buttonLabel": "標記本章讀完",
+        "pngSha256": "3052b249bcb0b23142a86f32a94c25df6493537032be3fdfc144577ac0ad50b5",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+        "buttonLabel": "標記本章讀完",
+        "pngSha256": "1c6916c9458ab741314e4688a6ba360c9575aa4fe149aa8493462c574e662d65",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "標記尚未確認，重試會保留同一次提交。",
+        "buttonLabel": "已讀完 · 重新閱讀",
+        "pngSha256": "34ffd85a237c16165ccf53e197b3387d5c92c3b8d5f8c33d0e87bd3326a66914",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+        "buttonLabel": "已讀完 · 重新閱讀",
+        "pngSha256": "f6c89e13956f92ebe4d214caccca970612039da0a9f4d355b76495f3d69f54c4",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "儲存尚未確認。再試一次會核對剛才的批註。",
+        "buttonLabel": "批註",
+        "pngSha256": "1098c514a8162e20609648f4379cd761f602916d553a590044b869a5a13c29dc",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "未能確認批註是否已儲存。請按原來的範圍選取文字，再點「批註」重試。",
+        "buttonLabel": "批註",
+        "pngSha256": "7e93b55c696009350306556bcf3ef02633402807e182374ffa1e66ddd76cb530",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "儲存尚未確認。再次儲存會核對剛才的想法。",
+        "buttonLabel": "儲存想法",
+        "pngSha256": "7d3e8d86160244790cb1ea7a6af1f3dc16bcc2a68e2ac6fe47644595078f80ee",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "未能確認剛才的想法是否已儲存。請再點「儲存想法」。",
+        "buttonLabel": "儲存想法",
+        "pngSha256": "f764a468a9d50a8763bddec24897e15b0c3838b9b8ba94adc3ef2f77c5002198",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步時段",
+        "buttonLabel": "另存待同步時段",
+        "pngSha256": "64720f60e8fbe7bcb851b01b297c3ce831d058f8262b4fb647869cc65f918174",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下載復原副本",
+        "buttonLabel": "下載復原副本",
+        "pngSha256": "2ea74364d2a1e6160fc7faa2e82f4bd5d0d39b4ed6a7bf023dc9fbf559725582",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 1440,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "另存待同步時段",
+        "buttonLabel": "另存待同步時段",
+        "pngSha256": "003f6c7c75be5f5b82b520b1857249add03c3435fc9a6c8fb64b5c10859ad328",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "下載復原副本",
+        "buttonLabel": "下載復原副本",
+        "pngSha256": "d387716eb529384bfcb874bd2dc1f3db56d7f8a9737d1c4b11e09ad8a1dd37f7",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "読了記録は未確認です。同じ送信で再試行します。",
+        "buttonLabel": "この章を読了にする",
+        "pngSha256": "f30c0370be60f448a8e8ec3513776e1ae596d0fbf351860374e745bb02794657",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+        "buttonLabel": "この章を読了にする",
+        "pngSha256": "45f6e4768f829f42e058a3a650592f991e3e4afb89c9b1631c0e90fd9308f170",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "読了記録は未確認です。同じ送信で再試行します。",
+        "buttonLabel": "読了 · もう一度読む",
+        "pngSha256": "ed5c6dda97e65f301a3863aecdfccc35e574398fe2197ad55f755e851b473b58",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+        "buttonLabel": "読了 · もう一度読む",
+        "pngSha256": "04b3bc3abb3a39db3e030ca381ea0fcecd1c639e205e479bc89b7d8bb7d51eff",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存を確認できません。同じ送信を再試行してください。",
+        "buttonLabel": "注釈",
+        "pngSha256": "d8b87c939178619db8e4732e8a4a3a1d2a1c7f9083c94c378ccae69c0b0aed58",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "注釈の保存を確認できません。先ほどと同じ範囲を選び直し、「注釈」を押してください。",
+        "buttonLabel": "注釈",
+        "pngSha256": "1c93d728a52e72f940b9be8c8cde648dbda94b7a8e0ea77f5bcc16f0c70ed5d3",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存を確認できません。もう一度保存すると同じ送信を確認します。",
+        "buttonLabel": "メモを保存",
+        "pngSha256": "299868625182d5e35d835bc03847348a3531752aefe69faa04686d45e4d89b90",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3,
+        "representativeImage": "screenshots/before-ja-390-note.png"
+      },
+      "after": {
+        "message": "先ほどのメモを保存できたか確認できません。「メモを保存」をもう一度押してください。",
+        "buttonLabel": "メモを保存",
+        "pngSha256": "e5869ca0eeaba74709ec22935110a75325482ee0526949b5abb65f2001ab2cf8",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3,
+        "representativeImage": "screenshots/after-ja-390-note.png"
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "未同期の時間を保存",
+        "buttonLabel": "未同期の時間を保存",
+        "pngSha256": "0f609a187c87a29f9e76d14da51bb0b894a341f593753cbcf2e025485ed61d02",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "復旧用コピーをダウンロード",
+        "buttonLabel": "復旧用コピーをダウンロード",
+        "pngSha256": "b39d35c8de7a38d5d86fef386e3bd9b56bff9044b41951aa2e600f42bc0f38ed",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "ja",
+      "width": 390,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "未同期の時間を保存",
+        "buttonLabel": "未同期の時間を保存",
+        "pngSha256": "ae5f3aba013ac849e7ffa54ed254da5b29f17ece85807d256caddebda65398a6",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "復旧用コピーをダウンロード",
+        "buttonLabel": "復旧用コピーをダウンロード",
+        "pngSha256": "6cf2511631a7f0a78f546d1dce90e10becda21131708ebdc8b6d665d94d9a3c9",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "mark-read",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "読了記録は未確認です。同じ送信で再試行します。",
+        "buttonLabel": "この章を読了にする",
+        "pngSha256": "2d79fd1eb66b251d4a0257fab1d85b6849c57802f778a2ac94c930a149294808",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+        "buttonLabel": "この章を読了にする",
+        "pngSha256": "8a6da4f263157ee81ed3557d62d36821f67a30ae3f99472d809e85ddca96156b",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "mark-reopen",
+      "key": "reader.session.markFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "読了記録は未確認です。同じ送信で再試行します。",
+        "buttonLabel": "読了 · もう一度読む",
+        "pngSha256": "92e3eab721c7cd3717e342761cabeed23dfa81343f9a6385c46ef24593c87fea",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+        "buttonLabel": "読了 · もう一度読む",
+        "pngSha256": "fb980929677019793a888d8dd92acdf0d19a7d17cee96134e590eedaf8110bf6",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "highlight",
+      "key": "reader.highlight.saveFailed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存を確認できません。同じ送信を再試行してください。",
+        "buttonLabel": "注釈",
+        "pngSha256": "d8090a16d2664ed9b58d83c5400aaf79a291f53108160b08f163d8cb0b30d4d9",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "after": {
+        "message": "注釈の保存を確認できません。先ほどと同じ範囲を選び直し、「注釈」を押してください。",
+        "buttonLabel": "注釈",
+        "pngSha256": "cdead331af15140e5fc75e0408fb22e5a3f199f17e5d365ed705c0946e4203a5",
+        "writesAtScreenshot": 1,
+        "writesAfterExplicitRecovery": 2
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "note",
+      "key": "reader.annotation.noteUnconfirmed",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "保存を確認できません。もう一度保存すると同じ送信を確認します。",
+        "buttonLabel": "メモを保存",
+        "pngSha256": "728651f0d9431cf3a646d68aeacbdfbad22de745cbb062ff62de1a9689776c5a",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "after": {
+        "message": "先ほどのメモを保存できたか確認できません。「メモを保存」をもう一度押してください。",
+        "buttonLabel": "メモを保存",
+        "pngSha256": "2a2189edd80c1080bb2566f8483d448c4bebaac6cb94b60252973755593999b8",
+        "writesAtScreenshot": 2,
+        "writesAfterExplicitRecovery": 3
+      },
+      "sameInputIdReusedOnExplicitRetry": true
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "time-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "未同期の時間を保存",
+        "buttonLabel": "未同期の時間を保存",
+        "pngSha256": "68206449e9b1a6d7d6645cfda773f53c8a816aa5cb56be94401c75f00fb189d2",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "復旧用コピーをダウンロード",
+        "buttonLabel": "復旧用コピーをダウンロード",
+        "pngSha256": "22af4b16f509345f0523fe2a9a17ecf4b367eff9094a0aaf4f0fddd63738db9e",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "marginalia-unreadable-pending",
+          "sha256": "9e0001c4168c1e4dfd4bb80648ca3db623988ed0de470fb59b38bdfaa8e25571",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    },
+    {
+      "locale": "ja",
+      "width": 1440,
+      "state": "position-backup",
+      "key": "reader.shell.backupPending",
+      "horizontalOverflow": false,
+      "before": {
+        "message": "未同期の時間を保存",
+        "buttonLabel": "未同期の時間を保存",
+        "pngSha256": "72c7c19c8237c98fe4fca939a56f5637958bb471bb9b77b72284a41337bc57d0",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "after": {
+        "message": "復旧用コピーをダウンロード",
+        "buttonLabel": "復旧用コピーをダウンロード",
+        "pngSha256": "01c2a3e1934d349f012a89cf420ab78cfe8ad3a2f1eabe6003effb4f1777d713",
+        "writesAtScreenshot": 0,
+        "writesAfterExplicitRecovery": 0,
+        "download": {
+          "kind": "leafhour-position-recovery",
+          "sha256": "0ff328bd78724f87d211f2102148b2f4d526b4bc4d327db7fed90088a2c9ea23",
+          "originalRecoveryMarkerVerified": true
+        }
+      },
+      "sameInputIdReusedOnExplicitRetry": null
+    }
+  ]
+}

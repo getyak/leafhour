@@ -1,0 +1,22 @@
+{
+  "frozenBase": "b3dca550d8ebb75795a60a6d746e945b63709f03",
+  "capturedBeforeAdmission": true,
+  "sha256": {
+    "app/reading-session.js": "36641035baa22e521766caa1f22ed2e0c321276ab514835727bbe95935a2c52b",
+    "app/reading-mark-actions.mjs": "178830289b513291c53ceb5f62611780d93e9b35391a98debc6214d4ccc0001d",
+    "app/reader-highlights.mjs": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591",
+    "app/reader-annotations.mjs": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99",
+    "app/offline-position.mjs": "55f7f1f6277798b173bf37d0cd9abfacac83942f36c67ddfc5d9d33ee6af31a8",
+    "app/reader.js": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963",
+    "app/index.html": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201",
+    "app/ui-catalogs/en.mjs": "0d9545ddad5619d24672936ed1e3450345c056d96beaf030a28f6fa4df829b5f",
+    "app/ui-catalogs/zh-Hans.mjs": "0cdf754de165bb6819c3633122fb6aa265d33851994d86ee3e4180eb40c51790",
+    "app/ui-catalogs/zh-Hant.mjs": "39523b975ae06d8f93057a3b340e466be065ea0be6916a2a1bde19230f273a7d",
+    "app/ui-catalogs/ja.mjs": "fffbe6a2e4f2e68acbfba45fb2d403f3b30f0a31216f94c1dc501c6f60e7ea0f",
+    "app/reading-pending-backup.mjs": "fb8c2a8df230323cf450b53635bc6dd5f336df177ec0f310aa8f27f86ac84e48",
+    "app/reading-mark-store.mjs": "cd5d9951cfc500c2678dffe8b27b5286cc17d80d10ea07c0b140927a23dc087e",
+    "app/reading-session-record.mjs": "dc992b8b68797500dc61732d04f9bb1aa11cfc710555931cedfe6e5c369a48a2",
+    "app/highlights.mjs": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4",
+    "app/note-drafts.mjs": "296c2c87ba856dec1643d2346d6a066bbc1ee0ba1702f06c417e46d91bf1b38b"
+  }
+}

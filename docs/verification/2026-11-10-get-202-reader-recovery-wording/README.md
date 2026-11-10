@@ -1,0 +1,21 @@
+# GET-202: explain uncertain saves and recovery downloads
+
+Four reader messages now describe what the reader can do after an uncertain save. Chapter status works for both marking read and reopening. An annotation retry asks for the original text range. A note retry names the actual Save note button and repeats the same submission ID; it is a write, not a read-only check. The recovery button describes downloading a recovery copy, rather than promising an importable full backup. English “Save a recovery copy” remains unchanged after review.
+
+This batch admits 16 catalogue decisions across English, Simplified Chinese, Traditional Chinese and Japanese: 15 rewrites and one preserve. Independent language and consumer-contract reviews completed before admission. The previous 196 ordinary ledger records, 24 revisions and 19 structural entries are unchanged. There are now 212 ordinary records and 236 total catalogue records; 38 of 2,517 keys have catalogue decisions and 2,479 remain unreviewed. This is not full-site approval or the required human-reader acceptance.
+
+## Browser evidence
+
+The source-entry reader ran with intercepted account APIs and clearly marked synthetic book content. Each phase covers four languages × two widths (390 and 1440) × six states: mark read, reopen, annotation, note, pending-time recovery download, and position recovery download. Both before and after passed 48 cases, producing 48 pairs of untouched screenshots and 32 actual JSON downloads in total. The pending-time download retains the original corrupted queue content; the position download retains its synthetic marker. Neither is presented as a complete importable backup.
+
+For uncertain writes the in-memory fixture commits the original request and aborts its response. Every explicit retry repeats its payload and ID, with two target POSTs per case. The note path also creates its initial highlight. Each phase has 32 expected aborted-response console errors, with zero page errors, foreign requests, unknown API requests or unexpected console errors. Toolbar and chapter recovery controls were operated using focus and Enter. This does not prove pointer, native, real-account, provider or offline behavior.
+
+[ui-proof.json](ui-proof.json) records all 48 pairs, messages, real button labels, original screenshot and download hashes, retry counts and identity checks. [source-hashes.json](source-hashes.json) binds the captured reader consumers, catalogue values and five unchanged recovery helpers. Four representative original images are published in [screenshots](screenshots); all 96 originals, 32 downloads, raw reports, runner, synthetic fixture, validator and the admission binding remain in the registered local evidence artifact. The admission gate froze and independently checked 138 artifact hashes and 16 source hashes before writing decisions. Preflight failures are retained separately and excluded from formal results.
+
+The first validator incorrectly required bookId inside a note POST body. The endpoint itself scopes the book; its body carries content version, passage and quote. The validator was corrected to check the real endpoint and receipt contract and independently reviewed before admission. This was a validation correction, not a product fix.
+
+## Verification
+
+The affected host suite passed 353 tests across 25 files with no failures or skips, using the real pinned Vale 3.24.0 and textlint 15.8.0 tools. The hosted library and reader build passed. Initial lint correctly failed on four stale frozen-debt bindings after their wording changed. Only those four obsolete entries were removed; [retired-debt.json](retired-debt.json) preserves their exact identities and original hashes. No rule or allowance changed. Final real-tool lint passed: 0 new T1 errors, 353 retained debt alerts, 2302 retained warnings, and zero stale debt or allowance bindings. The targeted ledger and lint suites passed all 56 tests after this exact four-entry removal, with no failures or skips.
+
+This changes reader catalogue wording and review evidence only. It does not change save behavior, create a native build, publish the website, or satisfy the remaining human and physical-device acceptance.
