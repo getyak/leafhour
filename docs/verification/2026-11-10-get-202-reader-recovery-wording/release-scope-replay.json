@@ -1,0 +1,30 @@
+{
+  "baseSha": "399294dca366be660199010969cfd7fbbe5f329d",
+  "headSha": "c4297b3577d7a14c2ca86b74e50a9499a431a972",
+  "inputComparison": "Original pre-consolidation PR382 source, independently verified GitHub trees and local Git raw inventory",
+  "candidateClassifierSourceSha256": {
+    "scripts/ios/release-changes.mjs": "cd2d2e9d9090c537294d6bf4f1fea37dcd617038fa74d6ce7566bcca4c6cceec",
+    "tools/ci-resource-plan.mjs": "ef2637ced69aabafc0db4c3535a6ae4dd4545139b5398ec75bfe8a49d7c86119"
+  },
+  "before": {
+    "releaseRelevant": true,
+    "reason": "Release product or unreviewed build input changed: tools/copy-lint-debt.json"
+  },
+  "after": {
+    "releaseRelevant": false,
+    "reason": "Only non-binary tests/support or exact reviewed Release-equivalent changes since the trusted Apple VALID receipt",
+    "comparisonProof": {
+      "source": "commit-bound-complete-git-trees",
+      "baseSha": "399294dca366be660199010969cfd7fbbe5f329d",
+      "headSha": "c4297b3577d7a14c2ca86b74e50a9499a431a972",
+      "baseTree": "d6f867fe3426f351c275006801a1d1219176b9b1",
+      "headTree": "c63a7a2e62b37426c8a5d2b708b78c5d4176ad29",
+      "beforeLeaves": 5167,
+      "afterLeaves": 5452,
+      "changedPaths": 321,
+      "inventorySha256": "d907930548d0cfb53ef2136c6e1da23ac41256b904b8d1d215227722b3e38c57"
+    }
+  },
+  "localInventoryMatchesOriginalGitHubTreeProof": true,
+  "notAutomaticRelease": true
+}

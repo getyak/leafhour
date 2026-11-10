@@ -12,12 +12,15 @@
 | --- | --- | --- | --- | --- |
 | 根目录说明、`docs/**/*.md`、`_briefs/**/*.md` | 跳过 | 跳过 | 跳过 | 跳过 |
 | `app/`、`api/`、`server/`、`harness/`、普通 Node 测试、`docs/copy/` | 执行 | 跳过 | 跳过 | 跳过 |
+| 两个文案 lint 数据文件、GET-202 已知格式的审阅 JSON 与截图 | 执行 | 跳过 | 跳过 | 跳过 |
 | `apps/ios/`、原生 vendor 校验工具 | 跳过 | 执行 | 跳过 | 执行 |
 | `scripts/ios/`、iOS Node/Python 测试 | 跳过 | 跳过 | 跳过 | 执行 |
 | `catalog/`、公版 Python 解析器及测试、解析器依赖 | 执行 | 跳过 | 执行 | 跳过 |
 | 未知路径、共享依赖、发布清单、CI 配置或无法比较的提交 | 执行 | 执行 | 执行 | 执行 |
 
 多个范围取并集，`docs/copy/` 优先于文档规则。删除和重命名前后的路径都参与计算；文件名以 NUL 分隔，不能变成 shell 指令。PR 比较本次合并结果与目标父提交；main push 比较该事件的 before/after，取不到范围时全测。
+
+文案数据规则只涵盖 `tools/copy-lint-debt.json`、`tools/copy-lint-allowances.json`，以及 `docs/verification/` 下 GET-202 审阅目录（可带日期前缀）中的 `copy-decisions.json`、`source-hashes.json`、`ui-proof.json`、`retired-debt.json` 与 `screenshots/*.png`。这些数据由 Web job 中的文案导出、台账与 lint 检查使用；原生 job 的 Swift package、Xcode 项目与选段卡片测试不加载它们。不会因此跳过文案检查。其他 JSON、可执行工具、依赖锁、原生证据目录和 CI 选择器自身仍落入原来的保守规则；混有原生改动时继续运行原生检查。未匹配的路径继续全测，不能用 GET-202 目录名把任意新文件排除在检查之外。
 
 `CI gate` 使用 `if: always()`，检查计划是否有效，以及所有适用任务是否成功。必需任务被跳过、失败或取消都会失败。不要把整个工作流用 `paths` 跳过，否则 required check 可能一直 pending。原有 job 名称保留，方便继续使用已有保护规则；新增规则优先要求 `CI gate`，不得只要求轻量 planner。
 
@@ -46,3 +49,9 @@ Production工作流按同源Git策略选择入口：legacy模式验证成功的m
 ## 验证记录
 
 本地使用合成仓库和 HTTP 响应验证路径分类、重命名/删除、未知范围回退、失败门禁和实际 smoke 入口的快速失败；既有匿名边界与发布清单测试继续运行。工作流通过固定版本 `actionlint v1.7.12`。PR/main CI 和外部启用结果以对应提交的实际 run 与 Linear 记录为准；此文不代表原生、正式站或 TestFlight 已验收。
+
+### 2026-11-10 文案数据分流回归
+
+使用 PR #382 的真实 18 条改动路径（`b3dca550…` → `c4297b35…`）只读重放：旧计划四类全开，新计划只要求 Web；混入原生文件时为 Web + native + iOS release，混入未知 JSON 或选择器自身时仍四类全开。没有执行这次重放对应的远程跳过，#382 自己仍运行旧计划的完整 CI。新增删除与原生→审阅文件重命名的真实 Git 测试，确保两侧路径都参与计算。
+
+受影响的 planner、Production 状态/触发与多语言文档检查共 18 项通过，无失败或跳过。初次 Git 夹具在删除证据文件后丢失空目录，已显式重建目录并保留失败日志；真实路径重放又发现 `zh-Hans` 图片名中的大写字母导致保守全测，已补充回归并修正，完整 18 项再次通过。这是分类缺口修复，不将旧计划的执行成本写成已避免。选择器本身属于未知/共享 CI 输入，因此交付本变更的 PR 仍须完整 CI 通过。小时发布器继续保持关闭，未创建任何部署、上传、token、hook 或新权限。

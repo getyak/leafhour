@@ -25,6 +25,55 @@ test('native, web, catalog and copy changes select their actual consumers', () =
   assert.deepEqual(planChanges(['tests/test_classic_world.py']), {...none, web:true, catalog:true});
   assert.deepEqual(planChanges(['app/reader.css', 'apps/ios/Leafhour/ReaderView.swift']), {...none, web:true, native:true, ios_release:true});
 });
+test('reviewed copy data retains Web checks without selecting a native build', () => {
+  const files = [
+    'app/ui-catalogs/en.mjs', 'app/ui-catalogs/zh-Hans.mjs',
+    'docs/copy/copy-inventory.json', 'docs/copy/copy-ledger.json',
+    'tests/copy-ledger.test.mjs',
+    'tools/copy-lint-debt.json', 'tools/copy-lint-allowances.json',
+    'docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json',
+    'docs/verification/2026-11-10-get-202-reader-recovery-wording/source-hashes.json',
+    'docs/verification/2026-11-10-get-202-reader-recovery-wording/ui-proof.json',
+    'docs/verification/2026-11-10-get-202-reader-recovery-wording/retired-debt.json',
+    'docs/verification/2026-11-10-get-202-reader-recovery-wording/screenshots/after-ja-390-note.png',
+    'docs/verification/2026-11-10-get-202-reader-recovery-wording/screenshots/after-zh-Hans-390-highlight.png',
+    'docs/verification/get-202-preference-recovery/copy-decisions.json',
+  ];
+  for (const file of files) assert.deepEqual(planChanges([file]), {...none, web:true}, file);
+  assert.deepEqual(planChanges(files), {...none, web:true});
+  assert.deepEqual(planChanges([...files, 'apps/ios/Leafhour/ReaderView.swift']), {...none, web:true, native:true, ios_release:true});
+  for (const file of [
+    'tools/copy-lint.mjs', 'tools/copy-tooling/package-lock.json',
+    'docs/verification/get-202-new-review/fixture.json',
+    'docs/verification/get-202-new-review/reader.swift',
+    'docs/verification/get-202-new-review/screenshots/fixture.json',
+    'docs/verification/get-317-reading/ui-proof.json',
+    'docs/verification/new-review/copy-decisions.json',
+    'docs/verification/get-202-review/extra/copy-decisions.json',
+    'docs/verification/get-202-review/ui-proof.json\nunknown',
+    'docs/verification/get-202-review/ui-proof.json\n',
+    '.github/workflows/ci.yml', 'package-lock.json',
+  ]) assert.deepEqual(planChanges([...files, file]), all, file);
+});
+test('real Git deletions and renames cannot hide native or unknown inputs among copy evidence', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'leafhour-ci-copy-plan-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8'}).trim();
+  git('init', '-q'); git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid');
+  const evidence = 'docs/verification/get-202-fixture/copy-decisions.json';
+  await mkdir(path.dirname(path.join(root, evidence)), {recursive:true});
+  await mkdir(path.join(root, 'apps/ios'), {recursive:true});
+  await writeFile(path.join(root, evidence), '[]');
+  await writeFile(path.join(root, 'apps/ios/fixture.swift'), 'fixture');
+  git('add', '.'); git('commit', '-qm', 'base'); const base = git('rev-parse', 'HEAD');
+  git('rm', evidence); git('commit', '-qm', 'remove review evidence'); const removed = git('rev-parse', 'HEAD');
+  assert.deepEqual(planChanges(changedPaths(base, removed, root)), {...none, web:true});
+  await mkdir(path.dirname(path.join(root, evidence)), {recursive:true});
+  git('mv', 'apps/ios/fixture.swift', evidence); git('commit', '-qm', 'rename native to review'); const renamed = git('rev-parse', 'HEAD');
+  assert.deepEqual(planChanges(changedPaths(removed, renamed, root)), {...none, web:true, native:true, ios_release:true});
+  git('mv', evidence, 'docs/verification/get-202-fixture/unfamiliar.json'); git('commit', '-qm', 'unknown format');
+  assert.deepEqual(planChanges(changedPaths(renamed, git('rev-parse', 'HEAD'), root)), all);
+});
 test('diff includes both sides of renames, deletions and unusual file names without shell interpretation', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'leafhour-ci-plan-'));
   t.after(() => rm(root, {recursive:true, force:true}));

@@ -14,10 +14,10 @@ const qaOnly=new Set([
   'apps/ios/Leafhour.xcodeproj/xcshareddata/xcschemes/LeafhourGET328CurrentAcceptance.xcscheme',
 ]);
 const decisionOnly=new Set(['scripts/ios/prepare.mjs','scripts/ios/release-changes.mjs','scripts/ios/release-tree-comparison.mjs']);
-// The copy ledger validates host-side editorial evidence; the native archive,
-// signing and upload graph does not execute or bundle it. Keep this exact-path
+// The copy ledger and two lint data files validate host-side editorial evidence;
+// the native archive, signing and upload graph neither executes nor bundles them. Keep this exact-path
 // exception narrow: other scripts still require their own archive-impact proof.
-const hostOnly=new Set(['scripts/copy-ledger.mjs','tools/generate-get328-alice-pdf73.mjs',
+const hostOnly=new Set(['scripts/copy-ledger.mjs','tools/copy-lint-debt.json','tools/copy-lint-allowances.json','tools/ci-resource-plan.mjs','tools/generate-get328-alice-pdf73.mjs',
   'scripts/ios/get328_build_only.py','scripts/ios/build_only_budget.py','scripts/ios/verify-get328-app-traits.mjs']);
 const statuses=new Set(['added','modified','removed','renamed','copied','changed','unchanged']);
 const isSha=value=>typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
