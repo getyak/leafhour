@@ -2,11 +2,13 @@ import {adoptUiOwner,getUiLocale,readUiSession,t} from './ui-locale.mjs';
 import {assembleBookTransfer} from './book-transfer.mjs';
 import {deviceBookStore,resolveOfflineReadingContext} from './offline-reading.mjs';
 export const selectedBookId=new URLSearchParams(location.search).get('book');
+let consentOwner=null;
 const offlineContext=await resolveOfflineReadingContext({store:deviceBookStore(),bookId:selectedBookId,readSession:readUiSession,request:fetch,fetcher:checkedFetch,isCurrent:()=>sessionCurrent});
 export const readerSession=offlineContext.session;
 // This document leaves on identity change; every account consumer shares
 // the same captured ID instead of reinterpreting a mutable session object.
 export const readerOwner=offlineContext.owner;
+consentOwner=readerOwner;
 let sessionCurrent=true;
 export const readerObservability={operationId:crypto.randomUUID(),requestFailed(){},dispose(){},syncOwner(){this.dispose();this.operationId=crypto.randomUUID();}};
 document.addEventListener('reader:session-changed',()=>{void deviceBookStore().clear().catch(()=>{});sessionCurrent=false;readerObservability.syncOwner();readerOffline.hidePage(document,window);});
@@ -22,7 +24,7 @@ export function readerApiUrl(url){
 export const readerStorageKey=name=>name+(selectedBookId?'|'+(readerOwner||'guest')+'|'+selectedBookId:'');
 const leaveChangedSession=()=>{void deviceBookStore().clear().catch(()=>{});sessionCurrent=false;document.dispatchEvent(new Event('reader:session-changed'));location.replace('/library');};
 async function checkedFetch(url,options){
-  let response;try{response=await fetch(url,options);}catch(error){readerObservability.requestFailed({error});throw error;}
+  let response;try{response=await fetch(url,options);if(response.status===428&&consentOwner){const {privacyFetch}=await import('./account-privacy.mjs');response=await privacyFetch(url,options,{fetcher:fetch,locale:getUiLocale(),owner:consentOwner,isCurrent:()=>sessionCurrent,initialResponse:response});}}catch(error){readerObservability.requestFailed({error});throw error;}
   if(response.headers.get('X-Reader-Session-Changed')==='1'){leaveChangedSession();throw Error('账户已切换，请重新进入书房。');}
   if(!response.ok)readerObservability.requestFailed({status:response.status});
   return response;

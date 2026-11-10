@@ -85,7 +85,8 @@ final class ReaderGuideContextTests: XCTestCase {
         let cloud = CloudLibraryClient(baseURL: URL(string: "https://guide-context.test")!, credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "isolated-token"), configuration: configuration)
         let saved: [String: Any] = ["kind": "leafhour-reading-guide", "schemaVersion": 1, "id": "guide-lifecycle", "bookId": "guide-book", "contentVersion": "v1", "sourceKind": "cloud", "locale": "zh-Hans", "origin": "ai", "status": "draft", "scope": "opening-sample", "opening": "A source-bound welcome.", "method": "A reading invitation.", "readingQuestion": "What catches your attention?", "sampleRanges": [["passageId": book.chapters[0].passages[0].id, "chapterId": book.chapters[0].id, "charOffset": 0, "charEnd": 8]], "model": "fixture", "createdAt": "2026-11-06T00:00:00Z"]
         var actions: [String] = []
-        GuideContextURLProtocol.respond = { _, body in
+        GuideContextURLProtocol.respond = { request, body in
+            if request.url?.path == "/api/account/privacy" { return ["revision": "2026-11-10", "grants": ["readingAI": true, "speech": false, "transcription": false], "deletion": NSNull()] }
             let action = body["action"] as? String ?? ""; actions.append(action)
             if action == "view" { return ["state": "missing", "guide": NSNull(), "available": true] }
             return ["state": "ready", "guide": saved, "available": true]
@@ -102,12 +103,48 @@ final class ReaderGuideContextTests: XCTestCase {
         book.cloud = CloudBookIdentity(ownerID: owner, bookID: "guide-book", contentVersion: "v2", sourceFormat: "txt")
         let revised = ReaderSession(book: book, state: ReaderState(), original: source, directory: try await library.bookDirectory(book.id), library: library)
         actions = []
-        GuideContextURLProtocol.respond = { _, body in actions.append(body["action"] as? String ?? ""); return ["state": "unknown", "guide": NSNull(), "available": true] }
+        GuideContextURLProtocol.respond = { request, body in
+            if request.url?.path == "/api/account/privacy" { return ["revision": "2026-11-10", "grants": ["readingAI": true, "speech": false, "transcription": false], "deletion": NSNull()] }
+            actions.append(body["action"] as? String ?? ""); return ["state": "unknown", "guide": NSNull(), "available": true] }
         await cold.prepare(session: revised, library: library, cloud: cloud); XCTAssertNil(cold.guide); XCTAssertEqual(cold.state, "unknown")
         await cold.retry(); XCTAssertEqual(actions, ["view", "view"])
         let other = CloudLibraryClient(baseURL: URL(string: "https://guide-context.test")!, credential: CloudCredential(account: CloudAccount(id: "00000000-0000-4000-8000-000000000999", email: nil), token: "other-isolated-token"), configuration: configuration)
         await cold.prepare(session: revised, library: library, cloud: other)
         XCTAssertNil(cold.guide); XCTAssertEqual(actions, ["view", "view"])
+    }
+
+    func testAutomaticGuideDoesNotSubmitBeforeExplicitReadingConsent() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("fixture.txt"); try Data("Private opening.".utf8).write(to: source)
+        let library = try OfflineLibrary(root: root, scope: .account(try XCTUnwrap(UUID(uuidString: owner))))
+        let book = try await library.importFile(source)
+        let session = ReaderSession(book: book, state: ReaderState(), original: source, directory: try await library.bookDirectory(book.id), library: library)
+        let configuration = URLSessionConfiguration.ephemeral; configuration.protocolClasses = [GuideContextURLProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://guide-context.test")!, credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "isolated-fixture-token"), configuration: configuration)
+        var requests: [String] = []
+        GuideContextURLProtocol.respond = { request, _ in
+            requests.append(request.url!.path)
+            XCTAssertEqual(request.url?.path, "/api/account/privacy")
+            return ["revision": "2026-11-10", "grants": ["readingAI": false, "speech": true, "transcription": true], "deletion": NSNull()]
+        }
+        let controller = ReadingGuideController()
+        await controller.prepare(session: session, library: library, cloud: cloud)
+        XCTAssertEqual(requests, ["/api/account/privacy"])
+        XCTAssertEqual(controller.state, "consent-required")
+        XCTAssertNil(controller.guide)
+        let record = try await library.readingGuideRecord(bookID: book.id, ownerID: owner, contentVersion: book.sourceVersion, locale: "zh-Hans")
+        XCTAssertNil(record, "Denied automatic work must not consume the first generation intent")
+        // Closing the permission sheet without saving only retries the privacy read.
+        await controller.retry()
+        XCTAssertEqual(requests, ["/api/account/privacy", "/api/account/privacy"])
+        XCTAssertEqual(controller.state, "consent-required")
+        let other = CloudLibraryClient(baseURL: URL(string: "https://guide-context.test")!, credential: CloudCredential(account: CloudAccount(id: "00000000-0000-4000-8000-000000000999", email: nil), token: "other-fixture-token"), configuration: configuration)
+        await controller.prepare(session: session, library: library, cloud: other)
+        XCTAssertNil(controller.guide)
+        XCTAssertEqual(controller.state, "consent-required", "A different owner must obtain their own choice")
+        XCTAssertEqual(requests.count, 3)
     }
 
     func testPreloadedConversationDoesNotInvokeAutomaticLoadAgain() async throws {

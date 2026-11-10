@@ -1298,6 +1298,7 @@ extension ReaderToolsTests {
     func testReadingGuideReusesVersionedCacheWithoutOrdinaryConversation() async throws {
         let fixture = try await fixture(persistCloud: true), probe = ReaderToolsProbe()
         probe.respond = { request, body in
+            if request.url?.path == "/api/account/privacy" { return (200, ["revision": "2026-11-10", "grants": ["readingAI": true, "speech": false, "transcription": false], "deletion": NSNull()]) }
             XCTAssertEqual(request.url!.path, "/api/library/reading-guide"); XCTAssertNil(body["context"])
             return (200, ["guide": ["kind": "leafhour-reading-guide", "schemaVersion": 1, "id": "guide-fixture", "bookId": "cloud-book", "contentVersion": "source-v1", "sourceKind": "cloud", "locale": "zh-Hans", "origin": "ai", "status": "draft", "scope": "opening-sample", "opening": "开篇讨论有限游戏。", "method": "先比较游戏如何结束。", "readingQuestion": "谁决定游戏结束？", "sampleRanges": [["passageId": "p1", "chapterId": "c1", "charOffset": 0, "charEnd": 8]], "model": "fixture-model", "createdAt": "2026-11-05T00:00:00Z"]])
         }

@@ -40,7 +40,7 @@ function blocks(text){
  return result;
 }
 
-export function createBookAudioService({store,getBook,getCatalogBook=async()=>null,provider,schedule=()=>{},reserveGeneration=null,recordProviderCall:recordWorkerCall=null,clock=Date.now,windowClips=4,leaseMs=85000,maxClipsPerTick=4}={}){
+export function createBookAudioService({store,getBook,getCatalogBook=async()=>null,provider,schedule=()=>{},reserveGeneration=null,authorizeGeneration=async()=>{},recordProviderCall:recordWorkerCall=null,clock=Date.now,windowClips=4,leaseMs=85000,maxClipsPerTick=4}={}){
  if(!store||['read','mutate','putBlob','blob'].some(k=>typeof store[k]!=='function')||typeof getBook!=='function')throw audioError('书籍声音存储尚未配置。',503,'storage_unavailable');
  if(!Number.isInteger(windowClips)||windowClips<1||windowClips>12||!Number.isInteger(maxClipsPerTick)||maxClipsPerTick<1||maxClipsPerTick>12||!Number.isFinite(leaseMs)||leaseMs<1)throw audioError('书籍声音任务配置无效。');
  const running=new Map();
@@ -138,7 +138,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
   const promise=Promise.resolve().then(()=>run(owner,bookId,jobId)).catch(()=>{}).finally(()=>running.delete(key));running.set(key,promise);schedule(promise);return promise;
  }
  async function prepare(owner,bookId,input){
-  account(owner);requestKey(input?.idempotencyKey);await getBook(owner,bookId);
+  account(owner);requestKey(input?.idempotencyKey);await getBook(owner,bookId);await authorizeGeneration(owner);
   const key=accountKey(owner,bookId),data=await store.read(key,{jobs:[],cancelledRequests:[]});
   if(data.cancelledRequests.includes(input.idempotencyKey))return {status:'cancelled',idempotencyKey:input.idempotencyKey};
   const request=structuredClone({...input,variant:input.variant||'original'}),requestHash=hash(request),prior=data.jobs.find(j=>j.idempotencyKey===input.idempotencyKey);
@@ -310,6 +310,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
     if(asset.status==='ready'){if(retryClipId)await finishRetry(clipId);else cursor++;continue;}
     if(['unknown','failed'].includes(asset.status)){if(retryClipId)await finishRetry(clipId);status=asset.status;break;}
     if(asset.status!=='pending')break;
+    await authorizeGeneration(owner);
     const token=randomUUID();if(!await poolClaim(owner,token,clipId))break;
     let claim=null,submitted=false,dispatched=false,publication=null;
     try{
@@ -378,6 +379,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
      if(!accepted)break;
      if(retryClipId)await finishRetry(clipId);else cursor++;count++;
     }catch(error){
+     const privacyRejected=error.privacyRejected===true&&error.submissionState==='rejected';
      const temporary=error.code==='rate_limited'&&(!dispatched||error.submissionState==='rejected');
      if(claim&&edition.sharing==='private'&&!publication&&error.code!=='audio_purged')publication=await portability.beginPublication(owner,bookId,job.privateGeneration||0,{editionIds:[edition.id],clipIds:[clipId]});
      if(claim&&error.code!=='audio_purged')await mutate(assetKey(clipId),null,asset=>{
@@ -385,6 +387,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
       if(temporary||!dispatched&&error.code==='cancelled'){asset.status='pending';asset.lease=null;delete asset.submittedAt;return null;}
       asset.status=error.code==='stale_source'||error.submissionState==='rejected'||!dispatched?'failed':'unknown';asset.retryable=asset.status==='failed'&&(error.submissionState==='rejected'||!dispatched);
       if(typeof error.providerRequestId==='string'&&/^[A-Za-z0-9_-]{1,256}$/.test(error.providerRequestId))asset.providerRequestId=error.providerRequestId;
+      if(privacyRejected)delete asset.submittedAt;
       asset.error=safeError(error);asset.lease=null;return null;
      });
      if(claim&&dispatched&&typeof error.providerRequestId==='string'&&/^[A-Za-z0-9_-]{1,256}$/.test(error.providerRequestId)){const key=dispatchKey(clipId,claim.requestId);await mutate(key,{},receipt=>{if(receipt.assetId===clipId&&receipt.ownerHash===hash(account(owner))&&receipt.requestId===claim.requestId)receipt.providerRequestId=error.providerRequestId;return null;});}

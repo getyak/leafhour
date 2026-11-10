@@ -1,3 +1,4 @@
+import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {chatImageIntent} from './chat-image-intent.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
 import {normalizeChatGuideTarget,chatGuideTarget} from '../app/chat-guide-context.mjs';
@@ -275,7 +276,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
         // not add a cloud-storage read per chunk or persist provisional text.
         sequence=value.sequence;await onProgress({type:'progress',id:input.id,sequence,text:value.text});
       }:undefined;
-      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>generator({kind:'conversation',...claimed.location,history:claimed.history,runId,requestId:input.id,signal:controller.signal,tools,...(progress?{onProgress:progress}:{})})),abort]);
+      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>!controller.signal.aborted,()=>generator({kind:'conversation',...claimed.location,history:claimed.history,runId,requestId:input.id,signal:controller.signal,tools,...(progress?{onProgress:progress}:{})}))),abort]);
       phase='verify-source';
       if(candidate?.kind!=='conversation'||!text(candidate.summary,Number.MAX_SAFE_INTEGER))throw invalid('回答内容无效');
       await tools.verify();

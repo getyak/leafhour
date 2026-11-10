@@ -65,3 +65,13 @@ test('concurrent owners retain only their own PDF outlines after source cache re
  try{PDFDocument.load=bytes=>new Promise(resolve=>{pending.push(()=>resolve(docs.get(digest(bytes))));if(pending.length===2){pending[0]();pending[1]();}});await Promise.all([svc.advance(user,ja.id),svc.advance(other,jb.id)]);}finally{PDFDocument.load=load;}
  for(const [job,label]of [[ja,'OWNER A'],[jb,'OWNER B']]){const row=[...f.store.rows.values()].find(r=>r.id===job.id&&r.batches);assert.deepEqual(row.outline.map(x=>x.title),[label+' 1',label+' 2']);}
 });
+test('explicit privacy rejection is retryable without an uncertain OCR submission or page quota',async()=>{
+ const f=await fixture(1);let blocked=true;
+ f.provider.submit=async()=>{if(blocked)throw Object.assign(Error('consent'),{status:428,code:'ai_consent_required',privacyRejected:true,submissionState:'rejected'});return {jobId:'synthetic',count:1};};
+ const service=f.make();let job=await service.prepare(user,{filename:'private.pdf',bytes:f.bytes,consent:true});await service.advance(user,job.id);
+ await assert.rejects(service.advance(user,job.id),e=>e.status===428);
+ job=await service.view(user,job.id);assert.equal(job.state,'awaiting_consent');
+ const raw=[...f.store.rows.values()].find(x=>x.id===job.id&&x.batches);assert.equal(raw.batches[0].state,'new');assert.equal(raw.batches[0].requestId,undefined);
+ for(const [key,row] of f.store.rows)if(key.startsWith('ingestion-budget/'))assert.equal(row.pages,0);
+ blocked=false;await service.consent(user,job.id,{confirm:true,sourceHash:job.sourceHash});await service.advance(user,job.id);assert.equal((await service.view(user,job.id)).state,'running');
+});

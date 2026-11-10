@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';import {createServer} from 'node:http';
+import {createPortal} from '../server/portal.mjs';import {createHostedHandler} from '../api/[...path].js';import {authFixture} from './auth-fixture.mjs';import {createHostedAuth} from '../deploy/hosted-auth.mjs';
+test('hosted consent/deletion endpoints bind writes to the signed-in owner and block AI before invocation',async t=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'privacy-http-')),fixture=authFixture(),store=fixture.store(),auth=createHostedAuth({...fixture,store});let calls=0;
+ const portal=await createPortal({dataDir:dir,publicOrigin:fixture.env.READER_PUBLIC_ORIGIN,dataStore:store,authService:auth,catalogDir:null,translator:null,chatGenerator:null,companionGenerator:null,readingGuideGenerator:async()=>{calls++;throw Error('synthetic');},env:fixture.env});
+ const handler=createHostedHandler({env:fixture.env,storeFactory:()=>store,authFactory:()=>auth,portalFactory:async()=>portal});const server=createServer((req,res)=>void handler(req,res));await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(async()=>{await portal.chat.close();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});});
+ const base='http://127.0.0.1:'+server.address().port,session=await auth.signInPassword(fixture.user.email,'synthetic-password'),headers={Cookie:'marginalia_session='+session.token,Origin:fixture.env.READER_PUBLIC_ORIGIN,'X-Reader-Owner':fixture.user.id,'Content-Type':'application/json'};
+ const call=(route,body,extra={})=>fetch(base+route,{headers:{...headers,...extra},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});
+ let r=await call('/api/account/privacy');assert.equal(r.status,200);assert.equal((await r.json()).grants.readingAI,false);
+ assert.equal((await call('/api/account/privacy',{revision:'2026-11-10',stateVersion:0,grants:{readingAI:true,speech:false,transcription:false}},{'X-Reader-Owner':'other'})).status,409);
+ r=await call('/api/library/reading-guide',{bookId:'book',action:'ensure'});assert.equal(r.status,428);const error=await r.json();assert.equal(error.code,'ai_consent_required');assert.equal(error.scope,'readingAI');assert.equal(calls,0);
+ r=await call('/api/account/privacy',{revision:'2026-11-10',stateVersion:0,grants:{readingAI:true,speech:false,transcription:false}});assert.equal(r.status,200);
+ r=await call('/api/account/deletion',{confirm:true});assert.equal(r.status,202);const receipt=await r.json();assert.equal(receipt.status,'requested');assert.equal(Date.parse(receipt.completeBy)-Date.parse(receipt.requestedAt),30*86400000);assert.equal(receipt.ownerId,undefined);
+ r=await call('/api/account/deletion',{confirm:true});assert.deepEqual(await r.json(),receipt);
+ r=await call('/api/library/chat',{id:'x',question:'x'});assert.equal(r.status,403);assert.equal((await r.json()).code,'account_deletion_pending');assert.equal(calls,0);
+ assert.equal((await call('/api/account/export/manifest')).status,200);
+ assert.equal((await call('/api/account/privacy',undefined,{Cookie:'','X-Reader-Owner':''})).status,401);
+ assert.equal((await call('/api/account/privacy',{revision:'2026-11-10',stateVersion:0,grants:{readingAI:false,speech:false,transcription:false}},{'X-Reader-Owner':''})).status,409);
+});

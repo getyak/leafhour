@@ -228,6 +228,7 @@ test('the quote route is owner scoped, prepares only a suggestion and never call
     if(match){const visible={...match,email_confirmed_at:'2026-10-15T00:00:00Z',user_metadata:{full_name:match.id},app_metadata:{provider:'email'}};return Response.json(url.pathname.endsWith('/user')?visible:{user:visible,access_token:'access-'+match.id,refresh_token:'refresh-'+match.id,expires_in:3600});}
   }}),dataDir=await mkdtemp(path.join(tmpdir(),'gift-quote-http-')),auth=createHostedAuth({...fixture,store:fixture.store()});
   const portal=await createPortal({dataDir,catalogDir:null,publicOrigin:fixture.env.READER_PUBLIC_ORIGIN,allowLocal:false,dataStore:fixture.store(),authService:auth,translator:null,chatGenerator:null,giftQuoteGenerator:generator});
+  await portal.privacy.save(sender,{revision:'2026-11-10',stateVersion:0,grants:{readingAI:true,speech:false,transcription:false}});
   const server=createServer(async(req,res)=>{
     const send=(status,body,type='application/json')=>{res.statusCode=status;res.setHeader('Content-Type',type+'; charset=utf-8');res.end(type==='application/json'?JSON.stringify(body):body);};
     try{if(!await portal.handle({req,res,url:new URL(req.url,fixture.env.READER_PUBLIC_ORIGIN),send}))send(404,{error:'missing'});}catch(error){send(error.status||500,{error:error.message});}

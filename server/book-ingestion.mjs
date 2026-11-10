@@ -10,7 +10,7 @@ import {deriveImportedCover} from './imported-cover.mjs';
 import {normalizePaddlePage,PADDLE_MODEL} from './paddleocr.mjs';
 import {documentByteLimit,documentLimitMessage} from '../app/import-limits.mjs';
 const userId=user=>{if(!user?.id)throw fail('请先进入自己的书房',401);return digest(user.id);};
-export function createBookIngestion({statisticsOnly=false,store,library,provider,batchPages=30,maxBatchBytes=20*1024*1024,now=Date.now,nativeInspector=inspectNativePdf,documentExtractor=extractDocument,documentMetadata,pdfProcessor,onOutcome=()=>{}}={}){
+export function createBookIngestion({statisticsOnly=false,store,library,provider,batchPages=30,maxBatchBytes=20*1024*1024,now=Date.now,nativeInspector=inspectNativePdf,documentExtractor=extractDocument,documentMetadata,pdfProcessor,onOutcome=()=>{},authorizeGeneration=async()=>true}={}){
  let cachedDocument=null;
  const structure=async(bytes,options={})=>pdfProcessor?pdfProcessor.structure(bytes,options):{pageCount:(await PDFDocument.load(bytes,{updateMetadata:false})).getPageCount(),outline:options.outline?await nativePdfOutline(bytes).catch(()=>[]):[]};
  const split=async(bytes,indices)=>{if(pdfProcessor)return pdfProcessor.split(bytes,indices);const doc=await PDFDocument.load(bytes,{updateMetadata:false}),part=await PDFDocument.create();(await part.copyPages(doc,indices)).forEach(page=>part.addPage(page));return Buffer.from(await part.save());};
@@ -55,6 +55,7 @@ export function createBookIngestion({statisticsOnly=false,store,library,provider
   if(typeof filename!=='string'||!/^.+\.pdf$/i.test(filename)||filename.length>240||!Buffer.isBuffer(bytes)||bytes.length>MAX_FILE_BYTES||bytes.subarray(0,5).toString()!=='%PDF-')throw fail('请选择 256 MB 内的有效 PDF',413);
   const hash=digest(bytes),existing=await findSource(user,hash);if(existing)return existing;
   mode=mode==='auto'?'auto':'ocr';
+  if(mode==='ocr'&&consent===true)await authorizeGeneration(user);
   if(mode==='ocr'&&consent!==true)throw fail('请先允许将本书发送给 PaddleOCR 官方服务识别',403);
   if(mode==='ocr'&&!provider)throw fail('文字识别服务尚未配置',503);
   let document;try{document=await structure(bytes);}catch{throw fail('PDF 无法读取，请检查是否加密或损坏',422);}
@@ -77,6 +78,7 @@ export function createBookIngestion({statisticsOnly=false,store,library,provider
   const j=await get(user,id);if(input?.confirm!==true)throw fail('请确认允许识别本书需要识别的页面。',403);if(input.sourceHash!==j.sourceHash)throw fail('原文件已变化，请重新核对。',409);
   if(!provider)throw fail('当前文字识别服务尚未配置，原文件与进度保留。',503);
   if(j.state!=='awaiting_consent')return viewOf(j);
+  await authorizeGeneration(user);
   if(j.mode!=='auto'||j.batches.every(b=>b.inspected))await reservePages(user,j);await store.mutate(key(user,id),null,r=>{if(r.state==='awaiting_consent'){r.consent={recipient:'PaddleOCR official',purpose:'document_parsing',scope:'unreadable_pages',sha256:r.sourceHash,version:1,acceptedAt:now()};r.state='running';r.error=null;}});return viewOf(await get(user,id));
  }
  async function preview(user,id){
@@ -154,6 +156,7 @@ export function createBookIngestion({statisticsOnly=false,store,library,provider
     stage='split_batch';const source=await sourceDocument(),bytes=await withBackendExecutionAuthority(user,async()=>{await current();return true;},()=>split(source.bytes,(batch.pageMap||Array.from({length:batch.count},(_,n)=>batch.start+n)).map(n=>n-1)));let fileUrl;
     if(bytes.length>maxBatchBytes){if(batch.count===1)throw fail('单页扫描文件超过 20 MB，请减小页面图片后重试',413);const left=Math.floor(batch.count/2);await save(j=>{j.batches.forEach((b,n)=>{b.storageKey??=String(n);});j.batches.splice(i,1,{start:batch.start,count:left,state:'new',storageKey:randomUUID()},{start:batch.start+left,count:batch.count-left,state:'new',storageKey:randomUUID()});});return viewOf(await get(user,id));}
     if(store.putSingleBlob&&store.signedBlob){stage='stage_batch';const target=base+'/input-'+batchKey(batch,i);await store.putSingleBlob(target,bytes);fileUrl=await store.signedBlob(target,{expiresIn:3600});}
+    await authorizeGeneration(user);
     await reservePages(user,await current());const requestId=randomUUID();await save(j=>{j.batches[i].state='submitting';j.batches[i].requestId=requestId;});
     stage='provider_submit';const handle=await withBackendExecutionAuthority(user,async()=>{const current=await get(user,id);return !['cancelled','failed'].includes(current.state);},()=>provider.submit(bytes,{batchId:requestId,fileUrl}));stage='save_provider_handle';await withCandidateDelivery(handle,()=>save(j=>{j.batches[i].handle=handle;j.batches[i].state='submitted';}));
    }else{
@@ -168,6 +171,15 @@ export function createBookIngestion({statisticsOnly=false,store,library,provider
    }
    return viewOf(await get(user,id));
   }catch(error){
+   if(error.privacyRejected===true&&error.submissionState==='rejected'){
+    await save(j=>{for(const batch of j.batches)if(batch.state==='submitting'&&!batch.handle){batch.state='new';delete batch.requestId;}j.state='awaiting_consent';j.consent=null;j.error='云端识别尚未获准，原文件和已完成页面保留。请选择权限后继续。';});
+    const job=await get(user,id);
+    if(!job.batches.some(batch=>batch.handle||batch.state==='submitted')){
+      const day=new Date(now()).toISOString().slice(0,10);
+      await store.mutate('ingestion-budget/'+day,{pages:0,owners:{},jobs:{}},budget=>{const reserved=budget.jobs?.[id]||0;if(reserved){budget.pages=Math.max(0,budget.pages-reserved);const owner=userId(user);budget.owners[owner]=Math.max(0,(budget.owners[owner]||0)-reserved);delete budget.jobs[id];}});
+    }
+    throw error;
+   }
    const documentJob=await get(user,id).catch(()=>null);
    if(documentJob?.kind==='document'){
     await save(j=>{if(j.state==='publishing'&&![400,413,422].includes(error.status)){j.error='入库结果正在核对，请稍候。';return;}j.state='failed';j.error=[400,413,422].includes(error.status)?String(error.message).slice(0,400):'整理暂未完成，原文件已保存，请重试。';}).catch(()=>{});

@@ -83,7 +83,7 @@ function validateShelfBackup(entry){
 // sample translations remain defaults, so a clean import can replace them.
 const restoreTranslationValue=(value,current,base,preserveExisting)=>preserveExisting?{contentVersion:value.contentVersion,translations:{...value.translations,...base?.translations,...(current?.contentVersion===value.contentVersion?current.translations:{})},translationsByLanguage:mergeLanguageMaps(value.translationsByLanguage,base?.translationsByLanguage,current?.contentVersion===value.contentVersion?current.translationsByLanguage:null)}:value;
 
-export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,schedule=null,documentExtractor=extractDocument,documentMetadata,onBookImported=null,captureBookAudioImport=null,bookAudioImportClock=Date.now,bookAudioImportCaptureMs=1000,bookAudioImportHandoffMs=1000}={}){
+export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,authorizeGeneration=async()=>{},schedule=null,documentExtractor=extractDocument,documentMetadata,onBookImported=null,captureBookAudioImport=null,bookAudioImportClock=Date.now,bookAudioImportCaptureMs=1000,bookAudioImportHandoffMs=1000}={}){
   if(!dataStore)await mkdir(dataDir,{recursive:true,mode:0o700});
   const introductions=createBookIntroductionStore({statisticsOnly,dataDir:path.join(dataDir,'book-introductions'),dataStore});
   const publicBooks=new Map(),queues=new Map(),translationsRunning=new Set(),bookAudioRepairing=new Set(),bookAudioSettled=new Map();
@@ -340,6 +340,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     const file=path.join(userDir(user),'covers',book.source.sha256+'-ai-v1.json'),cached=await read(file,null);
     if(cached?.data)return coverResult(Buffer.from(cached.data,'base64'));
     if(!coverGenerator)throw fail('这本书没有原文件封面',404);
+    await authorizeGeneration(user);
     const token=randomUUID(),leaseMs=150000;let localLock=false;
     if(!dataStore){
       await mkdir(path.dirname(file),{recursive:true,mode:0o700});
@@ -363,7 +364,9 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
         await withCandidateDelivery(generated,()=>mutate(file,{},state=>{if(state.token!==token)throw fail('封面任务已变化，请稍后再看',503);Object.assign(state,{data:generated.bytes.toString('base64'),kind:'ai-generated',model:generated.model,prompt:generated.prompt,createdAt:new Date().toISOString(),leaseUntil:0,retryAfter:0});delete state.token;}));
         return coverResult(generated.bytes);
       }catch(error){
-        await mutate(file,{},state=>{if(state.token===token){state.leaseUntil=0;state.retryAfter=Date.now()+15*60*1000;state.failure=error.coverGenerationStatus==='rejected'?'rejected':'uncertain';if(state.failure==='rejected')delete state.requestedAt;delete state.token;}});
+        const privacyRejected=error.privacyRejected===true&&error.submissionState==='rejected';
+        await mutate(file,{},state=>{if(state.token===token){state.leaseUntil=0;state.retryAfter=privacyRejected?0:Date.now()+15*60*1000;state.failure=privacyRejected||error.coverGenerationStatus==='rejected'?'rejected':'uncertain';if(state.failure==='rejected')delete state.requestedAt;delete state.token;}});
+        if(privacyRejected)throw error;
         throw fail('封面暂时未能生成，原文可以继续阅读',502);
       }
     }finally{if(localLock)await unlink(file+'.lease').catch(()=>{});}

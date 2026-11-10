@@ -1,3 +1,4 @@
+import {privacyErrorDetails} from '../../server/account-privacy.mjs';
 import {LOCAL_EXECUTION_TYPES} from '../../packages/contracts/execution.mjs';
 import http from 'node:http';
 import path from 'node:path';
@@ -40,7 +41,7 @@ export async function startApi({env=process.env,store,auth,preferences,readTempl
    if(jobRoute){if(!user?.id)return send(401,{error:'请先进入自己的书房'});if(req.headers['x-reader-owner']&&req.headers['x-reader-owner']!==user.id)return send(409,{error:'账户已切换，请重新进入书房'});const [,id,action]=jobRoute;if(req.method==='GET'&&!action)return send(200,await gateway.queue.view(id,user.id));if(req.method==='GET'&&action==='events'){const after=Number(url.searchParams.get('after')||0);if(!Number.isSafeInteger(after)||after<0)return send(400,{error:'事件位置无效'});return send(200,{events:await gateway.queue.events(id,user.id,after)});}if(req.method==='POST'&&action==='cancel'){if(![env.READER_PUBLIC_ORIGIN,...(env.READER_ADDITIONAL_WEB_ORIGINS||'').split(',')].includes(req.headers.origin))return send(403,{error:'请求来源未授权'});return send(200,await gateway.queue.cancel(id,user.id));}return send(405,{error:'不支持这个请求'});}
    const authority={ownerId:user?.id,operationId:req.headers['x-leafhour-operation'],authorize:async scope=>{const current=await authService.userFor(cookie(req));if(!current?.id||current.id!==user?.id)return false;if(scope?.bookId&&!scope.localDevice&&portal.library){try{const book=await portal.library.getBook(current,scope.bookId);if(scope.contentVersion&&book.contentVersion!==scope.contentVersion)return false;}catch{return false;}}return true;}};
    const handled=await withExecutionAuthority(authority,()=>portal.handle({req,res,url,send}));if(!handled)send(404,{error:'找不到这个操作'});
-  }catch(error){send(error.status||500,{error:error.status?error.message:'服务暂时无法完成操作，请重试',...billingErrorDetails(error),...(error.status&&authMessageId(error.messageId)?{messageId:error.messageId}:{}),...(audioFailureCode(error.status,error.code)?{code:error.code}:{})});}
+  }catch(error){send(error.status||500,{error:error.status?error.message:'服务暂时无法完成操作，请重试',...billingErrorDetails(error),...privacyErrorDetails(error),...(error.status&&authMessageId(error.messageId)?{messageId:error.messageId}:{}),...(audioFailureCode(error.status,error.code)?{code:error.code}:{})});}
  });
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(Number(env.LEAFHOUR_API_PORT||18331),'127.0.0.1',resolve);});
  return {server,gateway,portal,async close(){if(closing)return;closing=true;await gateway.control(true);const stopped=new Promise(resolve=>server.close(resolve));await gateway.close();await portal.chat?.close?.();await portal.ingestionRunner?.close?.();await stopped;}};

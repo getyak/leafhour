@@ -1,0 +1,58 @@
+import {digest,fail} from './document-import.mjs';
+import {executionAuthority,withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
+export const AI_PRIVACY_REVISION='2026-11-10';
+export const AI_PRIVACY_SCOPES=Object.freeze(['readingAI','speech','transcription']);
+const empty=()=>({readingAI:false,speech:false,transcription:false});
+const owner=user=>{if(!user?.id||user.is_anonymous)throw fail('请先登录自己的书房',401);return user;};
+export function privacyErrorDetails(error){
+ if(!['ai_consent_required','account_deletion_pending'].includes(error?.code))return {};
+ return {code:error.code,...(AI_PRIVACY_SCOPES.includes(error.scope)?{scope:error.scope}:{}),...(error.revision===AI_PRIVACY_REVISION?{revision:error.revision}:{})};
+}
+export function createAccountPrivacy({store,deletion=null,clock=Date.now,required=true}){
+ const key=user=>'privacy/ai/'+digest(owner(user).id);
+ async function view(user){
+  const row=await store.read(key(user),{}),grants=empty();
+  if(row.revision===AI_PRIVACY_REVISION)for(const scope of AI_PRIVACY_SCOPES)grants[scope]=row.grants?.[scope]===true;
+  return {revision:AI_PRIVACY_REVISION,stateVersion:row.stateVersion??0,grants,updatedAt:row.updatedAt??null,deletion:deletion?await deletion.view(user):null};
+ }
+ async function save(user,input){
+  owner(user);
+  if(!input||Object.keys(input).length!==3||!Object.hasOwn(input,'revision')||!Object.hasOwn(input,'grants')||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||!input.grants||typeof input.grants!=='object'||Array.isArray(input.grants)||Object.keys(input.grants).length!==3||AI_PRIVACY_SCOPES.some(s=>typeof input.grants[s]!=='boolean'))throw fail('请分别选择三个 AI 数据授权范围',400);
+  if(input.revision!==AI_PRIVACY_REVISION)throw fail('数据说明已更新，请重新阅读后选择',409);
+  if(deletion&&await deletion.view(user)&&AI_PRIVACY_SCOPES.some(s=>input.grants[s]))throw Object.assign(fail('账户正在办理删除，不能开启新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
+  await store.mutate(key(user),{},row=>{if((row.stateVersion??0)!==input.stateVersion)throw fail('隐私设置已在另一处改变，请刷新后重新选择',409);Object.assign(row,{revision:AI_PRIVACY_REVISION,stateVersion:input.stateVersion+1,grants:{...input.grants},updatedAt:new Date(clock()).toISOString()});});
+  return view(user);
+ }
+ async function assert(user,scope){
+  if(!required)return;
+  if(!AI_PRIVACY_SCOPES.includes(scope))throw fail('AI 数据范围无效',400);
+  const state=await view(owner(user));
+  if(state.deletion)throw Object.assign(fail('账户正在办理删除，可继续导出记录，不能开始新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
+  if(!state.grants[scope])throw Object.assign(fail('请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限',428),{code:'ai_consent_required',scope,revision:AI_PRIVACY_REVISION,privacyRejected:true,submissionState:'rejected'});
+ }
+ function guard(fn,scope){
+  if(typeof fn!=='function'||!required)return fn;
+  const guarded=async function(...args){const authority=executionAuthority(),user={id:authority?.ownerId};await assert(user,scope);return withExecutionAuthority({...authority,authorize:async context=>{await assert(user,scope);return authority?.authorize?await authority.authorize(context):true;}},()=>fn.apply(this,args));};
+  Object.assign(guarded,fn);return guarded;
+ }
+ function provider(value,methods){
+  if(!value||!required)return value;
+  return Object.fromEntries(Object.entries(value).map(([key,value])=>[key,methods[key]&&typeof value==='function'?guard(value,methods[key]):value]));
+ }
+ return {view,save,assert,guard,provider};
+}
+// Only operations which may initiate new external AI work are gated here.
+// Reading cached results, recovery/cancellation and local records never imply consent.
+export function aiRequestScopes(method,path,body){
+ if(method!=='POST')return [];
+ if(/^\/api\/library\/ingestion\/[a-f0-9-]{36}\/consent$/i.test(path)||['/api/library/pdf-upload/start','/api/library/upload'].includes(path)&&body?.consent===true)return ['readingAI'];
+ if(path==='/api/library/reading-guide')return body?.action==='view'?[]:['readingAI'];
+ if(/^\/api\/library\/chat-voice\/[a-f0-9-]{36}\/transcription$/i.test(path))return ['transcription'];
+ if(['/api/library/chat','/api/library/local-chat','/api/library/notebook-workspace/analyze'].includes(path))return ['readingAI'];
+ if(/^\/api\/people\/[^/]+\/generate$/.test(path))return ['readingAI'];
+ const match=path.match(/^\/api\/library\/books\/[^/]+\/(.+)$/);if(!match)return [];
+ const action=match[1];
+ if(['chat','translate','annotations/explain','companion/messages','introduction','gift-quote','audio/dialogues','audio/guides'].includes(action))return ['readingAI'];
+ if(['audio/sessions','audio/editions/prepare'].includes(action)||/^audio\/editions\/jobs\/[^/]+\/retry-unknown$/.test(action))return ['speech'];
+ return [];
+}
