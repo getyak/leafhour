@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "scope": "One agent source-inspected English content return link. Two removed independent header labels were retired on 2026-10-28; shared-header literals remain unknown. No human review or whole-page review.",
+  "scope": "One agent source-inspected English data-settings action. The removed content return action is retired with evidence; shared-header and footer literals remain unknown. No human review or whole-page review.",
   "reviews": [
     {
-      "candidateId": "candidate:app/en/privacy.html:44:31",
+      "candidateId": "candidate:app/en/privacy.html:21:6051",
       "locale": "en",
-      "valueSha256": "682ed177a8ef262bf1b114dcf346b5729320488dd7f7730eff7db12bcde22adb",
-      "sourceSha256": "54033a9301488140622b1adf9bac950947bb897731c14c594cb87ab2d8d0bbd8",
+      "valueSha256": "ad95c620f939414cbc1aecf7ca5141b9bf9cb2b8e835e2800c9c342cb0790f9b",
+      "sourceSha256": "5046304b3a85d0c0abaae1f8f8d62f058beca6aea16603405bc9664e3cd5b0b7",
       "by": "agent",
-      "surface": "privacy-page content return link",
-      "trigger": "reach the end of the English privacy notice; return to library",
-      "rationale": "Visible return action after the notice is ordinary navigation copy. Source-inspected again on 2026-10-28 after replacing the separate header with shared navigation; this exact label and action remain unchanged. The removed header labels are retired from this static-literal review. The legal notice body, new shared-header literals and contact/source data are not admitted by this decision. Re-inspected on 2026-11-05 after adding the bounded iPhone AI-guide disclosure: the exact content return link remains /library?ui=en with unchanged label and navigation behavior. Only this return action is admitted; the changed notice body is not declared copy-reviewed.",
+      "surface": "privacy-page content data-settings link",
+      "trigger": "reach the end of the privacy notice; open the existing Settings Data panel",
+      "rationale": "Open data settings accurately describes navigation to /library?settings=data, which opens the existing Data settings panel containing export, AI permissions and deletion. It does not grant permission or submit deletion. The removed content return action is preserved as retired evidence in docs/verification/2026-11-10-privacy-web/static-literal-retirement.json. Only this action is admitted; the policy body, shared navigation and protected contact/source material remain outside static-literal copy review.",
       "state": "reviewed"
     }
   ]

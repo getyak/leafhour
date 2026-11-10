@@ -1593,7 +1593,7 @@ reader.shell.navName,catalogue,app/ui-catalogs/en.mjs,1601,unknown,unknown,unkno
 reader.atmosphere.hearth.nature,catalogue,app/ui-catalogs/en.mjs,1602,unknown,unknown,unknown,unknown,unreviewed,Crackling fire,炉火轻响,爐火輕響,小さな火の音
 reader.shell.timeBasis,catalogue,app/ui-catalogs/en.mjs,1603,unknown,unknown,unknown,unknown,unreviewed,Time measurement,计时口径,計時口徑,時間の計測方法
 reader.shell.timerOptions,catalogue,app/ui-catalogs/en.mjs,1604,unknown,unknown,unknown,unknown,unreviewed,Timer settings,计时设置,計時設定,タイマー設定
-translation.scopeBrief,catalogue,app/ui-catalogs/en.mjs,1605,unknown,unknown,unknown,unknown,unreviewed,"The current passage and one on either side go to AI, without private notes. Literal and interpretive translations are saved as drafts.",本段与前后各一段会发给 AI，不含私人笔记。生成的直译、意译标为草稿。,本段與前後各一段會傳給 AI，不含私人筆記。生成的直譯、意譯標為草稿。,この段落と前後 1 段落ずつを AI に送ります。個人のメモは含みません。直訳と意訳は下書きとして保存します。
+translation.scopeBrief,catalogue,app/ui-catalogs/en.mjs,1605,passage translation action,before explicit translation,A+B+E,preserve,reviewed,"The current passage and one on either side go to AI, without private notes. Literal and interpretive translations are saved as drafts.",本段与前后各一段会发给 AI，不含私人笔记。生成的直译、意译标为草稿。,本段與前後各一段會傳給 AI，不含私人筆記。生成的直譯、意譯標為草稿。,この段落と前後 1 段落ずつを AI に送ります。個人のメモは含みません。直訳と意訳は下書きとして保存します。
 reader.shell.literalPassage,catalogue,app/ui-catalogs/en.mjs,1606,unknown,unknown,unknown,unknown,unreviewed,Literal translation,这一段直译,這一段直譯,この段落の直訳
 reader.shell.listenChapter,catalogue,app/ui-catalogs/en.mjs,1607,unknown,unknown,unknown,unknown,unreviewed,Listen to this chapter,听当前章节,聽目前章節,この章を聴く
 reader.b1.chapterName,catalogue,app/ui-catalogs/en.mjs,1608,unknown,unknown,unknown,unknown,unreviewed,{chapter} · {title},{chapter} · {title},{chapter} · {title},{chapter} · {title}
