@@ -47,6 +47,14 @@ test('a product input mixed with any number of tests still requires a binary',as
   }
 });
 
+test('host copy-ledger edits do not require a binary or exempt adjacent build inputs',async()=>{
+  assert.equal((await classify([file('scripts/copy-ledger.mjs')])).releaseRelevant,false);
+  for(const path of ['scripts/copy-runtime.mjs','scripts/ios/archive.sh','apps/ios/Leafhour/ReaderScreen.swift']) {
+    assert.equal((await classify([file('scripts/copy-ledger.mjs'),file(path)])).releaseRelevant,true,path);
+  }
+  assert.equal((await classify([file('scripts/copy-ledger.mjs',{status:'renamed',previous_filename:'scripts/ios/archive.sh'})])).releaseRelevant,true);
+});
+
 test('renames cannot hide a native input behind a test filename or the reverse',async t=>{
   for(const [from,to] of [
     ['apps/ios/Leafhour/ReaderScreen.swift','apps/ios/LeafhourUITests/ReaderScreen.swift'],

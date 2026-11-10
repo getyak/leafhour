@@ -1,0 +1,17 @@
+{
+  "baseSha": "399294dca366be660199010969cfd7fbbe5f329d",
+  "headSha": "01289f75d25f1b4e328a3ab856de2dd16bdb30a5",
+  "actualGitHubComparedFiles": 211,
+  "localGitPathInventoryMatches": true,
+  "before": {
+    "releaseRelevant": true,
+    "reason": "Release product or unreviewed build input changed: scripts/copy-ledger.mjs"
+  },
+  "after": {
+    "releaseRelevant": false,
+    "reason": "Only non-binary tests/support or exact reviewed Release-equivalent changes since the trusted Apple VALID receipt"
+  },
+  "baselineFileReads": 0,
+  "nativeArchiveUploaded": false,
+  "scope": "read-only replay using real GitHub metadata; not a new automatic release result"
+}
