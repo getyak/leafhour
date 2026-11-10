@@ -1,4 +1,5 @@
 import {LOCAL_CHAT_ID} from './local-reader-chat.mjs';
+import {sendStaticAudio} from './static-audio.mjs';
 import {sessionCookie,sessionClient} from './auth-session-policy.mjs';
 import {gzipSync} from 'node:zlib';
 import {once} from 'node:events';
@@ -222,6 +223,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     files['/home-sample.css']='home-sample.css';files['/home-sample.mjs']='home-sample.mjs';
     files['/home-story.css']='home-story.css';
     for(const file of ['fonts/newsreader/newsreader-home.woff2','fonts/newsreader/newsreader-home-italic.woff2','home-public.css','home-public.mjs','home-locale-codec.mjs','home-experience-copy.mjs','home-experience.css','home-experience.mjs','vendor/three-scene.mjs','vendor/gsap-scroll.mjs','brand-assets/product/ios-reading.webp','brand-assets/product/ios-listening.webp','brand-assets/product/web-reader-640.webp','brand-assets/product/web-translation-640.webp','brand-assets/product/reading-room-900.webp','brand-assets/product/web-reader.webp','brand-assets/product/web-translation.webp'])files['/'+file]=file;
+    for(const file of ['brand-assets/audio/alice-opening.mp3','brand-assets/audio/alice-opening.json'])files['/'+file]=file;
     files['/home-books.css']='home-books.css';
     // GET-188 authored-home mobile navigation: exactly one module and one
     // stylesheet, mounted by portal.js on the authored home routes only.
@@ -287,7 +289,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       catch{res.setHeader('Retry-After','5');send(503,initialRetryDocument(documentUrl,fallbackInitialUiLanguage({url:documentUrl,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language']})),'text/html');}
       return true;
     }
-    if(!isAPI){if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);const type=p==="/robots.txt"?"text/plain":p==="/sitemap.xml"?"application/xml":p.endsWith('.ttf')?'font/ttf':p.endsWith('.json')?'application/json':p.endsWith('.woff2')?'font/woff2':p.endsWith('.txt')?'text/plain':p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.jpg')||p.endsWith('.jpeg')?'image/jpeg':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.css')?'text/css':p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':'text/html';const file=await readFile(path.join(compiledWeb?webDir:path.join(root,'app'),files[p])).catch(error=>{if(error.code!=='ENOENT'||!compiledWeb)throw error;return readFile(path.join(root,'app',files[p]));});if(type.startsWith('font/')||type==='application/json'){res.writeHead(200,{'Content-Type':type,'Content-Length':file.length});res.end(req.method==='HEAD'?undefined:file);return true;}send(200,type==='text/html'?portalDocument(file.toString('utf8'),p):file,type);return true;}
+    if(!isAPI){if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);const type=p==="/robots.txt"?"text/plain":p==="/sitemap.xml"?"application/xml":p.endsWith('.ttf')?'font/ttf':p.endsWith('.mp3')?'audio/mpeg':p.endsWith('.json')?'application/json':p.endsWith('.woff2')?'font/woff2':p.endsWith('.txt')?'text/plain':p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.jpg')||p.endsWith('.jpeg')?'image/jpeg':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.css')?'text/css':p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':'text/html';const file=await readFile(path.join(compiledWeb?webDir:path.join(root,'app'),files[p])).catch(error=>{if(error.code!=='ENOENT'||!compiledWeb)throw error;return readFile(path.join(root,'app',files[p]));});if(type.startsWith('audio/')){sendStaticAudio(req,res,file);return true;}if(type.startsWith('font/')||type==='application/json'){res.writeHead(200,{'Content-Type':type,'Content-Length':file.length});res.end(req.method==='HEAD'?undefined:file);return true;}send(200,type==='text/html'?portalDocument(file.toString('utf8'),p):file,type);return true;}
     if(req.method!=='GET'&&req.method!=='POST')throw fail('不支持这个请求',405);
     // Hosted clients must be configured explicitly; Host only describes a local HTTP instance.
     const originAllowed=webOrigins.has(req.headers.origin)||!publicOrigin&&req.headers.origin==='http://'+req.headers.host;

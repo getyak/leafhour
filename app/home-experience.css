@@ -65,3 +65,33 @@
 @media(min-width:1001px){#home-view .product-stage{height:750px}}
 @media(max-width:700px){#home-view .product-stage{height:calc((100vw - 36px)*840/1320 + 126px);aspect-ratio:auto}.stage-caption{z-index:4}}
 .demo-mode-controls button{min-height:44px;font-size:12px}@media(max-width:700px){.demo-capture-toolbar{height:56px;justify-content:center}.demo-capture-toolbar .demo-brand{display:none}.demo-capture-toolbar .demo-mode-controls button{font-size:12px;min-height:44px}.demo-capture-toolbar .demo-mode-controls{justify-content:space-between;width:100%}}
+
+/* A real passage replaces the former continuity illustration. Native audio
+   controls remain available before enhancement code, including without JS. */
+#home-view .story-listening{max-width:1210px;margin:0 auto;display:grid;grid-template-columns:.85fr 1.15fr;gap:8%;align-items:center;padding:110px 24px 100px}
+.listening-copy{min-width:0}
+#home-view .listening-copy h2{font:400 clamp(34px,3.6vw,48px)/1.4 var(--serif);letter-spacing:-.035em;color:var(--ink);margin:0 0 26px;text-wrap:balance}
+.listening-copy .listening-description{font:15px/2 var(--sans);color:var(--ink);max-width:30em;margin:0 0 24px}
+.listening-copy .listening-preparation{font:13px/1.9 var(--sans);color:var(--muted);max-width:30em;padding-top:20px;border-top:1px solid var(--line);margin:0 0 20px}
+#home-view .story-listening .text-link{display:inline-flex;align-items:center;gap:20px;min-height:44px;font:13px/1.6 var(--sans);color:var(--accent);text-decoration:none;padding:8px 0}
+.listening-preview{scroll-margin-top:30px;min-width:0;margin:0;padding:32px;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 50px #17291d08}
+.listening-preview-heading{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:24px}
+.listening-preview-heading>img{display:block;width:72px;height:108px;object-fit:cover;box-shadow:4px 7px 12px #17291d20;border-radius:1px}
+.listening-author{font:12px/1.6 var(--sans);letter-spacing:.12em;color:var(--muted);margin:0 0 8px}
+#home-view .listening-preview h3{font:400 clamp(24px,2.25vw,31px)/1.15 var(--serif);letter-spacing:-.025em;color:var(--ink);margin:0}
+.listening-chapter{font:12px/1.6 var(--sans);color:var(--muted);margin:10px 0 0}
+.listening-transcript{font:400 22px/1.75 var(--serif);color:var(--ink);margin:24px 0 12px;padding:0;border:0}
+.listening-preview audio{margin-top:24px;display:block;width:100%;height:44px;color-scheme:light;accent-color:var(--accent)}
+.listening-preview figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:center;font:12px/1.8 var(--sans);color:var(--muted);margin-top:12px}
+.listening-preview figcaption a{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--accent);text-underline-offset:4px}
+#home-view .shelf-listening-intro{font:14px/1.9 var(--sans);color:var(--muted);margin:12px 0 0;max-width:43em}
+#home-view #featured-books{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+#home-view #featured-books .book-art{height:255px}
+#home-view #featured-books .book-art>img{width:130px;height:195px}
+#home-view #featured-books h3{font-size:21px}
+.book-audio-note{display:inline-block;font:12px/1.6 var(--sans);color:var(--accent);margin-top:12px;border-bottom:1px solid var(--line);padding-bottom:4px}
+[data-site-theme="night"] .listening-preview audio{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-site-theme="paper"]) .listening-preview audio{color-scheme:dark}}
+@media(max-width:900px){#home-view .story-listening{gap:5%}.listening-preview{padding:24px}.listening-transcript{font-size:21px}#home-view #featured-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}}
+@media(max-width:700px){#home-view .story-listening{grid-template-columns:1fr;padding:65px 24px 70px;gap:30px}#home-view .listening-copy h2{font-size:34px;margin-bottom:20px}.listening-copy .listening-description{font-size:14px;max-width:100%}.listening-copy .listening-preparation{max-width:100%}.listening-preview{padding:24px 20px}.listening-preview-heading{gap:20px}.listening-transcript{font-size:21px;line-height:1.7;margin-top:24px}.listening-preview figcaption{font-size:12px}#home-view #featured-books{gap:30px 18px}#home-view #featured-books .book-art{height:210px}#home-view #featured-books .book-art>img{width:105px;height:158px}#home-view #featured-books h3{font-size:20px}.book-audio-note{font-size:12px}}
+@media(max-width:360px){#home-view .story-listening{padding-inline:18px}.listening-preview{padding:20px 16px}#home-view #featured-books .book-art{height:180px}#home-view #featured-books .book-art>img{width:90px;height:135px}}

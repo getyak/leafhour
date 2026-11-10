@@ -14,6 +14,20 @@ test('the exact reviewed PDF software assets pass while same-name modified bytes
  const target=path.join(root,'vendor/pdf-lib.mjs'),bytes=await readFile(target);bytes[bytes.length-1]^=1;await writeFile(target,bytes);await assert.rejects(checkPublicBuild(root),/PDF|software|软件/);
 });
 
+test('the public Alice narration is pinned independently of its editable source manifest',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'public-alice-audio-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const assets=path.join(root,'brand-assets/audio');await mkdir(assets,{recursive:true});
+ const file=path.join(assets,'alice-opening.mp3');
+ await copyFile(new URL('../app/brand-assets/audio/alice-opening.mp3',import.meta.url),file);
+ const result=await checkPublicBuild(root);assert.equal(result.largeAssets,1);
+ await writeFile(file,'replacement audio');
+ await writeFile(path.join(assets,'alice-opening.json'),JSON.stringify({audio:{file:'alice-opening.mp3',bytes:17,sha256:createHash('sha256').update('replacement audio').digest('hex')}}));
+ await assert.rejects(checkPublicBuild(root),/narration|Narration/);
+ await copyFile(new URL('../app/brand-assets/audio/alice-opening.mp3',import.meta.url),file);
+ await writeFile(path.join(assets,'private.mp3'),'small unregistered recording');
+ await assert.rejects(checkPublicBuild(root),/narration|Narration/);
+});
+
 async function fixture(t){
   const root=await mkdtemp(path.join(tmpdir(),'reader-public-build-'));
   t.after(()=>rm(root,{recursive:true,force:true}));

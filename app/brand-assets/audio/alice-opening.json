@@ -1,0 +1,26 @@
+{
+  "source": {
+    "bookId": "gutenberg-alice",
+    "title": "Alice’s Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "url": "https://www.gutenberg.org/ebooks/11",
+    "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+    "contentVersion": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+    "chapterId": "ch01",
+    "passageId": "01b38ea4c710a84b-p00008"
+  },
+  "narration": {
+    "kind": "synthesized",
+    "provider": "elevenlabs",
+    "model": "eleven_v4",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "audio": {
+    "file": "alice-opening.mp3",
+    "mimeType": "audio/mpeg",
+    "bytes": 298047,
+    "durationSeconds": 18.625306122449146,
+    "sha256": "d79288ebdd7b3265190fcfee4e9a252ac05d98dbeee3eaa07780b494bc6610a3"
+  },
+  "transcript": "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”"
+}

@@ -11221,6 +11221,2398 @@
         "exposure": "source and exact locale wording inspected by an agent; no human or current-browser acceptance"
       },
       "supersedesSha256": "11ca6da50567eb647c4a128cb5b9207290263eac8fd1c1da3de51629bbeb9087"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a19c90ac09ccafa6797c7a31a6a4249ed262f2d2dbadc7d530b802625ff05a2f",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "812195be7401c1e619933c448a1875b99a2307152ef00827657e8fd852a67d0c"
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "989f9f93d2ac7be474f26cfffafa9cab35c8e1e621a4d7f0254dda6b54c675c4"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "dd048bb57c64c11bdd6833cf2834437cff8cbe66b074752b78aae4ac163ab490",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "296d55731dc55427cfaa8ebcb40486b8c3a154bcfa6813c489c7a56593b811b2"
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "7ab0817b5e362accb2be4613860e43506be4202578fa17a5cd0cf605138062f7"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "78a7e6c20c20d2fe1ce5e6027270b05ce0bc493e8b9dfc6052e4f98b18493563",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "6ae5e5792823cb2bfc9b30ce36718a9ac1fa3950e9919c049457b050128610e7"
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "b49407ee4927819665c9c1c3476f9717267ed1f567d2808143864e92f26b26e8"
+    },
+    {
+      "key": "portal.upload.choose",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "62675b86045f8c93e78d38cb72c954933016083d752fe684ce9beb700dd413b4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "b13972f8be33f2f016ebbd647a2dfa5363de4a34cbed5c6b26e22c513dd5f93f"
+      },
+      "context": {
+        "consumersSha256": "cf3a61129a9e615dd42907209b99952adc754bd58da49fff476596ea8d156473",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book file chooser accessible label",
+        "trigger": "open the upload modal before choosing a supported file",
+        "decision": "preserve",
+        "classifications": [
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "7196a5884e58847651e54211a133f99c63ab12eae19b74419217f7698ef1ed58"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "5237da9307f3be1c699352e817b59da07d1a12857bdacf3de4c1c2d142b035eb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "23556cb56ad90502a09aa1d0fc9ad39163fce8c16ea46bc39ba46d97e553695c"
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "e692a46fa1ab9c756a03a2156fdcced471b174d2b64dc7174e30c088d749d028"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "5783717648677e823e3ed8762a49ba954ae8365b1b8bafe7000e5c81531a916a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "0e863f2e115b1d8200652a021a159fe3b703d0d7b4c776c490caa6f2f1d2c86c"
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "a69cae801d8b994a443cf5435d3c5736266bd0edbb19a66335c9eebe6041b895"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "97bf499130e1d5b4efa1accc39949b6bd7d857437154af3383eba61b31f6e7a5",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "f890a70a1546b7073335c54008b7690e9d6be1938ced3303aba266f83ba16f43"
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "7cb6f9030ac163ea6492f4114ae318ec59b55c0aa9baca938023bfe68474ba0c"
+    },
+    {
+      "key": "portal.upload.explanation",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "2d2c044479370a05344795f4e244a55502cac2f2554f5967ab6c837e105739ac",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "ca185ce0fdf159de79818b9b5c4a631872d472c0b1117a412ba4fabaab06bec8"
+      },
+      "context": {
+        "consumersSha256": "1f508db199f2f84557f46b0f90d52b168d517b49d257d56b257c222246ba1868",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book confirmation and original-file notice",
+        "trigger": "inspect the upload modal before choosing a source; detailed scope remains before recognition consent",
+        "decision": "preserve",
+        "classifications": [
+          "B",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "7e90b746fb8e8da215fb3dc819254a89fde13caa1e1d88b8beeb63eb47af61fc"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "7300a486312af704621daddbffb21384af101e10db05db1cafa3050391aa35bd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "de7d740c636a8d68453122c1162149c7dd5be5fcf5e61912758620a74999e5a0"
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "9e6a78ee621335bc0635ca65cbf906912d6cfdb5f1e91214e32b0508637c891a"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "547d688a13e8cf3ebb75bc75228296314e5e9351709f71c00d7d09493896fdf6",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "150a7b61f3d972b973b548a296cf568b1c9bfae209bed5731ea267e6f29cfd66"
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "e659598a20dc2fef9a6b67fa2d98a51de3d64c336eec52732b833d1060878d7f"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "ebb49c4545622c6f9207e71a100eac5d20e2985147cd11780e33cbfdd94592d3",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "a99ee5975ac7cb824374ebb353faeeb80d1cd5d3faebd30b882a392730e396fa"
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "fc13153623a34aeec75c2d484d5513d3d8312f0b4668591546724334b38aaf43"
+    },
+    {
+      "key": "portal.upload.intro",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "00e466696604067233069e52918204e745225f39efb649b342babbb9dd8c5282",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "d9f4a86cb8db4b21eaea256b7999d7eea3d9fe1caf5cc39be456a348f340c6bf"
+      },
+      "context": {
+        "consumersSha256": "ae7c8e0dd50ca115840ebff945516f8070588404929fbca9aa4fc1b3905676af",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "bring-a-book modal introduction",
+        "trigger": "open the upload modal before choosing the file",
+        "decision": "preserve",
+        "classifications": [
+          "D",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "6c30a49f73723893de05968888bbd4fe074f2d0ce7f8e01e273c646d696997f7"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "c1d92f627e0bbf5e22f08d8e75144363bd85e3a1291fc6d8118e300d2401b407",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "cc08552e0e3dc9977e4cc688fb6c9c29c36b9ed5bab050428f22003a2a82608c"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "b2d68e9d9249b730ac66755ffae30f0dff0ecf870a32a8d2fd2083e5d1a568bc"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d98ca581ea80d0131d2e7bb5a3581055097814ab4432d118bf8fb95914743220",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "53c97d12c98165323636bee1aca58fc2706570f167fa46bb7dc04e3481572003"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "20279b2de3bdfea8b59120483aa1d54054bcc2df52d10c15a3bba4aa42d809ed"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "0220760158266010fdbc1c50c3a9ed2fcfb8077913883e690c200a3a7f7453d8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "567f25a04ed41ac17cc56a2752d8633a7fd6031571753e9f1e934286cbf96e24"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "18748306e81efaba15a29ba4ca81128210aff7408fe2561d6452f34f2f7e6378"
+    },
+    {
+      "key": "portal.upload.retry",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "61a33d2c279059d007201016b91ff9616c6990c41f489ac375a76f9c75f6d951",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "cef5d912ca75b407f3534447dd192af7f28a6eb952d08e11a203680f0f0b29d7"
+      },
+      "context": {
+        "consumersSha256": "4bb4a112acf0a839bfae431cc2b9d70a70758c3e462cefe2b2ca0bc394b78a03",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf interrupted import cards",
+        "trigger": "retry an interrupted retained File transfer or resume an existing failed ingestion job; unconfirmed recognition results remain a separate action",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "668e77ba35efb8f161467ff854fd6820b4734bfa7d10c69cadb88fb2a53339b7"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "953a4bd628915c0c51ba5f18f263efacc404baedd766f0df61ad747fbdb8e00a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 16,
+        "recordSha256": "38d03c634e50e7356d0b63a5072146ea0f80029033b67e92cbc6529a1becac7d"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "be99d5c050dd12b79ab7f42bfe703df4ef537426bcfcb1f8405d1b9df3c3b117"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "41d5c5161395af7d1590bc761c536455d7e26ae7af8ef0151a5e3a6e0031a694",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 17,
+        "recordSha256": "0ecee56b0f714162a1fc7eab2f1ac7c8cebd90ad4e0d0af991be3bda05b19443"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "1850d06224f630e7a98744814deab2d156b85cf0cd01836fd13db45fb18e390c"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "a19e1bb50a36d357ff356f53dfc94e6c56eeaeb070d2652045d37d969e2d2573",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 18,
+        "recordSha256": "2c4127bd1ed95846c8fb4286a29e90cc4b9f92b697258e2a98d33f58ae53dbfb"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "881dee92afb9f3c503b2b734421414ed914ab6e1c6219a9b1f03a75b7baab95e"
+    },
+    {
+      "key": "portal.upload.storing",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "e022888de152756fea63e7012abb584eba1a6c331a93c87f2a289f6000c830c7",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 19,
+        "recordSha256": "a65d47b2fb9508a998c2d56ebc70ebf62b79e8eb0ee9ae72896966699094bd7a"
+      },
+      "context": {
+        "consumersSha256": "e56c32ead9590d067a74aff9b67052601f87073feea18a14d1ea60e0602fa500",
+        "files": [
+          {
+            "file": "app/book-import-shelf.mjs",
+            "sha256": "139f100b7d05a8432e1a593b472a30ff447a9a3a018cf144bdedaee7e3288841"
+          },
+          {
+            "file": "app/book-upload-controller.mjs",
+            "sha256": "5ef7216a0b18d0aabf4a2f267ea24ef3faeab907045ecda7fd46c02da25bc35b"
+          },
+          {
+            "file": "app/chat-book-upload.mjs",
+            "sha256": "101e2ffb50c8ee6b2e7b315653ed3064f84e26be9ac160037bdc2e13604f2980"
+          },
+          {
+            "file": "app/home.html",
+            "sha256": "a25628e2a638a5f3604a1d08dc9b734195122818e2f5ecf78c1cb2688a17e8d0"
+          },
+          {
+            "file": "app/pdf-ingestion.mjs",
+            "sha256": "022d101d5d9d0f3870ebce176a976e297ceddbcb7821321b3a9d2b48649476fe"
+          },
+          {
+            "file": "app/portal.js",
+            "sha256": "2950131b529b23f9f69dfcddaa1bf242a2296e4473763c62efcaa8252065632c"
+          },
+          {
+            "file": "app/upload-state.mjs",
+            "sha256": "082b01d2dd40a2dd6e108c00a91457e50d3e0e1ddfb5dee0bc1445e3bcfba491"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "chat and shelf import receiving status",
+        "trigger": "an explicitly selected file is being prepared and transferred before verification or ingestion replaces the receiving stage",
+        "decision": "preserve",
+        "classifications": [
+          "A",
+          "D",
+          "F"
+        ],
+        "rationale": "Context-only renewal after homepage audio presentation edits. The complete upload dialog is byte-identical to current main; file-picker, original-file retention, external-recognition consent, upload status and explicit retry consumers are unchanged. Every locale value retains its previously reviewed hash. This does not approve the new homepage prose or infer human review.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "1b64b60475bb6263198cb13cd5f58b2235714313915b2ef4b139de9413374431"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "8a8890650ccc9b24af787126d8c96be73e7ae81bdad44d60bc3c4c3ce818a77d",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 20,
+        "recordSha256": "f7abefb4bbe0ccc5cf8462401df7ad53a52d038ed901c62cd9456038e02945a2"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "8113b878b1ee812d4592049a0549ed7c1ea0c1b093f40b7610fc7f38f95d8062"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "f4af74d74623584259f8e2ac2f46b143033ef5ec97070530745bb0d041619a0a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 21,
+        "recordSha256": "b21964dc1f4f1ac8805889712b419ab8c878a947b870a5c1e44ed63b2b39d0ad"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "281f1811a163bc86d37859b870c87752dc074a78af12bec3b99c22dd7b837f06"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8ed064d92b9a6a8530628341eb5e890401696d6c51d3361e8e62b07f8a4ff3c8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 22,
+        "recordSha256": "2e4ee32bd6b86825257a5c90314ec9fad6ff81c30cc97d2abd4a81eb6f8a5a6d"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "872b8cfdbbdf4354859d0fcacf6ee3734bc2d61b914cb2c4fea15498d0b3b0fe"
+    },
+    {
+      "key": "reader.b1.importUnconfirmed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bb86bf2043ec29527e74c80423e4d71e9c29149d8a500043253c2f26fadd3b2e",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 23,
+        "recordSha256": "2df6e746cf1b95384be35d59b5c210717f697723d3d7b0974bde65d850d15a74"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "submit a reading-record backup and lose or reject the import response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "d760c469849b8f7a681b3544bc1bdc2079c01e2ef1bcf222dc9c96f1783b2e2d"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "f08fcf22aeed99389bbb813a93a29dc893710e7746d22c21ecedc3399d599ada",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 24,
+        "recordSha256": "ddb6d2c2fb431771761421d49ae9c3660d105f7b0f13c79a9027136a87bd6fd5"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "2eb28eabb3452955c0c77ce406ccbac9d0e07f649f84eb5d36c24b6006371fbd"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "1a01270d4265041e31089bd00626dddbd6588cfdf61012efbedb78730fa0b229",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 25,
+        "recordSha256": "a4c85801e092847cb04d8bc6bcaac016df904729586798bd7334f6cdf239c0b0"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "be96f27a83745c59260d80550f849f0a0183c41b4f109862b890520a253040b0"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "8079d78e671a9b43f00086be89fac1192653dd592f5df85381412e2a21a3ef65",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 26,
+        "recordSha256": "e0a85cf615197c2aecb085313215ee866b32bf674e6d08f4f548b1d2abe4d6cc"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "e48b70a36b51a0c7f9d4213ebb8751f1ec9bf64a28d7ac806c0acc67078129d9"
+    },
+    {
+      "key": "reader.b1.importRefreshFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "20170908adc1a5a997be72685ea4d90eb6175916c6447bd78761bf791904261a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 27,
+        "recordSha256": "f575280cf0f6c7684ed9602e5b1e718d47e960b4859264efa828d70d5cdadd5e"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "the records import succeeds but the subsequent records read fails or is incomplete",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "ee41ef8572a5f358eeed3909d6e871467dd74da834410cf0360bb7c01108256c"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "abed6aa0ec238a5c32d289ecf435a2869377fe47aeed9c9a4d5c655147e40224",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 28,
+        "recordSha256": "c434cc2b7cdcea9148acb678e0cbf6de4c8046519c20f9cc23f9984423970e22"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "7c17c23b5ee547c1d26096dcec963d3fadd16637448e5770c9903c69295d199f"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d4635d19f8420ccfeb2edd5da0c7f5600e605cd40de6a7bf5de0279a89d86425",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 29,
+        "recordSha256": "7b1e26849a4e681a3c05fbfe1cd45acc8bddef1f7261ac6b416d6eca05697c7a"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "d72a881101c0be64b9925899396e373c14c38470904167c88b0ba7089402d0c5"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "9553e71c9be53e961906d52114148672df053ed39ac2c0d298c9d519c745f200",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 30,
+        "recordSha256": "3ead9958c3b1523984421e38db8f69fb7d971fd3ac55e3b3393961e3e3220326"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "2d38c0ade3724a39907c8a940fb7861b94a43ee1b88f324073780e2e08899fb7"
+    },
+    {
+      "key": "reader.b1.imported",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "51d0731a4dd9d64812483ccf774d00691beb1baece3a777dc5292546ba949dd4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 31,
+        "recordSha256": "9dde0b17f74b1d954721453ceb582481adbf8ad7eac5993501276e1221d94d1f"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "finish a record import and load complete current comments and questions",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "5ab24295788130acf8c9d06005673b8955e4b134d1e1736392e1815f4b96f3a1"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "1333fb87b0703db9d73448f4da4e9e7ba3c71e6ec48c08abf8d08c95e88563a8",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 32,
+        "recordSha256": "eda2f20ed6fd30ea28abb623dd86369459be3c51eb7fcaba9fc5e61ba3cb5f36"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "c59c3ef18f047c9aa59fae71f660a4b7afda7304324e8d24621452bab1ad07f1"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "00ab9ae1923eee00fe1faaa8aa843b8c7f22e318e1a9ae886fd50ce023c5240a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 33,
+        "recordSha256": "5d90a998f4773b9f3c5598b92a7514124403711e8160994623d5fe35c85b7595"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "60ff098280c7eb2c5a71f32493c239ae84629b5939131052ef84641f6594438a"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "cc5a8c96316758c30766312502900860b51fbbb33f2e9ee3409a648a1b715cca",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 34,
+        "recordSha256": "6dc6c2ce1b42cced23fa9588d084514e345a3e09d760040e77a65ca7f58e6787"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "ed01733db739b79355ab1a44318cc891ed47ab0d49baa733bc437e8d20712fa1"
+    },
+    {
+      "key": "reader.b1.importFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "797174266971e1267c3be0b4f1f69a169f8cb5b9afcfcbb667ad496d86d4a291",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 35,
+        "recordSha256": "1b069821cb968cd361e2005d4e5a097d7bd42128166639784940dda3f5813a00"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/personal-records.mjs",
+            "sha256": "d5bac4ac4e75e6b4ec58054f58d3074160afc129be3238702250c0d0b053f414"
+          },
+          {
+            "file": "app/reader-progress-refresh.mjs",
+            "sha256": "dea5253cad4403fb9d53d8ff4914874e3963efcc273c1c50beff3bf7fd3dab83"
+          },
+          {
+            "file": "app/reader.js",
+            "sha256": "26d4d396890c42b4ab7f5640094c3bae19b9c55951e6b320ac191d78b90e2963"
+          },
+          {
+            "file": "app/reading-load.mjs",
+            "sha256": "89d5f2f895269d729ddb9099360015a9b25b7c4935872ffa6e0ec12b5b2b14ab"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader settings import status",
+        "trigger": "reject a backup during local size, file-read or JSON validation before submission",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding fixed public audio files and single-range static serving. The entire authenticated API branch after the method boundary is byte-identical to current main. Record-import receipt, uncertain-result checking, confirmed import versus reload failure, duplicate handling and backup retention are unchanged; all four locale values retain their old hashes. No new import or whole-page acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "a681877cd8e82689f7c7192c01a904b7df72fbedf8ec2dbdb2ad4363afd56087"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "0cff883b3a5490101471105f8973a2924bdb0f54e99d69ad252e3f48e343c38b",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 36,
+        "recordSha256": "aae185da9c9c791cf7de8bffb048e7751171809e8fd8c3e84d70281baa78859f"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "a30abb719b3a7255f0676f8d241f17e6057c283f822559ed5230d883f000af80"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "9ace80bab5f4e8a282e2ee451d77888028cfc9340f8f54f42b21662cdee625dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 37,
+        "recordSha256": "d9cb6a742a0f7dbfbbbbbb5413868bc7b49e162dba7faeab22e0dc0781bec720"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "66a4b91a40667af7017a9fbe656e9f8d03fd5cf59c2eecdc8a527910334a44df"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "dcb643b8b904678b62241386ebc68f79fc5d74fb7e07b613cfa579ae79d22e85",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 38,
+        "recordSha256": "24482bb4086c4f0d70d874a51296a6efb783e2750ec3ef72933654b3037cb3c2"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "850354903466468ed68c1566301bae5461aa494566381e06b6f5852f3fdbb9e5"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "91ac49be7647d0d6c2ef07d4f375e541345451177b080a7192bae58ce13aba2a",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 39,
+        "recordSha256": "69fe6865e7fe128ce3ecb4a1965445dbadd466f5f2ecd3a2a0195d111bb66f6c"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent checkbox",
+        "trigger": "the signed-in user opens voice settings and explicitly changes the saved first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "64e2fa26d328e825c432f592fc040fb6b3990ef957b78925695cdd64d69f847f"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "ae2e37491733c8c13b00bdd9f87efb23a62d14842e41558163c6df2e30e62ddb",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 40,
+        "recordSha256": "96c5fe882d9cbce273dca9b1856547d5a4b7e74e3c9ba1f4a075bb0f21af9ac8"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "000a47069d1f092315ac9210758511129344b56de79ae99732c7faa0431f9eac"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "29362c5886ee96fe7c7c93533aaf97fec74fc1e07f70c89f903226eeb3918b30",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 41,
+        "recordSha256": "d43f86abbf5935d0a9cc84274d29d8734fe7d75f790f2df4568a1259df0eb632"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "95c07da452a91e8c28e7667950a82f8dafb0432ff10d1a5cec86b25ae0ca3954"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5f2114af16e17f896c810237368055364f2befcc13c1cbf6ef9dcdbeb0bd0739",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 42,
+        "recordSha256": "5c872e53d6b9e890faa8fc4d17a301d922b129934da95967bb91b02878bc9f0a"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "156aef1958093512172570f65982091565ba41144d11cd2aea00fe634570d6f3"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bee3b692cf3f1c92d877c0b23f1dd1385b43e4989df229099dedac5f4b54d8a4",
+      "evidence": {
+        "file": "docs/verification/2026-11-10-home-listening/copy-decisions.json",
+        "index": 43,
+        "recordSha256": "801264a0861c0ff162de52e82818566301e45480b23cd7a85f8df3240d1c23f3"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "21599bfd700b494eb98682cf52b469a56a6903175107203a46ba384d835c7b79"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "46d4e8e924076b254a9b88165a789a4bc346f71f541f2058b34f57910663420c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader voice settings first-chapter consent explanation",
+        "trigger": "the signed-in user reads the explanation beside the explicit first-chapter preference",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Context-only renewal after adding public-only static audio serving. The account preference, import admission and voice-setting consumers are unchanged, and the authenticated API branch is byte-identical to current main. The checkbox remains an explicit account choice for new uploads, defaults false, sends the captured first chapter only, does not block readable text and does not backfill existing books. Locale wording is unchanged; no current-browser or human acceptance is inferred.",
+        "exposure": "Unchanged locale bytes and current source context inspected by an agent; no human or current private-browser acceptance"
+      },
+      "supersedesSha256": "7309e689ba0bc5b492087122018b95b4d21c6b00e5f2cc5c63754afb0fa3cc91"
     }
   ]
 }

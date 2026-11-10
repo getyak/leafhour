@@ -48,7 +48,7 @@ const strings=[
   // Reading demo
   ['读过之后，<br>留一点自己的理解。','After reading,<br>keep a thought of your own.','讀過之後，<br>留一點自己的理解。','読み終えたら、<br>自分の理解をひとつ残す。'],
   ['在一句话旁边停一停，用自己的话记下理解。还没想通的，就先留成问题，下一次回到原页。','Pause beside a sentence and put your understanding into words. Leave what you have not resolved as a question, ready for your next visit.','在一句話旁邊停一停，用自己的話記下理解。還沒想通的，就先留成問題，下一次回到原頁。','ひとつの文のそばで立ち止まり、理解したことを自分の言葉で書き留めます。まだ腑に落ちないことは、質問として残し、次にその頁へ戻れます。'],
-  ['遇见难句，可以对照原文、直译与意译。AI 译文标为草稿；没有译文的地方，原文始终保留。','Compare a difficult sentence with the original, a literal translation or an interpretation. AI translations are marked as drafts; untranslated passages keep the original.','遇見難句，可以對照原文、直譯與意譯。AI 譯文標為草稿；沒有譯文的地方，原文始終保留。','難しい文は、原文・直訳・意訳と見比べられます。AI 訳文は下書きと表示し、訳のない箇所には常に原文を残します。'],
+  ["原文、直译与意译分别保存，切换已有译文不必重译。AI 译文标为草稿；缺译处保留原文。", "The original, literal translation and interpretation are saved separately. Switch between saved translations without translating again. AI translations are marked as drafts; untranslated passages keep the original.", "原文、直譯與意譯分別保存，切換已有譯文不必重譯。AI 譯文標為草稿；缺譯處保留原文。", "原文・直訳・意訳は別々に保存されます。保存済みの訳文は、再翻訳せずに切り替えられます。AI 訳文は下書きと表示し、訳のない箇所には原文を残します。"],
   ['打开这本书','Open this book','打開這本書','この本を開く'],
   ['《爱丽丝梦游仙境》· 阅读示例','Alice’s Adventures in Wonderland · Reading example','《愛麗絲夢遊仙境》· 閱讀範例','『不思議の国のアリス』· 読書例'],
   ['中文意译 · 页面示例','Chinese interpretation · Reading example','中文意譯 · 頁面範例','中国語の意訳 · ページ例'],

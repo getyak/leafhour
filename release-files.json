@@ -1672,5 +1672,10 @@
   "tests/book-audio-web.test.mjs",
   "tools/prepare-book-audio.mjs",
   "docs/releases/ios/0.4.0.md",
-  "tests/book-audio-retry-unknown.test.mjs"
+  "tests/book-audio-retry-unknown.test.mjs",
+  "app/brand-assets/audio/alice-opening.mp3",
+  "app/brand-assets/audio/alice-opening.json",
+  "app/brand-assets/audio/NOTICE.md",
+  "tests/home-audio-http.test.mjs",
+  "server/static-audio.mjs"
 ]

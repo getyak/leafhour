@@ -282,4 +282,23 @@ export const experienceStrings=[
     "iOS 真實介面：公版樣書聽讀",
     "iOS の実画面：公開作品を聴く"
   ]
+,
+  ["先听一段", "Listen to a passage", "先聽一段", "一節を聴く"],
+  ["听一段 Alice", "Listen to Alice", "聽一段 Alice", "アリスを聴く"],
+  ["已准备的英文原文录音。", "A prepared recording of the English original.", "已準備的英文原文錄音。", "用意済みの英語原文の音声です。"],
+  ["读一会儿，也听一会儿。", "Read a little. Listen a little.", "讀一會兒，也聽一會兒。", "読んだり、聴いたり。"],
+  ["从这一页，<br>接着听下去。", "Keep your place.<br>Listen for a while.", "從這一頁，<br>接著聽下去。", "この一節から、<br>耳で読みつづける。"],
+  ["在 Web 或 iPhone，从正在读的段落换成听读。后面的内容会提前准备，已生成的音频保存下来，回来可以再听。", "On the web or iPhone, start listening from the passage you are reading. Upcoming passages prepare ahead, and saved audio is ready to play again.", "在 Web 或 iPhone，從正在讀的段落換成聽讀。後面的內容會提前準備，已生成的音訊保存下來，回來可以再聽。", "Web でも iPhone でも、読んでいる一節から音声に切り替えられます。先の文章は再生中に準備し、できた音声は保存して、また聴けます。"],
+  ["精选公版开篇预先准备。自己的书，可选择导入后先准备首章。", "Selected public-domain openings are prepared in advance. For your own books, opt in to prepare the first chapter after import.", "精選公版開篇預先準備。自己的書，可選擇匯入後先準備首章。", "公開作品の一部は、冒頭の音声を用意しています。自分の本は、取り込み後に最初の章を準備する設定を選べます。"],
+  ["打开这段原文", "Read this passage", "打開這段原文", "この原文を読む"],
+  ["试听 Alice 英文原文", "Listen to the English original of Alice", "試聽 Alice 英文原文", "アリスの英語原文を試聴"],
+  ["打开试听音频", "Open the audio sample", "開啟試聽音訊", "試聴音声を開く"],
+  ["英文原文 · 合成朗读 · 约 19 秒", "English original · Synthesized narration · About 19 seconds", "英文原文 · 合成朗讀 · 約 19 秒", "英語原文 · 合成音声 · 約19秒"],
+  ["保存这一段", "Save this excerpt", "保存這一段", "この一節を保存"],
+  ["这四本书的英文开篇音频已准备好。原文可直接试读，登录后收听。", "English opening audio is prepared for these four books. Read the originals freely; sign in to listen.", "這四本書的英文開篇音訊已準備好。原文可直接試讀，登入後收聽。", "この4冊は英語の冒頭音声を用意しています。原文はそのまま読め、ログインすると音声も聴けます。"],
+  ["英文开篇已准备", "English opening prepared", "英文開篇已準備", "英語の冒頭音声あり"],
+  ["听书需要每次重新生成吗？", "Does listening generate the audio again each time?", "聽書需要每次重新生成嗎？", "聴くたびに音声を作り直しますか？"],
+  ["已准备好的音频会保存复用。部分公版书预备了英文开篇；自己的书可在设置中开启首章预备。播放时提前准备后续段落，实际等待取决于网络和语音服务。", "Prepared audio is saved for reuse. Some public-domain books have English openings ready; enable first-chapter preparation in settings for your own books. Later passages prepare during playback. Waiting time depends on the network and speech service.", "已準備好的音訊會保存重用。部分公版書預備了英文開篇；自己的書可在設定中開啟首章預備。播放時提前準備後續段落，實際等待取決於網路和語音服務。", "準備できた音声は保存して再利用します。一部の公開作品は英語の冒頭を用意済みです。自分の本は設定で最初の章の準備を有効にできます。再生中に先の文章を準備しますが、待ち時間は通信や音声サービスによって変わります。"],
+  ["译文会覆盖原文吗？", "Will a translation replace the original?", "譯文會覆蓋原文嗎？", "訳文で原文が上書きされますか？"],
+  ["原文、直译和意译分别保存，不同目标语言也各自保留。切换已有译文不会重新生成；修改文本后，相关音频需要重新准备。AI 译文仍标为草稿，缺译处保留原文。", "The original, literal translation and interpretation are saved separately, including each target language. Switching saved translations does not generate them again. Edited text needs updated audio. AI translations remain marked as drafts; untranslated passages keep the original.", "原文、直譯和意譯分別保存，不同目標語言也各自保留。切換已有譯文不會重新生成；修改文字後，相關音訊需要重新準備。AI 譯文仍標為草稿，缺譯處保留原文。", "原文・直訳・意訳は、訳す言語ごとに別々に保存します。保存済みの訳文を切り替えても、作り直しません。文章を編集した箇所は音声も再準備が必要です。AI 訳文は下書きと表示し、未翻訳の箇所には原文を残します。"]
 ];
