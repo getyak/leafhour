@@ -38,13 +38,31 @@ async function editionFixture(t,{request,markers={},clips,continuation={chapterI
 
 test('queued standard narration shows a localized recoverable waiting state and the pause action',async t=>{
  const {f}=await editionFixture(t,{status:'queued',retryAt:Date.now()+3_600_000,clips:[clip('c1','p1','First paragraph.',{status:'pending'})]});
- f.$('listen-chapter').click();await flush();
+ f.$('listen-chapter').click();await eventually(()=>f.$('audio-player-status')?.textContent===locale.t('audio.queued'));
  assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));
  assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));assert.equal(f.counts.play,0);
  assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,1);
  for(const language of ['ja','zh-Hans','en']){await locale.requestUiRoute(language);assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));}
  f.$('audio-toggle').click();await flush();assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'));
  assert.equal([...f.timers.values()].some(timer=>timer.ms>750),false);
+});
+
+test('queued narration waits for the prepare response before replacing its preparing state',async t=>{
+ const response=deferred(),retryAt=Date.now()+3_600_000;
+ const {f}=await editionFixture(t,{request:url=>url===base+'/prepare'?response.promise:undefined});
+ f.$('listen-chapter').click();await eventually(()=>f.calls.some(call=>call.url===base+'/prepare'));
+ // The old fixed flush can drain while preparation is still genuinely pending.
+ await flush();
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.preparing'));
+ assert.equal(f.counts.play,0);assert.equal(f.media.getAttribute('src'),null);
+ assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,1);
+ assert.equal([...f.timers.values()].some(timer=>timer.ms>750),false);
+ response.resolve(Response.json({id:'delayed-queued',editionId:'e',bookId:'synthetic-book',contentVersion:f.book.contentVersion,status:'queued',retryAt,clips:[clip('c1','p1','First paragraph.',{status:'pending'})],continuation:null}));
+ await eventually(()=>f.$('audio-player-status')?.textContent===locale.t('audio.queued'));
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
+ assert.equal(f.counts.play,0);assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,1);
+ assert.equal([...f.timers.values()].some(timer=>timer.ms>750),true);
 });
 
 test('queued upcoming audio preserves the current cached clip and shows waiting only once it is needed',async t=>{
