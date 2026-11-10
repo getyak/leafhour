@@ -687,7 +687,7 @@ final class ImmersiveReaderUITests: XCTestCase {
     func testListeningJumpDoesNotResumeReadingTime() {
         open(); wake(); app.buttons["reader-listen"].tap()
         require(app.buttons["reader-speech-play"]); app.buttons["reader-speech-play"].tap()
-        app.buttons["reader-listening-return"].tap(); require(reader)
+        app.buttons["reader-listening-read"].tap(); require(reader)
         wake(); app.buttons["reader-contents"].tap()
         let current = app.buttons["reader-contents-entry-0"]; require(current); current.tap()
         XCTAssertFalse(app.buttons["reader-time-capsule"].exists)
@@ -779,7 +779,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("listening-landscape")
         XCUIDevice.shared.press(.home); app.activate()
         require(app.buttons["继续朗读"])
-        app.buttons["reader-listening-return"].tap(); require(reader)
+        app.buttons["reader-listening-read"].tap(); require(reader)
     }
     func testQuietAutomaticTimeRemainsAvailableInReadingTools() {
         open(); wake(); app.buttons["reader-read"].tap()

@@ -32,6 +32,8 @@ The duplicate-adoption regression first failed with intent revision `11` instead
 
 Native builds share the workstation's existing simulator lock. Tests use a dedicated accepted DEBUG bundle identity and invented GET317 material, separate from account-owned books. Resource pressure was diagnosed without terminating other services or deleting another task's artifacts. Simulator, source/CI, released binary and physical-device results are distinct.
 
+The two existing listening-to-reading UI regressions now use the explicit `reader-listening-read` action. Reading-time continuity and rotation/speed/pause behavior both passed (2 cases, 168.063s). The shelf-return action is independently covered by the global-player flow.
+
 ## Screenshots
 
 Invented GET317 books only: [full shelf player](screenshots/shelf-full-player.png), [chat capsule](screenshots/chat-capsule.png), [silent relaunch](screenshots/silent-relaunch.png), [focused composer with hardware keyboard](screenshots/keyboard-clearance.png).
