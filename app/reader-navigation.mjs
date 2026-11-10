@@ -1,7 +1,8 @@
 import {chineseSampleNotice} from './catalog-sample.mjs';
 import {introductionFor} from './book-introduction.mjs';
+import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
 import {mountPopover} from './popover-controls.mjs';
-import {t,createUiLabels,onUiLocaleChange} from './ui-locale.mjs';
+import {t,createUiLabels,onUiLocaleChange,getUiLocale} from './ui-locale.mjs';
 
 const legacyLabel=(id,params,fallback)=>fallback;
 
@@ -10,19 +11,21 @@ function sourceLink(value){
 }
 // One naming for "where am I" shared by the bookplate and the top chapter chooser.
 // Explicit chapters read 第 N 章; automatic reading fragments and front matter stay honest.
-export function currentChapterLabel(book,chapter,format=legacyLabel){
+export function currentChapterLabel(book,chapter,format=legacyLabel,locale=format===legacyLabel?'zh-Hans':getUiLocale()){
   if(!book||!chapter)return '';
   const grouped=book.source?.structure==='automatic_groups';
   const label=grouped?format('navigation.fragment',{number:chapter.number},'阅读片段 '+chapter.number):chapter.kind&&chapter.kind!=='body'?'':format('navigation.chapter',{number:chapter.number},'第 '+chapter.number+' 章');
-  return [label,chapter.title?.zh].filter(Boolean).join(' · ');
+  const title=chapterDisplayTitle(book,chapter,locale);
+  return [label,title===label?'':title].filter(Boolean).join(' · ');
 }
-export function bookIntroduction(book,chapter,format=legacyLabel){
+export function bookIntroduction(book,chapter,format=legacyLabel,locale=format===legacyLabel?'zh-Hans':getUiLocale()){
   const grouped=book.source?.structure==='automatic_groups',chapters=book.chapters||[];
   const count=grouped?chapters.length:chapters.filter(c=>!c.kind||c.kind==='body'||c.kind==='source-section').length;
-  return {title:book.title?.zh||format('reader.b1.untitled',{},'未命名书籍'),originalTitle:book.title?.en&&book.title.en!==book.title.zh?book.title.en:'',author:book.author||'',description:introductionFor(book).text||format('reader.b1.noIntroduction',{},'这本书还没有简介。'),extent:format(grouped?'reader.b1.fragmentCount':'reader.b1.chapterCount',{count},count+(grouped?' 个阅读片段':' 章')),current:currentChapterLabel(book,chapter,format),sourceUrl:sourceLink(book.source?.url),sample:chineseSampleNotice(book),scopeNote:typeof book.source?.scopeNote==='string'?book.source.scopeNote:'',cover:book.cover||'private'};
+  const presentation=bookPresentation(book,locale);
+  return {...presentation,title:presentation.title||format('reader.b1.untitled',{},'未命名书籍'),description:presentation.description||format('reader.b1.noIntroduction',{},'这本书还没有简介。'),extent:format(grouped?'reader.b1.fragmentCount':'reader.b1.chapterCount',{count},count+(grouped?' 个阅读片段':' 章')),current:currentChapterLabel(book,chapter,format,locale),sourceUrl:sourceLink(book.source?.url),sample:chineseSampleNotice(book),cover:book.cover||'private'};
 }
 
-export function renderBookContents({list,book,chapterId,onNavigate,document=list.ownerDocument,labels=null}){
+export function renderBookContents({list,book,chapterId,onNavigate,document=list.ownerDocument,labels=null,locale=labels?getUiLocale():'zh-Hans',presentationLabels=null}){
   const make=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const fixed=(tag,cls,id,params,fallback)=>{const node=make(tag,cls);if(labels)labels.text(node,id,params);else node.textContent=fallback;return node;};
   list.replaceChildren();
@@ -30,15 +33,16 @@ export function renderBookContents({list,book,chapterId,onNavigate,document=list
     const current=chapter.id===chapterId,row=make('div','toc-entry'),start=make('button','toc-chapter');start.type='button';
     if(current)start.setAttribute('aria-current','location');
     const number=chapter.kind==='frontmatter'?fixed('span','toc-number','navigation.front',null,'序'):chapter.kind==='appendix'?fixed('span','toc-number','navigation.back',null,'附'):make('span','toc-number',String(chapter.number).padStart(2,'0'));
-    const title=make('span','toc-title');title.append(make('span','toc-title-main',chapter.title.zh));
-    if(chapter.title.en&&chapter.title.en!==chapter.title.zh)title.append(make('span','toc-title-original',chapter.title.en));
+    const title=make('span','toc-title'),main=make('span','toc-title-main',chapterDisplayTitle(book,chapter,locale));title.append(main);
+    presentationLabels?.push({node:main,render:()=>chapterDisplayTitle(book,chapter,getUiLocale())});
+    if(chapter.title.en&&chapter.title.en!==chapter.title.zh){const original=make('span','toc-title-original',chapter.title.en),visible=()=>chapter.title.en!==chapterDisplayTitle(book,chapter,getUiLocale());original.hidden=chapter.title.en===chapterDisplayTitle(book,chapter,locale);title.append(original);presentationLabels?.push({node:original,render:()=>chapter.title.en,visible});}
     start.append(number,title,current?fixed('span','toc-current','navigation.reading',null,'在读'):make('span','toc-current',''));
     start.addEventListener('click',()=>onNavigate(chapter.id));row.append(start);
     const sections=book.sections.filter(section=>section.chapterId===chapter.id&&section.paragraphs.length);
     if(book.source?.structure!=='source_chapters'&&sections.length){
       const details=make('details','toc-section-disclosure');details.open=current;details.append(fixed('summary','','navigation.sections',null,'本章小节'));
       const links=make('div','toc-sections');
-      for(const section of sections){const link=section.title?make('button','','§'+section.number+' · '+section.title):fixed('button','','navigation.section',{number:section.number},'§'+section.number+' · 小节 '+section.number);link.type='button';link.addEventListener('click',()=>onNavigate(chapter.id,section.paragraphs[0].id));links.append(link);}
+      for(const section of sections){const sourceTitle=section.title&&!(book.source?.structure==='automatic_groups'&&section.title==='自动分段 · 原文未逐段校对'),link=sourceTitle?make('button','','§'+section.number+' · '+section.title):fixed('button','','navigation.section',{number:section.number},'§'+section.number+' · 小节 '+section.number);link.type='button';link.addEventListener('click',()=>onNavigate(chapter.id,section.paragraphs[0].id));links.append(link);}
       details.append(links);row.append(details);
     }
     list.append(row);
@@ -52,10 +56,15 @@ export function mountBookIntroduction({document,getBook,getChapter,onOpen=()=>{}
   let cached=null,fallbackText=null,disposed=false;
   function updateLabels(){
     if(disposed||!cached)return;
+    const presentation=bookPresentation(cached.book,getUiLocale());
     $('book-info-extent').textContent=t(cached.grouped?'reader.b1.fragmentCount':'reader.b1.chapterCount',{count:cached.count});
     $('book-info-current').textContent=currentChapterLabel(cached.book,cached.chapter,t);
-    const title=cached.untitled?t('reader.b1.untitled'):cached.title;
-    if(cached.untitled){$('book-info-title').textContent=title;$('book-info-cover-title').textContent=title;}
+    const title=presentation.title||t('reader.b1.untitled');
+    for(const [id,value]of [['book-info-title',title],['book-info-cover-title',title],['book-info-author',presentation.author],['book-info-original-title',presentation.originalTitle],['book-info-scope',presentation.scopeNote]]){const node=$(id);if(node.textContent!==value)node.textContent=value;node.hidden=!value;}
+    const description=$('book-info-description');
+    // The lazy introduction owner may replace this text with a personal/AI
+    // record. A locale commit only owns the original editorial text node.
+    if(cached.descriptionNode&&description.childNodes?.[0]===cached.descriptionNode&&description.textContent===cached.descriptionText&&presentation.description){description.childNodes[0].textContent=presentation.description;cached.descriptionText=presentation.description;}
     trigger.setAttribute('aria-label',t('reader.b1.aboutTitle',{title}));
     if(cached.sample)$('book-info-sample').textContent=t('reader.b1.sampleNotice',{count:cached.sample});
     if(fallbackText?.parentNode===$('book-info-description'))fallbackText.textContent=t('reader.b1.noIntroduction');
@@ -63,12 +72,13 @@ export function mountBookIntroduction({document,getBook,getChapter,onOpen=()=>{}
   const offLocale=onUiLocaleChange(updateLabels);
   function render(){
     if(disposed)return;const book=getBook();if(!book)return;const chapter=getChapter(),info=bookIntroduction(book,chapter,t);
-    cached={book:{source:{structure:book.source?.structure}},chapter:chapter?{...chapter,title:{...chapter.title}}:null,title:info.title,untitled:!book.title?.zh,grouped:book.source?.structure==='automatic_groups',count:(book.chapters||[]).filter(c=>book.source?.structure==='automatic_groups'||!c.kind||c.kind==='body'||c.kind==='source-section').length,sample:book.chineseSample?.paragraphs};
+    cached={book,chapter:chapter?{...chapter,title:{...chapter.title}}:null,grouped:book.source?.structure==='automatic_groups',count:(book.chapters||[]).filter(c=>book.source?.structure==='automatic_groups'||!c.kind||c.kind==='body'||c.kind==='source-section').length,sample:book.chineseSample?.paragraphs};
     for(const [id,value] of [['book-info-title',info.title],['book-info-cover-title',info.title],['book-info-original-title',info.originalTitle],['book-info-author',info.author],['book-info-description',info.description],['book-info-extent',info.extent],['book-info-current',info.current],['book-info-sample',info.sample],['book-info-scope',info.scopeNote]]){$(id).textContent=value;$(id).hidden=!value;}
     fallbackText=null;if(!introductionFor(book).text){fallbackText=document.createTextNode(t('reader.b1.noIntroduction'));$('book-info-description').replaceChildren(fallbackText);}
     // Until the optional metadata read finishes, absence in the current book
     // snapshot is unknown rather than a confirmed empty account introduction.
     $('book-info-description').hidden=!introductionFor(book).text;
+    cached.descriptionNode=$('book-info-description').childNodes?.[0];cached.descriptionText=$('book-info-description').textContent;
     updateLabels();
     popover.dataset.cover=['alice','walden','meditations'].includes(info.cover)?info.cover:'private';
     const source=$('book-info-source');source.hidden=!info.sourceUrl;if(info.sourceUrl)source.href=info.sourceUrl;else source.removeAttribute('href');
@@ -104,7 +114,7 @@ export function mountChapterEntry({document,getBook,getChapter,onOpen}){
     if(disposed)return;
     const book=getBook(),chapter=getChapter?.(),ready=!!(book&&chapter&&book.chapters?.some(c=>c.id===chapter.id));
     trigger.disabled=!ready;
-    cached=ready?{book:{source:{structure:book.source?.structure}},chapter:{number:chapter.number,kind:chapter.kind,title:{...chapter.title}}}:null;updateLabels();
+    cached=ready?{book,chapter:{number:chapter.number,kind:chapter.kind,titleAttribution:chapter.titleAttribution,title:{...chapter.title}}}:null;updateLabels();
   }
   const open=()=>{if(!disposed&&!trigger.disabled)onOpen(trigger);};trigger.addEventListener('click',open);
   for(const event of ['reader:ready','reader:chapter'])document.addEventListener(event,refresh);
@@ -118,12 +128,12 @@ export function mountChapterEntry({document,getBook,getChapter,onOpen}){
 const contentsOwners=new WeakMap();
 export function mountContentsDialog({document,getBook,getChapterId,onNavigate,onBeforeOpen=()=>{}}){
   const $=id=>document.getElementById(id),dialog=$('toc-dialog');
-  let opener=null,disposed=false,ownedOpen=false;const token={};const labels=createUiLabels(),offLocale=onUiLocaleChange(()=>{if(!disposed)labels.refresh();});
+  let opener=null,disposed=false,ownedOpen=false;const token={},presentationLabels=[];const labels=createUiLabels(),offLocale=onUiLocaleChange(()=>{if(!disposed){labels.refresh();for(const {node,render,visible}of presentationLabels){const value=render();if(node.textContent!==value)node.textContent=value;if(visible)node.hidden=!visible();}}});
   const triggers=()=>[$('open-toc'),$('open-chapter')].filter(Boolean);
   function render(){
     if(disposed)return false;
     const book=getBook();if(!book)return false;
-    labels.clear();renderBookContents({list:$('toc-list'),book,chapterId:getChapterId(),onNavigate:(...args)=>{if(!disposed)onNavigate(...args);},document,labels});
+    labels.clear();presentationLabels.length=0;renderBookContents({list:$('toc-list'),book,chapterId:getChapterId(),onNavigate:(...args)=>{if(!disposed)onNavigate(...args);},document,labels,presentationLabels});
     return true;
   }
   function open(trigger){
@@ -149,7 +159,7 @@ export function mountContentsDialog({document,getBook,getChapterId,onNavigate,on
   const dismiss=event=>{const close=outsidePointer&&outside(event);outsidePointer=false;if(!close||!dialog.open)return;event.preventDefault();event.stopPropagation();dialog.close();};
   const cancelPointer=()=>{outsidePointer=false;};
   dialog.addEventListener('pointerdown',pointer);dialog.addEventListener('click',dismiss);dialog.addEventListener('pointercancel',cancelPointer);
-  return {open,close:()=>{if(!disposed&&ownedOpen&&contentsOwners.get(dialog)===token&&dialog.open)dialog.close();},render,getOpener:()=>opener,unmount(){if(disposed)return;disposed=true;offLocale();labels.clear();dialog.removeEventListener('close',closed);dialog.removeEventListener('pointerdown',pointer);dialog.removeEventListener('click',dismiss);dialog.removeEventListener('pointercancel',cancelPointer);if(contentsOwners.get(dialog)===token){contentsOwners.delete(dialog);ownedOpen=false;for(const node of triggers())node.setAttribute('aria-expanded','false');if(dialog.open)dialog.close();}opener=null;}};
+  return {open,close:()=>{if(!disposed&&ownedOpen&&contentsOwners.get(dialog)===token&&dialog.open)dialog.close();},render,getOpener:()=>opener,unmount(){if(disposed)return;disposed=true;offLocale();labels.clear();presentationLabels.length=0;dialog.removeEventListener('close',closed);dialog.removeEventListener('pointerdown',pointer);dialog.removeEventListener('click',dismiss);dialog.removeEventListener('pointercancel',cancelPointer);if(contentsOwners.get(dialog)===token){contentsOwners.delete(dialog);ownedOpen=false;for(const node of triggers())node.setAttribute('aria-expanded','false');if(dialog.open)dialog.close();}opener=null;}};
 }
 
 // The single listen entry in the side reading-tools panel. It only reacts to an

@@ -1,3 +1,5 @@
+import {bookPresentation,chapterDisplayTitle} from '../app/book-presentation.mjs';
+import {catalogEditorialCopy} from '../app/catalog-editorial-copy.mjs';
 import {bookCoverLabel} from '../app/book-binding.mjs';
 import {paintBookIdentity} from '../app/book-cover-ui.mjs';
 import test from 'node:test';
@@ -26,7 +28,7 @@ const formatter=(id,params)=>id+(params?JSON.stringify(params):'');
 
 test('actual public and private shelf cards use complete message IDs and preserve their source titles',async()=>{
  const make=(tag,className='',text)=>({tag,className,textContent:text??'',children:[],dataset:{},setAttribute(){},addEventListener(){},append(...children){this.children.push(...children);}});
- const context={make,bookCoverLabel,paintBookIdentity,getUiLocale,t,paintBookCover(){},readingBookUrl:()=>'/read?book=synthetic',ownedHref(){},bookActions:null,notebook:null,shelfDrag:null,mountCardLabels(){},roomIcons(){},cardLabel(node,id,params){assert.ok(Object.hasOwn(english,id),'shelf message exists: '+id);node.textContent=t(id,params);return node;}};
+ const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,make,bookCoverLabel,paintBookIdentity,getUiLocale,t,paintBookCover(){},readingBookUrl:()=>'/read?book=synthetic',ownedHref(){},bookActions:null,notebook:null,shelfDrag:null,mountCardLabels(){},roomIcons(){},cardLabel(node,id,params){assert.ok(Object.hasOwn(english,id),'shelf message exists: '+id);node.textContent=t(id,params);return node;}};
  vm.createContext(context);vm.runInContext(declaration('bookCard')+'\nthis.cardFactory=bookCard;',context);
  try{for(const locale of ['en','zh-Hans','zh-Hant','ja']){
   await requestUiRoute(locale);
@@ -46,7 +48,7 @@ function uploadFixture(bindings={}){
   };
   const ownerScope=createOwnerScope();ownerScope.adopt('synthetic-a');
   const upload=createUploadState();upload.select({name:'synthetic.pdf',size:1});upload.begin();
-  const context={readingWorkspace:null,readingWorkspaceOwner:null,libraryArrival:null,personalizationPending:false,document:{querySelectorAll:()=>[]},$:el,t:formatter,getUiLocale,ownerScope,upload,createUploadState,homeMenu:null,invalidatePaletteLibraries(){},viewHistory:null,bookActions:null,notebook:null,shelfDrag:null,shelfRevision:0,orderOperation:null,authDialog:{reset(){}},pendingUpload:false,pendingChat:false,selectedCurrent:null,pdfOnboarding:null,followedPdfId:null,shelfControls:null,books:[],chat:null,shell:null,setupInvite:null,dashboard:null,renderBooks(){},landingBookCard(){assert.fail('no books expected');},...bindings};
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,readingWorkspace:null,readingWorkspaceOwner:null,libraryArrival:null,personalizationPending:false,document:{querySelectorAll:()=>[]},$:el,t:formatter,getUiLocale,ownerScope,upload,createUploadState,homeMenu:null,invalidatePaletteLibraries(){},viewHistory:null,bookActions:null,notebook:null,shelfDrag:null,shelfRevision:0,orderOperation:null,authDialog:{reset(){}},pendingUpload:false,pendingChat:false,selectedCurrent:null,pdfOnboarding:null,followedPdfId:null,shelfControls:null,books:[],chat:null,shell:null,setupInvite:null,dashboard:null,renderBooks(){},landingBookCard(){assert.fail('no books expected');},...bindings};
   vm.createContext(context);
   vm.runInContext(['chromeLabels','specText','applySpec','own','uploadProgressMessage','paintStatus','status','showUploadProgress','updateUploadProgressLabel','clearPrivateUI'].map(declaration).join('\n')+'\nthis.progress=showUploadProgress;this.relabel=updateUploadProgressLabel;this.replace=status;this.clear=clearPrivateUI;',context);
   return {context,ownerScope,upload,el,ticket:ownerScope.capture()};
@@ -87,7 +89,7 @@ test('owner reset drops account translation availability even for shared public 
 
 test('home cover title and stored resume label remain content even when equal to a UI phrase',()=>{
   const make=(tag,className='',text)=>({tag,className,textContent:text??'',children:[],setAttribute(){},append(...children){this.children.push(...children);}});
-  const context={document:{},bookCoverLabel,paintBookCover(){},getUiLocale,homeLocale:()=> 'en',homeText,isLibrary:false,make,session:{user:{id:'synthetic'}},readingBookUrl:()=>'/read?book=synthetic',t:formatter,chineseTrialUrl:()=>'/read',positionStorageKey:()=>'',localStorage:{getItem:()=>null}};
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,document:{},bookCoverLabel,paintBookCover(){},getUiLocale,homeLocale:()=> 'en',homeText,isLibrary:false,make,session:{user:{id:'synthetic'}},readingBookUrl:()=>'/read?book=synthetic',t:formatter,chineseTrialUrl:()=>'/read',positionStorageKey:()=>'',localStorage:{getItem:()=>null}};
   vm.createContext(context);vm.runInContext(declaration('landingBookCard')+'\nthis.cardFactory=landingBookCard;',context);
   const book={bookId:'synthetic',title:{en:'阅读',zh:'阅读'},author:'Author',description:'Source description',visibility:'public',source:{format:'txt',filename:'source.txt',sha256:'v'},paragraphs:1,resume:{label:'阅读',passageId:'p1'}};
   const card=context.cardFactory(book),all=node=>[node,...node.children.flatMap(all)],nodes=all(card);
@@ -98,15 +100,15 @@ test('home cover title and stored resume label remain content even when equal to
 test('homepage catalog metadata and cached chapter positions follow the committed UI language in place',async()=>{
  const make=(tag,className='',text)=>({tag,className,textContent:text??'',children:[],attrs:{},setAttribute(k,v){this.attrs[k]=v;},append(...children){this.children.push(...children);}});
  const labels=new Map(),local={passageId:'p7',chapterLabel:'第 1 章 · 掉进兔子洞',contentVersion:'v'};
- const context={bookCoverLabel,paintBookCover(){},getUiLocale,homeText,isLibrary:false,make,session:null,readingBookUrl:(_book,resume)=>'/read?book=gutenberg-alice'+(resume?'&passage='+resume.passageId:''),t,chineseTrialUrl:()=>'/read?sample=zh',positionStorageKey:()=>'',localStorage:{getItem:()=>JSON.stringify(local)},registerCardNode(node,spec){labels.set(node,spec);}};
+ const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,bookCoverLabel,paintBookCover(){},getUiLocale,homeText,isLibrary:false,make,session:null,readingBookUrl:(_book,resume)=>'/read?book=gutenberg-alice'+(resume?'&passage='+resume.passageId:''),t,chineseTrialUrl:()=>'/read?sample=zh',positionStorageKey:()=>'',localStorage:{getItem:()=>JSON.stringify(local)},registerCardNode(node,spec){labels.set(node,spec);}};
  vm.createContext(context);vm.runInContext(declaration('landingBookCard')+'\nthis.cardFactory=landingBookCard;',context);
- const book={bookId:'gutenberg-alice',title:{en:'Alice’s Adventures in Wonderland',zh:'爱丽丝梦游仙境'},author:'Lewis Carroll',description:'跟着白兔进入一个熟悉的陌生世界。',visibility:'public',cover:'alice',source:{format:'txt',sha256:'v'},paragraphs:20,chapterIndex:[{id:'ch01',kind:'body',number:1,title:{zh:'掉进兔子洞',en:'Down the Rabbit-Hole'}}]};
+ const book={bookId:'gutenberg-alice',title:{en:'Alice’s Adventures in Wonderland',zh:'爱丽丝梦游仙境'},author:'Lewis Carroll',description:'跟着白兔进入一个熟悉的陌生世界。',visibility:'public',cover:'alice',source:{format:'txt',sha256:'v'},paragraphs:20,chapterIndex:[{id:'ch01',kind:'body',number:1,titleAttribution:'editorial_navigation',title:{zh:'掉进兔子洞',en:'Down the Rabbit-Hole'}}]};
  const original=JSON.stringify({book,local});
  try{
   await requestUiRoute('en');const card=context.cardFactory(book),all=node=>[node,...node.children.flatMap(all)],nodes=all(card);
   const find=cls=>nodes.find(node=>node.className===cls);
   assert.equal(find('book-resume').textContent,'Chapter 1 · Down the Rabbit-Hole');
-  assert.equal(find('book-description').textContent,'Follow the White Rabbit into a familiar, unfamiliar world.');
+  assert.equal(find('book-description').textContent,'Follow the White Rabbit into a world both familiar and strange.');
   assert.equal(find('book-read').attrs['data-ui-message'],'portal.card.continue');
   assert.match(nodes.find(node=>node.className==='book-art alice').href,/passage=p7/);
   for(const locale of ['zh-Hans','en']){
@@ -130,7 +132,7 @@ test('actual portal relabels static library chrome in place, including visible n
  const html=portalDocument(await readFile(new URL('../app/home.html',import.meta.url),'utf8'),'/library'),{document}=fixture(html),$=id=>document.getElementById(id);
  const brands=[...document.querySelectorAll('a.brand')],shelves=[...document.querySelectorAll('[data-shelf]')],labels=shelves.map(n=>n.querySelector('.sidebar-label'));
  const originalButtons=shelves.map(n=>n.children.slice());let calls=0;
- const context={document,$,t,getUiLocale,uiAuthoredPath,isLibrary:true,chromeLabels:new Map(),cardLabels:new Map(),ownedLinks:new Set(),applySpec(){assert.fail('empty registry');},uiHref(){assert.fail('empty registry');},uploadTitleId:'portal.upload.title',squirrelPosition:null,shell:{updateLabels(){calls++;}},updateUploadProgressLabel(){},refresh(){assert.fail('language cannot refresh');},renderBooks(){assert.fail('language cannot render books');}};
+ const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,document,$,t,getUiLocale,uiAuthoredPath,isLibrary:true,chromeLabels:new Map(),cardLabels:new Map(),ownedLinks:new Set(),applySpec(){assert.fail('empty registry');},uiHref(){assert.fail('empty registry');},uploadTitleId:'portal.upload.title',squirrelPosition:null,shell:{updateLabels(){calls++;}},updateUploadProgressLabel(){},refresh(){assert.fail('language cannot refresh');},renderBooks(){assert.fail('language cannot render books');}};
  vm.createContext(context);vm.runInContext(declaration('updatePortalLabels')+'\nthis.relabel=updatePortalLabels;',context);
  try{for(const code of ['en','ja','zh-Hant','zh-Hans']){
   await requestUiRoute(code);context.relabel();
@@ -144,18 +146,18 @@ test('actual portal relabels static library chrome in place, including visible n
 
 test('the signed-in home reading-room button opens the shelf without an extra settings dialog',async()=>{
  const accountHandler=ast.body.find(n=>n.type==='ExpressionStatement'&&source.slice(n.start,n.end).startsWith("$('account-button').addEventListener('click'"));assert.ok(accountHandler);
- for(const code of ['en','ja','zh-Hans','zh-Hant']){await requestUiRoute(code);let handler;const location={href:''};const context={$:()=>({addEventListener(_type,fn){handler=fn;}}),session:{user:{id:'synthetic'}},isLibrary:false,shell:{openSettings(){assert.fail('home route');}},location,uiHref};vm.createContext(context);vm.runInContext(source.slice(accountHandler.start,accountHandler.end),context);handler(new Event('click',{cancelable:true}));assert.equal(location.href,"/library");assert.equal(new URL(location.href,'https://leafhour.invalid').searchParams.has('settings'),false,'reading should not require closing a profile dialog');}
+ for(const code of ['en','ja','zh-Hans','zh-Hant']){await requestUiRoute(code);let handler;const location={href:''};const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,$:()=>({addEventListener(_type,fn){handler=fn;}}),session:{user:{id:'synthetic'}},isLibrary:false,shell:{openSettings(){assert.fail('home route');}},location,uiHref};vm.createContext(context);vm.runInContext(source.slice(accountHandler.start,accountHandler.end),context);handler(new Event('click',{cancelable:true}));assert.equal(location.href,"/library");assert.equal(new URL(location.href,'https://leafhour.invalid').searchParams.has('settings'),false,'reading should not require closing a profile dialog');}
  await requestUiRoute('en');
 });
 
 test('the home guest button still opens sign-in and the library account button still opens account settings',()=>{
  const accountHandler=ast.body.find(n=>n.type==='ExpressionStatement'&&source.slice(n.start,n.end).startsWith("$('account-button').addEventListener('click'"));
- for(const signedIn of [false,true]){let handler,logins=0,settings=0;const location={href:''};const context={$:()=>({addEventListener(_type,fn){handler=fn;}}),session:{user:signedIn?{id:'synthetic'}:null},isLibrary:signedIn,openAuth(){logins++;},shell:{openSettings(tab){assert.equal(tab,'account');settings++;}},location,uiHref};vm.createContext(context);vm.runInContext(source.slice(accountHandler.start,accountHandler.end),context);handler(new Event('click',{cancelable:true}));assert.equal(logins,signedIn?0:1);assert.equal(settings,signedIn?1:0);assert.equal(location.href,'');}
+ for(const signedIn of [false,true]){let handler,logins=0,settings=0;const location={href:''};const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,$:()=>({addEventListener(_type,fn){handler=fn;}}),session:{user:signedIn?{id:'synthetic'}:null},isLibrary:signedIn,openAuth(){logins++;},shell:{openSettings(tab){assert.equal(tab,'account');settings++;}},location,uiHref};vm.createContext(context);vm.runInContext(source.slice(accountHandler.start,accountHandler.end),context);handler(new Event('click',{cancelable:true}));assert.equal(logins,signedIn?0:1);assert.equal(settings,signedIn?1:0);assert.equal(location.href,'');}
 });
 
 test('saving, confirming and deleting reading preferences preserves explicit shelf selections and reader defaults',()=>{
  const selected={query:'my book',topic:'history',language:'en',form:'original'},updates=[];
- const context={session:{user:{id:'reader'},readingPreferences:{revision:1},preferenceMemory:{revision:1,memory:{topic:null,sources:{}},preferences:{mode:'en'}}},
+ const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,session:{user:{id:'reader'},readingPreferences:{revision:1},preferenceMemory:{revision:1,memory:{topic:null,sources:{}},preferences:{mode:'en'}}},
   shelfControls:{applyMemoryPreferences(){assert.fail('a saved preference must not filter or clear the shelf');}},
   setupInvite:{update(){updates.push('invite');}},shell:{update(){updates.push('shell');}}};
  vm.createContext(context);vm.runInContext(declaration('adoptPreferenceMemory')+'\nthis.adopt=adoptPreferenceMemory;',context);
@@ -171,7 +173,7 @@ test('saving, confirming and deleting reading preferences preserves explicit she
 test('a login entry settles on identity even when the shelf fails and never reopens after logout',async()=>{
  for(const initiallySignedIn of [false,true]){
   let opened=0;
-  const context={sessionActivity:{update:async()=>false},accountStateEpoch:0,accountForeground:null,refreshGeneration:0,identityResolved:false,pendingAuthEntry:true,session:null,pendingUpload:false,pendingChat:false,
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,sessionActivity:{update:async()=>false},accountStateEpoch:0,accountForeground:null,refreshGeneration:0,identityResolved:false,pendingAuthEntry:true,session:null,pendingUpload:false,pendingChat:false,
    ownerScope:createOwnerScope(),homeMenu:null,isLibrary:true,entryQuery:new URLSearchParams('login=1'),
    workspaceBootState(){},dashboard:{begin(){},fail(){}},adoptUiOwner(){},deviceBookStore:()=>({adopt:async()=>{}}),
    clearPrivateUI(){},authDialog:{isSettingPasswordFor:()=>false,updateCapabilities(){}},shell:null,
@@ -188,7 +190,7 @@ test('opening and refreshing an account never replaces the explicit shelf view w
  for(const firstEntry of [true,false]){
   const explicit={query:'kept',topic:'history',language:'en',form:'translated'},session={user:{id:'reader'},readingPreferences:{preferences:{preferredLanguage:'zh'}},preferenceMemory:{revision:2,memory:{topic:'philosophy',sources:{mode:{source:'settings'}}},preferences:{mode:'en'}}};
   let renders=0;
-  const context={sessionActivity:{update:async()=>false},workspaceBootState(){},ensureReadingWorkspace:async()=>null,libraryArrival:null,personalizationPending:false,requestAnimationFrame(){},refreshGeneration:0,isLibrary:true,pendingAuthEntry:false,identityResolved:!firstEntry,ownerScope:createOwnerScope(firstEntry?'guest':'reader'),session,books:[],shelfRevision:0,pendingUpload:false,pendingChat:false,bootstrapped:false,
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,sessionActivity:{update:async()=>false},workspaceBootState(){},ensureReadingWorkspace:async()=>null,libraryArrival:null,personalizationPending:false,requestAnimationFrame(){},refreshGeneration:0,isLibrary:true,pendingAuthEntry:false,identityResolved:!firstEntry,ownerScope:createOwnerScope(firstEntry?'guest':'reader'),session,books:[],shelfRevision:0,pendingUpload:false,pendingChat:false,bootstrapped:false,
    dashboard:{begin:()=>1,update(){},fail(){}},homeMenu:null,adoptUiOwner(){},deviceBookStore:()=>({adopt:async()=>{}}),prepareOfflineResources:async()=>false,
    authDialog:{updateCapabilities(){},isSettingPasswordFor:()=>false},clearPrivateUI(options){assert.equal(options.preserveView,true,'first identity keeps the incoming explicit URL');},
    shell:{update(){},refreshDaily(){}},setupInvite:{update(){}},
@@ -202,7 +204,7 @@ test('opening and refreshing an account never replaces the explicit shelf view w
 });
 
 test('empty shelf help addresses a title search before language and format filters',()=>{
- const context={};vm.createContext(context);vm.runInContext(declaration('shelfEmptyHelpId')+'\nthis.help=shelfEmptyHelpId;',context);
+ const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,};vm.createContext(context);vm.runInContext(declaration('shelfEmptyHelpId')+'\nthis.help=shelfEmptyHelpId;',context);
  assert.equal(context.help({query:'no such book'}),'portal.empty.filteredHelp');
  assert.equal(context.help({query:'no such book',language:'zh',form:'bilingual'}),'portal.empty.filteredHelp');
  assert.equal(context.help({topic:'science'}),'portal.empty.filteredHelp');

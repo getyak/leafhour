@@ -24,6 +24,12 @@ test('chapter numbering distinguishes real body chapters, fragments and named fr
  assert.deepEqual(locationChapter({chapters,source:{structure:'automatic_groups'}},'a'),{id:'reader.location.fragment',params:{number:2,count:3}});
  assert.equal(locationChapter({chapters},'missing'),null);
 });
+
+test('public frontmatter locations use editorial labels while original Chinese headings stay literal',async()=>{
+ const {locationChapter}=await location(),chapter={id:'front',kind:'frontmatter',titleAttribution:'editorial_navigation',title:{zh:'出版说明与前言',en:'Front matter'}},book={bookId:'gutenberg-alice',visibility:'public',chapters:[chapter]};
+ assert.deepEqual(locationChapter(book,'front','en'),{title:'Front matter'});
+ assert.deepEqual(locationChapter({...book,sourceLanguage:'zh',chapters:[{...chapter,titleAttribution:'source',title:{zh:'自序',en:'自序'}}]},'front','en'),{title:'自序'});
+});
 test('local reader serves the location enhancement as executable code',async()=>{
  const {createReaderServer}=await import('../server/server.mjs'),fs=await import('node:fs/promises'),os=await import('node:os'),path=await import('node:path');
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'reader-location-')),server=await createReaderServer({bookPath:root+'/missing.json',recordsPath:root+'/records.json',portalDataDir:root+'/portal',env:{},allowLocal:true});
@@ -47,6 +53,13 @@ test('display subscription follows layout and locale, delegates reveal and relea
  const stale=frames.at(-1);document.dispatchEvent(new Event('reader:session-changed'));stale();resize();win.flushFrames();
  assert.equal(disconnected,1);assert.equal(document.getElementById('reading-location'),null);assert.equal(document.getElementById('reading-tools-trigger').getAttribute('aria-describedby'),'existing');
  document.dispatchEvent(move);assert.equal(revealed.length,0);await requestUiRoute('ja');handle.unmount();assert.equal(disconnected,1);
+});
+
+test('reader location tooltips use public localized identities without changing reader source',async()=>{
+ const {fixture}=await import('./annotation-dom-fixture.mjs'),{requestUiRoute}=await import('../app/ui-locale.mjs'),{mountReaderLocation}=await location();await requestUiRoute('en');
+ const {document,win}=fixture('<body><header id="reading-header"></header><button id="open-book-info"></button><button id="open-chapter"></button><span id="running-progress"></span><div id="reading-pages"><article id="chapter-text"><section data-chapter-id="a"><p class="passage">Original</p></section></article></div><button id="reading-tools-trigger"></button><output id="page-position"></output></body>');win.ResizeObserver=class{observe(){}disconnect(){}};
+ const book={bookId:'gutenberg-alice',visibility:'public',title:{zh:'爱丽丝梦游仙境',en:'Alice’s Adventures in Wonderland'},source:{structure:'source_chapters'},chapters:[{id:'a',kind:'body',number:1,titleAttribution:'editorial_navigation',title:{zh:'掉进兔子洞',en:'Down the Rabbit-Hole'}}],sections:[{chapterId:'a',paragraphs:[{id:'p',original:'Original'}]}]},before=JSON.stringify(book),handle=mountReaderLocation({document,tools:{toolbar:{reveal(){}}},getReader:()=>({getBook:()=>book,getChapterId:()=> 'a'})});
+ try{win.flushFrames();assert.equal(document.getElementById('open-book-info').title,'Alice’s Adventures in Wonderland');assert.equal(document.getElementById('open-chapter').title,'Down the Rabbit-Hole');await requestUiRoute('ja');assert.equal(document.getElementById('open-book-info').title,'不思議の国のアリス');assert.equal(document.getElementById('open-chapter').title,'Down the Rabbit-Hole');assert.equal(JSON.stringify(book),before);}finally{handle.unmount();await requestUiRoute('en');}
 });
 test('a location module resolved after reader disposal cannot mount a new subscription',async()=>{
  const fs=await import('node:fs/promises'),vm=await import('node:vm');const source=await fs.readFile(new URL('../app/reader.js',import.meta.url),'utf8');

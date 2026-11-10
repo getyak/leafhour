@@ -13,6 +13,8 @@ const module=await import('../scripts/copy-ledger.mjs').catch(()=>({}));
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const locales=['en','zh-Hans','zh-Hant','ja'];
 const evidenceFile='docs/verification/get-218/copy-decisions.json';
+const enJaEvidenceFile='docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json';
+const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed','audio.autoPrepareFirstChapter','audio.autoPrepareFirstChapterPolicy','prefs.help','prefs.typeface.kai','reader.settings.details','prefs.saveFailed','reader.defaults.failed','translation.savedNotice','translation.backgroundSaved','reader.shell.backupPending','reader.session.markFailed'];
 function fixture(){
   const evidence=locales.map(locale=>({file:'app/ui-catalogs/'+locale+'.mjs',key:'a',locale,after:'Same',surface:'reader',trigger:'open details',handling:'rewrite',rationale:'Preserve the original and review boundaries.'}));
   const consumers=[{file:'app/view.mjs',line:1,column:1}];
@@ -182,6 +184,44 @@ test('structural decisions keep historical evidence separate from current unknow
   assert.equal(f.inventory.auditLedger.structuralDecisions[0].historicalEvidence,'unknown');
 });
 
+test('English and Japanese flow review renews only inspected contexts and retains unknown history',async()=>{
+  const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});
+  await module.loadCopyLedger({root,inventory});
+  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8'));
+  const additions=ledger.catalogueReviews.filter(row=>row.evidence.file===enJaEvidenceFile);
+  const revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===enJaEvidenceFile);
+  assert.equal(hash(JSON.stringify(ledger.catalogueReviews.slice(0,220))),'41fbd52c5d6fb54f4f8feedc89d92104e97b5347dce0588d626de6ae6b5fc5b9','all inherited base records remain byte-identical when serialized');
+  assert.equal(hash(JSON.stringify(ledger.catalogueRevisions.slice(0,172))),'a647e3b1c8b47a11f011350ee7db2c78ed57c8c32f3b1f5c1cf74be421718146','all inherited revision records remain byte-identical when serialized');
+  assert.equal(additions.length,75,'only the newly inspected wording and illustrative-preview values enter the base ledger');
+  assert.equal(revisions.length,81,'twenty unchanged four-locale contracts and one rewritten Japanese highlight failure receive linked re-reviews');
+  const changed=revisions.filter(row=>!enJaContextKeys.includes(row.key));
+  assert.deepEqual(changed.map(row=>[row.key,row.locale]),[['reader.highlight.saveFailed','ja']]);
+  assert.deepEqual([...new Set(revisions.filter(row=>enJaContextKeys.includes(row.key)).map(row=>row.key))].sort(),[...enJaContextKeys].sort());
+  for(const key of enJaContextKeys)assert.deepEqual(revisions.filter(row=>row.key===key).map(row=>row.locale).sort(),['en','ja','zh-Hans','zh-Hant']);
+  const evidence=JSON.parse(await readFile(path.join(root,enJaEvidenceFile),'utf8'));
+  assert.equal(evidence.length,156);
+  const consent=evidence.find(row=>row.key==='daily.consent'&&row.locale==='ja');
+  assert.deepEqual([consent.lintMaintenance.removedBinding.itemId,consent.lintMaintenance.removedBinding.locale,consent.lintMaintenance.removedBinding.rule,consent.lintMaintenance.removedBinding.match],['daily.consent','ja','prh','ホスト']);
+  const debt=JSON.parse(await readFile(path.join(root,'tools/copy-lint-debt.json'),'utf8'));
+  assert.ok(!debt.entries.some(row=>row.itemId==='daily.consent'&&row.locale==='ja'&&row.rule==='prh'),'the absent host-jargon alert must not retain a stale debt binding');
+  for(const row of [...additions,...revisions]){
+    const record=evidence[row.evidence.index],item=inventory.items.find(item=>item.id===row.key);
+    assert.equal(record.reviewedBy,'agent');assert.equal(record.humanReviewed,false);
+    assert.ok(Array.isArray(record.inspectedFiles)&&record.inspectedFiles.length>0,'every entry identifies the actual inspected owner');
+    assert.equal(item.localeReviews[row.locale].state,'reviewed');
+    if(row.supersedesSha256){
+      const previous=[...ledger.catalogueReviews,...ledger.catalogueRevisions].find(candidate=>hash(JSON.stringify(candidate))===row.supersedesSha256);
+      assert.ok(previous,'the exact preceding record remains in immutable history');
+      assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);
+      if(enJaContextKeys.includes(row.key))assert.equal(previous.valueSha256,row.valueSha256,'context-only renewals retain their original wording');
+    }
+  }
+  const allEvidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))allEvidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
+  const prior=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueReviews:ledger.catalogueReviews.filter(row=>row.evidence.file!==enJaEvidenceFile),catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==enJaEvidenceFile)},evidence:allEvidence});
+  const renewed=new Set([...enJaContextKeys,'reader.highlight.saveFailed']);
+  assert.deepEqual(inventory.auditLedger.reopened.filter(row=>!renewed.has(row.key)),prior.auditLedger.reopened.filter(row=>!renewed.has(row.key)),'uninspected historical uncertainty cannot disappear through this supplement');
+});
+
 test('the ledger retains GET-218 evidence and binds the first-use review with dynamic denominators',async()=>{
   const root=fileURLToPath(new URL('../',import.meta.url));
   const inventory=await collectCopy({root});
@@ -207,6 +247,7 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   assert.equal(privacyRevisions.length,80,'20 inspected unchanged keys renew only their revised privacy source context');
   const homeEvidence='docs/verification/2026-11-10-home-listening/copy-decisions.json';
   const homeRevisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===homeEvidence);
+  const enJaReviews=ledger.catalogueReviews.filter(row=>row.evidence.file===enJaEvidenceFile);
   const homeRenewalKeys=['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed','audio.autoPrepareFirstChapter','audio.autoPrepareFirstChapterPolicy'];
   assert.equal(homeRevisions.length,44,'only eleven unchanged UI contracts receive an inspected context renewal');
   assert.deepEqual([...new Set(homeRevisions.map(row=>row.key))].sort(),[...homeRenewalKeys].sort());
@@ -223,7 +264,7 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   assert.equal(chatScope.length,4,'the corrected chat disclosure is independently bound in every locale');
   assert.equal(preferenceRecovery.length,16,'four recovery labels have individually bound decisions in every locale');
   assert.equal(upload.length,20,'five visible upload labels have individually bound decisions in every locale');
-  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length+readerResult.length+nonreaderSave.length+readerRecovery.length+bookAudio.length);
+  assert.equal(ledger.catalogueReviews.length,historical.length+firstUse.length+chatScope.length+preferenceRecovery.length+upload.length+typography.length+saveFeedback.length+readerResult.length+nonreaderSave.length+readerRecovery.length+bookAudio.length+enJaReviews.length);
   assert.equal(readerRecovery.length,16,'four reader recovery keys have individually bound decisions in every locale');
   assert.deepEqual(readerRecovery.filter(row=>row.review.decision==='preserve').map(row=>[row.key,row.locale]),[['reader.shell.backupPending','en']],'accurate existing English action remains an explicit preserve decision');
   assert.equal(bookAudio.length,8,'two first-chapter consent labels have four individually attributed agent reviews');
@@ -249,7 +290,7 @@ test('the ledger retains GET-218 evidence and binds the first-use review with dy
   }
   const evidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
   const prior=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueReviews:inheritedReviews,catalogueRevisions:inheritedRevisions},evidence});
-  const contextRenewals=[...renewalKeys,...homeRenewalKeys,...privacyRevisions.map(row=>row.key)];
+  const contextRenewals=[...renewalKeys,...homeRenewalKeys,...privacyRevisions.map(row=>row.key),...enJaContextKeys,'reader.highlight.saveFailed'];
   assert.deepEqual(inventory.auditLedger.reopened.filter(row=>!contextRenewals.includes(row.key)),prior.auditLedger.reopened.filter(row=>!contextRenewals.includes(row.key)),'unrelated historical drift stays unresolved rather than receiving refreshed hashes');
   assert.equal(nonreaderSave.length,12,'three uncertain-save messages have independently bound decisions in every locale');
   const saveConsumers={'profile.saveFailed':'app/library-profile.mjs','daily.status.saveFailed':'app/library-daily-reading.mjs','observability.saveFailed':'app/observability-settings.mjs'};

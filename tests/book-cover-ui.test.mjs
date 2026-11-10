@@ -1,3 +1,5 @@
+import {bookPresentation,chapterDisplayTitle} from '../app/book-presentation.mjs';
+import {catalogEditorialCopy} from '../app/catalog-editorial-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -18,7 +20,7 @@ function publicShelfFixture(){
   const {document}=fixture('<body></body>'),labels=new Map();
   const make=(tag,className='',text)=>{const node=document.createElement(tag);node.className=className;if(text!==undefined)node.textContent=text;return node;};
   const apply=(node,spec)=>{const value=spec.render?spec.render():t(spec.id,spec.params);if(spec.attr)node.setAttribute(spec.attr,value);else node.textContent=value;};
-  const context={make,paintBookCover,paintBookIdentity,bookCoverLabel,getUiLocale,t,readingBookUrl:book=>'/read?book='+book.bookId,ownedHref:(node,href)=>{node.href=href;},bookActions:null,shelfDrag:null,roomIcons(){},scheduleCardPrune(){},registerCardNode(node,spec){labels.set(node,spec);apply(node,spec);}};
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,make,paintBookCover,paintBookIdentity,bookCoverLabel,getUiLocale,t,readingBookUrl:book=>'/read?book='+book.bookId,ownedHref:(node,href)=>{node.href=href;},bookActions:null,shelfDrag:null,roomIcons(){},scheduleCardPrune(){},registerCardNode(node,spec){labels.set(node,spec);apply(node,spec);}};
   vm.createContext(context);for(const name of ['cardLabel','mountCardLabels','bookCard']){const declaration=ast.body.find(node=>node.id?.name===name||node.declarations?.some(row=>row.id.name===name));vm.runInContext(source.slice(declaration.start,declaration.end),context);}vm.runInContext('this.makeCard=bookCard;',context);
   const off=onUiLocaleChange(()=>{for(const [node,spec]of labels)if(node.isConnected)apply(node,spec);});
   return {document,context,makeCard:book=>{const card=context.makeCard(book);document.body.append(card);return card;},dispose(){off();document.body.replaceChildren();}};
@@ -58,7 +60,7 @@ test('real Chinese-original shelf cards carry a neutral public-edition badge in 
 test('real private shelf cards keep an authorless upload filename through every language commit',async()=>{
   await requestUiRoute('en');const {document}=fixture('<body></body>');
   const make=(tag,className='',text)=>{const node=document.createElement(tag);node.className=className;if(text!==undefined)node.textContent=text;return node;};
-  const context={make,paintBookCover,paintBookIdentity,bookCoverLabel,getUiLocale,t,readingBookUrl:()=>'/read?book=private-upload',ownedHref:(node,href)=>{node.href=href;},bookActions:null,shelfDrag:null,mountCardLabels(){},roomIcons(){},cardLabel(node,id,params,attribute){if(attribute)node.setAttribute(attribute,t(id,params));else node.textContent=t(id,params);return node;}};
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,make,paintBookCover,paintBookIdentity,bookCoverLabel,getUiLocale,t,readingBookUrl:()=>'/read?book=private-upload',ownedHref:(node,href)=>{node.href=href;},bookActions:null,shelfDrag:null,mountCardLabels(){},roomIcons(){},cardLabel(node,id,params,attribute){if(attribute)node.setAttribute(attribute,t(id,params));else node.textContent=t(id,params);return node;}};
   vm.createContext(context);vm.runInContext(source.slice(shelfDeclaration.start,shelfDeclaration.end)+'\nthis.makeCard=bookCard;',context);
   const book={bookId:'private-upload',visibility:'private',title:{zh:'原始书名'},author:'',source:{format:'txt',filename:'original-file.txt'}},original=JSON.stringify(book),card=context.makeCard(book);document.body.append(card);
   const author=card.querySelector('.book-author');
@@ -73,7 +75,7 @@ test('real home-card factory shares illustrated covers and updates their existin
   await requestUiRoute('en');const {document}=fixture('<body></body>');
   const make=(tag,className='',text)=>{const node=document.createElement(tag);node.className=className;if(text!==undefined)node.textContent=text;return node;};
   const labels=new Map(),off=onUiLocaleChange(()=>{for(const [node,spec]of labels)if(spec.render){if(spec.attr)node.setAttribute(spec.attr,spec.render());else node.textContent=spec.render();}});
-  const context={make,paintBookCover,bookCoverLabel,registerCardNode:(node,spec)=>labels.set(node,spec),getUiLocale,t,homeText,session:{user:{id:'synthetic'}},readingBookUrl:()=>'/read?book=gutenberg-walden',positionStorageKey:()=>'',localStorage:{getItem:()=>null}};
+  const context={bookPresentation,chapterDisplayTitle,catalogEditorialCopy,make,paintBookCover,bookCoverLabel,registerCardNode:(node,spec)=>labels.set(node,spec),getUiLocale,t,homeText,session:{user:{id:'synthetic'}},readingBookUrl:()=>'/read?book=gutenberg-walden',positionStorageKey:()=>'',localStorage:{getItem:()=>null}};
   vm.createContext(context);vm.runInContext(source.slice(declaration.start,declaration.end)+'\nthis.makeCard=landingBookCard;',context);
   const book={bookId:'gutenberg-walden',visibility:'public',title:{zh:'来源书名',en:'Source title'},author:'Literal author',source:{format:'txt'}};
   const original=JSON.stringify(book),card=context.makeCard(book);document.body.append(card);const cover=card.querySelector('.book-cover'),title=cover.querySelector('.cover-title'),image=cover.querySelector('img');

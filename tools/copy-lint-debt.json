@@ -564,15 +564,6 @@
       "state": "unreviewed"
     },
     {
-      "itemId": "daily.consent",
-      "locale": "ja",
-      "rule": "prh",
-      "valueSha256": "6757630f75f16fb0a99ec03142a527609bcfaf8cc18271d48bafb62c71c1d015",
-      "match": "ホスト",
-      "kind": "existing-debt",
-      "state": "unreviewed"
-    },
-    {
       "itemId": "daily.download.help",
       "locale": "ja",
       "rule": "prh",

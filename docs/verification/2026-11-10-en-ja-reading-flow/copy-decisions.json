@@ -1,0 +1,3847 @@
+[
+  {
+    "key": "bookActions.introAccess",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アクセス状況が変わりました。書房から本を開き直してください。",
+    "after": "アクセス状況が変わりました。書斎から本を開き直してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book introduction access and account recovery",
+    "trigger": "open the book introduction or recover from changed access or content",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room name as the navigation. Login remains an explicit account action; reopening follows the current book identity. This rewords only owned UI descriptors and never rewrites a book title, source paragraph or saved AI introduction.",
+    "inspectedFiles": [
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "bookActions.introChanged",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "この本は変更されました。書房から開き直してください。",
+    "after": "この本は変更されました。書斎から開き直してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book introduction access and account recovery",
+    "trigger": "open the book introduction or recover from changed access or content",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room name as the navigation. Login remains an explicit account action; reopening follows the current book identity. This rewords only owned UI descriptors and never rewrites a book title, source paragraph or saved AI introduction.",
+    "inspectedFiles": [
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "bookActions.importScope",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "自分の書房に本を取り込むと紹介文の生成と共有ができます。",
+    "after": "自分の書斎に本を取り込むと紹介文の生成と共有ができます。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book introduction access and account recovery",
+    "trigger": "open the book introduction or recover from changed access or content",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room name as the navigation. Login remains an explicit account action; reopening follows the current book identity. This rewords only owned UI descriptors and never rewrites a book title, source paragraph or saved AI introduction.",
+    "inspectedFiles": [
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "bookActions.signIn",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "書房に入る",
+    "after": "書斎にログイン",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book introduction access and account recovery",
+    "trigger": "open the book introduction or recover from changed access or content",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room name as the navigation. Login remains an explicit account action; reopening follows the current book identity. This rewords only owned UI descriptors and never rewrites a book title, source paragraph or saved AI introduction.",
+    "inspectedFiles": [
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "chat.settings",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書・伴読の設定",
+    "after": "読書とサポートの設定",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library conversation settings and assistant attribution",
+    "trigger": "open conversation settings or read an assistant reply",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name the reading assistant in natural Japanese instead of the Chinese-calque companion term. The reply attribution remains AI, distinct from the reader, and the settings label does not claim access to private notes.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "cm",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "AI · 伴読",
+    "after": "AI · 読書アシスタント",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library conversation settings and assistant attribution",
+    "trigger": "open conversation settings or read an assistant reply",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name the reading assistant in natural Japanese instead of the Chinese-calque companion term. The reply attribution remains AI, distinct from the reader, and the settings label does not claim access to private notes.",
+    "inspectedFiles": [
+      "app/library-chat.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "shell.settings.tabDescription.reading-habits",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本の開き方と最初の組版。変更はその場で保存されます。",
+    "after": "新しい本を開くときの表示と文字の設定。変更はその場で保存されます。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preference category description",
+    "trigger": "open library settings and choose reading habits",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Describe the existing opening display and typography settings in ordinary Japanese. The category description preserves the immediate-save behavior rather than promising generation or a new translation target.",
+    "inspectedFiles": [
+      "app/library-shell.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "prefs.target",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "深読の優先言語",
+    "after": "じっくり読むときの表示",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "new-book and reader starting-display preferences",
+    "trigger": "choose which existing layer opens for deep understanding",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual choices are source and Chinese, and preferredReadingMode selects an existing display layer. The revised wording explicitly separates that choice from a translation target and preserves the absence of automatic translation. A Japanese interface does not promise a saved Japanese book translation.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs",
+      "app/reader.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.shell.purposeHelp",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "語学学習は原文から、深読は優先言語から始めます。表示方法と訳は個別に切り替えられます。既存の内容だけを表示し、自動翻訳はしません。",
+    "after": "語学学習は原文から、「深く理解する」は選んだ表示から始めます。原文と保存済みの中国語訳を切り替える設定です。訳文の言語は変えず、自動翻訳もしません。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "new-book and reader starting-display preferences",
+    "trigger": "choose which existing layer opens for deep understanding",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual choices are source and Chinese, and preferredReadingMode selects an existing display layer. The revised wording explicitly separates that choice from a translation target and preserves the absence of automatic translation. A Japanese interface does not promise a saved Japanese book translation.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs",
+      "app/reader.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "prefs.paper.rose",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "淡杏",
+    "after": "あんず色",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "paper-theme labels and detailed typography disclosure",
+    "trigger": "choose a paper theme or open the additional typography controls",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace unusual literal Chinese-style labels with familiar Japanese theme and typography names. Values remain the same rose/night themes and the same existing controls; no stored font, size, line-height or tracking value is changed by relabelling.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.paper.night",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "夜読",
+    "after": "ダーク",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "paper-theme labels and detailed typography disclosure",
+    "trigger": "choose a paper theme or open the additional typography controls",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace unusual literal Chinese-style labels with familiar Japanese theme and typography names. Values remain the same rose/night themes and the same existing controls; no stored font, size, line-height or tracking value is changed by relabelling.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.shell.typography",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "細かい組版",
+    "after": "文字の詳細設定",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "retained detailed-typography vocabulary",
+    "trigger": "retained catalog label; a current caller was not established",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The active reader typography disclosure uses reader.settings.details. This retained label receives a wording-only Japanese vocabulary review; its current exposure remains unknown, and no new control or stored font change is inferred.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed"
+  },
+  {
+    "key": "record.draftLocal",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "編集の下書きは端末に保持しています。書房にはまだ保存していません。",
+    "after": "編集の下書きは端末に保持しています。書斎にはまだ保存していません。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "personal record editor draft and save feedback",
+    "trigger": "edit a note locally or receive its confirmed save acknowledgement",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Unify the app destination as the reading room while keeping the distinction between a retained local draft and a confirmed account save. The editor still validates its acknowledgement and retains pending edits on failure.",
+    "inspectedFiles": [
+      "app/personal-record-editor.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "record.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "変更を書房に保存しました。",
+    "after": "変更を書斎に保存しました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "personal record editor draft and save feedback",
+    "trigger": "edit a note locally or receive its confirmed save acknowledgement",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Unify the app destination as the reading room while keeping the distinction between a retained local draft and a confirmed account save. The editor still validates its acknowledgement and retains pending edits on failure.",
+    "inspectedFiles": [
+      "app/personal-record-editor.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "manual.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "手動入力した読書記録（自己申告）を書房に保存しました。",
+    "after": "手動入力した読書記録（自己申告）を書斎に保存しました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "manual reading-time save acknowledgement",
+    "trigger": "confirm a saved manually entered reading session",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same reading-room name as the rest of the product. The message still identifies manual, self-reported time and does not imply measured reading or understanding.",
+    "inspectedFiles": [
+      "app/reading-manual-ui.mjs",
+      "app/reading-session.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "receipt.note.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "書房に保存しました。",
+    "after": "書斎に保存しました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "note and reading-session save receipts",
+    "trigger": "receive a confirmed save or retain an unconfirmed local session",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use consistent Japanese naming for the account reading room. Preserve confirmed-versus-local states: the local receipt continues to say that remote saving is unconfirmed, and the note receipt is used only for a confirmed save without a remaining draft.",
+    "inspectedFiles": [
+      "app/save-receipts.mjs",
+      "app/reading-session.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "receipt.session.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "今回の読書時間を書房に保存しました。",
+    "after": "今回の読書時間を書斎に保存しました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "note and reading-session save receipts",
+    "trigger": "receive a confirmed save or retain an unconfirmed local session",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use consistent Japanese naming for the account reading room. Preserve confirmed-versus-local states: the local receipt continues to say that remote saving is unconfirmed, and the note receipt is used only for a confirmed save without a remaining draft.",
+    "inspectedFiles": [
+      "app/save-receipts.mjs",
+      "app/reading-session.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "receipt.session.pendingLocal",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "今回の読書時間は端末に保持しています。書房への保存は未確認です。",
+    "after": "今回の読書時間は端末に保持しています。書斎への保存は未確認です。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "note and reading-session save receipts",
+    "trigger": "receive a confirmed save or retain an unconfirmed local session",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use consistent Japanese naming for the account reading room. Preserve confirmed-versus-local states: the local receipt continues to say that remote saving is unconfirmed, and the note receipt is used only for a confirmed save without a remaining draft.",
+    "inspectedFiles": [
+      "app/save-receipts.mjs",
+      "app/reading-session.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.enable",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読をオンにする",
+    "after": "読書サポートをオンにする",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.disable",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読をオフにする",
+    "after": "読書サポートをオフにする",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.bubble",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読リスからのメッセージ",
+    "after": "リスからのメッセージ",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.unread",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読リスからのメッセージがあります。読書の対話で確認できます。",
+    "after": "リスからのメッセージがあります。読書の対話で確認できます。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.continue",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読リスと続きを話す：{summary}",
+    "after": "リスと続きを話す：{summary}",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.enableFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読をオンにできませんでした。しばらくしてから再試行してください。",
+    "after": "読書サポートをオンにできませんでした。しばらくしてから再試行してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.settingsFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読の設定を読み込めませんでした。あとでオンにする操作を再試行できます。",
+    "after": "読書サポートの設定を読み込めませんでした。あとでオンにする操作を再試行できます。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Replace the uncommon companion calque with reading support and call the squirrel a squirrel. This names the in-page toggle and bubble only; it does not imply an external daily host, new notifications, private-note access or a successful stop before the retained confirmation state.",
+    "inspectedFiles": [
+      "app/reader-companion.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.binding.book",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "『{title}』を伴読",
+    "after": "『{title}』の読書メモ",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.consent",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読ホストに、この本の現在の原文・読書位置・今日の読書時間を読み取ることを許可し、続きのメモに使います。私的なメモは含まれません。",
+    "after": "接続する Agent に、この本の現在の原文・読書位置・今日の読書時間の読み取りを許可します。毎日の読書メモに使い、個人のメモは読み取りません。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only",
+    "lintMaintenance": {
+      "removedBinding": {
+        "itemId": "daily.consent",
+        "locale": "ja",
+        "rule": "prh",
+        "valueSha256": "6757630f75f16fb0a99ec03142a527609bcfaf8cc18271d48bafb62c71c1d015",
+        "match": "ホスト",
+        "kind": "existing-debt",
+        "state": "unreviewed"
+      },
+      "reason": "The complete restored Vale 3.24.0 and textlint 15.8.0 run reported no new T1 errors and exactly this one stale binding. The owned consent wording now names the connected Agent and no longer contains the old host jargon. All other debt and warnings remain visible; no allowance or new debt is added."
+    }
+  },
+  {
+    "key": "daily.field.book",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "この本を伴読する",
+    "after": "読書メモを届ける本",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.pause",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読を一時停止",
+    "after": "毎日の読書メモを一時停止",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "retained daily-reading pause/resume vocabulary",
+    "trigger": "retained catalog label; a current caller was not established",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The current daily-reading switch uses daily.pause.toggle. These retained pause/resume descriptors receive a wording-only Japanese vocabulary review so they do not confuse daily host notes with the in-page squirrel. No current caller or runtime exposure is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed"
+  },
+  {
+    "key": "daily.resume",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読を再開",
+    "after": "毎日の読書メモを再開",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "retained daily-reading pause/resume vocabulary",
+    "trigger": "retained catalog label; a current caller was not established",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The current daily-reading switch uses daily.pause.toggle. These retained pause/resume descriptors receive a wording-only Japanese vocabulary review so they do not confuse daily host notes with the in-page squirrel. No current caller or runtime exposure is inferred.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "wording inspected; current exposure unknown; no current-browser acceptance claimed"
+  },
+  {
+    "key": "daily.status.consentRequired",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先にこの伴読の許可を確認してください。",
+    "after": "先に毎日の読書メモで使う範囲を確認し、読み取りを許可してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.status.error",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "伴読の設定をいま読み込めませんでした。",
+    "after": "毎日の読書メモの設定を読み込めませんでした。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.permission.title",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日のひとことは何を読みますか",
+    "after": "毎日の読書メモで使う内容",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.permission.description",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "ひとことを残すため、コンパニオンはこの本の現在の段落、読んだ位置と今日の読書時間だけを読みます。個人のメモは読みません。",
+    "after": "読書メモを書くため、接続する Agent はこの本の現在の段落、読書位置と今日の読書時間だけを読みます。個人のメモは読みません。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "daily.pause.toggle",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "毎日のひとことを休む",
+    "after": "毎日の読書メモを休む",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "daily reading note host settings and permissions",
+    "trigger": "select a bound book, authorize a host, pause or resume its daily notes",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Name this separate feature daily reading notes rather than the in-page squirrel. Consent still identifies the connected Agent and limits reading to the current source passage, reading position and today's reading time; private notes remain excluded. No setting change itself claims a host is connected or a note delivered.",
+    "inspectedFiles": [
+      "app/library-daily-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.highlight.view",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "注釈を読む",
+    "after": "ハイライトとメモを開く",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.removed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "注釈を削除しました。",
+    "after": "ハイライトを削除しました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.own.interpretive",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "自分の注釈 · 意訳",
+    "after": "自分のハイライト · 意訳",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.remove",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "マークを削除",
+    "after": "ハイライトを削除",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.own.original",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "自分の注釈 · 原文",
+    "after": "自分のハイライト · 原文",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.loginHint",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "ログインすると自分の書斎に注釈を保存できます。",
+    "after": "ログインすると自分の書斎にハイライトを保存できます。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.deletedElsewhere",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "この注釈は別の場所で削除されました。",
+    "after": "このハイライトは別の場所で削除されました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.own.literal",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "自分の注釈 · 直訳",
+    "after": "自分のハイライト · 直訳",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.error",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "注釈の操作を完了できません。選択と記録は保持します。",
+    "after": "ハイライトの操作を完了できません。選択と記録は保持します。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "注釈を保存しました。",
+    "after": "ハイライトを保存しました。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.highlight.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "注釈の保存を確認できません。先ほどと同じ範囲を選び直し、「注釈」を押してください。",
+    "after": "ハイライトの保存を確認できません。先ほどと同じ範囲を選び直し、「ハイライト」を押してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.shell.highlight",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "注釈",
+    "after": "ハイライト",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "selected-passage highlight actions and save feedback",
+    "trigger": "save, open, retry or remove a personal highlight",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
+    "inspectedFiles": [
+      "app/reader-highlights.mjs",
+      "app/reader-annotations.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "evals.definition.echo",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "回声の確認は送信後にのみ表示します。各指摘には正確な原文の根拠が必要で、検証できなければ表示しません。意味についてのモデルの判断は抜き取り確認が必要です。",
+    "after": "「自分の言葉で」の確認結果は送信後にのみ表示します。各指摘には正確な原文の根拠が必要で、検証できなければ表示しません。意味についてのモデルの判断は抜き取り確認が必要です。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading-experience evaluation explanation",
+    "trigger": "open the source-grounded feedback evaluation description",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Refer to the existing Japanese feature name, in your own words, instead of leaving the Chinese term in the explanation. Feedback still appears only after submission, requires verifiable source evidence and is not proof of human understanding.",
+    "inspectedFiles": [
+      "app/evals.js",
+      "app/experiences.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "experience.stance.saved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "選択を書房に保存しました",
+    "after": "選択を書斎に保存しました",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "editorial stance selection save receipt",
+    "trigger": "receive the saved stance selection result",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese reading-room name as other saved records. The message continues to confirm only the selected stance, not the truth of the editorial interpretation or a change to the author's text.",
+    "inspectedFiles": [
+      "app/experiences.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "giftCompose.write",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙を書く",
+    "after": "本に添える手紙を書く",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "giftCompose.shareTitle",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙 · {book}",
+    "after": "本と手紙 · {book}",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "bookActions.openingGift",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙を開いています…",
+    "after": "本と手紙を開いています…",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "bookActions.writeGift",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙を書く",
+    "after": "本に添える手紙を書く",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "bookActions.closeGift",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙を閉じる",
+    "after": "手紙を閉じる",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "giftCompose.frameTitle",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙の開封プレビュー",
+    "after": "受取人に表示される内容",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "giftCompose.letter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙",
+    "after": "本と手紙",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "giftCompose.linkLabel",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙のリンク",
+    "after": "手紙のリンク",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "giftCompose.copyManual",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "ここから贈書リンクをコピーしてください。",
+    "after": "ここから手紙のリンクをコピーしてください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "giftCompose.invalid",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書リンクを検証できません。封をした手紙から開き直してください。",
+    "after": "手紙のリンクを確認できません。封をした手紙から開き直してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "giftCompose.steps",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手順",
+    "after": "本と手紙を贈る手順",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "bookActions.giftFailure",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書の手紙を開けません。閉じてから再試行してください。",
+    "after": "本と手紙を開けません。閉じてから再試行してください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "giftCompose.scope",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "原文全体を同封します。リンクを持つ人は閲覧・ダウンロードできます。メモと読書記録は自分の書房に残ります。",
+    "after": "原文全体を同封します。リンクを持つ人は閲覧・ダウンロードできます。メモと読書記録は自分の書斎に残ります。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "giftCompose.copy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "贈書リンクをコピー",
+    "after": "手紙のリンクをコピー",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "book-and-letter composition, preview and link sharing",
+    "trigger": "write a letter, inspect the recipient preview, copy its link or recover from an invalid link",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use natural Japanese names for a letter accompanying a book and its link. The existing preview remains separate from sending, reader-written words and recipient drafts remain literal, and the scope disclosure still says the complete original is included while private notes and reading records stay in the owner's room.",
+    "inspectedFiles": [
+      "app/gift-compose.mjs",
+      "app/reader-book-actions.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "sourceReview.noBook",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "自分の書房で本を選んでから原文の校正を開いてください。",
+    "after": "自分の書斎で本を選んでから原文の校正を開いてください。",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "source proofreading entry and account recovery",
+    "trigger": "open proofreading without a selected book or after an account change",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room and login vocabulary as navigation. These labels only direct the reader back to their selected account/book and never relabel corrected source text or claim that proofreading saved a new version.",
+    "inspectedFiles": [
+      "app/source-review.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "sourceReview.signIn",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先に自分の書房に入ってください",
+    "after": "先に自分の書斎にログインしてください",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "source proofreading entry and account recovery",
+    "trigger": "open proofreading without a selected book or after an account change",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room and login vocabulary as navigation. These labels only direct the reader back to their selected account/book and never relabel corrected source text or claim that proofreading saved a new version.",
+    "inspectedFiles": [
+      "app/source-review.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "sourceReview.reenter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "自分の書房に入り直してください",
+    "after": "自分の書斎にログインし直してください",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "source proofreading entry and account recovery",
+    "trigger": "open proofreading without a selected book or after an account change",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Use the same Japanese room and login vocabulary as navigation. These labels only direct the reader back to their selected account/book and never relabel corrected source text or claim that proofreading saved a new version.",
+    "inspectedFiles": [
+      "app/source-review.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "prefs.target",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Deep-reading language",
+    "after": "Start deep reading with",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "new-book and reader starting-display preferences",
+    "trigger": "choose which existing layer opens for deep understanding",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual choices are source and Chinese, and preferredReadingMode selects an existing display layer. The revised wording explicitly separates that choice from a translation target and preserves the absence of automatic translation. A Japanese interface does not promise a saved Japanese book translation.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs",
+      "app/reader.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.shell.purposeHelp",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Language learning starts with the original; deep reading starts in your preferred language. You can change the view and translation separately. Only existing content is shown; nothing is translated automatically.",
+    "after": "Language learning starts with the original. Deep understanding starts with your selected view: the original or a saved Chinese translation. This changes the opening view, not the translation language, and does not translate automatically.",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "new-book and reader starting-display preferences",
+    "trigger": "choose which existing layer opens for deep understanding",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The actual choices are source and Chinese, and preferredReadingMode selects an existing display layer. The revised wording explicitly separates that choice from a translation target and preserves the absence of automatic translation. A Japanese interface does not promise a saved Japanese book translation.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reading-preferences.mjs",
+      "app/index.html",
+      "app/reader-settings.mjs",
+      "app/reader.js"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "parallel.preview.source",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "我究竟是谁？",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.translation",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Who in the world am I?",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.source",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "Who in the world am I?",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.translation",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "我究竟是谁？",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.source",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "Who in the world am I?",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.translation",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "我究竟是誰？",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.source",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "Who in the world am I?",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "parallel.preview.translation",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "いったい私は誰なの？",
+    "decision": "rewrite",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "illustrative parallel-reading settings preview",
+    "trigger": "open parallel-reading appearance settings or change the interface language",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "These are authored display examples rather than saved translations. The English interface intentionally shows Chinese source and English interpretation; Japanese and Chinese interfaces show English source with the selected-language interpretation. Source and translation retain their actual lang attributes, labels identify example content, and locale changes do not generate or persist a book translation.",
+    "inspectedFiles": [
+      "app/parallel-reading.mjs"
+    ],
+    "scope": "individually inspected owned UI wording; book contents, metadata, user drafts and saved translations remain outside this review",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Choose a PDF, EPUB, TXT or Markdown file",
+    "after": "Choose a PDF, EPUB, TXT or Markdown file",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+    "after": "选择 PDF、EPUB、TXT 或 Markdown 文件",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+    "after": "選擇 PDF、EPUB、TXT 或 Markdown 檔案",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.choose",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "PDF・EPUB・TXT・Markdown ファイルを選択",
+    "after": "PDF・EPUB・TXT・Markdown ファイルを選択",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+    "after": "We’ll ask before sending pages to an external text recognition service. Your original file is kept after upload.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+    "after": "需要外部文字识别时，会请你确认。上传完成后会保留原文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+    "after": "需要外部文字辨識時，會請你確認。上傳完成後會保留原始檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.explanation",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+    "after": "外部の文字認識サービスにページを送る前に、確認を求めます。アップロード後も元のファイルは残ります。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "B",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Start reading when the text is ready.",
+    "after": "Start reading when the text is ready.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "文字整理完成后即可阅读。",
+    "after": "文字整理完成后即可阅读。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "文字整理完成後即可閱讀。",
+    "after": "文字整理完成後即可閱讀。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.intro",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "本文の準備ができたら読めます。",
+    "after": "本文の準備ができたら読めます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Try again →",
+    "after": "Try again →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "重试导入 →",
+    "after": "重试导入 →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "重試匯入 →",
+    "after": "重試匯入 →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.retry",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "もう一度試す →",
+    "after": "もう一度試す →",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Uploading the original file…",
+    "after": "Uploading the original file…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "正在上传原文件…",
+    "after": "正在上传原文件…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "正在上傳原始檔案…",
+    "after": "正在上傳原始檔案…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "portal.upload.storing",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "元のファイルをアップロードしています…",
+    "after": "元のファイルをアップロードしています…",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "bring-a-book upload entry, status and explicit retry",
+    "trigger": "open upload, choose a supported file, or retry the existing job",
+    "classifications": [
+      "A",
+      "D",
+      "F"
+    ],
+    "rationale": "Re-reviewed after portal and homepage editorial-presentation edits. The current modal still binds the same supported file picker, readiness notice, external-recognition confirmation and original-file retention. Retry resumes the selected job rather than creating another upload, and the storing notice remains limited to original-file upload. All four values are unchanged; this review does not approve unrelated homepage prose.",
+    "inspectedFiles": [
+      "app/portal.js",
+      "app/home.html",
+      "app/book-upload-controller.mjs",
+      "app/book-import-shelf.mjs",
+      "app/chat-book-upload.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "after": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "after": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "after": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "after": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "after": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "after": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "after": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "after": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Reading records imported. Duplicate records aren’t added again.",
+    "after": "Reading records imported. Duplicate records aren’t added again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "阅读记录已导入，重复记录不会再次添加。",
+    "after": "阅读记录已导入，重复记录不会再次添加。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "after": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "after": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "This backup couldn’t be imported. Check the file and try again.",
+    "after": "This backup couldn’t be imported. Check the file and try again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "这份备份暂时无法导入，请检查文件后重试。",
+    "after": "这份备份暂时无法导入，请检查文件后重试。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "after": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "after": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The localization changes presentation of book/chapter labels and their in-place locale refresh only. The inspected import handler still separates validate, submit and refresh stages. A submit uncertainty asks to reread before reimporting; a refresh failure confirms accepted import but failed display reload; success retains duplicate handling. Original backup and drafts remain recoverable. Every locale value is unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reader-progress-refresh.mjs",
+      "app/personal-records.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The inspected source still starts from false, records an explicit account-owned choice and admits only first-chapter work for eligible imports. This task's library brief change preserves optional editorial chapter attribution; it adds no audio, billing, quota or model side effect. Source text and import readiness remain separate from audio preparation, and all four consent labels retain their exact wording.",
+    "inspectedFiles": [
+      "app/reader-audio.js",
+      "server/book-audio-preferences.mjs",
+      "server/book-audio-imports.mjs",
+      "server/library-service.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "prefs.help",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+    "after": "New books use these reading preferences. Translations currently use Simplified Chinese. Untranslated passages show the original; choosing a translation does not generate one or confirm human review. Adjust detailed typography in the reader.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.help",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+    "after": "新书沿用这些阅读偏好。译文目前为简体中文，缺译处显示原文；选择译文不会自动翻译，也不代表已经人工审校。精细排版在书页中调整。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.help",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+    "after": "新書沿用這些閱讀偏好。譯文目前為簡體中文，缺譯處顯示原文；選擇譯文不會自動翻譯，也不代表已經人工審校。精細排版在書頁中調整。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.help",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままです。訳文を選んでも自動翻訳は始まりません。また、人が確認した訳文とは限りません。文字の細かな調整は読書画面で行えます。",
+    "after": "新しい本に使う表示設定です。訳文は現在、簡体字中国語で提供しています。訳のない箇所は原文のままです。訳文を選んでも自動翻訳は始まりません。また、人が確認した訳文とは限りません。文字の細かな調整は読書画面で行えます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "B",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Kai script",
+    "after": "Kai script",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "文楷",
+    "after": "文楷",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "楷體",
+    "after": "楷體",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.typeface.kai",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "楷書体",
+    "after": "楷書体",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "More typography options",
+    "after": "More typography options",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "更多排版",
+    "after": "更多排版",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.settings.details",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "その他の文字設定",
+    "after": "その他の文字設定",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm that your reading preferences were saved. Your choices are still on this page. Choose Save again.",
+    "after": "We couldn’t confirm that your reading preferences were saved. Your choices are still on this page. Choose Save again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认阅读习惯是否已保存。你的选择还在此页面，请点“再次保存”。",
+    "after": "暂时无法确认阅读习惯是否已保存。你的选择还在此页面，请点“再次保存”。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認閱讀習慣是否已儲存。你的選擇還在此頁面，請點「再次儲存」。",
+    "after": "暫時無法確認閱讀習慣是否已儲存。你的選擇還在此頁面，請點「再次儲存」。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "prefs.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書設定の保存を確認できません。選んだ設定はこの画面に残っています。「もう一度保存」を押してください。",
+    "after": "読書設定の保存を確認できません。選んだ設定はこの画面に残っています。「もう一度保存」を押してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm that your settings for new books were saved. This book’s settings are unchanged. Try again.",
+    "after": "We couldn’t confirm that your settings for new books were saved. This book’s settings are unchanged. Try again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认是否已设为新书默认。当前书的设置仍保留，请点“设为新书默认”重试。",
+    "after": "暂时无法确认是否已设为新书默认。当前书的设置仍保留，请点“设为新书默认”重试。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認是否已設為新書預設。目前書籍的設定仍保留，請點「設為新書預設」重試。",
+    "after": "暫時無法確認是否已設為新書預設。目前書籍的設定仍保留，請點「設為新書預設」重試。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.defaults.failed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しい本の初期設定を保存できたか確認できません。この本の設定はそのままです。少し待って、もう一度お試しください。",
+    "after": "新しい本の初期設定を保存できたか確認できません。この本の設定はそのままです。少し待って、もう一度お試しください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reading preferences, typeface and uncertain-save recovery",
+    "trigger": "open preference controls, change a font category, or retry a preference save",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "Re-reviewed after reader language/display ownership changes. Preference modes remain source/Chinese/parallel, the stored font choice remains song/kai/sans, and the added data-font-family attribute mirrors that choice for text-language CSS rather than changing saved settings. Existing help still distinguishes missing translations and unreviewed drafts. Account-default save handling still retains local choices on uncertainty and uses the existing explicit retry. All renewed wording is unchanged.",
+    "inspectedFiles": [
+      "app/library-reading-preferences.mjs",
+      "app/reader-settings.mjs",
+      "app/reading-preferences.mjs",
+      "app/reader.js",
+      "app/index.html"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Literal and interpretive translations are available.",
+    "after": "Literal and interpretive translations are available.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "已有直译与意译。",
+    "after": "已有直译与意译。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "已有直譯與意譯。",
+    "after": "已有直譯與意譯。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "直訳と意訳があります。",
+    "after": "直訳と意訳があります。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The earlier passage’s translations are saved.",
+    "after": "The earlier passage’s translations are saved.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "先前段落的译文已保存。",
+    "after": "先前段落的译文已保存。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "先前段落的譯文已保存。",
+    "after": "先前段落的譯文已保存。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先ほどの段落の訳文を保存しました。",
+    "after": "先ほどの段落の訳文を保存しました。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The source/target presentation work adds no translation generation. The existing job state and reader event still distinguish current visible translation availability from an earlier passage's saved result. These neutral receipts do not imply human review or replace the original, and navigation does not relabel which passage completed. The exact four-locale wording is preserved.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/translation-state.mjs",
+      "app/reader-translation.js"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Save a recovery copy",
+    "after": "Save a recovery copy",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "下载恢复副本",
+    "after": "下载恢复副本",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "下載復原副本",
+    "after": "下載復原副本",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.shell.backupPending",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "復旧用コピーをダウンロード",
+    "after": "復旧用コピーをダウンロード",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+    "after": "We couldn’t confirm the chapter’s reading status was saved. Try again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+    "after": "未能确认这一章的阅读状态是否已保存。请再试一次。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+    "after": "未能確認這一章的閱讀狀態是否已儲存。請再試一次。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.session.markFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+    "after": "この章の読了状態を保存できたか確認できません。もう一度お試しください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader recovery-copy action and uncertain chapter-status save",
+    "trigger": "download a retained recovery copy or retry an unconfirmed read/reopened status",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Book/chapter presentation changes do not alter recovery serialization or the existing chapter-status submit/retry path. The generic recovery-copy action still covers both unreadable pending reading and retained position data without promising a full library export. A failed status response remains unconfirmed for read and reopened directions; a user must retry explicitly. All four values are unchanged.",
+    "inspectedFiles": [
+      "app/reader.js",
+      "app/reading-session.js",
+      "app/offline-position.mjs"
+    ],
+    "scope": "source-inspected unchanged behavior contract; exact predecessor retained",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  }
+]

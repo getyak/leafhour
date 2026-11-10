@@ -53,6 +53,46 @@
   --track-hero: var(--track-hero-latin);
   --track-heading: var(--track-cjk);
 }
+/* Language belongs to each text boundary, not to the surrounding interface.
+   Reset nested English/Chinese fragments when the page itself is Japanese. */
+:where([lang|="en"], [lang|="zh"]) {
+  --font-serif: "Leafhour Serif", "Iowan Old Style", Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Leafhour CJK", serif;
+  --font-latin: "Leafhour Serif", "Iowan Old Style", Georgia, "Songti SC", "Noto Serif CJK SC", "Leafhour CJK", serif;
+  --font-cjk-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Leafhour CJK", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Leafhour CJK", sans-serif;
+  --font-hand: "Leafhour Serif", "Iowan Old Style", Georgia, "Leafhour WenKai", "Kaiti SC", STKaiti, KaiTi, "Noto Serif CJK SC", "Songti SC", "Leafhour CJK", serif;
+  line-break: auto;
+}
+:where([lang|="ja"]) {
+  /* Existing SC coverage is the final fallback on stock hosts with no JP
+     faces. It keeps characters visible; it is not native Japanese glyph proof. */
+  --font-serif: "Leafhour Serif", "Iowan Old Style", Georgia, "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", IPAexMincho, "Leafhour CJK", serif;
+  --font-latin: "Leafhour Serif", "Iowan Old Style", Georgia, "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Leafhour CJK", serif;
+  --font-cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", IPAexMincho, "Leafhour CJK", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", "Leafhour CJK", sans-serif;
+  --font-hand: "Leafhour Serif", "Iowan Old Style", Georgia, YuKyokasho, "Yu Kyokasho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Leafhour CJK", serif;
+  line-break: strict;
+  word-break: normal;
+}
+/* Custom properties resolve where they are declared. Rebind the surface
+   aliases at an explicit language boundary so a Chinese original never
+   inherits an already-resolved Japanese --book (and vice versa). */
+:where([lang]) {
+  --serif: var(--font-serif);
+  --sans: var(--font-sans);
+  --interface: var(--font-sans);
+  --book: var(--font-serif);
+  --english: var(--font-latin);
+}
+/* The existing per-book font choice stays authoritative across those
+   boundaries. All size, line-height and tracking preferences still inherit. */
+:where(#book-page[data-font-family="kai"] [lang]) {
+  --book: var(--font-hand);
+}
+:where(#book-page[data-font-family="sans"] [lang]) {
+  --book: var(--font-sans);
+  --english: var(--font-sans);
+}
 /* Tracking follows the real lang attribute, so mixed book labels marked
    lang="en" inside a Chinese page stay Latin-tight and CJK text stays airy. */
 :where([lang|="en"]) {

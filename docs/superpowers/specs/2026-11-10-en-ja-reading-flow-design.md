@@ -1,0 +1,11 @@
+# English and Japanese reading journeys
+
+The interface speaks the selected language; each book keeps its actual original language. A Chinese original remains Chinese on the English site, just as an English original remains English on the Chinese site. Existing translations, notes, source versions, paragraph IDs and saved choices are never rewritten by changing interface language.
+
+The public website should demonstrate crossing languages: English source with Chinese interpretation on Chinese pages, English source with Japanese interpretation on Japanese pages, and a Chinese original with English interpretation on English pages. Each example identifies its source and target language and is an illustrative draft, not a saved or reviewed book translation. First HTML and enhanced content must agree. Other interpretations require an explicit choice.
+
+Keep the existing paper, serif typography and quiet hierarchy. Fix the locale ownership at the source instead of hiding arbitrary Chinese characters. Public editorial titles, authors, chapter navigation, descriptions and edition notes use verified locale-specific presentation; private metadata, original chapter headings and personal introductions stay literal. English and Japanese labels use their own wording and typography. Actual source language controls the font for mixed-language content, and a reader's chosen typeface remains effective.
+
+Compared approaches: globally translating or filtering content would alter originals and lose provenance; replacing isolated labels would leave navigation, static demos and image text inconsistent. The selected implementation keeps presentation and source data separate and follows the user's clarified cross-language examples.
+
+Acceptance covers homepage examples and interaction, public book cards and information, sign-in/library/settings, original reader content, chapter chooser and metadata at desktop and narrow widths. Confirm English presentation contains no unexplained Chinese; explicitly marked Chinese original excerpts and deliberately selected translations are valid content. Confirm Japanese copy, fonts and line breaking. Verify locale changes preserve paragraphs, selection, drafts and reading anchors, and cause no model requests or translation writes.

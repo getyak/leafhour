@@ -1,6 +1,8 @@
 import {experienceStrings} from './home-experience-copy.mjs';
 import {publicNavigation} from './public-navigation.mjs';
 import {withUiParam} from './ui-locale-codec.mjs';
+import {homeSampleDocument} from './home-sample.mjs';
+import {homeReadingExamples} from './home-reading-example.mjs';
 // Both public homepages use home.html. These are authored presentation strings,
 // never book contents, account data, HTML from an API, or model translations.
 // The authored source language is Simplified Chinese; every row below carries the
@@ -355,7 +357,7 @@ export function homeLocaleMeta(locale){
 export function homeDocument(source,locale){
   const meta=homeLocaleMeta(locale);
   const choiceRoute=meta.code==='en'?'/en':meta.route;
-  return homeText(source,locale)
+  return homeReadingExamples(homeSampleDocument(homeText(source,locale),locale),locale)
     .replace(/<nav class="home-navigation"[^>]*>[\s\S]*?<\/nav>/,publicNavigation({locale:meta.code}))
     // The root is automatic; an explicit English language choice uses /en.
     .replaceAll('href="/" lang="en"','href="/en" lang="en"')

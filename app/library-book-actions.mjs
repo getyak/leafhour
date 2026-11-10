@@ -1,6 +1,7 @@
 import {t,getUiLocale,uiHref,onUiLocaleChange,uiReady,createUiMessage} from './ui-locale.mjs';
 import {trackActionFocus} from './action-focus.mjs';
 import {paintBookCover,paintBookIdentity,bookCoverLabel} from './book-cover-ui.mjs';
+import {bookPresentation} from './book-presentation.mjs';
 import {roomIcons} from './library-shell.mjs';
 import {buildReadingCalendar} from './reading-schedule.mjs';
 import {moveShelfBook} from './shelf-order.mjs';
@@ -15,7 +16,7 @@ function download(text,name,type){const url=URL.createObjectURL(new Blob([text],
 const filename=value=>value.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'').slice(0,70)||'读书日程';
 
 export function mountLibraryBookActions({api,getSession,getBooks,getOwner,getRevision,setRevision,onReorder,onChanged,onPinsChanged=onChanged,openAuth,onOverlay=()=>{},onClose=()=>{}}){
-  const labels=new Map(),menuLabels=new Map(),triggers=new Map();let disposed=false,headingId=null,pruneScheduled=false;
+  const labels=new Map(),menuLabels=new Map(),triggers=new Map(),editorialNodes=new Map();let disposed=false,headingId=null,pruneScheduled=false;
   function scheduleTriggerPrune(){if(pruneScheduled)return;pruneScheduled=true;queueMicrotask(()=>{pruneScheduled=false;if(disposed)return;for(const trigger of triggers.keys())if(!trigger.isConnected)triggers.delete(trigger);});}
   const label=(node,id,params,scope=labels)=>{scope.set(node,{id,params});node.textContent=t(id,params);return node;};
   const uiNode=(tag,cls,id,params,scope=labels)=>label(node(tag,cls),id,params,scope);
@@ -32,15 +33,16 @@ export function mountLibraryBookActions({api,getSession,getBooks,getOwner,getRev
   const message=(text,error=false)=>{statusMessage.clear();status.textContent=text;status.classList.toggle('error',error);};
   const notice=(id,params,error=false)=>statusMessage.set(id,params,error);
   function closeMenu(){menuSequence++;menuControl.close();}
-  function clear(){giftComposer?.clear();sequence++;menuSequence++;menuControl.close({focus:false});menuControl.setTrigger(null);if(dialog.open)dialog.close();body.replaceChildren();menu.replaceChildren();selected=null;business=null;headingId=null;labels.clear();menuLabels.clear();triggers.clear();message('');}
-  function show(book,text,kind=null){opener=book&&menuControl.trigger?.isConnected?menuControl.trigger:document.activeElement;closeMenu();sequence++;selected=book;business=kind;headingId=text&&typeof text==='object'?text.id:null;heading.textContent=headingId?t(headingId):text;body.replaceChildren();labels.clear();message('');if(!dialog.open)dialog.showModal();return sequence;}
-  close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const closed=business;sequence++;body.replaceChildren();message('');business=null;headingId=null;labels.clear();if(!disposed&&opener?.isConnected)opener.focus();if(!disposed&&closed)onClose(closed,'user');});
+  function clear(){giftComposer?.clear();sequence++;menuSequence++;menuControl.close({focus:false});menuControl.setTrigger(null);if(dialog.open)dialog.close();body.replaceChildren();menu.replaceChildren();selected=null;business=null;headingId=null;labels.clear();editorialNodes.clear();menuLabels.clear();triggers.clear();message('');}
+  function show(book,text,kind=null){opener=book&&menuControl.trigger?.isConnected?menuControl.trigger:document.activeElement;closeMenu();sequence++;selected=book;business=kind;headingId=text&&typeof text==='object'?text.id:null;heading.textContent=headingId?t(headingId):text;body.replaceChildren();labels.clear();editorialNodes.clear();message('');if(!dialog.open)dialog.showModal();return sequence;}
+  close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const closed=business;sequence++;body.replaceChildren();message('');business=null;headingId=null;labels.clear();editorialNodes.clear();if(!disposed&&opener?.isConnected)opener.focus();if(!disposed&&closed)onClose(closed,'user');});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   menu.addEventListener('keydown',event=>{const items=[...menu.querySelectorAll('[role=menuitem]:not(:disabled)')],index=items.indexOf(document.activeElement);let next;if(event.key==='ArrowDown')next=(index+1)%items.length;else if(event.key==='ArrowUp')next=(index+items.length-1)%items.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=items.length-1;else if(event.key==='Escape'){event.preventDefault();closeMenu();return;}else return;event.preventDefault();items[next]?.focus();});
   function authenticated(){if(disposed)return false;if(getSession()?.user)return true;closeMenu();if(dialog.open)dialog.close();openAuth();return false;}
   function cover(book,cls='action-book-cover'){const c=node('div',cls);c.setAttribute('aria-hidden','true');paintBookCover(c,book);return c;}
   function bookInfo(book){
-    const ticket=show(book,{id:'book.info'},'info'),owner=getOwner(),description=book.description?node('p','',book.description):uiNode('p','','book.description.empty'),provenance=node('p','action-scope');provenance.hidden=true;const info=node('div','action-book-information'),copy=node('div');copy.append(paintBookIdentity(node('h3'),book));if(book.author)copy.append(paintBookIdentity(node('p','action-author'),book,'author'));if(book.title?.en&&book.title.en!==book.title.zh)copy.append(node('p','action-original',book.title.en));if(book.visibility==='public'&&book.author)copy.append(node('p','action-original',book.author));copy.append(description,provenance,uiNode('p','action-scope',book.visibility==='public'?'book.public':'book.private'));
+    const ticket=show(book,{id:'book.info'},'info'),owner=getOwner(),presentation=bookPresentation(book,getUiLocale()),description=presentation.description?node('p','',presentation.description):uiNode('p','','book.description.empty'),provenance=node('p','action-scope');provenance.hidden=true;const info=node('div','action-book-information'),copy=node('div');copy.append(paintBookIdentity(node('h3'),book));if(book.author)copy.append(paintBookIdentity(node('p','action-author'),book,'author'));if(presentation.originalTitle)copy.append(node('p','action-original',presentation.originalTitle));copy.append(description,provenance,uiNode('p','action-scope',book.visibility==='public'?'book.public':'book.private'));
+    if(book.description)editorialNodes.set(description,()=>bookPresentation(book,getUiLocale()).description);
     if(book.source?.url){try{const url=new URL(book.source.url);if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password){const link=uiNode('a','text-link','book.source');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';copy.append(link);}}catch{}}
     if(book.visibility==='private'){const review=uiNode('a','text-link','book.review');review.href=uiHref('/source-review?book='+encodeURIComponent(book.bookId));review.dataset.uiOwnedHref='/source-review?book='+encodeURIComponent(book.bookId);copy.append(review);}
     info.append(cover(book),copy);body.append(info);
@@ -99,6 +101,7 @@ export function mountLibraryBookActions({api,getSession,getBooks,getOwner,getRev
     if(disposed)return;menu.setAttribute('lang',getUiLocale());dialog.setAttribute('lang',getUiLocale());menu.setAttribute('aria-label',t('book.actions'));close.setAttribute('aria-label',t('book.actions.close'));
     if(headingId)heading.textContent=t(headingId);
     for(const scope of [menuLabels,labels])for(const [node,{id,params}]of scope)node.textContent=t(id,params);
+    for(const [node,render]of editorialNodes){if(!node.isConnected){editorialNodes.delete(node);continue;}node.textContent=render();}
     for(const [trigger,{book}]of triggers){if(!trigger.isConnected){triggers.delete(trigger);continue;}trigger.setAttribute('aria-label',t('book.more',{title:title(book)}));}
     for(const link of body.querySelectorAll('[data-ui-owned-href]'))link.href=uiHref(link.dataset.uiOwnedHref);
     statusMessage.refresh();

@@ -1,6 +1,7 @@
 import {getUiLinkLocale,t,getUiLocale,uiReady,onUiLocaleChange,createUiLabels,createUiMessage} from './ui-locale.mjs';
 import {createIntroductionController} from './book-introduction-controller.mjs';
 import {introductionFor} from './book-introduction.mjs';
+import {bookPresentation} from './book-presentation.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {capturePersonReturn,personHref} from './person-return.mjs';
 import {personCopy} from './people-copy.mjs';
@@ -29,9 +30,10 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
   const renderAuthor=(book=authorBook)=>{if(disposed)return;authorBook=book;authorEntry.replaceChildren();const current=authorBook,mapping=authorMap[current?.bookId]||((String(current?.author||'').toLowerCase().replace(/[^a-z]/g,'')==='jamespcarse'||String(current?.author||'').toLowerCase().replace(/[^a-z]/g,'')==='jamescarse')?{personId:'james-p-carse',...(/finite.*infinite|有限.*无限/i.test(JSON.stringify(current?.title||''))?{workId:'carse-finite-infinite'}:{})}:null),entry=make('a','',personCopy(getUiLocale(),mapping?'authorProfile':'browseAuthors'));entry.href=mapping?personHref({...mapping,locale:getUiLocale()}):'/people?ui='+getUiLocale();if(mapping){const context=make('a','',personCopy(getUiLocale(),'context'));context.href=entry.href;for(const link of [entry,context])link.addEventListener('click',event=>{if(event.button>0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;const reader=getReader(),anchor=reader?.getAnchor?.()?.passageId,selected=reader?.isSelectionActive?.()?reader.getSelectedId?.():null;let storage=null;try{storage=document.defaultView.sessionStorage;}catch{}capturePersonReturn({storage,owner:session?.user?.id||'guest',bookId:current.bookId,personId:mapping.personId,passageId:selected||anchor||null,contentVersion:current.contentVersion||null,locale:getUiLocale()});});authorEntry.append(entry,context);}else{entry.addEventListener('click',event=>{if(!current||event.button>0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;const reader=getReader();let storage=null;try{storage=document.defaultView.sessionStorage;}catch{}capturePersonReturn({storage,owner:session?.user?.id||'guest',bookId:current.bookId,passageId:reader?.getAnchor?.()?.passageId||null,contentVersion:current.contentVersion||null,personId:'pending-author',searchQuery:String(current.author||'').slice(0,500),locale:getUiLocale()});});authorEntry.append(entry);}};
   const signedIn=!!(bookId&&session?.user),loginUrl=()=>readerLoginUrl({bookId,ui:getUiLinkLocale()});
   let disposed=false,unsubscribe=()=>{},sequence=0,activeBookId=null,activeVersion=null,composer=null,giftModule=null,openingTicket=null;
-  const labels=createUiLabels(),descriptionLabels=createUiLabels(),dialogLabels=createUiLabels();let descriptionFallback=false,loginPath=null;
+  const labels=createUiLabels(),descriptionLabels=createUiLabels(),dialogLabels=createUiLabels();let descriptionFallback=false,descriptionView=null,loginPath=null;
   const text=(n,key,params)=>labels.text(n,'bookActions.'+key,params);
-  const relabel=()=>{if(disposed)return;renderAuthor();labels.refresh();descriptionLabels.refresh();dialogLabels.refresh();if(descriptionFallback)$('book-info-description').setAttribute('lang',getUiLocale());if(loginPath)login.href=readerLoginUrl({bookId:loginPath,ui:getUiLinkLocale()});statusMessage.refresh();giftMessage.refresh();};
+  function paintDescription(){if(!descriptionView)return;const {book,source,text}=descriptionView,value=source==='provided'&&text===book.description?bookPresentation(book,getUiLocale()).description:text,node=$('book-info-description');if(node.textContent!==value)node.textContent=value;node.setAttribute('lang',value!==text?getUiLocale():'und');}
+  const relabel=()=>{if(disposed)return;renderAuthor();labels.refresh();descriptionLabels.refresh();paintDescription();dialogLabels.refresh();if(descriptionFallback)$('book-info-description').setAttribute('lang',getUiLocale());if(loginPath)login.href=readerLoginUrl({bookId:loginPath,ui:getUiLinkLocale()});statusMessage.refresh();giftMessage.refresh();};
   let offLocale=()=>{};
   // Terminal disposal makes every action, render and asynchronous handler
   // inert: a captured stale control can never call the API or re-enable a
@@ -43,7 +45,8 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
     const display=value||{...introductionFor(book),introduction:book.introduction||null,phase:'idle',available:null};
     const working=['generating','loading'].includes(display.phase),failed=display.phase==='error',missing=display.source==='missing';
     descriptionLabels.clear();descriptionFallback=!display.text&&!working&&!failed;
-    const description=$('book-info-description');if(display.text){if(description.textContent!==display.text)description.textContent=display.text;description.setAttribute('lang','und');}else if(descriptionFallback){descriptionLabels.text(description,'bookActions.missing');description.setAttribute('lang',getUiLocale());}else description.textContent='';
+    descriptionView=display.text?{book,source:display.source,text:display.text}:null;
+    const description=$('book-info-description');if(display.text)paintDescription();else if(descriptionFallback){descriptionLabels.text(description,'bookActions.missing');description.setAttribute('lang',getUiLocale());}else description.textContent='';
     description.hidden=!display.text&&!descriptionFallback;
     const region=$('book-info');if(region){region.dataset.introductionState=working?'loading':failed?'error':display.text?'ready':'empty';}
     description.setAttribute('aria-busy',String(working));
@@ -106,7 +109,7 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
   // clear() is ordinary owner reset; dispose() additionally unsubscribes,
   // detaches listeners and disables this enhancement's controls before an
   // owner/session leave so stale private UI cannot be touched afterwards.
-  const cancel=()=>{sequence++;intro.close();if(dialog.open)dialog.close();composer?.clear();labels.clear();descriptionLabels.clear();dialogLabels.clear();descriptionFallback=false;loginPath=null;statusMessage.clear();giftMessage.clear();$('book-info-description').textContent='';note.textContent='';};
+  const cancel=()=>{sequence++;intro.close();if(dialog.open)dialog.close();composer?.clear();labels.clear();descriptionLabels.clear();dialogLabels.clear();descriptionFallback=false;descriptionView=null;loginPath=null;statusMessage.clear();giftMessage.clear();$('book-info-description').textContent='';note.textContent='';};
   const dispose=()=>{
     if(disposed)return;
     disposed=true;

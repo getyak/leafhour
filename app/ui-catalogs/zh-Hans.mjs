@@ -869,6 +869,8 @@ export default Object.freeze({
   "parallel.hide": "收起译文",
   "parallel.show": "查看译文",
   "parallel.example": "意译 · 示例",
+  "parallel.preview.source": "Who in the world am I?",
+  "parallel.preview.translation": "我究竟是谁？",
   "parallel.style.plain.name": "素面对照",
   "parallel.style.muted.name": "译文淡化",
   "parallel.style.quote.name": "引用侧线",
