@@ -10,6 +10,8 @@ export default Object.freeze({
 "guide.unknown":"前導結果待確認，沒有重新生成。可以稍後查看已有結果。",
 "guide.retry":"重試準備前導",
 "guide.check":"查看已有結果",
+"guide.consentRequired":"允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+"guide.allowAndPrepare":"允許 AI 並準備前導",
 
   "reader.settings.text": "文字",
   "reader.settings.details": "更多排版",
@@ -2004,6 +2006,8 @@ export default Object.freeze({
   "audio.speed": "播放速度",
   "audio.question": "請結合原文解釋我剛聽到的這一小段，保留作者的重要限定。\n\n聽讀內容（AI 講解或朗讀）：\n{transcript}\n\n原文定位：\n{sources}",
   "audio.pending": "正在準備這一段聲音，可以繼續閱讀。",
+  "audio.queued": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+  "audio.nextPreparationFailed": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
   "audio.clipNotReady": "這一段聲音尚未準備好。",
   "audio.frontMatter": "書前說明",
   "audio.estimateDisclaimer": "{estimate}。僅為估算，以實際用量為準。",

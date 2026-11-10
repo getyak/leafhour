@@ -178,8 +178,21 @@ import LeafhourCore
         let content = NativeShareContent(title: "A quiet conversation", author: "", text: "The selected passage", attribution: "AI 回答", location: "", url: URL(string: "https://leafhour.com"), contextBefore: "An earlier question", contextAfter: "The next thought")
         let page = try XCTUnwrap(NativeShareCardRenderer.pages(content, format: .portrait).first)
         XCTAssertEqual(page.text, content.text)
-        XCTAssertTrue(content.plainText.contains("前文\nAn earlier question"))
-        XCTAssertTrue(content.plainText.contains("后文\nThe next thought"))
+        let previousLanguage = UserDefaults.standard.string(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { InterfaceLanguage.saveSelection(previousLanguage) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for (language, before, after) in [
+            (InterfaceLanguage.chinese, "前文", "后文"),
+            (.english, "Before", "After"),
+            (.japanese, "前の文脈", "後の文脈")
+        ] {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            XCTAssertTrue(content.plainText.contains(before + "\nAn earlier question"), language.rawValue)
+            XCTAssertTrue(content.plainText.contains(after + "\nThe next thought"), language.rawValue)
+            XCTAssertTrue(content.plainText.contains(content.text), language.rawValue)
+        }
         XCTAssertFalse(content.plainText.contains("https://"))
         XCTAssertTrue(try decodedLinks(in: page.image).isEmpty)
         for style in NativeShareCardStyle.allCases {
@@ -217,13 +230,25 @@ import LeafhourCore
     func testASelectedDraftCannotInheritTheReviewStatusOfANewerTranslation() {
         let quote = SelectedQuote(anchor: ReadingAnchor(chapterID: "chapter", passageID: "passage"), text: "旧稿 👨‍👩‍👧‍👦", sourceText: "Source paragraph", origin: "translation", variant: "literal", translationOffset: 2)
         let draft = ReadingTranslation(original: "Source paragraph", literal: "前文旧稿 👨‍👩‍👧‍👦后文", literalStatus: "draft")
-        XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: draft), "直译 · 草稿")
         let newer = ReadingTranslation(original: "Source paragraph", literal: "前文新修订文字后文", literalStatus: "reviewed")
-        XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: newer), "直译 · 未核对")
         let reviewed = ReadingTranslation(original: "Source paragraph", literal: "前文旧稿 👨‍👩‍👧‍👦后文", literalStatus: "reviewed")
-        XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: reviewed), "直译")
         let changedSource = ReadingTranslation(original: "A different source", literal: "前文旧稿 👨‍👩‍👧‍👦后文", literalStatus: "reviewed")
-        XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: changedSource), "直译 · 未核对")
+        let previousLanguage = UserDefaults.standard.string(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { InterfaceLanguage.saveSelection(previousLanguage) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for (language, literal, draftSuffix, unverifiedSuffix) in [
+            (InterfaceLanguage.chinese, "直译", " · 草稿", " · 未核对"),
+            (.english, "Literal", " · draft", " · unverified"),
+            (.japanese, "直訳", "・下書き", "・未確認")
+        ] {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: draft), literal + draftSuffix, language.rawValue)
+            XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: newer), literal + unverifiedSuffix, language.rawValue)
+            XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: reviewed), literal, language.rawValue)
+            XCTAssertEqual(NativeShareContent.attribution(quote: quote, cached: changedSource), literal + unverifiedSuffix, language.rawValue)
+        }
     }
 
     func testAFilePreparationFailureCanRetryWithoutExportingReadyPayloadsAgain() async throws {

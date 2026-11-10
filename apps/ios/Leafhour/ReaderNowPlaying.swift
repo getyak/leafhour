@@ -113,6 +113,7 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
             phase: snapshot.isPlaying ? .playing : snapshot.isPreparing ? .preparing : .paused,
             speed: ReaderPreferences.normalizedSpeechSpeed(snapshot.playbackRate))
         state.passageProgress = snapshot.passageProgress
+        state.interfaceLanguage = InterfaceLanguage.current().rawValue
         state.elapsedOutputSeconds = outputClock.elapsedSeconds
         state.outputTimerStartDate = outputClock.timerStartDate
         activities?.publish(sessionID: candidate.uuidString, state: state)

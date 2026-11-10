@@ -3,13 +3,15 @@ import UIKit
 
 /// Reading controls only. The reader owns navigation, speech and its idle clock.
 struct ReaderBottomBar: View {
+    @Environment(\.locale) private var interfaceLocale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     enum Mode { case reading, listening }
 
     var paper: Color = .readingPaper
     let mode: Mode
     var framed = true
     let chapterAccessibilityValue: String
-    var listeningAccessibilityHint = "打开听书控制，点击播放后才开始。"
+    var listeningAccessibilityHint = L("打开听书控制，点击播放后才开始。")
     let onContents: () -> Void
     let onRead: () -> Void
     let onListen: () -> Void
@@ -38,6 +40,7 @@ struct ReaderBottomBar: View {
     @State private var pressedControls: Set<Control> = []
 
     var body: some View {
+        let _ = interfaceLocale
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 contentsButton(expanded: false)
@@ -67,15 +70,15 @@ struct ReaderBottomBar: View {
     }
 
     private func contentsButton(expanded: Bool, fillsWidth: Bool = false) -> some View {
-        iconButton("目录", symbol: "list.bullet", control: .contents, expanded: expanded, fillsWidth: fillsWidth, action: onContents)
+        iconButton(L("目录"), symbol: "list.bullet", control: .contents, expanded: expanded, fillsWidth: fillsWidth, action: onContents)
             .accessibilityValue(chapterAccessibilityValue)
-            .accessibilityHint("打开目录与阅读进度")
+            .accessibilityHint(L("打开目录与阅读进度"))
             .accessibilityHidden(!controlsVisible)
     }
 
     private func appearanceButton(expanded: Bool, fillsWidth: Bool = false) -> some View {
-        iconButton("外观", symbol: "circle.lefthalf.filled", control: .appearance, expanded: expanded, fillsWidth: fillsWidth, action: onAppearance)
-            .accessibilityHint("选择阅读纸面与夜读外观")
+        iconButton(L("外观"), symbol: "circle.lefthalf.filled", control: .appearance, expanded: expanded, fillsWidth: fillsWidth, action: onAppearance)
+            .accessibilityHint(L("选择阅读纸面与夜读外观"))
             .accessibilityHidden(!controlsVisible)
     }
 
@@ -103,7 +106,7 @@ struct ReaderBottomBar: View {
             HStack(spacing: 12) {
                 Text("Aa").font(.system(.body, design: .serif).weight(.semibold))
                 if expanded {
-                    Text("排版").font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                    Text(L("排版")).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .foregroundStyle(Color.primary)
@@ -113,18 +116,18 @@ struct ReaderBottomBar: View {
         }
         .buttonStyle(ReaderBottomBarPressStyle { setPressed($0, control: .typography) })
         .focused($focusedControl, equals: .typography)
-        .accessibilityLabel("阅读设置")
-        .accessibilityHint("调整字号与行间距")
+        .accessibilityLabel(L("阅读设置"))
+        .accessibilityHint(L("调整字号与行间距"))
         .accessibilityIdentifier(Control.typography.identifier)
         .accessibilityHidden(!controlsVisible)
     }
 
     private func readingModes(expanded: Bool) -> some View {
         HStack(spacing: 2) {
-            modeButton("阅读", control: .read, selected: mode == .reading, expanded: expanded, action: onRead)
-                .accessibilityHint("继续看书，暂停当前朗读并保留听书位置")
+            modeButton(L("阅读"), control: .read, selected: mode == .reading, expanded: expanded, action: onRead)
+                .accessibilityHint(L("继续看书，暂停当前朗读并保留听书位置"))
                 .accessibilityHidden(!controlsVisible)
-            modeButton("听书", control: .listen, selected: mode == .listening, expanded: expanded, action: onListen)
+            modeButton(L("听书"), control: .listen, selected: mode == .listening, expanded: expanded, action: onListen)
                 .accessibilityHint(listeningAccessibilityHint)
                 .accessibilityHidden(!controlsVisible)
         }
@@ -133,7 +136,14 @@ struct ReaderBottomBar: View {
 
     private func modeButton(_ title: String, control: Control, selected: Bool, expanded: Bool, action: @escaping () -> Void) -> some View {
         Button { perform(action, control: control) } label: {
-            Text(title).font(.subheadline.weight(.semibold))
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: control == .read ? "book" : "headphones")
+                        .font(.system(size: iconSize, weight: .semibold))
+                } else {
+                    Text(title).font(.subheadline.weight(.semibold))
+                }
+            }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
                 .frame(minWidth: 50, maxWidth: expanded ? .infinity : nil, minHeight: 44)

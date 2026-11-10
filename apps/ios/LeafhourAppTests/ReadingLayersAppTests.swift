@@ -129,6 +129,12 @@ final class ReadingLayersAppTests: XCTestCase {
     }
 
     func testMissingTranslationDoesNotRevealOrQuoteOriginalWithoutExplicitAction() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await fixture(), passage = try XCTUnwrap(session.chapter.passages.first)
         var preferences = session.state.preferences; preferences.viewMode = .translation
         session.changePreferences(preferences)
@@ -195,6 +201,12 @@ final class ReadingLayersAppTests: XCTestCase {
         XCTAssertFalse(view.text.contains("已校订"))
     }
     func testTranslationParagraphMenuRevealsOnlyItsSourceAndHasNoTranslateAction() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let session = try await fixture(), passage = try XCTUnwrap(session.chapter.passages.first)
         session.updateTranslations([passage.id: ReadingTranslation(original: passage.text, literal: "Only this translated paragraph.")])
         var preferences = session.state.preferences; preferences.viewMode = .translation; session.changePreferences(preferences)

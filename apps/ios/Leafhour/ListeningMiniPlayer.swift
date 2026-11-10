@@ -10,6 +10,7 @@ extension EnvironmentValues {
 }
 
 struct ListeningMiniPlayer: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var playback: ListeningPlayback
     let open: () -> Void
     let contents: () -> Void
@@ -20,6 +21,7 @@ struct ListeningMiniPlayer: View {
 
     private var compact: Bool { playback.collapsed || keyboardVisible }
     var body: some View {
+        let _ = interfaceLocale
         if let session = playback.session, let speech = playback.speech {
             HStack(spacing: 4) {
                 Button(action: open) {
@@ -27,7 +29,7 @@ struct ListeningMiniPlayer: View {
                         cover(speech)
                         if !compact {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(session.book.title).font(.subheadline.weight(.medium)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                                Text(session.displayTitle).font(.subheadline.weight(.medium)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                                 Text(status(session, speech)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,26 +37,26 @@ struct ListeningMiniPlayer: View {
                     }.padding(.leading, 8).padding(.vertical, 8).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("打开听书，" + session.book.title)
+                .accessibilityLabel(L("打开听书，") + session.displayTitle)
                 .accessibilityIdentifier("listening-mini-open")
                 Button(action: toggle) {
                     Image(systemName: speech.playing ? "pause.fill" : "play.fill")
                         .font(.system(size: 18, weight: .semibold)).frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain)
-                    .accessibilityLabel(speech.playing ? "暂停听书" : "继续听")
+                    .accessibilityLabel(speech.playing ? L("暂停听书") : L("继续听"))
                     .accessibilityIdentifier("listening-mini-play")
                 if !compact && !typeSize.isAccessibilitySize {
                     Button(action: contents) {
                         Image(systemName: "list.bullet").frame(width: 44, height: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("听书目录").accessibilityIdentifier("listening-mini-contents")
+                    }.buttonStyle(.plain).accessibilityLabel(L("听书目录")).accessibilityIdentifier("listening-mini-contents")
                 }
                 if !keyboardVisible {
                     Button { playback.collapsed.toggle() } label: {
                         Image(systemName: compact ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
                             .font(.system(size: 13)).frame(width: 44, height: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain)
-                        .accessibilityLabel(compact ? "展开播放条" : "收成小胶囊")
+                        .accessibilityLabel(compact ? L("展开播放条") : L("收成小胶囊"))
                         .accessibilityIdentifier("listening-mini-collapse")
                 }
             }
@@ -69,7 +71,7 @@ struct ListeningMiniPlayer: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.vertical, 6)
             .contextMenu {
-                Button("结束听书", systemImage: "stop.fill") { playback.stop() }
+                Button(L("结束听书"), systemImage: "stop.fill") { playback.stop() }
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(compact ? "listening-mini-capsule" : "listening-mini-bar")
@@ -86,8 +88,8 @@ struct ListeningMiniPlayer: View {
         if let error = speech.message { return error }
         if let notice = playback.notice { return notice }
         let chapterID = speech.chapterID ?? session.state.listeningPosition?.chapterID
-        let chapter = chapterID.flatMap { id in session.book.chapters.first { $0.id == id }?.title } ?? session.chapter.title
-        let state = speech.playing ? (speech.isOutputPlaying ? "正在听" : "准备声音…") : "继续听"
+        let chapter = session.displayChapterTitle(chapterID.flatMap { id in session.book.chapters.first { $0.id == id } } ?? session.chapter)
+        let state = speech.playing ? (speech.isOutputPlaying ? L("正在听") : L("准备声音…")) : L("继续听")
         return chapter + " · " + state
     }
 }

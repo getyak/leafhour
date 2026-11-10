@@ -23,7 +23,7 @@ extension ASWebAuthenticationSession: NativeAuthenticationSession { }
     func setAnchor(_ window: UIWindow?) { anchor = window }
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { anchor ?? ASPresentationAnchor() }
     func authenticate(_ flow: NativeOAuthFlow) async throws -> URL {
-        guard operation == nil, anchor != nil, flow.expiresAt > Date() else { throw LibraryError.invalid("请回到账号页后重新打开登录窗口。") }
+        guard operation == nil, anchor != nil, flow.expiresAt > Date() else { throw LibraryError.invalid(L("请回到账号页后重新打开登录窗口。")) }
         let marker = UUID(); operation = marker; expiry = flow.expiresAt
         expiryTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(max(0, flow.expiresAt.timeIntervalSinceNow))) }
@@ -47,7 +47,7 @@ extension ASWebAuthenticationSession: NativeAuthenticationSession { }
                     browser = value
                 }
                 session = browser
-                if !browser.start() { finish(marker, url: nil, error: LibraryError.invalid("暂时无法打开系统登录窗口，请稍后重试。")) }
+                if !browser.start() { finish(marker, url: nil, error: LibraryError.invalid(L("暂时无法打开系统登录窗口，请稍后重试。"))) }
             }
         } onCancel: { Task { @MainActor [weak self] in self?.cancel() } }
     }
@@ -57,17 +57,17 @@ extension ASWebAuthenticationSession: NativeAuthenticationSession { }
         operation = nil; continuation = nil; session = nil; expiry = nil; expiryTask?.cancel(); expiryTask = nil
         browser?.cancel(); pending?.resume(throwing: error)
     }
-    func checkExpiry(now: Date = Date()) { if let expiry, expiry <= now { terminate(LibraryError.invalid("这次登录已过期，请重新开始。")) } }
+    func checkExpiry(now: Date = Date()) { if let expiry, expiry <= now { terminate(LibraryError.invalid(L("这次登录已过期，请重新开始。"))) } }
     private func finish(_ marker: UUID, url: URL?, error: Error?) {
         guard operation == marker, let pending = continuation else { return }
         let expired = (expiry ?? .distantPast) <= Date()
         operation = nil; continuation = nil; session = nil; expiry = nil; expiryTask?.cancel(); expiryTask = nil
-        if expired { pending.resume(throwing: LibraryError.invalid("这次登录已过期，请重新开始。")) }
+        if expired { pending.resume(throwing: LibraryError.invalid(L("这次登录已过期，请重新开始。"))) }
         else if let error {
             if (error as NSError).domain == ASWebAuthenticationSessionErrorDomain && (error as NSError).code == ASWebAuthenticationSessionError.canceledLogin.rawValue { pending.resume(throwing: CancellationError()) }
-            else { pending.resume(throwing: LibraryError.invalid("系统登录暂时无法完成，请稍后重试。")) }
+            else { pending.resume(throwing: LibraryError.invalid(L("系统登录暂时无法完成，请稍后重试。"))) }
         } else if let url { pending.resume(returning: url) }
-        else { pending.resume(throwing: LibraryError.invalid("登录回程无法安全核对，请重新开始。")) }
+        else { pending.resume(throwing: LibraryError.invalid(L("登录回程无法安全核对，请重新开始。"))) }
     }
 }
 

@@ -1,0 +1,2083 @@
+[
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "81729d4d955783288617551c4336de07fb0c83a43578d489de4eb744dcf358a4",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "21aff9681bf45f93644739521625953ca48582c9c42d7a4cdf2895b772729bc6",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "3f8bfcadffc75417cd0324f69975123d947f55f3328175ddfa671b0805544f2e",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "8ae90c281ebfda9d703ce6823f3f0b6e28f746cce506ef2316d3bd5bf27292de",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "86d620dea19044d12987e1bb97fe2e22bf30ef28f80bb8f2fb85c83a256c4c1d",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "ee9f6237c50d7630f9f6736124479eb2854c9f78d6823a8c2f7a3a3e7f9de881",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "75e5810de53f60f73c3cb1ee1709abfd0c3e7288a0be5962f23790efa2b93962",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The two first-chapter labels still describe an explicit account preference that defaults off, applies to newly published private imports and leaves source reading available. The changed reader-audio owner now presents queued foreground playback and honors the edition retry deadline; this does not change the separate future-upload checkbox, admission or speech permission. The portal change adds only the exact public privacy-contract asset mapping. Retain all four existing locale values.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The checkbox starts disabled and unchecked, loads the confirmed account boolean and restores its confirmed value after a failed save.",
+      "The account preference defaults false; publication captures only eligible new private-book first-chapter intents. Later list/open repair uses captured intents and never arms an unmarked old book.",
+      "The portal checks current speech consent before capture/handoff; the checkbox does not bypass AI privacy grants.",
+      "Queued foreground playback uses retryAt to delay reads and continuation preparation; pause cancels owned work and a requested resume preserves the remaining deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "3d985f62afb6cf131114d712388caa7bcc717158c23b7284e571cd0bae055ddb",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "a98c700b795c9c49f2f601c13f252aa43236ffaf964fc76f99899e94f0c3f5df",
+          "afterSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619"
+        },
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "companion.enable",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートをオンにする",
+    "after": "読書サポートをオンにする",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese action names the explicit reading-support toggle. Suppressing consent dialogs for automatic message requests does not enable support or grant AI access through this label; the deliberate toggle remains the action owner.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "ba42362034660b8f0a2fe35bf23735a08884da1dfa980dbb8225339c344bf049",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 38,
+          "column": 53
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 45,
+          "column": 39
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 55,
+          "column": 190
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.disable",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートをオフにする",
+    "after": "読書サポートをオフにする",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese action names disabling reading support. The inspected owner still stops local presentation immediately and keeps an unconfirmed-stop recovery state when the server write cannot be confirmed; this renewal does not assert a successful durable stop.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f1cc2ffd620c72e3b89c4e790135ae1389ac3d35f8164715fbebca480b1494a1",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 55,
+          "column": 170
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.bubble",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "リスからのメッセージ",
+    "after": "リスからのメッセージ",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese accessible label identifies a squirrel message only. Automatic consent refusal creates no completed turn or bubble; only a completed current-owner companion answer reaches this surface.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "8e10f3dd307293f55270aca849a5f49cdcf9623fa6180d6fd2c38fdf0ac52a9b",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 42,
+          "column": 113
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 47,
+          "column": 154
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.unread",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "リスからのメッセージがあります。読書の対話で確認できます。",
+    "after": "リスからのメッセージがあります。読書の対話で確認できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese live-region message is emitted only after a completed current-owner companion answer marks unread. Automatic consent refusal is caught without marking a new message or opening a consent dialog.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "285d4babf4ea1c1e8064a2c0b857eba174d04cd60554b9737475032c252500f1",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 47,
+          "column": 261
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 61,
+          "column": 115
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.continue",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "リスと続きを話す：{summary}",
+    "after": "リスと続きを話す：{summary}",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese accessible action opens the existing reading conversation for the completed squirrel turn and retains the exact summary placeholder. Suppressed background consent prompts do not change the turn, account or book target.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "45e009235e7f37b23147b7cdfdb3f1b8c57e25f1f95ee03bea4adb7ce3cd908d",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 47,
+          "column": 341
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 107,
+          "column": 111
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.enableFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートをオンにできませんでした。しばらくしてから再試行してください。",
+    "after": "読書サポートをオンにできませんでした。しばらくしてから再試行してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese failure text is limited to an unsuccessful explicit enable operation and leaves a retry available. The new quiet automatic-message refusal does not enter this configure failure branch.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "fc642f1d72b36f438da2fbef32b19eb69be8d77e3050b65cbe162376cd52bc9b",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 74,
+          "column": 73
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.settingsFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートの設定を読み込めませんでした。あとでオンにする操作を再試行できます。",
+    "after": "読書サポートの設定を読み込めませんでした。あとでオンにする操作を再試行できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The unchanged Japanese message still describes an unreadable initial companion setting and suggests a later explicit enable attempt. The automatic-message consent change does not turn a missing settings read into a successful saved preference.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The only changed companion call passes promptConsent:false for automatic messages. Explicit companion enable/disable continues through the existing user-action request path.",
+      "The reader transport removes the internal promptConsent flag before fetch and skips the scoped consent dialog for automatic requests. A refused automatic message is not shown as a successful reply.",
+      "The existing bounded foreground eligibility, blocked-input checks, saved preference, stop confirmation, unread message and open-conversation behavior remain in the inspected owner."
+    ],
+    "contextChange": {
+      "predecessorSha256": "60ee635c5b4a2a0b45cf8c3ff501d14582348ef683dabb0696f402300e1d5258",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 80,
+          "column": 41
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-companion.mjs",
+          "beforeSha256": "2c06502d58b803af74f085f357657cf53c3c1220979a4cd3f744d6e8b0c8c564",
+          "afterSha256": "ae794173f29a4ef750f397162094b04fd403166d8874985bec4fa00785d9c9f1"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/account-privacy.mjs",
+          "sha256": "acb35a03aaf1ed8e0ebf006e84082eef0b060c576e11c6ecdbce415856247059"
+        },
+        {
+          "file": "app/privacy-contract.mjs",
+          "sha256": "e57db6f885c86a5b0493a8229ae0ec7094eb9c465e433c050e0dd089941d1ae1"
+        },
+        {
+          "file": "app/reader-api.mjs",
+          "sha256": "c5f3ca342b55f9f794812cc9f1ab45cc308f86f4a8efb41cb382e466436271ce"
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "sha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311"
+        }
+      ]
+    },
+    "scope": "GET-486 source-context renewal only; exact existing wording and predecessor retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This status explains the missing permission and explicitly preserves ordinary reading. It describes the current server refusal without claiming that generation was sent, saved or completed. The four locale conditions retain that permission is required only to prepare this optional guide.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This status explains the missing permission and explicitly preserves ordinary reading. It describes the current server refusal without claiming that generation was sent, saved or completed. The four locale conditions retain that permission is required only to prepare this optional guide.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This status explains the missing permission and explicitly preserves ordinary reading. It describes the current server refusal without claiming that generation was sent, saved or completed. The four locale conditions retain that permission is required only to prepare this optional guide.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This status explains the missing permission and explicitly preserves ordinary reading. It describes the current server refusal without claiming that generation was sent, saved or completed. The four locale conditions retain that permission is required only to prepare this optional guide.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Allow AI and prepare guide",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The action names the requested permission and preparation together. Selecting it opens the existing scoped permission flow before generation can proceed; it does not silently grant permission. A decline, account change or failed save keeps the guide unavailable while the book remains readable.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "允许 AI 并准备前导",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The action names the requested permission and preparation together. Selecting it opens the existing scoped permission flow before generation can proceed; it does not silently grant permission. A decline, account change or failed save keeps the guide unavailable while the book remains readable.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "允許 AI 並準備前導",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The action names the requested permission and preparation together. Selecting it opens the existing scoped permission flow before generation can proceed; it does not silently grant permission. A decline, account change or failed save keeps the guide unavailable while the book remains readable.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "AI を許可して手引きを準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The action names the requested permission and preparation together. Selecting it opens the existing scoped permission flow before generation can proceed; it does not silently grant permission. A decline, account change or failed save keeps the guide unavailable while the book remains readable.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "Automatic guide view and preparation use promptConsent:false and never interrupt reading with the scoped permission dialog.",
+      "Only a current-revision 428 ai_consent_required readingAI refusal is carried as consent-required; stale/missing-revision or other failures remain unconfirmed.",
+      "The explicit action retries ensure with promptConsent:true. The existing dialog explains the reading service; declining or losing account identity preserves the refusal instead of saving a grant.",
+      "The server exempts read-only view from generation consent, gates ensure/retry and binds the saved AI draft to account, book, source version and locale with opening-sample scope."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The status distinguishes a deferred service queue from active clip preparation or failure. The player keeps its desired listening intent, waits until retryAt and can continue when due; the user can read or pause. It promises no fixed recovery time, completed audio, successful provider request or new permission.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "The server preserves queued/retryAt for a temporary provider refusal rather than marking the work complete.",
+      "The playback controller exposes queued while any active window has a future retryAt, delays refresh and continuation work and rechecks the deadline after a bounded timer.",
+      "Pause cancels owned work; a requested resume waits out a retained future retryAt before preparing. Existing ready clips, position and playback speed remain independent.",
+      "This entry records source meaning only; actual Japanese voice generation and cross-device acceptance are not established by this review."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The status distinguishes a deferred service queue from active clip preparation or failure. The player keeps its desired listening intent, waits until retryAt and can continue when due; the user can read or pause. It promises no fixed recovery time, completed audio, successful provider request or new permission.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "The server preserves queued/retryAt for a temporary provider refusal rather than marking the work complete.",
+      "The playback controller exposes queued while any active window has a future retryAt, delays refresh and continuation work and rechecks the deadline after a bounded timer.",
+      "Pause cancels owned work; a requested resume waits out a retained future retryAt before preparing. Existing ready clips, position and playback speed remain independent.",
+      "This entry records source meaning only; actual Japanese voice generation and cross-device acceptance are not established by this review."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The status distinguishes a deferred service queue from active clip preparation or failure. The player keeps its desired listening intent, waits until retryAt and can continue when due; the user can read or pause. It promises no fixed recovery time, completed audio, successful provider request or new permission.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "The server preserves queued/retryAt for a temporary provider refusal rather than marking the work complete.",
+      "The playback controller exposes queued while any active window has a future retryAt, delays refresh and continuation work and rechecks the deadline after a bounded timer.",
+      "Pause cancels owned work; a requested resume waits out a retained future retryAt before preparing. Existing ready clips, position and playback speed remain independent.",
+      "This entry records source meaning only; actual Japanese voice generation and cross-device acceptance are not established by this review."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The status distinguishes a deferred service queue from active clip preparation or failure. The player keeps its desired listening intent, waits until retryAt and can continue when due; the user can read or pause. It promises no fixed recovery time, completed audio, successful provider request or new permission.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "The server preserves queued/retryAt for a temporary provider refusal rather than marking the work complete.",
+      "The playback controller exposes queued while any active window has a future retryAt, delays refresh and continuation work and rechecks the deadline after a bounded timer.",
+      "Pause cancels owned work; a requested resume waits out a retained future retryAt before preparing. Existing ready clips, position and playback speed remain independent.",
+      "This entry records source meaning only; actual Japanese voice generation and cross-device acceptance are not established by this review."
+    ],
+    "scope": "First agent source-context review of this GET-486 catalogue value; no human-language or browser acceptance.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "after": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "A response failure during submit leaves the import result uncertain. Each unchanged locale asks the reader to reopen and inspect before reimporting, while retaining the backup. The only changed portal bytes add the privacy-contract static asset; the account/book-bound restore path and staged handler are unchanged.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f9bcfbf8019e3686beac89ee7bdc0cf80ad576dba9e165a32cbf184a314cb73c",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "after": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "A response failure during submit leaves the import result uncertain. Each unchanged locale asks the reader to reopen and inspect before reimporting, while retaining the backup. The only changed portal bytes add the privacy-contract static asset; the account/book-bound restore path and staged handler are unchanged.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "829b2eced338d02a3b3577124e1c966f753541b71d5dfb828fa48c50571bb614",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "after": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "A response failure during submit leaves the import result uncertain. Each unchanged locale asks the reader to reopen and inspect before reimporting, while retaining the backup. The only changed portal bytes add the privacy-contract static asset; the account/book-bound restore path and staged handler are unchanged.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "b1760e92b4c841b8dcbd942c637c90ca6b5d7065bae5915b3fd953fec713e2b4",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "after": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "A response failure during submit leaves the import result uncertain. Each unchanged locale asks the reader to reopen and inspect before reimporting, while retaining the backup. The only changed portal bytes add the privacy-contract static asset; the account/book-bound restore path and staged handler are unchanged.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "26ed4f68cc4e94432f4c838c3e559e9d674e70966caba91da053735eb2cf4a92",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "after": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The import request has returned successfully before the refresh stage begins. Each unchanged locale confirms that accepted import but reports failure to reread this page, and asks to reopen with the backup retained. The new fixed privacy-contract asset route changes neither restore acknowledgment nor record reload.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "ee4504de43b859adef786d0cac001162b41366b7d8c6564f859cc9dee61fea92",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "after": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The import request has returned successfully before the refresh stage begins. Each unchanged locale confirms that accepted import but reports failure to reread this page, and asks to reopen with the backup retained. The new fixed privacy-contract asset route changes neither restore acknowledgment nor record reload.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "b471922389d97546c1199c6337a33793c3ef0fef48328747149ca432e9af2866",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "after": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The import request has returned successfully before the refresh stage begins. Each unchanged locale confirms that accepted import but reports failure to reread this page, and asks to reopen with the backup retained. The new fixed privacy-contract asset route changes neither restore acknowledgment nor record reload.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "a64f6cf53f5e91bacf1ab87039fdf4d3777d859e9a473921f15fb040b245d0fe",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "after": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The import request has returned successfully before the refresh stage begins. Each unchanged locale confirms that accepted import but reports failure to reread this page, and asks to reopen with the backup retained. The new fixed privacy-contract asset route changes neither restore acknowledgment nor record reload.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "e3b4416ed54cbf3f0e6e728c28d1351eda87f607958644442cf09c344969b37c",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Reading records imported. Duplicate records aren’t added again.",
+    "after": "Reading records imported. Duplicate records aren’t added again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The success label is reached only after submission and a validated records reread; the merge retains stable record identities and does not append duplicate identities. The new fixed privacy-contract asset route does not change those outcomes, and all four exact locale values remain unchanged.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "0a9163e494be745807cf259ec9fdfcb3930ec7878b5ce0a04444cd5e5ec5e6b1",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "阅读记录已导入，重复记录不会再次添加。",
+    "after": "阅读记录已导入，重复记录不会再次添加。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The success label is reached only after submission and a validated records reread; the merge retains stable record identities and does not append duplicate identities. The new fixed privacy-contract asset route does not change those outcomes, and all four exact locale values remain unchanged.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "bea34dd4cc0de5913b49d8b1ad8a9b67393312c5340a90bfeaa79d2654a2fa2e",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "after": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The success label is reached only after submission and a validated records reread; the merge retains stable record identities and does not append duplicate identities. The new fixed privacy-contract asset route does not change those outcomes, and all four exact locale values remain unchanged.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "93ee7b16d780a4b68cdb98be528bb781eed96e21f4bb94bc868ee323a7efdb2d",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "after": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The success label is reached only after submission and a validated records reread; the merge retains stable record identities and does not append duplicate identities. The new fixed privacy-contract asset route does not change those outcomes, and all four exact locale values remain unchanged.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "341f92702f3d897ab22222e2b6d0080003c0a511e1fee275218a01c878a019f4",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "This backup couldn’t be imported. Check the file and try again.",
+    "after": "This backup couldn’t be imported. Check the file and try again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This label belongs to local file-size or JSON validation failure before submission. It asks the reader to check the backup and retry without claiming the server rolled back a submitted import. The new fixed privacy-contract asset route leaves this stage boundary and all four locale values unchanged.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "43aa200ec7f9c7fc9277b96898f47e00f2dbb428e112680b34110a1d082b81ec",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "这份备份暂时无法导入，请检查文件后重试。",
+    "after": "这份备份暂时无法导入，请检查文件后重试。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This label belongs to local file-size or JSON validation failure before submission. It asks the reader to check the backup and retry without claiming the server rolled back a submitted import. The new fixed privacy-contract asset route leaves this stage boundary and all four locale values unchanged.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "42a96bf5dd64ac0ad4453486a1189e98427cf7116ef0e9660b61024652fbfd85",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "after": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This label belongs to local file-size or JSON validation failure before submission. It asks the reader to check the backup and retry without claiming the server rolled back a submitted import. The new fixed privacy-contract asset route leaves this stage boundary and all four locale values unchanged.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "6c5b632ececec3020b99f8ece7421829a9690c969ab5547a07627b83b27fc567",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "after": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "This label belongs to local file-size or JSON validation failure before submission. It asks the reader to check the backup and retry without claiming the server rolled back a submitted import. The new fixed privacy-contract asset route leaves this stage boundary and all four locale values unchanged.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The only current portal change registers /privacy-contract.mjs against one app file; it introduces no import endpoint or new write.",
+      "The record-import handler distinguishes local validation, submitted request and post-acknowledgment refresh; failures retain the original backup and disable further record persistence until recovery.",
+      "The existing import route validates matching book identity and record-pack kind before restoring into the signed-in account. Current records are reread and merged by stable identity with newer user revisions retained."
+    ],
+    "contextChange": {
+      "predecessorSha256": "80e19597f7acc62bf51f7d5a033f105ac42f0f2e7b0c42979e210865839bcd69",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/portal.mjs",
+          "beforeSha256": "1506991fccd40ca295bf16c72741f21a6a397ed55a11365961986e9f489e9c7a",
+          "afterSha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 source-context renewal for the exact portal static-asset mapping; existing import wording retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  }
+]

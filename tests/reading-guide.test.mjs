@@ -203,3 +203,36 @@ test('pre-aborted and late-aborted selector calls preserve the cancellation reas
 test('narrative prompt requires source-grounded context and no spoilers, without raising provider limits',()=>{
  assert.match(guideModule.readingGuidePrompt,/严格无剧透/);assert.match(guideModule.readingGuidePrompt,/结局/);assert.match(guideModule.readingGuidePrompt,/关键转折/);assert.match(guideModule.readingGuidePrompt,/材料不足/);assert.match(guideModule.readingGuidePrompt,/不凭记忆编造/);assert.match(guideModule.readingGuidePrompt,/像朋友讲故事/);
 });
+
+test('guide generation pins each requested language and rejects clear wrong-language prose after one completed call',async()=>{
+ const cases=[
+  {locale:'en',opening:'这是一本让人慢慢读下去的书，开篇展示了值得留意的细节。',method:'你可以先读开头，看看哪些地方让你想继续了解。',readingQuestion:'这段开篇最让你留意的地方是什么？'},
+  {locale:'ja',opening:'This opening introduces a gentle reading atmosphere and invites you to notice the words carefully.',method:'Read at your own pace and see which details stand out to you.',readingQuestion:'Which detail makes you curious about the opening?'},
+  {locale:'ja',opening:'这本书的开篇有许多值得留意的词语和独特的阅读氛围。',method:'先跟着开篇慢慢读下去，感受文字呈现的不同细节。',readingQuestion:'你觉得这里哪些文字最值得留意和继续阅读？'}
+ ];
+ for(const row of cases){let calls=0,configuration;const generate=createReadingGuideGenerator({makeGenerator:options=>{configuration=options;return async()=>{calls++;return {summary:JSON.stringify({opening:row.opening,method:row.method,readingQuestion:row.readingQuestion})};};}});await assert.rejects(generate({book:adapterBook,context,locale:row.locale}),error=>error.readingGuideCompleted===true&&/language/i.test(error.message));assert.equal(calls,1);assert.match(configuration.systemPrompt,row.locale==='en'?/English/:/日本語/);}
+});
+
+test('correct English and Japanese guidance preserves substantial quoted original text in other scripts',async()=>{
+ const quoted='这是原书中需要逐字保留的一段文字，它包含足够多的汉字，但不是阅读器生成的说明。';
+ const source={...context,passages:[{...context.passages[0],original:quoted}]};
+ for(const row of [
+  {locale:'en',opening:'The opening includes “'+quoted+'”. Take your time with this wording.',method:'Read the opening at your own pace.',readingQuestion:'What catches your attention?'},
+  {locale:'ja',opening:'冒頭の「'+quoted+'」という言葉に目を向けてみましょう。',method:'自分のペースで読み進めてください。',readingQuestion:'どの言葉が気になりましたか？'}
+ ]){const generate=createReadingGuideGenerator({makeGenerator:()=>async()=>({summary:JSON.stringify({opening:row.opening,method:row.method,readingQuestion:row.readingQuestion})})});assert.equal((await generate({book:adapterBook,context:source,locale:row.locale})).opening,row.opening);}
+});
+
+test('high-confidence script checks cover all directions and ignore only literal source quotations',async()=>{
+ const {readingGuideLanguageMismatch}=await import('../packages/contracts/reading-guide-context.mjs');
+ const en={opening:'This opening gives you a quiet place to begin reading and notice the language at your own pace.',method:'Read the opening at your own pace.',readingQuestion:'What catches your attention?'},ja={opening:'この本の冒頭では、語りの雰囲気を感じながら、自分のペースで読み進めてみましょう。',method:'気になった言葉をそっと心に留めてください。',readingQuestion:'どの言葉が気になりましたか？'},zh={opening:'这段开篇提供了一种安静的阅读氛围，可以慢慢读下去并留意其中的词语。',method:'先跟随开篇自然地读下去。',readingQuestion:'这里哪些词语让你好奇？'};
+ for(const [locale,guide,want]of [['en',en,false],['ja',ja,false],['zh-Hans',zh,false],['en',ja,true],['en',zh,true],['ja',en,true],['ja',zh,true],['zh-Hans',en,true],['zh-Hant',ja,true]])assert.equal(readingGuideLanguageMismatch(guide,locale,context),want,locale+' '+guide.opening);
+ const longEnglish=en.opening,englishSource={...context,passages:[{...context.passages[0],original:longEnglish}]};
+ assert.equal(readingGuideLanguageMismatch({...ja,opening:'冒頭の “'+longEnglish+'” という一節を読んでみましょう。'},'ja',englishSource),false);
+ assert.equal(readingGuideLanguageMismatch({...en,opening:'“'+zh.opening+'”'},'en',context),true,'quotation marks alone cannot excuse invented wrong-language prose');
+});
+
+test('literal bibliographic quotations do not count as the language of English guide prose',async()=>{
+ const {readingGuideLanguageMismatch}=await import('../packages/contracts/reading-guide-context.mjs'),title='一本记载安静阅读生活以及不同地方文化传统的书，这是需要保留的完整中文书名';
+ const source={...context,title},guide={opening:'Begin with 『'+title+'』.',method:'Read at your own pace.',readingQuestion:'What catches your attention?'};
+ assert.equal(readingGuideLanguageMismatch(guide,'en',source),false);
+});

@@ -2,12 +2,14 @@ import SwiftUI
 import LeafhourCore
 
 struct ReaderSpeechSpeedControl: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     @Bindable var speech: ReaderSpeech
     var body: some View {
+        let _ = interfaceLocale
         VStack(spacing: 10) {
             HStack {
-                Text("播放倍速")
+                Text(L("播放倍速"))
                 Spacer()
                 Text(speech.speed.formatted(.number.precision(.fractionLength(0...2))) + "×")
                     .monospacedDigit().foregroundStyle(Color.leafInk)
@@ -16,15 +18,15 @@ struct ReaderSpeechSpeedControl: View {
             Slider(value: Binding(get: { speech.speed }, set: { speech.speed = $0 }), in: 0.5...5, step: 0.05) { editing in
                 if !editing { saveSpeed() }
             }
-            .accessibilityLabel("播放倍速")
-            .accessibilityValue(speech.speed.formatted() + "倍")
+            .accessibilityLabel(L("播放倍速"))
+            .accessibilityValue(speech.speed.formatted() + L("倍"))
             .accessibilityIdentifier("reader-speech-speed")
             HStack {
-                Button("0.5×") { speech.speed = 0.5; saveSpeed() }.frame(minWidth: 44, minHeight: 44).accessibilityLabel("设为0.5倍")
+                Button("0.5×") { speech.speed = 0.5; saveSpeed() }.frame(minWidth: 44, minHeight: 44).accessibilityLabel(L("设为0.5倍"))
                 Spacer()
-                Button("恢复 1×") { speech.speed = 1; saveSpeed() }.frame(minHeight: 44)
+                Button(L("恢复 1×")) { speech.speed = 1; saveSpeed() }.frame(minHeight: 44)
                 Spacer()
-                Button("5×") { speech.speed = 5; saveSpeed() }.frame(minWidth: 44, minHeight: 44).accessibilityLabel("设为5倍")
+                Button("5×") { speech.speed = 5; saveSpeed() }.frame(minWidth: 44, minHeight: 44).accessibilityLabel(L("设为5倍"))
             }.buttonStyle(.borderless).font(.caption).foregroundStyle(.secondary)
         }.padding(.vertical, 4)
         .onDisappear { saveSpeed() }
@@ -47,8 +49,8 @@ struct ReaderListeningBoostButton: UIViewRepresentable {
         let button = UIButton(type: .system)
         button.titleLabel?.font = UIFont.monospacedDigitSystemFont(ofSize: 17, weight: .regular)
         button.accessibilityIdentifier = "reader-listening-speed-open"
-        button.accessibilityLabel = "倍速，长按临时加速"
-        button.accessibilityHint = "松开恢复原速；轻点设置语速"
+        button.accessibilityLabel = L("倍速，长按临时加速")
+        button.accessibilityHint = L("松开恢复原速；轻点设置语速")
         button.addTarget(context.coordinator, action: #selector(Coordinator.open), for: .touchUpInside)
         button.addTarget(context.coordinator, action: #selector(Coordinator.pressBegan), for: .touchDown)
         button.addTarget(context.coordinator, action: #selector(Coordinator.pressEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -59,7 +61,7 @@ struct ReaderListeningBoostButton: UIViewRepresentable {
     func updateUIView(_ view: UIButton, context: Context) {
         context.coordinator.parent = self
         view.setTitle(speech.speed.formatted(.number.precision(.fractionLength(0...2))) + "×", for: .normal)
-        view.accessibilityValue = speech.speed.formatted() + "倍"
+        view.accessibilityValue = speech.speed.formatted() + L("倍")
         if !speech.playing { context.coordinator.cancel() }
     }
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {

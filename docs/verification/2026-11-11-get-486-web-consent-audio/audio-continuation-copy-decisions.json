@@ -1,0 +1,678 @@
+[
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "99a4f3f51b7061c7b56389d3d92bc455aec91a2f0f3fb37f7b63b63664aa8ff6",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "9a2355e04a2f00a6e84d78eff77fd01446a0f4b34639aab831b8a4d58002fd15",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "26ba977b4c8d056b5255800d6278d09e2b577000ce18e8d7955f5267e475a599",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "33ca45f1dfcd8d9f1a52d01b281a869f52db797b36116e778835be5636cc84b6",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "2ab9a6da1a6e22f495b51dbde5b48557d014a5073e96a72e9f113bc6fa46a1e0",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "a98739474d2278ab32a0120601ba08c8da1de77bc8839915705f3396cfe1221a",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "5d2d3b394228e2582a4581ca6f50753888ead6bd2dfd7f6fdb8236e77b8b88b7",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "3f27738079b1b273bda7e2b839c2d4ccc36d5d6ae526d4936657c6281b7c8512",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "after": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "1ad7796f716bd909888cfb6050ff11c9f465a3b4286e66692ec5dadbb33d5dd4",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "after": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "2b164c2531a157eac6162fba88e34cf3e670d54fbe409984fb1366ed065ee3d5",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "after": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "9e0221579458f41a22d412da64572c850207e33b27b0bcbee27af1c9ec611d7f",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.queued",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "after": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader listening-player queued status",
+    "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "contextChange": {
+      "predecessorSha256": "4e35976826ce0923bbc9659fff4f517d0b5321b6668959af93f2499a37f2b9c3",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "52f29339e34c6ab9aaba400ec14bdaf51e304b6be040241e45027f4dce505619",
+          "afterSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final continued-audio status context renewal only; unchanged wording and prior evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": null,
+    "after": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader player status after later edition preparation fails with ready media retained",
+    "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "scope": "First agent source-context review of the continued-audio status; no user source, stored record or provider policy changed.",
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": null,
+    "after": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader player status after later edition preparation fails with ready media retained",
+    "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "scope": "First agent source-context review of the continued-audio status; no user source, stored record or provider policy changed.",
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": null,
+    "after": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader player status after later edition preparation fails with ready media retained",
+    "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "scope": "First agent source-context review of the continued-audio status; no user source, stored record or provider policy changed.",
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": null,
+    "after": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader player status after later edition preparation fails with ready media retained",
+    "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio.js"
+    ],
+    "sourceFacts": [
+      "A later edition error uses the new status only when the current clip is ready and media.src already exists. The downloaded media remains usable; a failure without usable media keeps the original failure/retry path.",
+      "The error remains a failure: flow.failed is retained. A requested resume that fails again no longer clears the status after media.play; it still allows the retained current clip to play.",
+      "The condition does not require that media is currently playing, so the label says downloaded clips can be played rather than asserting playback is active. Existing locale refresh retains the status key.",
+      "This owner change does not alter provider choice, consent, source version, saved translations, first-chapter admission or the retryAt queue deadline."
+    ],
+    "scope": "First agent source-context review of the continued-audio status; no user source, stored record or provider policy changed.",
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+  }
+]

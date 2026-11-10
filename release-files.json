@@ -1681,6 +1681,7 @@
   "app/brand-assets/audio/alice-opening.json",
   "app/brand-assets/audio/NOTICE.md",
   "app/account-privacy.mjs",
+  "app/privacy-contract.mjs",
   "tests/home-audio-http.test.mjs",
   "tests/account-deletion.test.mjs",
   "tests/account-privacy-http.test.mjs",

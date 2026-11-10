@@ -3,24 +3,24 @@ import LeafhourCore
 
 enum LibraryShelfFilter: String, CaseIterable {
     case all, reading, favorites, finished, downloaded, unread, archived
-    var title: String { switch self { case .all: "全部"; case .favorites: "收藏"; case .downloaded: "已下载"; case .unread: "未读"; case .reading: "在读"; case .finished: "已读完"; case .archived: "已移除" } }
+    var title: String { switch self { case .all: L("全部"); case .favorites: L("收藏"); case .downloaded: L("已下载"); case .unread: L("未读"); case .reading: L("在读"); case .finished: L("已读完"); case .archived: L("已移除") } }
 }
 
 enum LibraryShelfSort: String, CaseIterable {
     case added, recent, title, author
     var title: String {
         switch self {
-        case .added: "加入顺序"
-        case .recent: "最近活动"
-        case .title: "书名"
-        case .author: "作者"
+        case .added: L("加入顺序")
+        case .recent: L("最近活动")
+        case .title: L("书名")
+        case .author: L("作者")
         }
     }
 }
 
 enum LibraryShelfLayout: String, CaseIterable {
     case list, grid
-    var title: String { self == .list ? "列表" : "封面网格" }
+    var title: String { self == .list ? L("列表") : L("封面网格") }
 }
 
 struct LibraryShelfItem: Identifiable {
@@ -32,6 +32,30 @@ struct LibraryShelfItem: Identifiable {
     var localActivityAt: Date? = nil
     var title: String { local?.title ?? cloud?.title ?? "" }
     var author: String { local?.author ?? cloud?.author ?? "" }
+    /// UI projections keep source/export fields above stable and require the
+    /// current cloud edition to match any device copy's exact content version.
+    var publicCatalogBook: CloudShelfBook? {
+        guard let cloud, cloud.visibility == "public" else { return nil }
+        if let local {
+            guard local.cloud?.bookID == cloud.id, local.cloud?.contentVersion == cloud.contentVersion else { return nil }
+        }
+        return cloud
+    }
+    func displayIdentity(language: InterfaceLanguage = .current()) -> PublicBookPresentation.Value {
+        PublicBookPresentation.project(bookID: publicCatalogBook?.id, visibility: publicCatalogBook?.visibility,
+            title: title, author: author, language: language)
+    }
+    var displayTitle: String { displayIdentity().title }
+    var displayAuthor: String { displayIdentity().author }
+    func displayResumeLabel(_ label: String, chapterID: String? = nil, language: InterfaceLanguage = .current()) -> String {
+        PublicBookPresentation.resumeLabel(bookID: publicCatalogBook?.id, visibility: publicCatalogBook?.visibility,
+            label: label, chapterID: chapterID, structure: publicCatalogBook?.sourceStructure, language: language)
+    }
+    var identitySearchText: String {
+        ([title, author] + InterfaceLanguage.allCases.flatMap { language in
+            let display = displayIdentity(language: language); return [display.title, display.author]
+        }).joined(separator: "\n")
+    }
     var isDownloaded: Bool { local != nil }
     var addedAt: Date? { cloud?.addedAt ?? local?.importedAt }
     /// A cloud copy's device import date records its download, not shelf addition.
@@ -129,7 +153,7 @@ enum LibraryPresentation {
                 && (filter != .unread || $0.readingStatus == .unread)
                 && (filter != .reading || $0.readingStatus == .reading)
                 && (filter != .finished || $0.readingStatus == .finished)
-                && (search.isEmpty || normalized($0.title).contains(search) || normalized($0.author).contains(search))
+                && (search.isEmpty || normalized($0.identitySearchText).contains(search))
         }
         switch sort {
         case .added:

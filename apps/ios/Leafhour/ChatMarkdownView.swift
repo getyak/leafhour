@@ -118,14 +118,14 @@ struct ChatMarkdownView: UIViewRepresentable {
         }
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             var actions = [UIMenuElement]()
-            if let onReference { actions.append(UIAction(title: "引用", image: UIImage(systemName: "arrowshape.turn.up.left")) { _ in onReference() }) }
-            if let onLike { actions.append(UIAction(title: liked ? "取消点赞" : "点赞", image: UIImage(systemName: liked ? "hand.thumbsup.fill" : "hand.thumbsup")) { _ in onLike() }) }
-            if let onReact { actions.append(UIMenu(title: "表情", children: ReaderCloudTools.reactionChoices.map { emoji in UIAction(title: emoji) { _ in onReact(emoji) } })) }
-            if let onSelectMessage { actions.append(UIAction(title: "多选", image: UIImage(systemName: "checkmark.circle")) { _ in onSelectMessage() }) }
-            if let onShareMessage { actions.append(UIAction(title: "分享 / 转发", image: UIImage(systemName: "square.and.arrow.up")) { _ in onShareMessage() }) }
+            if let onReference { actions.append(UIAction(title: L("引用"), image: UIImage(systemName: "arrowshape.turn.up.left")) { _ in onReference() }) }
+            if let onLike { actions.append(UIAction(title: liked ? L("取消点赞") : L("点赞"), image: UIImage(systemName: liked ? "hand.thumbsup.fill" : "hand.thumbsup")) { _ in onLike() }) }
+            if let onReact { actions.append(UIMenu(title: L("表情"), children: ReaderCloudTools.reactionChoices.map { emoji in UIAction(title: emoji) { _ in onReact(emoji) } })) }
+            if let onSelectMessage { actions.append(UIAction(title: L("多选"), image: UIImage(systemName: "checkmark.circle")) { _ in onSelectMessage() }) }
+            if let onShareMessage { actions.append(UIAction(title: L("分享 / 转发"), image: UIImage(systemName: "square.and.arrow.up")) { _ in onShareMessage() }) }
             if onReference != nil || onLike != nil {
                 let message = copySource ?? source ?? textView.text ?? ""
-                actions.append(UIAction(title: "复制消息", image: UIImage(systemName: "doc.on.doc")) { _ in UIPasteboard.general.string = message })
+                actions.append(UIAction(title: L("复制消息"), image: UIImage(systemName: "doc.on.doc")) { _ in UIPasteboard.general.string = message })
             }
             guard !actions.isEmpty else { return nil }
             return UIMenu(children: [UIMenu(options: .displayInline, children: actions)] + suggestedActions)

@@ -2,6 +2,7 @@ import SwiftUI
 import LeafhourCore
 
 struct ShelfBookCover: View {
+    @Environment(\.locale) private var interfaceLocale
     @Environment(\.scenePhase) private var scenePhase
     let title: String
     let author: String
@@ -13,6 +14,7 @@ struct ShelfBookCover: View {
     @ScaledMetric(relativeTo: .caption) private var fallbackTitleSize = 14.0
 
     var body: some View {
+        let _ = interfaceLocale
         ZStack {
             fallback
             if loadedKey == resource?.key, let artwork {
@@ -66,8 +68,10 @@ struct ShelfBookCover: View {
 }
 
 private struct ShelfBookCompletion: View {
+    @Environment(\.locale) private var interfaceLocale
     let item: LibraryShelfItem
     var body: some View {
+        let _ = interfaceLocale
         if item.readingStatus == .finished {
             Image(systemName: "leaf.fill").font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Color.leafInk).padding(6)
@@ -78,21 +82,23 @@ private struct ShelfBookCompletion: View {
 }
 
 struct ShelfBookActivity: View {
+    @Environment(\.locale) private var interfaceLocale
     let progress: Double?
     let status: String
     var cancel: (() -> Void)? = nil
     var body: some View {
+        let _ = interfaceLocale
         HStack(spacing: 10) {
             Group {
                 if let progress { ProgressView(value: min(1, max(0, progress))) }
                 else { ProgressView().controlSize(.mini) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel("书籍处理进度").accessibilityValue(status)
+            .accessibilityLabel(L("书籍处理进度")).accessibilityValue(status)
             .accessibilityIdentifier("library-book-progress")
             if let cancel {
                 Button(action: cancel) { Image(systemName: "xmark").font(.caption.weight(.semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("取消下载")
+                    .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel(L("取消下载"))
                     .accessibilityIdentifier("library-activity-cancel")
             }
         }
@@ -101,11 +107,12 @@ struct ShelfBookActivity: View {
 
 private extension LibraryShelfItem {
     var readingAccessibilityLabel: String {
-        (isDownloaded ? "阅读，" : "下载并阅读，") + title + (isAdditionalVersion ? "，其他离线版本，个人记录保留" : hasCloudUpdate ? "，已下载，云端有更新" : isDownloaded ? "，已下载可离线阅读" : "") + (readingStatus == .finished ? "，已读完" : "")
+        (isDownloaded ? L("阅读，") : L("下载并阅读，")) + displayTitle + (isAdditionalVersion ? L("，其他离线版本，个人记录保留") : hasCloudUpdate ? L("，已下载，云端有更新") : isDownloaded ? L("，已下载可离线阅读") : "") + (readingStatus == .finished ? L("，已读完") : "")
     }
 }
 
 struct LibraryShelfRow: View {
+    @Environment(\.locale) private var interfaceLocale
     let item: LibraryShelfItem
     let downloadUnavailable: Bool
     var isActive = false
@@ -126,20 +133,21 @@ struct LibraryShelfRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 8) {
             Button(action: open) {
                 HStack(spacing: 16) {
-                    ShelfBookCover(title: item.title, author: item.author, compact: true, resource: resource)
+                    ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: true, resource: resource)
                         .frame(width: dynamicTypeSize.isAccessibilitySize ? 48 : 58, height: dynamicTypeSize.isAccessibilitySize ? 68 : 84)
                         .overlay(alignment: .topLeading) { ShelfBookCompletion(item: item) }
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            Text(item.title).font(.headline).foregroundStyle(.primary)
+                            Text(item.displayTitle).font(.headline).foregroundStyle(.primary)
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        if !item.author.isEmpty {
-                            Text(item.author).font(.subheadline).foregroundStyle(.secondary)
+                        if !item.displayAuthor.isEmpty {
+                            Text(item.displayAuthor).font(.subheadline).foregroundStyle(.secondary)
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -153,13 +161,13 @@ struct LibraryShelfRow: View {
             }
             .buttonStyle(.plain)
             .disabled(!selecting && ((isActive && item.local?.cloud != nil) || (!item.isDownloaded && downloadUnavailable)))
-            .accessibilityLabel(selecting ? "选择，" + item.title : item.readingAccessibilityLabel).accessibilityValue(item.author)
+            .accessibilityLabel(selecting ? L("选择，") + item.displayTitle : item.readingAccessibilityLabel).accessibilityValue(item.displayAuthor)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details) }
-            .accessibilityAction(named: Text("选择多本")) { select?() }
-            .accessibilityAction(named: Text(pinned ? "取消收藏" : "收藏")) { togglePin?() }
-            .accessibilityAction(named: Text("分享本书")) { share?() }
-            .accessibilityAction(named: Text("书籍详情")) { if item.isDownloaded { details() } }
+            .accessibilityAction(named: Text(L("选择多本"))) { select?() }
+            .accessibilityAction(named: Text(pinned ? L("取消收藏") : L("收藏"))) { togglePin?() }
+            .accessibilityAction(named: Text(L("分享本书"))) { share?() }
+            .accessibilityAction(named: Text(L("书籍详情"))) { if item.isDownloaded { details() } }
             if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
         }
         .padding(.vertical, 8)
@@ -167,6 +175,7 @@ struct LibraryShelfRow: View {
 }
 
 struct LibraryShelfTile: View {
+    @Environment(\.locale) private var interfaceLocale
     let item: LibraryShelfItem
     let downloadUnavailable: Bool
     var isActive = false
@@ -189,13 +198,14 @@ struct LibraryShelfTile: View {
     @ScaledMetric(relativeTo: .caption2) private var authorSize = 11.0
 
     var body: some View {
+        let _ = interfaceLocale
         if dynamicTypeSize.isAccessibilitySize {
             LibraryShelfRow(item: item, downloadUnavailable: downloadUnavailable, isActive: isActive, progress: progress, status: status, resource: resource, cancel: cancel, selecting: selecting, selected: selected, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, open: open, details: details)
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Button(action: open) {
                     VStack(alignment: .leading, spacing: 8) {
-                        ShelfBookCover(title: item.title, author: item.author, resource: resource)
+                        ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, resource: resource)
                             .aspectRatio(2.0 / 3, contentMode: .fit)
                             .shadow(color: .black.opacity(0.07), radius: 5, x: 0, y: 3)
                             .overlay(alignment: .topLeading) { ShelfBookCompletion(item: item) }
@@ -206,21 +216,21 @@ struct LibraryShelfTile: View {
                                 }
                             }
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(item.title).font(.system(size: titleSize, weight: .medium)).foregroundStyle(.primary).lineLimit(2, reservesSpace: true)
+                            Text(item.displayTitle).font(.system(size: titleSize, weight: .medium)).foregroundStyle(.primary).lineLimit(2, reservesSpace: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        if !item.author.isEmpty { Text(item.author).font(.system(size: authorSize)).foregroundStyle(.secondary).lineLimit(1) }
+                        if !item.displayAuthor.isEmpty { Text(item.displayAuthor).font(.system(size: authorSize)).foregroundStyle(.secondary).lineLimit(1) }
                     }.contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(!selecting && ((isActive && item.local?.cloud != nil) || (!item.isDownloaded && downloadUnavailable)))
-                .accessibilityLabel(selecting ? "选择，" + item.title : item.readingAccessibilityLabel).accessibilityValue(item.author)
+                .accessibilityLabel(selecting ? L("选择，") + item.displayTitle : item.readingAccessibilityLabel).accessibilityValue(item.displayAuthor)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details) }
-                .accessibilityAction(named: Text("选择多本")) { select?() }
-                .accessibilityAction(named: Text(pinned ? "取消收藏" : "收藏")) { togglePin?() }
-                .accessibilityAction(named: Text("分享本书")) { share?() }
-                .accessibilityAction(named: Text("书籍详情")) { if item.isDownloaded { details() } }
+                .accessibilityAction(named: Text(L("选择多本"))) { select?() }
+                .accessibilityAction(named: Text(pinned ? L("取消收藏") : L("收藏"))) { togglePin?() }
+                .accessibilityAction(named: Text(L("分享本书"))) { share?() }
+                .accessibilityAction(named: Text(L("书籍详情"))) { if item.isDownloaded { details() } }
                     if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -229,8 +239,10 @@ struct LibraryShelfTile: View {
 }
 
 private struct ShelfSelectionMark: View {
+    @Environment(\.locale) private var interfaceLocale
     let selected: Bool
     var body: some View {
+        let _ = interfaceLocale
         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
             .font(.system(size: 24, weight: .medium)).foregroundStyle(selected ? Color.leafInk : Color.secondary)
             .background(Color(uiColor: .systemBackground), in: Circle()).accessibilityHidden(true)
@@ -238,6 +250,7 @@ private struct ShelfSelectionMark: View {
 }
 
 private struct ShelfBookActions: View {
+    @Environment(\.locale) private var interfaceLocale
     let item: LibraryShelfItem
     let pinned: Bool
     let select: (() -> Void)?
@@ -247,16 +260,17 @@ private struct ShelfBookActions: View {
     let accountAction: ((AccountShelfAction) -> Void)?
     let details: () -> Void
     var body: some View {
-        if let select { Button("选择多本", systemImage: "checkmark.circle", action: select) }
-        if let togglePin { Button(pinned ? "取消收藏" : "收藏", systemImage: pinned ? "star.slash" : "star", action: togglePin) }
-        if let share { Button("分享本书", systemImage: "square.and.arrow.up", action: share) }
+        let _ = interfaceLocale
+        if let select { Button(L("选择多本"), systemImage: "checkmark.circle", action: select) }
+        if let togglePin { Button(pinned ? L("取消收藏") : L("收藏"), systemImage: pinned ? "star.slash" : "star", action: togglePin) }
+        if let share { Button(L("分享本书"), systemImage: "square.and.arrow.up", action: share) }
         if let visibilityAction {
-            Button(item.isArchived ? "恢复到书架" : "从书架移除", systemImage: item.isArchived ? "arrow.uturn.backward" : "archivebox", action: visibilityAction)
+            Button(item.isArchived ? L("恢复到书架") : L("从书架移除"), systemImage: item.isArchived ? "arrow.uturn.backward" : "archivebox", action: visibilityAction)
         }
-        if item.isDownloaded { Button("书籍详情", systemImage: "info.circle", action: details) }
+        if item.isDownloaded { Button(L("书籍详情"), systemImage: "info.circle", action: details) }
         if let accountAction, let book = item.cloud, !item.isAdditionalVersion {
             Divider()
-            Button(item.readingStatus == .finished ? "重新阅读" : "标为已读完", systemImage: item.readingStatus == .finished ? "book" : "checkmark.circle") { accountAction(.mark(bookID: book.id, contentVersion: book.contentVersion, finished: item.readingStatus != .finished)) }
+            Button(item.readingStatus == .finished ? L("重新阅读") : L("标为已读完"), systemImage: item.readingStatus == .finished ? "book" : "checkmark.circle") { accountAction(.mark(bookID: book.id, contentVersion: book.contentVersion, finished: item.readingStatus != .finished)) }
         }
     }
 }

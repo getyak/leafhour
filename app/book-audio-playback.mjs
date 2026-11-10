@@ -31,12 +31,13 @@ export async function validateBookAudioClips(job,{book,input,ensurePassages=asyn
   if(!row||row.chapterId!==clip.chapterId||typeof raw!=='string'||translation?.sourceVersion&&translation.sourceVersion!==input.contentVersion||!Number.isSafeInteger(clip.start)||!Number.isSafeInteger(clip.end)||clip.start<0||clip.end<=clip.start||typeof clip.text!=='string'||clip.text.length!==clip.end-clip.start||clip.textRepresentation!=='native-plain-v1'||await bookAudioHash(raw)!==clip.sourceHash)throw failure('Audio source changed','stale_source');
  }
 }
-export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=()=>true,validate=async()=>{},onUpdate=()=>{},onError=()=>{},uuid=()=>globalThis.crypto.randomUUID(),setTimer=setTimeout,clearTimer=clearTimeout}){
+export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=()=>true,validate=async()=>{},onUpdate=()=>{},onError=()=>{},uuid=()=>globalThis.crypto.randomUUID(),clock=()=>Date.now(),setTimer=setTimeout,clearTimer=clearTimeout}){
  const base='/api/library/books/'+encode(bookId)+'/audio/editions',windows=[],blobs=new Map(),downloading=new Set(),consumers=new Map();
  let disposed=false,desired=true,generation=0,pumping=false,filling=false,position={index:0,seconds:0,speed:1},sequence=0;
  const live=()=>!disposed&&desired&&current();
+ const retryDelay=window=>window.job?.status==='queued'&&Number.isSafeInteger(window.job.retryAt)?Math.max(0,window.job.retryAt-clock()):0;
  const clips=()=>{const seen=new Set();return windows.flatMap(window=>(window.job?.clips||[]).filter(clip=>!seen.has(clip.id)&&seen.add(clip.id)).map(clip=>({...clip,editionId:window.job.editionId})));};
- const active=()=>{const first=windows.find(window=>window.job)?.job;return first?{...first,id:'edition:'+first.editionId,mode:'book-edition',variant:input.variant,language:input.variant==='original'?'en':input.targetLanguage,targetLanguage:input.targetLanguage,clips:clips(),status:windows.some(window=>window.inFlight||pending(window.job?.status))?'generating':windows.some(window=>window.failed)?'interrupted':first.status}:null;};
+ const active=()=>{const first=windows.find(window=>window.job)?.job,deferred=windows.find(window=>!window.cancelled&&retryDelay(window)>0);return first?{...first,id:'edition:'+first.editionId,mode:'book-edition',variant:input.variant,language:input.variant==='original'?'en':input.targetLanguage,targetLanguage:input.targetLanguage,clips:clips(),retryAt:deferred?.job.retryAt||null,status:deferred?'queued':windows.some(window=>window.inFlight||pending(window.job?.status))?'generating':windows.some(window=>window.failed)?'interrupted':first.status}:null;};
  const report=error=>{if(live())onError(error);};
  async function json(path,data,keepalive=false){
   const response=await fetchAudio(base+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),...(keepalive?{keepalive:true}:{})});
@@ -92,7 +93,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
  }
  function schedule(window){
   clearTimer(window.timer);window.timer=null;
-  if(live()&&!window.cancelled&&pending(window.job?.status))window.timer=setTimer(()=>refresh(window),750);
+  if(live()&&!window.cancelled&&pending(window.job?.status))window.timer=setTimer(()=>{window.timer=null;return refresh(window);},Math.min(2_147_483_647,Math.max(750,retryDelay(window))));
  }
  async function accept(window,job,version){
   if(!live()||version!==generation||window.cancelled){void cancelId(job.id);return;}
@@ -103,11 +104,14 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
   window.job=job;window.failed=job.status!=='ready'&&!pending(job.status);publish();schedule(window);downloadAhead();if(window.failed)report(failure('Audio preparation needs review',job.status==='unknown'?'provider_unknown':'preparation_failed'));else void pump();
  }
  async function refresh(window){
-  if(!live()||window.cancelled)return;const version=generation;
+  if(!live()||window.cancelled)return;
+  // Long deadlines use bounded timers; a timer or clock change cannot poll early.
+  if(retryDelay(window)>0){schedule(window);return;}const version=generation;
+  if(window.resumePending){await prepareWindow(window);return;}
   try{await accept(window,await json('/jobs/'+encode(window.job.id)),version);}catch(error){window.failed=true;report(error);}
  }
  async function prepareWindow(window){
-  window.inFlight=true;const version=generation;
+  window.resumePending=false;window.inFlight=true;const version=generation;
   try{await accept(window,await json('/prepare',{...window.input,idempotencyKey:window.key}),version);}
   catch(error){window.failed=true;report(error);}
   finally{window.inFlight=false;if(live()){publish();void pump();}}
@@ -122,7 +126,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
    let count=0;
    while(live()&&filling&&count++<4){
     if(bufferSeconds()>=180){filling=false;break;}
-    const last=windows.at(-1);if(!last?.job?.continuation||last.inFlight||last.failed||last.cancelled||windows.filter(window=>window.inFlight||pending(window.job?.status)).length>=2)break;
+    const last=windows.at(-1);if(!last?.job?.continuation||last.inFlight||last.failed||last.cancelled||windows.some(window=>retryDelay(window)>0)||windows.filter(window=>window.inFlight||pending(window.job?.status)).length>=2)break;
     const next=append(last.job.continuation);next.inFlight=true;publish();await prepareWindow(next);
    }
   }finally{pumping=false;}
@@ -150,7 +154,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
   async resume(){
    if(disposed)return;desired=true;generation++;
    for(const window of windows){
-    if(window.cancelled){try{await window.cancellation;}catch(error){desired=false;onError(error);return;}window.cancelled=false;window.key=uuid()+'-'+ ++sequence;await prepareWindow(window);}
+    if(window.cancelled){try{await window.cancellation;}catch(error){desired=false;onError(error);return;}window.cancelled=false;window.key=uuid()+'-'+ ++sequence;if(retryDelay(window)>0){window.resumePending=true;schedule(window);}else await prepareWindow(window);}
     else if(window.failed){if(window.job)await refresh(window);else await prepareWindow(window);}else schedule(window);
    }
    publish();void pump();

@@ -4,6 +4,7 @@ import UIKit
 /// UIKit arbitrates hold vs tap: a successful hold cancels the button's tap,
 /// so releasing a voice message cannot also open the conversation.
 struct ReaderQuickAIButton: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var capture: ReaderQuickCapture
     @Bindable var tools: ReaderCloudTools
     let paper: Color
@@ -15,6 +16,7 @@ struct ReaderQuickAIButton: View {
     @State private var breathing = false
     private var waiting: Bool { capture.phase == .finishing || tools.quickQuestionStatus == .pending }
     var body: some View {
+        let _ = interfaceLocale
         HStack(spacing: 8) {
             NativeQuickAIControl(capturing: capture.isCapturing, status: capture.error == nil && (tools.error == nil || tools.quickQuestionStatus != .idle) ? (waiting ? .pending : tools.quickQuestionStatus) : .attention,
                                  canRecord: tools.canStartQuickQuestion && capture.canBegin, onOpen: onOpen, onStart: onStart,
@@ -68,9 +70,9 @@ struct NativeQuickAIControl: UIViewRepresentable {
             configuration.image = UIImage(systemName: status == .ready ? "leaf.fill" : "exclamationmark.bubble")
         }
         button.configuration = configuration
-        button.accessibilityLabel = preparing ? "取消开启麦克风" : capturing ? "结束录音并发送" : "与 AI 聊这本书"
-        button.accessibilityValue = preparing ? "正在开启麦克风" : capturing ? "正在录音" : status == .ready ? "有新回复" : status == .pending ? "正在处理" : status == .attention ? "有消息需要恢复" : ""
-        button.accessibilityHint = preparing ? "准备好后再说话，随时可以取消" : capturing ? "点按结束并发送，也可选择取消录音" : "点按打开全屏 AI，长按说话，松开发送，上滑取消"
+        button.accessibilityLabel = preparing ? "取消开启麦克风" : capturing ? "结束录音并发送" : L("与 AI 聊这本书")
+        button.accessibilityValue = preparing ? L("正在开启麦克风") : capturing ? L("正在录音") : status == .ready ? "有新回复" : status == .pending ? "正在处理" : status == .attention ? "有消息需要恢复" : ""
+        button.accessibilityHint = preparing ? L("准备好后再说话，随时可以取消") : capturing ? "点按结束并发送，也可选择取消录音" : "点按打开全屏 AI，长按说话，松开发送，上滑取消"
         button.accessibilityCustomActions = [UIAccessibilityCustomAction(name: capturing ? "取消录音" : "开始语音输入", target: context.coordinator, selector: #selector(Coordinator.accessibleRecord))]
     }
     static func dismantleUIView(_ button: UIButton, coordinator: Coordinator) {

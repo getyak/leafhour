@@ -3,7 +3,7 @@ import Foundation
 public enum ReaderStylePreset: String, CaseIterable, Sendable {
     case classic, spacious, compact
     public var title: String {
-        switch self { case .classic: "经典"; case .spacious: "舒展"; case .compact: "紧凑" }
+        switch self { case .classic: InterfaceCopy.text("经典"); case .spacious: InterfaceCopy.text("舒展"); case .compact: InterfaceCopy.text("紧凑") }
     }
     public func applying(to preferences: ReaderPreferences) -> ReaderPreferences {
         var value = preferences
@@ -31,7 +31,7 @@ public enum ReaderLatinFont: String, Codable, CaseIterable, Sendable {
     case automatic, georgia, palatino, baskerville, charter, system, rounded
     public var title: String {
         switch self {
-        case .automatic: "自动搭配"
+        case .automatic: InterfaceCopy.text("自动搭配")
         case .georgia: "Georgia"
         case .palatino: "Palatino"
         case .baskerville: "Baskerville"
@@ -46,9 +46,9 @@ public enum ReaderPaper: String, CaseIterable, Sendable {
     case paper, white, sage, mist, sand, rose, dusk, night, system
     public var title: String {
         switch self {
-        case .paper: "暖纸"; case .white: "纯白"; case .sage: "青苔"
-        case .mist: "雾蓝"; case .sand: "麦色"; case .rose: "浅杏"
-        case .dusk: "暮色"; case .night: "夜读"; case .system: "系统"
+        case .paper: InterfaceCopy.text("暖纸"); case .white: InterfaceCopy.text("纯白"); case .sage: InterfaceCopy.text("青苔")
+        case .mist: InterfaceCopy.text("雾蓝"); case .sand: InterfaceCopy.text("麦色"); case .rose: InterfaceCopy.text("浅杏")
+        case .dusk: InterfaceCopy.text("暮色"); case .night: InterfaceCopy.text("夜读"); case .system: InterfaceCopy.text("系统")
         }
     }
     public var isDark: Bool { self == .night || self == .dusk }

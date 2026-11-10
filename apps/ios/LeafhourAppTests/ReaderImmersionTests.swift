@@ -69,6 +69,12 @@ import LeafhourCore
     }
 
     func testListeningComparisonUsesExactParagraphTranslationWithoutInventedSentenceAlignment() throws {
+        let previousLanguage = UserDefaults.standard.string(forKey: InterfaceLanguage.preferenceKey)
+        InterfaceLanguage.saveSelection("zh-Hans")
+        defer {
+            if let previousLanguage { InterfaceLanguage.saveSelection(previousLanguage) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
         let passage = try JSONDecoder().decode(Passage.self, from: Data(#"{"id":"p","text":"First sentence. Second sentence.","heading":false}"#.utf8))
         let translation = ReadingTranslation(original: passage.text, literal: "这是整段的直译。", interpretive: "这是意译。")
         let row = ReaderListeningPassage(chapterID: "c", passage: passage, variant: nil, translation: translation)
@@ -101,6 +107,82 @@ import LeafhourCore
         XCTAssertEqual(changes.count, eventCount, "Speech paint must not produce selection lifecycle changes")
         let font = view.attributedText.attribute(.font, at: 0, effectiveRange: nil) as? UIFont
         XCTAssertEqual(font?.pointSize, ReaderTypography.font(style: .sans, size: 28, traits: UITraitCollection(preferredContentSizeCategory: .large)).pointSize)
+    }
+
+    func testRepeatedListeningUpdatesDoNotEditTextOrReplaceAccessibilityActions() throws {
+        let source = "A quiet 🙂 sentence remains selectable."
+        let parent = ReaderListeningText(text: source, preferences: ReaderPreferences(), onSeek: { _ in })
+        let coordinator = ReaderListeningText.Coordinator(parent), view = UITextView()
+        view.isEditable = false; view.isScrollEnabled = false; view.delegate = coordinator
+        let edits = ListeningTextEditingProbe(); view.textStorage.delegate = edits
+        coordinator.update(view, category: .large)
+        _ = coordinator.size(view, width: 320)
+        let action = try XCTUnwrap(view.accessibilityCustomActions?.first)
+        let selected = (source as NSString).range(of: "quiet 🙂")
+        view.selectedRange = selected
+        let initialEdits = edits.count
+        XCTAssertGreaterThan(initialEdits, 0)
+
+        for _ in 0..<8 {
+            coordinator.prepareMeasurement(view, category: .large)
+            _ = coordinator.size(view, width: 320)
+            coordinator.update(view, category: .large)
+            _ = coordinator.size(view, width: 320)
+        }
+
+        XCTAssertEqual(edits.count, initialEdits, "Unchanged representable updates and layout proposals must not invalidate TextKit again")
+        XCTAssertTrue(view.accessibilityCustomActions?.first === action, "An unchanged accessibility action must retain its identity")
+        XCTAssertEqual(view.selectedRange, selected)
+        XCTAssertEqual(view.attributedText.string, source)
+    }
+
+    func testListeningActiveStateDoesNotRepaintButNewSentenceAndWordDo() {
+        let source = "One sentence. Another sentence."
+        var parent = ReaderListeningText(text: source, preferences: ReaderPreferences())
+        let coordinator = ReaderListeningText.Coordinator(parent), view = UITextView()
+        let edits = ListeningTextEditingProbe(); view.textStorage.delegate = edits
+        coordinator.update(view, category: .large)
+        let initialEdits = edits.count
+
+        parent.active = true; coordinator.parent = parent
+        coordinator.update(view, category: .large)
+        XCTAssertEqual(edits.count, initialEdits, "Accessibility state alone does not change text attributes")
+        XCTAssertEqual(view.accessibilityIdentifier, "reader-listening-active-sentence")
+
+        parent.sentenceRange = (source as NSString).range(of: "One sentence.")
+        parent.wordRange = (source as NSString).range(of: "sentence")
+        coordinator.parent = parent; coordinator.update(view, category: .large)
+        XCTAssertGreaterThan(edits.count, initialEdits, "A new spoken emphasis still repaints")
+        let paintedEdits = edits.count
+        coordinator.update(view, category: .large)
+        XCTAssertEqual(edits.count, paintedEdits)
+        XCTAssertEqual(view.attributedText.string, source)
+    }
+
+    func testListeningActionLanguageChangesOnceWithoutEditingTextOrLosingSelection() throws {
+        let previousLanguage = UserDefaults.standard.string(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { InterfaceLanguage.saveSelection(previousLanguage) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("en")
+        let parent = ReaderListeningText(text: "Keep this selection.", preferences: ReaderPreferences(), onSeek: { _ in })
+        let coordinator = ReaderListeningText.Coordinator(parent), view = UITextView()
+        let edits = ListeningTextEditingProbe(); view.textStorage.delegate = edits
+        coordinator.update(view, category: .large)
+        let first = try XCTUnwrap(view.accessibilityCustomActions?.first)
+        let originalEdits = edits.count
+        view.selectedRange = NSRange(location: 0, length: 4)
+        InterfaceLanguage.saveSelection("ja")
+        coordinator.update(view, category: .large)
+        let japanese = try XCTUnwrap(view.accessibilityCustomActions?.first)
+        XCTAssertFalse(first === japanese)
+        XCTAssertNotEqual(first.name, japanese.name)
+        XCTAssertEqual(edits.count, originalEdits)
+        XCTAssertEqual(view.selectedRange, NSRange(location: 0, length: 4))
+        coordinator.update(view, category: .large)
+        XCTAssertTrue(view.accessibilityCustomActions?.first === japanese)
+        XCTAssertEqual(edits.count, originalEdits)
     }
 
     func testOnlyAnExplicitLocateDismissalClearsNativeListeningSelection() async throws {
@@ -163,5 +245,12 @@ import LeafhourCore
         XCTAssertEqual(transcript.lines[1].word, "下一句")
         XCTAssertEqual(transcript.lines[1].afterWord, "继续。")
         XCTAssertNil(ReaderListeningTranscript(text: text, wordRange: NSRange(location: 900, length: 1)).activeID)
+    }
+}
+
+private final class ListeningTextEditingProbe: NSObject, NSTextStorageDelegate {
+    var count = 0
+    func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorage.EditActions, range editedRange: NSRange, changeInLength delta: Int) {
+        count += 1
     }
 }

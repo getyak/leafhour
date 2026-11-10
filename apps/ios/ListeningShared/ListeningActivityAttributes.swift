@@ -14,6 +14,7 @@ struct ListeningActivityAttributes: ActivityAttributes {
         var outputTimerStartDate: Date?
         /// Actual position within the spoken paragraph; never a book-duration estimate.
         var passageProgress: Double? = nil
+        var interfaceLanguage: String? = nil
         var normalizedPassageProgress: Double? {
             guard let passageProgress, passageProgress.isFinite, (0...1).contains(passageProgress) else { return nil }
             return passageProgress
@@ -22,7 +23,14 @@ struct ListeningActivityAttributes: ActivityAttributes {
     enum Phase: String, Codable, Hashable, Sendable {
         case preparing, playing, paused
         var label: String {
-            switch self { case .preparing: "准备声音"; case .playing: "听书中"; case .paused: "已暂停" }
+            localizedLabel(language: nil)
+        }
+        func localizedLabel(language: String?) -> String {
+            switch self {
+            case .preparing: ListeningCopy.text("准备声音", language: language)
+            case .playing: ListeningCopy.text("听书中", language: language)
+            case .paused: ListeningCopy.text("已暂停", language: language)
+            }
         }
         var symbol: String {
             switch self { case .preparing: "speaker"; case .playing: "waveform"; case .paused: "pause.fill" }

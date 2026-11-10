@@ -2,6 +2,7 @@ import SwiftUI
 import LeafhourCore
 
 struct JournalCalendar: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var month: Date
     let journal: ReadingJournalModel
     let scope: JournalScope
@@ -11,21 +12,27 @@ struct JournalCalendar: View {
     private var calendar: Calendar { journal.calendar }
     private var days: [Date] { ReadingJournal.monthDays(month, calendar: calendar) }
     private var offset: Int { ((days.first.map { calendar.component(.weekday, from: $0) } ?? 2) + 5) % 7 }
+    private var weekdayNames: [String] {
+        let formatter = DateFormatter(); formatter.locale = InterfaceLanguage.current().locale
+        let names = formatter.shortWeekdaySymbols ?? []
+        return names.count == 7 ? Array(names.dropFirst()) + Array(names.prefix(1)) : names
+    }
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 20) {
             HStack {
                 Text(month, format: .dateTime.year().month(.wide)).font(.system(.title2, design: .serif).weight(.medium))
                 Spacer()
-                Button("上个月", systemImage: "chevron.left") { shift(-1) }.labelStyle(.iconOnly).font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44).accessibilityIdentifier("journal-previous-month")
-                Button("下个月", systemImage: "chevron.right") { shift(1) }.labelStyle(.iconOnly).font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44)
+                Button(L("上个月"), systemImage: "chevron.left") { shift(-1) }.labelStyle(.iconOnly).font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44).accessibilityIdentifier("journal-previous-month")
+                Button(L("下个月"), systemImage: "chevron.right") { shift(1) }.labelStyle(.iconOnly).font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44)
                     .disabled(ReadingJournal.monthKey(month) >= ReadingJournal.monthKey(Date())).accessibilityIdentifier("journal-next-month")
             }
             ScrollView(.horizontal, showsIndicators: false) { LazyVGrid(columns: Array(repeating: GridItem(.fixed(44), spacing: 2), count: 7), spacing: 8) {
-                ForEach(Array(["一", "二", "三", "四", "五", "六", "日"].enumerated()), id: \.offset) { _, name in Text(name).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).accessibilityHidden(true) }
+                ForEach(Array(weekdayNames.enumerated()), id: \.offset) { _, name in Text(name).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).accessibilityHidden(true) }
                 ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: 48).accessibilityHidden(true) }
                 ForEach(days, id: \.self) { date in day(date) }
             }}
-            Text("颜色越深，记录的阅读时间越长。小点表示当天有笔记。").font(.footnote).foregroundStyle(.secondary)
+            Text(L("颜色越深，记录的阅读时间越长。小点表示当天有笔记。")).font(.footnote).foregroundStyle(.secondary)
         }.padding(.top, 24)
     }
     private func day(_ date: Date) -> some View {
@@ -41,7 +48,7 @@ struct JournalCalendar: View {
                 .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(calendar.isDateInToday(date) ? Color.leafInk : .clear, lineWidth: 1) }
                 .opacity(future ? 0.4 : 1)
         }.buttonStyle(JournalPressStyle()).disabled(future)
-            .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + "，" + (seconds.map(ReadingJournal.duration) ?? "记录待读取") + (hasNotes ? "，有笔记" : ""))
+            .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + "，" + (seconds.map(ReadingJournal.duration) ?? L("记录待读取")) + (hasNotes ? L("，有笔记") : ""))
             .accessibilityIdentifier("journal-day-" + ReadingJournal.dayKey(date, calendar: calendar))
     }
     private func shift(_ value: Int) {

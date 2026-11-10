@@ -45,7 +45,7 @@ public struct CloudRequestError: Error, LocalizedError, Sendable {
     public var message: String
     public var billingOperationStatus: String?
     public var errorDescription: String? { message }
-    public init(status: Int, message: String, billingOperationStatus: String? = nil) { self.status = status; self.message = status == 428 ? "请前往账号 → 隐私与 AI 服务，阅读说明并选择是否开启对应服务。" : message; self.billingOperationStatus = billingOperationStatus }
+    public init(status: Int, message: String, billingOperationStatus: String? = nil) { self.status = status; self.message = status == 428 ? InterfaceCopy.text("请前往账号 → 隐私与 AI 服务，阅读说明并选择是否开启对应服务。") : message; self.billingOperationStatus = billingOperationStatus }
 }
 
 /// Cookies are private to this client and never enter the shared browser cookie store.

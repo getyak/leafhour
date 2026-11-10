@@ -16,10 +16,10 @@ import LeafhourCore
         makeContent = { ReaderSpeechContent(chapterID: chapterID, passage: passage, variant: variant, translation: translation, markdown: markdown, markdownDocument: markdownDocument, passageIndex: passageIndex) }
         if !passage.heading, let variant, translation?.original == passage.text, translation?.text(variant) != nil {
             comparison = passage.text
-            comparisonLabel = "原文 · 段落对照"
+            comparisonLabel = L("原文 · 段落对照")
         } else {
             comparison = !passage.heading && translation?.original == passage.text ? translation?.text(comparisonVariant) : nil
-            comparisonLabel = (comparisonVariant == .literal ? "直译" : "意译") + " · 段落对照"
+            comparisonLabel = (comparisonVariant == .literal ? L("直译") : L("意译")) + L(" · 段落对照")
         }
     }
 }

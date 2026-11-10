@@ -51,6 +51,7 @@ enum ListeningReadingPalette {
 }
 
 struct ListeningReadingToggle: View {
+    var interfaceLanguage: String? = nil
     let sessionID: String
     let phase: ListeningActivityAttributes.Phase
     var body: some View {
@@ -60,7 +61,7 @@ struct ListeningReadingToggle: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }.buttonStyle(.plain)
-            .accessibilityLabel(phase == .paused ? "继续朗读" : "暂停朗读")
+            .accessibilityLabel(ListeningCopy.text(phase == .paused ? "继续朗读" : "暂停朗读", language: interfaceLanguage))
     }
 }
 
@@ -76,11 +77,11 @@ struct ListeningReadingCompactPosition: View {
                             .stroke(ListeningReadingPalette.accent(island: true), style: StrokeStyle(lineWidth: 1, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    .accessibilityLabel("本段朗读位置")
+                    .accessibilityLabel(ListeningCopy.text("本段朗读位置", language: state.interfaceLanguage))
                     .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
             } else {
                 Image(systemName: state.phase == .paused ? "pause" : state.phase == .playing ? "speaker.wave.1" : "ellipsis")
-                    .font(.caption2).accessibilityLabel(state.phase.label)
+                    .font(.caption2).accessibilityLabel(state.phase.localizedLabel(language: state.interfaceLanguage))
             }
         }.frame(width: 17, height: 17).frame(width: 28, height: 28)
     }
@@ -101,11 +102,11 @@ struct ListeningReadingSummary: View {
                 Text(heading).font(.callout.weight(.regular)).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel(heading)
-                ListeningReadingToggle(sessionID: sessionID, phase: state.phase)
+                ListeningReadingToggle(interfaceLanguage: state.interfaceLanguage, sessionID: sessionID, phase: state.phase)
                 Button(intent: StopListeningPlaybackIntent(sessionID: sessionID)) {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .medium))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
-                }.buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("结束朗读")
+                }.buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel(ListeningCopy.text("结束朗读", language: state.interfaceLanguage))
             }
             if let progress = state.normalizedPassageProgress {
                 GeometryReader { geometry in
@@ -116,7 +117,7 @@ struct ListeningReadingSummary: View {
                         }
                 }.frame(height: 0.75)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("本段朗读位置")
+                    .accessibilityLabel(ListeningCopy.text("本段朗读位置", language: state.interfaceLanguage))
                     .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
             }
         }.padding(.horizontal, island ? 4 : 16).padding(.vertical, island ? 4 : 12)

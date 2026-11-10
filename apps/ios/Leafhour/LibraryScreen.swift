@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 import LeafhourCore
 
 struct LibraryScreen: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     var rootReturnID: UUID? = nil
     @Environment(\.rootNavigationDepthChanged) private var rootNavigationDepthChanged
@@ -72,6 +73,7 @@ struct LibraryScreen: View {
     private var activeItem: LibraryShelfItem? { allItems.first(where: isActive) }
 
     var body: some View {
+        let _ = interfaceLocale
         NavigationStack(path: $path) {
             shelfScaffold
             .task { await model.loadCachedShelf(); didLoad = true; await model.reload(loadShelf: false); await model.synchronize(); await migrateCloudPinsIfNeeded() }
@@ -87,15 +89,15 @@ struct LibraryScreen: View {
             .onChange(of: model.accountShelf?.pinsInitialized) { _, _ in Task { await migrateCloudPinsIfNeeded() } }
             .onChange(of: visibleItems.map(\.id)) { _, ids in selectedIDs.formIntersection(Set(ids)) }
             .onChange(of: model.reader?.id) { _, current in if current == nil { Task { await loadResume() } } }
-            .confirmationDialog("从书架移除 \(removalItems.count) 本书？", isPresented: $confirmingRemoval, titleVisibility: .visible) {
-                Button("移除，保留个人记录", role: .destructive) {
+            .confirmationDialog(L("从书架移除 \(removalItems.count) 本书？"), isPresented: $confirmingRemoval, titleVisibility: .visible) {
+                Button(L("移除，保留个人记录"), role: .destructive) {
                     let items = removalItems
                     Task { await model.changeShelfVisibility(items, archived: true) }
                     selecting = false; selectedIDs = []
                 }
-                Button("取消", role: .cancel) { removalItems = [] }
+                Button(L("取消"), role: .cancel) { removalItems = [] }
             } message: {
-                Text("书籍会进入「已移除」，可随时恢复。原件、阅读位置、笔记、草稿和阅读时间均保留。云端书籍的移除会同步到当前账号；本机书籍只影响此设备。")
+                Text(L("书籍会进入「已移除」，可随时恢复。原件、阅读位置、笔记、草稿和阅读时间均保留。云端书籍的移除会同步到当前账号；本机书籍只影响此设备。"))
             }
             .sheet(isPresented: $info) { AppSettingsScreen(model: model, presented: true) }
             .sheet(isPresented: $pendingAdjustments) { AccountShelfPendingScreen(model: model) }
@@ -106,8 +108,8 @@ struct LibraryScreen: View {
                 IncomingBookImportPanel(request: request, model: model)
             }
             .duplicateImportPrompt(model)
-            .alert("书房提示", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
-                Button("知道了") { model.message = nil }
+            .alert(L("书房提示"), isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+                Button(L("知道了")) { model.message = nil }
             } message: { Text(model.message ?? "") }
         }
         .onChange(of: rootReturnID) { _, _ in path = []; rootNavigationDepthChanged(false) }
@@ -118,7 +120,7 @@ struct LibraryScreen: View {
     private var shelfScaffold: some View {
         Group {
             if !didLoad {
-                ProgressView("正在打开书房…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView(L("正在打开书房…")).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if allItems.isEmpty && (model.accountShelf?.archivedBooks.isEmpty ?? true) && model.localArchivedIDs.isEmpty && model.jobs.isEmpty {
                 emptyLibrary
             } else if layout == .list {
@@ -131,18 +133,18 @@ struct LibraryScreen: View {
         .scrollBounceBehavior(.always, axes: .vertical)
         .navigationDestination(for: String.self) { id in
             if let book = model.books.first(where: { $0.id == id }) { BookDetailScreen(book: book, model: model) }
-            else { ContentUnavailableView("书籍暂不可用", systemImage: "book.closed") }
+            else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
         }
-        .navigationTitle("我的书房")
+        .navigationTitle(L("我的书房"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 ProfileSettingsButton(owner: model.account?.id ?? "device", identifier: "library-avatar") { info = true }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("搜索书房", systemImage: "magnifyingglass") { searching.toggle(); searchFocused = searching }
+                Button(L("搜索书房"), systemImage: "magnifyingglass") { searching.toggle(); searchFocused = searching }
                     .labelStyle(.iconOnly)
-                Button("导入书籍", systemImage: "plus") { importing = true }.labelStyle(.iconOnly).disabled(model.busy)
+                Button(L("导入书籍"), systemImage: "plus") { importing = true }.labelStyle(.iconOnly).disabled(model.busy)
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -156,17 +158,17 @@ struct LibraryScreen: View {
             if searching {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("书名或作者", text: $query).focused($searchFocused)
+                    TextField(L("书名或作者"), text: $query).focused($searchFocused)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search).onSubmit { searchFocused = false }
                         .accessibilityIdentifier("library-search-field")
                     if !query.isEmpty {
                         Button { query = "" } label: {
                             Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }.accessibilityLabel("清除搜索").accessibilityIdentifier("library-search-clear")
+                        }.accessibilityLabel(L("清除搜索")).accessibilityIdentifier("library-search-clear")
                     }
                     Button { query = ""; searching = false; searchFocused = false } label: {
-                        Text("取消").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        Text(L("取消")).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     }.accessibilityIdentifier("library-search-cancel")
                 }.padding(.horizontal, 20).background(Color.shelfPaper)
             }
@@ -186,27 +188,27 @@ struct LibraryScreen: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return arrangement {
             Menu {
-                Picker("书房范围", selection: filterBinding) {
+                Picker(L("书房范围"), selection: filterBinding) {
                     ForEach(LibraryShelfFilter.allCases, id: \.rawValue) { Text($0.title).tag($0) }
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text(filter == .all ? "全部书籍" : filter.title).font(.subheadline.weight(.medium))
+                    Text(filter == .all ? L("全部书籍") : filter.title).font(.subheadline.weight(.medium))
                     Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                 }.frame(minHeight: 44).contentShape(Rectangle())
-            }.accessibilityLabel("书房范围").accessibilityValue(filter.title)
-            Text("\(visibleItems.count) 本书").font(.caption).foregroundStyle(.secondary)
+            }.accessibilityLabel(L("书房范围")).accessibilityValue(filter.title)
+            Text(L("\(visibleItems.count) 本书")).font(.caption).foregroundStyle(.secondary)
             if !model.accountActions.isEmpty {
-                Button("待同步 \(model.accountActions.count)") { pendingAdjustments = true }.font(.caption)
+                Button(L("待同步 \(model.accountActions.count)")) { pendingAdjustments = true }.font(.caption)
             }
             Spacer(minLength: 0)
             if selecting {
                 Button {
                     selectedIDs = selectedIDs.count == visibleItems.count ? [] : Set(visibleItems.map(\.id))
-                } label: { Text(selectedIDs.count == visibleItems.count ? "取消全选" : "全选").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
-                Button { selecting = false; selectedIDs = [] } label: { Text("完成").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+                } label: { Text(selectedIDs.count == visibleItems.count ? L("取消全选") : L("全选")).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+                Button { selecting = false; selectedIDs = [] } label: { Text(L("完成")).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
             } else {
-                Button("选择") { selecting = true; selectedIDs = [] }
+                Button(L("选择")) { selecting = true; selectedIDs = [] }
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("library-select-books")
                 presentationMenu.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
@@ -216,27 +218,27 @@ struct LibraryScreen: View {
 
     private var presentationMenu: some View {
         Menu {
-            Button("选择多本", systemImage: "checkmark.circle") { selecting = true; selectedIDs = [] }
-            if !model.accountActions.isEmpty { Button("待同步调整（\(model.accountActions.count)）", systemImage: "arrow.triangle.2.circlepath") { pendingAdjustments = true } }
-            Picker("显示方式", selection: layoutBinding) {
+            Button(L("选择多本"), systemImage: "checkmark.circle") { selecting = true; selectedIDs = [] }
+            if !model.accountActions.isEmpty { Button(L("待同步调整（\(model.accountActions.count)）"), systemImage: "arrow.triangle.2.circlepath") { pendingAdjustments = true } }
+            Picker(L("显示方式"), selection: layoutBinding) {
                 ForEach(LibraryShelfLayout.allCases, id: \.rawValue) { Text($0.title).tag($0) }
             }
-            Picker("排列书籍", selection: sortBinding) {
+            Picker(L("排列书籍"), selection: sortBinding) {
                 ForEach(LibraryShelfSort.allCases, id: \.rawValue) { Text($0.title).tag($0) }
             }
-            if sort == .added { Text("云端书籍沿用书房顺序") }
+            if sort == .added { Text(L("云端书籍沿用书房顺序")) }
         } label: {
-            Label("书房显示与排序", systemImage: layout == .grid ? "square.grid.3x3" : "list.bullet")
+            Label(L("书房显示与排序"), systemImage: layout == .grid ? "square.grid.3x3" : "list.bullet")
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .accessibilityValue("\(layout.title)，按\(sort.title)排列")
+        .accessibilityValue(L("\(layout.title)，按\(sort.title)排列"))
     }
 
     private var listShelf: some View {
         List {
             if let item = resumeItem, filter == .all, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Section("继续读") { resumeCard(item) }
+                Section(L("继续读")) { resumeCard(item) }
             }
             Section {
                 if visibleItems.isEmpty { filteredEmptyState.listRowBackground(Color.clear) }
@@ -252,7 +254,7 @@ struct LibraryScreen: View {
                     LibraryShelfSyncStatus(model: model)
                 }.textCase(nil)
             }
-            if !model.jobs.isEmpty { Section("待继续的导入") { importRows } }
+            if !model.jobs.isEmpty { Section(L("待继续的导入")) { importRows } }
 
         }
         .listStyle(.plain).scrollContentBackground(.hidden)
@@ -279,7 +281,7 @@ struct LibraryScreen: View {
                 }
                 if !model.jobs.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("待继续的导入").font(.headline)
+                        Text(L("待继续的导入")).font(.headline)
                         importRows
                     }
                     .padding().frame(maxWidth: .infinity, alignment: .leading)
@@ -294,51 +296,51 @@ struct LibraryScreen: View {
     @ViewBuilder private var filteredEmptyState: some View {
         if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             ContentUnavailableView {
-                Label("没有找到这本书", systemImage: "magnifyingglass")
+                Label(L("没有找到这本书"), systemImage: "magnifyingglass")
             } description: {
-                Text(filter == .downloaded ? "试试其他书名、作者，或在全部书籍中查找。" : "试试其他书名或作者。")
+                Text(filter == .downloaded ? L("试试其他书名、作者，或在全部书籍中查找。") : L("试试其他书名或作者。"))
             } actions: {
-                Button("清除搜索") { query = "" }
-                if filter == .downloaded { Button("查看全部书籍") { filterRaw = LibraryShelfFilter.all.rawValue } }
+                Button(L("清除搜索")) { query = "" }
+                if filter == .downloaded { Button(L("查看全部书籍")) { filterRaw = LibraryShelfFilter.all.rawValue } }
             }
         } else if filter == .archived {
-            ContentUnavailableView("没有已移除的书籍", systemImage: "archivebox", description: Text("移除的书籍会保留在这里，可随时恢复。"))
+            ContentUnavailableView(L("没有已移除的书籍"), systemImage: "archivebox", description: Text(L("移除的书籍会保留在这里，可随时恢复。")))
         } else {
             ContentUnavailableView {
                 Label(filterEmptyTitle, systemImage: filter == .favorites ? "star" : "book.closed")
             } description: {
-                Text(filter == .favorites ? "长按封面可以收藏一本书。" : filter == .downloaded ? "下载一本书，断网也能继续读。" : "可以从全部书籍中继续选择。")
+                Text(filter == .favorites ? L("长按封面可以收藏一本书。") : filter == .downloaded ? L("下载一本书，断网也能继续读。") : L("可以从全部书籍中继续选择。"))
             } actions: {
-                Button("查看全部书籍") { filterRaw = LibraryShelfFilter.all.rawValue }
+                Button(L("查看全部书籍")) { filterRaw = LibraryShelfFilter.all.rawValue }
             }
         }
     }
 
     private var filterEmptyTitle: String {
         switch filter {
-        case .favorites: "还没有收藏的书"
-        case .reading: "还没有正在读的书"
-        case .finished: "还没有读完的书"
-        case .unread: "没有未读的书"
-        case .downloaded: "还没有离线书籍"
-        default: "还没有这类书籍"
+        case .favorites: L("还没有收藏的书")
+        case .reading: L("还没有正在读的书")
+        case .finished: L("还没有读完的书")
+        case .unread: L("没有未读的书")
+        case .downloaded: L("还没有离线书籍")
+        default: L("还没有这类书籍")
         }
     }
 
     private var emptyLibrary: some View {
         VStack(spacing: 20) {
             Image(systemName: "leaf").font(.system(size: 52, weight: .light)).foregroundStyle(Color.leafInk).accessibilityHidden(true)
-            Text(model.syncing ? "正在同步书房" : "给自己留一页安静").font(.title2).fontWeight(.medium)
+            Text(model.syncing ? L("正在同步书房") : L("给自己留一页安静")).font(.title2).fontWeight(.medium)
             if model.syncing { ProgressView() }
-            Text(model.account == nil ? "带一本自己的书来。\n保存在这台设备，断网也能继续读。" : "登录后，网页与 iOS 共用自己的书房。\n同步书房，或导入一本书。")
+            Text(model.account == nil ? L("带一本自己的书来。\n保存在这台设备，断网也能继续读。") : L("登录后，网页与 iOS 共用自己的书房。\n同步书房，或导入一本书。"))
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
-            Button("选择一本书", systemImage: "plus") { importing = true }
+            Button(L("选择一本书"), systemImage: "plus") { importing = true }
                 .buttonStyle(.borderedProminent).tint(.leafFill).foregroundStyle(.white).controlSize(.large).disabled(model.busy)
             Text("EPUB · PDF · TXT · Markdown").font(.footnote).foregroundStyle(.secondary)
             if model.account == nil {
-                Button("登录并同步自己的书房", systemImage: "person.crop.circle") { info = true }
+                Button(L("登录并同步自己的书房"), systemImage: "person.crop.circle") { info = true }
             } else {
-                Button("同步书房", systemImage: "arrow.triangle.2.circlepath") { Task { await model.synchronize() } }.disabled(model.syncing)
+                Button(L("同步书房"), systemImage: "arrow.triangle.2.circlepath") { Task { await model.synchronize() } }.disabled(model.syncing)
                 if !model.syncStatus.isEmpty { Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center) }
             }
         }
@@ -349,8 +351,8 @@ struct LibraryScreen: View {
         ForEach(model.jobs.filter { $0.phase != .processing }) { job in
             VStack(alignment: .leading, spacing: 8) {
                 Text(job.filename).font(.headline)
-                Text(job.error ?? "导入中断，原件仍保留。").font(.footnote).foregroundStyle(.secondary)
-                Button("从原件重试", systemImage: "arrow.clockwise") { model.retry(job) }.disabled(model.busy)
+                Text(job.error ?? L("导入中断，原件仍保留。")).font(.footnote).foregroundStyle(.secondary)
+                Button(L("从原件重试"), systemImage: "arrow.clockwise") { model.retry(job) }.disabled(model.busy)
             }.padding(.vertical, 6)
         }
     }
@@ -358,9 +360,9 @@ struct LibraryScreen: View {
     private var activityBar: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
-                if let item = activeItem { Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1) }
+                if let item = activeItem { Text(item.displayTitle).font(.subheadline.weight(.semibold)).lineLimit(1) }
                 if let progress = model.activityProgress {
-                    ProgressView(value: min(1, max(0, progress))).accessibilityLabel("书籍处理进度")
+                    ProgressView(value: min(1, max(0, progress))).accessibilityLabel(L("书籍处理进度"))
                 }
                 HStack(spacing: 8) {
                     if model.activityProgress == nil { ProgressView().controlSize(.small) }
@@ -370,7 +372,7 @@ struct LibraryScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if model.activityCanCancel {
                 Button { model.cancelImport() } label: {
-                    Text("取消").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    Text(L("取消")).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("library-activity-cancel")
             }
@@ -382,18 +384,18 @@ struct LibraryScreen: View {
     private func resumeCard(_ item: LibraryShelfItem) -> some View {
         Button { if item.hasCloudUpdate, let book = item.cloud { Task { await model.download(book) } } else { open(item) } } label: {
             HStack(spacing: 14) {
-                if !dynamicTypeSize.isAccessibilitySize { ShelfBookCover(title: item.title, author: item.author, compact: true, resource: model.coverResource(item)) }
+                if !dynamicTypeSize.isAccessibilitySize { ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: true, resource: model.coverResource(item)) }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("继续读").font(.caption.weight(.semibold)).foregroundStyle(Color.leafInk)
-                    Text(item.title).font(.headline).foregroundStyle(.primary)
+                    Text(L("继续读")).font(.caption.weight(.semibold)).foregroundStyle(Color.leafInk)
+                    Text(item.displayTitle).font(.headline).foregroundStyle(.primary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
                     if let label = item.cloud?.resume?.label ?? (item.local?.id == resumeBookID && resumeOwnerKey == pinOwner ? resumeChapter : nil) {
-                        Text(label).font(.subheadline).foregroundStyle(.secondary)
+                        Text(item.displayResumeLabel(label)).font(.subheadline).foregroundStyle(.secondary)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                             .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
                     }
-                    if !item.isDownloaded || item.hasCloudUpdate { Text(item.hasCloudUpdate ? "轻点后下载新版并继续阅读" : "轻点后下载并继续阅读").font(.caption).foregroundStyle(.secondary) }
+                    if !item.isDownloaded || item.hasCloudUpdate { Text(item.hasCloudUpdate ? L("轻点后下载新版并继续阅读") : L("轻点后下载并继续阅读")).font(.caption).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
@@ -402,7 +404,7 @@ struct LibraryScreen: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("继续阅读，\(item.title)" + (!item.isDownloaded ? "，轻点下载" : ""))
+        .accessibilityLabel(L("继续阅读，\(item.displayTitle)") + (!item.isDownloaded ? L("，轻点下载") : ""))
     }
 
     private func loadResume() async {
@@ -470,7 +472,7 @@ struct LibraryScreen: View {
 
     private var selectionToolbar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("已选 \(selectedIDs.count) 本").font(.caption).monospacedDigit().foregroundStyle(.secondary)
+            Text(L("已选 \(selectedIDs.count) 本")).font(.caption).monospacedDigit().foregroundStyle(.secondary)
             ViewThatFits(in: .horizontal) {
                 HStack { selectionActions }
                 VStack(alignment: .leading, spacing: 0) { selectionActions }
@@ -482,15 +484,15 @@ struct LibraryScreen: View {
 
     @ViewBuilder private var selectionActions: some View {
         Button { changeVisibility(selectedItems) } label: {
-            Label(filter == .archived ? "恢复" : "移除", systemImage: filter == .archived ? "arrow.uturn.backward" : "archivebox")
+            Label(filter == .archived ? L("恢复") : L("移除"), systemImage: filter == .archived ? "arrow.uturn.backward" : "archivebox")
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(selectedItems.isEmpty || model.busy).accessibilityIdentifier("library-selection-remove-restore")
         Button { setPins(selectedIDs, pinned: !selectionIsPinned) } label: {
-            Label(selectionIsPinned ? "取消收藏" : "收藏", systemImage: selectionIsPinned ? "star.slash" : "star")
+            Label(selectionIsPinned ? L("取消收藏") : L("收藏"), systemImage: selectionIsPinned ? "star.slash" : "star")
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(selectedIDs.isEmpty)
         Button { sharing = ShelfShareSelection(items: selectedItems) } label: {
-            Label("分享", systemImage: "square.and.arrow.up").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            Label(L("分享"), systemImage: "square.and.arrow.up").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(selectedItems.isEmpty)
     }
 
@@ -498,30 +500,36 @@ struct LibraryScreen: View {
 
 /// Sync text observes its own small subtree instead of invalidating all shelf items.
 private struct LibraryShelfSyncStatus: View {
+    @Environment(\.locale) private var interfaceLocale
     let model: LibraryModel
     var body: some View {
-        if model.syncStatus.hasPrefix("暂") {
+        let _ = interfaceLocale
+        if model.syncHasWarning && !model.syncStatus.isEmpty {
             Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary)
         }
     }
 }
 
 struct BookCover: View {
+    @Environment(\.locale) private var interfaceLocale
     let book: LocalBook
     var resource: BookCoverResource? = nil
     var body: some View {
+        let _ = interfaceLocale
         ShelfBookCover(title: book.title, author: book.author, compact: true, resource: resource).frame(width: 58, height: 80)
     }
 }
 struct LocalLibraryInfo: View {
+    @Environment(\.locale) private var interfaceLocale
     @Environment(\.dismiss) private var dismiss
     var body: some View {
+        let _ = interfaceLocale
         NavigationStack {
             List {
-                Section("在此设备上") { Text("书籍、阅读位置、笔记和草稿保存在应用本机目录。导入不需要 Apple 登录，也不上传到云端。"); Text("删除应用可能移除本机数据。请用书籍详情里的导出入口保留原件和个人记录。") }
-                Section("云端账号") { Text("当前尚未连接 Leafhour 云端书房。本机导入的书籍和记录尚未同步到任何云端账号。") }
-                Section("阅读与来源") { Text("原文保留自己的来源版本。缺少译文时继续显示原文；扫描 PDF 保持原页，不伪造文字或翻译。") }
-            }.navigationTitle("这间书房").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
+                Section(L("在此设备上")) { Text(L("书籍、阅读位置、笔记和草稿保存在应用本机目录。导入不需要 Apple 登录，也不上传到云端。")); Text(L("删除应用可能移除本机数据。请用书籍详情里的导出入口保留原件和个人记录。")) }
+                Section(L("云端账号")) { Text(L("当前尚未连接 Leafhour 云端书房。本机导入的书籍和记录尚未同步到任何云端账号。")) }
+                Section(L("阅读与来源")) { Text(L("原文保留自己的来源版本。缺少译文时继续显示原文；扫描 PDF 保持原页，不伪造文字或翻译。")) }
+            }.navigationTitle(L("这间书房")).navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("完成")) { dismiss() } } }
         }
     }
 }

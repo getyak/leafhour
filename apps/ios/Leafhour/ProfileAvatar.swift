@@ -68,26 +68,30 @@ import CryptoKit
     }
     enum AvatarError: LocalizedError {
         case unreadable
-        var errorDescription: String? { "这张照片暂时无法读取。可以换一张不超过 25 MB 的图片，原头像仍保留。" }
+        var errorDescription: String? { L("这张照片暂时无法读取。可以换一张不超过 25 MB 的图片，原头像仍保留。") }
     }
 }
 
 struct ProfileSettingsButton: View {
+    @Environment(\.locale) private var interfaceLocale
     let owner: String
     let identifier: String
     let action: () -> Void
     var body: some View {
+        let _ = interfaceLocale
         Button(action: action) {
             ProfileAvatarView(owner: owner).frame(width: 44, height: 44).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityLabel("账号与设置").accessibilityIdentifier(identifier)
+        }.buttonStyle(.plain).accessibilityLabel(L("账号与设置")).accessibilityIdentifier(identifier)
     }
 }
 
 struct ProfileAvatarView: View {
+    @Environment(\.locale) private var interfaceLocale
     let owner: String
     var size: CGFloat = 34
     private var store: ProfileAvatarStore { .shared }
     var body: some View {
+        let _ = interfaceLocale
         Group {
             if let image = store.image(owner) { Image(uiImage: image).resizable().scaledToFill() }
             else { Image(systemName: "leaf.fill").resizable().scaledToFit().padding(size * 0.25).foregroundStyle(Color.leafInk).background(Color.leafInk.opacity(0.1)) }
@@ -98,6 +102,7 @@ struct ProfileAvatarView: View {
 }
 
 struct ProfileAvatarPicker: View {
+    @Environment(\.locale) private var interfaceLocale
     let owner: String
     @Environment(\.dismiss) private var dismiss
     @State private var photo: PhotosPickerItem?
@@ -105,33 +110,34 @@ struct ProfileAvatarPicker: View {
     @State private var error: String?
     private var store: ProfileAvatarStore { .shared }
     var body: some View {
+        let _ = interfaceLocale
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
                     ProfileAvatarView(owner: owner, size: 104).padding(.top, 16)
-                    Text("一个小小的自己").font(.system(.title3, design: .serif))
+                    Text(L("一个小小的自己")).font(.system(.title3, design: .serif))
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 18)], spacing: 18) {
                         ForEach(Array(ProfileAvatarStore.presets.enumerated()), id: \.element) { index, name in
                             Button { store.select(name, owner: owner); error = nil } label: {
                                 Image(name).resizable().scaledToFit().frame(width: 64, height: 64).clipShape(Circle())
                                     .padding(5).overlay(Circle().strokeBorder(store.choice(owner) == name ? Color.leafInk : .clear, lineWidth: 2))
-                            }.buttonStyle(.plain).disabled(working).accessibilityLabel("\(index < 6 ? "小伙伴" : "几何")头像 \(index < 6 ? index + 1 : index - 5)")
+                            }.buttonStyle(.plain).disabled(working).accessibilityLabel(L("\(index < 6 ? L("小伙伴") : L("几何"))头像 \(index < 6 ? index + 1 : index - 5)"))
                                 .accessibilityAddTraits(store.choice(owner) == name ? .isSelected : [])
                                 .accessibilityIdentifier("avatar-preset-\(index)")
                         }
                     }
                     PhotosPicker(selection: $photo, matching: .images, photoLibrary: .shared()) {
-                        Label(working ? "正在准备照片…" : "从照片中选择", systemImage: "photo").frame(maxWidth: .infinity, minHeight: 48)
+                        Label(working ? L("正在准备照片…") : L("从照片中选择"), systemImage: "photo").frame(maxWidth: .infinity, minHeight: 48)
                     }.buttonStyle(.bordered).disabled(working).accessibilityIdentifier("avatar-photo-picker")
-                    Button("恢复默认头像") { store.useDefault(owner: owner); error = nil }.frame(minHeight: 44).disabled(working)
+                    Button(L("恢复默认头像")) { store.useDefault(owner: owner); error = nil }.frame(minHeight: 44).disabled(working)
                     if let error { Text(error).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("avatar-error") }
-                    Text("头像仅保存在此设备，按书房账号分别保存。选择照片时只读取你选中的图片。")
+                    Text(L("头像仅保存在此设备，按书房账号分别保存。选择照片时只读取你选中的图片。"))
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Text("插画：DiceBear · CC0").font(.caption2).foregroundStyle(.secondary)
+                    Text(L("插画：DiceBear · CC0")).font(.caption2).foregroundStyle(.secondary)
                 }.padding(24).frame(maxWidth: 460).frame(maxWidth: .infinity)
             }.scrollBounceBehavior(.always, axes: .vertical).background(Color.shelfPaper)
-                .navigationTitle("选择头像").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() }.disabled(working) } }
+                .navigationTitle(L("选择头像")).navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("完成")) { dismiss() }.disabled(working) } }
                 .interactiveDismissDisabled(working)
                 .task(id: photo) {
                     guard let photo else { return }

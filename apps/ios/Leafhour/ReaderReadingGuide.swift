@@ -14,7 +14,7 @@ final class ReadingGuideController {
     @ObservationIgnored private var book: LocalBook?
     @ObservationIgnored private var library: OfflineLibrary?
     @ObservationIgnored private var cloud: CloudLibraryClient?
-    private let locale = "zh-Hans"
+    private var requestedLocale: String?
 
     func prepare(session: ReaderSession, library: OfflineLibrary?, cloud: CloudLibraryClient?) async {
         await prepare(book: session.book, library: library, cloud: cloud, action: "ensure")
@@ -27,12 +27,13 @@ final class ReadingGuideController {
     var privacyOwnerID: String? { ownerID }
     func cancel() { generation = UUID(); task?.cancel(); task = nil; loading = false }
     private func prepare(book: LocalBook, library: OfflineLibrary?, cloud: CloudLibraryClient?, action: String) async {
-        if self.book?.id == book.id, self.book?.sourceVersion == book.sourceVersion, self.book?.cloud?.contentVersion == book.cloud?.contentVersion, loading, await cloud?.activeAccount()?.id == ownerID { await task?.value; return }
-        cancel(); self.book = book; self.library = library; self.cloud = cloud
+        let locale = InterfaceLanguage.current().rawValue
+        if requestedLocale == locale, self.book?.id == book.id, self.book?.sourceVersion == book.sourceVersion, self.book?.cloud?.contentVersion == book.cloud?.contentVersion, loading, await cloud?.activeAccount()?.id == ownerID { await task?.value; return }
+        cancel(); requestedLocale = locale; self.book = book; self.library = library; self.cloud = cloud
         guide = nil; message = nil; state = "missing"
         let marker = generation
         guard let cloud, let owner = await cloud.activeAccount()?.id else {
-            message = "登录后会为这本书准备阅读前导，原书仍可继续阅读。"; return
+            message = L("登录后会为这本书准备阅读前导，原书仍可继续阅读。"); return
         }
         guard marker == generation, book.cloud == nil || book.cloud?.ownerID == owner else { return }
         ownerID = owner
@@ -44,12 +45,12 @@ final class ReadingGuideController {
             do {
                 let cached = try await library?.readingGuideRecord(bookID: book.id, ownerID: owner, contentVersion: version, locale: locale)
                 try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
-                if let saved = cached?.guide, saved.bookId == bookID, saved.sourceKind == (book.cloud == nil ? "local-device" : "cloud") { guide = saved; state = "ready"; return }
+                if let saved = cached?.guide, saved.isLanguageChecked, saved.locale == locale, saved.bookId == bookID, saved.sourceKind == (book.cloud == nil ? "local-device" : "cloud") { guide = saved; state = "ready"; return }
                 let privacy = try await cloud.accountPrivacy(ownerID: owner)
                 try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
                 guard privacy.permitsReadingAI else {
                     state = privacy.deletion == nil ? "consent-required" : "deletion-pending"
-                    message = privacy.deletion == nil ? "阅读前导会将书目信息与开篇取样交给网络模型处理。请先在隐私设置中选择是否开启阅读 AI；原书仍可阅读。" : "删除申请待处理，新的 AI 阅读前导已暂停。"
+                    message = privacy.deletion == nil ? L("阅读前导会将书目信息与开篇取样交给网络模型处理。请先在隐私设置中选择是否开启阅读 AI；原书仍可阅读。") : L("删除申请待处理，新的 AI 阅读前导已暂停。")
                     return
                 }
                 var body: [String: CloudJSON] = ["bookId": .string(bookID), "contentVersion": .string(version), "locale": .string(locale), "sourceKind": .string(book.cloud == nil ? "local-device" : "cloud")]
@@ -65,10 +66,10 @@ final class ReadingGuideController {
                 }
                 var response = try await request("view")
                 let remoteState = response["state"].string ?? (response["guide"] == .null ? "unknown" : "ready")
-                if (remoteState == "missing" && action != "view" && (cached?.attempted != true || action == "retry")) || (remoteState == "failed" && action == "retry") {
+                if (remoteState == "missing" && action != "view" && (cached?.guide == nil || action == "retry") && (cached?.attempted != true || action == "retry")) || (remoteState == "failed" && action == "retry") {
                     // Record intent before the network request. A cold reopen reads
                     // server state instead of replaying an uncertain submission.
-                    try await library?.saveReadingGuideRecord(ReadingGuideRecord(ownerID: owner, contentVersion: version, locale: locale, attempted: true), bookID: book.id)
+                    try await library?.saveReadingGuideRecord(ReadingGuideRecord(ownerID: owner, contentVersion: version, locale: locale, guide: cached?.guide, dismissed: cached?.dismissed ?? false, attempted: true), bookID: book.id)
                     response = try await request(action)
                 }
                 for _ in 0..<35 {
@@ -76,8 +77,8 @@ final class ReadingGuideController {
                     state = response["state"].string ?? (response["guide"] == .null ? "unknown" : "ready")
                     if response["guide"] != .null {
                         let generated = try JSONDecoder().decode(ReadingGuide.self, from: JSONEncoder().encode(response["guide"]))
-                        guard generated.isValid, generated.bookId == bookID, generated.contentVersion == version, generated.locale == locale,
-                              generated.sourceKind == (book.cloud == nil ? "local-device" : "cloud") else { throw LibraryError.invalid("阅读前导的来源或版本无法核对。") }
+                        guard generated.isValid, generated.isLanguageChecked, generated.bookId == bookID, generated.contentVersion == version, generated.locale == locale,
+                              generated.sourceKind == (book.cloud == nil ? "local-device" : "cloud") else { throw LibraryError.invalid(L("阅读前导的来源或版本无法核对。")) }
                         try await library?.saveReadingGuideRecord(ReadingGuideRecord(ownerID: owner, contentVersion: version, locale: locale, guide: generated, attempted: true), bookID: book.id)
                         try Task.checkCancellation(); guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
                         guide = generated; state = "ready"; return
@@ -85,11 +86,11 @@ final class ReadingGuideController {
                     guard state == "preparing" else { break }
                     try await Task.sleep(for: .seconds(2)); response = try await request("view")
                 }
-                message = state == "unknown" ? "前导结果待确认，没有重新生成。可以稍后查看，原书仍可继续阅读。" : state == "failed" ? "前导暂未准备好，可以重试；原书仍可继续阅读。" : "前导尚未准备好，可以稍后查看。"
+                message = state == "unknown" ? L("前导结果待确认，没有重新生成。可以稍后查看，原书仍可继续阅读。") : state == "failed" ? L("前导暂未准备好，可以重试；原书仍可继续阅读。") : L("前导尚未准备好，可以稍后查看。")
             } catch is CancellationError { }
             catch {
                 guard generation == marker, await cloud.activeAccount()?.id == owner else { return }
-                state = "unknown"; message = "暂时无法读取前导。连接恢复后可以查看已有结果，没有重新生成。"
+                state = "unknown"; message = L("暂时无法读取前导。连接恢复后可以查看已有结果，没有重新生成。")
             }
         }
         task = job
@@ -99,32 +100,34 @@ final class ReadingGuideController {
 
 /// Lives inside the existing marginal-note scroll view; never presents Chat.
 struct ReaderReadingGuideContent: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var controller: ReadingGuideController
     var canSend = true
     var onFollowUp: ((ChatFollowUp) async -> Void)? = nil
     @State private var sending = false
     @State private var choosingPrivacy = false
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 16) {
-            Text("阅读前导").font(.headline)
+            Text(L("阅读前导")).font(.headline)
             if let guide = controller.guide {
-                Text("AI · 开篇取样草稿").font(.caption).foregroundStyle(.secondary)
+                Text(L("AI · 开篇取样草稿")).font(.caption).foregroundStyle(.secondary)
                 Text(guide.opening).textSelection(.enabled)
                 Text(guide.method).textSelection(.enabled)
                 Text(guide.readingQuestion).textSelection(.enabled)
-                Text("依据书目信息与开篇取样；背景不足处保留未知。\(guide.sourceKind == "local-device" ? "原件保留本机，取样由网络模型处理。" : "")")
+                Text(L("依据书目信息与开篇取样；背景不足处保留未知。\(guide.sourceKind == "local-device" ? L("原件保留本机，取样由网络模型处理。") : "")"))
                     .font(.caption).foregroundStyle(.secondary)
                 ChatFollowUpButtons(items: guide.followUps, enabled: canSend && !sending && onFollowUp != nil) { item in
                     guard !sending else { return }; sending = true
                     Task { await onFollowUp?(item); sending = false }
                 }
-            } else if controller.loading { ProgressView("前导正在准备，你可以继续阅读…") }
+            } else if controller.loading { ProgressView(L("前导正在准备，你可以继续阅读…")) }
             else {
-                Text(controller.message ?? "前导尚未准备好，原书仍可继续阅读。").font(.subheadline).foregroundStyle(.secondary)
+                Text(controller.message ?? L("前导尚未准备好，原书仍可继续阅读。")).font(.subheadline).foregroundStyle(.secondary)
                 if controller.state == "consent-required" {
-                    Button("选择阅读 AI 权限") { choosingPrivacy = true }.frame(minHeight: 44)
+                    Button(L("选择阅读 AI 权限")) { choosingPrivacy = true }.frame(minHeight: 44)
                 } else if controller.state != "deletion-pending" {
-                Button(controller.state == "failed" || controller.state == "missing" ? "重试准备前导" : "查看已有结果") { Task { await controller.retry() } }.frame(minHeight: 44)
+                Button(controller.state == "failed" || controller.state == "missing" ? L("重试准备前导") : L("查看已有结果")) { Task { await controller.retry() } }.frame(minHeight: 44)
                     .accessibilityIdentifier("reader-reading-guide-retry")
                 }
             }
@@ -134,7 +137,7 @@ struct ReaderReadingGuideContent: View {
                 NavigationStack {
                     if let cloud = controller.privacyCloud, let owner = controller.privacyOwnerID {
                         AccountPrivacyScreen(cloud: cloud, ownerID: owner)
-                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { choosingPrivacy = false } } }
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("完成")) { choosingPrivacy = false } } }
                     }
                 }
             }
@@ -142,12 +145,14 @@ struct ReaderReadingGuideContent: View {
 }
 
 struct ChatFollowUpButtons: View {
+    @Environment(\.locale) private var interfaceLocale
     let items: [ChatFollowUp]
     let enabled: Bool
     var compact = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onSend: (ChatFollowUp) -> Void
     var body: some View {
+        let _ = interfaceLocale
         Group {
             if compact && !dynamicTypeSize.isAccessibilitySize {
                 HStack(alignment: .top, spacing: 8) { ForEach(items) { item in followUp(item).frame(maxWidth: .infinity) } }
@@ -170,7 +175,7 @@ struct ChatFollowUpButtons: View {
                 .background(Color.leafInk.opacity(compact ? 0.045 : 0), in: Capsule())
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk).disabled(!enabled)
-            .accessibilityLabel(item.text).accessibilityHint("点按直接发送这个问题")
+            .accessibilityLabel(item.text).accessibilityHint(L("点按直接发送这个问题"))
             .accessibilityIdentifier("chat-follow-up-" + item.id)
     }
 }

@@ -10,6 +10,8 @@ export default Object.freeze({
 "guide.unknown":"結果を確認できません。再生成せず、保存済みの結果を後で確認できます。",
 "guide.retry":"準備を再試行",
 "guide.check":"保存済みの結果を確認",
+"guide.consentRequired":"手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+"guide.allowAndPrepare":"AI を許可して手引きを準備",
 
   "reader.settings.text": "文字",
   "reader.settings.details": "その他の文字設定",
@@ -2004,6 +2006,8 @@ export default Object.freeze({
   "audio.speed": "再生速度",
   "audio.question": "今聞いた部分を原文に基づいて説明し、著者の重要な限定を保ってください。\n\n音声の内容（AI解説または読み上げ）：\n{transcript}\n\n原文の参照位置：\n{sources}",
   "audio.pending": "音声を準備しています。読書を続けられます。",
+  "audio.queued": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+  "audio.nextPreparationFailed": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
   "audio.clipNotReady": "この音声はまだ準備できていません。",
   "audio.frontMatter": "前付け",
   "audio.estimateDisclaimer": "{estimate}。概算であり、実際の使用量によります。",

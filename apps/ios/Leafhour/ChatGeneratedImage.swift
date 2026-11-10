@@ -21,25 +21,27 @@ struct ChatGeneratedImage: Codable, Equatable, Identifiable {
     }
     func verified(_ data: Data) throws -> Data {
         guard isValid, data.count == bytes, SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == sha256 else {
-            throw CloudRequestError(status: 422, message: "图片校验失败。")
+            throw CloudRequestError(status: 422, message: L("图片校验失败。"))
         }
         return data
     }
 }
 
 struct ChatGeneratedImageView: View {
+    @Environment(\.locale) private var interfaceLocale
     let image: ChatGeneratedImage
     let resolve: () async throws -> Data
     @State private var content: UIImage?
     @State private var failed = false
     @State private var attempt = UUID()
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 5) {
             if let content {
                 Image(uiImage: content).resizable().scaledToFit()
                     .accessibilityLabel(image.title)
             } else if failed {
-                Button { attempt = UUID() } label: { Label("重试加载图片", systemImage: "arrow.clockwise") }
+                Button { attempt = UUID() } label: { Label(L("重试加载图片"), systemImage: "arrow.clockwise") }
                     .frame(minHeight: 44)
             } else {
                 ProgressView().frame(maxWidth: .infinity).frame(height: 140)
@@ -53,7 +55,7 @@ struct ChatGeneratedImageView: View {
                 let bytes = try image.verified(await resolve())
                 try Task.checkCancellation()
                 guard let decoded = UIImage(data: bytes) else {
-                    throw CloudRequestError(status: 422, message: "图片无法加载。")
+                    throw CloudRequestError(status: 422, message: L("图片无法加载。"))
                 }
                 content = decoded
             } catch is CancellationError { }

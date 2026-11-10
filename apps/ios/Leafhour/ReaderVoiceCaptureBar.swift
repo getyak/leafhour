@@ -3,6 +3,7 @@ import SwiftUI
 /// A shared presentation for held reader questions and tap-to-record Chat.
 /// The transcript is the recognizer's current result, never a sample waveform.
 struct VoiceCaptureBar: View {
+    @Environment(\.locale) private var interfaceLocale
     enum Phase: Equatable { case preparing, recording, finishing }
     let phase: Phase
     let transcript: String
@@ -22,33 +23,34 @@ struct VoiceCaptureBar: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private var status: String {
-        if cancellationArmed { return "松开取消" }
+        if cancellationArmed { return L("松开取消") }
         switch phase {
-        case .preparing: return "正在开启麦克风"
-        case .recording: return "正在录音"
-        case .finishing: return "正在接收最后一句…"
+        case .preparing: return L("正在开启麦克风")
+        case .recording: return L("正在录音")
+        case .finishing: return L("正在接收最后一句…")
         }
     }
     private var hint: String {
-        if cancellationArmed { return "向下移回，继续说话" }
+        if cancellationArmed { return L("向下移回，继续说话") }
         if phase == .recording, let recognitionNotice { return recognitionNotice }
         switch phase {
-        case .preparing: return releaseToSend ? "松手取消，准备好后再说话" : "准备好后再说话，随时可以取消"
-        case .recording: return releaseToSend ? "松开发送 · 上滑取消" : "原录音与文字一起发送"
-        case .finishing: return finishingRetainsOnly ? "正在保留原录音，尚未发送" : finishingClosesOnly ? "语音正在发送，可以先继续阅读" : "正在接收最后的转写，可随时取消"
+        case .preparing: return releaseToSend ? L("松手取消，准备好后再说话") : L("准备好后再说话，随时可以取消")
+        case .recording: return releaseToSend ? L("松开发送 · 上滑取消") : L("原录音与文字一起发送")
+        case .finishing: return finishingRetainsOnly ? L("正在保留原录音，尚未发送") : finishingClosesOnly ? L("语音正在发送，可以先继续阅读") : L("正在接收最后的转写，可随时取消")
         }
     }
     private var emptyTranscript: String {
         switch phase {
-        case .preparing: return "语音转写会显示在这里"
-        case .recording: return "正在录音，结束后识别文字…"
-        case .finishing: return "正在等待最后的转写结果…"
+        case .preparing: return L("语音转写会显示在这里")
+        case .recording: return L("正在录音，结束后识别文字…")
+        case .finishing: return L("正在等待最后的转写结果…")
         }
     }
     private var availableContentHeight: CGFloat? {
         (maximumHeight ?? (verticalSizeClass == .compact ? 280 : nil)).map { max(88, $0 - 28) }
     }
     var body: some View {
+        let _ = interfaceLocale
         VoiceCaptureIntrinsicLayout(maximumHeight: availableContentHeight) {
         ViewThatFits(in: .vertical) {
             regularContent.fixedSize(horizontal: false, vertical: true)
@@ -117,7 +119,7 @@ struct VoiceCaptureBar: View {
             }
             Text(status).font(.subheadline.weight(.semibold))
                 .foregroundStyle(cancellationArmed ? Color.red : Color.primary)
-                .accessibilityValue(phase == .recording && !cancellationArmed ? (recognitionNotice ?? (inputLevel > 0.02 ? "检测到声音" : "等待声音")) : "")
+                .accessibilityValue(phase == .recording && !cancellationArmed ? (recognitionNotice ?? (inputLevel > 0.02 ? L("检测到声音") : L("等待声音"))) : "")
                 .accessibilityIdentifier("voice-capture-status")
             Spacer(minLength: 4)
             if phase == .recording, let startedAt {
@@ -126,7 +128,7 @@ struct VoiceCaptureBar: View {
                     Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                         .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                        .accessibilityLabel("已录音 \(seconds) 秒")
+                        .accessibilityLabel(L("已录音 \(seconds) 秒"))
                         .accessibilityIdentifier("voice-capture-elapsed")
                 }
             }
@@ -144,17 +146,17 @@ struct VoiceCaptureBar: View {
     private var actions: some View {
         HStack(spacing: 8) {
             Button(action: onCancel) {
-                Text(phase == .finishing && finishingClosesOnly ? "收起" : "取消").font(.subheadline).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                Text(phase == .finishing && finishingClosesOnly ? L("收起") : L("取消")).font(.subheadline).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
-                .accessibilityLabel(phase == .finishing && finishingClosesOnly ? "收起语音面板并继续阅读" : "取消本次录音").accessibilityIdentifier("voice-capture-cancel")
+                .accessibilityLabel(phase == .finishing && finishingClosesOnly ? L("收起语音面板并继续阅读") : L("取消本次录音")).accessibilityIdentifier("voice-capture-cancel")
             if phase != .finishing {
                 Button(action: onSend) {
-                    Text("发送").font(.subheadline.weight(.semibold))
+                    Text(L("发送")).font(.subheadline.weight(.semibold))
                         .frame(minWidth: 44, minHeight: 44).padding(.horizontal, 8)
                         .background(Color.leafInk.opacity(0.1), in: Capsule())
                 }
                 .disabled(phase != .recording || cancellationArmed)
-                .accessibilityLabel("结束录音并发送语音和文字").accessibilityIdentifier("voice-capture-send")
+                .accessibilityLabel(L("结束录音并发送语音和文字")).accessibilityIdentifier("voice-capture-send")
             }
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
             .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, alignment: .trailing)
@@ -184,9 +186,11 @@ private struct VoiceCaptureIntrinsicLayout: Layout {
 
 /// Attached once to the reader root, independently of the held button's frame.
 struct ReaderVoiceCaptureBar: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var capture: ReaderQuickCapture
     let paper: Color
     @ViewBuilder var body: some View {
+        let _ = interfaceLocale
         if capture.isCapturing || capture.error != nil {
             GeometryReader { geometry in
                 VStack {
@@ -217,6 +221,7 @@ struct ReaderVoiceCaptureBar: View {
 /// Presentation owns editor visibility independently of its current value.
 /// Clearing a recovered draft is an edit, so it must not remove its input.
 struct VoiceCaptureRecoveryBar: View {
+    @Environment(\.locale) private var interfaceLocale
     let error: String
     @Binding var transcript: String
     let paper: Color
@@ -233,15 +238,16 @@ struct VoiceCaptureRecoveryBar: View {
     }
 
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text("语音输入").font(.subheadline.weight(.semibold))
+                Text(L("语音输入")).font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: onDismiss) {
                     Image(systemName: "xmark").font(.system(size: 16, weight: .medium))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityLabel("收起语音提示")
+                .buttonStyle(.plain).accessibilityLabel(L("收起语音提示"))
                 .accessibilityIdentifier("voice-capture-dismiss-error")
             }
             .layoutPriority(1)
@@ -273,8 +279,8 @@ struct VoiceCaptureRecoveryBar: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("quick-recording-error")
             if hadRecoveredDraft {
-                Text("转写草稿 · 尚未发送").font(.caption).foregroundStyle(.secondary)
-                TextField("转写草稿", text: $transcript, axis: .vertical)
+                Text(L("转写草稿 · 尚未发送")).font(.caption).foregroundStyle(.secondary)
+                TextField(L("转写草稿"), text: $transcript, axis: .vertical)
                     .font(.body).lineLimit(2...5).textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("voice-capture-recovered-transcript")
             }

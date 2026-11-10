@@ -74,6 +74,7 @@ enum ReaderPanel: Identifiable {
     }
 }
 struct ReaderScreen: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let systemColorScheme: ColorScheme
     var cloud: CloudLibraryClient? = nil
@@ -185,11 +186,11 @@ struct ReaderScreen: View {
                 autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
                 .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
         }
-        .alert(session.saveError == nil ? "阅读提示" : "阅读记录", isPresented: Binding(get: { session.message != nil || (session.noteEditorID == nil && session.saveMessage != nil) }, set: { if !$0 { session.message = nil; session.saveMessage = nil } })) {
+        .alert(session.saveError == nil ? L("阅读提示") : L("阅读记录"), isPresented: Binding(get: { session.message != nil || (session.noteEditorID == nil && session.saveMessage != nil) }, set: { if !$0 { session.message = nil; session.saveMessage = nil } })) {
             if session.saveError != nil {
-                Button("重试保存") { session.message = nil; session.saveMessage = nil; session.save() }
+                Button(L("重试保存")) { session.message = nil; session.saveMessage = nil; session.save() }
             } else {
-                Button("知道了") { session.message = nil; session.saveMessage = nil }
+                Button(L("知道了")) { session.message = nil; session.saveMessage = nil }
             }
         } message: { Text(session.message ?? session.saveMessage ?? "") }
     }
@@ -224,7 +225,7 @@ struct ReaderScreen: View {
                             .overlay {
                                 if !showingTop {
                                     Button { wake(.top) } label: { Color.clear.frame(maxWidth: .infinity).frame(height: 44) }.allowsHitTesting(false)
-                                        .accessibilityLabel("显示书名、返回与阅读设置")
+                                        .accessibilityLabel(L("显示书名、返回与阅读设置"))
                                 }
                             }
                         Spacer()
@@ -249,7 +250,7 @@ struct ReaderScreen: View {
                                         ReaderBottomBar(
                                             paper: paper, mode: .reading,
                                             chapterAccessibilityValue: progressDescription,
-                                            listeningAccessibilityHint: speech.playing ? "正在朗读，打开听书控制" : speech.paused ? "听书已暂停，打开后可继续" : "打开听书控制，点击播放后才开始",
+                                            listeningAccessibilityHint: speech.playing ? L("正在朗读，打开听书控制") : speech.paused ? L("听书已暂停，打开后可继续") : L("打开听书控制，点击播放后才开始"),
                                             onContents: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.contents"); present(.contents) },
                                             onRead: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.read"); autoPage.pause(.interaction); speech.pause(); progressVisible = false; chrome = .asleep },
                                             onListen: { present(.listening) },
@@ -299,7 +300,7 @@ struct ReaderScreen: View {
                 onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if needsPDFSourceFallback {
-                    Text("此页没有可对照文字，先显示原页。")
+                    Text(L("此页没有可对照文字，先显示原页。"))
                         .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 24).padding(.vertical, 8).background(paper)
                         .accessibilityIdentifier("reader-pdf-source-fallback")
@@ -410,7 +411,7 @@ struct ReaderScreen: View {
                                         startsAtLatest: aiVoiceEntry)
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button { fullScreenAI = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                            .accessibilityLabel("继续读").accessibilityIdentifier("reader-chat-return")
+                            .accessibilityLabel(L("继续读")).accessibilityIdentifier("reader-chat-return")
                     } }
             }.preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
                 .environment(\.readerContinueReading, { fullScreenAI = false })
@@ -499,6 +500,7 @@ struct ReaderScreen: View {
         }
     }
     var body: some View {
+        let _ = interfaceLocale
         Group {
             if let error = session.packageVerificationError { recoveryNotice(error) }
             else { synchronizedReader }
@@ -556,19 +558,19 @@ struct ReaderScreen: View {
     private func recoveryNotice(_ error: String) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(.secondary)
-            Text("书籍文件需要修复").font(.title2)
+            Text(L("书籍文件需要修复")).font(.title2)
             Text(error).font(.body).foregroundStyle(.secondary)
             Text(session.packageRecoveryRetained
-                 ? "刚才的阅读位置、笔记与草稿已单独保留。请回书房，在书籍详情中修复文件。"
-                 : "当前记录仍保留在这里。请先导出笔记与草稿，再返回书房修复文件。")
+                 ? L("刚才的阅读位置、笔记与草稿已单独保留。请回书房，在书籍详情中修复文件。")
+                 : L("当前记录仍保留在这里。请先导出笔记与草稿，再返回书房修复文件。"))
                 .font(.footnote).foregroundStyle(.secondary)
-            Button("导出笔记与草稿", systemImage: "square.and.arrow.up") {
+            Button(L("导出笔记与草稿"), systemImage: "square.and.arrow.up") {
                 do {
                     recoveryExport = RecordsDocument(data: try JSONEncoder().encode(RecordsBackup(book: session.book, state: session.openingRecoverySnapshot)))
                     exportingRecovery = true
                 } catch { recoveryExportError = error.localizedDescription }
             }.frame(minHeight: 44)
-            Button("返回书房") { dismiss() }.frame(minHeight: 44)
+            Button(L("返回书房")) { dismiss() }.frame(minHeight: 44)
                 .disabled(!session.packageRecoveryRetained && !recoveryExported)
             if let recoveryExportError { Text(recoveryExportError).font(.footnote).foregroundStyle(.secondary) }
         }.padding(28).frame(maxWidth: 560, maxHeight: .infinity, alignment: .leading)
@@ -591,9 +593,9 @@ struct ReaderScreen: View {
     @ViewBuilder private var remotePositionNotice: some View {
         if session.openingPositionUndo != nil {
             HStack(spacing: 8) {
-                Text("已从另一台设备继续").font(.caption).foregroundStyle(.secondary)
+                Text(L("已从另一台设备继续")).font(.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
-                Button("仍用此设备") { session.undoOpeningPosition() }
+                Button(L("仍用此设备")) { session.undoOpeningPosition() }
                     .font(.caption).frame(minHeight: 44)
                     .accessibilityIdentifier("reader-resume-undo")
             }.padding(.horizontal, 16).background(paper)
@@ -670,7 +672,7 @@ struct ReaderScreen: View {
                     .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }.buttonStyle(.plain).foregroundStyle(.secondary)
-                .accessibilityLabel("正在准备译文").accessibilityHint("打开翻译设置")
+                .accessibilityLabel(L("正在准备译文")).accessibilityHint(L("打开翻译设置"))
                 .accessibilityIdentifier("reader-translation-preparing")
         }
         if autoPage.showsStatus && !speech.playing && !speech.paused {
@@ -710,10 +712,10 @@ struct ReaderScreen: View {
                 .foregroundStyle(activeBookmark?.color.swiftUIColor ?? Color.leafInk)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(bookmarkSaving || session.packageVerificationError != nil || bookmarkRanges.isEmpty)
-            .accessibilityLabel(activeBookmark == nil ? "添加当前位置书签" : "编辑本页书签")
-            .accessibilityValue(activeBookmark.map { session.isBookmarkPersisted(id: $0.id) ? $0.color.name : "书签尚未保存" } ?? "尚未添加")
+            .accessibilityLabel(activeBookmark == nil ? L("添加当前位置书签") : L("编辑本页书签"))
+            .accessibilityValue(activeBookmark.map { session.isBookmarkPersisted(id: $0.id) ? $0.color.name : L("书签尚未保存") } ?? L("尚未添加"))
             .accessibilityIdentifier("reader-bookmark")
-            .contextMenu { Button("查看本书书签", systemImage: "bookmark") { bookmarkConfigurationID = nil; present(.bookmarks) } }
+            .contextMenu { Button(L("查看本书书签"), systemImage: "bookmark") { bookmarkConfigurationID = nil; present(.bookmarks) } }
     }
     private func receiveBookmarkPull(_ value: ReaderBookmarkPullVisual) {
         if value.feedback != .idle { bookmarkMessage = nil; bookmarkSavedID = nil }
@@ -722,7 +724,7 @@ struct ReaderScreen: View {
         }
     }
     private func addBookmark(_ anchor: ReadingAnchor?) {
-        guard let anchor else { bookmarkMessage = "当前位置尚未准备好"; return }
+        guard let anchor else { bookmarkMessage = L("当前位置尚未准备好"); return }
         addBookmark(capture: ReaderBookmarkCapture(anchor: anchor))
     }
     private func addBookmark(capture: ReaderBookmarkCapture) {
@@ -751,7 +753,7 @@ struct ReaderScreen: View {
                 .foregroundStyle(Color.leafInk)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(returningToLibrary)
-            .accessibilityLabel(returningToLibrary ? "正在保存阅读记录" : "返回书房")
+            .accessibilityLabel(returningToLibrary ? L("正在保存阅读记录") : L("返回书房"))
             .focused($focusedControl, equals: .back)
             .accessibilityHidden(chrome != .top && chrome != .tools)
     }
@@ -775,7 +777,7 @@ struct ReaderScreen: View {
         async let savedState = session.flush()
         let (timeSaved, receipt) = await (savedTime, savedState)
         guard timeSaved else {
-            session.message = session.readingTimeError ?? "阅读时间尚未保存，请打开阅读工具重试。"
+            session.message = session.readingTimeError ?? L("阅读时间尚未保存，请打开阅读工具重试。")
             return
         }
         if session.isCurrent(receipt) { didDismiss = true; onReturnToShelf?(); dismiss() }
@@ -788,7 +790,7 @@ struct ReaderScreen: View {
                 Image(systemName: "info.circle").font(.system(size: 17, weight: .regular))
                     .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
             } else {
-                Text(session.chapter.title.isEmpty ? session.book.title : session.chapter.title).font(.caption)
+                Text(session.chapter.title.isEmpty ? session.displayTitle : session.displayChapterTitle(session.chapter)).font(.caption)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
@@ -796,14 +798,14 @@ struct ReaderScreen: View {
             }
         }.buttonStyle(.plain).foregroundStyle(.secondary)
             .focused($focusedControl, equals: .bookInformation)
-            .accessibilityLabel(session.book.title)
-            .accessibilityHint("查看完整书名、作者与来源格式")
+            .accessibilityLabel(session.displayTitle)
+            .accessibilityHint(L("查看完整书名、作者与来源格式"))
             .accessibilityIdentifier("reader-book-title")
             .accessibilityHidden(chrome != .top && chrome != .tools)
     }
     private func moreButton(compact: Bool) -> some View {
         Button { present(.tools) } label: {
-            Label("更多", systemImage: "ellipsis")
+            Label(L("更多"), systemImage: "ellipsis")
                 .font(.system(size: 17, weight: .regular))
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk).focused($focusedControl, equals: .tools)
@@ -811,21 +813,21 @@ struct ReaderScreen: View {
             .accessibilityHidden(chrome != .top && chrome != .tools)
     }
     private var progressDescription: String {
-        let unit = session.book.kind == .pdf ? "页" : "章"
-        return "第 \(session.chapterIndex + 1) / \(session.book.chapters.count) \(unit) · \(session.chapter.title) · " + progressCaption
+        let unit = session.book.kind == .pdf ? L("页") : L("章")
+        return L("第 \(session.chapterIndex + 1) / \(session.book.chapters.count) \(unit) · \(session.displayChapterTitle(session.chapter)) · ") + progressCaption
     }
     private var progressCaption: String {
         if let fraction = progressIndex?.fraction(chapterIndex: session.chapterIndex, anchor: session.currentAnchor) {
-            return (session.book.kind == .pdf ? "" : "约 ") + "\(Int((fraction * 100).rounded()))%"
+            return (session.book.kind == .pdf ? "" : L("约 ")) + "\(Int((fraction * 100).rounded()))%"
         }
-        return "第 \(session.chapterIndex + 1) / \(session.book.chapters.count) " + (session.book.kind == .pdf ? "页" : "章")
+        return L("第 \(session.chapterIndex + 1) / \(session.book.chapters.count) ") + (session.book.kind == .pdf ? L("页") : L("章"))
     }
     private func sleepChrome() {
         guard chrome != .asleep, !bottomBarFocused, focusedControl == nil, panel == nil, session.selection == nil, !hasNativeTextSelection, !UIAccessibility.isVoiceOverRunning else { return }
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { chrome = .asleep }
     }
     private var speechArtworkKey: String {
-        "\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? "device"):\(session.state.preferences.theme):\(session.state.preferences.fontStyle.rawValue):\(session.state.preferences.latinFont.rawValue):\(systemColorScheme == .dark):\(returningToLibrary)"
+        "\(InterfaceLanguage.current().rawValue):\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? "device"):\(session.state.preferences.theme):\(session.state.preferences.fontStyle.rawValue):\(session.state.preferences.latinFont.rawValue):\(systemColorScheme == .dark):\(returningToLibrary)"
     }
     private func receiveVisiblePage(_ page: ReaderVisiblePage?) {
         guard !returningToLibrary else { return }
@@ -998,12 +1000,12 @@ struct ReaderScreen: View {
         cancelAIPullPreview()
         tools.configureQuickVoiceSource(session)
         guard !session.packageVerificationPending, session.packageVerificationError == nil else {
-            quickCapture.reportUnavailable("书籍文件尚未通过校验，请稍后再试。"); return
+            quickCapture.reportUnavailable(L("书籍文件尚未通过校验，请稍后再试。")); return
         }
         guard cloud != nil, library != nil, tools.canStartQuickQuestion,
               let context = ReaderQuickQuestionContext(session: session, quote: quickQuote, ownerID: tools.captureOwnerID, includeQuote: session.selection != nil) else {
-            tools.error = cloud == nil ? "请先登录自己的书房，再使用语音提问。" : "此页暂时无法录音提问，点开 AI 查看已有消息。"
-            quickCapture.reportUnavailable(tools.error ?? "语音暂不可用，请稍后再试。")
+            tools.error = cloud == nil ? L("请先登录自己的书房，再使用语音提问。") : L("此页暂时无法录音提问，点开 AI 查看已有消息。")
+            quickCapture.reportUnavailable(tools.error ?? L("语音暂不可用，请稍后再试。"))
             return
         }
         startQuickCapture(context: context, entryMode: .held)

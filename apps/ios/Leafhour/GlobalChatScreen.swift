@@ -2,6 +2,7 @@ import SwiftUI
 import LeafhourCore
 
 struct GlobalChatScreen: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     @Binding var bookID: String?
     @State private var choosing = false
@@ -10,11 +11,12 @@ struct GlobalChatScreen: View {
     private var matchingBooks: [CloudShelfBook] { model.cloudBooks.filter { query.isEmpty || $0.title.localizedStandardContains(query) || $0.author.localizedStandardContains(query) } }
     private var book: CloudShelfBook? { model.cloudBooks.first { $0.id == bookID } }
     var body: some View {
+        let _ = interfaceLocale
         NavigationStack {
             Group {
                 if let book, let owner = model.account?.id, case let tools = model.conversationTools(bookID: book.id) {
                     ChatConversationView(tools: tools, cloud: model.cloud, title: book.title, bookTitle: book.title,
-                        source: tools.chatContext?.selection?.text ?? tools.chatContext?.original ?? "", sourceLabel: tools.chatContext.map { [$0.chapterTitle, $0.sourceLabel].filter { !$0.isEmpty }.joined(separator: " · ") } ?? "引用的原文",
+                        source: tools.chatContext?.selection?.text ?? tools.chatContext?.original ?? "", sourceLabel: tools.chatContext.map { [$0.chapterTitle, $0.sourceLabel].filter { !$0.isEmpty }.joined(separator: " · ") } ?? L("引用的原文"),
                         load: {
                             await tools.restoreConversationDraft(identity: CloudBookIdentity(ownerID: owner, bookID: book.id, contentVersion: book.contentVersion, sourceFormat: ""), library: model.library)
                             await tools.loadConversation(book: book, ownerID: owner, cloud: model.cloud)
@@ -22,7 +24,7 @@ struct GlobalChatScreen: View {
                         .id(book.id)
                 } else {
                     let tools = model.conversationTools(bookID: ReaderCloudTools.libraryChatID)
-                    ChatConversationView(tools: tools, cloud: model.cloud, title: "松鼠 AI", bookTitle: "", source: "",
+                    ChatConversationView(tools: tools, cloud: model.cloud, title: L("松鼠 AI"), bookTitle: "", source: "",
                         localOnly: model.account == nil, isLibraryConversation: true, onSignIn: { login = true },
                         load: {
                             guard let owner = model.account?.id else { return }
@@ -37,18 +39,18 @@ struct GlobalChatScreen: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { if model.account == nil { login = true } else { choosing = true } } label: {
                         Image(systemName: "books.vertical").frame(width: 44, height: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("选择对话的书").accessibilityIdentifier("chat-switch-book")
+                    }.buttonStyle(.plain).accessibilityLabel(L("选择对话的书")).accessibilityIdentifier("chat-switch-book")
                 }
             }
             .sheet(isPresented: $choosing) {
                 NavigationStack {
                     List {
-                        Button { bookID = nil; choosing = false } label: { Label("随手问一句", systemImage: "leaf") }.frame(minHeight: 44)
-                        if model.syncing && model.cloudBooks.isEmpty { ProgressView("正在读取书房…") }
+                        Button { bookID = nil; choosing = false } label: { Label(L("随手问一句"), systemImage: "leaf") }.frame(minHeight: 44)
+                        if model.syncing && model.cloudBooks.isEmpty { ProgressView(L("正在读取书房…")) }
                         else if model.cloudBooks.isEmpty {
-                            ContentUnavailableView("书房里还没有书", systemImage: "books.vertical", description: Text("可以直接和松鼠聊，之后再添加书籍。"))
+                            ContentUnavailableView(L("书房里还没有书"), systemImage: "books.vertical", description: Text(L("可以直接和松鼠聊，之后再添加书籍。")))
                             if !model.syncStatus.isEmpty { Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary) }
-                            Button("重新读取书房") { Task { await model.synchronize() } }.frame(minHeight: 44)
+                            Button(L("重新读取书房")) { Task { await model.synchronize() } }.frame(minHeight: 44)
                         }
                         if !model.cloudBooks.isEmpty && matchingBooks.isEmpty { ContentUnavailableView.search(text: query) }
                         ForEach(matchingBooks) { book in
@@ -63,8 +65,8 @@ struct GlobalChatScreen: View {
                                 }.frame(minHeight: 48)
                             }
                         }
-                    }.searchable(text: $query, prompt: "书名或作者").navigationTitle("选择对话的书")
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { choosing = false } } }
+                    }.searchable(text: $query, prompt: L("书名或作者")).navigationTitle(L("选择对话的书"))
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("完成")) { choosing = false } } }
                 }.presentationDetents([.large])
             }
             .sheet(isPresented: $login) { AccountScreen(model: model) }
@@ -73,6 +75,7 @@ struct GlobalChatScreen: View {
 }
 
 struct LeafhourRootScreen: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     @Environment(\.colorScheme) private var systemColorScheme
     @State private var tab = 0
@@ -81,11 +84,14 @@ struct LeafhourRootScreen: View {
     @State private var companionBookID: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
+        let _ = interfaceLocale
         RootTabPager(selection: $tab, pages: [
             AnyView(LibraryScreen(model: model, rootReturnID: shelfReturnID).environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
             AnyView(GlobalChatScreen(model: model, bookID: $companionBookID).id(model.importAccountContext)),
             AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
-        ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion, player: miniPlayer)
+        ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion,
+                     interfaceLanguage: InterfaceLanguage.resolve(selection: "system", preferred: [interfaceLocale.identifier.replacingOccurrences(of: "_", with: "-")]),
+                     player: miniPlayer)
         .ignoresSafeArea()
         .onChange(of: model.importAccountContext) { _, _ in companionBookID = nil }
         .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }

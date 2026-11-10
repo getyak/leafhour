@@ -224,10 +224,25 @@ final class LibraryRecordsTests: XCTestCase {
             .object(["id": .string("user"), "origin": .string("user"), "text": .string("My own thought"), "quote": .string("A translated sentence"), "quoteOrigin": .string("translation")]),
             .object(["id": .string("ai"), "origin": .string("assistant"), "text": .string("An AI suggestion")])
         ])])])
-        let rows = AccountRecordsPresentation.notebookBooks([source]).first?.rows ?? []
-        XCTAssertEqual(rows.first?.attribution, "我的笔记")
-        XCTAssertEqual(rows.first?.quoteAttribution, "译文引用")
-        XCTAssertEqual(rows.last?.attribution, "AI 内容")
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for (language, noteLabel, translationLabel, aiLabel) in [
+            (InterfaceLanguage.chinese, "我的笔记", "译文引用", "AI 内容"),
+            (.english, "My notes", "Translation quote", "AI content"),
+            (.japanese, "自分のメモ", "訳文の引用", "AI の内容")
+        ] {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            let rows = AccountRecordsPresentation.notebookBooks([source]).first?.rows ?? []
+            XCTAssertEqual(rows.first?.attribution, noteLabel, language.rawValue)
+            XCTAssertEqual(rows.first?.quoteAttribution, translationLabel, language.rawValue)
+            XCTAssertEqual(rows.last?.attribution, aiLabel, language.rawValue)
+            XCTAssertEqual(rows.first?.text, "My own thought", "Interface labels must keep the user's words unchanged")
+            XCTAssertEqual(rows.first?.quote, "A translated sentence", "Interface labels must keep the actual translated quote unchanged")
+            XCTAssertEqual(rows.last?.text, "An AI suggestion", "AI content must remain separate from the user's words")
+        }
     }
 
     func testFinishingBackgroundDownloadKeepsTheBookOpenedWhileItWasDownloading() async throws {

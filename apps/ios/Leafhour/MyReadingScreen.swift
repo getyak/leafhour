@@ -4,6 +4,7 @@ import LeafhourCore
 private enum JournalRoute: Hashable { case day(Date), note(String) }
 
 struct MyReadingScreen: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -29,12 +30,13 @@ struct MyReadingScreen: View {
     private var days: [Date] { ReadingJournal.lastSevenDays(ending: Date(), calendar: journal.calendar) }
 
     var body: some View {
+        let _ = interfaceLocale
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if model.account != nil {
                         Menu {
-                            Picker("记录来源", selection: $scope) { ForEach(JournalScope.allCases) { Text($0.title).tag($0) } }
+                            Picker(L("记录来源"), selection: $scope) { ForEach(JournalScope.allCases) { Text($0.title).tag($0) } }
                         } label: { HStack(spacing: 6) { Text(effectiveScope.title); Image(systemName: "chevron.down").font(.caption2) }.font(.footnote).frame(minHeight: 44) }
                             .accessibilityIdentifier("journal-scope")
                     }
@@ -44,16 +46,16 @@ struct MyReadingScreen: View {
                     else if section == .notes { notebook }
                     else { bookmarkList }
                     if effectiveScope != .all, journal.hasUnknownPlatformRecords {
-                        Text("部分旧记录未注明来源，可在“全部”中查看。")
+                        Text(L("部分旧记录未注明来源，可在“全部”中查看。"))
                             .font(.footnote).foregroundStyle(.secondary).padding(.top, 12)
                     }
-                    AccountRecordsStatus(state: journal.state, title: "阅读记录") { Task { await refresh(explicit: true) } }.padding(.top, 20)
+                    AccountRecordsStatus(state: journal.state, title: L("阅读记录")) { Task { await refresh(explicit: true) } }.padding(.top, 20)
                     if model.account != nil {
-                        AccountRecordsStatus(state: model.notebookState, title: "笔记") { Task { await model.loadNotebookRecords(refresh: true) } }.padding(.top, 12)
+                        AccountRecordsStatus(state: model.notebookState, title: L("笔记")) { Task { await model.loadNotebookRecords(refresh: true) } }.padding(.top, 12)
                     }
                 }.padding(.horizontal, 24).padding(.bottom, 32).frame(maxWidth: 640, alignment: .leading).frame(maxWidth: .infinity)
             }.accessibilityIdentifier("journal-history").scrollDismissesKeyboard(.interactively).scrollBounceBehavior(.always, axes: .vertical).background(Color.shelfPaper)
-                .navigationTitle("我的阅读").navigationBarTitleDisplayMode(.large)
+                .navigationTitle(L("我的阅读")).navigationBarTitleDisplayMode(.large)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         ProfileSettingsButton(owner: model.account?.id ?? "device", identifier: "journal-settings") { settings = true }
@@ -64,7 +66,7 @@ struct MyReadingScreen: View {
                     case .day(let date): JournalDayDetail(date: date, journal: journal, scope: effectiveScope, notes: notes, openNote: showNote)
                     case .note(let id):
                         if let note = openedNotes[id], journal.matches(model) { JournalNoteDetail(note: note) { await openSource(note) } }
-                        else { ContentUnavailableView("笔记暂不可用", systemImage: "text.book.closed") }
+                        else { ContentUnavailableView(L("笔记暂不可用"), systemImage: "text.book.closed") }
                     }
                 }
                 .sheet(isPresented: $settings) { AppSettingsScreen(model: model, presented: true) }
@@ -84,39 +86,39 @@ struct MyReadingScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 let values = days.map { journal.matches(model) ? journal.seconds(on: $0, scope: effectiveScope) : nil }
                 HStack(spacing: 8) {
-                    Text("最近七天").foregroundStyle(.secondary)
+                    Text(L("最近七天")).foregroundStyle(.secondary)
                     Text(values.allSatisfy { $0 != nil } ? ReadingJournal.duration(values.compactMap { $0 }.reduce(0, +)) : "—")
                         .contentTransition(.numericText()).accessibilityIdentifier("journal-week-duration")
                     Spacer()
                     Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { showStatistics.toggle() } } label: {
                         Image(systemName: showStatistics ? "chevron.up" : "chevron.down").font(.caption2).foregroundStyle(.secondary)
                             .frame(width: 44, height: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("阅读时长详情").accessibilityIdentifier("journal-statistics-toggle")
-                        .accessibilityValue(showStatistics ? "已展开" : "已收起")
+                    }.buttonStyle(.plain).accessibilityLabel(L("阅读时长详情")).accessibilityIdentifier("journal-statistics-toggle")
+                        .accessibilityValue(showStatistics ? L("已展开") : L("已收起"))
                 }.font(.subheadline).frame(minHeight: 44)
                 if showStatistics { JournalSpines(dates: days, values: values) { path.append(.day($0)) } }
             }.padding(.top, 12)
             Divider()
             HStack {
-                Text("最近的想法").font(.system(.title3, design: .serif).weight(.medium))
+                Text(L("最近的想法")).font(.system(.title3, design: .serif).weight(.medium))
                 Spacer()
-                Button("全部 →") { section = .notes }.font(.subheadline).frame(minHeight: 44)
-                    .accessibilityLabel("全部笔记").accessibilityIdentifier("journal-all-notes")
+                Button(L("全部 →")) { section = .notes }.font(.subheadline).frame(minHeight: 44)
+                    .accessibilityLabel(L("全部笔记")).accessibilityIdentifier("journal-all-notes")
             }
             ForEach(Array(notes.prefix(3))) { note in
                 Button { showNote(note) } label: { JournalNotePreview(note: note) }.buttonStyle(JournalPressStyle())
             }
-            if notes.isEmpty, notesReady { Text("还没有笔记").font(.body).foregroundStyle(.secondary).padding(.vertical, 12) }
+            if notes.isEmpty, notesReady { Text(L("还没有笔记")).font(.body).foregroundStyle(.secondary).padding(.vertical, 12) }
             Divider()
             HStack {
-                Text("书签").font(.system(.title3, design: .serif).weight(.medium))
+                Text(L("书签")).font(.system(.title3, design: .serif).weight(.medium))
                 Spacer()
-                Button("全部 →") { section = .bookmarks }.font(.subheadline).frame(minHeight: 44)
-                    .accessibilityLabel("全部书签").accessibilityIdentifier("journal-all-bookmarks")
+                Button(L("全部 →")) { section = .bookmarks }.font(.subheadline).frame(minHeight: 44)
+                    .accessibilityLabel(L("全部书签")).accessibilityIdentifier("journal-all-bookmarks")
             }
             ForEach(Array(bookmarks.prefix(3))) { row in bookmarkRow(row) }
             if bookmarks.isEmpty, journal.hasCompleteDeviceNotes {
-                Text("还没有书签").font(.body).foregroundStyle(.secondary).padding(.vertical, 12)
+                Text(L("还没有书签")).font(.body).foregroundStyle(.secondary).padding(.vertical, 12)
             }
             if let bookmarkError { Text(bookmarkError).font(.footnote).foregroundStyle(.secondary) }
         }
@@ -125,7 +127,7 @@ struct MyReadingScreen: View {
         VStack(alignment: .leading, spacing: 18) {
             ForEach(bookmarks) { row in bookmarkRow(row); Divider() }
             if bookmarks.isEmpty, journal.hasCompleteDeviceNotes {
-                ContentUnavailableView("还没有书签", systemImage: "bookmark", description: Text("在书页留下的书签会出现在这里。"))
+                ContentUnavailableView(L("还没有书签"), systemImage: "bookmark", description: Text(L("在书页留下的书签会出现在这里。")))
             }
             if let bookmarkError { Text(bookmarkError).font(.footnote).foregroundStyle(.secondary) }
         }.padding(.top, 24)
@@ -149,20 +151,20 @@ struct MyReadingScreen: View {
     private func openBookmark(_ row: JournalBookmark) async -> String? {
         let marker = model.importAccountContext
         await model.open(row.book)
-        guard marker == model.importAccountContext, let session = model.reader, session.book.id == row.book.id else { return "书房已切换，请重新打开书签。" }
-        return session.goToBookmark(id: row.bookmark.id) ? nil : session.message ?? "这处书签暂时无法定位，原记录仍保留。"
+        guard marker == model.importAccountContext, let session = model.reader, session.book.id == row.book.id else { return L("书房已切换，请重新打开书签。") }
+        return session.goToBookmark(id: row.bookmark.id) ? nil : session.message ?? L("这处书签暂时无法定位，原记录仍保留。")
     }
     private var notebook: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("搜索书名、笔记与摘录", text: $query).focused($searchFocused).submitLabel(.search).onSubmit { searchFocused = false }.textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("journal-note-search")
-                if !query.isEmpty { Button("清除", systemImage: "xmark.circle.fill") { query = "" }.labelStyle(.iconOnly).frame(width: 44, height: 44) }
+                TextField(L("搜索书名、笔记与摘录"), text: $query).focused($searchFocused).submitLabel(.search).onSubmit { searchFocused = false }.textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("journal-note-search")
+                if !query.isEmpty { Button(L("清除"), systemImage: "xmark.circle.fill") { query = "" }.labelStyle(.iconOnly).frame(width: 44, height: 44) }
             }.padding(.horizontal, 12).frame(minHeight: 48).background(.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 8))
             HStack {
-                Picker("笔记类型", selection: $kind) { Text("全部类型").tag("all"); Text("笔记").tag("note"); Text("提问").tag("question"); Text("摘录").tag("highlight"); Text("草稿").tag("draft") }.pickerStyle(.menu)
+                Picker(L("笔记类型"), selection: $kind) { Text(L("全部类型")).tag("all"); Text(L("笔记")).tag("note"); Text(L("提问")).tag("question"); Text(L("摘录")).tag("highlight"); Text(L("草稿")).tag("draft") }.pickerStyle(.menu)
                 Spacer()
-                if model.account != nil { NavigationLink("阅读摘要") { SavedReadingSummariesScreen(model: model) }.font(.subheadline) }
+                if model.account != nil { NavigationLink(L("阅读摘要")) { SavedReadingSummariesScreen(model: model) }.font(.subheadline) }
             }
             let filtered = notes.filter { $0.matches(query) && (kind == "all" || $0.kind == kind) }
             ForEach(filtered) { note in
@@ -170,11 +172,11 @@ struct MyReadingScreen: View {
                 Divider()
             }
             if filtered.isEmpty, notesReady {
-                ContentUnavailableView(query.isEmpty ? "还没有这类笔记" : "已载入的笔记中没有匹配内容", systemImage: "text.book.closed", description: Text("书里的想法、提问与摘录会留在这里。"))
+                ContentUnavailableView(query.isEmpty ? L("还没有这类笔记") : L("已载入的笔记中没有匹配内容"), systemImage: "text.book.closed", description: Text(L("书里的想法、提问与摘录会留在这里。")))
             }
             if model.account != nil, model.notebookCursor != nil {
-                Button("载入更多笔记") { Task { await model.loadNotebookRecords(more: true) } }.frame(minHeight: 44).disabled(model.notebookState.isLoading).accessibilityIdentifier("journal-more-notes")
-                Text("搜索范围是已载入的笔记。").font(.footnote).foregroundStyle(.secondary)
+                Button(L("载入更多笔记")) { Task { await model.loadNotebookRecords(more: true) } }.frame(minHeight: 44).disabled(model.notebookState.isLoading).accessibilityIdentifier("journal-more-notes")
+                Text(L("搜索范围是已载入的笔记。")).font(.footnote).foregroundStyle(.secondary)
             }
         }.padding(.top, 24)
     }
@@ -200,20 +202,20 @@ struct MyReadingScreen: View {
         let marker = model.importAccountContext, selectedScope = effectiveScope
         let sourceScope: JournalScope = note.deviceLocal ? .device : .account
         func current() -> Bool { marker == model.importAccountContext && selectedScope == effectiveScope && path.last == .note(note.id) && !Task.isCancelled }
-        guard let version = note.contentVersion, let passage = note.passageID else { return "这条记录尚未保存可核对的原文位置。" }
+        guard let version = note.contentVersion, let passage = note.passageID else { return L("这条记录尚未保存可核对的原文位置。") }
         var book = model.books.first { sourceScope == .device ? $0.id == note.bookID : $0.cloud?.bookID == note.bookID && $0.cloud?.contentVersion == version }
         if book == nil, sourceScope == .account {
             let catalog = model.cloudBooks + (model.accountShelf?.archivedBooks ?? [])
-            guard let remote = catalog.first(where: { $0.id == note.bookID && $0.contentVersion == version }) else { return "原文版本暂不可用，笔记仍保留在这里。" }
+            guard let remote = catalog.first(where: { $0.id == note.bookID && $0.contentVersion == version }) else { return L("原文版本暂不可用，笔记仍保留在这里。") }
             await model.download(remote, openAfter: false)
-            guard current() else { return "阅读位置已切换，请重新打开这条笔记。" }
+            guard current() else { return L("阅读位置已切换，请重新打开这条笔记。") }
             book = model.books.first { $0.cloud?.bookID == note.bookID && $0.cloud?.contentVersion == version }
         }
         guard let book, (sourceScope == .device ? book.sourceVersion : book.cloud?.contentVersion) == version,
-              let index = book.chapters.firstIndex(where: { chapter in chapter.passages.contains { $0.id == passage } && (note.anchor == nil || chapter.id == note.anchor?.chapterID) }) else { return "原文位置暂时无法核对，笔记与草稿都已保留。" }
-        guard current() else { return "书房已切换，请重新打开。" }
+              let index = book.chapters.firstIndex(where: { chapter in chapter.passages.contains { $0.id == passage } && (note.anchor == nil || chapter.id == note.anchor?.chapterID) }) else { return L("原文位置暂时无法核对，笔记与草稿都已保留。") }
+        guard current() else { return L("书房已切换，请重新打开。") }
         await model.open(book)
-        guard marker == model.importAccountContext, let session = model.reader, session.book.id == book.id else { return "暂时无法打开原文，请稍后重试。" }
+        guard marker == model.importAccountContext, let session = model.reader, session.book.id == book.id else { return L("暂时无法打开原文，请稍后重试。") }
         session.go(to: index, anchor: note.anchor ?? ReadingAnchor(chapterID: book.chapters[index].id, passageID: passage))
         return nil
     }

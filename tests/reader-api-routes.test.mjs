@@ -96,3 +96,21 @@ test('readerFetch prepares paid account chat and keeps the same quote on a lost-
  const posted=calls.filter(call=>call.url==='/api/library/chat').map(call=>JSON.parse(call.options.body));assert.equal(posted.length,2);assert.ok(posted[0].billing);assert.deepEqual(posted[1].billing,posted[0].billing);assert.equal(quotes,1);assert.equal(confirmations,1);assert.equal(dispatches,2);
  await readerFetch('/api/library/chat/'+data.id+'/cancel',{method:'POST',body:'{}'});assert.equal(quotes,1,'cancellation is free and bypasses quote preparation');
 });
+
+test('background AI consent stays deferred while an explicit request still opens the scoped prompt',async t=>{
+ const previous=Object.fromEntries(['fetch','location','window','document'].map(key=>[key,globalThis[key]])),calls=[];
+ t.after(()=>{for(const [key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}});
+ let dialogs=0;
+ const doc=Object.assign(new EventTarget(),{hidden:false});
+ doc.createElement=tag=>{const node=new EventTarget();Object.assign(node,{tagName:tag,children:[],append(...children){this.children.push(...children);},remove(){},focus(){},close(){this.dispatchEvent(new Event('close'));},showModal(){dialogs++;queueMicrotask(()=>this.children[2].onclick());}});return node;};
+ doc.body={append(){}};globalThis.document=doc;globalThis.window={addEventListener(){}};
+ globalThis.location={search:'?book=consent-fixture',origin:'https://reader.example.invalid',replace:()=>{}};
+ globalThis.fetch=async(url,options={})=>{calls.push({url,options});if(url==='/api/auth/session')return Response.json({user:{id:'fixture-owner'}});if(url==='/api/account/ui-preferences')return Response.json({revision:0,uiLocale:null,updatedAt:null});if(url==='/api/account/privacy')return Response.json({revision:'2026-11-10',stateVersion:0,grants:{readingAI:false,speech:false,transcription:false}});return Response.json({code:'ai_consent_required',scope:'readingAI',revision:'2026-11-10'},{status:428});};
+ const {readerFetch}=await import('../app/reader-api.mjs?deferred-consent');
+ const response=await readerFetch('/api/library/reading-guide',{method:'POST',body:'{"action":"ensure"}',promptConsent:false});
+ assert.equal(response.status,428);assert.equal(dialogs,0,'a background refusal must leave the active reader/settings focus alone');
+ assert.equal(calls.filter(call=>call.url==='/api/account/privacy').length,0,'background work cannot write, inspect or queue consent');
+ assert.equal(calls.find(call=>call.url==='/api/library/reading-guide').options.promptConsent,undefined,'the local interaction policy is not a Fetch option');
+ await readerFetch('/api/chat',{method:'POST',body:'{}'});assert.equal(dialogs,1,'explicit work retains scoped consent; declining does not replay it');
+ assert.equal(calls.filter(call=>call.url==='/api/library/books/consent-fixture/chat').length,1);
+});

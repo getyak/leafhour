@@ -1,0 +1,3 @@
+"NSPhotoLibraryAddUsageDescription" = "Save book excerpts or book cards you choose to share to Photos.";
+"NSMicrophoneUsageDescription" = "Record voice messages you choose to send. Canceled recordings are not uploaded.";
+"NSSpeechRecognitionUsageDescription" = "Turn your speech into editable text to send with your voice message.";

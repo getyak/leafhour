@@ -24,6 +24,7 @@ struct ReaderListeningContentsTarget: Equatable {
 
 /// A continuous bilingual transcript with an independently expanding playback tray.
 struct ReaderListeningPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     @Bindable var speech: ReaderSpeech
     var quickAI: AnyView? = nil
@@ -116,7 +117,7 @@ struct ReaderListeningPanel: View {
             VStack(spacing: 10) {
                 if canLocate {
                     Button(action: locatePlayback) {
-                        Label("回到朗读", systemImage: "arrow.down.to.line")
+                        Label(L("回到朗读"), systemImage: "arrow.down.to.line")
                             .font(.system(size: 13, weight: .medium))
                             .padding(.horizontal, 16).frame(minHeight: 44)
                             .background(paper, in: Capsule())
@@ -135,7 +136,8 @@ struct ReaderListeningPanel: View {
                 // Include the return-to-narration button when browsing. Tail
                 // space never shrinks when the tray contracts or that button leaves.
                 guard controls.navigationVisible, height.isFinite, height > 0 else { return }
-                expandedTrayClearance = max(expandedTrayClearance, ceil(height) + 24)
+                let clearance = max(expandedTrayClearance, ceil(height) + 24)
+                if clearance != expandedTrayClearance { expandedTrayClearance = clearance }
             }
             .padding(.horizontal, 16).padding(.bottom, 8)
         }
@@ -149,7 +151,7 @@ struct ReaderListeningPanel: View {
                 Button(action: collapseTray) {
                     Capsule().fill(Color.leafInk.opacity(0.24)).frame(width: 28, height: 3)
                         .frame(maxWidth: .infinity).frame(height: 28).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel("收起播放控制")
+                }.buttonStyle(.plain).accessibilityLabel(L("收起播放控制"))
                     .accessibilityIdentifier("reader-listening-hide")
                 transport.padding(.horizontal, 8)
                 commonBar.padding(.horizontal, 2).padding(.bottom, 4)
@@ -161,7 +163,7 @@ struct ReaderListeningPanel: View {
                         Image(systemName: "chevron.up").font(.system(size: 14, weight: .medium))
                             .frame(width: 44, height: 48).contentShape(Rectangle())
                     }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
-                        .accessibilityLabel("展开播放控制、目录与阅读设置")
+                        .accessibilityLabel(L("展开播放控制、目录与阅读设置"))
                         .accessibilityIdentifier("reader-listening-reveal")
                 }.padding(6).accessibilityElement(children: .contain)
                     .accessibilityIdentifier("reader-listening-mini-transport")
@@ -190,6 +192,7 @@ struct ReaderListeningPanel: View {
         .transaction { if reduceMotion { $0.animation = nil } }
     }
     @ViewBuilder var body: some View {
+        let _ = interfaceLocale
         // A hidden player must not construct task IDs or observation arguments.
         // Saves in the reading surface otherwise repeatedly re-enter its parser.
         if isPresented { presentedPlayer }
@@ -197,7 +200,7 @@ struct ReaderListeningPanel: View {
     }
     private var presentedPlayer: some View {
         playerContent
-        .navigationTitle("听书").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(L("听书")).navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $sheet) { destination in sheetContent(destination) }
         .task(id: isActive ? projectionRequest.key : nil) {
@@ -246,27 +249,27 @@ struct ReaderListeningPanel: View {
             Button(action: { if let onBack { onBack() } else { returnToReading() } }) {
                 Image(systemName: onBack == nil ? "chevron.left" : "chevron.down").font(.system(size: 18, weight: .regular))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
-            }.accessibilityLabel(onBack == nil ? "继续读" : "返回书房，保留听书").accessibilityIdentifier("reader-listening-return")
+            }.accessibilityLabel(onBack == nil ? L("继续读") : L("返回书房，保留听书")).accessibilityIdentifier("reader-listening-return")
             VStack(alignment: .leading, spacing: 4) {
-                Text(session.book.title).font(.subheadline.weight(.medium)).lineLimit(1)
-                if chapter.title != session.book.title {
-                    Text(chapter.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(session.displayTitle).font(.subheadline.weight(.medium)).lineLimit(1)
+                if session.displayChapterTitle(chapter) != session.displayTitle {
+                    Text(session.displayChapterTitle(chapter)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         .accessibilityIdentifier("reader-listening-chapter-title")
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("reader-listening-identity")
             if hasComparison { comparisonToggle }
             Menu {
-                Button("声音与语速", systemImage: "waveform") { sheet = .settings }
-                if hasPlayback || canEndListening { Button("结束听书", systemImage: "stop") { endListening() } }
+                Button(L("声音与语速"), systemImage: "waveform") { sheet = .settings }
+                if hasPlayback || canEndListening { Button(L("结束听书"), systemImage: "stop") { endListening() } }
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 18))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
-            }.accessibilityLabel("听书设置").accessibilityIdentifier("reader-listening-settings")
+            }.accessibilityLabel(L("听书设置")).accessibilityIdentifier("reader-listening-settings")
             if onBack != nil {
                 Button(action: returnToReading) {
                     Image(systemName: "book").frame(width: 44, height: 44).contentShape(Rectangle())
-                }.accessibilityLabel("继续读").accessibilityIdentifier("reader-listening-read")
+                }.accessibilityLabel(L("继续读")).accessibilityIdentifier("reader-listening-read")
             }
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
             .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 10)
@@ -281,8 +284,8 @@ struct ReaderListeningPanel: View {
             Image(systemName: "character.bubble").font(.system(size: 18, weight: .regular))
                 .foregroundStyle(session.state.preferences.listeningShowsComparison ? Color.leafInk : Color.secondary)
                 .frame(width: 44, height: 52).contentShape(Rectangle())
-        }.accessibilityLabel("对照")
-            .accessibilityValue(session.state.preferences.listeningShowsComparison ? "开启" : "关闭")
+        }.accessibilityLabel(L("对照"))
+            .accessibilityValue(session.state.preferences.listeningShowsComparison ? L("开启") : L("关闭"))
             .accessibilityIdentifier("reader-listening-comparison-toggle")
     }
     private func returnToReading() {
@@ -328,7 +331,7 @@ struct ReaderListeningPanel: View {
         } else if let index = session.book.chapters.firstIndex(where: { $0.id == target }) { changeChapter(index) }
     }
     private var commonBar: some View {
-        ReaderBottomBar(paper: paper, mode: .listening, framed: false, chapterAccessibilityValue: chapter.title,
+        ReaderBottomBar(paper: paper, mode: .listening, framed: false, chapterAccessibilityValue: session.displayChapterTitle(chapter),
             onContents: {
                 VideoAcceptanceFixture.traceReaderNavigation("listening-bar.contents")
                 if let onContents { onContents() } else { sheet = .contents }
@@ -344,8 +347,8 @@ struct ReaderListeningPanel: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 40) {
                     if rows.isEmpty {
-                        if !projection.hasProjection { ProgressView("正在准备本章听书…").padding(.vertical, 24) }
-                        else { ContentUnavailableView("此处暂无可朗读文字", systemImage: "text.magnifyingglass", description: Text("扫描页可返回书页继续阅读。")) }
+                        if !projection.hasProjection { ProgressView(L("正在准备本章听书…")).padding(.vertical, 24) }
+                        else { ContentUnavailableView(L("此处暂无可朗读文字"), systemImage: "text.magnifyingglass", description: Text(L("扫描页可返回书页继续阅读。"))) }
                     }
                     ForEach(rows) { row in
                         let current = row.id == speech.passageID && hasPlayback
@@ -387,7 +390,10 @@ struct ReaderListeningPanel: View {
                         } }
 
                     }
-                }.onPreferenceChange(ListeningParagraphHeightKey.self) { paragraphHeights.merge($0) { _, current in current } }
+                }.onPreferenceChange(ListeningParagraphHeightKey.self) {
+                    let heights = paragraphHeights.merging($0) { _, current in current }
+                    if heights != paragraphHeights { paragraphHeights = heights }
+                }
                 .background(ListeningScrollIntentObserver(onBrowse: pauseFollowing))
                 .scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600).frame(maxWidth: .infinity)
             }.clipped().contentShape(Rectangle()).scrollIndicators(.hidden).scrollPosition(id: $visiblePassageID, anchor: .center)
@@ -416,7 +422,7 @@ struct ReaderListeningPanel: View {
                 VStack(spacing: 4) {
                     Text(message).font(.caption).foregroundStyle(.secondary)
                     if NaturalNarrationVoice.isNatural(speech.voiceID) {
-                        Button("改用系统声音") { speech.chooseVoice("") }
+                        Button(L("改用系统声音")) { speech.chooseVoice("") }
                             .font(.caption).frame(minHeight: 44).accessibilityIdentifier("reader-natural-use-system")
                     }
                 }
@@ -426,7 +432,7 @@ struct ReaderListeningPanel: View {
                 Spacer(minLength: 4)
                 Button { moveChapter(-1) } label: {
                     Image(systemName: "backward.end").font(.system(size: 19)).frame(width: 48, height: 52)
-                }.accessibilityLabel("上一章").accessibilityIdentifier("reader-speech-previous-chapter")
+                }.accessibilityLabel(L("上一章")).accessibilityIdentifier("reader-speech-previous-chapter")
                     .disabled(quickCapture?.canBegin == false || !projectionReady || !selectedLines.isEmpty || chapterTarget(-1) == nil)
                     .buttonStyle(ReaderBottomBarPressStyle { retainTransportContact($0, id: "previous") })
                 Spacer(minLength: 4)
@@ -434,7 +440,7 @@ struct ReaderListeningPanel: View {
                 Spacer(minLength: 4)
                 Button { moveChapter(1) } label: {
                     Image(systemName: "forward.end").font(.system(size: 19)).frame(width: 48, height: 52)
-                }.accessibilityLabel("下一章").accessibilityIdentifier("reader-speech-next-chapter")
+                }.accessibilityLabel(L("下一章")).accessibilityIdentifier("reader-speech-next-chapter")
                     .disabled(quickCapture?.canBegin == false || !projectionReady || !selectedLines.isEmpty || chapterTarget(1) == nil)
                     .buttonStyle(ReaderBottomBarPressStyle { retainTransportContact($0, id: "next") })
                 Spacer(minLength: 4)
@@ -462,8 +468,8 @@ struct ReaderListeningPanel: View {
                 }
             }.frame(width: compact ? 48 : 64, height: compact ? 48 : 64).contentShape(Rectangle())
         }.buttonStyle(ReaderBottomBarPressStyle { retainTransportContact($0, id: "play") }).foregroundStyle(Color.leafInk)
-            .accessibilityLabel(speech.playing ? "暂停朗读" : speech.paused ? "继续朗读" : idleResumePosition != nil ? "继续上次朗读" : "从当前句开始朗读")
-            .accessibilityValue(speech.isOutputPlaying ? "正在朗读 · \(speech.activeSentence)" : speech.playing ? "正在准备声音" : "已暂停")
+            .accessibilityLabel(speech.playing ? L("暂停朗读") : speech.paused ? L("继续朗读") : idleResumePosition != nil ? L("继续上次朗读") : L("从当前句开始朗读"))
+            .accessibilityValue(speech.isOutputPlaying ? L("正在朗读 · \(speech.activeSentence)") : speech.playing ? L("正在准备声音") : L("已暂停"))
             .accessibilityIdentifier("reader-speech-play")
             .disabled(quickCapture?.canBegin == false || (!speech.playing && !projectionReady))
             .matchedGeometryEffect(id: "player-play", in: playerMotion)
@@ -503,47 +509,47 @@ struct ReaderListeningPanel: View {
                 case .appearance: ReaderAppearancePanel(session: session)
                 case .typography: ReaderPreferencesPanel(session: session)
                 }
-            }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { sheet = nil } } }
+            }.toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("完成")) { sheet = nil } } }
         }.presentationDetents(destination == .typography ? [.large] : [.medium, .large])
     }
     private var settingsForm: some View {
         Form {
-            Section("声音与语速") {
+            Section(L("声音与语速")) {
                 ReaderSpeechSpeedControl(session: session, speech: speech)
-                Picker("朗读声音", selection: Binding(get: { speech.voiceID }, set: { speech.chooseVoice($0) })) {
+                Picker(L("朗读声音"), selection: Binding(get: { speech.voiceID }, set: { speech.chooseVoice($0) })) {
                     ForEach(speech.availableNaturalVoices(for: session)) { voice in Text(voice.displayLabel).tag(voice.id) }
-                    Text("系统声音 · 自动匹配语言").tag("")
-                    ForEach(speech.systemVoices(for: session), id: \.identifier) { voice in Text("\(voice.name) · \(Locale.current.localizedString(forIdentifier: voice.language) ?? voice.language)").tag(voice.identifier) }
+                    Text(L("系统声音 · 自动匹配语言")).tag("")
+                    ForEach(speech.systemVoices(for: session), id: \.identifier) { voice in Text("\(voice.name) · \(InterfaceLanguage.current().locale.localizedString(forIdentifier: voice.language) ?? voice.language)").tag(voice.identifier) }
                 }
                 if let voice = speech.naturalVoices.first(where: { $0.id == speech.voiceID }), let name = voice.voiceName {
-                    LabeledContent("音色", value: name)
+                    LabeledContent(L("音色"), value: name)
                 }
                 if !speech.naturalVoices.isEmpty {
-                    Text("书籍标准朗读会保存已准备的声音，下载后可离线重听；系统声音可离线使用。").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("书籍标准朗读会保存已准备的声音，下载后可离线重听；系统声音可离线使用。")).font(.footnote).foregroundStyle(.secondary)
                 } else if let notice = speech.naturalVoiceNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
-                Text("播放时长按倍速，逐步加速；松开恢复原速。").font(.footnote).foregroundStyle(.secondary)
+                Text(L("播放时长按倍速，逐步加速；松开恢复原速。")).font(.footnote).foregroundStyle(.secondary)
             }
             if speech.bookAudioPreferenceAvailable {
                 Section {
-                    Toggle("上传后准备首章音频", isOn: Binding(get: { speech.bookAudioAutoPrepareFirstChapter }, set: { speech.setBookAudioAutoPrepareFirstChapter($0) }))
+                    Toggle(L("上传后准备首章音频"), isOn: Binding(get: { speech.bookAudioAutoPrepareFirstChapter }, set: { speech.setBookAudioAutoPrepareFirstChapter($0) }))
                         .disabled(speech.bookAudioPreferenceSaving)
-                    Text("首章文字会发送给语音服务，正文可先阅读。").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("首章文字会发送给语音服务，正文可先阅读。")).font(.footnote).foregroundStyle(.secondary)
                     if let notice = speech.bookAudioPreferenceNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                 }
             }
-            Section(hasComparison ? "对照与跟随" : "逐句跟随") {
-                if hasComparison { Toggle("显示段落对照", isOn: Binding(get: { session.state.preferences.listeningShowsComparison }, set: { value in var prefs = session.state.preferences; prefs.listeningShowsComparison = value; session.changePreferences(prefs) })) }
-                Toggle("逐句跟随", isOn: $followsTranscript)
-                Text(hasComparison ? "字体、字号、行距与纸面和阅读共用；对照开关只改变显示，不切换朗读语言。" : "字体、字号、行距与纸面和阅读共用。").font(.footnote).foregroundStyle(.secondary)
-                Button("从当前书页重新开始", systemImage: "play.circle") { browsingChapterID = nil; chosenStartAnchor = nil; speech.start(session, useSavedPosition: false); sheet = nil }
+            Section(hasComparison ? L("对照与跟随") : L("逐句跟随")) {
+                if hasComparison { Toggle(L("显示段落对照"), isOn: Binding(get: { session.state.preferences.listeningShowsComparison }, set: { value in var prefs = session.state.preferences; prefs.listeningShowsComparison = value; session.changePreferences(prefs) })) }
+                Toggle(L("逐句跟随"), isOn: $followsTranscript)
+                Text(hasComparison ? L("字体、字号、行距与纸面和阅读共用；对照开关只改变显示，不切换朗读语言。") : L("字体、字号、行距与纸面和阅读共用。")).font(.footnote).foregroundStyle(.secondary)
+                Button(L("从当前书页重新开始"), systemImage: "play.circle") { browsingChapterID = nil; chosenStartAnchor = nil; speech.start(session, useSavedPosition: false); sheet = nil }
                     .accessibilityIdentifier("reader-speech-start-here")
-                if hasPlayback || canEndListening { Button("结束听书", systemImage: "stop.fill") { endListening(); sheet = nil } }
+                if hasPlayback || canEndListening { Button(L("结束听书"), systemImage: "stop.fill") { endListening(); sheet = nil } }
             }
             Section { Text(NaturalNarrationVoice.isNatural(speech.voiceID)
-                ? (speech.usesBookAudioEdition ? "首次准备时，当前片段与前方有限内容会发送给语音服务。已下载的声音可离线重听；退出账号会移除此设备的声音副本。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。" : "当前播放片段会发送给所选语音服务，需要联网。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。")
-                : "使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。")
+                ? (speech.usesBookAudioEdition ? L("首次准备时，当前片段与前方有限内容会发送给语音服务。已下载的声音可离线重听；退出账号会移除此设备的声音副本。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。") : L("当前播放片段会发送给所选语音服务，需要联网。锁屏与后台可以继续朗读；来电或音频中断会暂停。听书不计入阅读时长。"))
+                : L("使用此设备的系统声音，不上传正文、不使用阅读点。锁屏与后台可以继续朗读；来电或音频中断会暂停，返回后由你继续。离线可用性取决于已安装的声音。听书不计入阅读时长。"))
                 .font(.footnote).foregroundStyle(.secondary) }
-        }.navigationTitle("声音与语速")
+        }.navigationTitle(L("声音与语速"))
         .onAppear { speech.reconcileVoiceChoice(for: session) }
     }
 }

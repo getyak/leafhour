@@ -5,11 +5,17 @@ import LeafhourCore
 
 @main
 struct LeafhourApp: App {
+    @AppStorage(InterfaceLanguage.preferenceKey) private var interfaceLanguage = "system"
     @State private var model = VideoAcceptanceFixture.makeModelIfRequested() ?? LibraryModel()
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
             LeafhourRootScreen(model: model).tint(.leafInk)
+                .environment(\.locale, InterfaceLanguage.resolve(selection: interfaceLanguage, preferred: Locale.preferredLanguages).locale)
+                .onChange(of: InterfaceLanguage.resolve(selection: interfaceLanguage, preferred: Locale.preferredLanguages)) { _, _ in
+                    // Listening can remain paused after its reader is dismissed.
+                    model.listening.speech?.refreshInterfaceLanguage()
+                }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     model.setSessionActivityForeground(phase == .active)
                 }
@@ -81,6 +87,7 @@ final class LibraryModel {
     var activityCanCancel = false
     var syncing = false
     var syncStatus = ""
+    var syncHasWarning = false
     var account: CloudAccount?
     private(set) var readingJournalRevision: UInt = 0
     let listening = ListeningPlayback()
@@ -193,7 +200,7 @@ final class LibraryModel {
         guard let root else { return }
         let scope: LibraryScope
         if let account {
-            guard let id = UUID(uuidString: account.id) else { throw LibraryError.invalid("账号标识无效，未打开其他书房。") }
+            guard let id = UUID(uuidString: account.id) else { throw LibraryError.invalid(L("账号标识无效，未打开其他书房。")) }
             scope = .account(id)
         } else { scope = .device }
         let value = try OfflineLibrary(root: root, scope: scope)
@@ -210,7 +217,7 @@ final class LibraryModel {
                 if restored?.id != account?.id {
                     changedScope = true
                     contextID = UUID(); resetBookActivity(); account = restored
-                    books = []; cloudBooks = []; accountShelf = nil; accountActions = []; localActivity = [:]; syncIssues = [:]; syncing = false; syncStatus = ""
+                    books = []; cloudBooks = []; accountShelf = nil; accountActions = []; localActivity = [:]; syncIssues = [:]; syncing = false; syncStatus = ""; syncHasWarning = false
                     notebookEntries = []; notebookCursor = nil; notebookIncomplete = false; notebookState = .idle
                     resetReadingSummary()
                     linkedIdentities = []; nativeAuthStatus = nil; nativeAuthMessage = nil
@@ -218,7 +225,7 @@ final class LibraryModel {
                 } else if restored != account { account = restored }
                 if persistCredential { try AccountCredentialStore.write(await cloud.savedCredential()) }
             } catch {
-                if marker == contextID { syncStatus = account == nil ? "可先在本机阅读，联网后登录书房。" : "暂时离线，已保留此账号的书籍与记录。" }
+                if marker == contextID { syncHasWarning = true; syncStatus = account == nil ? L("可先在本机阅读，联网后登录书房。") : L("暂时离线，已保留此账号的书籍与记录。") }
             }
         }
         if loadShelf || changedScope { await loadCachedShelf() }
@@ -237,7 +244,7 @@ final class LibraryModel {
             var warning: String?
             do {
                 if let owner, let data = try await library.cloudView("shelf") { snapshot = try CloudShelfSnapshot(cacheData: data, ownerID: owner) }
-            } catch { warning = "此设备的书架缓存暂时无法读取，已保留文件。请联网重试同步。" }
+            } catch { warning = L("此设备的书架缓存暂时无法读取，已保留文件。请联网重试同步。") }
             if let owner {
                 do { pending = try await library.accountActions(ownerID: owner) }
                 catch { warning = error.localizedDescription }
@@ -270,10 +277,20 @@ final class LibraryModel {
         let changed = accountShelf != snapshot
         if changed { accountShelf = snapshot }
         if cloudBooks != snapshot.books { cloudBooks = snapshot.books }
+        if let reader { configurePublicCatalogPresentation(reader) }
+        if let session = listening.session, session !== reader { configurePublicCatalogPresentation(session) }
         return changed
     }
+    private func configurePublicCatalogPresentation(_ session: ReaderSession) {
+        guard let identity = session.book.cloud, identity.ownerID == account?.id else {
+            session.setPublicCatalogPresentation(nil); return
+        }
+        session.setPublicCatalogPresentation(cloudBooks.first {
+            $0.id == identity.bookID && $0.contentVersion == identity.contentVersion && $0.visibility == "public"
+        })
+    }
     func signIn(email: String, password: String, code: String? = nil) async throws {
-        guard !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else { throw LibraryError.invalid("请先回到书房，再切换账号。") }
+        guard !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else { throw LibraryError.invalid(L("请先回到书房，再切换账号。")) }
         let user: CloudAccount
         if let code { user = try await cloud.verifyCode(email: email, code: code) }
         else { user = try await cloud.signIn(email: email, password: password) }
@@ -302,7 +319,7 @@ final class LibraryModel {
         }
     }
     func saveDisplayName(_ name: String) async throws {
-        guard let owner = account?.id else { throw LibraryError.invalid("请先登录。") }
+        guard let owner = account?.id else { throw LibraryError.invalid(L("请先登录。")) }
         let marker = contextID
         let saved = try await cloud.saveDisplayName(name, ownerID: owner)
         let credential = await cloud.savedCredential()
@@ -316,19 +333,19 @@ final class LibraryModel {
             let status = try await cloud.nativeAuthenticationStatus()
             guard marker == contextID, owner == account?.id else { return }
             nativeAuthStatus = status
-            nativeAuthMessage = status.available ? nil : "当前书房版本尚未开放 Apple 与 Google 登录，可以继续使用邮箱。"
+            nativeAuthMessage = status.available ? nil : L("当前书房版本尚未开放 Apple 与 Google 登录，可以继续使用邮箱。")
             if let owner, status.available {
                 let identities = try await cloud.linkedIdentities(ownerID: owner)
                 guard marker == contextID, owner == account?.id else { return }
                 linkedIdentities = identities
             }
-        } catch { if marker == contextID { nativeAuthMessage = "暂时无法核对登录方式，请联网后刷新。" } }
+        } catch { if marker == contextID { nativeAuthMessage = L("暂时无法核对登录方式，请联网后刷新。") } }
     }
     func authenticate(provider: NativeOAuthProvider, browser: NativeProviderAuthentication) async throws {
         guard !nativeAuthenticating, !busy, openingBookID == nil,
-              nativeAuthStatus?.available == true, nativeAuthStatus?.providers.contains(provider) == true else { throw LibraryError.invalid("这个登录方式暂不可用，请稍后重试或使用邮箱。") }
+              nativeAuthStatus?.available == true, nativeAuthStatus?.providers.contains(provider) == true else { throw LibraryError.invalid(L("这个登录方式暂不可用，请稍后重试或使用邮箱。")) }
         let mode: NativeOAuthMode = account == nil ? .signIn : .link
-        guard mode == .link || reader == nil else { throw LibraryError.invalid("请先回到书房再登录。") }
+        guard mode == .link || reader == nil else { throw LibraryError.invalid(L("请先回到书房再登录。")) }
         let operation = UUID(), marker = contextID, owner = account?.id
         nativeOperationID = operation; nativeAuthenticating = true; nativeAuthMessage = nil; activeNativeBrowser = browser
         defer { if nativeOperationID == operation { nativeAuthenticating = false; activeNativeBrowser = nil } }
@@ -348,20 +365,20 @@ final class LibraryModel {
             let user = try await cloud.completeNativeOAuth(flowID: flow.id, callbackURL: callback, persist: persistence)
             guard nativeOperationID == operation, marker == contextID, owner == account?.id else { throw CancellationError() }
             if mode == .link {
-                guard user.id == owner else { throw LibraryError.invalid("关联回程的账号已变化，原书房仍保留。") }
+                guard user.id == owner else { throw LibraryError.invalid(L("关联回程的账号已变化，原书房仍保留。")) }
                 let canonicalProfile = try await cloud.restore(), credential = await cloud.savedCredential()
                 guard let canonical = canonicalProfile, canonical.id == owner, credential?.account.id == owner,
                       nativeOperationID == operation, marker == contextID, owner == account?.id else { throw CancellationError() }
                 if persistCredential { try AccountCredentialStore.write(credential) }
                 account = canonical // Preserve the account profile rather than replacing it with provider metadata.
-                nativeAuthMessage = "登录方式已关联到这间书房。"
+                nativeAuthMessage = L("登录方式已关联到这间书房。")
             } else { try await adoptSignedInAccount(user) }
             await loadAuthenticationOptions()
         } catch {
             if let flowID { await cloud.cancelNativeOAuth(flowID: flowID) }
             else if nativeOperationID == operation { await cloud.cancelNativeOAuth() }
             if nativeOperationID == operation {
-                nativeAuthMessage = error is CancellationError ? (mode == .link ? "已关闭登录窗口。本次关联尚未确认，可以刷新登录方式查看。" : "已关闭登录窗口。") : error.localizedDescription
+                nativeAuthMessage = error is CancellationError ? (mode == .link ? L("已关闭登录窗口。本次关联尚未确认，可以刷新登录方式查看。") : L("已关闭登录窗口。")) : error.localizedDescription
             }
             throw error
         }
@@ -372,14 +389,14 @@ final class LibraryModel {
         await cloud.cancelNativeOAuth()
     }
     func signOut() async {
-        guard !busy, reader == nil, openingBookID == nil else { message = "正在打开书籍，请先回到书房，等待本机保存完成后再退出。"; return }
+        guard !busy, reader == nil, openingBookID == nil else { message = L("正在打开书籍，请先回到书房，等待本机保存完成后再退出。"); return }
         do {
             await cancelNativeAuthentication()
             if persistCredential { try AccountCredentialStore.write(nil) }
             contextID = UUID(); resetBookActivity(); account = nil; books = []; cloudBooks = []; accountShelf = nil; accountActions = []; localActivity = [:]; syncIssues = [:]; notebookEntries = []; notebookCursor = nil; notebookState = .idle; notebookIncomplete = false; linkedIdentities = []; nativeAuthStatus = nil; syncing = false
             resetReadingSummary()
             await cloud.signOut(); try configureLibrary(); await reload()
-            syncStatus = "已退出，账号书籍与记录保留在各自的离线空间。"
+            syncHasWarning = false; syncStatus = L("已退出，账号书籍与记录保留在各自的离线空间。")
         } catch { message = error.localizedDescription }
     }
     func synchronize(force: Bool = false) async {
@@ -413,7 +430,7 @@ final class LibraryModel {
         }
         if !force, !needsRetry, !hasNewActivity, let lastSuccessfulSync,
            lastSuccessfulSync.owner == account.id, Date().timeIntervalSince(lastSuccessfulSync.date) < 30 { return }
-        let marker = contextID; syncing = true; syncStatus = "正在同步书房…"
+        let marker = contextID; syncing = true; syncHasWarning = false; syncStatus = L("正在同步书房…")
         defer {
             if marker == contextID {
                 syncing = false
@@ -439,11 +456,12 @@ final class LibraryModel {
                 publishAccountShelf(refreshed)
                 try await library.cacheCloudView("shelf", data: refreshed.cacheData())
             }
-            syncStatus = errors.first ?? accountActions.first?.error ?? syncIssues.values.compactMap(\.lastError).first ?? (accountActions.isEmpty ? "书房已同步" : "书架调整待同步")
+            syncHasWarning = !errors.isEmpty || !accountActions.isEmpty || syncIssues.values.contains { $0.lastError != nil }
+            syncStatus = errors.first ?? accountActions.first?.error ?? syncIssues.values.compactMap(\.lastError).first ?? (accountActions.isEmpty ? L("书房已同步") : L("书架调整待同步"))
             lastSuccessfulSync = (account.id, Date())
             readingJournalRevision &+= 1
             if reader == nil { await loadCachedShelf() }
-        } catch { if marker == contextID { syncStatus = "暂未同步：\(error.localizedDescription) 本机书籍与更改仍保留。" } }
+        } catch { if marker == contextID { syncHasWarning = true; syncStatus = L("暂未同步：\(error.localizedDescription) 本机书籍与更改仍保留。") } }
         if marker == contextID, summaryRequested || summary != .null || summaryState.hasSnapshot {
             await loadReadingSummary(account: account, library: library, marker: marker)
         }
@@ -454,7 +472,7 @@ final class LibraryModel {
         let marker = contextID, operation = UUID()
         downloadOperationID = operation
         busy = true; activeBookID = remote.id; activityProgress = nil; activityCanCancel = true
-        status = "正在下载《\(remote.title)》…"
+        status = L("正在下载《\(remote.title)》…")
         defer {
             if downloadOperationID == operation {
                 downloadTask = nil; downloadOperationID = nil
@@ -469,20 +487,20 @@ final class LibraryModel {
                         guard let self, self.contextID == marker, self.downloadOperationID == operation else { return }
                         self.activityProgress = progress.totalChapters > 0 ? progress.fraction : nil
                         self.status = progress.completedChapters == progress.totalChapters
-                            ? "《\(remote.title)》已接收全部章节，正在核对完整性…"
-                            : "正在下载《\(remote.title)》· \(progress.completedChapters) / \(progress.totalChapters) 章"
+                            ? L("《\(remote.title)》已接收全部章节，正在核对完整性…")
+                            : L("正在下载《\(remote.title)》· \(progress.completedChapters) / \(progress.totalChapters) 章")
                     }
                 }
                 try Task.checkCancellation()
                 guard marker == contextID else { return }
-                status = "正在保存《\(remote.title)》的离线副本…"
+                status = L("正在保存《\(remote.title)》的离线副本…")
                 let book = try await library.importCloud(copy, replaceExisting: refresh)
                 // Once the verified package has been published, cancellation cannot undo it.
                 activityCanCancel = false
                 guard marker == contextID else { return }
                 if let index = books.firstIndex(where: { $0.id == book.id }) { books[index] = book }
                 else { books.insert(book, at: 0) }
-                status = Task.isCancelled ? "下载已停止，完整保存的副本仍可阅读。" : "正文和已有译文已保存在此设备"
+                status = Task.isCancelled ? L("下载已停止，完整保存的副本仍可阅读。") : L("正文和已有译文已保存在此设备")
                 if openAfter {
                     // Opening owns its deferred record sync. Never put /records
                     // between an atomically published source and its first page.
@@ -491,13 +509,13 @@ final class LibraryModel {
                     // Upload migration needs the existing remote records before
                     // merging, but the local shelf entry is already readable.
                     do { try await sync.synchronize(book.id) }
-                    catch { syncStatus = "正文已保存，笔记与位置稍后同步。" }
+                    catch { syncHasWarning = true; syncStatus = L("正文已保存，笔记与位置稍后同步。") }
                 }
             } catch {
                 guard marker == contextID else { return }
                 if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
-                    status = "下载已取消，已有副本与云端原件仍保留。"
-                } else { message = "下载尚未完成：\(error.localizedDescription) 已有副本与原件仍保留。" }
+                    status = L("下载已取消，已有副本与云端原件仍保留。")
+                } else { message = L("下载尚未完成：\(error.localizedDescription) 已有副本与原件仍保留。") }
                 await reload()
             }
         }
@@ -531,7 +549,7 @@ final class LibraryModel {
             let data = try await cloud.data(path: "/api/library/notebook" + query, ownerID: account.id)
             try Task.checkCancellation()
             let notebook = try CloudJSON.decode(data)
-            guard case .array = notebook["entries"], notebook["nextCursor"] == .null || notebook["nextCursor"].string != nil else { throw LibraryError.invalid("返回的笔记记录暂时无法读取。") }
+            guard case .array = notebook["entries"], notebook["nextCursor"] == .null || notebook["nextCursor"].string != nil else { throw LibraryError.invalid(L("返回的笔记记录暂时无法读取。")) }
             guard marker == contextID else { return }
             let incoming = notebook["entries"].array
             if preservePages, hadSnapshot {
@@ -544,23 +562,23 @@ final class LibraryModel {
                 notebookCursor = notebook["nextCursor"].string
             } else { notebookEntries = incoming; notebookCursor = notebook["nextCursor"].string }
             notebookIncomplete = ((more || preservePages) && notebookIncomplete) || !notebook["failed"].array.isEmpty
-            notebookState = notebookIncomplete ? .partial("部分书籍的记录暂未读取，当前列表可能不完整。请重试读取笔记。") : .ready
+            notebookState = notebookIncomplete ? .partial(L("部分书籍的记录暂未读取，当前列表可能不完整。请重试读取笔记。")) : .ready
             let snapshot: [String: CloudJSON] = ["entries": .array(notebookEntries), "nextCursor": notebookCursor.map(CloudJSON.string) ?? .null, "incomplete": .bool(notebookIncomplete)]
             do { try await library.cacheCloudView("notebook", data: CloudJSON.encode(snapshot)) }
-            catch { if marker == contextID { notebookState = .partial("最新笔记已读取，但此设备暂未保存离线副本。请联网时重试。") } }
+            catch { if marker == contextID { notebookState = .partial(L("最新笔记已读取，但此设备暂未保存离线副本。请联网时重试。")) } }
         } catch {
             guard marker == contextID else { return }
             if Task.isCancelled || error is CancellationError { notebookState = previous; return }
             if hadSnapshot {
-                notebookState = .cached(more ? "下一页暂未读取，已载入的内容和翻页位置仍保留。\n" + error.localizedDescription : "暂时无法更新，当前保留此前载入的笔记记录。\n" + error.localizedDescription)
+                notebookState = .cached(more ? L("下一页暂未读取，已载入的内容和翻页位置仍保留。\n") + error.localizedDescription : L("暂时无法更新，当前保留此前载入的笔记记录。\n") + error.localizedDescription)
             } else if let data = try? await library.cloudView("notebook"), let cached = try? CloudJSON.decode(data), case .array = cached["entries"] {
                 guard marker == contextID else { return }
                 notebookEntries = cached["entries"].array; notebookCursor = cached["nextCursor"].string
                 notebookIncomplete = cached["incomplete"] == .bool(true)
-                notebookState = .cached("暂时无法更新，当前显示此账号此前保存的笔记记录。" + (notebookIncomplete ? "部分书籍记录仍待核对。" : "") + "\n" + error.localizedDescription)
+                notebookState = .cached(L("暂时无法更新，当前显示此账号此前保存的笔记记录。") + (notebookIncomplete ? L("部分书籍记录仍待核对。") : "") + "\n" + error.localizedDescription)
             } else {
                 guard marker == contextID else { return }
-                notebookState = .failed("此设备没有可显示的离线笔记记录。读取失败不代表书房里没有笔记。\n" + error.localizedDescription)
+                notebookState = .failed(L("此设备没有可显示的离线笔记记录。读取失败不代表书房里没有笔记。\n") + error.localizedDescription)
             }
         }
     }
@@ -598,21 +616,21 @@ final class LibraryModel {
             let data = try await cloud.data(path: "/api/library/reading-summary" + query, ownerID: account.id)
             try Task.checkCancellation()
             let value = try CloudJSON.decode(data)
-            guard case .array = value["books"], value["allTime"]["durationSeconds"].number != nil else { throw LibraryError.invalid("返回的阅读记录暂时无法读取。") }
+            guard case .array = value["books"], value["allTime"]["durationSeconds"].number != nil else { throw LibraryError.invalid(L("返回的阅读记录暂时无法读取。")) }
             guard marker == contextID else { return }
             summary = value; summaryState = .ready
             do { try await library.cacheCloudView("summary", data: data) }
-            catch { if marker == contextID { summaryState = .partial("最新阅读记录已读取，但此设备暂未保存离线副本。请联网时重试。") } }
+            catch { if marker == contextID { summaryState = .partial(L("最新阅读记录已读取，但此设备暂未保存离线副本。请联网时重试。")) } }
         } catch {
             guard marker == contextID else { return }
             if Task.isCancelled || error is CancellationError { summaryState = previous; return }
-            if hadSnapshot { summaryState = .cached("暂时无法更新，当前保留此前载入的阅读记录。\n" + error.localizedDescription) }
+            if hadSnapshot { summaryState = .cached(L("暂时无法更新，当前保留此前载入的阅读记录。\n") + error.localizedDescription) }
             else if let data = try? await library.cloudView("summary"), let cached = try? CloudJSON.decode(data), case .array = cached["books"], cached["allTime"]["durationSeconds"].number != nil {
                 guard marker == contextID else { return }
-                summary = cached; summaryState = .cached("暂时无法更新，当前显示此账号此前保存的阅读记录。\n" + error.localizedDescription)
+                summary = cached; summaryState = .cached(L("暂时无法更新，当前显示此账号此前保存的阅读记录。\n") + error.localizedDescription)
             } else {
                 guard marker == contextID else { return }
-                summaryState = .failed("此设备没有可显示的离线阅读记录，请重试读取。\n" + error.localizedDescription)
+                summaryState = .failed(L("此设备没有可显示的离线阅读记录，请重试读取。\n") + error.localizedDescription)
             }
         }
     }
@@ -643,7 +661,7 @@ final class LibraryModel {
     }
     func upload(_ book: LocalBook) async {
         guard let account, let library, !busy, book.cloud == nil else { return }
-        let marker = contextID; busy = true; status = "正在上传原件到自己的书房…"
+        let marker = contextID; busy = true; status = L("正在上传原件到自己的书房…")
         let activity = LibraryImportActivity(filename: book.originalFilename)
         activity.allowReading(book); importActivity = activity
         activeBookID = book.id; activityCanCancel = false; activityProgress = nil
@@ -651,7 +669,7 @@ final class LibraryModel {
         do {
             let source = try await library.originalURL(book.id), attributes = try FileManager.default.attributesOfItem(atPath: source.path)
             let limit = CloudOriginalUploadPolicy.maximumBytes(filename: book.originalFilename)
-            guard let size = attributes[.size] as? NSNumber, size.int64Value <= limit else { throw LibraryError.invalid("此格式的云端上传上限为 \(limit / 1024 / 1024) MB。本机原件与记录已保留，可继续离线阅读。") }
+            guard let size = attributes[.size] as? NSNumber, size.int64Value <= limit else { throw LibraryError.invalid(L("此格式的云端上传上限为 \(limit / 1024 / 1024) MB。本机原件与记录已保留，可继续离线阅读。")) }
             let read = Task.detached(priority: .utility) { try Task.checkCancellation(); return try Data(contentsOf: source, options: .mappedIfSafe) }
             let bytes = try await withTaskCancellationHandler { try await read.value } onCancel: { read.cancel() }
             var intent = try await library.pendingUpload(book.id, ownerID: account.id, sourceVersion: book.sourceVersion)
@@ -659,10 +677,10 @@ final class LibraryModel {
                 var policy = DuplicateImportPolicy.keep
                 if let duplicate = try await cloud.duplicateOriginal(bytes, ownerID: account.id) {
                     guard marker == contextID else { return }
-                    guard let choice = await chooseDuplicate(title: duplicate["title"].string ?? book.title) else { activity.stop(cancelled: true, message: "已取消上传"); return }
+                    guard let choice = await chooseDuplicate(title: duplicate["title"].string ?? book.title) else { activity.stop(cancelled: true, message: L("已取消上传")); return }
                     guard marker == contextID else { return }
                     policy = choice
-                    if choice == .keep { activity.finish(book: book); message = "已保留云端原书，本机书籍与记录也仍保留。"; return }
+                    if choice == .keep { activity.finish(book: book); message = L("已保留云端原书，本机书籍与记录也仍保留。"); return }
                 }
                 intent = try await library.beginUpload(book.id, ownerID: account.id, sourceVersion: book.sourceVersion, policy: policy)
             }
@@ -673,39 +691,39 @@ final class LibraryModel {
                     await MainActor.run {
                         guard let self, self.contextID == marker else { return }
                         switch phase {
-                        case .preparing: activity?.showStatus("正在准备上传…")
-                        case .sending: activity?.showStatus("正在上传原件…")
-                        case .processing: activity?.showStatus("原件已传送，正在整理云端书籍…")
+                        case .preparing: activity?.showStatus(L("正在准备上传…"))
+                        case .sending: activity?.showStatus(L("正在上传原件…"))
+                        case .processing: activity?.showStatus(L("原件已传送，正在整理云端书籍…"))
                         }
                     }
                 }
-                guard marker == contextID, let id = result["bookId"].string, let version = result["contentVersion"].string else { throw LibraryError.invalid("上传回执不完整，请重新同步书架核对。") }
+                guard marker == contextID, let id = result["bookId"].string, let version = result["contentVersion"].string else { throw LibraryError.invalid(L("上传回执不完整，请重新同步书架核对。")) }
                 transaction = try await library.retainUploadReceipt(transaction, localBookID: book.id, bookID: id, contentVersion: version)
             }
-            guard let id = transaction.bookID, let version = transaction.contentVersion else { throw LibraryError.invalid("上传恢复回执不完整。") }
+            guard let id = transaction.bookID, let version = transaction.contentVersion else { throw LibraryError.invalid(L("上传恢复回执不完整。")) }
             func migrationNeedsReaderToClose(_ targetID: String?) -> Bool {
                 let ids = Set([book.id] + (targetID.map { [$0] } ?? []))
                 return reader.map { ids.contains($0.book.id) } == true || listening.session.map { ids.contains($0.book.id) } == true || openingBookID.map { ids.contains($0) } == true
             }
             func deferMigration() {
-                activity.stop(cancelled: false, message: "本机可继续阅读 · 阅读记录待迁移")
-                message = "原件已上传，本次未迁移个人记录。请回到书房后重试上传，继续同步最新笔记、草稿和阅读位置；原件不会重复上传。"
+                activity.stop(cancelled: false, message: L("本机可继续阅读 · 阅读记录待迁移"))
+                message = L("原件已上传，本次未迁移个人记录。请回到书房后重试上传，继续同步最新笔记、草稿和阅读位置；原件不会重复上传。")
             }
             let existingTargetID = books.first { $0.cloud?.bookID == id && $0.cloud?.contentVersion == version }?.id
             if duplicatePolicy != .new, migrationNeedsReaderToClose(existingTargetID) { deferMigration(); return }
-            activity.showStatus("云端正文已就绪，正在同步阅读副本…")
+            activity.showStatus(L("云端正文已就绪，正在同步阅读副本…"))
             await synchronize()
             await download(CloudShelfBook(id: id, title: book.title, author: book.author, contentVersion: version), openAfter: false, holdBusy: true)
             guard marker == contextID else { return }
             guard let target = books.first(where: { $0.cloud?.bookID == id && $0.cloud?.contentVersion == version }) else {
-                activity.stop(cancelled: false, message: "原件已上传，阅读副本待同步")
-                message = "原件已上传，正文副本尚未下载完成。本机笔记与草稿仍保留，请同步书房后重试下载。"; return
+                activity.stop(cancelled: false, message: L("原件已上传，阅读副本待同步"))
+                message = L("原件已上传，正文副本尚未下载完成。本机笔记与草稿仍保留，请同步书房后重试下载。"); return
             }
             if duplicatePolicy != .new, migrationNeedsReaderToClose(target.id) { deferMigration(); return }
             if duplicatePolicy == .new {
                 try await library.finishUpload(transaction, localBookID: book.id)
                 activity.finish(book: target)
-                message = "已作为新书加入云端，阅读记录独立保存。"
+                message = L("已作为新书加入云端，阅读记录独立保存。")
                 return
             }
             // Reserve both identities before the next actor hop. A reader
@@ -721,7 +739,7 @@ final class LibraryModel {
                     if let sync { try await sync.synchronize(target.id) }
                     guard marker == contextID else { return }
                     guard try await library.readingTimeLedger(bookID: target.id).pending.count < 20 else {
-                        throw LibraryError.invalid("已有阅读时段尚未同步，请联网后重试上传。完整历史仍保留在原来的本机书中。")
+                        throw LibraryError.invalid(L("已有阅读时段尚未同步，请联网后重试上传。完整历史仍保留在原来的本机书中。"))
                     }
                 }
                 try await library.retainReadingTime(row, bookID: target.id)
@@ -734,18 +752,18 @@ final class LibraryModel {
             guard marker == contextID else { return }
             if pendingReadingTime > 0 {
                 activity.finish(book: target)
-                message = "原件已加入云端书房，还有 \(pendingReadingTime) 个阅读时段待同步。完整历史、笔记与草稿仍保留在原来的本机书中。"
+                message = L("原件已加入云端书房，还有 \(pendingReadingTime) 个阅读时段待同步。完整历史、笔记与草稿仍保留在原来的本机书中。")
                 return
             }
             if migration.unresolvedCount == 0 { try await library.finishUpload(transaction, localBookID: book.id) }
             activity.finish(book: target)
             if migration.unresolvedCount > 0 {
-                message = "原件已上传，能核对原句的记录已同步；还有 \(migration.unresolvedCount) 条引用需要核对，已完整保留在原来的本机书中。"
+                message = L("原件已上传，能核对原句的记录已同步；还有 \(migration.unresolvedCount) 条引用需要核对，已完整保留在原来的本机书中。")
             }
         } catch {
             if marker == contextID {
-                activity.stop(cancelled: false, message: "尚未完成上传：\(error.localizedDescription)")
-                message = "尚未完成上传：\(error.localizedDescription)"
+                activity.stop(cancelled: false, message: L("尚未完成上传：\(error.localizedDescription)"))
+                message = L("尚未完成上传：\(error.localizedDescription)")
             }
         }
     }
@@ -786,7 +804,7 @@ final class LibraryModel {
         guard !busy, let library else { return }
         let activity = LibraryImportActivity(filename: filename)
         importActivity = activity
-        busy = true; status = "正在保留原件…"; activityCanCancel = true; activeBookID = nil; activityProgress = nil
+        busy = true; status = L("正在保留原件…"); activityCanCancel = true; activeBookID = nil; activityProgress = nil
         let marker = contextID
         importTask = Task {
             defer {
@@ -821,9 +839,10 @@ final class LibraryModel {
     }
     func open(_ book: LocalBook) async {
         guard let library, openingBookID == nil else { return }
-        guard !migratingBookIDs.contains(book.id) else { message = "正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"; return }
+        guard !migratingBookIDs.contains(book.id) else { message = L("正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"); return }
         readerSurfaceMode = .reading; listeningOpensContents = false
         if let retained = listening.session, retained.book.id == book.id, retained.book.sourceVersion == book.sourceVersion {
+            configurePublicCatalogPresentation(retained)
             reader = retained
             return
         }
@@ -843,7 +862,7 @@ final class LibraryModel {
         do {
             let opening = try await library.readingOpening(book.id), verified = opening.book
             guard marker == contextID else { return }
-            guard verified.cloud?.ownerID == nil || verified.cloud?.ownerID == account?.id else { throw LibraryError.invalid("这本书不属于当前账号。") }
+            guard verified.cloud?.ownerID == nil || verified.cloud?.ownerID == account?.id else { throw LibraryError.invalid(L("这本书不属于当前账号。")) }
             syncIssues[book.id] = try await library.cloudMetadata(book.id)
             try await library.setLastOpenedBook(book.id)
             guard marker == contextID else { return }
@@ -851,6 +870,7 @@ final class LibraryModel {
             guard marker == contextID, !Task.isCancelled else { return }
             let session = ReaderSession(book: verified, state: opening.state, original: opening.original, directory: opening.directory,
                                         library: store, preferencesStore: library, preparation: opening.preparation)
+            configurePublicCatalogPresentation(session)
             let openingIntent = session.openingIntentRevision
             reader = session
             if let sync { readerOwnerships[book.id] = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
@@ -917,7 +937,7 @@ final class LibraryModel {
                 self.syncIssues[book.id] = try? await library.cloudMetadata(book.id)
 
             }
-        } catch { if marker == contextID { message = "暂时无法打开这本书：\(error.localizedDescription) 可在书籍详情中校验或修复。" } }
+        } catch { if marker == contextID { message = L("暂时无法打开这本书：\(error.localizedDescription) 可在书籍详情中校验或修复。") } }
     }
 
     private func releaseUnusedReadingOwnerships() {
@@ -958,6 +978,7 @@ final class LibraryModel {
                 ? CloudReaderStateStore(library: library, sync: sync!) : library
             let session = ReaderSession(book: opening.book, state: opening.state, original: opening.original,
                 directory: opening.directory, library: store, preferencesStore: library, preparation: opening.preparation)
+            configurePublicCatalogPresentation(session)
             session.completePackageVerification()
             // Cached translations are read locally; restoration never starts generation.
             if let rows = try? await library.readingTranslations(bookID: opening.book.id, targetLanguage: session.translationSettings.targetLanguage) {
@@ -968,7 +989,7 @@ final class LibraryModel {
             retained = true
             listening.restore(session, speech: ReaderSpeech(), resume: resume, library: library)
         } catch {
-            if marker == contextID { message = "上次听书入口暂时无法恢复，原来的书籍和听书位置仍保留。" }
+            if marker == contextID { message = L("上次听书入口暂时无法恢复，原来的书籍和听书位置仍保留。") }
         }
     }
 
@@ -1004,7 +1025,7 @@ final class LibraryModel {
         do {
             if !cloudIDs.isEmpty {
                 guard let owner = account?.id, let shelf = accountShelf, shelf.isAuthoritative else {
-                    throw LibraryError.invalid("请先连接书房，读取此账号的最新书架。")
+                    throw LibraryError.invalid(L("请先连接书房，读取此账号的最新书架。"))
                 }
                 for id in cloudIDs.sorted() {
                     guard marker == contextID else { return }
@@ -1025,7 +1046,7 @@ final class LibraryModel {
         } catch { if marker == contextID { message = error.localizedDescription } }
     }
     func changeAccountShelf(_ action: AccountShelfAction) async {
-        guard let owner = account?.id, let library, let shelf = accountShelf, shelf.isAuthoritative else { message = "请先连接书房，读取此账号的最新书架。"; return }
+        guard let owner = account?.id, let library, let shelf = accountShelf, shelf.isAuthoritative else { message = L("请先连接书房，读取此账号的最新书架。"); return }
         let marker = contextID
         do {
             try await library.enqueueAccountAction(ownerID: owner, action: action, baseRevision: shelf.revision)
@@ -1077,6 +1098,6 @@ final class LibraryModel {
             guard marker == contextID else { return }
             publishAccountShelf(latest)
             try await library.cacheCloudView("shelf", data: latest.cacheData())
-        } catch { if marker == contextID { syncStatus = "书架调整仍保存在此设备：" + error.localizedDescription } }
+        } catch { if marker == contextID { syncHasWarning = true; syncStatus = L("书架调整仍保存在此设备：") + error.localizedDescription } }
     }
 }

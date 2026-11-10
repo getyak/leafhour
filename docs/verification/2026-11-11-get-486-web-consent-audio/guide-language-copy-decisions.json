@@ -1,0 +1,594 @@
+[
+  {
+    "key": "guide.consentRequired",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "after": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "cdd451762b5c422587e127d81d276b1282140557214c20eccd0951391a54a00b",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "after": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "03ee12a8a6d386f2c0e45c8af2f41bdeb4a2fdd719b30b999526075f4a8be1a3",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "after": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "d443f013ec58ae1a05106491a1f5edd76fc631b02253aa96f3de844b7f0b7860",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "after": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "c79fa1ec539e833e117942a413e4230b262fe818f7b2520fa8b408f2526943ae",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow AI and prepare guide",
+    "after": "Allow AI and prepare guide",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "6839b81ee9f1b714a19c26964acd88ddd520e417d62102a81695810a1bb795fa",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许 AI 并准备前导",
+    "after": "允许 AI 并准备前导",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "40ed0b8b638a31de5e59ef5c7f6f4a96748ef623457459dda6e7bbf2e0b3a1fc",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許 AI 並準備前導",
+    "after": "允許 AI 並準備前導",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "5e1cfa8cad55ca856130fa390cac9671bf367b42639307af1b3100305e32a10f",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "AI を許可して手引きを準備",
+    "after": "AI を許可して手引きを準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The controller now requires a server-derived languageCheckVersion before using a local guide. An older local entry is rechecked with read-only view; obvious wrong-language prose becomes failed and needs an explicit retry, while correct cached prose is reused without generation or durable rewrites. This does not change the separate current-revision consent requirement or the wording of its deliberate recovery action. Successful replacement uses a new guide id and archives the old AI prose for owner/book/version/source/locale-bound references; uncertain or expired attempts stay unknown and are not retried.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/chat-guide-context.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "inspectedDependencyFiles": [
+      {
+        "file": "harness/reading-guide-generator.mjs",
+        "sha256": "9244dbd7605fd949957cbc0cb1caed2c4146eb39679abc0af8b1ed1959f8adc4"
+      },
+      {
+        "file": "packages/contracts/reading-guide-context.mjs",
+        "sha256": "de755ab4ecfc9c12b083de2b0186e737924ccd32e0c89061a16faa7d1a62c233"
+      }
+    ],
+    "dependencyBinding": "Generator and shared contract are outside the copy inventory scan; their exact current bytes are independently asserted by the scoped ledger regression test.",
+    "sourceFacts": [
+      "The generator selects a locale-specific system directive, has no tools and makes at most one request under its existing bounded model/token/cost settings. Clear wrong-language completion is rejected; literal quotations found in authorized source context retain their original script.",
+      "The server derives languageCheckVersion:1 only after checking stored or new guide prose. Correct older cache view/ensure returns the existing id without generation or durable mutation.",
+      "A wrong-language stored value is retained but not displayed. Default ensure returns failed; only explicit retry may claim a replacement. An in-flight, unknown, leased or expired uncertain attempt is not reclaimed or repeated.",
+      "A successful replacement atomically archives the prior value and writes a nonce-based new id. resolveReference can still find the exact prior value, and rejects wrong account/book/contentVersion/sourceKind/locale. No old AI prose is silently rebound to the new id.",
+      "The browser distrusts markerless local cache and starts with read-only view. Existing explicit current-revision consent handling remains in force for generation; no new UI key, account grant or automatic migration is introduced."
+    ],
+    "contextChange": {
+      "predecessorSha256": "cd7745a458e637b440b495db2d6286cb031f9d764d29351cba59ac874138daff",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a",
+          "afterSha256": "14fe7aaa87ddad9adfadd491757a8bc3c5b09740ab3a59a54c49d8401b4e9465"
+        },
+        {
+          "file": "server/reading-guide.mjs",
+          "beforeSha256": "a8f78ed994fa10257b80c02e4545b69425d0535913fd476eea58453395cc6f4c",
+          "afterSha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/chat-guide-context.mjs",
+          "sha256": "7a4ec9dd5bc1d62258b307028e25f82364372bc158460a76151c97fd1e2d0196"
+        }
+      ]
+    },
+    "scope": "GET-486 final guide-language/cache context renewal only; exact wording, all previous reviews and unresolved historical decisions retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  }
+]

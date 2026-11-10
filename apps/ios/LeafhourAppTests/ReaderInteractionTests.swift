@@ -156,7 +156,15 @@ final class ReaderInteractionTests: XCTestCase {
         let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
         let text = "第一句。第二句🙂。"
         XCTAssertTrue(speech.seek(session, to: .init(chapterID: session.chapter.id, passageID: passage.id, layer: "literal", snapshot: text, utf16Offset: 4)))
-        XCTAssertEqual(speech.layerTitle, "直译")
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for (language, title) in [(InterfaceLanguage.chinese, "直译"), (.english, "Literal"), (.japanese, "直訳")] {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            XCTAssertEqual(speech.layerTitle, title)
+        }
         XCTAssertEqual(engine.spoken.last?.speechString, "第二句🙂。")
         for offset in [-1, 500, (text as NSString).range(of: "🙂").location + 1] {
             XCTAssertFalse(speech.seek(session, to: .init(chapterID: session.chapter.id, passageID: passage.id, layer: "literal", snapshot: text, utf16Offset: offset)))
@@ -391,6 +399,42 @@ final class ReaderInteractionTests: XCTestCase {
         XCTAssertEqual(sink.nowPlayingInfo?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 1.5,
                        "Only explicit resume may take ownership back")
         first.releasePresentation(); second.releasePresentation(); _ = await session.flush()
+    }
+
+    func testLanguageRefreshUpdatesPausedSystemPresentationWithoutResumingOrChangingTheCursor() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("en")
+        let session = try await session(), engine = ListeningOutputProbe(), audio = SpeechAudioSessionProbe()
+        let sink = ListeningMediaSink(), activities = LanguageListeningActivityProbe()
+        let center = ReaderNowPlayingCenter(sink: sink, commands: ListeningRemoteCommands(), activities: activities)
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: audio, nowPlayingCenter: center)
+        speech.start(session); engine.output(true); speech.pause()
+        let token = activities.sessionID, position = session.state.listeningPosition
+        let spokenCount = engine.spoken.count, continuations = engine.continuations, activations = audio.activations
+        let voice = speech.voiceID, speed = speech.speed, sentence = speech.activeSentence
+        XCTAssertEqual(activities.state?.interfaceLanguage, "en")
+        let updates = activities.updates
+
+        InterfaceLanguage.saveSelection("ja")
+        speech.refreshInterfaceLanguage()
+
+        XCTAssertEqual(activities.updates, updates + 1)
+        XCTAssertEqual(activities.sessionID, token)
+        XCTAssertEqual(activities.state?.interfaceLanguage, "ja")
+        XCTAssertEqual(activities.state?.phase, .paused)
+        XCTAssertEqual(sink.nowPlayingInfo?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 0)
+        XCTAssertEqual(sink.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String, session.book.title)
+        XCTAssertNotNil(speech.lockScreenArtwork)
+        XCTAssertTrue(speech.paused); XCTAssertFalse(speech.playing); XCTAssertFalse(speech.isOutputPlaying)
+        XCTAssertEqual(engine.spoken.count, spokenCount); XCTAssertEqual(engine.continuations, continuations)
+        XCTAssertEqual(audio.activations, activations)
+        XCTAssertEqual(speech.voiceID, voice); XCTAssertEqual(speech.speed, speed)
+        XCTAssertEqual(speech.activeSentence, sentence); XCTAssertEqual(session.state.listeningPosition, position)
+        speech.releasePresentation(); _ = await session.flush()
     }
 
     func testReleasedArtworkCannotPublishWhenItsOldLoadCompletes() async throws {
@@ -790,14 +834,32 @@ final class ReaderInteractionTests: XCTestCase {
 
     func testChangedMarkdownDisplayStopsTheOldUtteranceEvenWhenRawSourceIsUnchanged() async throws {
         let session = try await session(source: "The **quiet** orchard stays.\n\nAnother source paragraph.", filename: "reader.md"), engine = SpeechSynthesizerProbe()
-        var preferences = session.state.preferences; preferences.viewMode = .parallel; session.changePreferences(preferences)
+        var preferences = session.state.preferences; preferences.viewMode = .translation; session.changePreferences(preferences)
         let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe()); speech.start(session)
+        XCTAssertEqual(speech.requestedLayer, "literal"); XCTAssertEqual(speech.layer, "original")
+        let original = session.chapter.passages[0].text
         XCTAssertFalse(try XCTUnwrap(engine.spoken.last).speechString.contains("**"))
         let other = session.chapter.passages[1]
         session.updateTranslations([other.id: ReadingTranslation(original: other.text, literal: "另一段译文", interpretive: "独立意译")])
+        XCTAssertEqual(session.chapter.passages[0].text, original)
         speech.contentChanged()
         XCTAssertFalse(speech.playing); XCTAssertNotNil(speech.message)
         _ = await session.flush()
+    }
+
+    func testUnchangedParallelMarkdownKeepsPlayingWhenAnotherParagraphGetsTranslated() async throws {
+        let session = try await session(source: "The **quiet** orchard stays.\n\nAnother source paragraph.", filename: "reader.md"), engine = SpeechSynthesizerProbe()
+        var preferences = session.state.preferences; preferences.viewMode = .parallel; session.changePreferences(preferences)
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe()); speech.start(session)
+        XCTAssertEqual(speech.requestedLayer, "original"); XCTAssertEqual(speech.layer, "original")
+        let initial = try XCTUnwrap(engine.spoken.last).speechString, count = engine.spoken.count
+        XCTAssertFalse(initial.contains("**"))
+        let other = session.chapter.passages[1]
+        session.updateTranslations([other.id: ReadingTranslation(original: other.text, literal: "另一段译文", interpretive: "独立意译")])
+        speech.contentChanged()
+        XCTAssertTrue(speech.playing); XCTAssertNil(speech.message)
+        XCTAssertEqual(engine.spoken.count, count); XCTAssertEqual(engine.spoken.last?.speechString, initial)
+        speech.stop(); _ = await session.flush()
     }
 
 
@@ -1011,4 +1073,15 @@ private final class StandardMarkdownAudioProtocol: URLProtocol {
         while stream.hasBytesAvailable { let count = stream.read(&buffer, maxLength: buffer.count); if count <= 0 { break }; bytes.append(contentsOf: buffer.prefix(count)) }
         return bytes
     }
+}
+
+@MainActor private final class LanguageListeningActivityProbe: ReaderListeningActivityPublishing {
+    var sessionID: String?
+    var state: ListeningActivityAttributes.ContentState?
+    var updates = 0
+    func publish(sessionID: String, state: ListeningActivityAttributes.ContentState) {
+        self.sessionID = sessionID; self.state = state; updates += 1
+    }
+    func end(sessionID: String) { if self.sessionID == sessionID { self.sessionID = nil; state = nil } }
+    func flush() async { }
 }

@@ -112,7 +112,7 @@ export function mountReaderCompanion({bookId,getOwner,getReader,api,chat,openAut
     if(running||!meta?.eligible||!state.view().eligible||!visible()||blocked())return;
     state.attempted();const job={id:crypto.randomUUID(),controller:new AbortController(),ticket:epoch,revision:meta.revision,chapterId:p.chapterId};running=job;surface.motion?.setState({companionThinking:true});
     try{
-      const turn=await api(route+'/messages',{id:job.id,revision:job.revision,contentVersion:meta.contentVersion,sessionId:meta.sessionId,passageId:p.passageId},{signal:job.controller.signal});
+      const turn=await api(route+'/messages',{id:job.id,revision:job.revision,contentVersion:meta.contentVersion,sessionId:meta.sessionId,passageId:p.passageId},{signal:job.controller.signal,promptConsent:false});
       if(!current()||running!==job||job.ticket!==epoch||meta.revision!==job.revision||!meta.enabled||localStopped)return;
       if(turn.kind==='companion'&&turn.status==='completed'&&turn.answer?.summary){surface.motion?.setState({companionThinking:false});markUnread(true);pending={turn,chapterId:job.chapterId,readyAt:state.view().foregroundMs};present();}
     }catch{}

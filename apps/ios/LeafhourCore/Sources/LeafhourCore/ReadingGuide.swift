@@ -62,6 +62,7 @@ public struct ReadingGuide: Codable, Equatable, Sendable, Identifiable {
     public let contentVersion: String
     public let sourceKind: String
     public let locale: String
+    public let languageCheckVersion: Int?
     public let origin: String
     public let status: String
     public let scope: String
@@ -74,6 +75,8 @@ public struct ReadingGuide: Codable, Equatable, Sendable, Identifiable {
     public var bookID: String { bookId }
     public var text: String { opening + "\n\n" + method + "\n\n" + readingQuestion }
     public var followUps: [ChatFollowUp] { ChatFollowUps.make(parentID: id, answer: text, question: readingQuestion) }
+    /// Older records remain structurally readable for recovery and old citations.
+    public var isLanguageChecked: Bool { languageCheckVersion == 1 }
     public var isValid: Bool {
         kind == "leafhour-reading-guide" && schemaVersion == 1 && !id.isEmpty && origin == "ai" && status == "draft" && scope == "opening-sample"
             && !bookId.isEmpty && !contentVersion.isEmpty && ["zh-Hans", "zh-Hant", "en", "ja"].contains(locale)

@@ -82,7 +82,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 try clip.bytes.write(to: url, options: .atomic)
                 file = try AVAudioFile(forReading: url)
                 guard file.length > 1, file.length <= AVAudioFramePosition(UInt32.max) else {
-                    throw LibraryError.invalid("声音文件尚未完整准备好。")
+                    throw LibraryError.invalid(L("声音文件尚未完整准备好。"))
                 }
             } catch { try? FileManager.default.removeItem(at: url); throw error }
         }
@@ -112,7 +112,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         lookaheadAllowed = allowsLookahead
         self.utterance = utterance; errorNotice = nil
         guard let client, let selection, selection.expectedText == utterance.speechString else {
-            fail("请先同步这本书，再使用自然朗读；系统声音可离线使用。"); return
+            fail(L("请先同步这本书，再使用自然朗读；系统声音可离线使用。")); return
         }
         if active == nil { active = Window(selection: selection, voice: voiceID, layer: layer) }
         guard let active else { return }
@@ -278,7 +278,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             }
             scheduleAvailable(); prepareNextIfPossible(); finishIfNeeded()
             return true
-        } catch { fail("自然朗读暂时无法播放，可切换系统声音继续。"); return false }
+        } catch { fail(L("自然朗读暂时无法播放，可切换系统声音继续。")); return false }
     }
     private func enqueue(_ clip: NaturalNarrationClip, window: Window, generation marker: UUID, requestID: UUID) throws {
         guard owns(window, generation: marker, requestID: requestID), !window.receivedRanges.contains(clip.range) else { return }
@@ -326,7 +326,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 }
             }
             if !scheduled.isEmpty, !player.isPlaying { try engine.start(); player.play() }
-        } catch { fail("自然朗读音频暂时无法播放，可重试或切换系统声音。") }
+        } catch { fail(L("自然朗读音频暂时无法播放，可重试或切换系统声音。")) }
     }
     private func publishBoundary(_ item: AudioClip) {
         guard let utterance else { return }

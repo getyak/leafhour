@@ -139,18 +139,37 @@ final class ReaderToolsTests: XCTestCase {
     }
 
     func testSharedMessagesRetainOrderAndExplicitRoleAttribution() {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
         let turns = [ReaderConversationTurn(id: "one", question: "Q1", answer: "A1", status: "completed"), ReaderConversationTurn(id: "two", question: "Q2", answer: "Unfinished", status: "running")]
-        let rows = ChatShareMessage.ordered(turns)
-        XCTAssertEqual(rows.map(\.id), ["one:user", "one:assistant", "two:user"])
-        XCTAssertEqual(rows.map(\.attributedText), ["我\nQ1", "松鼠 · AI\nA1", "我\nQ2"])
         let companion = ReaderConversationTurn(id: "companion", question: "", answer: "A companion thought", status: "completed")
-        XCTAssertEqual(ChatShareMessage.ordered([companion]).map(\.role), ["assistant"])
         let long = ChatShareMessage(turnID: "long", role: "assistant", text: String(repeating: "字", count: 200))
-        XCTAssertTrue(long.contextExcerpt(fromEnd: true).hasPrefix("松鼠 · AI\n…"))
-        XCTAssertTrue(long.contextExcerpt(fromEnd: false).hasSuffix("…"))
+        for (language, userLabel, assistantLabel) in [
+            (InterfaceLanguage.chinese, "我", "松鼠 · AI"),
+            (.english, "Me", "Squirrel · AI"),
+            (.japanese, "自分", "リス・AI")
+        ] {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            let rows = ChatShareMessage.ordered(turns)
+            XCTAssertEqual(rows.map(\.id), ["one:user", "one:assistant", "two:user"], language.rawValue)
+            XCTAssertEqual(rows.map(\.attributedText), [userLabel + "\nQ1", assistantLabel + "\nA1", userLabel + "\nQ2"], language.rawValue)
+            XCTAssertEqual(rows.map(\.text), ["Q1", "A1", "Q2"], "Roles must not change message content or include an unfinished AI answer")
+            XCTAssertEqual(ChatShareMessage.ordered([companion]).map(\.role), ["assistant"])
+            XCTAssertTrue(long.contextExcerpt(fromEnd: true).hasPrefix(assistantLabel + "\n…"), language.rawValue)
+            XCTAssertTrue(long.contextExcerpt(fromEnd: false).hasSuffix("…"), language.rawValue)
+        }
     }
 
     func testChatShareImageUsesReadableAssistantMarkdownWithoutChangingCopyOrTextExport() throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let markdown = "## 慢读 Reading\n\n**保留问题** and *stay curious*.\n\n- 第一项 first\n- 第二项 second\n\n```swift\nlet orchard = \"果园\"\nprint(orchard)\n```"
         let question = "请保留我输入的 **字面标记** 与 `code`"
         let reader = ChatShareMessage(turnID: "user", role: "user", text: question)
@@ -342,6 +361,12 @@ final class ReaderToolsTests: XCTestCase {
         XCTAssertNil(fixture.session.book.cloud)
     }
     func testOpeningToolsKeepsPauseReachableAndManualPauseSurvivesClosingTools() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await fixture(cloudBook: false)
         let session = fixture.session
         session.moved(ReadingAnchor(chapterID: session.chapter.id, passageID: fixture.passage.id))
@@ -441,6 +466,12 @@ final class ReaderToolsTests: XCTestCase {
         XCTAssertTrue(probe.requests.allSatisfy { $0.httpMethod == "GET" })
     }
     func testPreparingRequiresConfirmationAndCancellationNeverSubmits() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await fixture(), probe = ReaderToolsProbe()
         probe.respond = { [self] request, body in
             if request.url!.path == "/api/auth/session" { return (200, metadata()) }
@@ -905,6 +936,12 @@ final class ReaderToolsTests: XCTestCase {
     }
 
     func testChangingTheEndOfAnOriginalSelectionAllowsAnExplicitContextSwitch() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await fixture(), tools = ReaderCloudTools()
         let probe = ReaderToolsProbe(); probe.respond = { _, _ in (200, ["available": true, "turns": []]) }
         ReaderToolsURLProtocol.install(probe)
@@ -1296,11 +1333,17 @@ extension ReaderToolsTests {
     }
 
     func testReadingGuideReusesVersionedCacheWithoutOrdinaryConversation() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await fixture(persistCloud: true), probe = ReaderToolsProbe()
         probe.respond = { request, body in
             if request.url?.path == "/api/account/privacy" { return (200, ["revision": "2026-11-10", "grants": ["readingAI": true, "speech": false, "transcription": false], "deletion": NSNull()]) }
             XCTAssertEqual(request.url!.path, "/api/library/reading-guide"); XCTAssertNil(body["context"])
-            return (200, ["guide": ["kind": "leafhour-reading-guide", "schemaVersion": 1, "id": "guide-fixture", "bookId": "cloud-book", "contentVersion": "source-v1", "sourceKind": "cloud", "locale": "zh-Hans", "origin": "ai", "status": "draft", "scope": "opening-sample", "opening": "开篇讨论有限游戏。", "method": "先比较游戏如何结束。", "readingQuestion": "谁决定游戏结束？", "sampleRanges": [["passageId": "p1", "chapterId": "c1", "charOffset": 0, "charEnd": 8]], "model": "fixture-model", "createdAt": "2026-11-05T00:00:00Z"]])
+            return (200, ["guide": ["kind": "leafhour-reading-guide", "schemaVersion": 1, "languageCheckVersion": 1, "id": "guide-fixture", "bookId": "cloud-book", "contentVersion": "source-v1", "sourceKind": "cloud", "locale": "zh-Hans", "origin": "ai", "status": "draft", "scope": "opening-sample", "opening": "开篇讨论有限游戏。", "method": "先比较游戏如何结束。", "readingQuestion": "谁决定游戏结束？", "sampleRanges": [["passageId": "p1", "chapterId": "c1", "charOffset": 0, "charEnd": 8]], "model": "fixture-model", "createdAt": "2026-11-05T00:00:00Z"]])
         }
         ReaderToolsURLProtocol.install(probe)
         let controller = ReadingGuideController(); await controller.prepare(session: fixture.session, library: fixture.library, cloud: fixture.cloud)

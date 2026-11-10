@@ -1,6 +1,7 @@
 import XCTest
 import SwiftUI
 import UIKit
+import LeafhourCore
 @testable import Leafhour
 
 /// Real SwiftUI layout probes. Native button hit regions and action routing
@@ -13,6 +14,7 @@ final class ReaderBottomBarTests: XCTestCase {
             .frame(width: width)
             .environment(\.dynamicTypeSize, typeSize)
             .environment(\.colorScheme, colorScheme)
+            .environment(\.locale, InterfaceLanguage.current().locale)
         let renderer = ImageRenderer(content: bar)
         return try XCTUnwrap(renderer.uiImage, "Render the real controls at their proposed viewport").size
     }
@@ -41,12 +43,46 @@ final class ReaderBottomBarTests: XCTestCase {
         }
     }
     func testCompactPortraitBudgetStillLeavesRoomForTheReadingBodyAtAX5() throws {
-        let bar = try renderedSize(width: 296, typeSize: .accessibility5)
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
         // A 568 pt compact portrait reserves 62 pt above content, 34 pt below,
         // and a 156 pt enlarged header. The two-row controls must leave at
         // least the same 120 pt unobscured body budget checked by native UI44.
-        let unobscuredBody = 568 - 62 - 34 - 156 - bar.height
-        XCTAssertGreaterThanOrEqual(unobscuredBody, 120, "Accessibility controls must not consume the compact reader's entire body")
+        for language in InterfaceLanguage.allCases {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            let bar = try renderedSize(width: 296, typeSize: .accessibility5)
+            let unobscuredBody = 568 - 62 - 34 - 156 - bar.height
+            XCTAssertGreaterThanOrEqual(unobscuredBody, 120, "Accessibility controls must retain the compact reading body in \(language.rawValue)")
+        }
+    }
+
+    func testChapterAndTranslationTransportKeepsOneEnlargedRowAcrossLanguages() throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        for language in InterfaceLanguage.allCases {
+            InterfaceLanguage.saveSelection(language.rawValue)
+            for width in [CGFloat(240), 296] {
+                for typeSize in [DynamicTypeSize.large, .accessibility5] {
+                    for preparing in [false, true] {
+                        let transport = ReaderReadingTransport(canPreviousChapter: true, canNextChapter: true,
+                            onPreviousChapter: {}, onNextChapter: {}, onTranslatePage: {}, translationPreparing: preparing)
+                            .frame(width: width)
+                            .environment(\.locale, language.locale)
+                            .environment(\.dynamicTypeSize, typeSize)
+                        let image = try XCTUnwrap(ImageRenderer(content: transport).uiImage)
+                        XCTAssertEqual(image.size.width, width, accuracy: 0.5)
+                        XCTAssertGreaterThanOrEqual(image.size.height, 44)
+                        XCTAssertLessThanOrEqual(image.size.height, 90, "Transport must not become a multiline label column in \(language.rawValue)")
+                    }
+                }
+            }
+        }
     }
 
 }

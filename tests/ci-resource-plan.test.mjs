@@ -19,6 +19,8 @@ test('documentation avoids heavy jobs, while unknown and shared inputs fail safe
 test('native, web, catalog and copy changes select their actual consumers', () => {
   assert.deepEqual(planChanges(['apps/ios/Leafhour/ReaderView.swift']), {...none, native:true, ios_release:true});
   assert.deepEqual(planChanges(['tests/ios-release.test.mjs', 'scripts/ios/upload.sh']), {...none, ios_release:true});
+  assert.deepEqual(planChanges(['scripts/ios/generate-public-book-presentation.mjs']), {...none, web:true, native:true, ios_release:true});
+  assert.deepEqual(planChanges(['tests/native-public-book-presentation.test.mjs']), {...none, web:true});
   assert.deepEqual(planChanges(['app/reader.css', 'server/server.mjs']), {...none, web:true});
   assert.deepEqual(planChanges(['docs/copy/copy-inventory.json']), {...none, web:true});
   assert.deepEqual(planChanges(['tools/classic_chinese.py', 'catalog/manifest.json']), {...none, web:true, catalog:true});

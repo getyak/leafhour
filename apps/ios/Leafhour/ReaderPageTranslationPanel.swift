@@ -2,6 +2,7 @@ import SwiftUI
 import LeafhourCore
 
 struct ReaderPageTranslationPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     @Bindable var reading: ReaderReadingContent
     let cloud: CloudLibraryClient?
@@ -10,6 +11,7 @@ struct ReaderPageTranslationPanel: View {
     var userNavigationID: UUID? = nil
     @Environment(\.dismiss) private var dismiss
     var body: some View {
+        let _ = interfaceLocale
         Form {
             ReaderBookLanguageChoices(session: session)
             TranslationDisplayChoices(session: session, onModeSelected: selectMode)
@@ -17,16 +19,16 @@ struct ReaderPageTranslationPanel: View {
                 Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                     .accessibilityIdentifier("reader-page-translation-error")
             }
-        }.navigationTitle("阅读翻译")
+        }.navigationTitle(L("阅读翻译"))
             .onAppear { reading.offerFirstPassage = false }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { reading.stopFollowing(); dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                        .accessibilityLabel("返回阅读").accessibilityIdentifier("reader-follow-translation-close")
+                        .accessibilityLabel(L("返回阅读")).accessibilityIdentifier("reader-follow-translation-close")
                 }
                 if reading.isFollowing || reading.running {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("停止翻译", systemImage: "stop.circle") { reading.stopFollowing(); dismiss() }
+                        Button(L("停止翻译"), systemImage: "stop.circle") { reading.stopFollowing(); dismiss() }
                             .accessibilityIdentifier("reader-follow-translation-stop")
                     }
                 }
@@ -42,12 +44,12 @@ struct ReaderPageTranslationPanel: View {
 @MainActor enum ReaderTranslationConfirmation {
     static func text(_ run: ReaderTranslationRun, session: ReaderSession) -> String {
         let scope: String
-        if run.recoverPendingOnly == true { scope = "只核对上次未确认的一段，不继续后续段落" }
-        else if run.pending != nil { scope = "先核对上次未确认的一段" }
-        else if run.plan.scope == .following { scope = "当前页及紧邻的最多两段" }
-        else if run.plan.scope == .page { scope = "当前页涉及的完整段落" }
-        else if run.plan.scope == .passage { scope = "当前一段" }
-        else { scope = "原先明确选择的范围" }
-        return "本次范围：\(scope)，剩余 \(run.remainingParagraphCount) 段。每段最多 1 阅读点，提交前核对实际报价。已有双译不重做。进入后台或切回原版会停止。"
+        if run.recoverPendingOnly == true { scope = L("只核对上次未确认的一段，不继续后续段落") }
+        else if run.pending != nil { scope = L("先核对上次未确认的一段") }
+        else if run.plan.scope == .following { scope = L("当前页及紧邻的最多两段") }
+        else if run.plan.scope == .page { scope = L("当前页涉及的完整段落") }
+        else if run.plan.scope == .passage { scope = L("当前一段") }
+        else { scope = L("原先明确选择的范围") }
+        return L("本次范围：\(scope)，剩余 \(run.remainingParagraphCount) 段。每段最多 1 阅读点，提交前核对实际报价。已有双译不重做。进入后台或切回原版会停止。")
     }
 }

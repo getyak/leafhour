@@ -37,12 +37,18 @@ import LeafhourCore
         XCTAssertEqual(probe.posts,1); XCTAssertEqual(probe.historyCount,0)
     }
     func testUnconfirmedCancellationRetainsSameRequestAndCannotStartAnotherPaidSearch() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("en")
         let (session,library,cloud) = try await fixture(), controller = ContentsAISearch()
         let probe = ContentsSearchProbe(owner:owner,book:session.book,hold:true,cancelStatus:503); ContentsSearchProtocol.probe = probe
         controller.search("Where should I slow down?",session:session,cloud:cloud,library:library)
         await waitUntil { probe.posts == 1 }
         controller.stop(cloud:cloud)
-        await waitUntil { controller.status?.contains("尚未确认") == true }
+        await waitUntil { controller.status == "Background cancellation unconfirmed. Check the previous search." }
         XCTAssertTrue(controller.pendingRecovery); XCTAssertTrue(probe.stops > 0)
         let stored = try await library.conversationDraft(bookID:"contents-search:" + session.book.id,ownerID:owner)
         let saved = try XCTUnwrap(stored)
@@ -55,12 +61,18 @@ import LeafhourCore
         XCTAssertEqual(probe.posts,1); XCTAssertTrue(controller.pendingRecovery)
     }
     func testRecoveryKeepsTheFrozenQuestionSeparateFromNewInputAndReusesItsRequest() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("en")
         let (session,library,cloud) = try await fixture(), controller = ContentsAISearch()
         let probe = ContentsSearchProbe(owner:owner,book:session.book,hold:true,cancelStatus:503); ContentsSearchProtocol.probe = probe
         let original = "Where should I slow down?"
         controller.search(original,session:session,cloud:cloud,library:library)
         await waitUntil { probe.posts == 1 }; controller.stop(cloud:cloud)
-        await waitUntil { controller.status?.contains("尚未确认") == true }
+        await waitUntil { controller.status == "Background cancellation unconfirmed. Check the previous search." }
         probe.completeHeld()
         controller.search("A different question",session:session,cloud:cloud,library:library,recovering:true)
         await waitUntil { !controller.running }
@@ -68,11 +80,17 @@ import LeafhourCore
         XCTAssertEqual(controller.matches.count,1); XCTAssertEqual(probe.posts,1)
     }
     func testConfirmedCancellationRetiresOnlyTheIsolatedSearchRequest() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("en")
         let (session,library,cloud) = try await fixture(), controller = ContentsAISearch()
         let probe = ContentsSearchProbe(owner:owner,book:session.book,hold:true); ContentsSearchProtocol.probe = probe
         controller.search("Find a way to keep reading",session:session,cloud:cloud,library:library)
         await waitUntil { probe.posts == 1 }; controller.stop(cloud:cloud)
-        await waitUntil { controller.status == "已停止搜索" }
+        await waitUntil { controller.status == "Search stopped" }
         XCTAssertFalse(controller.pendingRecovery)
         let stored = try await library.conversationDraft(bookID:"contents-search:" + session.book.id,ownerID:owner)
         let data = try XCTUnwrap(stored)

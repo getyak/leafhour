@@ -24,6 +24,11 @@ export function planChanges(files) {
     if (file.startsWith('apps/ios/') || file === 'tools/verify-ios-vendor.mjs') {
       plan.native = plan.ios_release = true; continue;
     }
+    // This generator verifies Web catalogue parsing as well as native output.
+    // Its consistency test needs the Web job's installed runtime dependencies.
+    if (file === 'scripts/ios/generate-public-book-presentation.mjs') {
+      plan.web = plan.native = plan.ios_release = true; continue;
+    }
     if (/^(?:tests\/ios-.*\.test\.mjs|tests\/test_ios_.*\.py|scripts\/ios\/)/.test(file)) {
       plan.ios_release = true; continue;
     }
