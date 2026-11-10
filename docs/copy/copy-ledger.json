@@ -7169,6 +7169,442 @@
         "decision": "rewrite",
         "rationale": "This message now belongs only to local size, read or JSON validation before any import POST. The existing record state remains available."
       }
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "c914aa4164156495d436935732d22a6e33936df55cd9c0e80b1e7f222e5caae4",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "7215c7ae97977eaa2e7deddf11490858d970813644127dd653ee0c8ad0d2795c"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention."
+      }
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "df6913162e7b32421cc57efe1830b4c283b2ce1b72b4d9697cb7afdd22518949",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "4d3fe05c05c5c3381b4d1d3310079c322793b2a51d2a1dd294dcae3624bcfae5"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention."
+      }
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5237b4af78011c955ea67de756aa7faa965cc5134f24cbd14c2fe5a32464d9d0",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "3a7269b71ef047e71cc6db90a94540d87916aa4f8624a891462b38d23c0d0bdf"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention."
+      }
+    },
+    {
+      "key": "profile.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bb34583b89911f694cbf6397eb6e1e7cacd397961d0ac468a91b0325d716d26e",
+      "context": {
+        "consumersSha256": "bc33ab3d66c6649d07cf94e302d6e0797fbd2ea427606451f6a80fa5c3ec5223",
+        "files": [
+          {
+            "file": "app/library-profile.mjs",
+            "sha256": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "541a3f75f67afecdd4eec82ce4b05d2d190d0708b635c1ec17b29b3af97e5309"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings account profile status",
+        "trigger": "choose Save profile and lose the response after the synthetic server commits",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention."
+      }
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a4350786198ff211cbf4be62f99c0a7fc413341b98d40f968bd00f4d2b3f87a8",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "f7f136b9cf38317c4706727ad70ca940385c3acf96b131221af69288fdd863db"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write."
+      }
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "a66bc090a7d308f4edd182a5c69b03bfc7ddfb82242445abb8d976f4265b2bc9",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "ab57f66c874d196a97d3c49a4cede84c8605c5d145b6fc40a0ca38fe1d25badd"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write."
+      }
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "bb681a8669462144b76552504de44fbd027a870dce5cb6efba802410d003af0c",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "9a85b58778d4b8366178e7bb194417982b47eee9fdb2100817b451bd0fc073d9"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write."
+      }
+    },
+    {
+      "key": "daily.status.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "ad7e536988809c2e5479ed2e770d0139be119037f2f6447531fac34a4418fa36",
+      "context": {
+        "consumersSha256": "69484cbf39bfe826adf2febb579822ceaaa4d5894ac279e59b5b4782205ef6e9",
+        "files": [
+          {
+            "file": "app/library-daily-reading.mjs",
+            "sha256": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1"
+          },
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "1f76e612f79ca2e2a7a10e2d1fc91d08ed22bf5dd3a21566bafdd251d579ab4e"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings daily-reading status",
+        "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write."
+      }
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "a9315ca2aab47d937fd47ed8477c48b5f1a6b626629ea7496d1443a9a7bee6fa",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "7623516bb575bdd6bdddacec45ebf944abd9b729220710c32fbe2da00d83c60b"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings."
+      }
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "ca2edffcf332803934b7b5edb8f3b427f8f1330fdfd18b417ee205a6f0309ddc",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "4b89b49d5e128c666e6669d13230753ffea2e8274b3f21fa73da4e929c27d0e2"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings."
+      }
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "7ff60dd466a9eac710409a34dc028bece12e5b5a7cf23192fb63c9c97ec9ce1d",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "b133e4bb38dbe075a9a5d93690f4f5dcb399bfe9f64d5aead05ae0f3cd73feff"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings."
+      }
+    },
+    {
+      "key": "observability.saveFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "f5472b644134a7bd2eb08c7eb9973ca6d00c4327184f7c1dfe996dbe99ec9806",
+      "context": {
+        "consumersSha256": "759fb2d9a375b474d5b7d0f1d5d41ad8f6566342047bd8408ee3e1eda0694de0",
+        "files": [
+          {
+            "file": "app/library-shell.mjs",
+            "sha256": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f"
+          },
+          {
+            "file": "app/observability-settings.mjs",
+            "sha256": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164"
+          },
+          {
+            "file": "app/observability.mjs",
+            "sha256": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-10-get-202-nonreader-save-feedback/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "79151132e6ae38b952809cb1a0c5bb041376f4b278b89dee3dcff9e5c6cd06de"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library settings data consent status",
+        "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "rewrite",
+        "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings."
+      }
     }
   ],
   "structuralDecisions": [

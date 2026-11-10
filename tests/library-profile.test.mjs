@@ -58,7 +58,7 @@ test('a replaced session for the same owner also invalidates an in-flight profil
 test('save errors are visible, preserve the draft and allow retry without sending twice while busy',async()=>{
   let reject,calls=0;const f=mount({api:()=>{calls++;return new Promise((ok,no)=>{reject=no;});}});f.get('profile-display-name').value='My Draft';
   f.get('account-profile-form').dispatchEvent(new Event('submit',{cancelable:true}));f.get('account-profile-form').dispatchEvent(new Event('submit',{cancelable:true}));assert.equal(calls,1);
-  reject(Error('暂时无法保存'));await tick();assert.equal(f.get('profile-display-name').value,'My Draft');assert.equal(f.get('profile-save').disabled,false);assert.match(f.get('profile-status').textContent,/not saved yet/i,'unknown remote error prose maps to the honest generic fallback');
+  reject(Error('暂时无法保存'));await tick();assert.equal(f.get('profile-display-name').value,'My Draft');assert.equal(f.get('profile-save').disabled,false);assert.match(f.get('profile-status').textContent,/couldn.t confirm.*profile was saved/i,'a lost response must not assert that the remote profile was not saved');
 });
 
 test('selected avatars are cropped into a bounded local preview and temporary image URLs are released',async(t)=>{

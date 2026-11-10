@@ -1,0 +1,13 @@
+{
+  "app/ui-catalogs/en.mjs": "afc31847ce8e3430524ed91e9651dd5407d9fa2916af841709ed31616d2042ea",
+  "app/ui-catalogs/zh-Hans.mjs": "87ce2d9d35f75ecf4db2bad5c71e7af98244fd04e36c2b2063aa829b17ffdcc4",
+  "app/ui-catalogs/zh-Hant.mjs": "24a6eda89b3ff0b07f9271b05ddd1d1c8f60c35c58ae06f612e6a73e96e25749",
+  "app/ui-catalogs/ja.mjs": "5b3d60250df01bff95df6f76d735a1aa4d9a0f4b4d0685b8e845839f44e13a17",
+  "app/library-profile.mjs": "90c586d39ef172209d611fa46ac596b4928f291af7ea57cac41fd212cbc18aa6",
+  "app/library-daily-reading.mjs": "15b92ecbb9280dcd17ab245ec7c6cefc2cf6f52ed2d4f6a0629268748841aae1",
+  "app/observability-settings.mjs": "51213169e42f2aabff9c28625b7c6faa91a8795a2543e8ac1b4e6a265f187164",
+  "app/observability.mjs": "14fca38851e63eeaa0b8bb46dd10ce7a043304897d97374aa90d39444e03766d",
+  "app/library-shell.mjs": "f0d6250b89b1272dde0a265cb87e90ad3d2edb57234cd86ab6eba5836980ed2f",
+  "tests/copy-ledger.test.mjs": "75e6eb87cc5c8b1ef2c0aa191262d9e9820bc0643b708070383cd380d17e9916",
+  "tests/library-profile.test.mjs": "acf1e6655ca3b0bc5a98d134a954276142d7f5a75c2c0eb7399807b96e054d7f"
+}

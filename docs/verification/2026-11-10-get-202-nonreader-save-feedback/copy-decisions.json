@@ -1,0 +1,218 @@
+[
+  {
+    "key": "profile.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Your profile is not saved yet. Please retry.",
+    "after": "We couldn’t confirm that your profile was saved. Choose Save profile to try again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings account profile status",
+    "trigger": "choose Save profile and lose the response after the synthetic server commits",
+    "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "profile.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "个人资料暂未保存，请重试。",
+    "after": "未能确认个人资料是否已保存。请点“保存个人资料”重试。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings account profile status",
+    "trigger": "choose Save profile and lose the response after the synthetic server commits",
+    "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "profile.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "個人資料暫未保存，請重試。",
+    "after": "未能確認個人資料是否已儲存。請點「保存個人資料」重試。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings account profile status",
+    "trigger": "choose Save profile and lose the response after the synthetic server commits",
+    "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "profile.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "プロフィールをまだ保存できませんでした。もう一度お試しください。",
+    "after": "プロフィールを保存できたか確認できません。「プロフィールを保存」を押して、もう一度お試しください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings account profile status",
+    "trigger": "choose Save profile and lose the response after the synthetic server commits",
+    "rationale": "A profile update may commit before its response is lost. Describe uncertainty and name the actual existing explicit Save profile action, without claiming durable draft retention.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The settings were not saved.",
+    "after": "We couldn’t confirm the change. Open Connection details and choose Refresh connection status to check.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "设置暂未保存。",
+    "after": "未能确认更改是否已保存。请展开“连接详情”，点“刷新连接状态”查看。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "設置暫未保存。",
+    "after": "未能確認變更是否已儲存。請展開「連接詳情」，點「刷新連接狀態」查看。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "daily.status.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "設定は保存できませんでした。",
+    "after": "変更結果を確認できません。「接続の詳細」を開き、「接続状態を再読み込み」で現在の状態を確認してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings daily-reading status",
+    "trigger": "update, pause or resume the existing synthetic daily-reading plan and lose its committed response",
+    "rationale": "The shared write catch covers enabling, pausing and resuming. Do not assert the change failed; point to the real Connection details disclosure and GET refresh before another write.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "observability.saveFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Settings could not be saved. Try again.",
+    "after": "We couldn’t confirm that these settings were saved. Reload the page to check before trying again.",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings data consent status",
+    "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+    "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "observability.saveFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "设置未保存，请重试。",
+    "after": "未能确认这些设置是否已保存。请刷新页面查看后再试。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings data consent status",
+    "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+    "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "observability.saveFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "設定未儲存，請再試一次。",
+    "after": "未能確認這些設定是否已儲存。請重新載入頁面查看後再試。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings data consent status",
+    "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+    "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  },
+  {
+    "key": "observability.saveFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "設定を保存できませんでした。もう一度お試しください。",
+    "after": "設定を保存できたか確認できません。ページを読み込み直して、現在の設定を確認してください。",
+    "decision": "rewrite",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "surface": "library settings data consent status",
+    "trigger": "enable or revoke analytics and lose the committed synthetic consent response",
+    "rationale": "Consent changes may commit before response loss. Local revocation stops collection first and finally repaints from available config, so do not promise attempted switches remain or invite a blind repeated write. Page reload reads the current account settings.",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "scope": "three bounded non-reader uncertain-save messages; paired synthetic actual-page evidence"
+  }
+]
