@@ -157,7 +157,7 @@ final class ChatSpeechRecorder {
         guard identity == marker else { return }
         guard !Task.isCancelled else { _ = cancel(); return }
         guard audioLease?.isCurrent == true else { _ = cancel(); return }
-        guard permitted else { fail("请在系统设置中允许使用麦克风，仍可继续打字。", marker: marker); return }
+        guard permitted else { fail(L("请在系统设置中允许使用麦克风，仍可继续打字。"), marker: marker); return }
         guard await awaitForeground(marker: marker), identity == marker else {
             if identity == marker { _ = cancel() }
             return
@@ -183,7 +183,7 @@ final class ChatSpeechRecorder {
             request.taskHint = .dictation
             request.contextualStrings = VoiceRecognitionSettings.contextualStrings(contextualStrings)
             let input = engine.inputNode, format = input.outputFormat(forBus: 0)
-            guard format.sampleRate > 0, format.channelCount > 0 else { throw LibraryError.invalid("麦克风暂不可用。") }
+            guard format.sampleRate > 0, format.channelCount > 0 else { throw LibraryError.invalid(L("麦克风暂不可用。")) }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-voice-" + marker.uuidString + ".caf")
             let file = try AVAudioFile(forWriting: url, settings: format.settings)
             let meter = VoiceInputLevelMeter(), finalizer = VoiceRecognitionFinalizer()
@@ -193,7 +193,7 @@ final class ChatSpeechRecorder {
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
                 previewRequest?.append(buffer)
                 do { try file.write(from: buffer) }
-                catch { Task { @MainActor [weak self] in self?.fail("录音未能保存，已识别文字留在草稿中，尚未发送。", marker: marker) } }
+                catch { Task { @MainActor [weak self] in self?.fail(L("录音未能保存，已识别文字留在草稿中，尚未发送。"), marker: marker) } }
                 if let level = meter.sample(rootMeanSquare: Self.rootMeanSquare(buffer), at: ProcessInfo.processInfo.systemUptime) {
                     Task { @MainActor [weak self] in
                         guard let self, self.identity == marker, self.recording else { return }
@@ -218,7 +218,7 @@ final class ChatSpeechRecorder {
                         }
                         if result?.isFinal == true || failure != nil {
                             finalizer.complete()
-                            if failure != nil && self.recording { self.error = "文字识别暂时中断，录音仍在继续。" }
+                            if failure != nil && self.recording { self.error = L("文字识别暂时中断，录音仍在继续。") }
                         }
                     }
                 }
@@ -230,7 +230,7 @@ final class ChatSpeechRecorder {
     }
 
     func finish() async throws -> ChatRecordedVoice {
-        guard recording, let url else { throw LibraryError.invalid("录音尚未准备好。") }
+        guard recording, let url else { throw LibraryError.invalid(L("录音尚未准备好。")) }
         let marker = identity, duration = max(1, Int(Date().timeIntervalSince(started) * 1000))
         recording = false; finishing = true
         stopCapture(); request?.endAudio(); task?.finish()
@@ -299,12 +299,12 @@ final class ChatSpeechRecorder {
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
         try Task.checkCancellation()
-        guard authorization == .authorized else { throw LibraryError.invalid("在线识别未配置，请在系统设置中允许语音识别后重试；原录音已保留。") }
+        guard authorization == .authorized else { throw LibraryError.invalid(L("在线识别未配置，请在系统设置中允许语音识别后重试；原录音已保留。")) }
         let preferred = Locale.preferredLanguages + Bundle.main.preferredLocalizations
         guard let locale = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferred,
                   supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
               let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
-            throw LibraryError.invalid("本机语音识别暂不可用，原录音已保留；可稍后重试云端转录。")
+            throw LibraryError.invalid(L("本机语音识别暂不可用，原录音已保留；可稍后重试云端转录。"))
         }
         return try await ChatAppleFileTranscription().recognize(original, with: recognizer)
     }
@@ -329,14 +329,14 @@ final class ChatSpeechRecorder {
                     Task { @MainActor in
                         if let result, result.isFinal {
                             let text = result.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
-                            self?.complete(text.isEmpty ? .failure(LibraryError.invalid("未识别到内容，原录音已保留。")) : .success(text))
+                            self?.complete(text.isEmpty ? .failure(LibraryError.invalid(L("未识别到内容，原录音已保留。"))) : .success(text))
                         } else if let error { self?.complete(.failure(error)) }
                     }
                 }
                 timeout = Task { [weak self] in
                     do { try await Task.sleep(for: .seconds(45)) }
                     catch { return }
-                    self?.complete(.failure(LibraryError.invalid("系统识别尚未完成，原录音已保留，可稍后重试。")))
+                    self?.complete(.failure(LibraryError.invalid(L("系统识别尚未完成，原录音已保留，可稍后重试。"))))
                 }
             }
         } onCancel: { Task { @MainActor [weak self] in self?.complete(.failure(CancellationError())) } }

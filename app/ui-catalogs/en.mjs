@@ -11,6 +11,8 @@ export default Object.freeze({
 "guide.unknown":"The result is unconfirmed. Check the saved result later; no new generation was sent.",
 "guide.retry":"Retry preparation",
 "guide.check":"Check saved result",
+"guide.consentRequired":"Allow AI reading to prepare this guide. You can keep reading without it.",
+"guide.allowAndPrepare":"Allow AI and prepare guide",
 
   "reader.settings.text": "Text",
   "reader.settings.details": "More typography options",
@@ -2005,6 +2007,8 @@ export default Object.freeze({
   "audio.speed": "Playback speed",
   "audio.question": "Please explain what I just heard using the original, preserving the author's important qualifications.\n\nListening content (AI explanation or narration):\n{transcript}\n\nSource references:\n{sources}",
   "audio.pending": "Preparing this clip. You can keep reading.",
+  "audio.queued": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+  "audio.nextPreparationFailed": "The next audio could not be prepared. You can keep listening to downloaded clips.",
   "audio.clipNotReady": "This clip is not ready yet.",
   "audio.frontMatter": "Front matter",
   "audio.estimateDisclaimer": "{estimate}. An estimate only; actual usage applies.",

@@ -219,3 +219,18 @@ test('companion locale labels preserve pending configuration, editing focus and 
  toggle.dispatchEvent(new Event('click'));await new Promise(setImmediate);assert.equal(toggle.textContent,'Turning off…');assert.equal(toggle.disabled,true);rejectDisable(Error('Untrusted remote prose'));await new Promise(setImmediate);assert.equal(toggle.textContent,'Retry turning off');assert.equal(description.textContent,'Stopped on this device. The setting has not synced yet; retry turning it off.');await requestUiRoute('ja');assert.equal(toggle.textContent,'もう一度オフにする');assert.ok(!description.textContent.includes('Untrusted remote prose'));
  companion.dispose();const last=description.textContent;await requestUiRoute('ja');assert.equal(description.textContent,last,'Disposed subscriptions cannot mutate detached controls');assert.deepEqual(cleared,[handle]);
 });
+
+test('automatic companion generation cannot request a consent modal after foreground reading',async t=>{
+ const keys=['document','window','localStorage','innerWidth','innerHeight','getSelection','setInterval','clearInterval'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),oldNow=Date.now;
+ const doc=clientDocument(),win=clientWindow(),book={bookId:'book-one',contentVersion:'v1',sections:[{chapterId:'ch1',paragraphs:[{id:'p1'},{id:'p2'}]}]},meta={enabled:true,eligible:true,available:true,revision:1,contentVersion:'v1',sessionId:'s1'},generated=[];
+ let tick,activity,companion,now=1700000000000,passageId='p1';Date.now=()=>now;
+ const add=doc.addEventListener.bind(doc);doc.addEventListener=(type,fn,...options)=>{if(type==='pointerdown')activity=fn;add(type,fn,...options);};
+ const passage=new ClientElement('p');passage.rects=[{left:0,right:500,top:0,bottom:200,width:500,height:200}];Object.defineProperty(passage.dataset,'id',{get:()=>passageId});doc.querySelectorAll=()=>[passage];
+ Object.assign(globalThis,{document:doc,window:win,innerWidth:1200,innerHeight:800,getSelection:()=>null,localStorage:{setItem(){}},setInterval:fn=>{tick=fn;return 1;},clearInterval(){}});
+ t.after(()=>{companion?.dispose();Object.assign(globalThis,previous);Date.now=oldNow;});
+ const header=new ClientElement('header'),root=new ClientElement('dialog'),launcher=new ClientElement('button');header.append(new ClientElement('button'));doc.body.append(header,root,launcher);
+ companion=mountReaderCompanion({bookId:book.bookId,getOwner:()=> 'reader-one',getReader:()=>({getBook:()=>book,getAnchor:()=>({passageId}),getChapterId:()=> 'ch1'}),chat:{surface:()=>({header,root,launcher})},openAuth(){},api:async(url,data,options)=>{if(url.endsWith('/messages')){generated.push({data,options});throw Object.assign(Error('Permission required'),{status:428});}return meta;}});
+ await new Promise(setImmediate);
+ for(let i=0;i<55;i++){now+=2000;passageId=i<25?'p1':'p2';activity({isTrusted:true,type:'pointerdown'});await tick();await new Promise(setImmediate);}
+ assert.equal(generated.length,1,'one real bounded foreground opportunity should reach generation');assert.equal(generated[0].options.promptConsent,false,'asynchronous messages cannot interrupt reading with a modal');assert.equal(generated[0].data.passageId,'p2');
+});

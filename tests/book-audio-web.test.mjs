@@ -13,7 +13,7 @@ const base='/api/library/books/synthetic-book/audio/editions';
 function clip(id,passageId,text,{chapterId='ch01',durationSeconds=30,status='ready'}={}){
  return {id,chapterId,passageId,start:0,end:text.length,text,sourceHash:hash(text),textRepresentation:'native-plain-v1',status,durationSeconds,mimeType:'audio/mpeg',bytes:10,sha256:hash('unit media')};
 }
-async function editionFixture(t,{request,markers={},clips,continuation={chapterId:'ch02',passageId:'p3',start:0},status='ready',duration=30}={}){
+async function editionFixture(t,{request,markers={},clips,continuation={chapterId:'ch02',passageId:'p3',start:0},status='ready',retryAt,duration=30}={}){
  let sequence=0;const jobs=new Map();
  const f=await audioBoundaryFixture({markers,request:async(url,options)=>{
   const override=await request?.(url,options);if(override!==undefined)return override;
@@ -21,7 +21,7 @@ async function editionFixture(t,{request,markers={},clips,continuation={chapterI
   if(url.endsWith('/preferences'))return Response.json({narrator:'Puck',speed:1,follow:false});
   if(url===base+'/prepare'){
    const input=JSON.parse(options.body),next=input.chapterId==='ch02',id='j'+ ++sequence;
-   const value={id,editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status,clips:next?[clip('c3','p3','Next chapter.',{chapterId:'ch02',durationSeconds:duration})]:clips||[clip('c1','p1','First paragraph.',{durationSeconds:duration}),clip('c2','p2','Second paragraph.',{durationSeconds:duration})],continuation:next?null:continuation};
+   const value={id,editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status,...(retryAt===undefined?{}:{retryAt}),clips:next?[clip('c3','p3','Next chapter.',{chapterId:'ch02',durationSeconds:duration})]:clips||[clip('c1','p1','First paragraph.',{durationSeconds:duration}),clip('c2','p2','Second paragraph.',{durationSeconds:duration})],continuation:next?null:continuation};
    jobs.set(id,value);return Response.json(value);
   }
   if(url.startsWith(base+'/jobs/')&&!url.endsWith('/cancel'))return Response.json(jobs.get(url.split('/').at(-1)));
@@ -35,6 +35,41 @@ async function editionFixture(t,{request,markers={},clips,continuation={chapterI
  f.book.sections.push({chapterId:'ch02',number:2,paragraphs:[{id:'p3',original:'Next chapter.'}]});
  t.after(()=>f.close());await flush();return {f,jobs};
 }
+
+test('queued standard narration shows a localized recoverable waiting state and the pause action',async t=>{
+ const {f}=await editionFixture(t,{status:'queued',retryAt:Date.now()+3_600_000,clips:[clip('c1','p1','First paragraph.',{status:'pending'})]});
+ f.$('listen-chapter').click();await flush();
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));assert.equal(f.counts.play,0);
+ assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,1);
+ for(const language of ['ja','zh-Hans','en']){await locale.requestUiRoute(language);assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));}
+ f.$('audio-toggle').click();await flush();assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'));
+ assert.equal([...f.timers.values()].some(timer=>timer.ms>750),false);
+});
+
+test('queued upcoming audio preserves the current cached clip and shows waiting only once it is needed',async t=>{
+ const {f}=await editionFixture(t,{status:'queued',retryAt:Date.now()+3_600_000,continuation:null,clips:[clip('c1','p1','First paragraph.'),clip('c2','p2','Second paragraph.',{status:'pending'})]});
+ f.$('listen-chapter').click();await playing(f);
+ const source=f.media.src;assert.equal(f.$('audio-player-status').textContent,'');assert.equal(f.counts.play,1);
+ f.media.currentTime=15;f.media.dispatchEvent(new Event('timeupdate'));await flush();assert.equal(f.media.src,source);assert.equal(f.media.paused,false);
+ f.media.onended();await flush();assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));assert.equal(f.counts.play,1);
+});
+
+test('a later queued manifest keeps the playing clip and its progress intact',async t=>{
+ const {f,jobs}=await editionFixture(t,{status:'generating',continuation:null,clips:[clip('c1','p1','First paragraph.'),clip('c2','p2','Second paragraph.',{status:'pending'})]});
+ f.$('listen-chapter').click();await playing(f);f.media.currentTime=17;const source=f.media.src;
+ jobs.get('j1').status='queued';jobs.get('j1').retryAt=Date.now()+3_600_000;
+ await [...f.timers.values()].find(timer=>timer.ms===750).fn();await flush();
+ assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17);assert.equal(f.media.paused,false);assert.equal(f.counts.play,1);
+ assert.equal(f.$('audio-player-status').textContent,'');assert.equal([...f.timers.values()].some(timer=>timer.ms>750),true);
+});
+
+test('a queued successor keeps the listening intent alive after the last ready clip ends',async t=>{
+ const {f}=await editionFixture(t,{clips:[clip('c1','p1','First paragraph.')],request:(url,options)=>url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02'?Response.json({id:'j2',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'queued',retryAt:Date.now()+3_600_000,clips:[],continuation:null}):undefined});
+ f.$('listen-chapter').click();await playing(f);await flush();f.media.onended();await flush();
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.queued'));
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));assert.equal(f.counts.play,1);
+});
 
 test('persistent reading downloads the next clip and prepares the next chapter before the current clip ends',async t=>{
  const {f}=await editionFixture(t);f.$('listen-chapter').click();await playing(f);await eventually(()=>f.calls.some(c=>c.url===base+'/e/clips/c3'));
@@ -146,6 +181,40 @@ test('a failed lookahead preserves current playback and explicitly retries its o
  f.media.onended();await flush();f.media.onended();await flush();assert.equal(f.media.paused,true);
  f.$('audio-toggle').click();await flush();assert.equal(f.counts.play,3);assert.equal(f.media.paused,false);
  const requests=f.calls.filter(c=>c.url===base+'/prepare').map(c=>JSON.parse(c.options.body));assert.equal(requests[1].idempotencyKey,requests[2].idempotencyKey);assert.equal(successors,2);
+});
+
+test('a lookahead failure while cached audio plays reports only upcoming audio and preserves pause and resume',async t=>{
+ const gate=deferred();let successors=0;const {f}=await editionFixture(t,{request:(url,options)=>url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02'&&++successors===1?gate.promise:undefined});
+ f.$('listen-chapter').click();await playing(f);f.media.currentTime=17.6;const source=f.media.src;
+ gate.resolve(Response.json({error:'Temporary successor failure'},{status:503}));await flush();
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));
+ assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);assert.equal(f.media.paused,false);assert.equal(f.counts.play,1);
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
+ for(const language of ['ja','zh-Hant','zh-Hans','en']){await locale.requestUiRoute(language);assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));}
+ assert.equal(successors,1,'a status update or locale change never retries preparation');
+ f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,true);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));
+ f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);assert.equal(f.counts.play,2);
+ assert.equal(f.calls.filter(call=>call.url===base+'/e/clips/c1').length,1,'resume uses the existing cached clip');
+ assert.equal(f.calls.some(call=>call.url.endsWith('/sessions')),false,'never changes the selected speech provider');
+});
+
+test('a failed first standard window with no usable media retains the failure message and explicit retry',async t=>{
+ let attempts=0;const {f}=await editionFixture(t,{continuation:null,request:url=>url===base+'/prepare'&&++attempts===1?Response.json({error:'Temporary initial failure'},{status:503}):undefined});
+ f.$('listen-chapter').click();await failed(f);
+ assert.equal(f.counts.play,0);assert.equal(f.media.getAttribute('src'),null);assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'));
+ f.$('audio-toggle').click();await playing(f);assert.equal(attempts,2);
+ const requests=f.calls.filter(call=>call.url===base+'/prepare').map(call=>JSON.parse(call.options.body));assert.equal(requests[0].idempotencyKey,requests[1].idempotencyKey);
+});
+
+test('resuming cached audio keeps a renewed successor failure visible while sound resumes',async t=>{
+ const gate=deferred();let successors=0;const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return ++successors===1?gate.promise:Response.json({error:'Still unavailable'},{status:503});
+ }});
+ f.$('listen-chapter').click();await playing(f);gate.resolve(Response.json({error:'Unavailable'},{status:503}));await flush();
+ f.media.currentTime=17.6;const source=f.media.src;f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,true);
+ f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));assert.equal(successors,2);
 });
 
 test('canonical clip questions cite the real passage without treating plain text offsets as raw source offsets',async t=>{

@@ -10,7 +10,7 @@ import LeafhourCore
     private var cached: [String: URL] = [:]
     private var scope: UUID?
     var preparedCount: Int { cached.count }
-    var notice: String? { preparing ? "正在准备书籍文件…" : error }
+    var notice: String? { preparing ? L("正在准备书籍文件…") : error }
     func fail(_ message: String) { error = message }
     func prepare(ids: [String], scope: UUID, currentScope: () -> UUID, export: (String, Int) async throws -> URL) async {
         guard !preparing else { return }
@@ -20,11 +20,11 @@ import LeafhourCore
         do {
             for (index, id) in ids.enumerated() {
                 try Task.checkCancellation()
-                guard currentScope() == scope else { throw LibraryError.invalid("账号已切换，请在自己的书房重新准备文件。") }
+                guard currentScope() == scope else { throw LibraryError.invalid(L("账号已切换，请在自己的书房重新准备文件。")) }
                 if let ready = cached[id], FileManager.default.fileExists(atPath: ready.path) { continue }
                 let file = try await export(id, index)
                 try Task.checkCancellation()
-                guard currentScope() == scope else { throw LibraryError.invalid("账号已切换，请在自己的书房重新准备文件。") }
+                guard currentScope() == scope else { throw LibraryError.invalid(L("账号已切换，请在自己的书房重新准备文件。")) }
                 cached[id] = file
             }
             files = ids.compactMap { cached[$0] }
@@ -43,37 +43,37 @@ struct NativeShareContent {
     var url: URL?
     var contextBefore: String? = nil
     var contextAfter: String? = nil
-    var plainText: String { [contextBefore.map { "前文\n" + $0 } ?? "", text, contextAfter.map { "后文\n" + $0 } ?? "", attribution, [title, author].filter { !$0.isEmpty }.joined(separator: " · "), location].filter { !$0.isEmpty }.joined(separator: "\n\n") }
+    var plainText: String { [contextBefore.map { L("前文\n") + $0 } ?? "", text, contextAfter.map { L("后文\n") + $0 } ?? "", attribution, [title, author].filter { !$0.isEmpty }.joined(separator: " · "), location].filter { !$0.isEmpty }.joined(separator: "\n\n") }
     func selectedOnly(includeCitation: Bool, verifiedPublicURL: URL?) -> NativeShareContent {
         NativeShareContent(title: includeCitation ? title : "", author: includeCitation ? author : "", text: text,
                            attribution: attribution, location: includeCitation ? location : "", url: verifiedPublicURL)
     }
     static func attribution(quote: SelectedQuote, cached: ReadingTranslation?) -> String {
-        guard quote.origin == "translation" else { return "作者原文" }
-        guard let variant = quote.variant, ["literal", "interpretive"].contains(variant) else { return "译文 · 未核对" }
-        let label = variant == "literal" ? "直译" : "意译"
+        guard quote.origin == "translation" else { return L("作者原文") }
+        guard let variant = quote.variant, ["literal", "interpretive"].contains(variant) else { return L("译文 · 未核对") }
+        let label = variant == "literal" ? L("直译") : L("意译")
         guard let cached, let source = quote.sourceText, cached.original == source,
               let offset = quote.translationOffset, offset >= 0,
-              let text = variant == "literal" ? cached.literal : cached.interpretive else { return label + " · 未核对" }
+              let text = variant == "literal" ? cached.literal : cached.interpretive else { return label + L(" · 未核对") }
         let current = text as NSString, length = (quote.text as NSString).length
         guard offset <= current.length, length <= current.length - offset,
-              current.substring(with: NSRange(location: offset, length: length)) == quote.text else { return label + " · 未核对" }
+              current.substring(with: NSRange(location: offset, length: length)) == quote.text else { return label + L(" · 未核对") }
         let status = variant == "literal" ? cached.literalStatus : cached.interpretiveStatus
-        return label + (status == "reviewed" ? "" : status == "draft" ? " · 草稿" : " · 未核对")
+        return label + (status == "reviewed" ? "" : status == "draft" ? L(" · 草稿") : L(" · 未核对"))
     }
 }
 
 enum NativeShareCardFormat: String, CaseIterable, Identifiable {
     case portrait, square, story
     var id: String { rawValue }
-    var label: String { switch self { case .portrait: "竖卡"; case .square: "方形"; case .story: "全屏" } }
+    var label: String { switch self { case .portrait: L("竖卡"); case .square: L("方形"); case .story: L("全屏") } }
     var height: CGFloat { switch self { case .portrait: 1350; case .square: 1080; case .story: 1920 } }
 }
 
 enum NativeShareCardStyle: String, CaseIterable, Identifiable {
     case paper, ink, night
     var id: String { rawValue }
-    var title: String { switch self { case .paper: "书页"; case .ink: "划线"; case .night: "墨色" } }
+    var title: String { switch self { case .paper: L("书页"); case .ink: L("划线"); case .night: L("墨色") } }
     var background: UIColor { switch self { case .paper: UIColor(red: 0.974, green: 0.965, blue: 0.937, alpha: 1); case .ink: UIColor(red: 0.978, green: 0.974, blue: 0.957, alpha: 1); case .night: UIColor(red: 0.10, green: 0.14, blue: 0.12, alpha: 1) } }
     var foreground: UIColor { self == .night ? UIColor(red: 0.92, green: 0.94, blue: 0.90, alpha: 1) : UIColor(red: 0.13, green: 0.17, blue: 0.14, alpha: 1) }
     var secondary: UIColor { self == .night ? UIColor(red: 0.69, green: 0.76, blue: 0.70, alpha: 1) : UIColor(red: 0.34, green: 0.39, blue: 0.35, alpha: 1) }
@@ -82,18 +82,18 @@ enum NativeShareCardStyle: String, CaseIterable, Identifiable {
 
 enum NativeShareExportMode: String, CaseIterable, Identifiable { case content, card
     var id: String { rawValue }
-    var title: String { self == .content ? "内容" : "卡片" }
+    var title: String { self == .content ? L("内容") : L("卡片") }
 }
 enum NativeShareLineSpacing: String, CaseIterable, Identifiable { case tight, normal, loose
     var id: String { rawValue }
-    var title: String { switch self { case .tight: "紧凑"; case .normal: "适中"; case .loose: "舒展" } }
+    var title: String { switch self { case .tight: L("紧凑"); case .normal: L("适中"); case .loose: L("舒展") } }
     var points: CGFloat { switch self { case .tight: 8; case .normal: 14; case .loose: 22 } }
 }
 enum NativeShareTypeface: String, CaseIterable, Identifiable { case reading, soft, plain
     var id: String { rawValue }
     func title(script: NativeShareTextScript) -> String {
         switch (script, self) {
-        case (.chinese, .reading): "宋体"; case (.chinese, .soft): "楷体"; case (.chinese, .plain): "黑体"
+        case (.chinese, .reading): L("宋体"); case (.chinese, .soft): L("楷体"); case (.chinese, .plain): L("黑体")
         case (.japanese, .reading): "明朝"; case (.japanese, .soft): "明朝・太字"; case (.japanese, .plain): "ゴシック"
         case (.latin, .reading): "Georgia"; case (.latin, .soft): "Charter"; case (.latin, .plain): "System"
         }
@@ -153,7 +153,7 @@ struct NativeShareCardPage {
     static func pages(_ content: NativeShareContent, format: NativeShareCardFormat, style: NativeShareCardStyle = .paper, options: NativeShareCardOptions = .init()) throws -> [NativeShareCardPage] {
         guard options.fontSize.isFinite, (36...72).contains(options.fontSize),
               [content.text, content.title, content.author, content.location, content.attribution, content.contextBefore ?? "", content.contextAfter ?? ""].reduce(0, { $0 + $1.utf16.count }) <= 100_000 else {
-            throw LibraryError.invalid("内容较长或字号无效，请分享完整文字；所选内容已全部保留。")
+            throw LibraryError.invalid(L("内容较长或字号无效，请分享完整文字；所选内容已全部保留。"))
         }
         let width: CGFloat = 1080, inset: CGFloat = 90, usable = width - inset * 2
         let qrCode = options.includeQRCode ? try shareQRCode(content.url, excerpt: !content.text.isEmpty) : nil
@@ -193,7 +193,7 @@ struct NativeShareCardPage {
         let footerHeight = max(citationHeight, qrCode?.size.height ?? 0)
         let imageHeight = ceil(max(options.mode == .card ? format.height : 0, contentEnd + 54 + footerHeight + 80))
         // Keep the existing bitmap budget; never shrink, truncate or return a partial image.
-        guard imageHeight <= 18_000 else { throw LibraryError.invalid("这段内容超出单张长图的安全尺寸，请分享完整文字；内容没有截断。") }
+        guard imageHeight <= 18_000 else { throw LibraryError.invalid(L("这段内容超出单张长图的安全尺寸，请分享完整文字；内容没有截断。")) }
         let footerY = imageHeight - footerHeight - 80
         let body = CGRect(x: inset, y: bodyY, width: usable, height: bodyHeight)
         let citationBounds = CGRect(x: inset, y: footerY, width: citationWidth, height: citationHeight)
@@ -240,7 +240,7 @@ struct NativeShareCardPage {
         }
         let filter = CIFilter.qrCodeGenerator(); filter.message = Data(url.absoluteString.utf8); filter.correctionLevel = "M"
         guard let output = filter.outputImage, let code = CIContext().createCGImage(output, from: output.extent) else {
-            throw LibraryError.invalid("二维码暂时无法生成，请使用完整文字或链接分享。")
+            throw LibraryError.invalid(L("二维码暂时无法生成，请使用完整文字或链接分享。"))
         }
         // Four white modules per side; integer scaling keeps every exported module sharp.
         let scale = max(1, 216 / (code.width + 8)), quiet = 4 * scale
@@ -277,21 +277,24 @@ struct NativeActivityItems: Identifiable {
 }
 
 @MainActor struct ReaderSharePanel: View {
+    @Environment(\.locale) private var interfaceLocale
     let session: ReaderSession
     let quote: SelectedQuote?
     let cloud: CloudLibraryClient?
     private var content: NativeShareContent {
         let chapter = quote.flatMap { selected in session.book.chapters.first { $0.id == selected.anchor.chapterID } }
         let cached = quote.flatMap { session.translations[$0.anchor.passageID] }
-        let label = quote.map { NativeShareContent.attribution(quote: $0, cached: cached) } ?? "书籍信息"
-        return NativeShareContent(title: session.book.title, author: session.book.author, text: quote?.text ?? "", attribution: quote == nil ? "书籍信息" : label, location: chapter?.title ?? "", url: nil)
+        let label = quote.map { NativeShareContent.attribution(quote: $0, cached: cached) } ?? L("书籍信息")
+        return NativeShareContent(title: session.book.title, author: session.book.author, text: quote?.text ?? "", attribution: quote == nil ? L("书籍信息") : label, location: chapter?.title ?? "", url: nil)
     }
     var body: some View {
+        let _ = interfaceLocale
         NativeBookSharePanel(initial: content, cloud: cloud, cloudBookID: session.book.cloud?.bookID, passageID: quote?.anchor.passageID, contentVersion: session.book.cloud?.contentVersion, chapterID: quote?.anchor.chapterID, allowsGift: quote == nil, embedded: true, closingBlocked: session.saving || session.saveError != nil)
     }
 }
 
 @MainActor struct NativeBookSharePanel: View {
+    @Environment(\.locale) private var interfaceLocale
     let initial: NativeShareContent
     let cloud: CloudLibraryClient?
     let cloudBookID: String?
@@ -340,20 +343,21 @@ struct NativeActivityItems: Identifiable {
         return result
     }
     @ViewBuilder var body: some View {
+        let _ = interfaceLocale
         if embedded { shareContent }
         else { NavigationStack { shareContent } }
     }
     private var shareContent: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    if rendering { ProgressView("正在排版…").frame(maxWidth: .infinity, minHeight: 180) }
+                    if rendering { ProgressView(L("正在排版…")).frame(maxWidth: .infinity, minHeight: 180) }
                     else if let image = pages.first?.image {
                         Image(uiImage: image).resizable().scaledToFit()
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
-                            .accessibilityLabel("最终分享图预览").accessibilityIdentifier("book-share-preview")
+                            .accessibilityLabel(L("最终分享图预览")).accessibilityIdentifier("book-share-preview")
                     }
-                    Picker("分享形式", selection: $options.mode) {
+                    Picker(L("分享形式"), selection: $options.mode) {
                         ForEach(NativeShareExportMode.allCases) { mode in Text(mode.title).tag(mode) }
                     }.pickerStyle(.segmented).accessibilityIdentifier("book-share-export-mode")
                     HStack(alignment: .top, spacing: 10) {
@@ -375,59 +379,59 @@ struct NativeActivityItems: Identifiable {
                     }
                     DisclosureGroup("Aa") {
                         VStack(alignment: .leading, spacing: 16) {
-                            HStack { Text("字号"); Spacer(); Text("\(Int(options.fontSize / 3)) pt").monospacedDigit() }
-                            Slider(value: $options.fontSize, in: 36...72, step: 3).accessibilityLabel("分享字号").accessibilityIdentifier("share-font-size")
-                            Picker("行距", selection: $options.spacing) {
+                            HStack { Text(L("字号")); Spacer(); Text("\(Int(options.fontSize / 3)) pt").monospacedDigit() }
+                            Slider(value: $options.fontSize, in: 36...72, step: 3).accessibilityLabel(L("分享字号")).accessibilityIdentifier("share-font-size")
+                            Picker(L("行距"), selection: $options.spacing) {
                                 ForEach(NativeShareLineSpacing.allCases) { Text($0.title).tag($0) }
                             }.pickerStyle(.segmented)
-                            Picker("字体", selection: $options.typeface) {
+                            Picker(L("字体"), selection: $options.typeface) {
                                 ForEach(NativeShareTypeface.allCases) { Text($0.title(script: NativeShareTextScript.dominant(in: current.text.isEmpty ? current.title : current.text))).tag($0) }
                             }
-                            Toggle("Leafhour 标记", isOn: $options.includeBrand)
+                            Toggle(L("Leafhour 标记"), isOn: $options.includeBrand)
                             if publicVerified || gift != nil {
-                                Toggle(publicVerified ? "原文二维码" : "赠书二维码", isOn: $options.includeQRCode)
+                                Toggle(publicVerified ? L("原文二维码") : L("赠书二维码"), isOn: $options.includeQRCode)
                             }
                         }.font(.subheadline).padding(.top, 12)
                     }
                     if !initial.text.isEmpty && !publicVerified {
-                        Toggle("附上书名与作者", isOn: $includeCitation).onChange(of: includeCitation) { _, _ in render() }
-                        Text("默认只分享所选文字；私人书籍不会生成公开试读链接。").font(.footnote).foregroundStyle(.secondary)
+                        Toggle(L("附上书名与作者"), isOn: $includeCitation).onChange(of: includeCitation) { _, _ in render() }
+                        Text(L("默认只分享所选文字；私人书籍不会生成公开试读链接。")).font(.footnote).foregroundStyle(.secondary)
                     }
                     if publicVerified, let url = current.url {
-                        Link(destination: url) { Label("从这里试读公版原文", systemImage: "arrow.up.right") }.frame(minHeight: 44)
-                        Text("无需登录。链接定位公版原文；二维码默认关闭，可在 Aa 中打开。").font(.footnote).foregroundStyle(.secondary)
+                        Link(destination: url) { Label(L("从这里试读公版原文"), systemImage: "arrow.up.right") }.frame(minHeight: 44)
+                        Text(L("无需登录。链接定位公版原文；二维码默认关闭，可在 Aa 中打开。")).font(.footnote).foregroundStyle(.secondary)
                     }
-                    DisclosureGroup("查看完整文字与出处") {
+                    DisclosureGroup(L("查看完整文字与出处")) {
                         Text(current.plainText).font(.subheadline).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
                     }
                     VStack(spacing: 12) {
                         HStack {
-                            Button { Task { await presentShare(images: false) } } label: { Label("分享文字", systemImage: "text.quote").frame(minHeight: 44) }.accessibilityIdentifier("book-share-text")
+                            Button { Task { await presentShare(images: false) } } label: { Label(L("分享文字"), systemImage: "text.quote").frame(minHeight: 44) }.accessibilityIdentifier("book-share-text")
                             Spacer()
                         }
                         HStack {
-                            Button { Task { await copyText() } } label: { Label("复制完整文字", systemImage: "doc.on.doc").frame(minHeight: 44) }.accessibilityIdentifier("book-share-copy-text")
+                            Button { Task { await copyText() } } label: { Label(L("复制完整文字"), systemImage: "doc.on.doc").frame(minHeight: 44) }.accessibilityIdentifier("book-share-copy-text")
                             Spacer()
-                            Button { Task { await copyImage() } } label: { Label("复制图片", systemImage: "photo.on.rectangle").frame(minHeight: 44) }.disabled(!canExportImage).accessibilityIdentifier("book-share-copy-image")
+                            Button { Task { await copyImage() } } label: { Label(L("复制图片"), systemImage: "photo.on.rectangle").frame(minHeight: 44) }.disabled(!canExportImage).accessibilityIdentifier("book-share-copy-image")
                         }
                     }
-                    Text("卡片与文字只包含上方预览的内容，不包含私人笔记、草稿或阅读记录。系统会显示此设备可用的分享 App。").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("卡片与文字只包含上方预览的内容，不包含私人笔记、草稿或阅读记录。系统会显示此设备可用的分享 App。")).font(.footnote).foregroundStyle(.secondary)
                     if allowsGift, cloudBookID != nil, cloud != nil {
                         giftControls
                     } else if allowsGift, cloudBookID == nil {
-                        Text("此书只在这台设备上，还没有可供他人导入的链接。可分享书籍信息，或在书籍详情中导出文件。").font(.footnote).foregroundStyle(.secondary)
+                        Text(L("此书只在这台设备上，还没有可供他人导入的链接。可分享书籍信息，或在书籍详情中导出文件。")).font(.footnote).foregroundStyle(.secondary)
                     }
                     if !files.isEmpty {
-                        DisclosureGroup("分享书籍文件") {
+                        DisclosureGroup(L("分享书籍文件")) {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("本机书籍按原格式分享；云端正文阅读副本导出整本原文 TXT。不会带上私人笔记、草稿或阅读记录。").font(.footnote).foregroundStyle(.secondary).padding(.top, 10)
-                                ShareLink(items: files) { Label("分享这些文件", systemImage: "doc").frame(minHeight: 44) }
+                                Text(L("本机书籍按原格式分享；云端正文阅读副本导出整本原文 TXT。不会带上私人笔记、草稿或阅读记录。")).font(.footnote).foregroundStyle(.secondary).padding(.top, 10)
+                                ShareLink(items: files) { Label(L("分享这些文件"), systemImage: "doc").frame(minHeight: 44) }
                             }
                         }
                     } else if let fileNotice {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(fileNotice).font(.footnote).foregroundStyle(.secondary)
-                            if let retryFiles { Button("重试准备文件", action: retryFiles).frame(minHeight: 44).accessibilityIdentifier("book-share-retry-files") }
+                            if let retryFiles { Button(L("重试准备文件"), action: retryFiles).frame(minHeight: 44).accessibilityIdentifier("book-share-retry-files") }
                         }
                     }
                     if let message = renderFailure ?? status { Text(message).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("book-share-status") }
@@ -435,15 +439,15 @@ struct NativeActivityItems: Identifiable {
             }.background(Color.shelfPaper).accessibilityIdentifier("book-share-scroll")
                 .safeAreaInset(edge: .bottom) {
                     Button { Task { await presentShare(images: true) } } label: {
-                        Label(options.mode == .content ? "分享内容长图" : "分享卡片", systemImage: "square.and.arrow.up")
+                        Label(options.mode == .content ? L("分享内容长图") : L("分享卡片"), systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }.buttonStyle(.borderedProminent).disabled(!canExportImage)
                         .accessibilityIdentifier("book-share-image").padding(.horizontal, 22).padding(.vertical, 10).background(.bar)
                 }
-                .navigationTitle(initial.text.isEmpty ? "分享本书" : "分享摘录").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle(initial.text.isEmpty ? L("分享本书") : L("分享摘录")).navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("完成") {
+                        Button(L("完成")) {
                             if embedded { readerContinueReading?() }
                             else { dismiss() }
                         }.disabled(creating || embedded && readerContinueReading == nil)
@@ -465,28 +469,28 @@ struct NativeActivityItems: Identifiable {
                 }
                 .sheet(item: $activity) { selection in
                     NativeActivitySheet(selection: selection) { completed, error in
-                        status = error == nil ? (completed ? "已交给所选 App。" : nil) : "分享暂未完成，可重试或分享完整文字。"
+                        status = error == nil ? (completed ? L("已交给所选 App。") : nil) : L("分享暂未完成，可重试或分享完整文字。")
                     }
                 }
     }
     @ViewBuilder private var giftControls: some View {
         if let gift {
             VStack(alignment: .leading, spacing: 12) {
-                Text("赠书二维码已创建").font(.headline)
-                Text("获得链接的人可以查看和导入这份书籍副本。已导入的副本不受链接收回影响。").font(.footnote).foregroundStyle(.secondary)
-                Button("收回赠书链接", role: .destructive) { Task { await revoke(gift) } }.disabled(creating)
+                Text(L("赠书二维码已创建")).font(.headline)
+                Text(L("获得链接的人可以查看和导入这份书籍副本。已导入的副本不受链接收回影响。")).font(.footnote).foregroundStyle(.secondary)
+                Button(L("收回赠书链接"), role: .destructive) { Task { await revoke(gift) } }.disabled(creating)
             }
         } else {
-            DisclosureGroup("创建可导入的赠书链接") {
+            DisclosureGroup(L("创建可导入的赠书链接")) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("分享范围：整本书已提取的原文，以及可分享的编辑注解与术语。原始文件、私人笔记、草稿、对话和阅读记录不包含在内。链接可被转发，获得链接的人可以下载和导入这份副本。").font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    Toggle("包含已有译文", isOn: $includeTranslations)
-                    Text("不会生成新译文；既有译文保留原来的版本与草稿状态。").font(.footnote).foregroundStyle(.secondary)
-                    Toggle("我可以分享这份书籍内容", isOn: $sharingRights)
+                    Text(L("分享范围：整本书已提取的原文，以及可分享的编辑注解与术语。原始文件、私人笔记、草稿、对话和阅读记录不包含在内。链接可被转发，获得链接的人可以下载和导入这份副本。")).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                    Toggle(L("包含已有译文"), isOn: $includeTranslations)
+                    Text(L("不会生成新译文；既有译文保留原来的版本与草稿状态。")).font(.footnote).foregroundStyle(.secondary)
+                    Toggle(L("我可以分享这份书籍内容"), isOn: $sharingRights)
                     Button { Task { await createGift() } } label: {
-                        HStack { Text(creating ? "正在创建赠书链接…" : "按此范围创建链接"); if creating { ProgressView() } }
+                        HStack { Text(creating ? L("正在创建赠书链接…") : L("按此范围创建链接")); if creating { ProgressView() } }
                     }.buttonStyle(.bordered).disabled(creating || !sharingRights || ownerID == nil).accessibilityIdentifier("book-share-create-gift")
-                    if ownerID == nil { Text("连接自己的书房后可创建链接。").font(.footnote).foregroundStyle(.secondary) }
+                    if ownerID == nil { Text(L("连接自己的书房后可创建链接。")).font(.footnote).foregroundStyle(.secondary) }
                 }.padding(.top, 12).disabled(creating)
             }
         }
@@ -510,17 +514,17 @@ struct NativeActivityItems: Identifiable {
         guard cloud == nil || scopeReady else { return false }
         if let cloud, await cloud.activeAccount()?.id != ownerID {
             pages = []; themePages = [:]; content = nil; renderedKey = nil
-            status = "账号已切换，请回到自己的书房重新选择。"; return false
+            status = L("账号已切换，请回到自己的书房重新选择。"); return false
         }
         return true
     }
     private func copyText() async {
         guard await validateShareScope() else { return }
-        UIPasteboard.general.string = current.plainText; status = "已复制完整文字。"
+        UIPasteboard.general.string = current.plainText; status = L("已复制完整文字。")
     }
     private func copyImage() async {
         guard await validateShareScope(), canExportImage, let image = themePages[cardStyle.rawValue]?.first?.image else { return }
-        UIPasteboard.general.image = image; status = "已复制图片。"
+        UIPasteboard.general.image = image; status = L("已复制图片。")
     }
     private func presentShare(images: Bool) async {
         guard await validateShareScope(), !images || canExportImage else { return }
@@ -557,13 +561,13 @@ struct NativeActivityItems: Identifiable {
             let created = try await cloud.createBookGift(bookID: id, ownerID: owner, includeTranslations: includeTranslations)
             guard await cloud.activeAccount()?.id == owner else { return }
             gift = created; var next = current; next.url = created.url(origin: cloud.baseURL); content = next; options.includeQRCode = true
-            status = "赠书二维码已放入卡片，可预览并分享长图。"; render()
+            status = L("赠书二维码已放入卡片，可预览并分享长图。"); render()
         } catch { status = error.localizedDescription }
     }
     private func revoke(_ published: BookGift) async {
         guard let cloud, let owner = ownerID, !creating else { return }
         creating = true; defer { creating = false }
-        do { try await cloud.revokeBookGift(token: published.token, ownerID: owner); gift = nil; var next = current; next.url = nil; content = next; status = "赠书链接已收回。"; render() }
+        do { try await cloud.revokeBookGift(token: published.token, ownerID: owner); gift = nil; var next = current; next.url = nil; content = next; status = L("赠书链接已收回。"); render() }
         catch { status = error.localizedDescription }
     }
 }

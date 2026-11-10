@@ -327,9 +327,10 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
       const row={...originalRow,coverImage:coverImage(originalRow)};
       if(!user||metadataOnly)return {...row,...(positions?{shelfPosition:positions.get(row.bookId)}:{}),resume:null,journey:null,...(user?{personalizationPending:true}:{})};
       const data=await read(recordFile(user,row.bookId),{position:null});
-      // Older indexes lack language metadata. Derive it without rewriting the account's files.
+      // Private indexes may carry an older language guess. Use the source already
+      // loaded on this path; metadataOnly above keeps its existing fast snapshot.
       const book=publicBooks.get(row.bookId)||await read(bookFile(user,row.bookId),null);
-      const sourceLanguage=row.sourceLanguage||book?.sourceLanguage||(book?.sections?inferSourceLanguage(book.sections.flatMap(s=>s.paragraphs).slice(0,10).map(p=>p.original).join('\n')):null);
+      const sourceLanguage=book?.visibility==='private'&&book.sections?inferSourceLanguage(book.sections.flatMap(s=>s.paragraphs).slice(0,10).map(p=>p.original).join('\n')):row.sourceLanguage||book?.sourceLanguage||(book?.sections?inferSourceLanguage(book.sections.flatMap(s=>s.paragraphs).slice(0,10).map(p=>p.original).join('\n')):null);
       const overlay=await read(path.join(userDir(user),'translations',digest(row.bookId)+'.json'),{});
       return {...row,...bookReadingLanguages({...book,sourceLanguage},overlay),topics:row.topics||book?.topics||[],...(positions?{shelfPosition:positions.get(row.bookId)}:{}),resume:book&&data.position?resumeSummary(book,data.position):null,journey:book?readingJourney(book,data):null};
     }));

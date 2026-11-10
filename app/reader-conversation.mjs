@@ -7,6 +7,7 @@ import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
 import {overlayOpen} from './popover-controls.mjs';
 import {readChatResponse} from './chat-stream.mjs';
+import {currentConsentRefusal} from './privacy-contract.mjs';
 
 export function readerInteractionBlocked(document,target){
   return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-margin-note')?.classList?.contains('is-reader-margin-note')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
@@ -45,7 +46,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     if(response.headers.get('X-Reader-Session-Changed')==='1')sessionChanged();
     if((url.endsWith('/companion/messages')||url==='/api/library/reading-guide')&&response.ok){const identity=await request('/api/auth/session',{cache:'no-store'});requireActive();const current=await identity.json();requireActive();if(!identity.ok||(current.user?.id||'guest')!==(session?.user?.id||'guest'))sessionChanged();}
     const value=await readChatResponse(response,{onProgress,isCurrent:()=>!disposed&&!options.signal?.aborted});requireActive();
-    if(!response.ok)throw Object.assign(Error(value.error||'对话暂时无法载入，请重试。'),{status:response.status,...billingErrorDetails(value)});
+    if(!response.ok)throw Object.assign(Error(value.error||'对话暂时无法载入，请重试。'),{status:response.status,...billingErrorDetails(value),...(response.status===428&&currentConsentRefusal(value)&&value.scope==='readingAI'?{code:value.code,scope:value.scope,revision:value.revision}:{})});
     return value;
   };
   let taskStorage=null;try{taskStorage=globalThis.localStorage;}catch{}

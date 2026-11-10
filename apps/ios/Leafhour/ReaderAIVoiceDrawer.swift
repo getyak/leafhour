@@ -5,6 +5,7 @@ import LeafhourCore
 /// Kept mounted above the reader so a cancelled pull or close can reverse its
 /// animation without changing the book's layout or owning microphone startup.
 struct ReaderAIVoiceDrawer: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var capture: ReaderQuickCapture
     let visual: ReaderAIPullVisual
     let isPresented: Bool
@@ -26,6 +27,7 @@ struct ReaderAIVoiceDrawer: View {
     }
 
     var body: some View {
+        let _ = interfaceLocale
         GeometryReader { geometry in
             let height = drawerHeight(in: geometry.size)
             let distance = visual.distance.isFinite ? max(0, CGFloat(visual.distance)) : 0
@@ -110,8 +112,8 @@ struct ReaderAIVoiceDrawer: View {
                     }
                 })
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("收起 AI 语音面板")
-            .accessibilityHint(capture.phase == .finishing ? (capture.finishingSendIntent == true ? "向下拖动或轻点两下，继续阅读；这条语音会继续发送" : "向下拖动或轻点两下，继续阅读；原录音将保留，尚未发送") : "向下拖动或轻点两下，取消本次录音")
+            .accessibilityLabel(L("收起 AI 语音面板"))
+            .accessibilityHint(capture.phase == .finishing ? (capture.finishingSendIntent == true ? L("向下拖动或轻点两下，继续阅读；这条语音会继续发送") : L("向下拖动或轻点两下，继续阅读；原录音将保留，尚未发送")) : L("向下拖动或轻点两下，取消本次录音"))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onCancel() }
             .accessibilityIdentifier("reader-ai-voice-drawer-handle")
@@ -121,7 +123,7 @@ struct ReaderAIVoiceDrawer: View {
         if !isPresented {
             HStack(spacing: 10) {
                 Image(systemName: "mic").foregroundStyle(Color.leafInk).accessibilityHidden(true)
-                Text(visual.isArmed ? "松开开始语音提问" : "上拉打开语音提问")
+                Text(visual.isArmed ? L("松开开始语音提问") : L("上拉打开语音提问"))
                     .font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity).padding(14)
@@ -142,8 +144,8 @@ struct ReaderAIVoiceDrawer: View {
             // This short handoff must not claim that audio is already recording.
             VStack(spacing: 8) {
                 ProgressView().accessibilityHidden(true)
-                Text("正在准备语音提问").font(.subheadline)
-                Button("取消", action: onCancel).frame(minWidth: 44, minHeight: 44)
+                Text(L("正在准备语音提问")).font(.subheadline)
+                Button(L("取消"), action: onCancel).frame(minWidth: 44, minHeight: 44)
             }.frame(maxWidth: .infinity).padding(14)
         }
     }

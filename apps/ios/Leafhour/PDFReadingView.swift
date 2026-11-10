@@ -441,12 +441,12 @@ struct PDFReadingView: UIViewRepresentable {
                 }
             }
             view.accessibilityCustomActions = paged ? [
-                UIAccessibilityCustomAction(name: "下一页") { [weak self] _ in self?.accessibilityScroll(.left) == .turned },
-                UIAccessibilityCustomAction(name: "上一页") { [weak self] _ in self?.accessibilityScroll(.right) == .turned }
+                UIAccessibilityCustomAction(name: L("下一页")) { [weak self] _ in self?.accessibilityScroll(.left) == .turned },
+                UIAccessibilityCustomAction(name: L("上一页")) { [weak self] _ in self?.accessibilityScroll(.right) == .turned }
             ] : nil
             if parent.onBookmark != nil {
                 var actions = view.accessibilityCustomActions ?? []
-                actions.append(UIAccessibilityCustomAction(name: "添加当前位置书签") { [weak self] _ in
+                actions.append(UIAccessibilityCustomAction(name: L("添加当前位置书签")) { [weak self] _ in
                     guard let self, !self.bookmarkBlocked, let anchor = self.visibleAnchor() else { return false }
                     self.parent.onBookmark?(anchor); return true
                 })
@@ -616,7 +616,7 @@ struct PDFReadingView: UIViewRepresentable {
                     self.reportVisiblePage()
                     self.drainQueuedPage()
                     if turn.origin == .user {
-                        UIAccessibility.post(notification: .pageScrolled, argument: "第 \(turn.pageIndex + 1) 页，共 \(view.document?.pageCount ?? 0) 页")
+                        UIAccessibility.post(notification: .pageScrolled, argument: L("第 \(turn.pageIndex + 1) 页，共 \(view.document?.pageCount ?? 0) 页"))
                     }
                 }
             }

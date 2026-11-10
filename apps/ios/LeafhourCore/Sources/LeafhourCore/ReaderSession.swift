@@ -25,6 +25,27 @@ public struct ReaderSaveReceipt: Equatable, Sendable {
 @MainActor @Observable
 public final class ReaderSession: Identifiable {
     public let book: LocalBook
+    /// Memory-only display provenance supplied by the current account shelf.
+    /// Never infer public identity from a familiar book ID or saved title.
+    public private(set) var publicCatalogPresentation: CloudShelfBook?
+    public func setPublicCatalogPresentation(_ remote: CloudShelfBook?) {
+        guard let remote, remote.visibility == "public", let identity = book.cloud,
+              remote.id == identity.bookID, remote.contentVersion == identity.contentVersion else {
+            publicCatalogPresentation = nil; return
+        }
+        publicCatalogPresentation = remote
+    }
+    public func displayIdentity(language: InterfaceLanguage = .current()) -> PublicBookPresentation.Value {
+        PublicBookPresentation.project(bookID: publicCatalogPresentation?.id, visibility: publicCatalogPresentation?.visibility,
+                                       title: book.title, author: book.author, language: language)
+    }
+    public var displayTitle: String { displayIdentity().title }
+    public var displayAuthor: String { displayIdentity().author }
+    public func displayChapterTitle(_ chapter: BookChapter, language: InterfaceLanguage = .current()) -> String {
+        PublicBookPresentation.chapterTitle(bookID: publicCatalogPresentation?.id, visibility: publicCatalogPresentation?.visibility,
+            chapterID: chapter.id, originalTitle: chapter.title, structure: publicCatalogPresentation?.sourceStructure,
+            chapterIDs: book.chapters.map(\.id), language: language)
+    }
     public let original: URL
     public let directory: URL
     private let library: any ReaderStateStore

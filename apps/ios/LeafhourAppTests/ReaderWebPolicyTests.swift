@@ -29,11 +29,23 @@ final class ReaderWebPolicyTests: XCTestCase {
         XCTAssertEqual(url.path, "/read")
         XCTAssertNil(url.fragment)
         let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
-        XCTAssertEqual(components.queryItems?.count, 2)
+        XCTAssertEqual(components.queryItems?.count, 3)
         XCTAssertEqual(components.queryItems?.first?.name, "book")
         XCTAssertEqual(components.queryItems?.first?.value, "book-one&other=two")
-        XCTAssertEqual(components.queryItems?.last?.value, "paragraph-1")
+        XCTAssertEqual(components.queryItems?.first { $0.name == "passage" }?.value, "paragraph-1")
+        XCTAssertEqual(components.queryItems?.first { $0.name == "ui" }?.value, InterfaceLanguage.current().rawValue)
         XCTAssertNil(ReaderWebPolicy.initialURL(origin: URL(string: "http://leafhour.com")!, bookID: "one", passageID: nil))
+    }
+    func testInitialURLCarriesEachExplicitInterfaceLanguageWithoutChangingTheSelectedBook() throws {
+        for language in InterfaceLanguage.allCases {
+            let url = try XCTUnwrap(ReaderWebPolicy.initialURL(origin: origin, bookID: "private 日本語 &ui=other", passageID: "p?book=other", language: language))
+            let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+            XCTAssertTrue(ReaderWebPolicy.sameOrigin(url, origin))
+            XCTAssertEqual(items.first { $0.name == "book" }?.value, "private 日本語 &ui=other")
+            XCTAssertEqual(items.first { $0.name == "passage" }?.value, "p?book=other")
+            XCTAssertEqual(items.first { $0.name == "ui" }?.value, language.rawValue)
+            XCTAssertEqual(items.count, 3)
+        }
     }
     func testCookieCredentialRequiresTheBooksExactOwnerAndSafeToken() {
         let identity = CloudBookIdentity(ownerID: "owner-one", bookID: "book-one", contentVersion: "v1", sourceFormat: "txt")

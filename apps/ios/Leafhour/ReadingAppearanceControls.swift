@@ -21,6 +21,7 @@ extension ReaderPreferences {
 
 enum ReadingStyleCategory: String, CaseIterable, Identifiable {
     case text = "文字", paper = "纸面", reading = "阅读"
+    var title: String { switch self { case .text: L("文字"); case .paper: L("纸面"); case .reading: L("阅读") } }
     var id: Self { self }
     var symbol: String {
         switch self { case .text: "textformat.size"; case .paper: "circle.lefthalf.filled"; case .reading: "book.pages" }
@@ -28,17 +29,20 @@ enum ReadingStyleCategory: String, CaseIterable, Identifiable {
 }
 
 struct ReadingStyleTabs: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var selection: ReadingStyleCategory
     var body: some View {
-        Picker("阅读设置分类", selection: $selection) {
+        let _ = interfaceLocale
+        Picker(L("阅读设置分类"), selection: $selection) {
             ForEach(ReadingStyleCategory.allCases) { category in
-                Label(category.rawValue, systemImage: category.symbol).tag(category)
+                Label(category.title, systemImage: category.symbol).tag(category)
             }
         }.pickerStyle(.segmented).accessibilityIdentifier("reading-style-categories")
     }
 }
 
 struct ReadingAppearanceControls: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var preferences: ReaderPreferences
     var allowsTypography = true
     var category: ReadingStyleCategory = .text
@@ -46,6 +50,7 @@ struct ReadingAppearanceControls: View {
         Binding(get: { preferences[keyPath: path] }, set: { preferences[keyPath: path] = $0 })
     }
     var body: some View {
+        let _ = interfaceLocale
         if category == .paper {
             Section { ReaderPaperChoices(preferences: $preferences).padding(.vertical, 6) }
         }
@@ -53,35 +58,35 @@ struct ReadingAppearanceControls: View {
             Section {
                 VStack(spacing: 18) {
                     HStack {
-                        Text("字号").font(.subheadline)
+                        Text(L("字号")).font(.subheadline)
                         Text("\(Int(preferences.fontSize))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
-                        Slider(value: field(\.fontSize), in: 16...36, step: 1) { Text("正文字号") }
+                        Slider(value: field(\.fontSize), in: 16...36, step: 1) { Text(L("正文字号")) }
                         minimumValueLabel: { Text("A").font(.caption) } maximumValueLabel: { Text("A").font(.title2) }
-                            .accessibilityValue("\(Int(preferences.fontSize)) 磅")
+                            .accessibilityValue(L("\(Int(preferences.fontSize)) 磅"))
                     }
                     HStack {
-                        Text("行距").font(.subheadline)
-                        Slider(value: field(\.lineSpacing), in: 4...18, step: 1) { Text("正文行间距") }
+                        Text(L("行距")).font(.subheadline)
+                        Slider(value: field(\.lineSpacing), in: 4...18, step: 1) { Text(L("正文行间距")) }
                         minimumValueLabel: { Image(systemName: "line.3.horizontal.decrease") }
                         maximumValueLabel: { Image(systemName: "line.3.horizontal") }
-                            .accessibilityValue("\(Int(preferences.lineSpacing)) 磅")
+                            .accessibilityValue(L("\(Int(preferences.lineSpacing)) 磅"))
                     }
                 }.padding(.vertical, 6)
             }
             Section {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("首行缩进").font(.subheadline).foregroundStyle(.secondary)
-                    Picker("首行缩进", selection: field(\.firstLineIndent)) {
+                    Text(L("首行缩进")).font(.subheadline).foregroundStyle(.secondary)
+                    Picker(L("首行缩进"), selection: field(\.firstLineIndent)) {
                         ForEach(ReaderFirstLineIndent.allCases, id: \.rawValue) { value in Text(value.title).tag(value) }
                     }.pickerStyle(.segmented).accessibilityIdentifier("reader-first-line-indent")
                 }.padding(.vertical, 4)
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("中文").font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("中文")).font(.subheadline).foregroundStyle(.secondary)
                     ReaderChineseFontChoices(preferences: $preferences)
                 }.padding(.vertical, 4)
                 NavigationLink { ReaderLatinFontChoices(preferences: $preferences).modifier(ReaderToolContinuation()) } label: {
                     HStack {
-                        Text("西文")
+                        Text(L("西文"))
                         Spacer()
                         Text(preferences.latinFont.title).foregroundStyle(.secondary)
                     }.font(.subheadline).frame(minHeight: 44)
@@ -92,7 +97,7 @@ struct ReadingAppearanceControls: View {
                             Button(preset.title) { preferences = preset.applying(to: preferences) }
                         }
                     } label: {
-                        Label("排版 · " + (ReaderStylePreset.matching(preferences)?.title ?? "自定"), systemImage: "text.alignleft")
+                        Label(L("排版 · ") + (ReaderStylePreset.matching(preferences)?.title ?? L("自定")), systemImage: "text.alignleft")
                     }.accessibilityIdentifier("reader-style-preset")
                     Spacer()
                     Button {
@@ -100,7 +105,7 @@ struct ReadingAppearanceControls: View {
                     } label: {
                         Image(systemName: "arrow.counterclockwise")
                             .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("恢复默认排版")
+                    }.buttonStyle(.plain).accessibilityLabel(L("恢复默认排版"))
                 }.font(.subheadline)
             }
         }
@@ -108,10 +113,12 @@ struct ReadingAppearanceControls: View {
 }
 
 struct ReaderChineseFontChoices: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var preferences: ReaderPreferences
     @Environment(\.dynamicTypeSize) private var typeSize
-    private let choices: [(ReaderFontStyle, String)] = [(.serif, "思源宋"), (.sans, "苹方"), (.kai, "文楷"), (.rounded, "圆润")]
+    private let choices: [(ReaderFontStyle, String)] = [(.serif, L("思源宋")), (.sans, L("苹方")), (.kai, L("文楷")), (.rounded, L("圆润"))]
     var body: some View {
+        let _ = interfaceLocale
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
             ForEach(choices, id: \.0) { style, title in
                 let selected = preferences.fontStyle == style
@@ -123,7 +130,7 @@ struct ReaderChineseFontChoices: View {
                         .background(Color.primary.opacity(selected ? 0.07 : 0.025), in: RoundedRectangle(cornerRadius: 12))
                         .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? Color.leafInk : .clear, lineWidth: 1.5) }
                 }.buttonStyle(.plain).foregroundStyle(.primary)
-                    .accessibilityLabel(style == .rounded ? "圆润，中文黑体与西文圆体搭配" : title)
+                    .accessibilityLabel(style == .rounded ? L("圆润，中文黑体与西文圆体搭配") : title)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("reader-font-" + style.rawValue)
             }
@@ -132,9 +139,11 @@ struct ReaderChineseFontChoices: View {
 }
 
 struct ReaderLatinFontChoices: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var preferences: ReaderPreferences
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
+        let _ = interfaceLocale
         List {
             Section {
                 ForEach(ReaderLatinFont.allCases, id: \.rawValue) { family in
@@ -153,15 +162,17 @@ struct ReaderLatinFontChoices: View {
                         .accessibilityAddTraits(preferences.latinFont == family ? .isSelected : [])
                         .accessibilityIdentifier("reader-latin-" + family.rawValue)
                 }
-            } footer: { Text("仅调整西文字形，中文保留所选字体。圆润采用黑体中文与圆体西文；所有字体均在本机使用。") }
-        }.navigationTitle("西文字体").navigationBarTitleDisplayMode(.inline)
+            } footer: { Text(L("仅调整西文字形，中文保留所选字体。圆润采用黑体中文与圆体西文；所有字体均在本机使用。")) }
+        }.navigationTitle(L("西文字体")).navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct ReaderPaperChoices: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var preferences: ReaderPreferences
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
+        let _ = interfaceLocale
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 2 : 3), spacing: 12) {
             ForEach(ReaderPaper.allCases, id: \.rawValue) { paper in
                 let selected = preferences.theme == paper.rawValue
@@ -180,7 +191,7 @@ struct ReaderPaperChoices: View {
                         .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(selected ? Color.leafInk : Color.primary.opacity(0.12), lineWidth: selected ? 2 : 0.5) }
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain)
-                    .accessibilityLabel(paper == .system ? "跟随系统" : paper.title)
+                    .accessibilityLabel(paper == .system ? L("跟随系统") : paper.title)
                     .accessibilityIdentifier("reader-theme-" + paper.rawValue)
                     .accessibilityAddTraits(selected ? .isSelected : [])
             }
@@ -193,36 +204,40 @@ struct ReaderPaperChoices: View {
 }
 
 struct ReaderNavigationSettings: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var preferences: ReaderPreferences
     var body: some View {
+        let _ = interfaceLocale
         Form { ReaderNavigationControls(preferences: $preferences) }
-            .navigationTitle("翻页方式").modifier(ReaderToolContinuation())
+            .navigationTitle(L("翻页方式")).modifier(ReaderToolContinuation())
     }
 }
 
 struct ReaderNavigationControls: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var preferences: ReaderPreferences
     var body: some View {
+        let _ = interfaceLocale
         Group {
             Section {
-                Picker("翻页方式", selection: $preferences.navigationMode) {
-                    Text("上下翻页").accessibilityLabel("上下翻页").tag(ReaderNavigationMode.scroll)
-                    Text("左右翻页").accessibilityLabel("左右翻页").tag(ReaderNavigationMode.paged)
+                Picker(L("翻页方式"), selection: $preferences.navigationMode) {
+                    Text(L("上下翻页")).accessibilityLabel(L("上下翻页")).tag(ReaderNavigationMode.scroll)
+                    Text(L("左右翻页")).accessibilityLabel(L("左右翻页")).tag(ReaderNavigationMode.paged)
                 }.pickerStyle(.segmented).accessibilityIdentifier("reader-navigation-mode")
                 if preferences.navigationMode == .paged {
-                    Picker("动画", selection: $preferences.pageAnimation) {
-                        Text("平移").tag(ReaderPageAnimation.slide); Text("仿真卷页").tag(ReaderPageAnimation.curl); Text("无动画").tag(ReaderPageAnimation.none)
+                    Picker(L("动画"), selection: $preferences.pageAnimation) {
+                        Text(L("平移")).tag(ReaderPageAnimation.slide); Text(L("仿真卷页")).tag(ReaderPageAnimation.curl); Text(L("无动画")).tag(ReaderPageAnimation.none)
                     }.accessibilityIdentifier("reader-page-animation")
                 }
-            } footer: { Text("轻点中间唤回工具，长按选字。减弱动态效果开启时直接切页。") }
+            } footer: { Text(L("轻点中间唤回工具，长按选字。减弱动态效果开启时直接切页。")) }
             Section {
-                NavigationLink("更多交互设置") {
+                NavigationLink(L("更多交互设置")) {
                     Form {
                         Section {
-                            Toggle("始终显示阅读进度", isOn: $preferences.alwaysShowReadingProgress)
+                            Toggle(L("始终显示阅读进度"), isOn: $preferences.alwaysShowReadingProgress)
                                 .accessibilityIdentifier("reader-always-show-progress")
-                        } footer: { Text("默认只显示正文。轻点书页中间可打开工具和进度。") }
-                    }.navigationTitle("更多交互").modifier(ReaderToolContinuation())
+                        } footer: { Text(L("默认只显示正文。轻点书页中间可打开工具和进度。")) }
+                    }.navigationTitle(L("更多交互")).modifier(ReaderToolContinuation())
                 }.accessibilityIdentifier("reader-interaction-settings")
             }
         }

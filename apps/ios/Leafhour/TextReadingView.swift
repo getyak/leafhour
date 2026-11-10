@@ -259,10 +259,10 @@ struct TextReadingView: UIViewRepresentable {
                                 // Keep source image metadata reachable to system reading and
                                 // selection, without inventing prose or an author-text anchor.
                                 let captionFont = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .systemFont(ofSize: max(14, preferences.fontSize * 0.72)), compatibleWith: view.traitCollection)
-                                result.append(NSAttributedString(string: "\n插图说明 · " + alternative + "\n\n", attributes: [.font: captionFont, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style]))
+                                result.append(NSAttributedString(string: L("\n插图说明 · ") + alternative + "\n\n", attributes: [.font: captionFont, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style]))
                             } else { result.append(NSAttributedString(string: "\n\n")) }
                         } else {
-                            result.append(NSAttributedString(string: "[插图：\(passage.alternative ?? "此设备暂不支持显示，原件仍保留")]\n\n", attributes: [.font: font, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style]))
+                            result.append(NSAttributedString(string: L("[插图：\(passage.alternative ?? L("此设备暂不支持显示，原件仍保留"))]\n\n"), attributes: [.font: font, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style]))
                         }
                     } else {
                         let actualFont = passage.heading ? UIFontMetrics(forTextStyle: .title2).scaledFont(for: .systemFont(ofSize: preferences.fontSize + 5, weight: .semibold), compatibleWith: view.traitCollection) : font
@@ -278,9 +278,9 @@ struct TextReadingView: UIViewRepresentable {
                             if layer.translationMissing {
                                 let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 14), compatibleWith: view.traitCollection)
                                 let placeholderStart = result.length
-                                let label = layer.text.isEmpty ? "译文未准备　显示原文　重试\n" : "译文未准备　重试\n"
+                                let label = layer.text.isEmpty ? L("译文未准备　显示原文　重试\n") : L("译文未准备　重试\n")
                                 let status = NSMutableAttributedString(string: label, attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style])
-                                for (title, action) in [("显示原文", "source"), ("重试", "translation")] {
+                                for (title, action) in [(L("显示原文"), "source"), (L("重试"), "translation")] {
                                     let range = (label as NSString).range(of: title)
                                     if range.location != NSNotFound, let url = readerURL(action, passageID: passage.id) { status.addAttribute(.link, value: url, range: range) }
                                 }
@@ -293,8 +293,8 @@ struct TextReadingView: UIViewRepresentable {
                             let revealedSource = preferences.viewMode == .translation && !layer.isTranslation && !passage.heading && revealedSources.contains(passage.id)
                             if revealedSource {
                                 let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12), compatibleWith: view.traitCollection)
-                                let heading = NSMutableAttributedString(string: "原文　收起\n", attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel])
-                                if let url = readerURL("source", passageID: passage.id) { heading.addAttribute(.link, value: url, range: NSRange(location: 3, length: 2)) }
+                                let heading = NSMutableAttributedString(string: L("原文　收起\n"), attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel])
+                                if let url = readerURL("source", passageID: passage.id) { heading.addAttribute(.link, value: url, range: NSRange(location: 0, length: heading.length)) }
                                 result.append(heading)
                             }
                             let layerStart = result.length
@@ -362,7 +362,7 @@ struct TextReadingView: UIViewRepresentable {
         }
         private func contentSignature(in view: UITextView, width: Int) -> String {
             let session = parent.session, p = session.state.preferences
-            return "\(textWindow?.signature ?? "")-\(session.chapter.id)-\(p.fontStyle)-\(p.latinFont)-\(p.fontSize)-\(p.lineSpacing)-\(p.firstLineIndent)-\(p.viewMode)-\(p.translationVariant)-\(p.parallelOrder)-\(p.parallelSourceScale)-\(p.parallelSourceOpacity)-\(p.parallelSpacing)-\(p.viewMode == .source ? 0 : session.contentRevision)-\(revealedSources.sorted().joined(separator: ","))-\(session.packageVerificationPending)-\(view.traitCollection.preferredContentSizeCategory.rawValue)-\(width)"
+            return "\(InterfaceLanguage.current().rawValue)-\(textWindow?.signature ?? "")-\(session.chapter.id)-\(p.fontStyle)-\(p.latinFont)-\(p.fontSize)-\(p.lineSpacing)-\(p.firstLineIndent)-\(p.viewMode)-\(p.translationVariant)-\(p.parallelOrder)-\(p.parallelSourceScale)-\(p.parallelSourceOpacity)-\(p.parallelSpacing)-\(p.viewMode == .source ? 0 : session.contentRevision)-\(revealedSources.sorted().joined(separator: ","))-\(session.packageVerificationPending)-\(view.traitCollection.preferredContentSizeCategory.rawValue)-\(width)"
         }
         var parent: TextReadingView
         weak var view: UITextView?
@@ -898,8 +898,8 @@ struct TextReadingView: UIViewRepresentable {
                 reflow.pagedReadingInsets = paged ? UIEdgeInsets(top: max(0, parent.pageInsets.top), left: 0, bottom: parent.pageInsets.bottom, right: 0) : nil
             }
             view.accessibilityCustomActions = [
-                UIAccessibilityCustomAction(name: paged ? "下一页" : "下一屏") { [weak self] _ in self?.turnPage(.next) ?? false },
-                UIAccessibilityCustomAction(name: paged ? "上一页" : "上一屏") { [weak self] _ in self?.turnPage(.previous) ?? false }
+                UIAccessibilityCustomAction(name: paged ? L("下一页") : L("下一屏")) { [weak self] _ in self?.turnPage(.next) ?? false },
+                UIAccessibilityCustomAction(name: paged ? L("上一页") : L("上一屏")) { [weak self] _ in self?.turnPage(.previous) ?? false }
             ]
             if paged {
                 refreshPagination()
@@ -910,7 +910,7 @@ struct TextReadingView: UIViewRepresentable {
             }
             if parent.onBookmark != nil || parent.onBookmarkCapture != nil {
                 var actions = view.accessibilityCustomActions ?? []
-                actions.append(UIAccessibilityCustomAction(name: "添加当前位置书签") { [weak self] _ in
+                actions.append(UIAccessibilityCustomAction(name: L("添加当前位置书签")) { [weak self] _ in
                     guard let self, let capture = self.bookmarkCapture() else { return false }
                     return self.emitBookmark(capture)
                 })
@@ -1063,8 +1063,8 @@ struct TextReadingView: UIViewRepresentable {
                     visible.insert(span.passage.id)
                     let button = translationMarkers[span.passage.id] ?? UIButton(type: .system)
                     if button.superview == nil {
-                        button.setTitle("译", for: .normal); button.titleLabel?.font = .systemFont(ofSize: 11, weight: .medium)
-                        button.accessibilityLabel = "查看这段译文"; button.accessibilityIdentifier = "reader-translation-mark-" + span.passage.id
+                        button.setTitle(L("译"), for: .normal); button.titleLabel?.font = .systemFont(ofSize: 11, weight: .medium)
+                        button.accessibilityLabel = L("查看这段译文"); button.accessibilityIdentifier = "reader-translation-mark-" + span.passage.id
                         button.addAction(UIAction { [weak self] _ in self?.openTranslation(for: span.passage) }, for: .touchUpInside)
                         view.addSubview(button); translationMarkers[span.passage.id] = button
                     }
@@ -1393,48 +1393,48 @@ struct TextReadingView: UIViewRepresentable {
         }
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard !isInvalidated else { return nil }
-            let selectionGuidance = "请在同一段内选择文字，以保留准确引用。"
+            let selectionGuidance = L("请在同一段内选择文字，以保留准确引用。")
             func quote() -> SelectedQuote? {
                 guard !isInvalidated else { return nil }
                 let value = selectedQuote(in: textView, range: textView.selectedRange)
                 if value == nil { parent.session.message = selectionGuidance }
                 return value
             }
-            let note = UIAction(title: "记笔记", image: UIImage(systemName: "square.and.pencil")) { [weak self] _ in
+            let note = UIAction(title: L("记笔记"), image: UIImage(systemName: "square.and.pencil")) { [weak self] _ in
                 guard let self else { return }
                 guard let value = quote() else { return }
                 self.parent.onNote(value)
             }
-            let source = UIAction(title: "核对原文", image: UIImage(systemName: "text.quote")) { [weak self] _ in if let value = quote() { self?.parent.onSource(value) } }
+            let source = UIAction(title: L("核对原文"), image: UIImage(systemName: "text.quote")) { [weak self] _ in if let value = quote() { self?.parent.onSource(value) } }
             var actions: [UIMenuElement] = [note]
             if parent.session.state.preferences.viewMode == .translation, let selected = selectedQuote(in: textView, range: range) {
                 let id = selected.anchor.passageID
-                actions.append(UIAction(title: revealedSources.contains(id) ? "收起原文" : "显示原文", image: UIImage(systemName: "text.quote")) { [weak self] _ in self?.toggleSource(passageID: id) })
+                actions.append(UIAction(title: revealedSources.contains(id) ? L("收起原文") : L("显示原文"), image: UIImage(systemName: "text.quote")) { [weak self] _ in self?.toggleSource(passageID: id) })
             } else if parent.session.state.preferences.viewMode == .parallel { actions.append(source) }
             if let paragraph = paragraphRange(containing: range), paragraph != range {
-                actions.insert(UIAction(title: "选择整段", image: UIImage(systemName: "text.alignleft")) { [weak self, weak textView] _ in
+                actions.insert(UIAction(title: L("选择整段"), image: UIImage(systemName: "text.alignleft")) { [weak self, weak textView] _ in
                     guard let self, let textView else { return }; _ = self.selectParagraph(containing: textView.selectedRange)
                     self.presentParagraphMenu()
                 }, at: 0)
             }
             if parent.onExplain != nil {
-                actions.insert(UIAction(title: "AI 引用", image: UIImage(systemName: "text.bubble")) { [weak self] _ in
+                actions.insert(UIAction(title: L("AI 引用"), image: UIImage(systemName: "text.bubble")) { [weak self] _ in
                     guard let self else { return }
                     guard let value = quote() else { return }
                     self.parent.onExplain?(value)
                 }, at: 0)
             }
             if parent.onTranslate != nil, parent.session.state.preferences.viewMode != .translation {
-                actions.append(UIAction(title: "翻译此段", image: UIImage(systemName: "character.bubble")) { [weak self] _ in
+                actions.append(UIAction(title: L("翻译此段"), image: UIImage(systemName: "character.bubble")) { [weak self] _ in
                     guard let self, let value = quote(), let passage = self.parent.session.chapter.passages.first(where: { $0.id == value.anchor.passageID }) else { return }
                     self.openTranslation(for: passage)
                 })
             }
             if parent.onDiscuss != nil {
-                actions.append(UIAction(title: "问陪读", image: UIImage(systemName: "bubble.left.and.bubble.right")) { [weak self] _ in if let value = quote() { self?.parent.onDiscuss?(value) } })
+                actions.append(UIAction(title: L("问陪读"), image: UIImage(systemName: "bubble.left.and.bubble.right")) { [weak self] _ in if let value = quote() { self?.parent.onDiscuss?(value) } })
             }
             if parent.onShare != nil {
-                actions.append(UIAction(title: "分享摘录…", image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
+                actions.append(UIAction(title: L("分享摘录…"), image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
                     guard let value = quote() else { return }; self?.parent.onShare?(value)
                 })
             }

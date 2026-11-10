@@ -8,6 +8,8 @@ public struct CloudShelfBook: Codable, Identifiable, Equatable, Sendable {
     public var coverPath: String? = nil
     /// Missing legacy metadata is intentionally not treated as public.
     public var visibility: String? = nil
+    /// Presentation provenance only. Missing legacy fields remain unknown.
+    public var sourceStructure: String? = nil
     public var addedAt: Date? = nil
     public var resume: CloudShelfResume? = nil
     public var journey: CloudShelfJourney? = nil
@@ -27,6 +29,7 @@ public struct CloudShelfBook: Codable, Identifiable, Equatable, Sendable {
         let addedAt = Self.date(json["addedAt"].string) ?? (json["visibility"].string == "private" ? Self.date(json["createdAt"].string) : nil)
         self.init(id: id, title: Self.title(json["title"]), author: json["author"].string ?? "", contentVersion: version, coverPath: json["coverImage"].string ?? legacyCover, addedAt: addedAt)
         visibility = ["public", "private"].contains(json["visibility"].string ?? "") ? json["visibility"].string : nil
+        sourceStructure = json["source"]["structure"].string
         resume = CloudShelfResume(json["resume"])
         journey = CloudShelfJourney(json["journey"])
         lastReadAt = Self.date(json["lastReadAt"].string)

@@ -10,3 +10,19 @@ export function normalizeReadingGuideContext(value){
  if(value.chapters.some(c=>!only(c,['id','title'])||!id(c.id)||typeof c.title!=='string'||!c.title.isWellFormed()||[...c.title].length>200)||value.passages.some(p=>!only(p,['id','chapterId','original'])||!id(p.id)||!id(p.chapterId)||!text(p.original,6000))||value.passages.reduce((n,p)=>n+[...p.original].length,0)>6000||new Set(value.passages.map(p=>p.id)).size!==value.passages.length)throw fail('阅读前导只使用当前书的目录与有限原文');
  return structuredClone(value);
 }
+
+// This is a conservative wrong-direction check, not a language detector.
+// Literal source quotations retain their original script and are excluded.
+export function readingGuideLanguageMismatch(guide,locale,context){
+ const originals=[context?.title,context?.author,...(context?.chapters||[]).map(c=>c.title),...(context?.passages||[]).map(p=>p.original)].filter(v=>typeof v==='string');
+ const quotations=[/『([^』]+)』/gu,/「([^」]+)」/gu,/《([^》]+)》/gu,/〈([^〉]+)〉/gu,/“([^”]+)”/gu,/"([^"\n]+)"/gu,/‘([^’]+)’/gu,/'([^'\n]+)'/gu,/`([^`\n]+)`/gu,/^>\s?(.+)$/gmu];
+ return ['opening','method','readingQuestion'].some(field=>{
+  let prose=typeof guide?.[field]==='string'?guide[field]:'';
+  for(const pattern of quotations)prose=prose.replace(pattern,(whole,quote)=>originals.some(original=>original.includes(quote.trim()))?' ':whole);
+  const han=(prose.match(/\p{Script=Han}/gu)||[]).length,kana=(prose.match(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length,latin=(prose.match(/\p{Script=Latin}/gu)||[]).length,words=(prose.match(/\p{Script=Latin}+(?:['’-]\p{Script=Latin}+)*/gu)||[]).length;
+  if(locale==='en')return han+kana>=12&&(han+kana)>latin*.5;
+  if(locale==='ja')return kana===0&&(han>=16||words>=12&&han<4);
+  if(locale==='zh-Hans'||locale==='zh-Hant')return (kana>=12&&kana>han)||(words>=14&&han<3&&kana===0);
+  return false;
+ });
+}

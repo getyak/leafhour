@@ -73,7 +73,7 @@ public enum ReadingTargetIntent {
 
 public enum ReaderFirstLineIndent: String, Codable, CaseIterable, Sendable {
     case none, twoCharacters
-    public var title: String { self == .none ? "不缩进" : "两字" }
+    public var title: String { self == .none ? InterfaceCopy.text("不缩进") : InterfaceCopy.text("两字") }
 }
 
 public enum ReaderParagraphPresentation {

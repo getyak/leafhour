@@ -4,64 +4,64 @@ candidate:api/[...path].js:31:480,js-cjk-literal,api/[...path].js,31,,unknown,re
 candidate:api/[...path].js:33:70,js-cjk-literal,api/[...path].js,33,,unknown,reviewable,,线上书房地址尚未配置
 candidate:api/[...path].js:40:37,js-cjk-literal,api/[...path].js,40,,unknown,reviewable,,找不到这个操作
 candidate:api/[...path].js:41:372,js-cjk-literal,api/[...path].js,41,,unknown,reviewable,,服务暂时无法完成操作，请重试
-candidate:app/account-privacy.mjs:3:1329,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,隐私与账号
-candidate:app/account-privacy.mjs:3:1343,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,分别选择是否使用外部 AI。不同意也能阅读和导出。
-candidate:app/account-privacy.mjs:3:1381,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,AI 阅读
-candidate:app/account-privacy.mjs:3:1396,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,语音生成
-candidate:app/account-privacy.mjs:3:1417,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,语音识别
-candidate:app/account-privacy.mjs:3:1440,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,相关原文和问题发送给配置的阅读模型，目前为 DeepSeek。私人笔记仅在你主动提交时发送。PDF 识别将选定页图像发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。
-candidate:app/account-privacy.mjs:3:1574,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,文本发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 语音服务；能否使用取决于当前配置。
-candidate:app/account-privacy.mjs:3:1663,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,音频发送给配置的豆包识别；iPhone 的 Apple 识别仅在设备上处理，不向 Apple 发送音频。
-candidate:app/account-privacy.mjs:3:1724,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,允许此功能
-candidate:app/account-privacy.mjs:3:1739,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,暂不允许
-candidate:app/account-privacy.mjs:3:1761,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,取消
-candidate:app/account-privacy.mjs:3:1771,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,已保存
-candidate:app/account-privacy.mjs:3:1785,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,未能保存，请重试。
-candidate:app/account-privacy.mjs:3:1804,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,申请删除账号
-candidate:app/account-privacy.mjs:3:1825,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,这会提交人工删除申请，目标在 30 天内处理。新的 AI 任务将停止。请先导出记录。收到申请回执不代表数据已删除。
-candidate:app/account-privacy.mjs:3:1893,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,提交删除申请
-candidate:app/account-privacy.mjs:3:1910,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,已申请删除，目标完成日期：
-candidate:app/account-privacy.mjs:3:1933,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,登录后可管理隐私。
-candidate:app/account-privacy.mjs:3:1952,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,隐私政策
-candidate:app/account-privacy.mjs:3:1977,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,隱私與帳號
-candidate:app/account-privacy.mjs:3:1991,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,分別選擇是否使用外部 AI。不同意也能閱讀和匯出。
-candidate:app/account-privacy.mjs:3:2029,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,AI 閱讀
-candidate:app/account-privacy.mjs:3:2044,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,語音生成
-candidate:app/account-privacy.mjs:3:2065,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,語音辨識
-candidate:app/account-privacy.mjs:3:2088,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,相關原文和問題傳送給設定的閱讀模型，目前為 DeepSeek。私人筆記僅在你主動提交時傳送。PDF 辨識將選定頁面影像傳送給 PaddleOCR。自動封面將書名和作者傳送給豆包 Seedream；請求插圖會將你提供的場景提示傳送給該服務。
-candidate:app/account-privacy.mjs:3:2223,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,文字傳送給設定的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 語音服務；能否使用取決於目前設定。
-candidate:app/account-privacy.mjs:3:2312,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,音訊傳送給設定的豆包辨識；iPhone 的 Apple 辨識僅在裝置上處理，不向 Apple 傳送音訊。
-candidate:app/account-privacy.mjs:3:2373,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,允許此功能
-candidate:app/account-privacy.mjs:3:2388,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,暫不允許
-candidate:app/account-privacy.mjs:3:2410,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,取消
-candidate:app/account-privacy.mjs:3:2420,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,已儲存
-candidate:app/account-privacy.mjs:3:2434,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,無法儲存，請重試。
-candidate:app/account-privacy.mjs:3:2453,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,申請刪除帳號
-candidate:app/account-privacy.mjs:3:2474,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,這會提交人工刪除申請，目標在 30 天內處理。新的 AI 工作將停止。請先匯出紀錄。收到申請回執不代表資料已刪除。
-candidate:app/account-privacy.mjs:3:2542,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,提交刪除申請
-candidate:app/account-privacy.mjs:3:2559,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,已申請刪除，目標完成日期：
-candidate:app/account-privacy.mjs:3:2582,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,登入後可管理隱私。
-candidate:app/account-privacy.mjs:3:2601,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,隱私政策
-candidate:app/account-privacy.mjs:3:2619,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,プライバシーとアカウント
-candidate:app/account-privacy.mjs:3:2640,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,外部 AI の機能ごとに選べます。同意しなくても読書とエクスポートは利用できます。
-candidate:app/account-privacy.mjs:3:2694,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,AI 読書
-candidate:app/account-privacy.mjs:3:2709,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,音声生成
-candidate:app/account-privacy.mjs:3:2730,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,音声認識
-candidate:app/account-privacy.mjs:3:2753,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,関連する本文と質問を設定済みモデル（現在は DeepSeek）に送信します。個人ノートは自分で送信した場合のみ対象です。PDF 認識は選択したページ画像を PaddleOCR に送信します。自動表紙では書名と著者を Doubao Seedream に送り、依頼したイラストでは指定した場面のプロンプトを同サービスに送ります。
-candidate:app/account-privacy.mjs:3:2931,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,文章を設定済みの ElevenLabs、MiniMax、Qwen または Google Gemini に送信します。利用可否は設定によります。
-candidate:app/account-privacy.mjs:3:3025,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,音声を設定済みの Doubao、または iPhone の端末内 Apple 音声認識で処理します。端末内認識の音声は Apple に送信しません。
-candidate:app/account-privacy.mjs:3:3107,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,この機能を許可
-candidate:app/account-privacy.mjs:3:3124,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,今は許可しない
-candidate:app/account-privacy.mjs:3:3149,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,キャンセル
-candidate:app/account-privacy.mjs:3:3162,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,保存しました
-candidate:app/account-privacy.mjs:3:3179,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,保存できませんでした。再試行してください。
-candidate:app/account-privacy.mjs:3:3210,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,アカウント削除を申請
-candidate:app/account-privacy.mjs:3:3235,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,手動削除を申請します。30 日以内の対応を目標とし、新しい AI 処理は停止します。先に記録を保存してください。受付は削除完了を意味しません。
-candidate:app/account-privacy.mjs:3:3317,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,削除を申請
-candidate:app/account-privacy.mjs:3:3333,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,削除申請済み。対応目標日：
-candidate:app/account-privacy.mjs:3:3356,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,ログインして設定してください。
-candidate:app/account-privacy.mjs:3:3381,js-cjk-literal,app/account-privacy.mjs,3,,unknown,reviewable,,プライバシーポリシー
-candidate:app/account-privacy.mjs:25:205,js-attribute,app/account-privacy.mjs,25,role,unknown,reviewable,,status
+candidate:app/account-privacy.mjs:4:1329,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,隐私与账号
+candidate:app/account-privacy.mjs:4:1343,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,分别选择是否使用外部 AI。不同意也能阅读和导出。
+candidate:app/account-privacy.mjs:4:1381,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,AI 阅读
+candidate:app/account-privacy.mjs:4:1396,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,语音生成
+candidate:app/account-privacy.mjs:4:1417,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,语音识别
+candidate:app/account-privacy.mjs:4:1440,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,相关原文和问题发送给配置的阅读模型，目前为 DeepSeek。私人笔记仅在你主动提交时发送。PDF 识别将选定页图像发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。
+candidate:app/account-privacy.mjs:4:1574,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,文本发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 语音服务；能否使用取决于当前配置。
+candidate:app/account-privacy.mjs:4:1663,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,音频发送给配置的豆包识别；iPhone 的 Apple 识别仅在设备上处理，不向 Apple 发送音频。
+candidate:app/account-privacy.mjs:4:1724,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,允许此功能
+candidate:app/account-privacy.mjs:4:1739,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,暂不允许
+candidate:app/account-privacy.mjs:4:1761,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,取消
+candidate:app/account-privacy.mjs:4:1771,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,已保存
+candidate:app/account-privacy.mjs:4:1785,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,未能保存，请重试。
+candidate:app/account-privacy.mjs:4:1804,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,申请删除账号
+candidate:app/account-privacy.mjs:4:1825,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,这会提交人工删除申请，目标在 30 天内处理。新的 AI 任务将停止。请先导出记录。收到申请回执不代表数据已删除。
+candidate:app/account-privacy.mjs:4:1893,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,提交删除申请
+candidate:app/account-privacy.mjs:4:1910,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,已申请删除，目标完成日期：
+candidate:app/account-privacy.mjs:4:1933,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,登录后可管理隐私。
+candidate:app/account-privacy.mjs:4:1952,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,隐私政策
+candidate:app/account-privacy.mjs:4:1977,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,隱私與帳號
+candidate:app/account-privacy.mjs:4:1991,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,分別選擇是否使用外部 AI。不同意也能閱讀和匯出。
+candidate:app/account-privacy.mjs:4:2029,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,AI 閱讀
+candidate:app/account-privacy.mjs:4:2044,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,語音生成
+candidate:app/account-privacy.mjs:4:2065,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,語音辨識
+candidate:app/account-privacy.mjs:4:2088,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,相關原文和問題傳送給設定的閱讀模型，目前為 DeepSeek。私人筆記僅在你主動提交時傳送。PDF 辨識將選定頁面影像傳送給 PaddleOCR。自動封面將書名和作者傳送給豆包 Seedream；請求插圖會將你提供的場景提示傳送給該服務。
+candidate:app/account-privacy.mjs:4:2223,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,文字傳送給設定的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 語音服務；能否使用取決於目前設定。
+candidate:app/account-privacy.mjs:4:2312,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,音訊傳送給設定的豆包辨識；iPhone 的 Apple 辨識僅在裝置上處理，不向 Apple 傳送音訊。
+candidate:app/account-privacy.mjs:4:2373,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,允許此功能
+candidate:app/account-privacy.mjs:4:2388,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,暫不允許
+candidate:app/account-privacy.mjs:4:2410,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,取消
+candidate:app/account-privacy.mjs:4:2420,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,已儲存
+candidate:app/account-privacy.mjs:4:2434,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,無法儲存，請重試。
+candidate:app/account-privacy.mjs:4:2453,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,申請刪除帳號
+candidate:app/account-privacy.mjs:4:2474,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,這會提交人工刪除申請，目標在 30 天內處理。新的 AI 工作將停止。請先匯出紀錄。收到申請回執不代表資料已刪除。
+candidate:app/account-privacy.mjs:4:2542,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,提交刪除申請
+candidate:app/account-privacy.mjs:4:2559,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,已申請刪除，目標完成日期：
+candidate:app/account-privacy.mjs:4:2582,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,登入後可管理隱私。
+candidate:app/account-privacy.mjs:4:2601,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,隱私政策
+candidate:app/account-privacy.mjs:4:2619,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,プライバシーとアカウント
+candidate:app/account-privacy.mjs:4:2640,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,外部 AI の機能ごとに選べます。同意しなくても読書とエクスポートは利用できます。
+candidate:app/account-privacy.mjs:4:2694,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,AI 読書
+candidate:app/account-privacy.mjs:4:2709,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,音声生成
+candidate:app/account-privacy.mjs:4:2730,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,音声認識
+candidate:app/account-privacy.mjs:4:2753,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,関連する本文と質問を設定済みモデル（現在は DeepSeek）に送信します。個人ノートは自分で送信した場合のみ対象です。PDF 認識は選択したページ画像を PaddleOCR に送信します。自動表紙では書名と著者を Doubao Seedream に送り、依頼したイラストでは指定した場面のプロンプトを同サービスに送ります。
+candidate:app/account-privacy.mjs:4:2931,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,文章を設定済みの ElevenLabs、MiniMax、Qwen または Google Gemini に送信します。利用可否は設定によります。
+candidate:app/account-privacy.mjs:4:3025,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,音声を設定済みの Doubao、または iPhone の端末内 Apple 音声認識で処理します。端末内認識の音声は Apple に送信しません。
+candidate:app/account-privacy.mjs:4:3107,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,この機能を許可
+candidate:app/account-privacy.mjs:4:3124,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,今は許可しない
+candidate:app/account-privacy.mjs:4:3149,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,キャンセル
+candidate:app/account-privacy.mjs:4:3162,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,保存しました
+candidate:app/account-privacy.mjs:4:3179,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,保存できませんでした。再試行してください。
+candidate:app/account-privacy.mjs:4:3210,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,アカウント削除を申請
+candidate:app/account-privacy.mjs:4:3235,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,手動削除を申請します。30 日以内の対応を目標とし、新しい AI 処理は停止します。先に記録を保存してください。受付は削除完了を意味しません。
+candidate:app/account-privacy.mjs:4:3317,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,削除を申請
+candidate:app/account-privacy.mjs:4:3333,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,削除申請済み。対応目標日：
+candidate:app/account-privacy.mjs:4:3356,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,ログインして設定してください。
+candidate:app/account-privacy.mjs:4:3381,js-cjk-literal,app/account-privacy.mjs,4,,unknown,reviewable,,プライバシーポリシー
+candidate:app/account-privacy.mjs:26:205,js-attribute,app/account-privacy.mjs,26,role,unknown,reviewable,,status
 candidate:app/account-tools.mjs:6:18,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,导出
 candidate:app/account-tools.mjs:6:32,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,导出此账号的书籍、笔记、译文、对话和阅读记录。包含此浏览器已保存的草稿，其他设备的数据需在原设备导出。
 candidate:app/account-tools.mjs:6:95,js-cjk-literal,app/account-tools.mjs,6,,unknown,reviewable,,导出设置
@@ -5492,10 +5492,10 @@ candidate:app/reader-annotations.mjs:32:444,js-dom-literal,app/reader-annotation
 candidate:app/reader-annotations.mjs:32:465,js-dom-literal,app/reader-annotations.mjs,32,textContent,unknown,reviewable,,›
 candidate:app/reader-annotations.mjs:34:79,js-attribute,app/reader-annotations.mjs,34,role,unknown,reviewable,,status
 candidate:app/reader-annotations.mjs:34:121,js-attribute,app/reader-annotations.mjs,34,aria-live,unknown,reviewable,,polite
-candidate:app/reader-api.mjs:28:96,js-cjk-literal,app/reader-api.mjs,28,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:app/reader-api.mjs:38:148,js-cjk-literal,app/reader-api.mjs,38,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:app/reader-api.mjs:39:75,js-cjk-literal,app/reader-api.mjs,39,,unknown,reviewable,,阅读点数请求格式不正确。
-candidate:app/reader-api.mjs:47:490,js-cjk-literal,app/reader-api.mjs,47,,unknown,reviewable,,正文已更新或传输中断，请重新载入。
+candidate:app/reader-api.mjs:31:96,js-cjk-literal,app/reader-api.mjs,31,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:app/reader-api.mjs:41:148,js-cjk-literal,app/reader-api.mjs,41,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:app/reader-api.mjs:42:75,js-cjk-literal,app/reader-api.mjs,42,,unknown,reviewable,,阅读点数请求格式不正确。
+candidate:app/reader-api.mjs:50:490,js-cjk-literal,app/reader-api.mjs,50,,unknown,reviewable,,正文已更新或传输中断，请重新载入。
 candidate:app/reader-atmosphere.js:22:152,js-attribute,app/reader-atmosphere.js,22,aria-labelledby,unknown,protected,identifier,atmosphere-title
 candidate:app/reader-atmosphere.js:23:18,js-dom-literal,app/reader-atmosphere.js,23,innerHTML,unknown,protected,path+quotation,"
   <div class=""atmosphere-shell"">
@@ -5549,7 +5549,7 @@ candidate:app/reader-chat-workspace.mjs:58:55,js-attribute,app/reader-chat-works
 candidate:app/reader-chat-workspace.mjs:59:54,js-attribute,app/reader-chat-workspace.mjs,59,aria-modal,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
-candidate:app/reader-conversation.mjs:48:60,js-cjk-literal,app/reader-conversation.mjs,48,,unknown,reviewable,,对话暂时无法载入，请重试。
+candidate:app/reader-conversation.mjs:49:60,js-cjk-literal,app/reader-conversation.mjs,49,,unknown,reviewable,,对话暂时无法载入，请重试。
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "
 candidate:app/reader-navigation.mjs:17:191,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"第 "
 candidate:app/reader-navigation.mjs:17:211,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,," 章"
@@ -5568,7 +5568,7 @@ candidate:app/reader-navigation.mjs:151:68,js-attribute,app/reader-navigation.mj
 candidate:app/reader-navigation.mjs:162:586,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
 candidate:app/reader-page-surface.mjs:50:128,js-attribute,app/reader-page-surface.mjs,50,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-page-surface.mjs:87:118,js-attribute,app/reader-page-surface.mjs,87,aria-controls,unknown,protected,identifier,chapter-text
-candidate:app/reader-reading-guide.mjs:51:145,js-attribute,app/reader-reading-guide.mjs,51,role,unknown,reviewable,,status
+candidate:app/reader-reading-guide.mjs:52:196,js-attribute,app/reader-reading-guide.mjs,52,role,unknown,reviewable,,status
 candidate:app/reader-return.mjs:44:124,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用参数重复，请从 Agent 重新打开引用。
 candidate:app/reader-return.mjs:44:257,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的来源版本与当前书籍不同，请让 Agent 重新读取当前目录后打开引用。
 candidate:app/reader-return.mjs:44:359,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的文本层无效，请从 Agent 重新打开引用。
@@ -6975,109 +6975,109 @@ candidate:server/library-service.mjs:300:58,js-cjk-literal,server/library-servic
 candidate:server/library-service.mjs:303:51,js-cjk-literal,server/library-service.mjs,303,,unknown,reviewable,,书架最多支持排列 1000 本书，请先导出整理
 candidate:server/library-service.mjs:311:54,js-cjk-literal,server/library-service.mjs,311,,unknown,reviewable,,找不到这本书
 candidate:server/library-service.mjs:314:87,js-cjk-literal,server/library-service.mjs,314,,unknown,reviewable,,已移除的书较多，请先导出整理
-candidate:server/library-service.mjs:342:35,js-cjk-literal,server/library-service.mjs,342,,unknown,reviewable,,这本书没有原文件封面
-candidate:server/library-service.mjs:349:138,js-cjk-literal,server/library-service.mjs,349,,unknown,reviewable,,封面正在准备，请稍后再看
-candidate:server/library-service.mjs:360:33,js-cjk-literal,server/library-service.mjs,360,,unknown,reviewable,,封面正在准备，请稍后再看
-candidate:server/library-service.mjs:364:108,js-cjk-literal,server/library-service.mjs,364,,unknown,reviewable,,封面任务已变化，请稍后再看
-candidate:server/library-service.mjs:370:20,js-cjk-literal,server/library-service.mjs,370,,unknown,reviewable,,封面暂时未能生成，原文可以继续阅读
-candidate:server/library-service.mjs:376:94,js-cjk-literal,server/library-service.mjs,376,,unknown,reviewable,,这本书没有原文件封面
-candidate:server/library-service.mjs:377:82,js-cjk-literal,server/library-service.mjs,377,,unknown,reviewable,,找不到原文件封面
-candidate:server/library-service.mjs:385:142,js-cjk-literal,server/library-service.mjs,385,,unknown,reviewable,,找不到原文件封面
-candidate:server/library-service.mjs:386:55,js-cjk-literal,server/library-service.mjs,386,,unknown,reviewable,,找不到原文件封面
-candidate:server/library-service.mjs:388:73,js-cjk-literal,server/library-service.mjs,388,,unknown,reviewable,,原文件校验失败，请重新上传
-candidate:server/library-service.mjs:402:94,js-cjk-literal,server/library-service.mjs,402,,unknown,reviewable,,原件摘要无效
-candidate:server/library-service.mjs:411:62,js-cjk-literal,server/library-service.mjs,411,,unknown,reviewable,,重复书籍处理方式无效
-candidate:server/library-service.mjs:412:176,js-cjk-literal,server/library-service.mjs,412,,unknown,reviewable,,新副本需要稳定的操作标识
-candidate:server/library-service.mjs:416:60,js-cjk-literal,server/library-service.mjs,416,,unknown,reviewable,,已保存的原文版本与此文件不一致，未覆盖书籍或记录
-candidate:server/library-service.mjs:424:64,js-cjk-literal,server/library-service.mjs,424,,unknown,reviewable,,此操作标识已用于另一份原件
-candidate:server/library-service.mjs:436:158,js-cjk-literal,server/library-service.mjs,436,,unknown,reviewable,,书架版本已超过可保存范围
-candidate:server/library-service.mjs:449:139,js-cjk-literal,server/library-service.mjs,449,,unknown,reviewable,,找不到来源段落
-candidate:server/library-service.mjs:455:99,js-cjk-literal,server/library-service.mjs,455,,unknown,reviewable,,请在自己的来源文件中校对，公版目录不会被修改
-candidate:server/library-service.mjs:460:103,js-cjk-literal,server/library-service.mjs,460,,unknown,reviewable,,共享目录不可校对，请使用自己的原件
-candidate:server/library-service.mjs:461:69,js-cjk-literal,server/library-service.mjs,461,,unknown,reviewable,,原文版本已变化，请重新读取后校对
-candidate:server/library-service.mjs:463:204,js-cjk-literal,server/library-service.mjs,463,,unknown,reviewable,,PDF 原件无法核对，请检查是否损坏或加密
-candidate:server/library-service.mjs:471:171,js-cjk-literal,server/library-service.mjs,471,,unknown,reviewable,,修订版本标识冲突，原书已保留
-candidate:server/library-service.mjs:480:174,js-cjk-literal,server/library-service.mjs,480,,unknown,reviewable,,请选择当前修订中的来源段落
-candidate:server/library-service.mjs:481:159,js-cjk-literal,server/library-service.mjs,481,,unknown,reviewable,,找不到待确认的私人记录
-candidate:server/library-service.mjs:482:88,js-cjk-literal,server/library-service.mjs,482,,unknown,reviewable,,这条记录已确认到另一段，请重新读取
-candidate:server/library-service.mjs:484:26,js-cjk-literal,server/library-service.mjs,484,,unknown,reviewable,,此记录标识已在当前修订使用，原话和待确认记录均保留
-candidate:server/library-service.mjs:489:99,js-cjk-literal,server/library-service.mjs,489,,unknown,reviewable,,公版书请使用书籍出处查看底本
-candidate:server/library-service.mjs:490:82,js-cjk-literal,server/library-service.mjs,490,,unknown,reviewable,,原文件信息不完整，请保留提取原文并重新上传原文件
-candidate:server/library-service.mjs:492:298,js-cjk-literal,server/library-service.mjs,492,,unknown,reviewable,,原文件不完整，请重新上传
-candidate:server/library-service.mjs:493:121,js-cjk-literal,server/library-service.mjs,493,,unknown,reviewable,,此书房没有原文件。JSON 备份只包含提取文字与记录；重新上传同一原文件即可补回。
-candidate:server/library-service.mjs:497:83,js-cjk-literal,server/library-service.mjs,497,,unknown,reviewable,,原文件校验失败，未提供损坏的文件，请重新上传
-candidate:server/library-service.mjs:500:167,js-cjk-literal,server/library-service.mjs,500,,unknown,reviewable,,本机原件使用直接下载
-candidate:server/library-service.mjs:502:73,js-cjk-literal,server/library-service.mjs,502,,unknown,reviewable,,找不到这本书
-candidate:server/library-service.mjs:502:198,js-cjk-literal,server/library-service.mjs,502,,unknown,reviewable,,原文件分段位置无效
-candidate:server/library-service.mjs:504:26,js-cjk-literal,server/library-service.mjs,504,,unknown,reviewable,,找不到这本书
-candidate:server/library-service.mjs:505:87,js-cjk-literal,server/library-service.mjs,505,,unknown,reviewable,,原文件版本无法核对，请重新打开书籍
-candidate:server/library-service.mjs:508:130,js-cjk-literal,server/library-service.mjs,508,,unknown,reviewable,,原文件分段超出范围
-candidate:server/library-service.mjs:508:264,js-cjk-literal,server/library-service.mjs,508,,unknown,reviewable,,原文件分段不完整
-candidate:server/library-service.mjs:511:115,js-cjk-literal,server/library-service.mjs,511,,unknown,reviewable,,大原件请在阅读页使用“下载原文件校对”，分块校验后下载
-candidate:server/library-service.mjs:548:119,js-cjk-literal,server/library-service.mjs,548,,unknown,reviewable,,阅读记录已超过云端单书容量，请保留导出备份并在本机继续
-candidate:server/library-service.mjs:551:310,js-cjk-literal,server/library-service.mjs,551,,unknown,reviewable,,阅读时段较多，请保留导出备份
-candidate:server/library-service.mjs:555:311,js-cjk-literal,server/library-service.mjs,555,,unknown,reviewable,,阅读标记标识冲突，原标记已保留
-candidate:server/library-service.mjs:555:397,js-cjk-literal,server/library-service.mjs,555,,unknown,reviewable,,阅读标记较多，请保留导出备份
-candidate:server/library-service.mjs:602:101,js-cjk-literal,server/library-service.mjs,602,,unknown,reviewable,,记录来源不正确
-candidate:server/library-service.mjs:612:158,js-cjk-literal,server/library-service.mjs,612,,unknown,reviewable,,高亮请求格式不正确
-candidate:server/library-service.mjs:614:37,js-cjk-literal,server/library-service.mjs,614,,unknown,reviewable,,所选文字不属于这本书
-candidate:server/library-service.mjs:615:75,js-cjk-literal,server/library-service.mjs,615,,unknown,reviewable,,Agent 授权无效或范围不足
-candidate:server/library-service.mjs:622:70,js-cjk-literal,server/library-service.mjs,622,,unknown,reviewable,,高亮标识冲突，原记录已保留
-candidate:server/library-service.mjs:629:171,js-cjk-literal,server/library-service.mjs,629,,unknown,reviewable,,找不到这条高亮
-candidate:server/library-service.mjs:639:369,js-cjk-literal,server/library-service.mjs,639,,unknown,reviewable,,记录无法对应当前原文
-candidate:server/library-service.mjs:641:99,js-cjk-literal,server/library-service.mjs,641,,unknown,reviewable,,记录来源不正确
-candidate:server/library-service.mjs:644:191,js-cjk-literal,server/library-service.mjs,644,,unknown,reviewable,,记录标识冲突
-candidate:server/library-service.mjs:644:275,js-cjk-literal,server/library-service.mjs,644,,unknown,reviewable,,请先导出记录
-candidate:server/library-service.mjs:648:120,js-cjk-literal,server/library-service.mjs,648,,unknown,reviewable,,找不到自己的这条记录
-candidate:server/library-service.mjs:650:82,js-cjk-literal,server/library-service.mjs,650,,unknown,reviewable,,找不到自己的这条记录
-candidate:server/library-service.mjs:656:96,js-cjk-literal,server/library-service.mjs,656,,unknown,reviewable,,阅读位置的原文版本已更新，现有位置仍保留
-candidate:server/library-service.mjs:657:164,js-cjk-literal,server/library-service.mjs,657,,unknown,reviewable,,阅读活动时间不正确
-candidate:server/library-service.mjs:658:194,js-cjk-literal,server/library-service.mjs,658,,unknown,reviewable,,阅读位置无法对应原文
-candidate:server/library-service.mjs:659:85,js-cjk-literal,server/library-service.mjs,659,,unknown,reviewable,,阅读设置不正确
-candidate:server/library-service.mjs:660:113,js-cjk-literal,server/library-service.mjs,660,,unknown,reviewable,,阅读位置版本不正确
-candidate:server/library-service.mjs:663:230,js-cjk-literal,server/library-service.mjs,663,,unknown,reviewable,,阅读位置已在另一处更新，请选择从哪里继续
-candidate:server/library-service.mjs:669:23,js-cjk-literal,server/library-service.mjs,669,,unknown,reviewable,,找不到当前段落
-candidate:server/library-service.mjs:675:31,js-cjk-literal,server/library-service.mjs,675,,unknown,reviewable,,翻译服务尚未配置，原文仍可继续阅读
-candidate:server/library-service.mjs:678:97,js-cjk-literal,server/library-service.mjs,678,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
-candidate:server/library-service.mjs:680:144,js-cjk-literal,server/library-service.mjs,680,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
-candidate:server/library-service.mjs:681:173,js-cjk-literal,server/library-service.mjs,681,,unknown,reviewable,,这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。
-candidate:server/library-service.mjs:681:254,js-cjk-literal,server/library-service.mjs,681,,unknown,reviewable,,这一段正在翻译，请稍后查看
-candidate:server/library-service.mjs:681:317,js-cjk-literal,server/library-service.mjs,681,,unknown,reviewable,,翻译服务正在处理其他段落，请稍后再试
-candidate:server/library-service.mjs:686:126,js-cjk-literal,server/library-service.mjs,686,,unknown,reviewable,,本次翻译已取消或过期，未保存结果
-candidate:server/library-service.mjs:698:139,js-cjk-literal,server/library-service.mjs,698,,unknown,reviewable,,翻译结果不完整，请重试；原文已保留
-candidate:server/library-service.mjs:727:164,js-cjk-literal,server/library-service.mjs,727,,unknown,reviewable,,请先撤回不再使用的授权
-candidate:server/library-service.mjs:732:139,js-cjk-literal,server/library-service.mjs,732,,unknown,reviewable,,请选择授权范围
-candidate:server/library-service.mjs:736:239,js-cjk-literal,server/library-service.mjs,736,,unknown,reviewable,,请选择授权范围
-candidate:server/library-service.mjs:739:269,js-cjk-literal,server/library-service.mjs,739,,unknown,reviewable,,请选择授权范围
-candidate:server/library-service.mjs:744:324,js-cjk-literal,server/library-service.mjs,744,,unknown,reviewable,,Agent 授权无效或范围不足
-candidate:server/library-service.mjs:747:144,js-cjk-literal,server/library-service.mjs,747,,unknown,reviewable,,Agent 授权无效或范围不足
-candidate:server/library-service.mjs:766:146,js-cjk-literal,server/library-service.mjs,766,,unknown,reviewable,,找不到这条授权
-candidate:server/library-service.mjs:784:66,js-cjk-literal,server/library-service.mjs,784,,unknown,reviewable,,账号导出最多容纳 1000 本书，请在本机分批导出。
-candidate:server/library-service.mjs:784:95,js-cjk-literal,server/library-service.mjs,784,,unknown,reviewable,,单份备份最多容纳100本书，请在本机按书整理后导出。
-candidate:server/library-service.mjs:794:139,js-cjk-literal,server/library-service.mjs,794,,unknown,reviewable,,原文件与恢复的书籍版本不符
-candidate:server/library-service.mjs:802:183,js-cjk-literal,server/library-service.mjs,802,,unknown,reviewable,,备份分段范围不正确。
-candidate:server/library-service.mjs:807:46,js-cjk-literal,server/library-service.mjs,807,,unknown,reviewable,,这本书的备份过大，请在本机导出。
-candidate:server/library-service.mjs:808:45,js-cjk-literal,server/library-service.mjs,808,,unknown,reviewable,,这本书刚刚有新记录，请重试导出。
-candidate:server/library-service.mjs:809:40,js-cjk-literal,server/library-service.mjs,809,,unknown,reviewable,,备份分段范围不正确。
-candidate:server/library-service.mjs:817:226,js-cjk-literal,server/library-service.mjs,817,,unknown,reviewable,,备份中的书架超过 1000 本，请在本机整理后恢复
-candidate:server/library-service.mjs:819:460,js-cjk-literal,server/library-service.mjs,819,,unknown,reviewable,,书籍格式不完整
-candidate:server/library-service.mjs:820:84,js-cjk-literal,server/library-service.mjs,820,,unknown,reviewable,,这本备份的文字量超过云端限制，请在本机恢复
-candidate:server/library-service.mjs:821:283,js-cjk-literal,server/library-service.mjs,821,,unknown,reviewable,,备份的原文版本与书房已有内容冲突，未覆盖原书或记录
-candidate:server/library-service.mjs:822:330,js-cjk-literal,server/library-service.mjs,822,,unknown,reviewable,,原文锚点不完整
-candidate:server/library-service.mjs:823:309,js-cjk-literal,server/library-service.mjs,823,,unknown,reviewable,,个人记录无法对应原文
-candidate:server/library-service.mjs:824:116,js-cjk-literal,server/library-service.mjs,824,,unknown,reviewable,,阅读位置无法恢复
-candidate:server/library-service.mjs:843:112,js-cjk-literal,server/library-service.mjs,843,,unknown,reviewable,,书架正在另一处更新，请刷新后重新恢复
-candidate:server/library-service.mjs:852:101,js-cjk-literal,server/library-service.mjs,852,,unknown,reviewable,,请选择一份 20 MB 以内的单书阅读包
-candidate:server/library-service.mjs:854:232,js-cjk-literal,server/library-service.mjs,854,,unknown,reviewable,,赠书阅读包不能包含个人记录
-candidate:server/library-service.mjs:855:57,js-cjk-literal,server/library-service.mjs,855,,unknown,reviewable,,赠书阅读包不能包含账户阅读习惯
-candidate:server/library-service.mjs:856:31,js-cjk-literal,server/library-service.mjs,856,,unknown,reviewable,,这份阅读包的原文与译文合计超过云端阅读容量，请下载后在本机接收
-candidate:server/library-service.mjs:862:124,js-cjk-literal,server/library-service.mjs,862,,unknown,reviewable,,阅读包的原文或译文超过云端单份容量，请在本机接收
-candidate:server/library-service.mjs:865:69,js-cjk-literal,server/library-service.mjs,865,,unknown,reviewable,,译文已超过云端单份容量，已有记录已保留
-candidate:server/library-service.mjs:872:91,js-cjk-literal,server/library-service.mjs,872,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
-candidate:server/library-service.mjs:877:104,js-cjk-literal,server/library-service.mjs,877,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
-candidate:server/library-service.mjs:891:46,js-cjk-literal,server/library-service.mjs,891,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
-candidate:server/library-service.mjs:892:92,js-cjk-literal,server/library-service.mjs,892,,unknown,reviewable,,另一封赠书尚未收好，请先重试原来的赠书链接
-candidate:server/library-service.mjs:899:89,js-cjk-literal,server/library-service.mjs,899,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
+candidate:server/library-service.mjs:343:35,js-cjk-literal,server/library-service.mjs,343,,unknown,reviewable,,这本书没有原文件封面
+candidate:server/library-service.mjs:350:138,js-cjk-literal,server/library-service.mjs,350,,unknown,reviewable,,封面正在准备，请稍后再看
+candidate:server/library-service.mjs:361:33,js-cjk-literal,server/library-service.mjs,361,,unknown,reviewable,,封面正在准备，请稍后再看
+candidate:server/library-service.mjs:365:108,js-cjk-literal,server/library-service.mjs,365,,unknown,reviewable,,封面任务已变化，请稍后再看
+candidate:server/library-service.mjs:371:20,js-cjk-literal,server/library-service.mjs,371,,unknown,reviewable,,封面暂时未能生成，原文可以继续阅读
+candidate:server/library-service.mjs:377:94,js-cjk-literal,server/library-service.mjs,377,,unknown,reviewable,,这本书没有原文件封面
+candidate:server/library-service.mjs:378:82,js-cjk-literal,server/library-service.mjs,378,,unknown,reviewable,,找不到原文件封面
+candidate:server/library-service.mjs:386:142,js-cjk-literal,server/library-service.mjs,386,,unknown,reviewable,,找不到原文件封面
+candidate:server/library-service.mjs:387:55,js-cjk-literal,server/library-service.mjs,387,,unknown,reviewable,,找不到原文件封面
+candidate:server/library-service.mjs:389:73,js-cjk-literal,server/library-service.mjs,389,,unknown,reviewable,,原文件校验失败，请重新上传
+candidate:server/library-service.mjs:403:94,js-cjk-literal,server/library-service.mjs,403,,unknown,reviewable,,原件摘要无效
+candidate:server/library-service.mjs:412:62,js-cjk-literal,server/library-service.mjs,412,,unknown,reviewable,,重复书籍处理方式无效
+candidate:server/library-service.mjs:413:176,js-cjk-literal,server/library-service.mjs,413,,unknown,reviewable,,新副本需要稳定的操作标识
+candidate:server/library-service.mjs:417:60,js-cjk-literal,server/library-service.mjs,417,,unknown,reviewable,,已保存的原文版本与此文件不一致，未覆盖书籍或记录
+candidate:server/library-service.mjs:425:64,js-cjk-literal,server/library-service.mjs,425,,unknown,reviewable,,此操作标识已用于另一份原件
+candidate:server/library-service.mjs:437:158,js-cjk-literal,server/library-service.mjs,437,,unknown,reviewable,,书架版本已超过可保存范围
+candidate:server/library-service.mjs:450:139,js-cjk-literal,server/library-service.mjs,450,,unknown,reviewable,,找不到来源段落
+candidate:server/library-service.mjs:456:99,js-cjk-literal,server/library-service.mjs,456,,unknown,reviewable,,请在自己的来源文件中校对，公版目录不会被修改
+candidate:server/library-service.mjs:461:103,js-cjk-literal,server/library-service.mjs,461,,unknown,reviewable,,共享目录不可校对，请使用自己的原件
+candidate:server/library-service.mjs:462:69,js-cjk-literal,server/library-service.mjs,462,,unknown,reviewable,,原文版本已变化，请重新读取后校对
+candidate:server/library-service.mjs:464:204,js-cjk-literal,server/library-service.mjs,464,,unknown,reviewable,,PDF 原件无法核对，请检查是否损坏或加密
+candidate:server/library-service.mjs:472:171,js-cjk-literal,server/library-service.mjs,472,,unknown,reviewable,,修订版本标识冲突，原书已保留
+candidate:server/library-service.mjs:481:174,js-cjk-literal,server/library-service.mjs,481,,unknown,reviewable,,请选择当前修订中的来源段落
+candidate:server/library-service.mjs:482:159,js-cjk-literal,server/library-service.mjs,482,,unknown,reviewable,,找不到待确认的私人记录
+candidate:server/library-service.mjs:483:88,js-cjk-literal,server/library-service.mjs,483,,unknown,reviewable,,这条记录已确认到另一段，请重新读取
+candidate:server/library-service.mjs:485:26,js-cjk-literal,server/library-service.mjs,485,,unknown,reviewable,,此记录标识已在当前修订使用，原话和待确认记录均保留
+candidate:server/library-service.mjs:490:99,js-cjk-literal,server/library-service.mjs,490,,unknown,reviewable,,公版书请使用书籍出处查看底本
+candidate:server/library-service.mjs:491:82,js-cjk-literal,server/library-service.mjs,491,,unknown,reviewable,,原文件信息不完整，请保留提取原文并重新上传原文件
+candidate:server/library-service.mjs:493:298,js-cjk-literal,server/library-service.mjs,493,,unknown,reviewable,,原文件不完整，请重新上传
+candidate:server/library-service.mjs:494:121,js-cjk-literal,server/library-service.mjs,494,,unknown,reviewable,,此书房没有原文件。JSON 备份只包含提取文字与记录；重新上传同一原文件即可补回。
+candidate:server/library-service.mjs:498:83,js-cjk-literal,server/library-service.mjs,498,,unknown,reviewable,,原文件校验失败，未提供损坏的文件，请重新上传
+candidate:server/library-service.mjs:501:167,js-cjk-literal,server/library-service.mjs,501,,unknown,reviewable,,本机原件使用直接下载
+candidate:server/library-service.mjs:503:73,js-cjk-literal,server/library-service.mjs,503,,unknown,reviewable,,找不到这本书
+candidate:server/library-service.mjs:503:198,js-cjk-literal,server/library-service.mjs,503,,unknown,reviewable,,原文件分段位置无效
+candidate:server/library-service.mjs:505:26,js-cjk-literal,server/library-service.mjs,505,,unknown,reviewable,,找不到这本书
+candidate:server/library-service.mjs:506:87,js-cjk-literal,server/library-service.mjs,506,,unknown,reviewable,,原文件版本无法核对，请重新打开书籍
+candidate:server/library-service.mjs:509:130,js-cjk-literal,server/library-service.mjs,509,,unknown,reviewable,,原文件分段超出范围
+candidate:server/library-service.mjs:509:264,js-cjk-literal,server/library-service.mjs,509,,unknown,reviewable,,原文件分段不完整
+candidate:server/library-service.mjs:512:115,js-cjk-literal,server/library-service.mjs,512,,unknown,reviewable,,大原件请在阅读页使用“下载原文件校对”，分块校验后下载
+candidate:server/library-service.mjs:549:119,js-cjk-literal,server/library-service.mjs,549,,unknown,reviewable,,阅读记录已超过云端单书容量，请保留导出备份并在本机继续
+candidate:server/library-service.mjs:552:310,js-cjk-literal,server/library-service.mjs,552,,unknown,reviewable,,阅读时段较多，请保留导出备份
+candidate:server/library-service.mjs:556:311,js-cjk-literal,server/library-service.mjs,556,,unknown,reviewable,,阅读标记标识冲突，原标记已保留
+candidate:server/library-service.mjs:556:397,js-cjk-literal,server/library-service.mjs,556,,unknown,reviewable,,阅读标记较多，请保留导出备份
+candidate:server/library-service.mjs:603:101,js-cjk-literal,server/library-service.mjs,603,,unknown,reviewable,,记录来源不正确
+candidate:server/library-service.mjs:613:158,js-cjk-literal,server/library-service.mjs,613,,unknown,reviewable,,高亮请求格式不正确
+candidate:server/library-service.mjs:615:37,js-cjk-literal,server/library-service.mjs,615,,unknown,reviewable,,所选文字不属于这本书
+candidate:server/library-service.mjs:616:75,js-cjk-literal,server/library-service.mjs,616,,unknown,reviewable,,Agent 授权无效或范围不足
+candidate:server/library-service.mjs:623:70,js-cjk-literal,server/library-service.mjs,623,,unknown,reviewable,,高亮标识冲突，原记录已保留
+candidate:server/library-service.mjs:630:171,js-cjk-literal,server/library-service.mjs,630,,unknown,reviewable,,找不到这条高亮
+candidate:server/library-service.mjs:640:369,js-cjk-literal,server/library-service.mjs,640,,unknown,reviewable,,记录无法对应当前原文
+candidate:server/library-service.mjs:642:99,js-cjk-literal,server/library-service.mjs,642,,unknown,reviewable,,记录来源不正确
+candidate:server/library-service.mjs:645:191,js-cjk-literal,server/library-service.mjs,645,,unknown,reviewable,,记录标识冲突
+candidate:server/library-service.mjs:645:275,js-cjk-literal,server/library-service.mjs,645,,unknown,reviewable,,请先导出记录
+candidate:server/library-service.mjs:649:120,js-cjk-literal,server/library-service.mjs,649,,unknown,reviewable,,找不到自己的这条记录
+candidate:server/library-service.mjs:651:82,js-cjk-literal,server/library-service.mjs,651,,unknown,reviewable,,找不到自己的这条记录
+candidate:server/library-service.mjs:657:96,js-cjk-literal,server/library-service.mjs,657,,unknown,reviewable,,阅读位置的原文版本已更新，现有位置仍保留
+candidate:server/library-service.mjs:658:164,js-cjk-literal,server/library-service.mjs,658,,unknown,reviewable,,阅读活动时间不正确
+candidate:server/library-service.mjs:659:194,js-cjk-literal,server/library-service.mjs,659,,unknown,reviewable,,阅读位置无法对应原文
+candidate:server/library-service.mjs:660:85,js-cjk-literal,server/library-service.mjs,660,,unknown,reviewable,,阅读设置不正确
+candidate:server/library-service.mjs:661:113,js-cjk-literal,server/library-service.mjs,661,,unknown,reviewable,,阅读位置版本不正确
+candidate:server/library-service.mjs:664:230,js-cjk-literal,server/library-service.mjs,664,,unknown,reviewable,,阅读位置已在另一处更新，请选择从哪里继续
+candidate:server/library-service.mjs:670:23,js-cjk-literal,server/library-service.mjs,670,,unknown,reviewable,,找不到当前段落
+candidate:server/library-service.mjs:676:31,js-cjk-literal,server/library-service.mjs,676,,unknown,reviewable,,翻译服务尚未配置，原文仍可继续阅读
+candidate:server/library-service.mjs:679:97,js-cjk-literal,server/library-service.mjs,679,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
+candidate:server/library-service.mjs:681:144,js-cjk-literal,server/library-service.mjs,681,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
+candidate:server/library-service.mjs:682:173,js-cjk-literal,server/library-service.mjs,682,,unknown,reviewable,,这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。
+candidate:server/library-service.mjs:682:254,js-cjk-literal,server/library-service.mjs,682,,unknown,reviewable,,这一段正在翻译，请稍后查看
+candidate:server/library-service.mjs:682:317,js-cjk-literal,server/library-service.mjs,682,,unknown,reviewable,,翻译服务正在处理其他段落，请稍后再试
+candidate:server/library-service.mjs:687:126,js-cjk-literal,server/library-service.mjs,687,,unknown,reviewable,,本次翻译已取消或过期，未保存结果
+candidate:server/library-service.mjs:699:139,js-cjk-literal,server/library-service.mjs,699,,unknown,reviewable,,翻译结果不完整，请重试；原文已保留
+candidate:server/library-service.mjs:728:164,js-cjk-literal,server/library-service.mjs,728,,unknown,reviewable,,请先撤回不再使用的授权
+candidate:server/library-service.mjs:733:139,js-cjk-literal,server/library-service.mjs,733,,unknown,reviewable,,请选择授权范围
+candidate:server/library-service.mjs:737:239,js-cjk-literal,server/library-service.mjs,737,,unknown,reviewable,,请选择授权范围
+candidate:server/library-service.mjs:740:269,js-cjk-literal,server/library-service.mjs,740,,unknown,reviewable,,请选择授权范围
+candidate:server/library-service.mjs:745:324,js-cjk-literal,server/library-service.mjs,745,,unknown,reviewable,,Agent 授权无效或范围不足
+candidate:server/library-service.mjs:748:144,js-cjk-literal,server/library-service.mjs,748,,unknown,reviewable,,Agent 授权无效或范围不足
+candidate:server/library-service.mjs:767:146,js-cjk-literal,server/library-service.mjs,767,,unknown,reviewable,,找不到这条授权
+candidate:server/library-service.mjs:785:66,js-cjk-literal,server/library-service.mjs,785,,unknown,reviewable,,账号导出最多容纳 1000 本书，请在本机分批导出。
+candidate:server/library-service.mjs:785:95,js-cjk-literal,server/library-service.mjs,785,,unknown,reviewable,,单份备份最多容纳100本书，请在本机按书整理后导出。
+candidate:server/library-service.mjs:795:139,js-cjk-literal,server/library-service.mjs,795,,unknown,reviewable,,原文件与恢复的书籍版本不符
+candidate:server/library-service.mjs:803:183,js-cjk-literal,server/library-service.mjs,803,,unknown,reviewable,,备份分段范围不正确。
+candidate:server/library-service.mjs:808:46,js-cjk-literal,server/library-service.mjs,808,,unknown,reviewable,,这本书的备份过大，请在本机导出。
+candidate:server/library-service.mjs:809:45,js-cjk-literal,server/library-service.mjs,809,,unknown,reviewable,,这本书刚刚有新记录，请重试导出。
+candidate:server/library-service.mjs:810:40,js-cjk-literal,server/library-service.mjs,810,,unknown,reviewable,,备份分段范围不正确。
+candidate:server/library-service.mjs:818:226,js-cjk-literal,server/library-service.mjs,818,,unknown,reviewable,,备份中的书架超过 1000 本，请在本机整理后恢复
+candidate:server/library-service.mjs:820:460,js-cjk-literal,server/library-service.mjs,820,,unknown,reviewable,,书籍格式不完整
+candidate:server/library-service.mjs:821:84,js-cjk-literal,server/library-service.mjs,821,,unknown,reviewable,,这本备份的文字量超过云端限制，请在本机恢复
+candidate:server/library-service.mjs:822:283,js-cjk-literal,server/library-service.mjs,822,,unknown,reviewable,,备份的原文版本与书房已有内容冲突，未覆盖原书或记录
+candidate:server/library-service.mjs:823:330,js-cjk-literal,server/library-service.mjs,823,,unknown,reviewable,,原文锚点不完整
+candidate:server/library-service.mjs:824:309,js-cjk-literal,server/library-service.mjs,824,,unknown,reviewable,,个人记录无法对应原文
+candidate:server/library-service.mjs:825:116,js-cjk-literal,server/library-service.mjs,825,,unknown,reviewable,,阅读位置无法恢复
+candidate:server/library-service.mjs:844:112,js-cjk-literal,server/library-service.mjs,844,,unknown,reviewable,,书架正在另一处更新，请刷新后重新恢复
+candidate:server/library-service.mjs:853:101,js-cjk-literal,server/library-service.mjs,853,,unknown,reviewable,,请选择一份 20 MB 以内的单书阅读包
+candidate:server/library-service.mjs:855:232,js-cjk-literal,server/library-service.mjs,855,,unknown,reviewable,,赠书阅读包不能包含个人记录
+candidate:server/library-service.mjs:856:57,js-cjk-literal,server/library-service.mjs,856,,unknown,reviewable,,赠书阅读包不能包含账户阅读习惯
+candidate:server/library-service.mjs:857:31,js-cjk-literal,server/library-service.mjs,857,,unknown,reviewable,,这份阅读包的原文与译文合计超过云端阅读容量，请下载后在本机接收
+candidate:server/library-service.mjs:863:124,js-cjk-literal,server/library-service.mjs,863,,unknown,reviewable,,阅读包的原文或译文超过云端单份容量，请在本机接收
+candidate:server/library-service.mjs:866:69,js-cjk-literal,server/library-service.mjs,866,,unknown,reviewable,,译文已超过云端单份容量，已有记录已保留
+candidate:server/library-service.mjs:873:91,js-cjk-literal,server/library-service.mjs,873,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
+candidate:server/library-service.mjs:878:104,js-cjk-literal,server/library-service.mjs,878,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
+candidate:server/library-service.mjs:892:46,js-cjk-literal,server/library-service.mjs,892,,unknown,reviewable,,书架已有同标识的另一版本，原书和记录已保留
+candidate:server/library-service.mjs:893:92,js-cjk-literal,server/library-service.mjs,893,,unknown,reviewable,,另一封赠书尚未收好，请先重试原来的赠书链接
+candidate:server/library-service.mjs:900:89,js-cjk-literal,server/library-service.mjs,900,,unknown,reviewable,,译文来源版本已变化，已有译文已保留
 candidate:server/listening-guide-content.mjs:6:31,js-cjk-literal,server/listening-guide-content.mjs,6,,unknown,reviewable,,这次导听的原文范围太长，请缩小范围；尚未开始生成。
 candidate:server/listening-guide-content.mjs:7:28,js-cjk-literal,server/listening-guide-content.mjs,7,,unknown,reviewable,,导听依据的原文已变化，请重新选择范围。
 candidate:server/listening-guide-content.mjs:13:73,js-cjk-literal,server/listening-guide-content.mjs,13,,unknown,reviewable,,请选择开篇导听、讲解或全书导览。
@@ -7443,109 +7443,109 @@ candidate:server/portal.mjs:152:16,js-cjk-literal,server/portal.mjs,152,,unknown
 candidate:server/portal.mjs:207:65,js-cjk-literal,server/portal.mjs,207,,unknown,reviewable,,不支持这个请求
 candidate:server/portal.mjs:209:69,js-cjk-literal,server/portal.mjs,209,,unknown,reviewable,,不支持这个请求
 candidate:server/portal.mjs:210:134,js-cjk-literal,server/portal.mjs,210,,unknown,reviewable,,找不到这个操作
-candidate:server/portal.mjs:290:58,js-cjk-literal,server/portal.mjs,290,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:300:61,js-cjk-literal,server/portal.mjs,300,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:307:70,js-cjk-literal,server/portal.mjs,307,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:308:59,js-cjk-literal,server/portal.mjs,308,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:311:54,js-cjk-literal,server/portal.mjs,311,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:312:85,js-cjk-literal,server/portal.mjs,312,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:313:148,js-cjk-literal,server/portal.mjs,313,,unknown,reviewable,,"请在 "
-candidate:server/portal.mjs:313:167,js-cjk-literal,server/portal.mjs,313,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
-candidate:server/portal.mjs:320:79,js-cjk-literal,server/portal.mjs,320,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:321:107,js-cjk-literal,server/portal.mjs,321,,unknown,reviewable,,登录地址已失效，请重新开始。
-candidate:server/portal.mjs:326:79,js-cjk-literal,server/portal.mjs,326,,unknown,reviewable,,这个登录入口尚未开放
-candidate:server/portal.mjs:330:68,js-cjk-literal,server/portal.mjs,330,,unknown,reviewable,,原生登录服务暂不可用。
-candidate:server/portal.mjs:350:40,js-cjk-literal,server/portal.mjs,350,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:351:134,js-cjk-literal,server/portal.mjs,351,,unknown,reviewable,,公版定位参数不正确
-candidate:server/portal.mjs:357:162,js-cjk-literal,server/portal.mjs,357,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
-candidate:server/portal.mjs:359:73,js-cjk-literal,server/portal.mjs,359,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:362:50,js-cjk-literal,server/portal.mjs,362,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:363:108,js-cjk-literal,server/portal.mjs,363,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
-candidate:server/portal.mjs:368:50,js-cjk-literal,server/portal.mjs,368,,unknown,reviewable,,请先登录自己的书房
-candidate:server/portal.mjs:369:82,js-cjk-literal,server/portal.mjs,369,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:373:25,js-cjk-literal,server/portal.mjs,373,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:377:25,js-cjk-literal,server/portal.mjs,377,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:386:40,js-cjk-literal,server/portal.mjs,386,,unknown,reviewable,,不支持这个图片操作
-candidate:server/portal.mjs:388:64,js-cjk-literal,server/portal.mjs,388,,unknown,reviewable,,账户已切换，请重新打开图片
-candidate:server/portal.mjs:393:40,js-cjk-literal,server/portal.mjs,393,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:408:23,js-cjk-literal,server/portal.mjs,408,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:413:27,js-cjk-literal,server/portal.mjs,413,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:414:108,js-cjk-literal,server/portal.mjs,414,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:415:59,js-cjk-literal,server/portal.mjs,415,,unknown,reviewable,,登录更新正在准备中，请稍后重试
-candidate:server/portal.mjs:417:30,js-cjk-literal,server/portal.mjs,417,,unknown,reviewable,,登录已失效，请重新进入
-candidate:server/portal.mjs:421:52,js-cjk-literal,server/portal.mjs,421,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:422:82,js-cjk-literal,server/portal.mjs,422,,unknown,reviewable,,请重新核对当前书房账户。
-candidate:server/portal.mjs:425:18,js-cjk-literal,server/portal.mjs,425,,unknown,reviewable,,找不到这个人物操作。
-candidate:server/portal.mjs:428:31,js-cjk-literal,server/portal.mjs,428,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:430:90,js-cjk-literal,server/portal.mjs,430,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:server/portal.mjs:431:23,js-cjk-literal,server/portal.mjs,431,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:440:60,js-cjk-literal,server/portal.mjs,440,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
-candidate:server/portal.mjs:444:63,js-cjk-literal,server/portal.mjs,444,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:448:66,js-cjk-literal,server/portal.mjs,448,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:452:64,js-cjk-literal,server/portal.mjs,452,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:457:27,js-cjk-literal,server/portal.mjs,457,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:459:41,js-cjk-literal,server/portal.mjs,459,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:460:61,js-cjk-literal,server/portal.mjs,460,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:474:27,js-cjk-literal,server/portal.mjs,474,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:476:94,js-cjk-literal,server/portal.mjs,476,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:479:41,js-cjk-literal,server/portal.mjs,479,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:480:61,js-cjk-literal,server/portal.mjs,480,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:485:27,js-cjk-literal,server/portal.mjs,485,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:487:41,js-cjk-literal,server/portal.mjs,487,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:488:61,js-cjk-literal,server/portal.mjs,488,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:497:40,js-cjk-literal,server/portal.mjs,497,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:498:27,js-cjk-literal,server/portal.mjs,498,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:499:61,js-cjk-literal,server/portal.mjs,499,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:505:40,js-cjk-literal,server/portal.mjs,505,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:506:27,js-cjk-literal,server/portal.mjs,506,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:515:27,js-cjk-literal,server/portal.mjs,515,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:516:61,js-cjk-literal,server/portal.mjs,516,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:520:95,js-cjk-literal,server/portal.mjs,520,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:523:30,js-cjk-literal,server/portal.mjs,523,,unknown,reviewable,,找不到这个连接
-candidate:server/portal.mjs:526:115,js-cjk-literal,server/portal.mjs,526,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:530:95,js-cjk-literal,server/portal.mjs,530,,unknown,reviewable,,这个登录方式正在准备中
-candidate:server/portal.mjs:534:146,js-cjk-literal,server/portal.mjs,534,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
-candidate:server/portal.mjs:535:146,js-cjk-literal,server/portal.mjs,535,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:537:151,js-cjk-literal,server/portal.mjs,537,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:541:80,js-cjk-literal,server/portal.mjs,541,,unknown,reviewable,,本机书房只在本机模式可用
-candidate:server/portal.mjs:548:50,js-cjk-literal,server/portal.mjs,548,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:549:82,js-cjk-literal,server/portal.mjs,549,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:557:51,js-cjk-literal,server/portal.mjs,557,,unknown,reviewable,,找不到这个本机对话操作
-candidate:server/portal.mjs:558:41,js-cjk-literal,server/portal.mjs,558,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:559:115,js-cjk-literal,server/portal.mjs,559,,unknown,reviewable,,本机对话需要流式连接
-candidate:server/portal.mjs:576:50,js-cjk-literal,server/portal.mjs,576,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:577:82,js-cjk-literal,server/portal.mjs,577,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:582:45,js-cjk-literal,server/portal.mjs,582,,unknown,reviewable,,找不到这个对话操作
-candidate:server/portal.mjs:583:41,js-cjk-literal,server/portal.mjs,583,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:619:27,js-cjk-literal,server/portal.mjs,619,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:620:149,js-cjk-literal,server/portal.mjs,620,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
-candidate:server/portal.mjs:621:35,js-cjk-literal,server/portal.mjs,621,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
-candidate:server/portal.mjs:632:446,js-cjk-literal,server/portal.mjs,632,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:634:45,js-cjk-literal,server/portal.mjs,634,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:639:48,js-cjk-literal,server/portal.mjs,639,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:640:92,js-cjk-literal,server/portal.mjs,640,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:644:27,js-cjk-literal,server/portal.mjs,644,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:644:222,js-cjk-literal,server/portal.mjs,644,,unknown,reviewable,,文件编码不正确
-candidate:server/portal.mjs:645:92,js-cjk-literal,server/portal.mjs,645,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:660:27,js-cjk-literal,server/portal.mjs,660,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:660:98,js-cjk-literal,server/portal.mjs,660,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:662:41,js-cjk-literal,server/portal.mjs,662,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:675:164,js-cjk-literal,server/portal.mjs,675,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
-candidate:server/portal.mjs:681:41,js-cjk-literal,server/portal.mjs,681,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:682:50,js-cjk-literal,server/portal.mjs,682,,unknown,reviewable,,请先登录以准备阅读前导
-candidate:server/portal.mjs:685:65,js-cjk-literal,server/portal.mjs,685,,unknown,reviewable,,阅读前导操作不正确
-candidate:server/portal.mjs:701:25,js-cjk-literal,server/portal.mjs,701,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:718:42,js-cjk-literal,server/portal.mjs,718,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:818:120,js-cjk-literal,server/portal.mjs,818,,unknown,reviewable,,本书尚未开启探索体验统计
-candidate:server/portal.mjs:819:175,js-cjk-literal,server/portal.mjs,819,,unknown,reviewable,,请选择这本书的记录包
-candidate:server/portal.mjs:820:99,js-cjk-literal,server/portal.mjs,820,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
-candidate:server/portal.mjs:827:43,js-cjk-literal,server/portal.mjs,827,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:832:430,js-cjk-literal,server/portal.mjs,832,,unknown,reviewable,,找不到这个工具
-candidate:server/portal.mjs:835:30,js-cjk-literal,server/portal.mjs,835,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
-candidate:server/portal.mjs:841:20,js-cjk-literal,server/portal.mjs,841,,unknown,reviewable,,不支持这个听读操作
-candidate:server/portal.mjs:850:86,js-cjk-literal,server/portal.mjs,850,,unknown,reviewable,,只保存用户明确提供的原话
-candidate:server/portal.mjs:851:18,js-cjk-literal,server/portal.mjs,851,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:853:16,js-cjk-literal,server/portal.mjs,853,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:291:58,js-cjk-literal,server/portal.mjs,291,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:301:61,js-cjk-literal,server/portal.mjs,301,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:308:70,js-cjk-literal,server/portal.mjs,308,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:309:59,js-cjk-literal,server/portal.mjs,309,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:312:54,js-cjk-literal,server/portal.mjs,312,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:313:85,js-cjk-literal,server/portal.mjs,313,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:314:148,js-cjk-literal,server/portal.mjs,314,,unknown,reviewable,,"请在 "
+candidate:server/portal.mjs:314:167,js-cjk-literal,server/portal.mjs,314,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
+candidate:server/portal.mjs:321:79,js-cjk-literal,server/portal.mjs,321,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:322:107,js-cjk-literal,server/portal.mjs,322,,unknown,reviewable,,登录地址已失效，请重新开始。
+candidate:server/portal.mjs:327:79,js-cjk-literal,server/portal.mjs,327,,unknown,reviewable,,这个登录入口尚未开放
+candidate:server/portal.mjs:331:68,js-cjk-literal,server/portal.mjs,331,,unknown,reviewable,,原生登录服务暂不可用。
+candidate:server/portal.mjs:351:40,js-cjk-literal,server/portal.mjs,351,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:352:134,js-cjk-literal,server/portal.mjs,352,,unknown,reviewable,,公版定位参数不正确
+candidate:server/portal.mjs:358:162,js-cjk-literal,server/portal.mjs,358,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
+candidate:server/portal.mjs:360:73,js-cjk-literal,server/portal.mjs,360,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:363:50,js-cjk-literal,server/portal.mjs,363,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:364:108,js-cjk-literal,server/portal.mjs,364,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
+candidate:server/portal.mjs:369:50,js-cjk-literal,server/portal.mjs,369,,unknown,reviewable,,请先登录自己的书房
+candidate:server/portal.mjs:370:82,js-cjk-literal,server/portal.mjs,370,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:374:25,js-cjk-literal,server/portal.mjs,374,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:378:25,js-cjk-literal,server/portal.mjs,378,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:387:40,js-cjk-literal,server/portal.mjs,387,,unknown,reviewable,,不支持这个图片操作
+candidate:server/portal.mjs:389:64,js-cjk-literal,server/portal.mjs,389,,unknown,reviewable,,账户已切换，请重新打开图片
+candidate:server/portal.mjs:394:40,js-cjk-literal,server/portal.mjs,394,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:409:23,js-cjk-literal,server/portal.mjs,409,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:414:27,js-cjk-literal,server/portal.mjs,414,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:415:108,js-cjk-literal,server/portal.mjs,415,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:416:59,js-cjk-literal,server/portal.mjs,416,,unknown,reviewable,,登录更新正在准备中，请稍后重试
+candidate:server/portal.mjs:418:30,js-cjk-literal,server/portal.mjs,418,,unknown,reviewable,,登录已失效，请重新进入
+candidate:server/portal.mjs:422:52,js-cjk-literal,server/portal.mjs,422,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:423:82,js-cjk-literal,server/portal.mjs,423,,unknown,reviewable,,请重新核对当前书房账户。
+candidate:server/portal.mjs:426:18,js-cjk-literal,server/portal.mjs,426,,unknown,reviewable,,找不到这个人物操作。
+candidate:server/portal.mjs:429:31,js-cjk-literal,server/portal.mjs,429,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:431:90,js-cjk-literal,server/portal.mjs,431,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:server/portal.mjs:432:23,js-cjk-literal,server/portal.mjs,432,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:441:60,js-cjk-literal,server/portal.mjs,441,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
+candidate:server/portal.mjs:445:63,js-cjk-literal,server/portal.mjs,445,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:449:66,js-cjk-literal,server/portal.mjs,449,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:453:64,js-cjk-literal,server/portal.mjs,453,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:458:27,js-cjk-literal,server/portal.mjs,458,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:460:41,js-cjk-literal,server/portal.mjs,460,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:461:61,js-cjk-literal,server/portal.mjs,461,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:475:27,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:477:94,js-cjk-literal,server/portal.mjs,477,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:480:41,js-cjk-literal,server/portal.mjs,480,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:481:61,js-cjk-literal,server/portal.mjs,481,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:486:27,js-cjk-literal,server/portal.mjs,486,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:488:41,js-cjk-literal,server/portal.mjs,488,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:489:61,js-cjk-literal,server/portal.mjs,489,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:498:40,js-cjk-literal,server/portal.mjs,498,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:499:27,js-cjk-literal,server/portal.mjs,499,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:500:61,js-cjk-literal,server/portal.mjs,500,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:506:40,js-cjk-literal,server/portal.mjs,506,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:507:27,js-cjk-literal,server/portal.mjs,507,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:516:27,js-cjk-literal,server/portal.mjs,516,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:517:61,js-cjk-literal,server/portal.mjs,517,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:521:95,js-cjk-literal,server/portal.mjs,521,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:524:30,js-cjk-literal,server/portal.mjs,524,,unknown,reviewable,,找不到这个连接
+candidate:server/portal.mjs:527:115,js-cjk-literal,server/portal.mjs,527,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:531:95,js-cjk-literal,server/portal.mjs,531,,unknown,reviewable,,这个登录方式正在准备中
+candidate:server/portal.mjs:535:146,js-cjk-literal,server/portal.mjs,535,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
+candidate:server/portal.mjs:536:146,js-cjk-literal,server/portal.mjs,536,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:538:151,js-cjk-literal,server/portal.mjs,538,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:542:80,js-cjk-literal,server/portal.mjs,542,,unknown,reviewable,,本机书房只在本机模式可用
+candidate:server/portal.mjs:549:50,js-cjk-literal,server/portal.mjs,549,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:550:82,js-cjk-literal,server/portal.mjs,550,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:558:51,js-cjk-literal,server/portal.mjs,558,,unknown,reviewable,,找不到这个本机对话操作
+candidate:server/portal.mjs:559:41,js-cjk-literal,server/portal.mjs,559,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:560:115,js-cjk-literal,server/portal.mjs,560,,unknown,reviewable,,本机对话需要流式连接
+candidate:server/portal.mjs:577:50,js-cjk-literal,server/portal.mjs,577,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:578:82,js-cjk-literal,server/portal.mjs,578,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:583:45,js-cjk-literal,server/portal.mjs,583,,unknown,reviewable,,找不到这个对话操作
+candidate:server/portal.mjs:584:41,js-cjk-literal,server/portal.mjs,584,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:620:27,js-cjk-literal,server/portal.mjs,620,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:621:149,js-cjk-literal,server/portal.mjs,621,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
+candidate:server/portal.mjs:622:35,js-cjk-literal,server/portal.mjs,622,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
+candidate:server/portal.mjs:633:446,js-cjk-literal,server/portal.mjs,633,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:635:45,js-cjk-literal,server/portal.mjs,635,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:640:48,js-cjk-literal,server/portal.mjs,640,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:641:92,js-cjk-literal,server/portal.mjs,641,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:645:27,js-cjk-literal,server/portal.mjs,645,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:645:222,js-cjk-literal,server/portal.mjs,645,,unknown,reviewable,,文件编码不正确
+candidate:server/portal.mjs:646:92,js-cjk-literal,server/portal.mjs,646,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:661:27,js-cjk-literal,server/portal.mjs,661,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:661:98,js-cjk-literal,server/portal.mjs,661,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:663:41,js-cjk-literal,server/portal.mjs,663,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:676:164,js-cjk-literal,server/portal.mjs,676,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
+candidate:server/portal.mjs:682:41,js-cjk-literal,server/portal.mjs,682,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:683:50,js-cjk-literal,server/portal.mjs,683,,unknown,reviewable,,请先登录以准备阅读前导
+candidate:server/portal.mjs:686:65,js-cjk-literal,server/portal.mjs,686,,unknown,reviewable,,阅读前导操作不正确
+candidate:server/portal.mjs:702:25,js-cjk-literal,server/portal.mjs,702,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:719:42,js-cjk-literal,server/portal.mjs,719,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:819:120,js-cjk-literal,server/portal.mjs,819,,unknown,reviewable,,本书尚未开启探索体验统计
+candidate:server/portal.mjs:820:175,js-cjk-literal,server/portal.mjs,820,,unknown,reviewable,,请选择这本书的记录包
+candidate:server/portal.mjs:821:99,js-cjk-literal,server/portal.mjs,821,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
+candidate:server/portal.mjs:828:43,js-cjk-literal,server/portal.mjs,828,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:833:430,js-cjk-literal,server/portal.mjs,833,,unknown,reviewable,,找不到这个工具
+candidate:server/portal.mjs:836:30,js-cjk-literal,server/portal.mjs,836,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
+candidate:server/portal.mjs:842:20,js-cjk-literal,server/portal.mjs,842,,unknown,reviewable,,不支持这个听读操作
+candidate:server/portal.mjs:851:86,js-cjk-literal,server/portal.mjs,851,,unknown,reviewable,,只保存用户明确提供的原话
+candidate:server/portal.mjs:852:18,js-cjk-literal,server/portal.mjs,852,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:854:16,js-cjk-literal,server/portal.mjs,854,,unknown,reviewable,,找不到这个操作
 candidate:server/preference-memory.mjs:5:97,js-cjk-literal,server/preference-memory.mjs,5,,unknown,reviewable,,阅读偏好记录无法识别，已保持原样
 candidate:server/preference-memory.mjs:15:245,js-cjk-literal,server/preference-memory.mjs,15,,unknown,reviewable,,阅读偏好请求格式不正确
 candidate:server/preference-memory.mjs:16:56,js-cjk-literal,server/preference-memory.mjs,16,,unknown,reviewable,,阅读偏好已在另一处更新，请读取最新版本
@@ -7784,19 +7784,20 @@ candidate:server/reading-guide.mjs:30:68,js-cjk-literal,server/reading-guide.mjs
 candidate:server/reading-guide.mjs:32:67,js-cjk-literal,server/reading-guide.mjs,32,,unknown,reviewable,,登录后可以准备阅读前导，原书仍可阅读
 candidate:server/reading-guide.mjs:33:305,js-cjk-literal,server/reading-guide.mjs,33,,unknown,reviewable,,阅读前导的书籍版本或来源不正确
 candidate:server/reading-guide.mjs:35:213,js-cjk-literal,server/reading-guide.mjs,35,,unknown,reviewable,,原文已更新，请重新打开阅读前导
-candidate:server/reading-guide.mjs:41:97,js-cjk-literal,server/reading-guide.mjs,41,,unknown,reviewable,,登录已变化，未生成阅读前导
-candidate:server/reading-guide.mjs:44:47,js-cjk-literal,server/reading-guide.mjs,44,,unknown,reviewable,,AI 阅读前导暂不可用，可以继续阅读
-candidate:server/reading-guide.mjs:54:37,js-cjk-literal,server/reading-guide.mjs,54,,unknown,reviewable,,阅读前导结果待确认，没有重新生成。原书仍可阅读
-candidate:server/reading-guide.mjs:62:37,js-cjk-literal,server/reading-guide.mjs,62,,unknown,reviewable,,登录已变化，未保存阅读前导
-candidate:server/reading-guide.mjs:63:127,js-cjk-literal,server/reading-guide.mjs,63,,unknown,reviewable,,原文已变化，未保存旧导览
-candidate:server/reading-guide.mjs:64:156,js-cjk-literal,server/reading-guide.mjs,64,,unknown,reviewable,,阅读前导未通过格式核验，可以稍后重试
-candidate:server/reading-guide.mjs:66:185,js-cjk-literal,server/reading-guide.mjs,66,,unknown,reviewable,,阅读前导结果待确认，请稍后查看
-candidate:server/reading-guide.mjs:71:35,js-cjk-literal,server/reading-guide.mjs,71,,unknown,reviewable,,阅读前导的生成额度暂时用完，请稍后再试
-candidate:server/reading-guide.mjs:71:80,js-cjk-literal,server/reading-guide.mjs,71,,unknown,reviewable,,阅读前导暂未完成，可以稍后重试
-candidate:server/reading-guide.mjs:71:98,js-cjk-literal,server/reading-guide.mjs,71,,unknown,reviewable,,阅读前导结果待确认，没有重新生成。可以继续阅读
-candidate:server/reading-guide.mjs:80:112,js-cjk-literal,server/reading-guide.mjs,80,,unknown,reviewable,,阅读前导不属于当前书籍来源或版本
-candidate:server/reading-guide.mjs:81:108,js-cjk-literal,server/reading-guide.mjs,81,,unknown,reviewable,,阅读前导的原文版本已变化
-candidate:server/reading-guide.mjs:83:174,js-cjk-literal,server/reading-guide.mjs,83,,unknown,reviewable,,找不到当前账号已保存的阅读前导，请重新准备
+candidate:server/reading-guide.mjs:45:97,js-cjk-literal,server/reading-guide.mjs,45,,unknown,reviewable,,登录已变化，未生成阅读前导
+candidate:server/reading-guide.mjs:48:47,js-cjk-literal,server/reading-guide.mjs,48,,unknown,reviewable,,AI 阅读前导暂不可用，可以继续阅读
+candidate:server/reading-guide.mjs:58:37,js-cjk-literal,server/reading-guide.mjs,58,,unknown,reviewable,,阅读前导结果待确认，没有重新生成。原书仍可阅读
+candidate:server/reading-guide.mjs:66:37,js-cjk-literal,server/reading-guide.mjs,66,,unknown,reviewable,,登录已变化，未保存阅读前导
+candidate:server/reading-guide.mjs:67:127,js-cjk-literal,server/reading-guide.mjs,67,,unknown,reviewable,,原文已变化，未保存旧导览
+candidate:server/reading-guide.mjs:68:156,js-cjk-literal,server/reading-guide.mjs,68,,unknown,reviewable,,阅读前导未通过格式核验，可以稍后重试
+candidate:server/reading-guide.mjs:69:85,js-cjk-literal,server/reading-guide.mjs,69,,unknown,reviewable,,阅读前导语言不符，可以稍后重试
+candidate:server/reading-guide.mjs:71:185,js-cjk-literal,server/reading-guide.mjs,71,,unknown,reviewable,,阅读前导结果待确认，请稍后查看
+candidate:server/reading-guide.mjs:77:35,js-cjk-literal,server/reading-guide.mjs,77,,unknown,reviewable,,阅读前导的生成额度暂时用完，请稍后再试
+candidate:server/reading-guide.mjs:77:67,js-cjk-literal,server/reading-guide.mjs,77,,unknown,reviewable,,阅读前导结果待确认，没有重新生成。可以继续阅读
+candidate:server/reading-guide.mjs:77:93,js-cjk-literal,server/reading-guide.mjs,77,,unknown,reviewable,,阅读前导暂未完成，可以稍后重试
+candidate:server/reading-guide.mjs:86:112,js-cjk-literal,server/reading-guide.mjs,86,,unknown,reviewable,,阅读前导不属于当前书籍来源或版本
+candidate:server/reading-guide.mjs:87:108,js-cjk-literal,server/reading-guide.mjs,87,,unknown,reviewable,,阅读前导的原文版本已变化
+candidate:server/reading-guide.mjs:89:174,js-cjk-literal,server/reading-guide.mjs,89,,unknown,reviewable,,找不到当前账号已保存的阅读前导，请重新准备
 candidate:server/reading-view.mjs:13:53,js-cjk-literal,server/reading-view.mjs,13,,unknown,reviewable,,书籍版本已更新，请重新打开这本书
 candidate:server/reading-view.mjs:14:57,js-cjk-literal,server/reading-view.mjs,14,,unknown,reviewable,,找不到这一章
 candidate:server/scoped-agent-reading.mjs:12:66,js-cjk-literal,server/scoped-agent-reading.mjs,12,,unknown,reviewable,,资料元数据超过读取上限，请在书房中核对来源

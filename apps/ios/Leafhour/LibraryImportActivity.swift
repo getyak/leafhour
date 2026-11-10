@@ -8,7 +8,7 @@ final class LibraryImportActivity {
     var title: String
     private(set) var isRunning = true
     private(set) var bookID: String?
-    private(set) var status = "正在保留原件…"
+    private(set) var status = L("正在保留原件…")
     private(set) var fraction: Double?
     private var lastUpdate = Date.distantPast
     private var completed = 0
@@ -23,10 +23,10 @@ final class LibraryImportActivity {
         lastUpdate = now; stage = update.stage; completed = update.completed
         fraction = update.total > 0 ? Double(update.completed) / Double(update.total) : nil
         switch update.stage {
-        case .retaining: status = "正在保留原件…"
+        case .retaining: status = L("正在保留原件…")
         case .extracting:
-            status = update.total > 0 ? "正在整理正文 · \(update.completed) / \(update.total)" : "正在提取书名与正文…"
-        case .verifying: status = "正在校验并保存，马上就好…"
+            status = update.total > 0 ? L("正在整理正文 · \(update.completed) / \(update.total)") : L("正在提取书名与正文…")
+        case .verifying: status = L("正在校验并保存，马上就好…")
         }
     }
     func showStatus(_ text: String) {
@@ -37,15 +37,16 @@ final class LibraryImportActivity {
     func allowReading(_ book: LocalBook) { bookID = book.id; title = book.title }
     func finish(book: LocalBook) {
         isRunning = false; bookID = book.id; title = book.title; fraction = nil
-        status = "已加入此设备，可以开始阅读"
+        status = L("已加入此设备，可以开始阅读")
     }
     func stop(cancelled: Bool, message: String) {
         isRunning = false; fraction = nil
-        status = cancelled ? "已取消，可从保留的原件重试" : message
+        status = cancelled ? L("已取消，可从保留的原件重试") : message
     }
 }
 
 struct LibraryImportActivityView: View {
+    @Environment(\.locale) private var interfaceLocale
     let activity: LibraryImportActivity
     let canCancel: Bool
     let cancel: () -> Void
@@ -53,6 +54,7 @@ struct LibraryImportActivityView: View {
     let open: (String) -> Void
 
     var body: some View {
+        let _ = interfaceLocale
         HStack(spacing: 12) {
             Image(systemName: activity.isRunning ? "book.closed" : activity.bookID != nil ? "checkmark.circle" : "exclamationmark.circle")
                 .foregroundStyle(Color.leafInk).accessibilityHidden(true)
@@ -60,20 +62,20 @@ struct LibraryImportActivityView: View {
                 Text(activity.title).font(.subheadline).lineLimit(1)
                 Text(activity.status).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 if activity.isRunning {
-                    if let fraction = activity.fraction { ProgressView(value: fraction).accessibilityLabel("正文整理进度") }
+                    if let fraction = activity.fraction { ProgressView(value: fraction).accessibilityLabel(L("正文整理进度")) }
                     else { ProgressView().controlSize(.mini).accessibilityLabel(activity.status) }
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
             if let id = activity.bookID {
-                Button("阅读") { open(id) }.font(.footnote).frame(minWidth: 44, minHeight: 44)
+                Button(L("阅读")) { open(id) }.font(.footnote).frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("library-import-open")
             }
             if activity.isRunning && canCancel {
-                Button("取消", action: cancel).font(.footnote).frame(minWidth: 44, minHeight: 44)
+                Button(L("取消"), action: cancel).font(.footnote).frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier("library-import-cancel")
             } else if !activity.isRunning {
                 Button(action: dismiss) { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                    .accessibilityLabel("收起导入状态")
+                    .accessibilityLabel(L("收起导入状态"))
             }
         }
         .padding(.leading, 20).padding(.trailing, 8).padding(.vertical, 8)

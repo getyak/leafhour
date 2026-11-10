@@ -23,8 +23,11 @@ export function readerApiUrl(url){
 }
 export const readerStorageKey=name=>name+(selectedBookId?'|'+(readerOwner||'guest')+'|'+selectedBookId:'');
 const leaveChangedSession=()=>{void deviceBookStore().clear().catch(()=>{});sessionCurrent=false;document.dispatchEvent(new Event('reader:session-changed'));location.replace('/library');};
-async function checkedFetch(url,options){
-  let response;try{response=await fetch(url,options);if(response.status===428&&consentOwner){const {privacyFetch}=await import('./account-privacy.mjs');response=await privacyFetch(url,options,{fetcher:fetch,locale:getUiLocale(),owner:consentOwner,isCurrent:()=>sessionCurrent,initialResponse:response});}}catch(error){readerObservability.requestFailed({error});throw error;}
+async function checkedFetch(url,options={}){
+  // Background reading assistance may surface a refusal in its own UI, but
+  // only a deliberate user action may open the scoped consent dialog.
+  const {promptConsent=true,...fetchOptions}=options;
+  let response;try{response=await fetch(url,fetchOptions);if(response.status===428&&consentOwner&&promptConsent){const {privacyFetch}=await import('./account-privacy.mjs');response=await privacyFetch(url,fetchOptions,{fetcher:fetch,locale:getUiLocale(),owner:consentOwner,isCurrent:()=>sessionCurrent,initialResponse:response});}}catch(error){readerObservability.requestFailed({error});throw error;}
   if(response.headers.get('X-Reader-Session-Changed')==='1'){leaveChangedSession();throw Error('账户已切换，请重新进入书房。');}
   if(!response.ok)readerObservability.requestFailed({status:response.status});
   return response;

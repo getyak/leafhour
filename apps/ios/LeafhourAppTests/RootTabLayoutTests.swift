@@ -1,9 +1,54 @@
 import XCTest
 import UIKit
 import SwiftUI
+import LeafhourCore
 @testable import Leafhour
 
 @MainActor final class RootTabLayoutTests: XCTestCase {
+    func testRepresentableHotLanguageChangesUpdateUIKitTitlesAndAccessibilityWithoutReplacingPages() async throws {
+        let state = RootTabLanguageProbe()
+        let hosting = UIHostingController(rootView: RootTabLanguageHarness(state: state))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene); window.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
+        window.rootViewController = hosting; window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        hosting.view.layoutIfNeeded()
+        for _ in 0..<50 where findTabContainer(in: hosting) == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let container = try XCTUnwrap(findTabContainer(in: hosting))
+        let coordinator = try XCTUnwrap(container.pager.dataSource as? RootTabPager.Coordinator)
+        let pager = container.pager, visible = try XCTUnwrap(pager.viewControllers?.first)
+        let hosts = coordinator.hosts.map { ObjectIdentifier($0) }
+        let items = try XCTUnwrap(container.tabBar.items), selected = try XCTUnwrap(container.tabBar.selectedItem)
+        let identifiers = items.map(\.accessibilityIdentifier)
+        XCTAssertEqual(items.map(\.title), ["书房", "松鼠 AI", "我的阅读"])
+
+        for (language, titles) in [(InterfaceLanguage.japanese, ["本棚", "リス AI", "読書記録"]),
+                                   (.english, ["Library", "Squirrel AI", "My reading"]),
+                                   (.chinese, ["书房", "松鼠 AI", "我的阅读"])] {
+            state.language = language
+            for _ in 0..<100 where container.tabBar.items?.map(\.title) != titles.map(Optional.some) {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTAssertTrue(findTabContainer(in: hosting) === container)
+            XCTAssertTrue(container.pager === pager)
+            XCTAssertTrue(pager.viewControllers?.first === visible)
+            XCTAssertEqual(coordinator.hosts.map { ObjectIdentifier($0) }, hosts)
+            XCTAssertEqual(container.tabBar.items?.map { ObjectIdentifier($0) }, items.map { ObjectIdentifier($0) })
+            XCTAssertTrue(container.tabBar.selectedItem === selected)
+            XCTAssertEqual(state.selection, 1)
+            XCTAssertEqual(container.tabBar.items?.map(\.title), titles.map(Optional.some))
+            XCTAssertEqual(container.tabBar.items?.map(\.accessibilityLabel), titles.map(Optional.some))
+            XCTAssertEqual(container.tabBar.items?.map(\.accessibilityIdentifier), identifiers)
+        }
+    }
+    private func findTabContainer(in controller: UIViewController) -> RootTabContainerController? {
+        if let container = controller as? RootTabContainerController { return container }
+        for child in controller.children { if let container = findTabContainer(in: child) { return container } }
+        return nil
+    }
+
     func testPlayerReservesMeasuredSpaceAboveTabsAndKeyboardAndReleasesIt() throws {
         let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal)
         pager.setViewControllers([UIViewController()], direction: .forward, animated: false)
@@ -83,4 +128,18 @@ import SwiftUI
         XCTAssertEqual(RootTabContainerController.availablePageHeight(bounds: bounds, keyboardFrame: CGRect(x: 20, y: 0, width: 402, height: 1000)), 0)
     }
 
+}
+
+@MainActor private final class RootTabLanguageProbe: ObservableObject {
+    @Published var language = InterfaceLanguage.chinese
+    @Published var selection = 1
+}
+
+private struct RootTabLanguageHarness: View {
+    @ObservedObject var state: RootTabLanguageProbe
+    var body: some View {
+        RootTabPager(selection: $state.selection, pages: [AnyView(Text("Synthetic library")), AnyView(Text("Synthetic chat")), AnyView(Text("Synthetic journal"))],
+                     canSwipe: true, reduceMotion: true, interfaceLanguage: state.language)
+            .environment(\.locale, state.language.locale)
+    }
 }

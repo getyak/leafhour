@@ -16,6 +16,19 @@ import LeafhourCore
         XCTAssertNil(try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: legacy).normalizedPassageProgress)
     }
 
+    func testInterfaceLanguageIsOptionalForOldActivitiesAndPreservesBookIdentity() throws {
+        let legacy = Data(#"{"title":"Original 日本語 {0}","phase":"paused","speed":1,"elapsedOutputSeconds":0}"#.utf8)
+        var state = try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: legacy)
+        XCTAssertNil(state.interfaceLanguage)
+        state.interfaceLanguage = "ja"
+        let restored = try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: JSONEncoder().encode(state))
+        XCTAssertEqual(restored.interfaceLanguage, "ja")
+        XCTAssertEqual(restored.title, "Original 日本語 {0}")
+        XCTAssertEqual(ListeningActivityAttributes.Phase.playing.localizedLabel(language: "ja"), "再生中")
+        XCTAssertEqual(ListeningActivityAttributes.Phase.preparing.localizedLabel(language: "en"), "Preparing audio")
+        XCTAssertEqual(ListeningCopy.text("继续朗读", language: "ja"), "読み上げを再開")
+    }
+
     func testListeningMarkChangesWithRealPositionButStaysStillWhenMotionIsReducedOrPaused() throws {
         func image(_ progress: Double?, phase: ListeningActivityAttributes.Phase = .playing) throws -> Data {
             let content = ListeningReadingMark(phase: phase, progress: progress)

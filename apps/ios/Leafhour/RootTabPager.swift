@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import LeafhourCore
 
 private struct RootNavigationDepthKey: EnvironmentKey {
     static let defaultValue: (Bool) -> Void = { _ in }
@@ -18,13 +19,14 @@ struct RootTabPager: UIViewControllerRepresentable {
     let pages: [AnyView]
     let canSwipe: Bool
     let reduceMotion: Bool
+    let interfaceLanguage: InterfaceLanguage
     var player: AnyView? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
     func makeUIViewController(context: Context) -> RootTabContainerController {
         let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal,
                                         options: [.interPageSpacing: 0])
-        context.coordinator.hosts = pages.map { UIHostingController(rootView: $0) }
+        context.coordinator.hosts = pages.map { UIHostingController(rootView: AnyView($0.environment(\.locale, context.environment.locale))) }
         context.coordinator.hosts.forEach {
             $0.view.backgroundColor = .clear
             // The native root owns keyboard geometry once; separately hosted pages keep container insets only.
@@ -33,18 +35,19 @@ struct RootTabPager: UIViewControllerRepresentable {
         pager.dataSource = context.coordinator
         pager.delegate = context.coordinator
         pager.setViewControllers([context.coordinator.hosts[selection]], direction: .forward, animated: false)
-        let container = RootTabContainerController(pager: pager)
+        let container = RootTabContainerController(pager: pager, interfaceLanguage: interfaceLanguage)
         container.tabBar.delegate = context.coordinator
-        container.setPlayer(player)
+        container.setPlayer(player.map { AnyView($0.environment(\.locale, context.environment.locale)) })
         return container
     }
     func updateUIViewController(_ container: RootTabContainerController, context: Context) {
         let pager = container.pager
-        container.setPlayer(player)
+        container.setPlayer(player.map { AnyView($0.environment(\.locale, context.environment.locale)) })
+        container.updateLocalizedTitles(language: interfaceLanguage)
         container.tabBar.selectedItem = container.tabBar.items?[selection]
         let coordinator = context.coordinator
         coordinator.selection = $selection
-        for (index, page) in pages.enumerated() { coordinator.hosts[index].rootView = page }
+        for (index, page) in pages.enumerated() { coordinator.hosts[index].rootView = AnyView(page.environment(\.locale, context.environment.locale)) }
         // Do not alter child ScrollViews: their text selection and vertical bounce stay native.
         pager.view.subviews.compactMap { $0 as? UIScrollView }.forEach {
             $0.isScrollEnabled = canSwipe; $0.isDirectionalLockEnabled = true
@@ -117,9 +120,30 @@ final class RootTabContainerController: UIViewController {
     private var playerBottom: NSLayoutConstraint?
     private var playerKeyboardVisible = false
     var playerView: UIView? { playerHost?.view }
+    private var interfaceLanguage: InterfaceLanguage
 
-    init(pager: UIPageViewController) { self.pager = pager; super.init(nibName: nil, bundle: nil) }
+    init(pager: UIPageViewController, interfaceLanguage: InterfaceLanguage = .current()) {
+        self.pager = pager; self.interfaceLanguage = interfaceLanguage
+        super.init(nibName: nil, bundle: nil)
+    }
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func updateLocalizedTitles(language: InterfaceLanguage) {
+        interfaceLanguage = language
+        guard isViewLoaded else { return }
+        let titles = Self.titles(language: language)
+        // Keep items and their selected identity. UIKit accessibility can retain
+        // the label created with the item even after only its title changes.
+        for (index, item) in (tabBar.items ?? []).enumerated() where titles.indices.contains(index) {
+            item.title = titles[index]
+            item.accessibilityLabel = titles[index]
+        }
+        tabBar.setNeedsLayout()
+    }
+    private static func titles(language: InterfaceLanguage) -> [String] {
+        [InterfaceCopy.text("书房", language: language), InterfaceCopy.text("松鼠 AI", language: language),
+         InterfaceCopy.text("我的阅读", language: language)]
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -128,9 +152,11 @@ final class RootTabContainerController: UIViewController {
         pager.view.translatesAutoresizingMaskIntoConstraints = false
         tabBar.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(pager.view); view.addSubview(tabBar)
-        tabBar.items = [("书房", "books.vertical"), ("松鼠 AI", "leaf"), ("我的阅读", "book")].enumerated().map { index, item in
-            let tab = UITabBarItem(title: item.0, image: UIImage(systemName: item.1), tag: index)
-            tab.selectedImage = UIImage(systemName: item.1, withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
+        let titles = Self.titles(language: interfaceLanguage)
+        tabBar.items = ["books.vertical", "leaf", "book"].enumerated().map { index, symbol in
+            let tab = UITabBarItem(title: titles[index], image: UIImage(systemName: symbol), tag: index)
+            tab.accessibilityLabel = titles[index]
+            tab.selectedImage = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
             tab.accessibilityIdentifier = index == 1 ? "library-companion" : "root-tab-\(index)"
             return tab
         }

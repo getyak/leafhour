@@ -3,6 +3,7 @@ import LeafhourCore
 
 enum JournalSection: String, CaseIterable, Identifiable {
     case overview = "概览", calendar = "日历", notes = "笔记", bookmarks = "书签"
+    var title: String { switch self { case .overview: L("概览"); case .calendar: L("日历"); case .notes: L("笔记"); case .bookmarks: L("书签") } }
     var id: Self { self }
 }
 
@@ -16,17 +17,19 @@ struct JournalPressStyle: ButtonStyle {
 }
 
 struct JournalSectionPicker: View {
+    @Environment(\.locale) private var interfaceLocale
     @Binding var selection: JournalSection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var underline
     var body: some View {
+        let _ = interfaceLocale
         HStack(spacing: 0) {
             ForEach(JournalSection.allCases) { section in
                 Button {
                     withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) { selection = section }
                 } label: {
                     VStack(spacing: 11) {
-                        Text(section.rawValue).font(.body.weight(selection == section ? .semibold : .regular))
+                        Text(section.title).font(.body.weight(selection == section ? .semibold : .regular))
                             .foregroundStyle(selection == section ? Color.leafInk : .secondary)
                         ZStack {
                             Color.clear.frame(height: 2)
@@ -43,6 +46,7 @@ struct JournalSectionPicker: View {
 }
 
 struct JournalSpines: View {
+    @Environment(\.locale) private var interfaceLocale
     let dates: [Date]
     let values: [Int?]
     let open: (Date) -> Void
@@ -51,6 +55,7 @@ struct JournalSpines: View {
     @State private var appeared = false
     private let colors: [Color] = [.leafFill, Color(red: 0.48, green: 0.48, blue: 0.34), Color(red: 0.48, green: 0.34, blue: 0.28)]
     var body: some View {
+        let _ = interfaceLocale
         ScrollView(.horizontal, showsIndicators: false) { HStack(alignment: .bottom, spacing: 2) {
             ForEach(Array(dates.enumerated()), id: \.element) { index, date in
                 spine(index, date)
@@ -68,7 +73,7 @@ struct JournalSpines: View {
                     Color.clear.frame(height: 144)
                     VStack(spacing: 7) {
                         if !textSize.isAccessibilitySize {
-                            Text(seconds.map { $0 == 0 ? "—" : $0 < 60 ? "<1分" : "\($0 / 60)分" } ?? "待读取")
+                            Text(seconds.map { $0 == 0 ? "—" : $0 < 60 ? L("<1分") : L("\($0 / 60)分") } ?? L("待读取"))
                                 .font(.caption2).monospacedDigit().foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         RoundedRectangle(cornerRadius: seconds == 0 ? 1 : 4)
@@ -87,22 +92,24 @@ struct JournalSpines: View {
                 }
             }.frame(minWidth: 44, maxWidth: .infinity).contentShape(Rectangle())
         }.buttonStyle(JournalPressStyle())
-            .contextMenu { Button("查看这一天", systemImage: "calendar") { open(date) }; Text(seconds.map(ReadingJournal.duration) ?? "记录待读取") }
+            .contextMenu { Button(L("查看这一天"), systemImage: "calendar") { open(date) }; Text(seconds.map(ReadingJournal.duration) ?? L("记录待读取")) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + "，" + (seconds.map(ReadingJournal.duration) ?? "记录待读取"))
-            .accessibilityHint("查看当天读过的书和笔记")
+            .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + "，" + (seconds.map(ReadingJournal.duration) ?? L("记录待读取")))
+            .accessibilityHint(L("查看当天读过的书和笔记"))
             .accessibilityIdentifier("journal-spine-" + ReadingJournal.dayKey(date))
     }
 }
 
 struct JournalNotePreview: View {
+    @Environment(\.locale) private var interfaceLocale
     let note: ReadingJournal.Note
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 13) {
             HStack(alignment: .firstTextBaseline) {
                 Text(note.title).lineLimit(2)
                 Spacer(minLength: 8)
-                Text(note.isDraft ? "草稿" : note.attribution).foregroundStyle(Color.leafInk)
+                Text(note.isDraft ? L("草稿") : note.displayAttribution).foregroundStyle(Color.leafInk)
             }.font(.caption).foregroundStyle(.secondary)
             Text(note.text.isEmpty ? note.quote : note.text)
                 .font(.system(.body, design: .serif)).lineSpacing(7).lineLimit(4)

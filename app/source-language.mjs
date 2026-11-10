@@ -1,5 +1,8 @@
-// A small Chinese/Latin heuristic, not a claim that multilingual books have one language.
+// A small Japanese/Chinese/Latin heuristic, not a claim that multilingual books have one language.
 export function inferSourceLanguage(text){
+  // Kana distinguishes Japanese from shared Han characters. Script (rather than
+  // Script_Extensions) keeps Chinese punctuation from becoming Japanese evidence.
+  if(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))return 'ja';
   const han=(text.match(/\p{Script=Han}/gu)||[]).length,latinWords=(text.match(/[A-Za-z]+/g)||[]).length;
   return han>0&&han>=latinWords?'zh':'en';
 }

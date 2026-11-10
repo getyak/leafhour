@@ -40,7 +40,7 @@ struct ReaderListeningText: UIViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width > 0 else { return nil }
         context.coordinator.parent = self
-        context.coordinator.update(uiView, category: ReaderTypography.category(for: typeSize))
+        context.coordinator.prepareMeasurement(uiView, category: ReaderTypography.category(for: typeSize))
         return context.coordinator.size(uiView, width: width)
     }
     static func dismantleUIView(_ view: UITextView, coordinator: Coordinator) {
@@ -54,8 +54,15 @@ struct ReaderListeningText: UIViewRepresentable {
         private var selectedAtStart = false
         private var disabled: [UITapGestureRecognizer] = []
         private var text = "", preferences: ReaderPreferences?, category: UIContentSizeCategory?
+        private var typographySecondary: Bool?
         private var measuredWidth: CGFloat?, measured: CGSize?
-        private var paintedRange: NSRange?
+        private struct Paint: Equatable {
+            let sentence: NSRange?, word: NSRange?
+            let secondary: Bool
+        }
+        private var paint: Paint?
+        private var renderedAccessibilityLanguage: InterfaceLanguage?
+        private var accessibilityHasSeek: Bool?
         private var updating = false
         private var followedRange: NSRange?
         private var followedRevision: UUID?
@@ -76,9 +83,40 @@ struct ReaderListeningText: UIViewRepresentable {
         func update(_ view: UITextView, category: UIContentSizeCategory) {
             updating = true
             defer { updating = false }
-            if text != parent.text || preferences != parent.preferences || self.category != category {
+            prepareText(view, category: category)
+            if selectionDismissalID != parent.selectionDismissalID {
+                selectionDismissalID = parent.selectionDismissalID
+                if view.selectedRange.length > 0 {
+                    view.selectedRange = NSRange(location: 0, length: 0)
+                    view.resignFirstResponder()
+                    DispatchQueue.main.async { [weak self] in self?.parent.onSelection(false) }
+                }
+            }
+            updatePaint(view)
+            let identifier = parent.secondary ? "reader-listening-comparison" : parent.active ? "reader-listening-active-sentence" : "reader-listening-sentence"
+            if view.accessibilityIdentifier != identifier { view.accessibilityIdentifier = identifier }
+            let language = InterfaceLanguage.current(), hasSeek = parent.onSeek != nil
+            if renderedAccessibilityLanguage != language || accessibilityHasSeek != hasSeek {
+                renderedAccessibilityLanguage = language; accessibilityHasSeek = hasSeek
+                view.accessibilityCustomActions = !hasSeek ? [] : [UIAccessibilityCustomAction(name: L("从这句朗读"), actionHandler: { [weak self] _ in self?.parent.onSeek?(0); return true })]
+            }
+            refreshGestures(view)
+            if followedRevision != parent.followRevision { followedRange = nil; followedRevision = parent.followRevision }
+            if !parent.follows { followedRange = nil }
+            else { requestFollow(in: view) }
+        }
+        /// SwiftUI can measure repeatedly before settling its view graph. Only
+        /// changed text metrics belong here, never paint, actions or gestures.
+        func prepareMeasurement(_ view: UITextView, category: UIContentSizeCategory) {
+            updating = true
+            defer { updating = false }
+            prepareText(view, category: category)
+        }
+        private func prepareText(_ view: UITextView, category: UIContentSizeCategory) {
+            if text != parent.text || preferences != parent.preferences || self.category != category || typographySecondary != parent.secondary {
                 let textChanged = text != parent.text
-                text = parent.text; preferences = parent.preferences; self.category = category; measured = nil
+                text = parent.text; preferences = parent.preferences; self.category = category
+                typographySecondary = parent.secondary; measured = nil; paint = nil
                 let font = ReaderTypography.font(style: parent.preferences.fontStyle, size: parent.preferences.fontSize * (parent.secondary ? 0.90 : 1),
                     traits: UITraitCollection(preferredContentSizeCategory: category), latin: parent.preferences.latinFont)
                 let paragraph = NSMutableParagraphStyle(); paragraph.lineSpacing = parent.preferences.lineSpacing
@@ -89,34 +127,24 @@ struct ReaderListeningText: UIViewRepresentable {
                     DispatchQueue.main.async { [weak self] in self?.parent.onSelection(false) }
                 }
             }
-            if selectionDismissalID != parent.selectionDismissalID {
-                selectionDismissalID = parent.selectionDismissalID
-                if view.selectedRange.length > 0 {
-                    view.selectedRange = NSRange(location: 0, length: 0)
-                    view.resignFirstResponder()
-                    DispatchQueue.main.async { [weak self] in self?.parent.onSelection(false) }
-                }
-            }
+        }
+        private func updatePaint(_ view: UITextView) {
             let full = NSRange(location: 0, length: view.textStorage.length)
+            let sentence = parent.sentenceRange.flatMap { $0.location >= 0 && NSMaxRange($0) <= full.length ? $0 : nil }
+            let word = parent.wordRange.flatMap { $0.length > 0 && $0.location >= 0 && NSMaxRange($0) <= full.length && Range($0, in: text) != nil ? $0 : nil }
+            let next = Paint(sentence: sentence, word: word, secondary: parent.secondary)
+            guard paint != next else { return }
+            paint = next
             view.textStorage.beginEditing()
             view.textStorage.addAttribute(.foregroundColor, value: parent.secondary ? UIColor.label.withAlphaComponent(0.74) : UIColor.label, range: full)
             view.textStorage.removeAttribute(.backgroundColor, range: full)
-            if let sentence = parent.sentenceRange, sentence.location >= 0, NSMaxRange(sentence) <= full.length {
+            if let sentence {
                 view.textStorage.addAttribute(.foregroundColor, value: UIColor(Color.leafInk), range: sentence)
             }
-            if let paintedRange, NSMaxRange(paintedRange) <= full.length { view.textStorage.removeAttribute(.backgroundColor, range: paintedRange) }
-            paintedRange = nil
-            if let range = parent.wordRange, range.length > 0, range.location >= 0, NSMaxRange(range) <= full.length, Range(range, in: text) != nil {
-                view.textStorage.addAttribute(.foregroundColor, value: UIColor(Color.leafInk), range: range)
-                paintedRange = range
+            if let word {
+                view.textStorage.addAttribute(.foregroundColor, value: UIColor(Color.leafInk), range: word)
             }
             view.textStorage.endEditing()
-            view.accessibilityIdentifier = parent.secondary ? "reader-listening-comparison" : parent.active ? "reader-listening-active-sentence" : "reader-listening-sentence"
-            view.accessibilityCustomActions = parent.onSeek == nil ? [] : [UIAccessibilityCustomAction(name: "从这句朗读", actionHandler: { [weak self] _ in self?.parent.onSeek?(0); return true })]
-            refreshGestures(view)
-            if followedRevision != parent.followRevision { followedRange = nil; followedRevision = parent.followRevision }
-            if !parent.follows { followedRange = nil }
-            else { requestFollow(in: view) }
         }
         func requestFollow(in view: UITextView) {
             guard !followScheduled, parent.follows else { return }

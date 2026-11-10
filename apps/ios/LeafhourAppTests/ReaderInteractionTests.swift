@@ -393,6 +393,42 @@ final class ReaderInteractionTests: XCTestCase {
         first.releasePresentation(); second.releasePresentation(); _ = await session.flush()
     }
 
+    func testLanguageRefreshUpdatesPausedSystemPresentationWithoutResumingOrChangingTheCursor() async throws {
+        let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        InterfaceLanguage.saveSelection("en")
+        let session = try await session(), engine = ListeningOutputProbe(), audio = SpeechAudioSessionProbe()
+        let sink = ListeningMediaSink(), activities = LanguageListeningActivityProbe()
+        let center = ReaderNowPlayingCenter(sink: sink, commands: ListeningRemoteCommands(), activities: activities)
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: audio, nowPlayingCenter: center)
+        speech.start(session); engine.output(true); speech.pause()
+        let token = activities.sessionID, position = session.state.listeningPosition
+        let spokenCount = engine.spoken.count, continuations = engine.continuations, activations = audio.activations
+        let voice = speech.voiceID, speed = speech.speed, sentence = speech.activeSentence
+        XCTAssertEqual(activities.state?.interfaceLanguage, "en")
+        let updates = activities.updates
+
+        InterfaceLanguage.saveSelection("ja")
+        speech.refreshInterfaceLanguage()
+
+        XCTAssertEqual(activities.updates, updates + 1)
+        XCTAssertEqual(activities.sessionID, token)
+        XCTAssertEqual(activities.state?.interfaceLanguage, "ja")
+        XCTAssertEqual(activities.state?.phase, .paused)
+        XCTAssertEqual(sink.nowPlayingInfo?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 0)
+        XCTAssertEqual(sink.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String, session.book.title)
+        XCTAssertNotNil(speech.lockScreenArtwork)
+        XCTAssertTrue(speech.paused); XCTAssertFalse(speech.playing); XCTAssertFalse(speech.isOutputPlaying)
+        XCTAssertEqual(engine.spoken.count, spokenCount); XCTAssertEqual(engine.continuations, continuations)
+        XCTAssertEqual(audio.activations, activations)
+        XCTAssertEqual(speech.voiceID, voice); XCTAssertEqual(speech.speed, speed)
+        XCTAssertEqual(speech.activeSentence, sentence); XCTAssertEqual(session.state.listeningPosition, position)
+        speech.releasePresentation(); _ = await session.flush()
+    }
+
     func testReleasedArtworkCannotPublishWhenItsOldLoadCompletes() async throws {
         let session = try await session(), loader = SuspendedListeningCoverLoader()
         let engine = ListeningOutputProbe(), sink = ListeningMediaSink(), commands = ListeningRemoteCommands()
@@ -1011,4 +1047,15 @@ private final class StandardMarkdownAudioProtocol: URLProtocol {
         while stream.hasBytesAvailable { let count = stream.read(&buffer, maxLength: buffer.count); if count <= 0 { break }; bytes.append(contentsOf: buffer.prefix(count)) }
         return bytes
     }
+}
+
+@MainActor private final class LanguageListeningActivityProbe: ReaderListeningActivityPublishing {
+    var sessionID: String?
+    var state: ListeningActivityAttributes.ContentState?
+    var updates = 0
+    func publish(sessionID: String, state: ListeningActivityAttributes.ContentState) {
+        self.sessionID = sessionID; self.state = state; updates += 1
+    }
+    func end(sessionID: String) { if self.sessionID == sessionID { self.sessionID = nil; state = nil } }
+    func flush() async { }
 }

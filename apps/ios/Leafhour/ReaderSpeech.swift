@@ -80,7 +80,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             return naturalVoices.first(where: { $0.provider == activeNaturalProvider })?.displayLabel ?? activeNaturalProvider
         }
         if let voice = naturalVoices.first(where: { $0.id == voiceID }) { return voice.displayLabel }
-        return voiceID.isEmpty ? "系统声音" : (AVSpeechSynthesisVoice(identifier: voiceID)?.name ?? "系统声音")
+        return voiceID.isEmpty ? L("系统声音") : (AVSpeechSynthesisVoice(identifier: voiceID)?.name ?? L("系统声音"))
     }
     func chooseVoice(_ id: String) {
         voiceChoiceMade = true
@@ -98,7 +98,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         guard let identity = session.book.cloud, let cloud, await cloud.activeAccount()?.id == identity.ownerID else {
             naturalVoices = []; naturalIdentity = nil; cloudNarrationClient = nil
             bookAudioAutoPrepareFirstChapter = false
-            naturalVoiceNotice = "本机书籍可使用离线系统声音。"
+            naturalVoiceNotice = L("本机书籍可使用离线系统声音。")
             if NaturalNarrationVoice.isNatural(voiceID) { voiceID = ""; restartVoice() }
             return
         }
@@ -108,7 +108,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             guard !Task.isCancelled, naturalConfiguration == marker, session.book.cloud == identity,
                   await cloud.activeAccount()?.id == identity.ownerID else { return }
             naturalIdentity = identity; naturalPlayer.client = cloud; naturalVoices = voices
-            naturalVoiceNotice = voices.isEmpty ? "自然朗读暂不可用，系统声音可继续使用。" : nil
+            naturalVoiceNotice = voices.isEmpty ? L("自然朗读暂不可用，系统声音可继续使用。") : nil
             if !voiceChoiceMade, !playing, !paused {
                 voiceID = Self.defaultVoiceID(language: narrationLanguage(for: session), voices: availableNaturalVoices(for: session))
             }
@@ -117,7 +117,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             }
         } catch {
             guard naturalConfiguration == marker else { return }
-            naturalVoices = []; naturalVoiceNotice = "联网后可选择自然朗读；系统声音可离线使用。"
+            naturalVoices = []; naturalVoiceNotice = L("联网后可选择自然朗读；系统声音可离线使用。")
         }
     }
     func setBookAudioAutoPrepareFirstChapter(_ enabled: Bool) {
@@ -132,7 +132,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             } catch {
                 guard let self, self.naturalConfiguration == marker, self.naturalIdentity == identity else { return }
                 self.bookAudioAutoPrepareFirstChapter = previous; self.bookAudioPreferenceSaving = false
-                self.bookAudioPreferenceNotice = "首章声音的准备设置未保存，请联网后重试。"
+                self.bookAudioPreferenceNotice = L("首章声音的准备设置未保存，请联网后重试。")
             }
         }
     }
@@ -313,7 +313,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     var canPreviousChapter: Bool { chapterTarget(-1) != nil }
     var canNextChapter: Bool { chapterTarget(1) != nil }
     var chapterID: String? { content?.chapterID }
-    var layerTitle: String { content?.layer == "literal" ? "直译" : content?.layer == "interpretive" ? "意译" : "原文" }
+    var layerTitle: String { content?.layer == "literal" ? L("直译") : content?.layer == "interpretive" ? L("意译") : L("原文") }
     var displayOffset: Int { spokenWordRange?.location ?? spokenOffset }
     var layer: String { content?.layer ?? "original" }
     var requestedLayer: String { variant?.rawValue ?? "original" }
@@ -408,7 +408,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         }
         indexChapters()
         count = passages.count
-        guard count > 0 else { message = "这一页还没有可朗读的文字。扫描 PDF 可以继续看原页。"; return }
+        guard count > 0 else { message = L("这一页还没有可朗读的文字。扫描 PDF 可以继续看原页。"); return }
         let currentPassageIndex = session.chapter.passages.firstIndex { $0.id == (location?.passageID ?? anchor?.passageID) } ?? 0
         let initialPosition = passages.firstIndex { ref in
             let chapter = session.book.chapters[ref.chapter]
@@ -416,7 +416,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         } ?? passages.firstIndex { $0.chapter > session.chapterIndex || ($0.chapter == session.chapterIndex && $0.passage >= currentPassageIndex) }
         guard let initialPosition else {
             count = 0; passages = []; content = nil; text = ""; activeSentence = ""
-            message = "当前位置之后没有可朗读的文字。原页仍可继续阅读。"; return
+            message = L("当前位置之后没有可朗读的文字。原页仍可继续阅读。"); return
         }
         position = initialPosition
         let readingPosition = position
@@ -436,7 +436,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             variant = previousVariant; position = readingPosition
         }
         if independentPosition, saved != nil {
-            message = "上次听书的文字已更新，请在听书页选择新的开始位置。"
+            message = L("上次听书的文字已更新，请在听书页选择新的开始位置。")
             return
         }
         content = makeContent()
@@ -458,7 +458,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             try audioSession.setActive(true, options: [])
             if outputSynthesizer.continueSpeaking() { playing = true; paused = false; message = nil; isOutputPlaying = outputSynthesizer.isOutputPlaying; refreshNowPlaying() }
             else { speakCurrent(sourceOffset: content?.sourceOffset(at: spokenOffset) ?? 0) }
-        } catch { deactivateAudioSession(); message = "声音暂时无法继续，请检查音频设备后重试。" }
+        } catch { deactivateAudioSession(); message = L("声音暂时无法继续，请检查音频设备后重试。") }
     }
     func pause() {
         playbackCommandRevision &+= 1
@@ -543,7 +543,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         }
         let owner = session.book.cloud?.ownerID ?? accountID
         artworkOwnerID = owner
-        lockScreenArtwork = ReaderListeningArtwork.render(title: session.book.title, author: session.book.author,
+        lockScreenArtwork = ReaderListeningArtwork.render(title: session.displayTitle, author: session.displayAuthor,
             cover: bookCoverImage, preferences: session.state.preferences, traits: traits)
         refreshNowPlaying()
         let loader = coverLoader, book = session.book, original = session.original, directory = session.directory
@@ -556,7 +556,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                   !Task.isCancelled, artworkGeneration == request, presentationSession === session else { return }
         }
         artworkTask = nil; bookCoverImage = image
-        lockScreenArtwork = ReaderListeningArtwork.render(title: book.title, author: book.author,
+        lockScreenArtwork = ReaderListeningArtwork.render(title: session.displayTitle, author: session.displayAuthor,
             cover: image, preferences: session.state.preferences, traits: traits)
         refreshNowPlaying()
     }
@@ -569,7 +569,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         naturalPlayer.cancelPreparedNext()
         markdown = nil; probeMarkdown = [:]; chapterStarts = [:]; unavailableChapters = []
         guard playing || paused, let current = content, let fresh = makeContent(), current.source != fresh.source || current.layer != fresh.layer || current.text != fresh.text else { return }
-        stop(); message = "当前正文或译文已更新，已暂停听书。可以从当前书页重新开始。"
+        stop(); message = L("当前正文或译文已更新，已暂停听书。可以从当前书页重新开始。")
     }
     private func makeContent(at requestedPosition: Int? = nil) -> ReaderSpeechContent? {
         let position = requestedPosition ?? self.position
@@ -600,7 +600,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         content = makeContent()
         while let current = content, current.sentences.isEmpty, canNext { position += 1; content = makeContent() }
         guard let content, let sentence = content.sentence(at: exactSpokenOffset ?? content.spokenOffset(at: sourceOffset)) else {
-            self.content = nil; stop(); message = "当前位置之后没有可朗读的正文。"; return
+            self.content = nil; stop(); message = L("当前位置之后没有可朗读的正文。"); return
         }
         do {
             claimAudioSession()
@@ -609,7 +609,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             // system's Now Playing presentation (including its native motion).
             try audioSession.setCategory(.playback, mode: .spokenAudio, options: [])
             try audioSession.setActive(true, options: [])
-        } catch { message = "声音暂时无法播放，请检查当前音频设备后重试。"; playing = false; paused = false; nowPlaying?.clear(); nowPlaying = nil; deactivateAudioSession(); return }
+        } catch { message = L("声音暂时无法播放，请检查当前音频设备后重试。"); playing = false; paused = false; nowPlaying?.clear(); nowPlaying = nil; deactivateAudioSession(); return }
         cloudPlaybackActive = NaturalNarrationVoice.isNatural(voiceID)
         activeNaturalProvider = nil
         message = nil; text = content.text; passageID = content.passageID
@@ -625,7 +625,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         if cloudPlaybackActive {
             guard let session, let identity = session.book.cloud, identity == naturalIdentity,
                   naturalVoices.contains(where: { $0.id == voiceID && $0.supports(language: narrationLanguage(for: session, current: content)) }) else {
-                message = "请联网确认自然朗读，或在声音设置中选择系统声音。"
+                message = L("请联网确认自然朗读，或在声音设置中选择系统声音。")
                 playing = false; paused = true; deactivateAudioSession(); return
             }
             naturalPlayer.selection = NaturalNarrationSelection(identity: identity, chapterID: content.chapterID,
@@ -646,7 +646,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             let language = session.map { narrationLanguage(for: $0, current: content) } ?? Self.detectedLanguage(value.speechString)
             let voice = voiceID.isEmpty ? language.flatMap { AVSpeechSynthesisVoice(language: $0) } : AVSpeechSynthesisVoice(identifier: voiceID)
             guard let voice, Self.voiceLanguage(voice.language, matches: language) else {
-                message = "请选择与当前正文语言匹配的声音。"
+                message = L("请选择与当前正文语言匹配的声音。")
                 playing = false; paused = true; voiceChangePending = true; refreshNowPlaying(); deactivateAudioSession(); return
             }
             value.voice = voice
@@ -798,14 +798,23 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         guard isOutputPlaying != active else { return }
         isOutputPlaying = active; refreshNowPlaying()
     }
+    /// Reproject only local presentation. In particular, a paused player must
+    /// not resume, reload audio, change voices or move its saved position.
+    func refreshInterfaceLanguage() {
+        guard !wasSuperseded, nowPlaying?.isCurrentOwner != false,
+              let session, presentationSession === session, playing || paused else { return }
+        lockScreenArtwork = ReaderListeningArtwork.render(title: session.displayTitle, author: session.displayAuthor,
+            cover: bookCoverImage, preferences: session.state.preferences, traits: artworkTraits)
+        refreshNowPlaying()
+    }
     private func refreshNowPlaying() {
         guard !wasSuperseded, nowPlaying?.isCurrentOwner != false,
               let center = nowPlayingCenter, let session, presentationSession === session,
               playing || paused, let content else { return }
         let identity = ReaderNowPlayingIdentity(accountID: artworkOwnerID ?? session.book.cloud?.ownerID,
             bookID: session.book.id, sourceVersion: session.book.sourceVersion)
-        var snapshot = ReaderNowPlayingSnapshot(identity: identity, title: session.book.title, author: session.book.author,
-            chapterTitle: session.book.chapters.first { $0.id == content.chapterID }?.title,
+        var snapshot = ReaderNowPlayingSnapshot(identity: identity, title: session.displayTitle, author: session.displayAuthor,
+            chapterTitle: session.book.chapters.first { $0.id == content.chapterID }.map { session.displayChapterTitle($0) },
             isPlaying: playing && isOutputPlaying, playbackRate: speed, artwork: lockScreenArtwork,
             canPreviousChapter: canPreviousChapter, canNextChapter: canNextChapter)
         snapshot.isPreparing = playing && !isOutputPlaying
@@ -895,7 +904,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             guard let self, self.utterance === utterance, self.playing else { return }
             self.checkpoint(force: true); self.utterance = nil; self.playing = false; self.paused = true; self.voiceChangePending = true
             self.endSpeedBoost(); self.isOutputPlaying = false; self.refreshNowPlaying()
-            self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? "自然朗读已中断，可重试或切换系统声音。") : "系统声音未能读出当前文字，请更换声音后重试。"
+            self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? L("自然朗读已中断，可重试或切换系统声音。")) : L("系统声音未能读出当前文字，请更换声音后重试。")
             self.deactivateAudioSession()
         }
     }

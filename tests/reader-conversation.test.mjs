@@ -13,6 +13,13 @@ import {mountReaderCompanion} from '../app/reader-companion.mjs';
 const book={bookId:'book-one',sections:[{paragraphs:[{id:'p1'},{id:'p2'}]}]};
 const reader=(selected='p2',anchor='p1')=>({getBook:()=>book,isSelectionActive:()=>true,getSelectedId:()=>selected,getAnchor:()=>({passageId:anchor})});
 
+test('missing and stale privacy revisions do not offer an authorization action that cannot succeed',async()=>{
+ for(const revision of [undefined,'obsolete-policy']){
+  const f=mount({request:async()=>Response.json({code:'ai_consent_required',scope:'readingAI',revision},{status:428})});
+  await assert.rejects(f.hooks.api('/api/library/reading-guide',{action:'ensure'}),error=>error.status===428&&error.code===undefined&&error.scope===undefined);
+ }
+});
+
 test('audio questions open a bounded source-linked draft only for the captured account and current book',()=>{
  const opened=[];const f=mount({mountChat:()=>({update(){},open:value=>opened.push(value)})});
  const event=detail=>{const e=new Event('reader:audio-question');e.detail=detail;return e;};
@@ -278,7 +285,7 @@ test('real guide appears in the existing companion without touching draft, selec
  const {mountReaderGuide}=await import('../app/reader-reading-guide.mjs');
  const f=realFixture(t),actions=[];let selected=true;
  const book={bookId:'book-one',contentVersion:'v1',title:{en:'A book'},sections:[{chapterId:'c',paragraphs:[{id:'p1',original:'Source.'}]}]};
- const guide={kind:'leafhour-reading-guide',schemaVersion:1,origin:'ai',status:'draft',scope:'opening-sample',bookId:book.bookId,contentVersion:'v1',sourceKind:'cloud',locale:'zh-Hans',opening:'Fixed source context.',method:'A gentle invitation.',readingQuestion:'What catches your attention?'};
+ const guide={kind:'leafhour-reading-guide',schemaVersion:1,languageCheckVersion:1,origin:'ai',status:'draft',scope:'opening-sample',bookId:book.bookId,contentVersion:'v1',sourceKind:'cloud',locale:'zh-Hans',opening:'Fixed source context.',method:'A gentle invitation.',readingQuestion:'What catches your attention?'};
  const reader={getBook:()=>book,isSelectionActive:()=>selected,getSelectedId:()=> 'p1',getAnchor:()=>({passageId:'p1'}),dismissTools:()=>{selected=false;}};
  const chat=mountReaderConversation({mountGuide:mountReaderGuide,renderMarkdown:renderChatMarkdown,bookId:book.bookId,session:{user:{id:'reader-one'}},getReader:()=>reader,root:f.dialog,mountCompanion:()=>({dispose(){}}),request:async(url,options)=>{
   if(url==='/api/auth/session')return Response.json({user:{id:'reader-one'}});
@@ -289,4 +296,23 @@ test('real guide appears in the existing companion without touching draft, selec
  chat.open();await flush();const input=f.doc.getElementById('library-chat-input');input.value='Keep this draft';input.dispatchEvent(new Event('input'));
  const host=f.all(f.dialog).find(n=>n.className==='reader-reading-guide');assert.ok(host);assert.equal(host.hidden,false);assert.ok(f.all(host).some(n=>n.textContent===guide.opening));
  assert.equal(input.value,'Keep this draft');assert.deepEqual(reader.getAnchor(),{passageId:'p1'});assert.equal(f.all(f.doc.body).filter(n=>n.tagName==='DIALOG').length,1);
+});
+
+test('guide consent refusal remains in the companion while settings and the reading draft keep focus',async t=>{
+ const {mountReaderGuide}=await import('../app/reader-reading-guide.mjs');
+ const f=realFixture(t),actions=[];let granted=false;
+ const book={bookId:'book-one',contentVersion:'v1',title:{en:'A book'},sections:[{chapterId:'c',paragraphs:[{id:'p1',original:'Source.'}]}]};
+ const reader={getBook:()=>book,isSelectionActive:()=>false,getAnchor:()=>({passageId:'p1'})};
+ const settings=f.doc.createElement('dialog'),setting=f.doc.createElement('button');settings.append(setting);f.doc.body.append(settings);settings.showModal();setting.focus();
+ const chat=mountReaderConversation({mountGuide:mountReaderGuide,renderMarkdown:renderChatMarkdown,bookId:book.bookId,session:{user:{id:'reader-one'}},getReader:()=>reader,root:f.dialog,mountCompanion:()=>({dispose(){}}),request:async(url,options)=>{
+  if(url==='/api/auth/session')return Response.json({user:{id:'reader-one'}});
+  if(url==='/api/library/reading-guide'){const action=JSON.parse(options.body).action;actions.push({action,promptConsent:options.promptConsent});if(action==='view')return Response.json({state:'missing'});if(!granted)return Response.json({code:'ai_consent_required',scope:'readingAI',revision:'2026-11-10'},{status:428});return Response.json({state:'missing'});}
+  return Response.json({bookId:book.bookId,available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:'p1',original:'Source.'},turns:[]});
+ }});f.onCleanup(()=>chat.dispose());await new Promise(setImmediate);
+ assert.deepEqual(actions,[{action:'view',promptConsent:false},{action:'ensure',promptConsent:false}]);
+ assert.equal(f.doc.activeElement,setting);assert.equal(settings.open,true);assert.equal(f.dialog.open,false);assert.deepEqual(reader.getAnchor(),{passageId:'p1'});
+ settings.close();chat.open();await new Promise(setImmediate);const input=f.doc.getElementById('library-chat-input');input.value='Keep this reading question';input.dispatchEvent(new Event('input'));input.focus();
+ const host=f.all(f.dialog).find(node=>node.className==='reader-reading-guide'),message=f.all(host).find(node=>node.getAttribute('role')==='status'),action=f.all(host).find(node=>node.tagName==='BUTTON');
+ assert.match(message.textContent,/AI|授权|允许/);assert.equal(action.textContent,'允许 AI 并准备前导');assert.equal(input.value,'Keep this reading question');assert.equal(f.doc.activeElement,input);
+ granted=true;action.click();await new Promise(setImmediate);assert.equal(actions.at(-1).promptConsent,true,'only the explicit preparation action may request consent');assert.equal(input.value,'Keep this reading question');assert.equal(f.doc.activeElement,input);
 });

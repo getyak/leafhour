@@ -4,7 +4,7 @@ import LeafhourCore
 enum JournalScope: String, CaseIterable, Identifiable {
     case all, account, device
     var id: Self { self }
-    var title: String { switch self { case .all: "全部"; case .account: "网页"; case .device: "iOS" } }
+    var title: String { switch self { case .all: L("全部"); case .account: L("网页"); case .device: "iOS" } }
     var platform: String? { self == .all ? nil : self == .device ? "ios" : "web" }
 }
 
@@ -12,7 +12,7 @@ struct JournalBookmark: Identifiable {
     let book: LocalBook
     let bookmark: ReaderBookmark
     var id: String { book.id + ":" + bookmark.id.uuidString }
-    var title: String { bookmark.name ?? book.chapters.first { $0.id == bookmark.anchor.chapterID }?.title ?? "书签" }
+    var title: String { bookmark.name ?? book.chapters.first { $0.id == bookmark.anchor.chapterID }?.title ?? L("书签") }
 }
 
 @MainActor @Observable final class ReadingJournalModel {
@@ -85,7 +85,7 @@ struct JournalBookmark: Identifiable {
         // Existing measurements stay visible during refresh. Loading chrome is only for an unknown first read.
         let hasVisibleSnapshot = hasDeviceSnapshot && (!hasAccount || wanted.allSatisfy { months[$0] != nil })
         if !hasVisibleSnapshot { state = .loading }
-        guard let library = model.library else { state = .failed("书房尚未打开，请稍后重试。"); return }
+        guard let library = model.library else { state = .failed(L("书房尚未打开，请稍后重试。")); return }
         func current() -> Bool { self.request == request && model.importAccountContext == marker && !Task.isCancelled }
         var deviceFailed = false
         do {
@@ -114,11 +114,11 @@ struct JournalBookmark: Identifiable {
                 localBooks = books; savedBookmarks = bookmarks.sorted { $0.bookmark.modifiedAt > $1.bookmark.modifiedAt }; localNotes = notes.sorted { ($0.date ?? .distantFuture) > ($1.date ?? .distantFuture) }; intervals = rows
                 availableTimeBooks = available; hasDeviceSnapshot = !missingTime; hasCompleteDeviceNotes = !missingNotes
                 deviceFailed = failed > 0
-                state = failed > 0 ? .partial("部分本机记录暂未读取，原文件仍保留。") : .ready
+                state = failed > 0 ? .partial(L("部分本机记录暂未读取，原文件仍保留。")) : .ready
                 if failed == 0 { fetchedAt["device"] = now() }
         } catch {
             deviceFailed = true
-            if current() { state = previous.hasSnapshot ? .cached("暂时无法更新，保留此前载入的记录。") : .failed("暂时无法读取阅读记录，请重试。") }
+            if current() { state = previous.hasSnapshot ? .cached(L("暂时无法更新，保留此前载入的记录。")) : .failed(L("暂时无法读取阅读记录，请重试。")) }
         }
         guard let account = model.account else { return }
         let zone = calendar.timeZone.identifier, validationCalendar = calendar
@@ -160,13 +160,13 @@ struct JournalBookmark: Identifiable {
         guard current() else { return }
         let available = wanted.contains { months[$0] != nil }
         if deviceFailed {
-            state = .partial(failed ? "部分 iOS 与云端记录暂未读取，原文件与已载入内容仍保留。" : "部分 iOS 记录暂未读取，已保留载入的内容。")
+            state = .partial(failed ? L("部分 iOS 与云端记录暂未读取，原文件与已载入内容仍保留。") : L("部分 iOS 记录暂未读取，已保留载入的内容。"))
         } else {
-            state = failed ? (available ? .cached("部分阅读日历暂未更新，保留已载入的记录。") : .failed("暂时无法读取阅读日历，请重试。")) : .ready
+            state = failed ? (available ? .cached(L("部分阅读日历暂未更新，保留已载入的记录。")) : .failed(L("暂时无法读取阅读日历，请重试。"))) : .ready
         }
         let kept = Dictionary(uniqueKeysWithValues: diskCache.keys.sorted().suffix(24).compactMap { key in diskCache[key].map { (key, $0) } })
         do { try await library.cacheCloudView("journal", data: JSONEncoder().encode(CloudJSON.object(kept))) }
-        catch { if current(), !failed { state = .partial("记录已读取，此设备的离线副本暂未保存。") } }
+        catch { if current(), !failed { state = .partial(L("记录已读取，此设备的离线副本暂未保存。")) } }
     }
     func matches(_ model: LibraryModel) -> Bool { context == model.importAccountContext }
     func notes(_ model: LibraryModel, scope: JournalScope) -> [ReadingJournal.Note] {

@@ -72,19 +72,19 @@ final class ReaderReadingContent {
                 if let library, !running { try await library.cacheCloudPassages(rows.filter { !$0["translations"].object.isEmpty }, bookID: session.book.id, targetLanguage: language) }
             }
         } catch is CancellationError { }
-        catch { if marker == refreshID { self.error = "暂时无法更新译文，已保留原文与此设备上的译文。\n" + error.localizedDescription } }
+        catch { if marker == refreshID { self.error = L("暂时无法更新译文，已保留原文与此设备上的译文。\n") + error.localizedDescription } }
     }
 
     static func validatedRows(_ value: CloudJSON, chapter: BookChapter, identity: CloudBookIdentity) throws -> [CloudJSON] {
         guard value["bookId"].string == identity.bookID, value["contentVersion"].string == identity.contentVersion,
-              value["chapterId"].string == chapter.id else { throw LibraryError.invalid("章节版本已变化，请重新同步书房。") }
+              value["chapterId"].string == chapter.id else { throw LibraryError.invalid(L("章节版本已变化，请重新同步书房。")) }
         let source = Dictionary(uniqueKeysWithValues: chapter.passages.map { ($0.id, $0.text) })
         let rows = value["sections"].array.flatMap { $0["paragraphs"].array }
         var ids = Set<String>()
         for row in rows {
-            guard let id = row["id"].string, ids.insert(id).inserted, source[id] == row["original"].string else { throw LibraryError.invalid("译文无法对应这份原文，尚未显示。") }
+            guard let id = row["id"].string, ids.insert(id).inserted, source[id] == row["original"].string else { throw LibraryError.invalid(L("译文无法对应这份原文，尚未显示。")) }
         }
-        guard ids == Set(source.keys) else { throw LibraryError.invalid("章节尚未完整返回，已保留本机内容。") }
+        guard ids == Set(source.keys) else { throw LibraryError.invalid(L("章节尚未完整返回，已保留本机内容。")) }
         return rows
     }
     static func translations(_ rows: [CloudJSON], targetLanguage: ReadingLanguage = .zh) -> [String: ReadingTranslation] {
@@ -95,11 +95,11 @@ final class ReaderReadingContent {
 
     func prepare(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?, scope: ReadingTranslationScope = .currentAndNext, page: ReaderVisiblePage? = nil) async {
         proposed = nil; proposedPage = nil
-        guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = "书籍文件正在校验，请稍后重试。"; return }
-        guard (scope != .page && scope != .following) || page?.isCurrent(session) == true else { error = "当前页范围尚未确定，请等书页排版完成后重试。"; return }
-        guard !running, !loading, let identity = session.book.cloud, let cloud, let library else { error = "请先登录并同步这本书，再准备译文。"; return }
+        guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = L("书籍文件正在校验，请稍后重试。"); return }
+        guard (scope != .page && scope != .following) || page?.isCurrent(session) == true else { error = L("当前页范围尚未确定，请等书页排版完成后重试。"); return }
+        guard !running, !loading, let identity = session.book.cloud, let cloud, let library else { error = L("请先登录并同步这本书，再准备译文。"); return }
         let languages = session.translationSettings, language = languages.targetLanguage
-        guard languages.isValid(detected: session.detectedSourceLanguage) else { error = session.detectedSourceLanguage == nil ? "暂时无法识别当前原文语言，尚未提交翻译。" : "原文与目标语言相同，请修改目标语言。"; return }
+        guard languages.isValid(detected: session.detectedSourceLanguage) else { error = session.detectedSourceLanguage == nil ? L("暂时无法识别当前原文语言，尚未提交翻译。") : L("原文与目标语言相同，请修改目标语言。"); return }
         let chapterIndex = session.chapterIndex, navigation = session.navigationID, marker = generation
         let passageID = session.currentAnchor?.passageID
         error = nil; loading = true
@@ -107,10 +107,10 @@ final class ReaderReadingContent {
         func validatePreparation() throws {
             try Task.checkCancellation()
             guard marker == generation, identity == session.book.cloud, navigation == session.navigationID, chapterIndex == session.chapterIndex, languages == session.translationSettings,
-                  (scope != .page && scope != .following) || page?.isCurrent(session) == true else { throw LibraryError.invalid("书页或翻译设置已变化，请从当前页重新准备译文。") }
+                  (scope != .page && scope != .following) || page?.isCurrent(session) == true else { throw LibraryError.invalid(L("书页或翻译设置已变化，请从当前页重新准备译文。")) }
         }
         do {
-            guard await cloud.activeAccount()?.id == identity.ownerID else { throw LibraryError.invalid("账号已变化，请重新打开书房。") }
+            guard await cloud.activeAccount()?.id == identity.ownerID else { throw LibraryError.invalid(L("账号已变化，请重新打开书房。")) }
             try validatePreparation()
             let data = try await library.pendingReadingTranslation(bookID: session.book.id, targetLanguage: language)
             try validatePreparation()
@@ -138,7 +138,7 @@ final class ReaderReadingContent {
             }
             try validatePreparation()
             let plan = try ReadingTranslationPlan.make(book: session.book, chapterIndex: chapterIndex, translations: session.translations, scope: scope, passageID: passageID, languages: languages, visiblePassageIDs: (scope == .page || scope == .following) ? page?.passageIDs : nil)
-            guard !plan.passageIDs.isEmpty else { status = scope == .passage ? "当前段的双译已准备好。" : "本次范围的双译已准备好。"; return }
+            guard !plan.passageIDs.isEmpty else { status = scope == .passage ? L("当前段的双译已准备好。") : L("本次范围的双译已准备好。"); return }
             proposedPage = (scope == .page || scope == .following) ? page : nil
             proposed = ReaderTranslationRun(plan: plan)
         } catch { if generation == marker && !Task.isCancelled { self.error = error.localizedDescription } }
@@ -151,20 +151,20 @@ final class ReaderReadingContent {
               run.plan.passageIDs.count <= 100, (1...2).contains(run.plan.chapterIDs.count),
               let start = session.book.chapters.firstIndex(where: { $0.id == run.plan.chapterIDs.first }),
               Array(session.book.chapters.dropFirst(start).prefix(run.plan.chapterIDs.count)).map(\.id) == run.plan.chapterIDs else {
-            throw LibraryError.invalid("预译恢复记录与这本书不一致，尚未提交。")
+            throw LibraryError.invalid(L("预译恢复记录与这本书不一致，尚未提交。"))
         }
         guard run.plan.scope != .passage || (run.plan.chapterIDs.count == 1 && run.plan.passageIDs.count <= 1),
               run.plan.scope != .chapter || run.plan.chapterIDs.count == 1,
               run.plan.scope != .page || run.plan.chapterIDs.count == 1,
               run.plan.scope != .following || (run.plan.chapterIDs.count == 1 && run.plan.passageIDs.count <= 12) else {
-            throw LibraryError.invalid("预译恢复记录超过了确认的范围，尚未提交。")
+            throw LibraryError.invalid(L("预译恢复记录超过了确认的范围，尚未提交。"))
         }
         let ids = Set(session.book.chapters.filter { run.plan.chapterIDs.contains($0.id) }.flatMap(\.passages).map(\.id))
         guard Set(run.plan.passageIDs).count == run.plan.passageIDs.count, Set(run.plan.passageIDs).isSubset(of: ids),
-              run.completed.allSatisfy({ ids.contains($0["id"].string ?? "") }) else { throw LibraryError.invalid("预译范围无法核对。") }
+              run.completed.allSatisfy({ ids.contains($0["id"].string ?? "") }) else { throw LibraryError.invalid(L("预译范围无法核对。")) }
         if run.plan.scope == .page {
             guard let visible = run.plan.visiblePassageIDs, !visible.isEmpty, visible.count <= 100,
-                  Set(visible).count == visible.count else { throw LibraryError.invalid("当前页恢复记录缺少原始确认范围。") }
+                  Set(visible).count == visible.count else { throw LibraryError.invalid(L("当前页恢复记录缺少原始确认范围。")) }
             let source = session.book.chapters[start].passages
             let selected = Set(visible), pending = Set(run.plan.passageIDs)
             let eligible = source.filter { selected.contains($0.id) && ReadingTranslationPlan.isPageText($0, in: session.book) }
@@ -173,18 +173,18 @@ final class ReaderReadingContent {
                   eligible.filter({ pending.contains($0.id) }).map(\.id) == run.plan.passageIDs,
                   Set(run.completed.compactMap { $0["id"].string }).count == run.completed.count,
                   run.completed.allSatisfy({ row in completed.contains(row["id"].string ?? "") && source.first(where: { $0.id == row["id"].string })?.text == row["original"].string }) else {
-                throw LibraryError.invalid("当前页恢复记录超过了确认的原文范围。")
+                throw LibraryError.invalid(L("当前页恢复记录超过了确认的原文范围。"))
             }
         }
         if run.plan.scope == .following {
-            guard let visible = run.plan.visiblePassageIDs, !visible.isEmpty else { throw LibraryError.invalid("随读恢复记录缺少可核对的当前页。") }
+            guard let visible = run.plan.visiblePassageIDs, !visible.isEmpty else { throw LibraryError.invalid(L("随读恢复记录缺少可核对的当前页。")) }
             let windowIDs = try ReadingTranslationPlan.followingWindow(book: session.book, chapterIndex: start, visiblePassageIDs: visible).map(\.id)
             let pendingIDs = Set(run.plan.passageIDs), completedIDs = Set(run.plan.passageIDs.prefix(run.next))
             let originals = Dictionary(uniqueKeysWithValues: session.book.chapters[start].passages.map { ($0.id, $0.text) })
             guard windowIDs.filter({ pendingIDs.contains($0) }) == run.plan.passageIDs,
                   Set(run.completed.compactMap { $0["id"].string }).count == run.completed.count,
                   run.completed.allSatisfy({ completedIDs.contains($0["id"].string ?? "") && originals[$0["id"].string ?? ""] == $0["original"].string }) else {
-                throw LibraryError.invalid("随读恢复记录超过了原先可见页及紧邻两段，尚未提交。")
+                throw LibraryError.invalid(L("随读恢复记录超过了原先可见页及紧邻两段，尚未提交。"))
             }
         }
         if let pending = run.pending {
@@ -194,18 +194,18 @@ final class ReaderReadingContent {
                   let body = try? CloudJSON.decode(pending.body), body["id"].string == pending.id,
                   body["passageId"].string == pending.passageID, body["contentVersion"].string == identity.contentVersion,
                   (body["targetLanguage"].string ?? "zh") == (run.plan.targetLanguage ?? .zh).rawValue,
-                  run.plan.sourceLanguage == nil || body["sourceLanguage"].string == run.plan.sourceLanguage?.rawValue else { throw LibraryError.invalid("未完成的预译请求无法核对，尚未重试。") }
+                  run.plan.sourceLanguage == nil || body["sourceLanguage"].string == run.plan.sourceLanguage?.rawValue else { throw LibraryError.invalid(L("未完成的预译请求无法核对，尚未重试。")) }
         }
     }
     func confirm(_ run: ReaderTranslationRun, session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?) {
-        guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = "书籍文件正在校验，请稍后重试。"; return }
+        guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = L("书籍文件正在校验，请稍后重试。"); return }
         guard !running, foreground, session.state.preferences.viewMode != .source, let cloud, let library else { return }
         if (run.plan.scope == .page || run.plan.scope == .following), run.pending == nil {
             guard let proposedPage, proposedPage.isCurrent(session), proposedPage.passageIDs == run.plan.visiblePassageIDs else {
-                proposed = nil; self.proposedPage = nil; error = "书页已变化，请从当前页重新准备译文。"; return
+                proposed = nil; self.proposedPage = nil; error = L("书页已变化，请从当前页重新准备译文。"); return
             }
         }
-        guard run.pending != nil || run.plan.chapterIDs.contains(session.chapter.id) else { proposed = nil; error = "已切换章节，请从当前章重新准备译文。"; return }
+        guard run.pending != nil || run.plan.chapterIDs.contains(session.chapter.id) else { proposed = nil; error = L("已切换章节，请从当前章重新准备译文。"); return }
         let pageAtConfirmation = proposedPage
         proposed = nil; proposedPage = nil; running = true; error = nil; activeChapterIDs = run.plan.chapterIDs
         completedCount = run.next; totalCount = run.next + run.remainingParagraphCount
@@ -232,7 +232,7 @@ final class ReaderReadingContent {
         await previous?.value
         guard marker == generation, foreground else { return }
         guard let page, page.isCurrent(session), session.state.preferences.viewMode != .source else {
-            error = "请先选择译文或对照，并等当前页稳定后开启。"; return
+            error = L("请先选择译文或对照，并等当前页稳定后开启。"); return
         }
         isFollowing = true; followNavigationID = nil; revokedNavigationID = nil
         followSession = ObjectIdentifier(session); followIdentity = session.book.cloud
@@ -270,7 +270,7 @@ final class ReaderReadingContent {
         generation = UUID(); isFollowing = false; followNavigationID = nil; revokedNavigationID = nil; proposed = nil; proposedPage = nil
         task?.cancel()
         if loading { loading = false }
-        if running { status = "已停止后续翻译，当前请求的停止结果待核对。" }
+        if running { status = L("已停止后续翻译，当前请求的停止结果待核对。") }
     }
     func setForeground(_ active: Bool) { foreground = active; if !active { stop() } }
 
@@ -280,7 +280,7 @@ final class ReaderReadingContent {
         guard isFollowing else { if running { stop() }; return }
         generation = UUID(); revokedNavigationID = followNavigationID ?? revokedNavigationID; followNavigationID = nil
         task?.cancel(); proposed = nil; proposedPage = nil; loading = false
-        status = "旧范围翻译已停止，等待新的当前页。"
+        status = L("旧范围翻译已停止，等待新的当前页。")
     }
 
     func enteredChapter(_ id: String) {
@@ -332,17 +332,17 @@ final class ReaderReadingContent {
                 guard foreground, language == session.translationSettings.targetLanguage, session.state.preferences.viewMode != .source, (run.plan.chapterIDs.contains(session.chapter.id) || run.pending != nil),
                       await cloud.activeAccount()?.id == run.plan.ownerID else { throw CancellationError() }
                 if run.plan.scope == .page, !pageSubmissionStarted, page?.isCurrent(session) != true {
-                    throw LibraryError.invalid("书页已变化，本页翻译尚未提交，请重新准备。")
+                    throw LibraryError.invalid(L("书页已变化，本页翻译尚未提交，请重新准备。"))
                 }
                 try validateExecution()
                 let id = run.plan.passageIDs[run.next]
                 guard let chapter = session.book.chapters.first(where: { $0.passages.contains { $0.id == id } }),
-                      let passage = chapter.passages.first(where: { $0.id == id }) else { throw LibraryError.invalid("原文段落已变化，预译已停止。") }
+                      let passage = chapter.passages.first(where: { $0.id == id }) else { throw LibraryError.invalid(L("原文段落已变化，预译已停止。")) }
                 if run.plan.scope == .following { try ReadingTranslationPlan.validateFollowingContext(book: session.book, passageID: id) }
                 if run.pending == nil {
                     if (run.plan.scope == .page || run.plan.scope == .following), let existing = session.translations[id],
                        existing.original != passage.text || (existing.text(.literal) != nil) != (existing.text(.interpretive) != nil) {
-                        throw LibraryError.invalid("原文或已有译文已变化，本页翻译已停止，未覆盖已有内容。")
+                        throw LibraryError.invalid(L("原文或已有译文已变化，本页翻译已停止，未覆盖已有内容。"))
                     }
                     // Refresh may have brought a complete result from another device.
                     if let existing = session.translations[id], existing.original == passage.text,
@@ -352,7 +352,7 @@ final class ReaderReadingContent {
                     await worker.prepare("translation", session: session, cloud: cloud,
                         selection: SelectedQuote(anchor: ReadingAnchor(chapterID: chapter.id, passageID: id), text: passage.text))
                     try validateExecution()
-                    guard let intent = worker.consent else { throw LibraryError.invalid(worker.error ?? "预译暂时无法开始。") }
+                    guard let intent = worker.consent else { throw LibraryError.invalid(worker.error ?? L("预译暂时无法开始。")) }
                     freshlyPreparedIntentID = intent.id
                     run.pending = intent
                     try await persist() // Durable idempotency key before the first submission.
@@ -360,11 +360,11 @@ final class ReaderReadingContent {
                 try Task.checkCancellation()
                 guard let intent = run.pending else { break }
                 if run.plan.scope == .page, !pageSubmissionStarted, page?.isCurrent(session) != true {
-                    throw LibraryError.invalid("书页已变化，本页翻译尚未提交，请重新准备。")
+                    throw LibraryError.invalid(L("书页已变化，本页翻译尚未提交，请重新准备。"))
                 }
                 try Task.checkCancellation()
                 pageSubmissionStarted = true
-                status = recoverPendingOnly ? "正在核对上次未确认的一段" : "正在翻译第 \(run.next + 1) 段，共 \(run.plan.passageIDs.count) 段"
+                status = recoverPendingOnly ? L("正在核对上次未确认的一段") : L("正在翻译第 \(run.next + 1) 段，共 \(run.plan.passageIDs.count) 段")
                 freshlyPreparedIntentID = nil
                 await worker.perform(intent, cloud: cloud)
                 try validateExecution()
@@ -373,11 +373,11 @@ final class ReaderReadingContent {
                     // request. Authentication/rate-limit failures during recovery say
                     // nothing about whether an earlier submission executed.
                     if worker.generationTerminalStatus != nil && !Task.isCancelled { run.pending = nil; try await persist() }
-                    throw LibraryError.invalid(worker.error ?? "已停止后续预译；当前请求的结果仍可恢复核对。")
+                    throw LibraryError.invalid(worker.error ?? L("已停止后续预译；当前请求的结果仍可恢复核对。"))
                 }
                 guard result["id"].string == id, result["original"].string == passage.text,
                       let translated = ReadingTranslation(result, targetLanguage: language), translated.text(.literal) != nil, translated.text(.interpretive) != nil else {
-                    throw LibraryError.invalid("译文结果无法对应原文，已保留请求供核对。")
+                    throw LibraryError.invalid(L("译文结果无法对应原文，已保留请求供核对。"))
                 }
                 try validateExecution()
                 run.completed.append(result); run.pending = nil; run.next += 1
@@ -390,21 +390,21 @@ final class ReaderReadingContent {
                     try await flush()
                     if run.next == run.plan.passageIDs.count { try await library.savePendingReadingTranslation(nil, bookID: session.book.id, targetLanguage: language) }
                     else { try await persist() }
-                    if generation == marker { isFollowing = false; status = "上次未确认的一段已核对。请重新开启当前页的随读翻译。" }
+                    if generation == marker { isFollowing = false; status = L("上次未确认的一段已核对。请重新开启当前页的随读翻译。") }
                     return
                 }
                 if run.completed.count >= 4 { try await flush() }
                 if !run.plan.chapterIDs.contains(session.chapter.id) {
                     try await flush()
                     try await library.savePendingReadingTranslation(nil, bookID: session.book.id, targetLanguage: language)
-                    status = "上次请求已核对，可以准备当前章与下一章。"
+                    status = L("上次请求已核对，可以准备当前章与下一章。")
                     return
                 }
             }
             try await flush()
             try await library.savePendingReadingTranslation(nil, bookID: session.book.id, targetLanguage: language)
             try validateExecution()
-            status = saved.plan.scope == .following ? "当前页及紧邻范围已准备好，等待你继续阅读。" : "本次译文已准备好。"
+            status = saved.plan.scope == .following ? L("当前页及紧邻范围已准备好，等待你继续阅读。") : L("本次译文已准备好。")
         } catch {
             if let freshlyPreparedIntentID, run.pending?.id == freshlyPreparedIntentID {
                 // Package validation also checks cancellation. Finish this
@@ -419,7 +419,7 @@ final class ReaderReadingContent {
                 catch {
                     if generation == marker {
                         status = nil
-                        self.error = "本次段落尚未提交，但本机恢复记录未能更新。\n" + error.localizedDescription
+                        self.error = L("本次段落尚未提交，但本机恢复记录未能更新。\n") + error.localizedDescription
                     }
                     return
                 }
@@ -429,7 +429,7 @@ final class ReaderReadingContent {
             try? await flush()
             if generation == marker {
                 isFollowing = false
-                status = Task.isCancelled ? "已停止后续翻译，当前请求的停止结果待核对。" : nil
+                status = Task.isCancelled ? L("已停止后续翻译，当前请求的停止结果待核对。") : nil
                 if !Task.isCancelled { self.error = error.localizedDescription }
             }
         }

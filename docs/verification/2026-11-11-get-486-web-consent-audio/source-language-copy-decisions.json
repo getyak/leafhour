@@ -1,0 +1,1938 @@
+[
+  {
+    "key": "translation.savedNotice",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Literal and interpretive translations are available.",
+    "after": "Literal and interpretive translations are available.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list language readback change source-language metadata, not translation completion. The saved-result owner still requires the actual literal/interpretive pair and keeps AI draft provenance. The exact four-locale availability wording remains neutral about human review and does not claim new generation from a language correction.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f20bdddace9cd3418ab9867f0aa4eca15b310eda3ea432b6d42f5633d1ddf4d0",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 391
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 10,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 48,
+          "column": 76
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "已有直译与意译。",
+    "after": "已有直译与意译。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list language readback change source-language metadata, not translation completion. The saved-result owner still requires the actual literal/interpretive pair and keeps AI draft provenance. The exact four-locale availability wording remains neutral about human review and does not claim new generation from a language correction.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "79bbc5094c6d6629fcbd66b52ff1ed5b8fedea0805bc6c23bccfff2bf1949fcf",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 391
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 10,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 48,
+          "column": 76
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "已有直譯與意譯。",
+    "after": "已有直譯與意譯。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list language readback change source-language metadata, not translation completion. The saved-result owner still requires the actual literal/interpretive pair and keeps AI draft provenance. The exact four-locale availability wording remains neutral about human review and does not claim new generation from a language correction.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "0c44690f30a5ff2722bb400facc2931dab30605be36553ff9c670a228172c372",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 391
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 10,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 48,
+          "column": 76
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.savedNotice",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "直訳と意訳があります。",
+    "after": "直訳と意訳があります。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list language readback change source-language metadata, not translation completion. The saved-result owner still requires the actual literal/interpretive pair and keeps AI draft provenance. The exact four-locale availability wording remains neutral about human review and does not claim new generation from a language correction.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "b9f1e614aca7d53afd40b6b7fa22833ce96cf821c6fde06aa721e5fca777825a",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 391
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 10,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 48,
+          "column": 76
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The earlier passage’s translations are saved.",
+    "after": "The earlier passage’s translations are saved.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list metadata correction do not move or replace saved translation results. The earlier-passage event remains bound to its original source passage and version when the reader has navigated elsewhere. Preserve the exact four-locale saved-state message without implying human review or changing the active passage.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f51ad7c073de42e0141e0fbce469692083ea6307cc334acc249dccac8aa91a19",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 417
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 36,
+          "column": 156
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "先前段落的译文已保存。",
+    "after": "先前段落的译文已保存。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list metadata correction do not move or replace saved translation results. The earlier-passage event remains bound to its original source passage and version when the reader has navigated elsewhere. Preserve the exact four-locale saved-state message without implying human review or changing the active passage.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "02a54bd77eabaca4b9cee08c6f3ba3d4a9f643f278806fc63df334c6e74e4252",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 417
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 36,
+          "column": 156
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "先前段落的譯文已保存。",
+    "after": "先前段落的譯文已保存。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list metadata correction do not move or replace saved translation results. The earlier-passage event remains bound to its original source passage and version when the reader has navigated elsewhere. Preserve the exact four-locale saved-state message without implying human review or changing the active passage.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "dc12d44021f41dd96829bca1c8aaf4f630df848b2c3971e2e6dd1759564d47ba",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 417
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 36,
+          "column": 156
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "translation.backgroundSaved",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "先ほどの段落の訳文を保存しました。",
+    "after": "先ほどの段落の訳文を保存しました。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "foreground and earlier-passage translation completion receipts",
+    "trigger": "settle a translation job or receive its reader event after navigation",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese source heuristic and normal private-list metadata correction do not move or replace saved translation results. The earlier-passage event remains bound to its original source passage and version when the reader has navigated elsewhere. Preserve the exact four-locale saved-state message without implying human review or changing the active passage.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/reader-translation.js",
+      "app/reader.js",
+      "app/source-language.mjs",
+      "app/translation-state.mjs",
+      "server/library-service.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "1a6593414ab137d9108e4cefffe5add5874e1152e14516705e352f5388e91198",
+      "currentConsumers": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 417
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 36,
+          "column": 156
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "after": "We couldn’t confirm whether your records were imported. Reload this book to check before importing again. Keep your backup.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The current change re-derives private source-language metadata from the first ten existing paragraphs. It does not change the record-import submit stage, account/book target or acknowledgment. Each unchanged locale still tells the reader to inspect the book before resubmission and retain the backup when the import outcome is uncertain.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "a24f5f51701b8b8e61e2ddc7a24e3b80ad24030a470a8ecb6617146ffd9df53f",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "after": "暂时无法确认记录是否已导入。请重新打开这本书核对，再决定是否重试导入；保留备份文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The current change re-derives private source-language metadata from the first ten existing paragraphs. It does not change the record-import submit stage, account/book target or acknowledgment. Each unchanged locale still tells the reader to inspect the book before resubmission and retain the backup when the import outcome is uncertain.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "4dd4878e6ebf3e5d4afbc7444dd1d828f69f83536992a876c21cbe1e840431e7",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "after": "暫時無法確認記錄是否已匯入。請重新開啟這本書核對，再決定是否重試匯入；保留備份檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The current change re-derives private source-language metadata from the first ten existing paragraphs. It does not change the record-import submit stage, account/book target or acknowledgment. Each unchanged locale still tells the reader to inspect the book before resubmission and retain the backup when the import outcome is uncertain.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "1bc6bbc958dd53195deb9c6f8950e9d93b29d3fa27a52313f70ff7dd40a9db95",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importUnconfirmed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "after": "記録をインポートできたか確認できません。本を開き直して記録を確認してください。確認するまで再インポートせず、バックアップは残してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The current change re-derives private source-language metadata from the first ten existing paragraphs. It does not change the record-import submit stage, account/book target or acknowledgment. Each unchanged locale still tells the reader to inspect the book before resubmission and retain the backup when the import outcome is uncertain.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "ac1800f34ebd57caf4097151212664ebd1e2de129e039b6311aef3b99aa2ca12",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "after": "Your records were imported, but this page couldn’t reload them. Reload this book to view them. Keep your backup.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The normal private list now reports the corrected Japanese source language without rewriting the stored source or index. The record-import request still returns before a separate records reread; this unchanged message continues to distinguish accepted import from a failed display refresh and preserves the backup recovery action.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "e0241c056db2bacb30bc9de28be6bc029a68cb0426d00027acc9d208da4e86db",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "after": "记录已导入，但此页未能重新读取。请重新打开这本书查看，保留备份文件。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The normal private list now reports the corrected Japanese source language without rewriting the stored source or index. The record-import request still returns before a separate records reread; this unchanged message continues to distinguish accepted import from a failed display refresh and preserves the backup recovery action.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "4709af25ac6b3a34a1d1cc7ed44d6763bc5a844126dab3f8bce8d7073b4e3fd7",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "after": "記錄已匯入，但此頁未能重新讀取。請重新開啟這本書查看，保留備份檔案。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The normal private list now reports the corrected Japanese source language without rewriting the stored source or index. The record-import request still returns before a separate records reread; this unchanged message continues to distinguish accepted import from a failed display refresh and preserves the backup recovery action.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "595539453b65730c29da446cc843c4fd7c9e0f9e51bee4f21f8fbd2d20d33be3",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importRefreshFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "after": "記録はインポートできましたが、この画面に読み込めませんでした。本を開き直して確認してください。バックアップは残してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The normal private list now reports the corrected Japanese source language without rewriting the stored source or index. The record-import request still returns before a separate records reread; this unchanged message continues to distinguish accepted import from a failed display refresh and preserves the backup recovery action.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f39bfaa11ce2fc3273071cc72d3d51acca3ed88d4729572dc746ca4f903786f5",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Reading records imported. Duplicate records aren’t added again.",
+    "after": "Reading records imported. Duplicate records aren’t added again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction affects derived metadata only. The import handler still reaches this success message after submission and records reread, and record merging retains stable identities and newer user revisions. The unchanged four-locale duplicate-handling wording does not claim that source-language detection imported or generated content.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "9848b2827a01ba05abbbcce9abeda43d4ef9236a047d2045afb68fa6afc04020",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "阅读记录已导入，重复记录不会再次添加。",
+    "after": "阅读记录已导入，重复记录不会再次添加。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction affects derived metadata only. The import handler still reaches this success message after submission and records reread, and record merging retains stable identities and newer user revisions. The unchanged four-locale duplicate-handling wording does not claim that source-language detection imported or generated content.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "b4f0dfb25af1561939d7821c4fc78a7d79781358890f64839641a9bf8a27622c",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "after": "閱讀記錄已匯入，重複記錄不會再次加入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction affects derived metadata only. The import handler still reaches this success message after submission and records reread, and record merging retains stable identities and newer user revisions. The unchanged four-locale duplicate-handling wording does not claim that source-language detection imported or generated content.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "57b329f13a66d66f36c02980ba2b961f19e7487d8faf1ae2193f808332abd380",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.imported",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "after": "読書記録をインポートしました。同じ記録は重複して追加しません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction affects derived metadata only. The import handler still reaches this success message after submission and records reread, and record merging retains stable identities and newer user revisions. The unchanged four-locale duplicate-handling wording does not claim that source-language detection imported or generated content.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "53a3468571a4b742291d9755e68069dc75c00f6165aba0bb2e334b8fbc47f48a",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "This backup couldn’t be imported. Check the file and try again.",
+    "after": "This backup couldn’t be imported. Check the file and try again.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction changes neither local backup validation nor the submit boundary. The existing label still belongs to a local file-size or JSON validation failure before a request is sent, and the exact four-locale text retains the check-file and retry action without asserting rollback of submitted work.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "c3717d1b09dacb831bbccf848b5844fa5d68d080cd1933012bfef7a176830146",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "这份备份暂时无法导入，请检查文件后重试。",
+    "after": "这份备份暂时无法导入，请检查文件后重试。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction changes neither local backup validation nor the submit boundary. The existing label still belongs to a local file-size or JSON validation failure before a request is sent, and the exact four-locale text retains the check-file and retry action without asserting rollback of submitted work.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "61db4b048623581d60c761cb3b26f68a54c14bd64394cef74c3e437bef3be779",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "after": "這份備份暫時無法匯入，請檢查檔案後重試。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction changes neither local backup validation nor the submit boundary. The existing label still belongs to a local file-size or JSON validation failure before a request is sent, and the exact four-locale text retains the check-file and retry action without asserting rollback of submitted work.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "17d716a451b8507d5667be6952bb347b9f96d9d1ec1cbdf166d7a600269f314c",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "reader.b1.importFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "after": "このバックアップをインポートできません。ファイルを確認して、もう一度お試しください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader record-import outcome feedback",
+    "trigger": "validate a backup, submit its import, then reread saved records",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The language correction changes neither local backup validation nor the submit boundary. The existing label still belongs to a local file-size or JSON validation failure before a request is sent, and the exact four-locale text retains the check-file and retry action without asserting rollback of submitted work.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-reading-languages.mjs",
+      "app/personal-records.mjs",
+      "app/reader-progress-refresh.mjs",
+      "app/reader.js",
+      "app/reading-load.mjs",
+      "app/source-language.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "e0e870e4b577e0e97df6c90997302dd2192b00cd01327956cea43e5af7d1df1c",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese heuristic now supplies Japanese source metadata and the normal private list corrects an older stored guess on read. The separate first-chapter checkbox still defaults off and captures only eligible future private uploads under current speech consent. Existing bounded captured-intent repair is unchanged; language inference does not arm old unmarked books or grant permission.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f122c21bf6056e914278d8da8dc63245f88c5dcadbc9b28a712ad7a5814b2cb7",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese heuristic now supplies Japanese source metadata and the normal private list corrects an older stored guess on read. The separate first-chapter checkbox still defaults off and captures only eligible future private uploads under current speech consent. Existing bounded captured-intent repair is unchanged; language inference does not arm old unmarked books or grant permission.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "b878812c8ca58ed6d8c9d3b39b09555b28dcef8b1b71e45bfc96116c54b34c65",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese heuristic now supplies Japanese source metadata and the normal private list corrects an older stored guess on read. The separate first-chapter checkbox still defaults off and captures only eligible future private uploads under current speech consent. Existing bounded captured-intent repair is unchanged; language inference does not arm old unmarked books or grant permission.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "54637467e16d67f4f64f3cf98ef8b1731e7e878bdb43acb7411400a859224ac3",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The Japanese heuristic now supplies Japanese source metadata and the normal private list corrects an older stored guess on read. The separate first-chapter checkbox still defaults off and captures only eligible future private uploads under current speech consent. Existing bounded captured-intent repair is unchanged; language inference does not arm old unmarked books or grant permission.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "4955ffd6b5c17dcf609e3bee5f52934a7ac5dfe1e2212a197a8db9cab65970aa",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The corrected source-language metadata can describe Japanese original audio, while the unchanged explanation still discloses sending only the first chapter of eligible new uploads under the explicit account choice. The pure inference and normal-list language override add no permission write, new repair rule or wider audio scope; source reading remains independent.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "62331ec60181d5468b09ed697044b00bbd34457d809912f808f524143198e2b7",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The corrected source-language metadata can describe Japanese original audio, while the unchanged explanation still discloses sending only the first chapter of eligible new uploads under the explicit account choice. The pure inference and normal-list language override add no permission write, new repair rule or wider audio scope; source reading remains independent.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "43bb19a05b466920dc727e8e03b5310837389d5e74f269f106063e6e8492e647",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The corrected source-language metadata can describe Japanese original audio, while the unchanged explanation still discloses sending only the first chapter of eligible new uploads under the explicit account choice. The pure inference and normal-list language override add no permission write, new repair rule or wider audio scope; source reading remains independent.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "091832eb8f81d6f3031ed058e41a0176215633569769e896ba8394dfb2885cf0",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "first-chapter audio preference and import admission",
+    "trigger": "explicitly enable first-chapter audio for future uploads",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The corrected source-language metadata can describe Japanese original audio, while the unchanged explanation still discloses sending only the first chapter of eligible new uploads under the explicit account choice. The pure inference and normal-list language override add no permission write, new repair rule or wider audio scope; source reading remains independent.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "sourceFacts": [
+      "The current library-service diff changes only sourceLanguage selection for the already-loaded private book on the normal signed-in list path. The earlier !user/metadataOnly return remains above this source read.",
+      "Hiragana or Katakana script characters select ja before the existing Han/Latin heuristic; Common-script Chinese punctuation is not Japanese evidence. This is a bounded heuristic, not authoritative language metadata for every multilingual or Han-only book.",
+      "Private books and translation overlays remain under the current account directory derived from its authenticated user id. Public rows retain their explicit catalogue/source metadata.",
+      "The source and index files are not written by the new inference or list expression. Book identity, content version, paragraph/chapter structure, personal records, saved translation provenance and the separate consent rules remain unchanged."
+    ],
+    "contextChange": {
+      "predecessorSha256": "2bc7e19381dbdd56bcf3a015762c7edcc8d48b9e457016b92b24b6d0d3eeae10",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "server/library-service.mjs",
+          "beforeSha256": "6ee3ae5eaa3c41ade700ba2a957bd6ef14c88c11ec80e21fdcf3cd72fd4cba9e",
+          "afterSha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+        }
+      ],
+      "addedContextFiles": [
+        {
+          "file": "app/book-reading-languages.mjs",
+          "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+        },
+        {
+          "file": "app/source-language.mjs",
+          "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+        }
+      ]
+    },
+    "scope": "GET-486 final source-language context renewal only; original wording, prior records and unresolved historical decisions retained.",
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+  }
+]

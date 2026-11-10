@@ -151,7 +151,7 @@ extension CloudLibraryClient {
           else {
             throw CloudRequestError(
               status: 503,
-              message: value["error"]["message"].string ?? "已听到当前准备的位置。声音仍保留，可稍后重试或继续阅读。")
+              message: value["error"]["message"].string ?? InterfaceCopy.text("已听到当前准备的位置。声音仍保留，可稍后重试或继续阅读。"))
           }
           try await Task.sleep(for: .milliseconds(350))
           value = try CloudJSON.decode(await data(path: path + "jobs/" + job, ownerID: owner))

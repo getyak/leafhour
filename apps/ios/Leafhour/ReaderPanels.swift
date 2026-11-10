@@ -23,6 +23,7 @@ private struct ReaderPanelSaveGate: ViewModifier {
 }
 
 struct ReaderPanelView: View {
+    @Environment(\.locale) private var interfaceLocale
     let panel: ReaderPanel
     @Bindable var session: ReaderSession
     let systemColorScheme: ColorScheme
@@ -48,6 +49,7 @@ struct ReaderPanelView: View {
     private var isNoteEditor: Bool { if case .note = panel { return true }; return false }
     private var isShare: Bool { if case .share = panel { return true }; return false }
     var body: some View {
+        let _ = interfaceLocale
         NavigationStack {
             Group {
                 switch panel {
@@ -78,20 +80,20 @@ struct ReaderPanelView: View {
                     ReaderConversationPanel(session: session, tools: tools, cloud: cloud, library: library, readingGuide: readingGuide)
                 case .introduction: ReaderIntroductionPanel(session: session, tools: tools, cloud: cloud)
                 case .conversation: ReaderConversationPanel(session: session, tools: tools, cloud: cloud, library: library, autoLoad: conversationAutoLoad)
-                case .bookInformation: ReaderBookInformationPanel(book: session.book)
+                case .bookInformation: ReaderBookInformationPanel(session: session)
                 case .note(let quote): NoteEditorPanel(quote: quote, session: session)
                 case .companion(let quote):
-                    ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: quote, library: library, title: "旁注", readingGuide: readingGuide)
+                    ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: quote, library: library, title: L("旁注"), readingGuide: readingGuide)
                 case .source(let quote):
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
-                            Text("作者原文").font(.caption).foregroundStyle(.secondary)
+                            Text(L("作者原文")).font(.caption).foregroundStyle(.secondary)
                             Text(quote.sourceText ?? quote.text).font(.title3).textSelection(.enabled)
                             Text("\(session.book.title) · \(session.book.chapters.first { $0.id == quote.anchor.chapterID }?.title ?? "")").font(.footnote).foregroundStyle(.secondary)
                             Divider()
-                            Text("原文与译文分别保留。已有译文可从阅读工具的“翻译”核对，未翻译的内容仍显示原文。").font(.subheadline).foregroundStyle(.secondary)
+                            Text(L("原文与译文分别保留。已有译文可从阅读工具的“翻译”核对，未翻译的内容仍显示原文。")).font(.subheadline).foregroundStyle(.secondary)
                         }.padding(24)
-                    }.navigationTitle("核对原文")
+                    }.navigationTitle(L("核对原文"))
                 }
             }
             .modifier(ReaderPanelSaveGate(enabled: !isShare, blocked: !panel.isCompanion && (session.saving || session.saveError != nil)))
@@ -103,8 +105,8 @@ struct ReaderPanelView: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(action: continueReading) {
                             if panel.isCompanion { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                            else { Text("继续读").font(.body).frame(minHeight: 44).contentShape(Rectangle()) }
-                        }.accessibilityLabel("继续读").accessibilityIdentifier(panel.isCompanion ? "reader-chat-return" : "reader-panel-return")
+                            else { Text(L("继续读")).font(.body).frame(minHeight: 44).contentShape(Rectangle()) }
+                        }.accessibilityLabel(L("继续读")).accessibilityIdentifier(panel.isCompanion ? "reader-chat-return" : "reader-panel-return")
                     }
                 }
             }
@@ -119,33 +121,36 @@ struct ReaderPanelView: View {
     }
 }
 struct ReaderBookInformationPanel: View {
-    let book: LocalBook
+    @Environment(\.locale) private var interfaceLocale
+    let session: ReaderSession
+    private var book: LocalBook { session.book }
     private var sourceFormat: String {
         let format = book.cloud?.sourceFormat.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return (format.isEmpty ? book.kind.rawValue : format).uppercased()
     }
     var body: some View {
+        let _ = interfaceLocale
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("书名").font(.headline)
+                    Text(L("书名")).font(.headline)
                     Button { UIPasteboard.general.string = book.title } label: {
-                        Label("复制完整书名", systemImage: "doc.on.doc").font(.body)
+                        Label(L("复制完整书名"), systemImage: "doc.on.doc").font(.body)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                     }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
                         .accessibilityIdentifier("reader-copy-book-title")
-                    Text(book.title).font(.title2).fixedSize(horizontal: false, vertical: true)
+                    Text(session.displayTitle).font(.title2).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("reader-book-full-title")
                 }
-                metadata("作者", value: book.author.isEmpty ? "未提供作者" : book.author)
-                metadata("来源格式", value: sourceFormat)
-                metadata(book.kind == .pdf ? "页数" : "章节数", value: "\(book.chapters.count)")
-                metadata(book.cloud == nil ? "原始文件名" : "阅读副本文件名", value: book.originalFilename)
+                metadata(L("作者"), value: session.displayAuthor.isEmpty ? L("未提供作者") : session.displayAuthor)
+                metadata(L("来源格式"), value: sourceFormat)
+                metadata(book.kind == .pdf ? L("页数") : L("章节数"), value: "\(book.chapters.count)")
+                metadata(book.cloud == nil ? L("原始文件名") : L("阅读副本文件名"), value: book.originalFilename)
                     .accessibilityIdentifier("reader-book-original-filename")
             }.frame(maxWidth: .infinity, alignment: .leading).padding(24)
                 .textSelection(.enabled)
-        }.accessibilityIdentifier("reader-book-information").navigationTitle("书籍信息")
+        }.accessibilityIdentifier("reader-book-information").navigationTitle(L("书籍信息"))
     }
     private func metadata(_ title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -155,6 +160,7 @@ struct ReaderBookInformationPanel: View {
     }
 }
 struct BookSearchPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
     @State private var query = ""
@@ -169,9 +175,10 @@ struct BookSearchPanel: View {
     @State private var outcome: Outcome?
     private var request: Request { Request(bookID: session.book.id, query: query.trimmingCharacters(in: .whitespacesAndNewlines)) }
     var body: some View {
+        let _ = interfaceLocale
         let request = self.request
         List {
-            if request.query.isEmpty { ContentUnavailableView("在整本书中找一句话", systemImage: "magnifyingglass", description: Text("本机检索全部已导入章节。扫描 PDF 可能没有可检索文字。")) }
+            if request.query.isEmpty { ContentUnavailableView(L("在整本书中找一句话"), systemImage: "magnifyingglass", description: Text(L("本机检索全部已导入章节。扫描 PDF 可能没有可检索文字。"))) }
             else if case let .matches(completed, results)? = outcome, completed == request {
                 if results.isEmpty { ContentUnavailableView.search(text: request.query) }
                 else {
@@ -188,13 +195,13 @@ struct BookSearchPanel: View {
                                 }.padding(.vertical, 6)
                             }
                         }
-                    } header: { Text("找到 \(results.count) 段原文").accessibilityIdentifier("book-search-count") }
+                    } header: { Text(L("找到 \(results.count) 段原文")).accessibilityIdentifier("book-search-count") }
                 }
             }
             else if case let .failed(completed)? = outcome, completed == request {
-                ContentUnavailableView("暂时无法搜索", systemImage: "magnifyingglass", description: Text("请调整关键词后重试。"))
-            } else { ProgressView("正在查找原文…") }
-        }.searchable(text: $query, prompt: "搜索原文").navigationTitle("书内搜索")
+                ContentUnavailableView(L("暂时无法搜索"), systemImage: "magnifyingglass", description: Text(L("请调整关键词后重试。")))
+            } else { ProgressView(L("正在查找原文…")) }
+        }.searchable(text: $query, prompt: L("搜索原文")).navigationTitle(L("书内搜索"))
             .task(id: request) { await load(request) }
     }
     @MainActor private func load(_ requested: Request) async {
@@ -215,6 +222,7 @@ struct BookSearchPanel: View {
     }
 }
 struct ReaderPreferencesPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Environment(\.colorScheme) private var previewSystemScheme
     @State private var category: ReadingStyleCategory = .text
     @Bindable var session: ReaderSession
@@ -230,7 +238,7 @@ struct ReaderPreferencesPanel: View {
         let text = (layer.text as NSString).substring(from: prefix)
         return (session.state.preferences.firstLineIndent == .twoCharacters ? "　　" : "") + Self.sourceExcerpt(text)
     } }
-    private var previewTitle: String { previewLayer?.translationMissing == true ? "暂无译文 · 原著预览" : previewLayer?.isTranslation == true ? "译文预览" : "原著预览" }
+    private var previewTitle: String { previewLayer?.translationMissing == true ? L("暂无译文 · 原著预览") : previewLayer?.isTranslation == true ? L("译文预览") : L("原著预览") }
     private static func sourceExcerpt(_ source: String) -> String {
         let sample = source.prefix(120)
         let limit = sample.filter { !$0.isASCII }.count > sample.count / 4 ? 56 : 120
@@ -259,6 +267,7 @@ struct ReaderPreferencesPanel: View {
     }
     private var reflowable: Bool { session.book.kind != .pdf || session.state.preferences.viewMode != .source }
     var body: some View {
+        let _ = interfaceLocale
         Form {
             Section { ReadingStyleTabs(selection: $category) }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             ReadingAppearanceControls(preferences: preferences, allowsTypography: reflowable, category: category)
@@ -275,9 +284,9 @@ struct ReaderPreferencesPanel: View {
                 ReaderContentControls(session: session, reading: reading)
                 ReaderNavigationControls(preferences: preferences)
             }
-            if !reflowable { Section { Text("PDF 保留原页和字体，可双指缩放；纸面主题用于页面周围。").font(.footnote).foregroundStyle(.secondary) } }
+            if !reflowable { Section { Text(L("PDF 保留原页和字体，可双指缩放；纸面主题用于页面周围。")).font(.footnote).foregroundStyle(.secondary) } }
         }.listSectionSpacing(16).scrollContentBackground(.hidden).background(Color(uiColor: .systemGroupedBackground))
-            .accessibilityIdentifier("reader-preferences-form").navigationTitle("阅读风格")
+            .accessibilityIdentifier("reader-preferences-form").navigationTitle(L("阅读风格"))
     }
 
     struct TypographyPreview: View {
@@ -301,17 +310,21 @@ struct ReaderPreferencesPanel: View {
     }
 }
 struct ReaderContentSettings: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     var reading: ReaderReadingContent?
     var body: some View {
+        let _ = interfaceLocale
         Form { ReaderContentControls(session: session, reading: reading) }
-            .navigationTitle("阅读内容与译文").modifier(ReaderToolContinuation())
+            .navigationTitle(L("阅读内容与译文")).modifier(ReaderToolContinuation())
     }
 }
 struct ReaderContentControls: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     var reading: ReaderReadingContent?
     var body: some View {
+        let _ = interfaceLocale
         TranslationDisplayChoices(session: session)
             .onChange(of: session.state.preferences.viewMode) { _, mode in reading?.offerFirstPassage = mode != .source }
         if session.state.preferences.viewMode != .source {
@@ -322,33 +335,37 @@ struct ReaderContentControls: View {
 }
 
 struct ReaderAppearancePanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     var body: some View {
+        let _ = interfaceLocale
         Form {
             Section { ReaderThemeChoices(session: session).padding(.vertical, 8) }
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
         }.scrollContentBackground(.hidden).background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("纸面").accessibilityIdentifier("reader-appearance-form")
+            .navigationTitle(L("纸面")).accessibilityIdentifier("reader-appearance-form")
     }
 }
 struct ReaderRecordsPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
     @State private var editing: SelectedQuote?
     var body: some View {
+        let _ = interfaceLocale
         List {
             if session.state.notes.isEmpty && session.state.drafts.isEmpty {
-                ContentUnavailableView("留下自己的想法", systemImage: "square.and.pencil", description: Text("长按原文选字，再选择“记笔记”。草稿自动保存在本机。"))
+                ContentUnavailableView(L("留下自己的想法"), systemImage: "square.and.pencil", description: Text(L("长按原文选字，再选择“记笔记”。草稿自动保存在本机。")))
             }
             if !session.state.drafts.isEmpty {
-                Section("未完成草稿") {
+                Section(L("未完成草稿")) {
                     ForEach(session.state.drafts.keys.sorted(), id: \.self) { key in
                         if let draft = session.state.drafts[key] {
                         Button { editing = SelectedQuote(anchor: draft.anchor, text: draft.quote, origin: draft.quoteOrigin, variant: draft.quoteVariant, translationOffset: draft.quoteOffset) } label: {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(location(draft.anchor)).font(.caption).foregroundStyle(.secondary)
-                                Text(draft.body.isEmpty ? "尚未写完" : draft.body).foregroundStyle(.primary).lineLimit(3)
-                                Text((draft.quoteOrigin == "translation" ? "译文 · " : "原文 · ") + draft.quote).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                                Text(draft.body.isEmpty ? L("尚未写完") : draft.body).foregroundStyle(.primary).lineLimit(3)
+                                Text((draft.quoteOrigin == "translation" ? L("译文 · ") : L("原文 · ")) + draft.quote).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                             }.padding(.vertical, 6)
                         }
                         }
@@ -360,22 +377,22 @@ struct ReaderRecordsPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(location(note.anchor)).font(.caption).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                         Text(note.body).textSelection(.enabled)
-                        Text((note.quoteOrigin == "translation" ? "译文 · " : "原文 · ") + note.quote).font(.footnote).foregroundStyle(Color.primary).lineLimit(3)
+                        Text((note.quoteOrigin == "translation" ? L("译文 · ") : L("原文 · ")) + note.quote).font(.footnote).foregroundStyle(Color.primary).lineLimit(3)
                         Text(note.modifiedAt, format: .dateTime.year().month().day().hour().minute())
                             .font(.subheadline).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityLabel("修改于 \(note.modifiedAt.formatted(date: .abbreviated, time: .shortened))")
+                            .accessibilityLabel(L("修改于 \(note.modifiedAt.formatted(date: .abbreviated, time: .shortened))"))
                         Button {
                             if let index = session.book.chapters.firstIndex(where: { $0.id == note.anchor.chapterID }) { onJump(index, note.anchor) }
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.uturn.backward").accessibilityHidden(true)
-                                Text("回到原句").font(.body).fixedSize(horizontal: false, vertical: true)
+                                Text(L("回到原句")).font(.body).fixedSize(horizontal: false, vertical: true)
                             }.frame(minHeight: 44).contentShape(Rectangle())
-                        }.buttonStyle(.borderless).accessibilityLabel("回到原句")
+                        }.buttonStyle(.borderless).accessibilityLabel(L("回到原句"))
                     }.padding(.vertical, 6)
                 }
-            } header: { Text("我的笔记").foregroundStyle(Color.primary) } }
-        }.accessibilityIdentifier("reader-records-list").navigationTitle("我的记录")
+            } header: { Text(L("我的笔记")).foregroundStyle(Color.primary) } }
+        }.accessibilityIdentifier("reader-records-list").navigationTitle(L("我的记录"))
             .sheet(item: $editing) { quote in
                 NavigationStack { NoteEditorPanel(quote: quote, session: session) }
                     .presentationDetents([.large])
@@ -383,12 +400,13 @@ struct ReaderRecordsPanel: View {
             }
     }
     private func location(_ anchor: ReadingAnchor) -> String {
-        guard let chapter = session.book.chapters.first(where: { $0.id == anchor.chapterID }) else { return "原文位置暂不可用" }
+        guard let chapter = session.book.chapters.first(where: { $0.id == anchor.chapterID }) else { return L("原文位置暂不可用") }
         guard let index = chapter.passages.firstIndex(where: { $0.id == anchor.passageID }) else { return chapter.title }
-        return chapter.title + " · 第 \(index + 1) 段"
+        return chapter.title + L(" · 第 \(index + 1) 段")
     }
 }
 struct NoteEditorPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     let quote: SelectedQuote
     @Bindable var session: ReaderSession
     @Environment(\.dismiss) private var dismiss
@@ -401,34 +419,35 @@ struct NoteEditorPanel: View {
     @State private var pendingAction: PendingAction?
     private var noteIsPersisted: Bool { session.isNotePersisted(id: submissionID, body: text) }
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 14) {
-            DisclosureGroup(quote.origin == "translation" ? "引用的译文" : "作者原文", isExpanded: $showingQuote) {
+            DisclosureGroup(quote.origin == "translation" ? L("引用的译文") : L("作者原文"), isExpanded: $showingQuote) {
                 ScrollView { Text(quote.text).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
                     .frame(maxHeight: 120)
             }.font(.caption).foregroundStyle(.secondary)
             if !showingQuote { Text(quote.text).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
             Divider()
-            Text("我的笔记").font(.caption).foregroundStyle(Color.leafInk)
+            Text(L("我的笔记")).font(.caption).foregroundStyle(Color.leafInk)
             TextEditor(text: Binding(get: { text }, set: { text = $0; session.draft(quote, text: $0) }))
                 .scrollContentBackground(.hidden).scrollDismissesKeyboard(.interactively)
-                .focused($editorFocused).accessibilityLabel("我的笔记正文").disabled(pendingAction != nil)
+                .focused($editorFocused).accessibilityLabel(L("我的笔记正文")).disabled(pendingAction != nil)
             Text(footer).font(.caption).foregroundStyle(.secondary)
-        }.padding(22).navigationTitle("记下自己的想法").navigationBarTitleDisplayMode(.inline)
+        }.padding(22).navigationTitle(L("记下自己的想法")).navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(pendingAction != nil || session.saving || session.saveError != nil)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("保存笔记") { submit(.note) }.disabled(pendingAction != nil || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
-                ToolbarItem(placement: .cancellationAction) { Button(noteIsPersisted ? "关闭" : "保留草稿") { submit(.draft) }.disabled(pendingAction != nil) }
-                ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("收起键盘") { editorFocused = false }.accessibilityLabel("收起笔记键盘") }
+                ToolbarItem(placement: .confirmationAction) { Button(L("保存笔记")) { submit(.note) }.disabled(pendingAction != nil || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
+                ToolbarItem(placement: .cancellationAction) { Button(noteIsPersisted ? L("关闭") : L("保留草稿")) { submit(.draft) }.disabled(pendingAction != nil) }
+                ToolbarItemGroup(placement: .keyboard) { Spacer(); Button(L("收起键盘")) { editorFocused = false }.accessibilityLabel(L("收起笔记键盘")) }
             }
             .onAppear { session.noteEditorID = submissionID; if !didLoad { text = session.state.drafts[quote.id]?.body ?? ""; didLoad = true } }
             .task { await Task.yield(); editorFocused = true }
             .onDisappear { if session.noteEditorID == submissionID { session.noteEditorID = nil } }
     }
     private var footer: String {
-        if case .note? = pendingAction { return "正在保存笔记…" }
-        if session.saveError != nil { return "本次更改尚未全部保存，请保留此页并重试。" }
-        if session.saving || pendingAction != nil { return "正在保存本机草稿…" }
-        return noteIsPersisted ? "笔记已保存在此设备。" : "草稿保存在此设备，关闭后可从“我的记录”找回"
+        if case .note? = pendingAction { return L("正在保存笔记…") }
+        if session.saveError != nil { return L("本次更改尚未全部保存，请保留此页并重试。") }
+        if session.saving || pendingAction != nil { return L("正在保存本机草稿…") }
+        return noteIsPersisted ? L("笔记已保存在此设备。") : L("草稿保存在此设备，关闭后可从“我的记录”找回")
     }
     private func submit(_ action: PendingAction) {
         guard pendingAction == nil else { return }

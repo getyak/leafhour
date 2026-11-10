@@ -227,14 +227,15 @@ private struct ChatTargetFrameKey: PreferenceKey {
 
 /// One conversation surface serves both global Chat and an anchored selection.
 struct ChatConversationView: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var tools: ReaderCloudTools
     let cloud: CloudLibraryClient?
-    var title = "旁注"
+    var title = L("旁注")
     let bookTitle: String
     let source: String
     var sourceChapter = ""
     var canRemoveSource = false
-    var sourceLabel = "引用的原文"
+    var sourceLabel = L("引用的原文")
     var localOnly = false
     var isLibraryConversation = false
     var isMarginalNote = false
@@ -278,6 +279,7 @@ struct ChatConversationView: View {
         !localOnly && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     var body: some View {
+        let _ = interfaceLocale
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -399,7 +401,7 @@ struct ChatConversationView: View {
             reaction: { role in tools.messageReaction(turnID: turn.id, role: role) },
             onReact: { role, emoji in
                 tools.setMessageReaction(turnID: turn.id, role: role, emoji: emoji)
-                showNotice(tools.messageReaction(turnID: turn.id, role: role) == nil ? "已取消标记" : "已标记 · 下次发送时松鼠会看到")
+                showNotice(tools.messageReaction(turnID: turn.id, role: role) == nil ? L("已取消标记") : L("已标记 · 下次发送时松鼠会看到"))
             },
             selecting: selectingMessages,
             isSelected: { role in selectedMessages.contains(turn.id + ":" + role) },
@@ -425,15 +427,15 @@ struct ChatConversationView: View {
     private var selectionBar: some View {
         VStack(spacing: 8) {
             HStack {
-                Button("取消") { selectingMessages = false; selectedMessages.removeAll() }.frame(minHeight: 44)
+                Button(L("取消")) { selectingMessages = false; selectedMessages.removeAll() }.frame(minHeight: 44)
                 Spacer()
-                Text("已选 \(chosenMessages.count) 条").font(.subheadline)
+                Text(L("已选 \(chosenMessages.count) 条")).font(.subheadline)
                 Spacer()
-                Button("全选") { selectedMessages = Set(ChatShareMessage.ordered(tools.turns).map(\.id)) }.frame(minHeight: 44)
+                Button(L("全选")) { selectedMessages = Set(ChatShareMessage.ordered(tools.turns).map(\.id)) }.frame(minHeight: 44)
             }
             HStack(spacing: 16) {
-                Button { UIPasteboard.general.string = chosenMessages.map(\.attributedText).joined(separator: "\n\n"); showNotice("已复制所选消息") } label: { Label("复制", systemImage: "doc.on.doc").frame(maxWidth: .infinity).frame(minHeight: 44) }
-                Button { presentShare(ids: selectedMessages) } label: { Label("分享 / 转发", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity).frame(minHeight: 44) }
+                Button { UIPasteboard.general.string = chosenMessages.map(\.attributedText).joined(separator: "\n\n"); showNotice(L("已复制所选消息")) } label: { Label(L("复制"), systemImage: "doc.on.doc").frame(maxWidth: .infinity).frame(minHeight: 44) }
+                Button { presentShare(ids: selectedMessages) } label: { Label(L("分享 / 转发"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity).frame(minHeight: 44) }
             }.buttonStyle(.bordered).disabled(chosenMessages.isEmpty)
         }.padding(.horizontal, 20).padding(.bottom, 8).background(.bar)
     }
@@ -445,7 +447,7 @@ struct ChatConversationView: View {
             if index > 0 { before = all[index - 1].contextExcerpt(fromEnd: true) }
             if index + 1 < all.count { after = all[index + 1].contextExcerpt(fromEnd: false) }
         }
-        shareSelection = ChatShareSelection(title: bookTitle.isEmpty ? "和松鼠的一段对话" : bookTitle, messages: chosen, before: before, after: after)
+        shareSelection = ChatShareSelection(title: bookTitle.isEmpty ? L("和松鼠的一段对话") : bookTitle, messages: chosen, before: before, after: after)
     }
     private func showNotice(_ text: String) {
         messageNotice = text
@@ -538,10 +540,10 @@ struct ChatConversationView: View {
         Button(action: returnToLatest) {
             Group {
                 if compact { Image(systemName: "arrow.down").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44) }
-                else { Label("回到最新", systemImage: "arrow.down").font(.subheadline).lineLimit(1).frame(minHeight: 48) }
+                else { Label(L("回到最新"), systemImage: "arrow.down").font(.subheadline).lineLimit(1).frame(minHeight: 48) }
             }.contentShape(Rectangle())
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
-            .accessibilityLabel("回到最新").accessibilityHint("返回对话底部，继续跟随回答")
+            .accessibilityLabel(L("回到最新")).accessibilityHint(L("返回对话底部，继续跟随回答"))
             .accessibilityIdentifier("chat-latest")
     }
     private var context: some View {
@@ -559,8 +561,8 @@ struct ChatConversationView: View {
                 if shortHeight {
                     HStack(spacing: 6) {
                         Image(systemName: "text.quote").foregroundStyle(Color.leafInk)
-                        Text(tools.chatContext?.selection?.origin == "translation" ? "译文" : "原文").foregroundStyle(Color.leafInk).fixedSize()
-                        Text(sourceExpanded ? "完整引用" : source).lineLimit(1)
+                        Text(tools.chatContext?.selection?.origin == "translation" ? L("译文") : L("原文")).foregroundStyle(Color.leafInk).fixedSize()
+                        Text(sourceExpanded ? L("完整引用") : source).lineLimit(1)
                     }.font(.caption2).frame(minHeight: 44).contentShape(Rectangle())
                 } else {
                 HStack(alignment: .top, spacing: 8) {
@@ -569,7 +571,7 @@ struct ChatConversationView: View {
                         if !sourceExpanded { Text(source).font(.subheadline).foregroundStyle(.primary).lineLimit(1) }
                         HStack(spacing: 6) {
                             Text([bookTitle, sourceChapter].filter { !$0.isEmpty }.joined(separator: " · ")).lineLimit(1)
-                            if tools.chatContext?.selection?.origin == "translation" { Text("译文 · 随附原文").fixedSize() }
+                            if tools.chatContext?.selection?.origin == "translation" { Text(L("译文 · 随附原文")).fixedSize() }
                         }.font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
                     }
                 }
@@ -579,7 +581,7 @@ struct ChatConversationView: View {
             if (canRemoveSource || tools.chatContext?.selection != nil) && !tools.chatQuoteRemoved {
             Button { tools.removeChatSelection(); sourceExpanded = false } label: {
                 Image(systemName: "xmark").font(.caption).frame(width: 44, height: 44).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityLabel("移除本次引用")
+            }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityLabel(L("移除本次引用"))
                 .accessibilityIdentifier("chat-remove-source").disabled(tools.generating || tools.loading || tools.retry != nil)
             }
         }.padding(.horizontal, 8).padding(.vertical, shortHeight ? 0 : 4)
@@ -588,50 +590,50 @@ struct ChatConversationView: View {
     }
     @ViewBuilder private var status: some View {
         ForEach(tools.queuedVoiceMessages, id: \.id) { draft in
-            outgoingVoice(draft, status: draft.transcription?.canSend == false ? "识别未完成，未发送" : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : tools.retry?.id == draft.id ? "回复未完成" : draft.sendAfterRetention == true && tools.error == nil ? "等待发送…" : "未发送")
+            outgoingVoice(draft, status: draft.transcription?.canSend == false ? L("识别未完成，未发送") : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L("未识别到内容，未发送") : tools.retry?.id == draft.id ? L("回复未完成") : draft.sendAfterRetention == true && tools.error == nil ? L("等待发送…") : L("未发送"))
         }
         if let pending = tools.pendingQuickRecording {
             VStack(alignment: .leading, spacing: 8) {
                 if !pending.recording.transcript.isEmpty { Text(pending.recording.transcript).font(.footnote).textSelection(.enabled) }
                 HStack {
-                    Text("未发送").font(.caption).foregroundStyle(.secondary)
-                    Button("重试") { Task { await tools.retryQuickRecording(cloud: cloud) } }.disabled(tools.quickSubmitting)
+                    Text(L("未发送")).font(.caption).foregroundStyle(.secondary)
+                    Button(L("重试")) { Task { await tools.retryQuickRecording(cloud: cloud) } }.disabled(tools.quickSubmitting)
                     Spacer()
-                    ShareLink(item: pending.recording.url) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel("导出原录音")
+                    ShareLink(item: pending.recording.url) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel(L("导出原录音"))
                 }.frame(minHeight: 44)
             }.accessibilityIdentifier("quick-recording-recovery")
         }
 
         if let draft = tools.quickVoiceDraft {
-            outgoingVoice(draft, status: draft.transcription?.canSend == false ? "识别未完成，未发送" : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未识别到内容，未发送" : "未发送")
+            outgoingVoice(draft, status: draft.transcription?.canSend == false ? L("识别未完成，未发送") : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L("未识别到内容，未发送") : L("未发送"))
                 .accessibilityIdentifier("quick-voice-recovery")
         }
 
-        if tools.generating && tools.turns.isEmpty { ProgressView(tools.responseStatus ?? "正在回答…").font(.caption).accessibilityIdentifier("chat-generating") }
-        else if tools.turns.isEmpty && (tools.loading || !didLoad) { ProgressView("正在读取对话…").font(.caption) }
+        if tools.generating && tools.turns.isEmpty { ProgressView(tools.responseStatus ?? L("正在回答…")).font(.caption).accessibilityIdentifier("chat-generating") }
+        else if tools.turns.isEmpty && (tools.loading || !didLoad) { ProgressView(L("正在读取对话…")).font(.caption) }
         else if tools.turns.isEmpty && tools.error == nil {
-            Text(isLibraryConversation ? "书里的一句话，或此刻的一个念头。" : localOnly ? "登录后可以继续提问，输入的文字会保留。" : "想聊聊这段里的什么？")
+            Text(isLibraryConversation ? L("书里的一句话，或此刻的一个念头。") : localOnly ? L("登录后可以继续提问，输入的文字会保留。") : L("想聊聊这段里的什么？"))
                 .font(.subheadline).foregroundStyle(Color.primary.opacity(0.64)).padding(.vertical, 12)
                 .accessibilityIdentifier(isLibraryConversation ? "chat-companion-greeting" : "reader-conversation-greeting")
         }
         if isLibraryConversation && localOnly {
-            Button("登录后继续聊", systemImage: "person.crop.circle") { onSignIn?() }.frame(minHeight: 44)
+            Button(L("登录后继续聊"), systemImage: "person.crop.circle") { onSignIn?() }.frame(minHeight: 44)
         } else if !localOnly && didLoad && !tools.loading && !tools.conversationAvailable && tools.error == nil {
-            Button("重新连接") { Task { await reload() } }.font(.subheadline).frame(minHeight: 44)
+            Button(L("重新连接")) { Task { await reload() } }.font(.subheadline).frame(minHeight: 44)
         }
         if let error = tools.error, failedTurnID == nil, !tools.generating {
             VStack(alignment: .leading, spacing: 4) {
                 Text(error).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).textSelection(.enabled)
-                if tools.retry == nil { Button("重试") { Task { await reload() } }.font(.subheadline).frame(minHeight: 44).disabled(tools.loading) }
+                if tools.retry == nil { Button(L("重试")) { Task { await reload() } }.font(.subheadline).frame(minHeight: 44).disabled(tools.loading) }
             }.accessibilityIdentifier("reader-conversation-error")
         }
         if tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.queuedVoiceMessages.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
-            Button("重试", systemImage: "arrow.clockwise") { retryRequest() }
+            Button(L("重试"), systemImage: "arrow.clockwise") { retryRequest() }
                 .font(.subheadline).frame(minHeight: 44).disabled(tools.loading)
         }
         if let error = tools.draftError {
             Text(error).font(.footnote).foregroundStyle(Color.primary.opacity(0.64))
-            Button("重试保存与恢复草稿", systemImage: "arrow.clockwise") { Task { await tools.retryConversationDraftSave(); await reload() } }.frame(minHeight: 44)
+            Button(L("重试保存与恢复草稿"), systemImage: "arrow.clockwise") { Task { await tools.retryConversationDraftSave(); await reload() } }.frame(minHeight: 44)
         }
     }
     private func outgoingVoice(_ draft: ReaderQuickVoiceDraft, status: String) -> some View {
@@ -640,8 +642,8 @@ struct ChatConversationView: View {
             if !draft.text.isEmpty { Text(draft.text).font(.subheadline).textSelection(.enabled) }
             HStack(spacing: 12) {
                 Text(status).font(.caption).foregroundStyle(.secondary)
-                if draft.transcription?.canSend == false || (["未发送", "回复未完成"].contains(status) && !draft.text.isEmpty) {
-                    Button("重试") {
+                if draft.transcription?.canSend == false || ([L("未发送"), L("回复未完成")].contains(status) && !draft.text.isEmpty) {
+                    Button(L("重试")) {
                         if tools.retry?.id == draft.id { retryRequest() }
                         else { Task { await tools.sendQueuedVoice(draft.id, cloud: cloud) } }
                     }
@@ -658,7 +660,7 @@ struct ChatConversationView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "square.and.pencil").font(.subheadline)
-                        Text("继续问…").font(.subheadline).lineLimit(1)
+                        Text(L("继续问…")).font(.subheadline).lineLimit(1)
                         Spacer(minLength: 0)
                     }.frame(minHeight: 48).contentShape(Rectangle())
                 }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityIdentifier("chat-wake-composer")
@@ -666,7 +668,7 @@ struct ChatConversationView: View {
                 if tools.generating {
                     Button { Task { await tools.cancelConversation(cloud: cloud) } } label: {
                         Image(systemName: "stop.fill").frame(width: 44, height: 44)
-                    }.buttonStyle(.plain).accessibilityLabel("停止回答").accessibilityIdentifier("reader-question-send")
+                    }.buttonStyle(.plain).accessibilityLabel(L("停止回答")).accessibilityIdentifier("reader-question-send")
                 }
             }.padding(.horizontal, 24).background(Color(uiColor: .systemBackground))
         } else { expandedComposer }
@@ -687,8 +689,8 @@ struct ChatConversationView: View {
             Image(systemName: "paperclip").font(.system(size: 18))
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
-            .accessibilityLabel("查看本次引用与附件")
-            .accessibilityHint("收起键盘，查看或移除已附加的内容；保留草稿")
+            .accessibilityLabel(L("查看本次引用与附件"))
+            .accessibilityHint(L("收起键盘，查看或移除已附加的内容；保留草稿"))
             .accessibilityIdentifier("chat-inspect-attachments")
     }
     private var attachmentLayout: AnyLayout {
@@ -704,21 +706,21 @@ struct ChatConversationView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }.frame(maxHeight: 140)
                     } label: {
-                        Text("回复 " + reference.authorLabel).font(.caption2).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
+                        Text(L("回复 ") + reference.authorLabel).font(.caption2).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
                     }.font(.caption2)
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
                 if isMarginalNote {
                     Image(systemName: "arrowshape.turn.up.left").font(.caption2).foregroundStyle(.secondary)
-                        .accessibilityLabel("回复 " + reference.authorLabel)
-                } else { Text("回复 " + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
+                        .accessibilityLabel(L("回复 ") + reference.authorLabel)
+                } else { Text(L("回复 ") + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
                         Text(reference.text).font(.subheadline).lineLimit(2)
                     }
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
             Button { tools.pendingMessageReference = nil; referenceExpanded = false } label: {
                 Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel("移除消息引用")
+            }.buttonStyle(.plain).accessibilityLabel(L("移除消息引用"))
         }.padding(.leading, 10)
             .overlay(alignment: .leading) { Rectangle().fill(Color.leafInk.opacity(0.4)).frame(width: 2) }
             .accessibilityIdentifier("chat-message-reference")
@@ -730,18 +732,18 @@ struct ChatConversationView: View {
                     if hasSourceContext { context.frame(maxWidth: .infinity, alignment: .leading) }
                     if let reference = tools.pendingMessageReference { pendingReference(reference).frame(maxWidth: .infinity, alignment: .leading) }
                     if canUpdateContext {
-                        Button("引用刚才选的文字", systemImage: "text.quote") { tools.updateChatContext(); sourceExpanded = false }
+                        Button(L("引用刚才选的文字"), systemImage: "text.quote") { tools.updateChatContext(); sourceExpanded = false }
                             .font(shortHeight ? .caption2 : .caption).lineLimit(1).frame(minHeight: 44)
                     }
                     if let voice = tools.pendingVoice {
                         HStack(spacing: 8) {
-                            Label("语音 · \(max(1, voice.durationMs / 1000)) 秒", systemImage: "waveform")
+                            Label(L("语音 · \(max(1, voice.durationMs / 1000)) 秒"), systemImage: "waveform")
                                 .font(shortHeight ? .caption2 : .caption).lineLimit(1)
                             Spacer(minLength: 0)
-                            Button("移除语音", systemImage: "xmark.circle.fill") { tools.pendingVoice = nil }
+                            Button(L("移除语音"), systemImage: "xmark.circle.fill") { tools.pendingVoice = nil }
                                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).disabled(tools.generating || sendingVoice)
                             if !tools.canSubmitVoice {
-                                Button("重试识别") {
+                                Button(L("重试识别")) {
                                     Task {
                                         sendingVoice = true; defer { sendingVoice = false }
                                         do { try await tools.retryPendingVoiceTranscription(cloud: cloud); speech.error = nil }
@@ -772,20 +774,20 @@ struct ChatConversationView: View {
                         Image(systemName: "mic.fill").font(.system(size: 17, weight: .medium))
                             .frame(width: 44, height: 44).contentShape(Rectangle()).foregroundStyle(Color.secondary)
                     }.buttonStyle(.plain).disabled(localOnly || tools.loading || tools.generating || tools.retry != nil || tools.pendingVoice != nil || sendingVoice)
-                        .accessibilityLabel("语音输入").accessibilityIdentifier("chat-microphone")
+                        .accessibilityLabel(L("语音输入")).accessibilityIdentifier("chat-microphone")
                     }
                     if focused {
                         Button { focused = false } label: {
                             Image(systemName: "keyboard.chevron.compact.down").font(.system(size: 18)).frame(width: 44, height: 44).contentShape(Rectangle())
-                        }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityLabel("收起键盘")
+                        }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.64)).accessibilityLabel(L("收起键盘"))
                             .accessibilityIdentifier("chat-dismiss-keyboard")
                     } else if shortHeight && showsLatest {
                         latestButton(compact: true)
                     }
-                    TextField(isLibraryConversation ? "和松鼠聊聊…" : "写下此刻的问题", text: $tools.question, axis: .vertical)
+                    TextField(isLibraryConversation ? L("和松鼠聊聊…") : L("写下此刻的问题"), text: $tools.question, axis: .vertical)
                         .lineLimit(composerLines).focused($focused).padding(.vertical, shortHeight ? 0 : 12)
                         .disabled(sendingVoice)
-                        .accessibilityAction(named: Text("收起键盘")) { focused = false }
+                        .accessibilityAction(named: Text(L("收起键盘"))) { focused = false }
                         .accessibilityIdentifier("reader-question").layoutPriority(1)
                     Button { Task { if tools.generating { await tools.cancelConversation(cloud: cloud) } else { await submit() } } } label: {
                         Group { if sendingVoice { ProgressView() } else { Image(systemName: tools.generating ? "stop.fill" : "arrow.up").font(.system(size: tools.generating ? 14 : 17, weight: .semibold)) } }
@@ -794,7 +796,7 @@ struct ChatConversationView: View {
                             .background(canAsk || tools.generating ? Color.primary.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10))
                             .contentShape(Rectangle())
                     }.buttonStyle(.plain).disabled((!canAsk && !tools.generating) || sendingVoice)
-                        .accessibilityLabel(tools.generating ? "停止回答" : "发送消息").accessibilityIdentifier("reader-question-send")
+                        .accessibilityLabel(tools.generating ? L("停止回答") : L("发送消息")).accessibilityIdentifier("reader-question-send")
                 }.padding(.leading, 3).padding(.trailing, 6).padding(.vertical, 4)
                     .background(Color(uiColor: .secondarySystemBackground).opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
                     .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
@@ -819,6 +821,7 @@ struct ChatConversationView: View {
 }
 
 private struct ChatTurnView: View {
+    @Environment(\.locale) private var interfaceLocale
     let turn: ReaderConversationTurn
     private let marginalNote = true
     var isQuickTarget = false
@@ -848,6 +851,7 @@ private struct ChatTurnView: View {
         foldsQuestion && !questionExpanded ? String(turn.question.prefix(96)).trimmingCharacters(in: .whitespacesAndNewlines) + "…" : turn.question
     }
     var body: some View {
+        let _ = interfaceLocale
         VStack(alignment: .leading, spacing: 10) {
             if !turn.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || turn.voice != nil || turn.quote != nil {
             VStack(alignment: .leading, spacing: 5) {
@@ -856,7 +860,7 @@ private struct ChatTurnView: View {
                 }
                 if let reference = turn.replyTo { ChatMessageReferenceView(reference: reference, marginalNote: marginalNote) }
                 if let guide = turn.guideContext, guide.isResolved {
-                    DisclosureGroup("引用的 AI 阅读前导 · 开篇取样") {
+                    DisclosureGroup(L("引用的 AI 阅读前导 · 开篇取样")) {
                         Text(guide.text).font(.subheadline).textSelection(.enabled)
                     }.font(.caption).accessibilityIdentifier("chat-guide-context-" + turn.id)
                 }
@@ -869,7 +873,7 @@ private struct ChatTurnView: View {
                     Button {
                         questionExpanded.toggle()
                     } label: {
-                        Label(questionExpanded ? "收起问题" : "展开完整问题", systemImage: questionExpanded ? "chevron.up" : "chevron.down")
+                        Label(questionExpanded ? L("收起问题") : L("展开完整问题"), systemImage: questionExpanded ? "chevron.up" : "chevron.down")
                             .font(.caption).frame(minHeight: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
                         .accessibilityIdentifier("chat-question-expand")
@@ -881,10 +885,10 @@ private struct ChatTurnView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .leading) { if selecting { selectionButton(role: "user") } }
                 .contextMenu { messageActions(role: "user", text: turn.question) }
-                .accessibilityAction(named: Text("引用消息")) { onReference("user") }
-                .accessibilityAction(named: Text("多选消息")) { onSelect("user") }
-                .accessibilityAction(named: Text("分享消息")) { onShare("user") }
-                .accessibilityAction(named: Text(isLiked("user") ? "取消点赞" : "点赞")) { onLike("user") }
+                .accessibilityAction(named: Text(L("引用消息"))) { onReference("user") }
+                .accessibilityAction(named: Text(L("多选消息"))) { onSelect("user") }
+                .accessibilityAction(named: Text(L("分享消息"))) { onShare("user") }
+                .accessibilityAction(named: Text(isLiked("user") ? L("取消点赞") : L("点赞"))) { onLike("user") }
             }
             VStack(alignment: .leading, spacing: 8) {
                 if let answer = turn.answer, !answer.isEmpty {
@@ -892,11 +896,11 @@ private struct ChatTurnView: View {
                         onReference: turn.status == "completed" ? { onReference("assistant") } : nil,
                         onLike: { onLike("assistant") }, liked: isLiked("assistant"),
                         onReact: turn.status == "completed" ? { onReact("assistant", $0) } : nil, onSelectMessage: turn.status == "completed" ? { onSelect("assistant") } : nil, onShareMessage: turn.status == "completed" ? { onShare("assistant") } : nil)
-                        .accessibilityAction(named: Text("引用消息")) { if turn.status == "completed" { onReference("assistant") } }
-                        .accessibilityAction(named: Text(isLiked("assistant") ? "取消点赞" : "点赞")) { onLike("assistant") }
+                        .accessibilityAction(named: Text(L("引用消息"))) { if turn.status == "completed" { onReference("assistant") } }
+                        .accessibilityAction(named: Text(isLiked("assistant") ? L("取消点赞") : L("点赞"))) { onLike("assistant") }
                         .accessibilityIdentifier("chat-assistant-message-" + turn.id)
-                        .accessibilityAction(named: Text("多选消息")) { onSelect("assistant") }
-                        .accessibilityAction(named: Text("分享消息")) { onShare("assistant") }
+                        .accessibilityAction(named: Text(L("多选消息"))) { onSelect("assistant") }
+                        .accessibilityAction(named: Text(L("分享消息"))) { onShare("assistant") }
                 } else if !responseText.isEmpty { ChatMarkdownView(source: responseText, marginalNote: marginalNote) }
                 ForEach(turn.generatedImages ?? []) { image in
                     ChatGeneratedImageView(image: image, resolve: { try await resolveImage(image) })
@@ -911,14 +915,14 @@ private struct ChatTurnView: View {
                 if responding {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.mini)
-                        Text(responseStatus ?? (responseText.isEmpty ? "正在思考…" : "正在回答…"))
+                        Text(responseStatus ?? (responseText.isEmpty ? L("正在思考…") : L("正在回答…")))
                     }.font(.caption).foregroundStyle(Color.primary.opacity(0.64)).accessibilityIdentifier("chat-generating")
                 } else if turn.status != "completed" {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(error ?? (turn.status == "cancelled" ? "已停止回答" : "回答未完成"))
+                        Text(error ?? (turn.status == "cancelled" ? L("已停止回答") : L("回答未完成")))
                             .font(.caption).foregroundStyle(Color.primary.opacity(0.64)).textSelection(.enabled)
                         if let retry {
-                            Button("重试", systemImage: "arrow.clockwise", action: retry)
+                            Button(L("重试"), systemImage: "arrow.clockwise", action: retry)
                                 .font(.subheadline).frame(minHeight: 44).accessibilityIdentifier("chat-turn-retry")
                         }
                     }.accessibilityIdentifier("reader-conversation-error")
@@ -940,28 +944,30 @@ private struct ChatTurnView: View {
     }
     private func selectionButton(role: String) -> some View {
         Button { onSelect(role) } label: { Image(systemName: isSelected(role) ? "checkmark.circle.fill" : "circle").font(.title3).frame(width: 44, height: 44) }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
-            .accessibilityLabel((isSelected(role) ? "取消选择" : "选择") + (role == "user" ? "我的消息" : "松鼠的回答"))
+            .accessibilityLabel((isSelected(role) ? L("取消选择") : L("选择")) + (role == "user" ? L("我的消息") : L("松鼠的回答")))
     }
     @ViewBuilder private func reactionBadge(role: String) -> some View {
         if let emoji = reaction(role) {
             Button { onReact(role, emoji) } label: { Text(emoji).font(.subheadline).padding(.horizontal, 10).frame(minHeight: 44).background(Color(uiColor: .systemBackground).opacity(0.7), in: Capsule()) }
-                .buttonStyle(.plain).accessibilityLabel("已标记 " + emoji + "，点按取消").accessibilityIdentifier("chat-reaction-" + turn.id + ":" + role)
+                .buttonStyle(.plain).accessibilityLabel(L("已标记 ") + emoji + L("，点按取消")).accessibilityIdentifier("chat-reaction-" + turn.id + ":" + role)
         }
     }
     @ViewBuilder private func messageActions(role: String, text: String) -> some View {
-        Button("引用", systemImage: "arrowshape.turn.up.left") { onReference(role) }.disabled(role == "assistant" && turn.status != "completed")
-        Button("复制", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
-        Menu("表情") { ForEach(ReaderCloudTools.reactionChoices, id: \.self) { emoji in Button(emoji) { onReact(role, emoji) } } }
-        Button("多选", systemImage: "checkmark.circle") { onSelect(role) }
-        Button("分享 / 转发", systemImage: "square.and.arrow.up") { onShare(role) }
+        Button(L("引用"), systemImage: "arrowshape.turn.up.left") { onReference(role) }.disabled(role == "assistant" && turn.status != "completed")
+        Button(L("复制"), systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+        Menu(L("表情")) { ForEach(ReaderCloudTools.reactionChoices, id: \.self) { emoji in Button(emoji) { onReact(role, emoji) } } }
+        Button(L("多选"), systemImage: "checkmark.circle") { onSelect(role) }
+        Button(L("分享 / 转发"), systemImage: "square.and.arrow.up") { onShare(role) }
     }
 
 }
 
 private struct ChatSavedQuoteView: View {
+    @Environment(\.locale) private var interfaceLocale
     let quote: ReaderTurnQuote
     @State private var expanded = false
     var body: some View {
+        let _ = interfaceLocale
         DisclosureGroup(isExpanded: $expanded) {
             ForEach(Array(quote.parts.enumerated()), id: \.offset) { _, part in
                 VStack(alignment: .leading, spacing: 4) {
@@ -979,18 +985,20 @@ private struct ChatSavedQuoteView: View {
 }
 
 private struct ChatMessageReferenceView: View {
+    @Environment(\.locale) private var interfaceLocale
     let reference: ReaderMessageReference
     var marginalNote = false
     @State private var expanded = false
     var body: some View {
+        let _ = interfaceLocale
         DisclosureGroup(isExpanded: $expanded) {
             Text(reference.text).font(.subheadline).textSelection(.enabled)
         } label: {
             VStack(alignment: .leading, spacing: 3) {
                 if marginalNote {
                     Image(systemName: "arrowshape.turn.up.left").font(.caption2).foregroundStyle(.secondary)
-                        .accessibilityLabel("回复 " + reference.authorLabel)
-                } else { Text("回复 " + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
+                        .accessibilityLabel(L("回复 ") + reference.authorLabel)
+                } else { Text(L("回复 ") + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
                 if !expanded { Text(reference.text).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).lineLimit(2) }
             }
         }.tint(.secondary).accessibilityIdentifier("chat-saved-message-reference")

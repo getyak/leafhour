@@ -37,7 +37,7 @@ struct ReaderTurnQuote: Codable, Equatable {
         let passageId: String
         let layer: String
         let text: String
-        var label: String { layer == "literal" ? "直译" : layer == "interpretive" ? "意译" : "原文" }
+        var label: String { layer == "literal" ? L("直译") : layer == "interpretive" ? L("意译") : L("原文") }
     }
     let kind: String
     let schemaVersion: Int
@@ -66,10 +66,10 @@ struct ReaderChatContext: Codable, Equatable {
     var selection: SelectedQuote? = nil
     var sourceLabel: String {
         if let selection, selection.origin == "translation" {
-            let variant = selection.variant == "literal" ? "直译" : selection.variant == "interpretive" ? "意译" : "译文"
-            return "选中的" + variant + " · 提问时引用对应原文"
+            let variant = selection.variant == "literal" ? L("直译") : selection.variant == "interpretive" ? L("意译") : L("译文")
+            return L("选中的译文（\(variant)） · 提问时引用对应原文")
         }
-        return selection == nil ? "引用的原文" : "选中的原文"
+        return selection == nil ? L("引用的原文") : L("选中的原文")
     }
 }
 private struct ReaderConversationDraft: Codable {
@@ -256,7 +256,7 @@ final class ReaderCloudTools {
         configure(library: library, localBookID: session.book.id)
         if let identity = session.book.cloud { await restoreConversationDraft(identity: identity, library: library) }
         if let draftError { error = draftError; return }
-        if retry != nil { error = "上次消息的结果还待核对，请先恢复该请求。"; return }
+        if retry != nil { error = L("上次消息的结果还待核对，请先恢复该请求。"); return }
         await loadConversation(session, cloud: cloud)
     }
 
@@ -276,12 +276,12 @@ final class ReaderCloudTools {
                 let draft = try JSONDecoder().decode(ReaderConversationDraft.self, from: data)
                 if let pending = draft.retry {
                     guard pending.ownerID == identity.ownerID, pending.path == conversationPath(identity.bookID), pending.action == "conversation" else {
-                        throw LibraryError.invalid("已有对话草稿的归属无法核对，原文件已保留。")
+                        throw LibraryError.invalid(L("已有对话草稿的归属无法核对，原文件已保留。"))
                     }
                 }
                 if let context = draft.context {
                     guard context.identity.ownerID == identity.ownerID, context.identity.bookID == identity.bookID else {
-                        throw LibraryError.invalid("已有草稿的原文归属无法核对。")
+                        throw LibraryError.invalid(L("已有草稿的原文归属无法核对。"))
                     }
                     chatContext = context
                     contextPinned = draft.contextPinned ?? false
@@ -289,7 +289,7 @@ final class ReaderCloudTools {
                 }
                 if let pending = draft.pendingContext {
                     guard pending.identity.ownerID == identity.ownerID, pending.identity.bookID == identity.bookID else {
-                        throw LibraryError.invalid("待引用选文的归属无法核对。")
+                        throw LibraryError.invalid(L("待引用选文的归属无法核对。"))
                     }
                     pendingChatContext = pending
                 }
@@ -301,19 +301,19 @@ final class ReaderCloudTools {
                 if quickTargetID == nil { quickTargetID = draft.quickTargetID; quickReadID = draft.quickReadID }
                 if let voice = draft.quickVoice {
                     guard voice.context.identity.ownerID == identity.ownerID, voice.context.identity.bookID == identity.bookID,
-                          voice.voice.isValid else { throw LibraryError.invalid("已有录音的账号或书籍归属无法核对，原文件已保留。") }
+                          voice.voice.isValid else { throw LibraryError.invalid(L("已有录音的账号或书籍归属无法核对，原文件已保留。")) }
                     if quickVoiceDraft == nil { quickVoiceDraft = voice }
                 }
                 for voice in draft.quickVoiceOutbox ?? [] {
                     guard voice.context.identity.ownerID == identity.ownerID, voice.context.identity.bookID == identity.bookID,
-                          voice.voice.isValid else { throw LibraryError.invalid("待发送语音的账号或书籍归属无法核对，原文件已保留。") }
+                          voice.voice.isValid else { throw LibraryError.invalid(L("待发送语音的账号或书籍归属无法核对，原文件已保留。")) }
                     if !quickVoiceOutbox.contains(where: { $0.id == voice.id }) { quickVoiceOutbox.append(voice) }
                 }
                 if retry == nil { retry = draft.retry }
                 if pendingVoice == nil { pendingVoice = draft.voice; pendingVoiceTranscription = draft.voiceTranscription }
             }
             draftReady = true; draftError = nil; queueDraftSave()
-        } catch { draftError = "草稿暂时无法读取，原文件已保留。" }
+        } catch { draftError = L("草稿暂时无法读取，原文件已保留。") }
     }
     func retryConversationDraftSave() async {
         queueDraftSave()
@@ -333,7 +333,7 @@ final class ReaderCloudTools {
                 let encoded = try await Task.detached(priority: .utility) { try JSONEncoder().encode(snapshot) }.value
                 try await library.saveConversationDraft(encoded, bookID: storageBookID, ownerID: identity.ownerID)
                 draftError = nil
-            } catch { draftError = "对话草稿尚未保存，请保留此页并重试。" }
+            } catch { draftError = L("对话草稿尚未保存，请保留此页并重试。") }
         }
     }
     func loadConversation(book: CloudShelfBook, ownerID: String, cloud: CloudLibraryClient) async {
@@ -345,7 +345,7 @@ final class ReaderCloudTools {
             try Task.checkCancellation(); guard generation == stamp else { return }
             guard value["bookId"] as? String == book.id, let version = value["contentVersion"] as? String,
                   let context = value["context"] as? [String: Any], let passage = context["passageId"] as? String,
-                  let original = context["original"] as? String else { throw LibraryError.invalid("对话引用的原文暂时无法核对，请重试。") }
+                  let original = context["original"] as? String else { throw LibraryError.invalid(L("对话引用的原文暂时无法核对，请重试。")) }
             proposeChatContext(ReaderChatContext(identity: CloudBookIdentity(ownerID: ownerID, bookID: book.id, contentVersion: version, sourceFormat: ""),
                 passageID: passage, chapterTitle: context["chapterTitle"] as? String ?? "", original: original))
             readConversation(value)
@@ -362,7 +362,7 @@ final class ReaderCloudTools {
             guard value["bookId"] as? String == Self.libraryChatID,
                   value["contentVersion"] as? String == Self.libraryChatVersion,
                   (value["scope"] as? [String: Any])?["mode"] as? String == "library" else {
-                throw LibraryError.invalid("对话暂时无法核对，请重新读取。")
+                throw LibraryError.invalid(L("对话暂时无法核对，请重新读取。"))
             }
             readConversation(value)
         } catch is CancellationError { }
@@ -373,7 +373,7 @@ final class ReaderCloudTools {
                              passageID: Self.libraryChatPassage, original: "", cloud: cloud)
     }
     func prepareConversation(cloud: CloudLibraryClient) async {
-        guard let context = chatContext else { error = "请先重新读取本次引用的原文。"; return }
+        guard let context = chatContext else { error = L("请先重新读取本次引用的原文。"); return }
         await prepareRequest("conversation", identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, cloud: cloud)
     }
 
@@ -381,25 +381,25 @@ final class ReaderCloudTools {
     /// remain owned by the user even while the network or pricing check is suspended.
     func sendFollowUp(_ item: ChatFollowUp, parent: ReaderConversationTurn, cloud: CloudLibraryClient?) async {
         guard canSendFollowUps else { return }
-        guard let cloud else { error = "请先登录并重新打开这次对话，已有草稿仍保留。"; return }
+        guard let cloud else { error = L("请先登录并重新打开这次对话，已有草稿仍保留。"); return }
         let target: (identity: CloudBookIdentity, passageID: String, original: String)
         if let draftBook, draftBook.bookID == Self.libraryChatID {
             guard draftBook.contentVersion == Self.libraryChatVersion else {
-                error = "书房对话的版本暂时无法核对，请重新打开对话后再发送。"
+                error = L("书房对话的版本暂时无法核对，请重新打开对话后再发送。")
                 return
             }
             target = (Self.libraryChatIdentity(ownerID: draftBook.ownerID), Self.libraryChatPassage, "")
         } else if let context = chatContext {
             target = (context.identity, context.passageID, context.original)
         } else {
-            error = "这次对话的归属暂时无法核对，请重新打开对话后再发送。已有草稿仍保留。"
+            error = L("这次对话的归属暂时无法核对，请重新打开对话后再发送。已有草稿仍保留。")
             return
         }
         guard parent.status == "completed",
               let actual = turns.first(where: { $0.id == parent.id && $0.status == "completed" }),
               actual.contentVersion == nil || actual.contentVersion == target.identity.contentVersion,
               actual.followUpSuggestions.contains(item), let answer = actual.answer else {
-            error = "所选追问的回复或版本已变化，请重新读取对话后再发送。"
+            error = L("所选追问的回复或版本已变化，请重新读取对话后再发送。")
             return
         }
         sendingFollowUp = true; defer { sendingFollowUp = false }
@@ -409,9 +409,9 @@ final class ReaderCloudTools {
     }
     func sendGuideFollowUp(_ item: ChatFollowUp, guide: ReadingGuide, cloud: CloudLibraryClient?) async {
         guard !loading, !generating, !preparingConversation, !sendingFollowUp, retry == nil else { return }
-        guard let cloud, let context = chatContext else { error = "本次导览问题尚未发送，请登录并重新连接这本书后重试。已有草稿仍保留。"; return }
+        guard let cloud, let context = chatContext else { error = L("本次导览问题尚未发送，请登录并重新连接这本书后重试。已有草稿仍保留。"); return }
         guard guide.isValid, guide.bookId == context.identity.bookID, guide.contentVersion == context.identity.contentVersion,
-              guide.followUps.contains(item) else { error = "导览的书籍或版本已变化，本次问题尚未发送，请重新打开导览。"; return }
+              guide.followUps.contains(item) else { error = L("导览的书籍或版本已变化，本次问题尚未发送，请重新打开导览。"); return }
         sendingFollowUp = true; defer { sendingFollowUp = false }
         // Only the question is user speech. The server resolves the separate AI
         // reference; neither client prose nor a fabricated replyTo supplies it.
@@ -428,7 +428,7 @@ final class ReaderCloudTools {
             ?? session.chapter.passages.first { !$0.heading && $0.resourcePath == nil && !$0.text.isEmpty }
     }
     private func object(_ data: Data) throws -> [String: Any] {
-        guard let value = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw LibraryError.invalid("返回的内容暂时无法读取，请稍后重试。") }
+        guard let value = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw LibraryError.invalid(L("返回的内容暂时无法读取，请稍后重试。")) }
         return value
     }
     private func cached(_ session: ReaderSession) -> [String: Any]? {
@@ -452,7 +452,7 @@ final class ReaderCloudTools {
     func loadTranslation(_ session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil) async {
         let stamp = UUID(); generation = stamp; error = nil; loading = false
         translationContext = nil
-        guard let passage = Self.currentPassage(session, selection: selection) else { translation = nil; error = "这一页还没有可供翻译的文字。"; return }
+        guard let passage = Self.currentPassage(session, selection: selection) else { translation = nil; error = L("这一页还没有可供翻译的文字。"); return }
         let language = session.translationSettings.targetLanguage
         if let identity = session.book.cloud { translationContext = (identity, passage.id, language) }
         translation = cached(session).flatMap { paragraph($0, id: passage.id) }.map { readTranslation($0, fallback: passage.text, targetLanguage: language) } ?? ReaderTranslation(original: passage.text)
@@ -469,31 +469,31 @@ final class ReaderCloudTools {
         do {
             let value = try object(try JSONEncoder().encode(await cloud.readingChapter(bookID: identity.bookID, chapterID: selection?.anchor.chapterID ?? session.chapter.id, contentVersion: identity.contentVersion, ownerID: identity.ownerID, targetLanguage: language)))
             try Task.checkCancellation(); guard generation == stamp, language == session.translationSettings.targetLanguage else { return }
-            guard let p = paragraph(value, id: passage.id) else { throw LibraryError.invalid("这一段暂时无法核对，请重新打开这本书。") }
+            guard let p = paragraph(value, id: passage.id) else { throw LibraryError.invalid(L("这一段暂时无法核对，请重新打开这本书。")) }
             translation = readTranslation(p, fallback: passage.text, targetLanguage: language)
         } catch is CancellationError { }
-        catch { if generation == stamp { self.error = "暂时无法更新译文，已保留此设备上的内容。\n" + error.localizedDescription } }
+        catch { if generation == stamp { self.error = L("暂时无法更新译文，已保留此设备上的内容。\n") + error.localizedDescription } }
     }
     func loadIntroduction(_ session: ReaderSession, cloud: CloudLibraryClient?) async {
         let stamp = UUID(); generation = stamp; error = nil; loading = false
         let cache = cached(session)
         let stored = cache?["introduction"] as? [String: Any]
         introduction = cache?["description"] as? String ?? stored?["text"] as? String ?? ""
-        introductionOrigin = stored == nil ? "书籍简介" : "AI 导读 · 基于开篇的草稿"
+        introductionOrigin = stored == nil ? L("书籍简介") : L("AI 导读 · 基于开篇的草稿")
         guard let identity = session.book.cloud, let cloud else { return }
         loading = true; defer { if generation == stamp { loading = false } }
         do {
             let value = try object(await cloud.data(path: bookPath(identity.bookID) + "/introduction", ownerID: identity.ownerID))
             try Task.checkCancellation(); guard generation == stamp else { return }
             introduction = value["text"] as? String ?? ""
-            introductionOrigin = value["source"] as? String == "ai" ? "AI 导读 · 基于开篇的草稿" : "书籍简介"
+            introductionOrigin = value["source"] as? String == "ai" ? L("AI 导读 · 基于开篇的草稿") : L("书籍简介")
         } catch is CancellationError { }
         catch { if generation == stamp { self.error = error.localizedDescription } }
     }
     private func loadLocalConversation(_ session: ReaderSession, cloud: CloudLibraryClient, selection: SelectedQuote?, attachSelection: Bool) async {
         guard !generating, !preparingConversation else { return }
-        guard let owner = await cloud.activeAccount()?.id else { error = "请先登录以连接模型服务，书籍可以保留在本机。"; return }
-        guard let passage = Self.currentPassage(session, selection: selection) else { error = "此页暂无可读取的文字。扫描页需要先识别文字。"; return }
+        guard let owner = await cloud.activeAccount()?.id else { error = L("请先登录以连接模型服务，书籍可以保留在本机。"); return }
+        guard let passage = Self.currentPassage(session, selection: selection) else { error = L("此页暂无可读取的文字。扫描页需要先识别文字。"); return }
         let chapter = session.book.chapters.first { $0.id == (selection?.anchor.chapterID ?? session.chapter.id) } ?? session.chapter
         localConversationBook = session.book
         localExecutor = LocalReadingTools(book: session.book, chapterID: chapter.id, passageID: passage.id)
@@ -614,7 +614,7 @@ final class ReaderCloudTools {
                 pending.recording = ChatRecordedVoice(id: row.id, url: row.source, durationMs: pending.recording.durationMs, transcript: pending.recording.transcript, transcription: pending.recording.transcription)
                 pendingQuickRecording = pending; break
             }
-        } catch { self.error = "待归档的原录音尚未读取，请保留数据后重试。" }
+        } catch { self.error = L("待归档的原录音尚未读取，请保留数据后重试。") }
     }
 
     func retryQuickRecording(cloud: CloudLibraryClient?) async {
@@ -626,7 +626,7 @@ final class ReaderCloudTools {
         do {
             try await library.removeStagedChatVoiceCapture(id: pending.recording.id, ownerID: pending.context.ownerID)
             pendingQuickRecording = nil
-        } catch { self.error = "原录音尚未移除，可以稍后重试。" }
+        } catch { self.error = L("原录音尚未移除，可以稍后重试。") }
     }
 
     func reconcileQuickQuestion(cloud: CloudLibraryClient?) async {
@@ -654,8 +654,8 @@ final class ReaderCloudTools {
 
     func submitQuickVoice(_ recording: ChatRecordedVoice, context: ReaderQuickQuestionContext, cloud: CloudLibraryClient?, library: OfflineLibrary?, send: Bool = true) async {
         quickVoiceCloud = cloud
-        guard !quickRetaining else { error = "上一条语音仍在保存，请稍后重试。"; return }
-        guard pendingQuickRecording == nil || pendingQuickRecording?.recording.id == recording.id else { error = "请先恢复已有录音。"; return }
+        guard !quickRetaining else { error = L("上一条语音仍在保存，请稍后重试。"); return }
+        guard pendingQuickRecording == nil || pendingQuickRecording?.recording.id == recording.id else { error = L("请先恢复已有录音。"); return }
         // Own the value before ANY await/auth/draft operation. Even disk failure
         // leaves an explicit export/retry action backed by this original URL.
         pendingQuickRecording = ReaderPendingQuickRecording(recording: recording, context: context, sendAfterRetention: send)
@@ -663,23 +663,23 @@ final class ReaderCloudTools {
         let retentionLease = ReaderQuickBackgroundLease(); retentionLease.begin()
         defer { quickRetaining = false; retentionLease.end() }
         self.library = library
-        guard let library else { error = "原录音尚未归档，可点开 AI 导出后重试。"; return }
+        guard let library else { error = L("原录音尚未归档，可点开 AI 导出后重试。"); return }
         do {
             let pending = try JSONEncoder().encode(ReaderPendingQuickRecording(recording: recording, context: context, sendAfterRetention: send))
             let staged = try await library.stageChatVoiceCapture(recording.url, id: recording.id, ownerID: context.ownerID, metadata: pending)
             pendingQuickRecording?.recording = ChatRecordedVoice(id: recording.id, url: staged, durationMs: recording.durationMs, transcript: recording.transcript, transcription: recording.transcription)
             if staged.standardizedFileURL != recording.url.standardizedFileURL { try? FileManager.default.removeItem(at: recording.url) }
-        } catch { self.error = "原录音尚未归档，可点开 AI 导出后重试。"; return }
-        guard let cloud, let owner = await cloud.activeAccount()?.id, owner == context.ownerID else { error = "账号已变化，原录音已保留，尚未提交。"; return }
+        } catch { self.error = L("原录音尚未归档，可点开 AI 导出后重试。"); return }
+        guard let cloud, let owner = await cloud.activeAccount()?.id, owner == context.ownerID else { error = L("账号已变化，原录音已保留，尚未提交。"); return }
         let identity = context.book.cloud ?? CloudBookIdentity(ownerID: owner, bookID: context.book.id, contentVersion: context.book.sourceVersion, sourceFormat: "local")
-        guard identity.ownerID == owner else { error = "账号已变化，录音尚未提交。"; return }
+        guard identity.ownerID == owner else { error = L("账号已变化，录音尚未提交。"); return }
         configure(library: library, localBookID: context.book.id)
         if context.book.cloud == nil { localConversationBook = context.book }
         await restoreConversationDraft(identity: identity, library: library)
         let captureID = recording.id.uuidString.lowercased()
         let target = ReaderChatContext(identity: identity, passageID: context.passageID, chapterTitle: context.chapterTitle, original: context.original, selection: context.quote)
         guard draftBook?.ownerID == owner, draftBook?.bookID == identity.bookID else {
-            error = "已有语音或草稿需要先恢复，本次原录音已单独保留。"; return
+            error = L("已有语音或草稿需要先恢复，本次原录音已单独保留。"); return
         }
         // A previous write may have retained the voice before its draft save
         // failed. Retrying that same capture must repair persistence rather
@@ -696,7 +696,7 @@ final class ReaderCloudTools {
             transcription?.fallbackText = recording.transcript
             let newDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: transcription?.originalDraft ?? recording.transcript, sendAfterRetention: automatic, transcription: transcription)
             if let saved = quickVoiceOutbox.first(where: { $0.id == captureID }) ?? (quickVoiceDraft?.id == captureID ? quickVoiceDraft : nil) {
-                guard saved.voice == voice, saved.context == target else { throw LibraryError.invalid("已有录音回执不一致，原件仍保留。") }
+                guard saved.voice == voice, saved.context == target else { throw LibraryError.invalid(L("已有录音回执不一致，原件仍保留。")) }
                 if automatic, !quickVoiceOutbox.contains(where: { $0.id == captureID }) {
                     quickVoiceOutbox.append(newDraft); quickVoiceDraft = nil
                 }
@@ -745,16 +745,16 @@ final class ReaderCloudTools {
               !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             guard draftBook?.ownerID == draft.context.identity.ownerID, draftBook?.bookID == draft.context.identity.bookID,
                   draftBook?.contentVersion == draft.context.identity.contentVersion else {
-                error = "原文版本已变化，语音尚未发送。"; pauseQueuedVoice(draft.id); return
+                error = L("原文版本已变化，语音尚未发送。"); pauseQueuedVoice(draft.id); return
             }
-            guard await cloud.activeAccount()?.id == draft.context.identity.ownerID else { error = "账号已变化，语音尚未提交。"; return }
+            guard await cloud.activeAccount()?.id == draft.context.identity.ownerID else { error = L("账号已变化，语音尚未提交。"); return }
             var knownTurn = turns.first { $0.id == draft.id && $0.status == "completed" }
             if knownTurn == nil, localConversationBook == nil {
                 do { knownTurn = try await loadQuickVoiceHistory(draft, cloud: cloud) }
                 catch { self.error = error.localizedDescription; pauseQueuedVoice(draft.id); return }
             }
             if let knownTurn, !["completed", "failed", "cancelled"].contains(knownTurn.status) {
-                error = "回答仍在处理中，可稍后查看。"; pauseQueuedVoice(draft.id); return
+                error = L("回答仍在处理中，可稍后查看。"); pauseQueuedVoice(draft.id); return
             }
             if knownTurn == nil {
                 guard quickVoiceSourceIsValid?() != false, !generating, !loading, retry == nil else { return }
@@ -784,14 +784,14 @@ final class ReaderCloudTools {
     }
 
     func attachVoice(_ recording: ChatRecordedVoice, cloud: CloudLibraryClient? = nil) async throws {
-        guard let identity = draftBook, let library else { throw LibraryError.invalid("请先进入自己的书房，录音仍保留在此设备。") }
+        guard let identity = draftBook, let library else { throw LibraryError.invalid(L("请先进入自己的书房，录音仍保留在此设备。")) }
         let receipt = try await library.retainChatVoice(recording.url, id: recording.id, ownerID: identity.ownerID, durationMs: recording.durationMs)
-        guard draftBook == identity else { throw LibraryError.invalid("账号或书籍已变化，原录音已保留，尚未发送。") }
+        guard draftBook == identity else { throw LibraryError.invalid(L("账号或书籍已变化，原录音已保留，尚未发送。")) }
         pendingVoice = receipt
         pendingVoiceTranscription = recording.transcription
         pendingVoiceTranscription?.fallbackText = recording.transcript
         question = recording.transcription?.originalDraft ?? recording.transcript
-        guard await flushConversationDraft() else { throw LibraryError.invalid("录音已保留，文字草稿尚未保存，请重试。") }
+        guard await flushConversationDraft() else { throw LibraryError.invalid(L("录音已保留，文字草稿尚未保存，请重试。")) }
         try? FileManager.default.removeItem(at: recording.url)
         if recording.transcription != nil { try await retryPendingVoiceTranscription(cloud: cloud) }
     }
@@ -799,10 +799,10 @@ final class ReaderCloudTools {
     func retryPendingVoiceTranscription(cloud: CloudLibraryClient?) async throws {
         guard let identity = draftBook, let voice = pendingVoice, var state = pendingVoiceTranscription,
               !state.canSend, let library else { return }
-        guard !voiceTranscriptionsInFlight.contains(voice.id) else { throw LibraryError.invalid("正在识别这段录音，请稍候。") }
+        guard !voiceTranscriptionsInFlight.contains(voice.id) else { throw LibraryError.invalid(L("正在识别这段录音，请稍候。")) }
         voiceTranscriptionsInFlight.insert(voice.id); defer { voiceTranscriptionsInFlight.remove(voice.id) }
         state.retry(); pendingVoiceTranscription = state
-        guard await flushConversationDraft() else { throw LibraryError.invalid("录音已保留，识别状态尚未保存。") }
+        guard await flushConversationDraft() else { throw LibraryError.invalid(L("录音已保留，识别状态尚未保存。")) }
         do {
             let original = try await library.chatVoiceURL(voice, ownerID: identity.ownerID)
             let (text, resolved) = try await transcribeRetainedVoice(voice, original: original, state: state, cloud: cloud, ownerID: identity.ownerID) { required in
@@ -812,7 +812,7 @@ final class ReaderCloudTools {
             }
             guard draftBook == identity, pendingVoice == voice else { throw CancellationError() }
             question = text; pendingVoiceTranscription = resolved
-            guard await flushConversationDraft() else { throw LibraryError.invalid("识别文字尚未保存，原录音已保留。") }
+            guard await flushConversationDraft() else { throw LibraryError.invalid(L("识别文字尚未保存，原录音已保留。")) }
         } catch {
             if draftBook == identity, pendingVoice == voice {
                 state = pendingVoiceTranscription ?? state; state.markFailed(); pendingVoiceTranscription = state; question = state.originalDraft
@@ -823,21 +823,21 @@ final class ReaderCloudTools {
     }
 
     private func transcribeRetainedVoice(_ voice: ChatVoiceReceipt, original: URL, state: ChatVoiceTranscription, cloud: CloudLibraryClient?, ownerID: String, checkpoint: (ChatVoiceTranscription) async -> Bool) async throws -> (String, ChatVoiceTranscription) {
-        guard let cloud, await cloud.activeAccount()?.id == ownerID else { throw LibraryError.invalid("请连接原账号后重试识别，原录音已保留。") }
+        guard let cloud, await cloud.activeAccount()?.id == ownerID else { throw LibraryError.invalid(L("请连接原账号后重试识别，原录音已保留。")) }
         var resolved = state
         let available = try await cloud.chatVoiceTranscriptionAvailable(ownerID: ownerID)
         let result: CloudChatVoiceTranscription
         var fallback = state.fallbackText ?? state.originalDraft
         if available {
             resolved.requireCloud()
-            guard await checkpoint(resolved) else { throw LibraryError.invalid("识别状态尚未保存，原录音已保留。") }
+            guard await checkpoint(resolved) else { throw LibraryError.invalid(L("识别状态尚未保存，原录音已保留。")) }
             _ = try await cloud.uploadChatVoice(voice, source: original, ownerID: ownerID)
             let wav = try await Task.detached(priority: .userInitiated) { try ChatVoiceWAV.convert(original) }.value
             try Task.checkCancellation()
             result = try await cloud.transcribeChatVoice(voice, wav: wav, ownerID: ownerID)
         } else {
             try resolved.selectLocalFallback()
-            guard await checkpoint(resolved) else { throw LibraryError.invalid("识别状态尚未保存，原录音已保留。") }
+            guard await checkpoint(resolved) else { throw LibraryError.invalid(L("识别状态尚未保存，原录音已保留。")) }
             if resolved.localFinalizationRequired == true {
                 let text = try await ChatSpeechRecorder.transcribeRetainedOriginal(original)
                 fallback = [resolved.originalDraft, text].filter { !$0.isEmpty }.joined(separator: "\n")
@@ -845,7 +845,7 @@ final class ReaderCloudTools {
             result = CloudChatVoiceTranscription(available: false)
         }
         try Task.checkCancellation()
-        guard await cloud.activeAccount()?.id == ownerID else { throw LibraryError.invalid("账号已变化，原录音已保留，尚未发送。") }
+        guard await cloud.activeAccount()?.id == ownerID else { throw LibraryError.invalid(L("账号已变化，原录音已保留，尚未发送。")) }
         let text = try resolved.resolve(result, fallback: fallback)
         return (text, resolved)
     }
@@ -879,7 +879,7 @@ final class ReaderCloudTools {
                 if let index = quickVoiceOutbox.firstIndex(where: { $0.id == id }) {
                     quickVoiceOutbox[index].transcription = state; quickVoiceOutbox[index].sendAfterRetention = false
                 } else if quickVoiceDraft?.id == id { quickVoiceDraft?.transcription = state; quickVoiceDraft?.sendAfterRetention = false }
-                self.error = "语音识别未完成，原录音已保留，尚未发送。"; queueDraftSave(); _ = await flushConversationDraft()
+                self.error = L("语音识别未完成，原录音已保留，尚未发送。"); queueDraftSave(); _ = await flushConversationDraft()
             }
             return false
         }
@@ -893,27 +893,27 @@ final class ReaderCloudTools {
         pendingVoice = nil; queueDraftSave(); _ = await flushConversationDraft()
     }
     func voiceURL(_ receipt: ChatVoiceReceipt, cloud: CloudLibraryClient?) async throws -> URL {
-        guard let identity = draftBook, let library else { throw LibraryError.invalid("请先进入自己的书房。") }
+        guard let identity = draftBook, let library else { throw LibraryError.invalid(L("请先进入自己的书房。")) }
         if let cached = try? await library.chatVoiceURL(receipt, ownerID: identity.ownerID) { return cached }
-        guard let cloud else { throw LibraryError.invalid("语音原件尚未下载，请联网后重试。") }
+        guard let cloud else { throw LibraryError.invalid(L("语音原件尚未下载，请联网后重试。")) }
         let data = try await cloud.downloadChatVoice(receipt, ownerID: identity.ownerID)
         return try await library.cacheChatVoice(data, receipt: receipt, ownerID: identity.ownerID)
     }
     func prepare(_ action: String, session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil) async {
-        guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = "书籍文件正在校验，请稍后重试。"; return }
-        guard let cloud else { error = "请先登录以连接模型服务，书籍可以保留在本机。"; return }
+        guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = L("书籍文件正在校验，请稍后重试。"); return }
+        guard let cloud else { error = L("请先登录以连接模型服务，书籍可以保留在本机。"); return }
         if action == "conversation", session.book.cloud == nil {
             if chatContext == nil { await loadLocalConversation(session, cloud: cloud, selection: selection, attachSelection: selection != nil) }
             guard let context = chatContext else { return }
             await prepareRequest(action, identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, cloud: cloud)
             return
         }
-        guard let identity = session.book.cloud, let passage = Self.currentPassage(session, selection: selection) else { error = "此操作需要已连接账号书房的正文。"; return }
+        guard let identity = session.book.cloud, let passage = Self.currentPassage(session, selection: selection) else { error = L("此操作需要已连接账号书房的正文。"); return }
         if action == "conversation", let context = chatContext {
             await prepareRequest(action, identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, cloud: cloud)
         } else {
             let languages = session.translationSettings
-            if action == "translation", !languages.isValid(detected: session.detectedSourceLanguage) { error = "请先设置不同的原文语言与译入语言。"; return }
+            if action == "translation", !languages.isValid(detected: session.detectedSourceLanguage) { error = L("请先设置不同的原文语言与译入语言。"); return }
             await prepareRequest(action, identity: identity, passageID: passage.id, original: passage.text, selection: selection ?? session.selection, cloud: cloud,
                 languages: action == "translation" ? languages : nil, detectedSource: session.detectedSourceLanguage)
             if action == "translation", languages != session.translationSettings { consent = nil }
@@ -921,8 +921,8 @@ final class ReaderCloudTools {
     }
     private func prepareRequest(_ action: String, identity: CloudBookIdentity, passageID: String, original: String, selection: SelectedQuote? = nil, cloud: CloudLibraryClient, languages: BookTranslationSettings? = nil, detectedSource: ReadingLanguage? = nil, resuming: ReaderGenerationConsent? = nil, frozenText: String? = nil, frozenVoice: ChatVoiceReceipt? = nil, quickRequestID: String? = nil, frozenReference: ReaderMessageReference? = nil, frozenGuide: ChatGuideContext? = nil, preserveComposer: Bool = false) async {
         guard !generating, !loading else { return }
-        guard action != "conversation" || preserveComposer || resuming != nil || canSubmitVoice else { error = "语音识别尚未完成，原录音已保留。"; return }
-        guard retry == nil || retry?.id == resuming?.id else { error = "上一次请求的结果尚待确认，请先重试查看本次结果。"; return }
+        guard action != "conversation" || preserveComposer || resuming != nil || canSubmitVoice else { error = L("语音识别尚未完成，原录音已保留。"); return }
+        guard retry == nil || retry?.id == resuming?.id else { error = L("上一次请求的结果尚待确认，请先重试查看本次结果。"); return }
         error = nil; loading = true
         if action == "conversation" { preparingConversation = true }
         defer { loading = false; if action == "conversation" { preparingConversation = false } }
@@ -936,7 +936,7 @@ final class ReaderCloudTools {
         if action == "conversation" {
             let restored = resuming.flatMap { try? JSONSerialization.jsonObject(with: $0.body) as? [String: Any] }
             let text = (restored?["text"] as? String ?? frozenText ?? question).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { error = "写点什么，或说一句话。"; return }
+            guard !text.isEmpty else { error = L("写点什么，或说一句话。"); return }
             body["text"] = text; body["scopeRevision"] = scopeRevision
             if resuming == nil, let reference = keepsComposer ? frozenReference : pendingMessageReference {
                 body["replyTo"] = ["turnId": reference.turnId, "role": reference.role]
@@ -949,13 +949,13 @@ final class ReaderCloudTools {
             if let restored { body = restored }
             if let quote = selection, quote.anchor.passageID == passageID {
                 let quotedSource = quote.sourceText ?? quote.text
-                guard !quotedSource.isEmpty else { error = "请先选择要引用的原文。"; return }
+                guard !quotedSource.isEmpty else { error = L("请先选择要引用的原文。"); return }
                 let scalars = original.unicodeScalars
                 let end = scalars.index(scalars.startIndex, offsetBy: min(max(0, quote.anchor.characterOffset), scalars.count))
                 let start = String(scalars[..<end]).utf16.count
                 let source = original as NSString
                 guard start + quotedSource.utf16.count <= source.length, source.substring(with: NSRange(location: start, length: quotedSource.utf16.count)) == quotedSource else {
-                    error = "所选文字已变化，请重新选择后再提问。"; return
+                    error = L("所选文字已变化，请重新选择后再提问。"); return
                 }
                 body["quote"] = ["kind": "leafhour-reading-quote", "schemaVersion": 1, "bookId": identity.bookID, "contentVersion": identity.contentVersion,
                     "chapterId": quote.anchor.chapterID, "parts": [["passageId": passageID, "layer": "original", "start": start, "end": start + quotedSource.utf16.count, "text": quotedSource]]]
@@ -982,7 +982,7 @@ final class ReaderCloudTools {
             if let submittedVoice, body["voice"] == nil { body["voice"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(submittedVoice)) }
             do {
                 let frozen = try JSONSerialization.data(withJSONObject: body)
-                retry = ReaderGenerationConsent(id: requestID, title: "发送消息", explanation: "", path: conversationPath(identity.bookID), ownerID: identity.ownerID,
+                retry = ReaderGenerationConsent(id: requestID, title: L("发送消息"), explanation: "", path: conversationPath(identity.bookID), ownerID: identity.ownerID,
                     body: frozen, action: action, passageID: passageID, preparing: true, preserveComposer: keepsComposer)
                 if !turns.contains(where: { $0.id == requestID }) {
                     let savedQuote = Self.readTurnQuote(body["quote"])
@@ -990,34 +990,34 @@ final class ReaderCloudTools {
                 } else if let index = turns.firstIndex(where: { $0.id == requestID }) { turns[index].status = "running" }
                 if resuming == nil && !keepsComposer { question = ""; pendingVoice = nil; pendingMessageReference = nil }
                 if !keepsComposer { chatQuoteRemoved = true; contextPinned = true }
-                responseText = ""; responseStatus = "正在连接…"; queueDraftSave()
+                responseText = ""; responseStatus = L("正在连接…"); queueDraftSave()
                 guard await flushConversationDraft() else { error = draftError; responseStatus = nil; return }
             } catch { self.error = error.localizedDescription; return }
         }
         do {
             let voice = submittedVoice ?? Self.voiceReceipt(body["voice"])
             if action == "conversation", let voice {
-                guard let library else { throw LibraryError.invalid("录音尚未保存，请保留此页后重试。") }
+                guard let library else { throw LibraryError.invalid(L("录音尚未保存，请保留此页后重试。")) }
                 let url = try await library.chatVoiceURL(voice, ownerID: identity.ownerID)
                 let receipt = try await cloud.uploadChatVoice(voice, source: url, ownerID: identity.ownerID)
                 body["voice"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(receipt))
             }
             let sessionValue = try object(await cloud.data(path: "/api/auth/session", ownerID: identity.ownerID))
-            guard (sessionValue["user"] as? [String: Any])?["id"] as? String == identity.ownerID else { throw LibraryError.invalid("账号已变化，请重新打开自己的书房。") }
+            guard (sessionValue["user"] as? [String: Any])?["id"] as? String == identity.ownerID else { throw LibraryError.invalid(L("账号已变化，请重新打开自己的书房。")) }
             let billing = sessionValue["billing"] as? [String: Any] ?? [:]
             let accountConversation = identity.bookID == Self.libraryChatID && action == "conversation"
-            var explanation = accountConversation ? "发送当前问题与对话，可按需查阅自己的书房和公开网络。" : action == "translation" ? "只处理当前段落及必要的相邻上下文。直译和意译独立保存为 AI 草稿。" : "发送当前问题与书内位置，沿用本书的对话。"
-            if let languages { explanation += "\n" + (languages.resolvedSource(detected: detectedSource)?.title ?? "待选择") + " → " + languages.targetLanguage.title }
-            if !accountConversation { explanation += "\n\n原文：" + String(original.prefix(120)) }
+            var explanation = accountConversation ? L("发送当前问题与对话，可按需查阅自己的书房和公开网络。") : action == "translation" ? L("只处理当前段落及必要的相邻上下文。直译和意译独立保存为 AI 草稿。") : L("发送当前问题与书内位置，沿用本书的对话。")
+            if let languages { explanation += "\n" + (languages.resolvedSource(detected: detectedSource)?.title ?? L("待选择")) + " → " + languages.targetLanguage.title }
+            if !accountConversation { explanation += L("\n\n原文：") + String(original.prefix(120)) }
             if billing["usagePolicy"] as? String == "beta" {
-                explanation += "\n\n内测期间不限制使用额度，不扣阅读点；仅统计实际用量。"
+                explanation += L("\n\n内测期间不限制使用额度，不扣阅读点；仅统计实际用量。")
             }
             if billing["enabled"] as? Bool == true && billing["usagePolicy"] as? String != "beta" {
                 let units = action == "translation" ? 1_000_000 : 4_000_000
                 let prices = billing["prices"] as? [String: Int] ?? [:]
-                guard billing["unitsPerPoint"] as? Int == 1_000_000, prices[action] == units else { throw LibraryError.invalid("阅读点价格已变化，请重新打开书房后再试。") }
+                guard billing["unitsPerPoint"] as? Int == 1_000_000, prices[action] == units else { throw LibraryError.invalid(L("阅读点价格已变化，请重新打开书房后再试。")) }
                 let mode = billing["mode"] as? String ?? ""
-                guard ["live", "test"].contains(mode) else { throw LibraryError.invalid("阅读点服务暂时无法核对。") }
+                guard ["live", "test"].contains(mode) else { throw LibraryError.invalid(L("阅读点服务暂时无法核对。")) }
                 let billingBookID = localConversationBook?.id == identity.bookID && action == "conversation" ? "__leafhour_local_chat__" : identity.bookID
                 let quoteBody: [String: Any] = ["action": action, "bookId": billingBookID, "input": body]
                 let quote = try object(await cloud.data(path: "/api/billing/quotes", method: "POST", body: JSONSerialization.data(withJSONObject: quoteBody), ownerID: identity.ownerID))
@@ -1027,21 +1027,21 @@ final class ReaderCloudTools {
                       quote["units"] as? Int == units, quotedScope["bookId"] as? String == billingBookID,
                       quotedScope["requestId"] as? String == requestID, quotedScope["passageId"] as? String == passageID,
                       quotedScope["contentVersion"] as? String == identity.contentVersion,
-                      languages == nil || (quotedScope["sourceLanguage"] as? String == body["sourceLanguage"] as? String && quotedScope["targetLanguage"] as? String == body["targetLanguage"] as? String) else { throw LibraryError.invalid("本次点数报价无法核对，尚未提交。") }
-                if let quotedMode = quote["mode"] as? String, quotedMode != mode { throw LibraryError.invalid("本次点数报价的模式已变化，尚未提交。") }
+                      languages == nil || (quotedScope["sourceLanguage"] as? String == body["sourceLanguage"] as? String && quotedScope["targetLanguage"] as? String == body["targetLanguage"] as? String) else { throw LibraryError.invalid(L("本次点数报价无法核对，尚未提交。")) }
+                if let quotedMode = quote["mode"] as? String, quotedMode != mode { throw LibraryError.invalid(L("本次点数报价的模式已变化，尚未提交。")) }
                 if let expiry = quote["expiresAt"] as? String {
                     let formatter = ISO8601DateFormatter(); formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
                     var date = formatter.date(from: expiry)
                     if date == nil { formatter.formatOptions = [.withInternetDateTime]; date = formatter.date(from: expiry) }
-                    guard let date, date > Date() else { throw LibraryError.invalid("本次点数报价已过期，尚未提交。") }
+                    guard let date, date > Date() else { throw LibraryError.invalid(L("本次点数报价已过期，尚未提交。")) }
                 }
                 body["billing"] = ["quoteId": quoteID, "idempotencyKey": UUID().uuidString.lowercased()]
-                explanation += "\n\n本次使用 \(units / 1_000_000) 阅读点，结果校验并保存后才消费；未完成的请求会停止，已保存结果按原请求核对，不会重复消费。"
-                if mode == "test" { explanation += "\n当前为沙盒点数，不涉及真实付款。" }
+                explanation += L("\n\n本次使用 \(units / 1_000_000) 阅读点，结果校验并保存后才消费；未完成的请求会停止，已保存结果按原请求核对，不会重复消费。")
+                if mode == "test" { explanation += L("\n当前为沙盒点数，不涉及真实付款。") }
             }
-            if action == "conversation" { explanation += scope == "library" ? "\n当前查阅范围：自己的书房与网络。" : "\n当前查阅范围：这本书。" }
+            if action == "conversation" { explanation += scope == "library" ? L("\n当前查阅范围：自己的书房与网络。") : L("\n当前查阅范围：这本书。") }
             try Task.checkCancellation()
-            let intent = ReaderGenerationConsent(id: requestID, title: action == "translation" ? "翻译这一段" : "向陪读提问", explanation: explanation,
+            let intent = ReaderGenerationConsent(id: requestID, title: action == "translation" ? L("翻译这一段") : L("向陪读提问"), explanation: explanation,
                 path: action == "translation" ? bookPath(identity.bookID) + "/translate" : conversationPath(identity.bookID), ownerID: identity.ownerID,
                 body: try JSONSerialization.data(withJSONObject: body), action: action, passageID: passageID, preserveComposer: keepsComposer)
             if action == "conversation" { loading = false; await perform(intent, cloud: cloud) }
@@ -1067,17 +1067,17 @@ final class ReaderCloudTools {
         }
     }
     private func streamEvent(_ event: CloudJSON, intent: ReaderGenerationConsent, cloud: CloudLibraryClient) async throws {
-        guard event["id"].string == nil || event["id"].string == intent.id else { throw LibraryError.invalid("回答的消息归属不一致。") }
+        guard event["id"].string == nil || event["id"].string == intent.id else { throw LibraryError.invalid(L("回答的消息归属不一致。")) }
         if event["type"].string == "progress", let sequence = event["sequence"].number, Int(sequence) > progressSequence {
             progressSequence = Int(sequence); responseText = event["text"].string ?? ""
-            responseStatus = responseText.isEmpty ? "正在查阅…" : "正在回答…"
+            responseStatus = responseText.isEmpty ? L("正在查阅…") : L("正在回答…")
         }
         if event["type"].string == "tool_request" {
             guard intent.path == "/api/library/local-chat", let executor = localExecutor, let book = localConversationBook,
                   let callID = event["callId"].string, event["bookId"].string == book.id,
                   event["contentVersion"].string == book.sourceVersion, let name = event["name"].string,
-                  await cloud.activeAccount()?.id == intent.ownerID else { throw LibraryError.invalid("本机工具请求的书籍或账号已变化。") }
-            responseStatus = "正在查阅本机书籍…"
+                  await cloud.activeAccount()?.id == intent.ownerID else { throw LibraryError.invalid(L("本机工具请求的书籍或账号已变化。")) }
+            responseStatus = L("正在查阅本机书籍…")
             let result = await executor.execute(name: name, args: event["args"])
             try Task.checkCancellation()
             _ = try await cloud.data(path: intent.path + "/" + component(intent.id) + "/tools/" + component(callID), method: "POST",
@@ -1093,12 +1093,12 @@ final class ReaderCloudTools {
             for event in status["pendingTools"].array { try await streamEvent(event, intent: intent, cloud: cloud) }
             try await Task.sleep(for: .milliseconds(500))
         }
-        throw LibraryError.invalid("回答仍在处理中，可稍后重试查看。")
+        throw LibraryError.invalid(L("回答仍在处理中，可稍后重试查看。"))
     }
     func perform(_ intent: ReaderGenerationConsent, cloud: CloudLibraryClient?) async {
         guard !generating, let cloud else { return }
         if intent.preparing == true {
-            guard let context = chatContext else { error = "请重新打开本次引用的书籍。"; return }
+            guard let context = chatContext else { error = L("请重新打开本次引用的书籍。"); return }
             await prepareRequest("conversation", identity: context.identity, passageID: intent.passageID, original: context.original, cloud: cloud, resuming: intent)
             return
         }
@@ -1108,7 +1108,7 @@ final class ReaderCloudTools {
             generating = false; responseStatus = nil; queueDraftSave()
             Task { await self.sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
         }
-        progressSequence = 0; responseText = ""; responseStatus = "正在回答…"
+        progressSequence = 0; responseText = ""; responseStatus = L("正在回答…")
         if intent.action == "conversation", !(await flushConversationDraft()) { error = draftError; return }
         do {
             if intent.path == "/api/library/local-chat" {
@@ -1116,7 +1116,7 @@ final class ReaderCloudTools {
                 guard let book = localConversationBook, context["bookId"].string == book.id,
                       context["contentVersion"].string == book.sourceVersion,
                       let chapterID = context["chapterId"].string, let passageID = context["passageId"].string else {
-                    throw LibraryError.invalid("本机原文版本已变化，请重新核对本次引用。")
+                    throw LibraryError.invalid(L("本机原文版本已变化，请重新核对本次引用。"))
                 }
                 localExecutor = LocalReadingTools(book: book, chapterID: chapterID, passageID: passageID)
             }
@@ -1133,7 +1133,7 @@ final class ReaderCloudTools {
             let value = try object(data)
             try Task.checkCancellation()
             if intent.action == "translation" {
-                guard value["id"] as? String == intent.passageID else { throw LibraryError.invalid("译文的来源暂时无法核对，尚未显示。") }
+                guard value["id"] as? String == intent.passageID else { throw LibraryError.invalid(L("译文的来源暂时无法核对，尚未显示。")) }
                 let request = try CloudJSON.decode(intent.body)
                 let language = request["targetLanguage"].string.flatMap(ReadingLanguage.init(rawValue:)) ?? .zh
                 if let context = translationContext,
@@ -1146,10 +1146,10 @@ final class ReaderCloudTools {
                 completedTranslation = try CloudJSON.decode(JSONSerialization.data(withJSONObject: value))
                 if let library, let localBookID {
                     do { try await library.cacheCloudPassage(CloudJSON.decode(JSONSerialization.data(withJSONObject: value)), bookID: localBookID, targetLanguage: language) }
-                    catch { self.error = "译文已保存到云端，此设备的离线副本暂未更新。可以回书房重新同步。" }
+                    catch { self.error = L("译文已保存到云端，此设备的离线副本暂未更新。可以回书房重新同步。") }
                 }
             } else {
-                guard value["id"] as? String == intent.id else { throw LibraryError.invalid("回答暂时无法核对，请重试查看本次结果。") }
+                guard value["id"] as? String == intent.id else { throw LibraryError.invalid(L("回答暂时无法核对，请重试查看本次结果。")) }
                 let answer = value["answer"] as? [String: Any]
                 let status = value["status"] as? String ?? "failed"
                 let index = turns.firstIndex { $0.id == intent.id }
@@ -1161,8 +1161,8 @@ final class ReaderCloudTools {
                     sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]))
                 if let index { turns[index] = turn } else { turns.append(turn) }
                 responseText = ""
-                if status == "running" { error = "回答仍在处理中，可稍后重试查看本次结果。"; return }
-                if status != "completed" { error = status == "cancelled" ? "已停止回答，消息仍保留。" : value["error"] as? String ?? "本次回答未完成，你的问题已经保留。" }
+                if status == "running" { error = L("回答仍在处理中，可稍后重试查看本次结果。"); return }
+                if status != "completed" { error = status == "cancelled" ? L("已停止回答，消息仍保留。") : value["error"] as? String ?? L("本次回答未完成，你的问题已经保留。") }
                 else {
                     let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any]
                     if intent.preserveComposer != true, submitted?["quote"] != nil {
@@ -1189,15 +1189,15 @@ final class ReaderCloudTools {
                 if intent.action == "conversation", intent.preserveComposer != true, pendingMessageReference == nil {
                     pendingMessageReference = turns.first { $0.id == intent.id }?.replyTo
                 }
-                self.error = error.localizedDescription + "\n请更新当前段落或查阅范围后重新准备，你的问题仍保留。"
-            } else { self.error = error.localizedDescription + "\n可重试查看本次结果，不会另建同一请求。" }
+                self.error = error.localizedDescription + L("\n请更新当前段落或查阅范围后重新准备，你的问题仍保留。")
+            } else { self.error = error.localizedDescription + L("\n可重试查看本次结果，不会另建同一请求。") }
         }
     }
     func cancelConversation(cloud: CloudLibraryClient?) async {
         guard generating, let intent = retry, intent.action == "conversation", let cloud else { return }
         do {
             _ = try await cloud.data(path: intent.path + "/" + component(intent.id) + "/cancel", method: "POST", body: Data("{}".utf8), ownerID: intent.ownerID)
-        } catch { self.error = "暂时无法确认是否已停止，消息仍保留。" }
+        } catch { self.error = L("暂时无法确认是否已停止，消息仍保留。") }
     }
     private static func definitivelyRejected(_ error: CloudRequestError) -> Bool {
         if ["not_started", "released", "cancelled", "reversed"].contains(error.billingOperationStatus ?? "") { return true }

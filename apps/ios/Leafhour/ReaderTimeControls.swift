@@ -31,6 +31,7 @@ struct ReaderTimeTracking: ViewModifier {
 }
 
 struct ReaderTimeControls: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     @State private var source: ReadingTimeSource = .focus
     @Environment(\.readerContinueReading) private var continueReading
@@ -39,34 +40,35 @@ struct ReaderTimeControls: View {
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
     var body: some View {
-        Section("阅读时间") {
-            Toggle("自动记录前台阅读估计", isOn: Binding(get: { session.state.preferences.automaticReadingTime }, set: { value in
+        let _ = interfaceLocale
+        Section(L("阅读时间")) {
+            Toggle(L("自动记录前台阅读估计"), isOn: Binding(get: { session.state.preferences.automaticReadingTime }, set: { value in
                 var preferences = session.state.preferences; preferences.automaticReadingTime = value; session.changePreferences(preferences)
                 if !value && session.readingTimeSource == .estimate { session.finishReadingTime() }
             }))
 
             if session.readingTimePhase == .idle || session.readingTimePhase == .finished {
-                if session.readingTimePhase == .finished { LabeledContent("本次记录", value: duration).monospacedDigit() }
-                Picker("记录方式", selection: $source) {
-                    Text("专注计时").tag(ReadingTimeSource.focus)
-                    Text("前台估计").tag(ReadingTimeSource.estimate)
+                if session.readingTimePhase == .finished { LabeledContent(L("本次记录"), value: duration).monospacedDigit() }
+                Picker(L("记录方式"), selection: $source) {
+                    Text(L("专注计时")).tag(ReadingTimeSource.focus)
+                    Text(L("前台估计")).tag(ReadingTimeSource.estimate)
                 }
-                Button("开始记录阅读时间", systemImage: "timer") { session.startReadingTime(source: source); continueReading?() }
+                Button(L("开始记录阅读时间"), systemImage: "timer") { session.startReadingTime(source: source); continueReading?() }
                     .accessibilityIdentifier("reader-time-start")
             } else {
-                LabeledContent(session.readingTimePhase == .active ? "正在记录" : session.readingTimeWantsRunning ? "回到正文后继续" : "已暂停", value: duration).monospacedDigit()
+                LabeledContent(session.readingTimePhase == .active ? L("正在记录") : session.readingTimeWantsRunning ? L("回到正文后继续") : L("已暂停"), value: duration).monospacedDigit()
                 if session.readingTimeWantsRunning {
-                    Button("暂停计时", systemImage: "pause", action: toggleRecording)
+                    Button(L("暂停计时"), systemImage: "pause", action: toggleRecording)
                 } else {
-                    Button("继续计时", systemImage: "play", action: toggleRecording)
+                    Button(L("继续计时"), systemImage: "play", action: toggleRecording)
                 }
-                Button("结束本次计时", systemImage: "stop") { session.finishReadingTime(); Task { _ = await session.flushReadingTime() } }
+                Button(L("结束本次计时"), systemImage: "stop") { session.finishReadingTime(); Task { _ = await session.flushReadingTime() } }
             }
             if let error = session.readingTimeError {
                 Text(error).font(.footnote).foregroundStyle(.secondary)
-                Button("重试保存计时") { Task { _ = await session.flushReadingTime() } }
+                Button(L("重试保存计时")) { Task { _ = await session.flushReadingTime() } }
             }
-            Text("前台估计可自动记录，也可关闭。专注计时由你开始。离开正文或切到后台会暂停；前台估计在两分钟没有操作后暂停。各设备独立计时，重叠时段在书房中合并。").font(.footnote).foregroundStyle(.secondary)
+            Text(L("前台估计可自动记录，也可关闭。专注计时由你开始。离开正文或切到后台会暂停；前台估计在两分钟没有操作后暂停。各设备独立计时，重叠时段在书房中合并。")).font(.footnote).foregroundStyle(.secondary)
         }
     }
     func toggleRecording() {

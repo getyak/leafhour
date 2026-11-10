@@ -3,6 +3,7 @@ import LeafhourCore
 import PDFKit
 
 struct ReaderContentsPanel: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
     var cloud: CloudLibraryClient? = nil
@@ -25,27 +26,45 @@ struct ReaderContentsPanel: View {
     private var entries: [ReaderContentsEntry] {
         let all = ReaderContentsIndex.entries(chapters: session.book.chapters, kind: session.book.kind, query: "")
         guard !cleanQuery.isEmpty else { return all }
-        let titles = Set(ReaderContentsIndex.entries(chapters: session.book.chapters, kind: session.book.kind, query: query).map(\.chapterIndex))
+        let titles = Self.titleMatchIndices(chapters: session.book.chapters, kind: session.book.kind, query: query) {
+            session.displayChapterTitle($0)
+        }
         let matching: Set<Int> = aiMode ? Set(ai.matches.map(\.chapterIndex)) : (completedQuery == cleanQuery ? Set(bodyGroups.keys) : [])
         return all.filter { aiMode ? matching.contains($0.chapterIndex) : titles.contains($0.chapterIndex) || matching.contains($0.chapterIndex) }
     }
-    private var unit: String { isPDF ? "页" : "章" }
-    private var currentLabel: String { isPDF ? "当前页" : "当前章节" }
+    static func titleMatchIndices(chapters: [BookChapter], kind: BookKind, query: String,
+                                  displayTitle: (BookChapter) -> String) -> Set<Int> {
+        let sourceMatches = ReaderContentsIndex.entries(chapters: chapters, kind: kind, query: query).map(\.chapterIndex)
+        let clean = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        // PDF numbers identify one real page. Localized title substrings must
+        // not turn page 1 back into pages 10/11/12; body hits remain separate.
+        guard kind != .pdf || Int(clean) == nil else { return Set(sourceMatches) }
+        let displayMatches = chapters.enumerated().compactMap { index, chapter in
+            displayTitle(chapter).localizedStandardContains(clean) ? index : nil
+        }
+        return Set(sourceMatches + displayMatches)
+    }
+    private var unit: String { isPDF ? L("页") : L("章") }
+    private var currentLabel: String { isPDF ? L("当前页") : L("当前章节") }
+    private func ordinal(_ chapterIndex: Int) -> String {
+        isPDF ? L("第 \(chapterIndex + 1) 页") : L("第 \(chapterIndex + 1) 章")
+    }
 
     var body: some View {
+        let _ = interfaceLocale
         ScrollViewReader { proxy in
             List {
-                Section("正在读") {
+                Section(L("正在读")) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(session.chapter.title).font(.subheadline.weight(.medium))
+                        Text(session.displayChapterTitle(session.chapter)).font(.subheadline.weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("第 \(session.chapterIndex + 1) \(unit) · 共 \(session.book.chapters.count) \(unit)")
+                        Text(isPDF ? L("第 \(session.chapterIndex + 1) 页，共 \(session.book.chapters.count) 页") : L("第 \(session.chapterIndex + 1) 章，共 \(session.book.chapters.count) 章"))
                             .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                     }.padding(.vertical, 4)
                     if let readingStart,
                        let index = session.book.chapters.firstIndex(where: { $0.id == readingStart.chapterID }) {
                         Button { onJump(index, readingStart) } label: {
-                            Label("从正文开始", systemImage: "book.pages").frame(minHeight: 44)
+                            Label(L("从正文开始"), systemImage: "book.pages").frame(minHeight: 44)
                         }.accessibilityIdentifier("reader-start-body")
                     }
                 }
@@ -53,14 +72,14 @@ struct ReaderContentsPanel: View {
                 Section(listTitle) {
                     if entries.isEmpty {
                         Group {
-                            if searchingBody || ai.running { ProgressView(aiMode ? "AI 正在查找相关原文…" : "正在搜索章节正文…") }
+                            if searchingBody || ai.running { ProgressView(aiMode ? L("AI 正在查找相关原文…") : L("正在搜索章节正文…")) }
                             else { ContentUnavailableView.search(text: query) }
                         }.listRowSeparator(.hidden)
                     } else {
                         ForEach(entries) { entry in
                             Button { onJump(entry.chapterIndex, nil) } label: {
                                 contentsRowLayout {
-                                    Text(entry.title).font(.subheadline).foregroundStyle(.primary)
+                                    Text(session.displayChapterTitle(session.book.chapters[entry.chapterIndex])).font(.subheadline).foregroundStyle(.primary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .fixedSize(horizontal: false, vertical: true)
                                     if entry.chapterIndex == session.chapterIndex {
@@ -70,8 +89,8 @@ struct ReaderContentsPanel: View {
                                     }
                                 }.frame(minHeight: 44).contentShape(Rectangle())
                             }
-                            .accessibilityLabel(entry.title)
-                            .accessibilityValue(entry.chapterIndex == session.chapterIndex ? "\(currentLabel)，第 \(entry.chapterIndex + 1) \(unit)" : "第 \(entry.chapterIndex + 1) \(unit)")
+                            .accessibilityLabel(session.displayChapterTitle(session.book.chapters[entry.chapterIndex]))
+                            .accessibilityValue(entry.chapterIndex == session.chapterIndex ? L("\(currentLabel)，\(ordinal(entry.chapterIndex))") : ordinal(entry.chapterIndex))
                             .accessibilityIdentifier("reader-contents-entry-\(entry.chapterIndex)")
                             .listRowBackground(entry.chapterIndex == session.chapterIndex ? Color.leafInk.opacity(0.08) : Color.clear)
                             .listRowInsets(EdgeInsets(top: 4, leading: 18, bottom: 4, trailing: 18))
@@ -102,8 +121,8 @@ struct ReaderContentsPanel: View {
                     } label: {
                         Image(systemName: "scope").frame(minWidth: 44, minHeight: 44)
                     }
-                    .accessibilityLabel("定位\(currentLabel)")
-                    .accessibilityHint("清除目录搜索，滚动到正在阅读的位置，不改变书页")
+                    .accessibilityLabel(L("定位\(currentLabel)"))
+                    .accessibilityHint(L("清除目录搜索，滚动到正在阅读的位置，不改变书页"))
                     .accessibilityIdentifier("reader-contents-locate-current")
                 }
             }
@@ -117,8 +136,8 @@ struct ReaderContentsPanel: View {
         }
         .searchable(text: $query, isPresented: $searchPresented,
                     placement: .navigationBarDrawer(displayMode: .automatic),
-                    prompt: Text(isPDF ? "输入页码，或搜索页面正文" : "搜索章节和正文"))
-        .navigationTitle("目录")
+                    prompt: Text(isPDF ? L("输入页码，或搜索页面正文") : L("搜索章节和正文")))
+        .navigationTitle(L("目录"))
         .task(id: "\(aiMode):\(cleanQuery)") { await searchBody() }
         .onChange(of: query) { _, _ in ai.stop(cloud: cloud, clear: true); locationError = nil }
         .onChange(of: aiMode) { _, _ in ai.stop(cloud: cloud, clear: true) }
@@ -128,31 +147,31 @@ struct ReaderContentsPanel: View {
     }
 
     private var listTitle: String {
-        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return isPDF ? "全部页面" : "全部章节" }
-        if aiMode, ai.hasCompleted, ai.submittedQuery != cleanQuery { return "上次搜索 · 找到 \(entries.count) \(unit)" }
-        return "找到 \(entries.count) \(unit)"
+        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return isPDF ? L("全部页面") : L("全部章节") }
+        if aiMode, ai.hasCompleted, ai.submittedQuery != cleanQuery { return L("上次搜索 · 找到 \(entries.count) \(unit)") }
+        return L("找到 \(entries.count) \(unit)")
     }
     private var searchControls: some View {
         Section {
-            Picker("查找方式", selection: $aiMode) {
-                Text("原文").tag(false); Text("AI 查找").tag(true)
+            Picker(L("查找方式"), selection: $aiMode) {
+                Text(L("原文")).tag(false); Text(L("AI 查找")).tag(true)
             }.pickerStyle(.segmented).accessibilityIdentifier("reader-contents-search-mode")
             if aiMode {
-                Text("描述想找的内容。AI 只查这本书，结果会放在对应章节下；每次查找使用一次普通对话点数。")
+                Text(L("描述想找的内容。AI 只查这本书，结果会放在对应章节下；每次查找使用一次普通对话点数。"))
                     .font(.footnote).foregroundStyle(.secondary)
                 if ai.running {
-                    Button("停止查找", systemImage: "xmark.circle") { ai.stop(cloud: cloud) }.frame(minHeight: 44)
+                    Button(L("停止查找"), systemImage: "xmark.circle") { ai.stop(cloud: cloud) }.frame(minHeight: 44)
                 } else {
-                    Button(ai.pendingRecovery ? "核对上次搜索" : "用 AI 查找", systemImage: "sparkle.magnifyingglass") { runAISearch() }
+                    Button(ai.pendingRecovery ? L("核对上次搜索") : L("用 AI 查找"), systemImage: "sparkle.magnifyingglass") { runAISearch() }
                         .frame(minHeight: 44).disabled(cleanQuery.isEmpty).accessibilityIdentifier("reader-contents-ai-search")
                 }
                 if let status = ai.status { Text(status).font(.footnote).foregroundStyle(.secondary) }
                 if let error = ai.error { Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled) }
                 if ai.hasCompleted {
-                    Text("结果对应：" + ai.submittedQuery).font(.footnote).foregroundStyle(.secondary)
+                    Text(L("结果对应：") + ai.submittedQuery).font(.footnote).foregroundStyle(.secondary)
                         .accessibilityIdentifier("reader-contents-result-query")
                 }
-                if !ai.matches.isEmpty { Text("已核对 \(ai.matches.count) 处原文 · 仅代表本次查阅范围").font(.caption).foregroundStyle(.secondary) }
+                if !ai.matches.isEmpty { Text(L("已核对 \(ai.matches.count) 处原文 · 仅代表本次查阅范围")).font(.caption).foregroundStyle(.secondary) }
             }
         }
     }
@@ -160,17 +179,17 @@ struct ReaderContentsPanel: View {
     private func sourceHit(text: String, anchor: ReadingAnchor, chapterIndex: Int, ai: Bool, excerpt: SearchExcerpt? = nil) -> some View {
         Button { jumpToSource(anchor, chapterIndex: chapterIndex) } label: {
             VStack(alignment: .leading, spacing: 6) {
-                if ai { Text("相关原文 · AI 查找").font(.caption2).foregroundStyle(.secondary) }
+                if ai { Text(L("相关原文 · AI 查找")).font(.caption2).foregroundStyle(.secondary) }
                 if let excerpt {
                     (Text(excerpt.before) + Text(excerpt.match).bold() + Text(excerpt.after))
                         .font(.subheadline).foregroundStyle(.primary).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     Text(text).font(.subheadline).foregroundStyle(.primary).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text("第 \(chapterIndex + 1) \(unit) · 第 \((session.book.chapters[chapterIndex].passages.firstIndex { $0.id == anchor.passageID } ?? 0) + 1) 段")
+                Text(L("\(ordinal(chapterIndex)) · 第 \((session.book.chapters[chapterIndex].passages.firstIndex { $0.id == anchor.passageID } ?? 0) + 1) 段"))
                     .font(.caption2).foregroundStyle(.secondary)
             }.padding(.vertical, 6).padding(.leading, 12).frame(minHeight: 44)
-        }.accessibilityHint("打开这个片段在原书中的位置")
+        }.accessibilityHint(L("打开这个片段在原书中的位置"))
             .accessibilityIdentifier("reader-contents-hit-" + anchor.key)
     }
     private func jumpToSource(_ anchor: ReadingAnchor, chapterIndex: Int) {
@@ -179,13 +198,13 @@ struct ReaderContentsPanel: View {
         guard isPDF, session.state.preferences.viewMode == .source else { onJump(chapterIndex, anchor); return }
         guard let page = PDFDocument(url: session.original)?.page(at: chapterIndex), let raw = page.string,
               raw.utf16.elementsEqual(passage.text.utf16), anchor.characterOffset < raw.unicodeScalars.count else {
-            locationError = "这页的文字层暂不能精确定位；可点击章节标题打开原页。"; return
+            locationError = L("这页的文字层暂不能精确定位；可点击章节标题打开原页。"); return
         }
         let scalars = raw.unicodeScalars, start = scalars.index(scalars.startIndex, offsetBy: max(0, anchor.characterOffset))
         let offset = String(scalars[..<start]).utf16.count
         let range = (raw as NSString).rangeOfComposedCharacterSequences(for: NSRange(location: offset, length: 1))
         guard let selection = page.selection(for: range), let exact = PDFTextAnchor.make(selection: selection, page: page, chapterID: anchor.chapterID, passageID: anchor.passageID) else {
-            locationError = "这页暂不能精确定位；可点击章节标题打开原页。"; return
+            locationError = L("这页暂不能精确定位；可点击章节标题打开原页。"); return
         }
         onJump(chapterIndex, exact)
     }
@@ -210,6 +229,7 @@ struct ReaderContentsPanel: View {
 
 /// Own the dismissing tap so it can never reach the page-turn gesture below.
 struct ReaderContentsOverlay: View {
+    @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
     let onClose: () -> Void
@@ -218,11 +238,12 @@ struct ReaderContentsOverlay: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
+        let _ = interfaceLocale
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Color.black.opacity(0.22).ignoresSafeArea()
                     .contentShape(Rectangle()).onTapGesture { VideoAcceptanceFixture.traceReaderNavigation("contents.backdrop"); onClose() }
-                    .accessibilityLabel("收起目录").accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(L("收起目录")).accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("reader-contents-backdrop")
                 NavigationStack {
                     ReaderContentsPanel(session: session, onJump: onJump, cloud: cloud, library: library)
@@ -230,7 +251,7 @@ struct ReaderContentsOverlay: View {
                         .toolbar(.visible, for: .navigationBar)
                         .toolbar {
                             ToolbarItem(placement: .topBarLeading) {
-                                Button("收起目录", systemImage: "xmark") { VideoAcceptanceFixture.traceReaderNavigation("contents.close-button"); onClose() }
+                                Button(L("收起目录"), systemImage: "xmark") { VideoAcceptanceFixture.traceReaderNavigation("contents.close-button"); onClose() }
                                     .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                                     .accessibilityIdentifier("reader-contents-close")
                             }

@@ -1,5 +1,5 @@
 import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
-import {normalizeReadingGuideContext} from '../packages/contracts/reading-guide-context.mjs';
+import {normalizeReadingGuideContext,readingGuideLanguageMismatch} from '../packages/contracts/reading-guide-context.mjs';
 export {normalizeReadingGuideContext} from '../packages/contracts/reading-guide-context.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
 import path from 'node:path';
@@ -35,16 +35,20 @@ export function createReadingGuideService({dataDir,dataStore=null,library,genera
  async function resolve(user,raw){identity(user);const value=input(raw);if(value.sourceKind==='cloud'){const book=await library.getBook(user,value.bookId);if(book.contentVersion!==value.contentVersion)throw fail('原文已更新，请重新打开阅读前导',409);return {...value,context:cloudContext(book)};}return {...value,context:normalizeReadingGuideContext(value.context)};}
  // A durable attempt is never reclaimed automatically: an expired provider
  // request may already have been billed, even if this process lost its result.
- const snapshot=row=>({guide:row.value||null,available:typeof generator==='function',state:row.value?'ready':row.attempt?.state==='preparing'?(row.attempt.expiresAt>clock()?'preparing':'unknown'):row.attempt?.state|| (row.lease?'unknown':'missing')});
- const view=async(user,raw)=>{const value=await resolve(user,raw);return snapshot(await store.read(key(user,value),{}));};
+ const snapshot=(row,value)=>{
+  const wrongLanguage=row.value&&readingGuideLanguageMismatch(row.value,value.locale,value.context),guide=wrongLanguage||!row.value?null:{...row.value,languageCheckVersion:1};
+  const attempt=row.attempt?.state==='preparing'?(row.attempt.expiresAt>clock()?'preparing':'unknown'):row.attempt?.state;
+  return {guide,available:typeof generator==='function',state:guide?'ready':['preparing','unknown'].includes(attempt)?attempt:row.lease?'unknown':wrongLanguage?'failed':attempt||'missing'};
+ };
+ const view=async(user,raw)=>{const value=await resolve(user,raw);return snapshot(await store.read(key(user,value),{}),value);};
  async function ensure(user,raw,{signal,authorize=async()=>true,retry=false}={}){
   const value=await resolve(user,raw);signal?.throwIfAborted();if(!await authorize())throw fail('登录已变化，未生成阅读前导',401);
-  const location=key(user,value),existing=snapshot(await store.read(location,{}));
+  const location=key(user,value),existing=snapshot(await store.read(location,{}),value);
   if(existing.state!=='missing'&&!(retry&&existing.state==='failed'))return existing;
   if(typeof generator!=='function')throw fail('AI 阅读前导暂不可用，可以继续阅读',503);
   const nonce=randomUUID(),now=clock();
   const claim=await store.mutate(location,{},row=>{
-   const current=snapshot(row);
+   const current=snapshot(row,value);
    if(current.state!=='missing'&&!(retry&&current.state==='failed'))return {current};
    row.attempt={nonce,state:'preparing',expiresAt:now+timeoutMs};return {claimed:true};
   });
@@ -62,13 +66,15 @@ export function createReadingGuideService({dataDir,dataStore=null,library,genera
    if(!await authorize())throw fail('登录已变化，未保存阅读前导',401);
    if(value.sourceKind==='cloud'&&(await library.getBook(user,value.bookId)).contentVersion!==value.contentVersion)throw fail('原文已变化，未保存旧导览',409);
    if(!generated||!text(generated.opening,1200)||!text(generated.method,1200)||!text(generated.readingQuestion,300)||!text(generated.model,200))throw fail('阅读前导未通过格式核验，可以稍后重试',502);
-   const guide={kind:'leafhour-reading-guide',schemaVersion:1,id:'guide-'+digest(location).slice(0,32),bookId:value.bookId,contentVersion:value.contentVersion,sourceKind:value.sourceKind,locale:value.locale,origin:'ai',status:'draft',scope:'opening-sample',opening:generated.opening.trim(),method:generated.method.trim(),readingQuestion:generated.readingQuestion.trim(),sampleRanges:value.context.passages.map(p=>({passageId:p.id,chapterId:p.chapterId,charOffset:0,charEnd:[...p.original].length})),model:generated.model,createdAt:new Date(clock()).toISOString()};
-   await withCandidateDelivery(generated,()=>store.mutate(location,{},row=>{controller.signal.throwIfAborted();if(row.attempt?.nonce!==nonce||row.attempt.expiresAt<=clock())throw fail('阅读前导结果待确认，请稍后查看',409);row.value=guide;row.attempt.state='ready';}));
+   if(readingGuideLanguageMismatch(generated,value.locale,value.context))throw fail('阅读前导语言不符，可以稍后重试',502);
+   const guide={kind:'leafhour-reading-guide',schemaVersion:1,languageCheckVersion:1,id:'guide-'+digest(location+'|'+nonce).slice(0,32),bookId:value.bookId,contentVersion:value.contentVersion,sourceKind:value.sourceKind,locale:value.locale,origin:'ai',status:'draft',scope:'opening-sample',opening:generated.opening.trim(),method:generated.method.trim(),readingQuestion:generated.readingQuestion.trim(),sampleRanges:value.context.passages.map(p=>({passageId:p.id,chapterId:p.chapterId,charOffset:0,charEnd:[...p.original].length})),model:generated.model,createdAt:new Date(clock()).toISOString()};
+   await withCandidateDelivery(generated,()=>store.mutate(location,{},row=>{controller.signal.throwIfAborted();if(row.attempt?.nonce!==nonce||row.attempt.expiresAt<=clock())throw fail('阅读前导结果待确认，请稍后查看',409);if(row.value){row.previousGuides??=[];row.previousGuides.push(row.value);}row.value=guide;row.attempt.state='ready';}));
    return {guide,available:true,state:'ready'};
   }catch(error){
    if(error?.readingGuideCompleted===true||['preparation','initialize'].includes(error?.readerStage))completed=true;
-   await store.mutate(location,{},row=>{if(row.attempt?.nonce===nonce&&!row.value)row.attempt.state=!dispatched||completed?'failed':'unknown';});
-   throw fail(error?.status===429?'阅读前导的生成额度暂时用完，请稍后再试':!dispatched||completed?'阅读前导暂未完成，可以稍后重试':'阅读前导结果待确认，没有重新生成。可以继续阅读',error?.status||502);
+   let uncertain=dispatched&&!completed;
+   await store.mutate(location,{},row=>{if(row.attempt?.nonce===nonce){uncertain=dispatched&&(!completed||row.attempt.expiresAt<=clock());row.attempt.state=uncertain?'unknown':'failed';}});
+   throw fail(error?.status===429?'阅读前导的生成额度暂时用完，请稍后再试':uncertain?'阅读前导结果待确认，没有重新生成。可以继续阅读':'阅读前导暂未完成，可以稍后重试',error?.status||502);
 
   }finally{
    clearTimeout(timer);signal?.removeEventListener('abort',abort);
@@ -79,7 +85,7 @@ export function createReadingGuideService({dataDir,dataStore=null,library,genera
   identity(user);const target=normalizeChatGuideTarget(raw);
   if(target.bookId!==bookId||target.contentVersion!==contentVersion||target.sourceKind!==sourceKind)throw fail('阅读前导不属于当前书籍来源或版本',409);
   if(sourceKind==='cloud'&&(await library.getBook(user,bookId)).contentVersion!==contentVersion)throw fail('阅读前导的原文版本已变化',409);
-  const guide=(await store.read(key(user,target),{})).value;
+  const row=await store.read(key(user,target),{}),guide=row.value?.id===target.guideId?row.value:row.previousGuides?.find(value=>value.id===target.guideId);
   if(!guide||guide.id!==target.guideId||guide.bookId!==bookId||guide.contentVersion!==contentVersion||guide.sourceKind!==sourceKind||guide.locale!==target.locale)throw fail('找不到当前账号已保存的阅读前导，请重新准备',404);
   return normalizeChatGuideContext({...target,opening:guide.opening,method:guide.method,readingQuestion:guide.readingQuestion});
  }

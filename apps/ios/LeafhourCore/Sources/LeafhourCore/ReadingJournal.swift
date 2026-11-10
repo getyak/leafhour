@@ -23,6 +23,27 @@ public enum ReadingJournal {
         public let kind: String
         public let platform: String?
         public let deviceLocal: Bool
+        /// Product labels are projected at display time so switching languages
+        /// never rewrites the stored note, its title, quote or original attribution.
+        public var displayAttribution: String {
+            switch attribution {
+            case "AI 内容": InterfaceCopy.text("AI 内容")
+            case "我的提问": InterfaceCopy.text("我的提问")
+            case "我的摘录": InterfaceCopy.text("我的摘录")
+            case "我的笔记": InterfaceCopy.text("我的笔记")
+            case "来源未标注": InterfaceCopy.text("来源未标注")
+            case "未提交的草稿": InterfaceCopy.text("未提交的草稿")
+            default: attribution
+            }
+        }
+        public var displayQuoteAttribution: String {
+            switch quoteAttribution {
+            case "作者原文": InterfaceCopy.text("作者原文")
+            case "译文引用": InterfaceCopy.text("译文引用")
+            case "引用 · 来源未标注": InterfaceCopy.text("引用 · 来源未标注")
+            default: quoteAttribution
+            }
+        }
         public var isDraft: Bool { kind == "draft" }
         public func matches(_ query: String) -> Bool {
             let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -160,9 +181,9 @@ public enum ReadingJournal {
         return result
     }
     public static func duration(_ seconds: Int) -> String {
-        if seconds <= 0 { return "0 分钟" }
-        if seconds < 60 { return "少于 1 分钟" }
-        if seconds < 3600 { return "\(seconds / 60) 分钟" }
-        return "\(seconds / 3600) 小时 \(seconds % 3600 / 60) 分"
+        if seconds <= 0 { return InterfaceCopy.text("0 分钟") }
+        if seconds < 60 { return InterfaceCopy.text("少于 1 分钟") }
+        if seconds < 3600 { return InterfaceCopy.text("\(seconds / 60) 分钟") }
+        return InterfaceCopy.text("\(seconds / 3600) 小时 \(seconds % 3600 / 60) 分")
     }
 }

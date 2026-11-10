@@ -251,6 +251,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     for(const file of ['home-atmosphere.css','home-atmosphere.mjs','brand-assets/sunlit-room.webp','brand-assets/foliage-canopy.webp'])files['/'+file]=file;
     files['/reading-session-record.mjs']='reading-session-record.mjs';
     files['/account-privacy.mjs']='account-privacy.mjs';
+    files['/privacy-contract.mjs']='privacy-contract.mjs';
     for(const file of ['reading-time-policy.mjs','reading-manual.mjs','reading-manual-ui.mjs'])files['/'+file]=file;
     files['/auth-session-activity.mjs']='auth-session-activity.mjs';
     files['/reading-toolbar.mjs']='reading-toolbar.mjs';

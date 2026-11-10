@@ -1,0 +1,839 @@
+[
+  {
+    "key": "guide.consentRequired",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "after": "Allow AI reading to prepare this guide. You can keep reading without it.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "0b091d26976e592afb87746e67e08a62a7ff28994b532bcf9774e76895591991",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "after": "允许 AI 阅读后可准备前导，你仍可继续阅读原书。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "12d0b6b7b5c516d130450a80e288dda1533c98ec877df2487f0af811ca363c0d",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "after": "允許 AI 閱讀後可準備前導，你仍可繼續閱讀原書。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "2312b21fd6831e368d413104954c63b05c16f726a7dc8d5678502c18ddc98cca",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.consentRequired",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "after": "手引きの準備には AI 読書の許可が必要です。そのまま読書を続けられます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent status",
+    "trigger": "a background guide preparation returns the current scoped AI-reading consent refusal",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "e214232355acd5ce4f4e3e1cd384a4e5698d2ca3b456a15390023ba0e71f5913",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow AI and prepare guide",
+    "after": "Allow AI and prepare guide",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "Checked the English action, condition and continuation wording against the inspected implementation; no native-language or browser acceptance is claimed.",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "aea187884b5e07e81fd032a87fed1ffc9d5f39111622356b28cfd9cf98dcd8c5",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许 AI 并准备前导",
+    "after": "允许 AI 并准备前导",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "逐句核对简体中文动作、条件与继续阅读含义；仅为源代码语境审核，不代替浏览器或母语验收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "9baa26e24d0c0110ac22bab236032c84dd6dd292a9bba6d9c240ab62922a3c78",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許 AI 並準備前導",
+    "after": "允許 AI 並準備前導",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "逐句核對繁體中文動作、條件與繼續閱讀含義；僅為原始碼語境審核，不代替瀏覽器或母語驗收。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "f819c49eb696452c48e1bb5f6e3efee152eee45d8752aa887f2e595739d1be97",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "guide.allowAndPrepare",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "AI を許可して手引きを準備",
+    "after": "AI を許可して手引きを準備",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "reader opening-guide consent recovery button",
+    "trigger": "the reader deliberately selects the consent-required guide action",
+    "classifications": [
+      "A",
+      "E"
+    ],
+    "rationale": "The guide controller now independently validates the exact current consent revision as well as status, code and readingAI scope. The conversation adapter carries the already-validated revision into its Error so a valid current refusal can reach the explicit action. Missing or stale revisions stay unconfirmed and use read-only recovery. The unchanged locale label therefore remains limited to a genuine current consent requirement; selecting it still opens the existing permission flow before any generation.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-conversation.mjs",
+      "app/reader-reading-guide.mjs",
+      "server/account-privacy.mjs",
+      "server/portal.mjs",
+      "server/reading-guide.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "32eff2765bf98b53a60445782dc6746cc6d87e190dec3840baf061329bedee94",
+      "currentConsumers": [
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "line": 53,
+          "column": 95
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        },
+        {
+          "file": "app/reader-reading-guide.mjs",
+          "beforeSha256": "ab8772451ffc2d1c8483567098f812e2b4b635fc3e28378b1aa4c9029464321a",
+          "afterSha256": "d014d7a9e45ed4577d725163ae634c9fc9af2229a44a748112654f6850ac203a"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+  },
+  {
+    "key": "companion.enable",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートをオンにする",
+    "after": "読書サポートをオンにする",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "9d72afb2dc12366b01e783656b6a92385ade4d678fab6ffdcdf8147547d9a163",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 38,
+          "column": 53
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 45,
+          "column": 39
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 55,
+          "column": 190
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.disable",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートをオフにする",
+    "after": "読書サポートをオフにする",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "6f5213e16fba38df5216d7fcf9d840acf436141f04424af89c905b2106cb15be",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 55,
+          "column": 170
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.bubble",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "リスからのメッセージ",
+    "after": "リスからのメッセージ",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "4d0d85396877881ab76803335f0f6dde93da821a2c2fca0a23ff1e23d03f4010",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 42,
+          "column": 113
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 47,
+          "column": 154
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.unread",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "リスからのメッセージがあります。読書の対話で確認できます。",
+    "after": "リスからのメッセージがあります。読書の対話で確認できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "a568b1fb47ff6596a0e2eadbc3ca110580e214d625fc3f2631ffab7b7d11e888",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 47,
+          "column": 261
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 61,
+          "column": 115
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.continue",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "リスと続きを話す：{summary}",
+    "after": "リスと続きを話す：{summary}",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "7c9ba3b3a44bcfd27eb1d84c6292b65418b1f3cb6ebe405ccb789935bb9e38e6",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 47,
+          "column": 341
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 107,
+          "column": 111
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.enableFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートをオンにできませんでした。しばらくしてから再試行してください。",
+    "after": "読書サポートをオンにできませんでした。しばらくしてから再試行してください。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "5cfb24d10a208815042ecc18e03d88d0352659501d35b4deb3c6e0fc7fe10369",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 74,
+          "column": 73
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "companion.settingsFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書サポートの設定を読み込めませんでした。あとでオンにする操作を再試行できます。",
+    "after": "読書サポートの設定を読み込めませんでした。あとでオンにする操作を再試行できます。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "in-page squirrel reading support",
+    "trigger": "toggle squirrel support or open its bounded reading message",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "The conversation adapter now preserves the exact already-validated consent revision in a readingAI refusal Error. This changes neither the bounded automatic companion request nor its promptConsent:false policy, saved preference, stop confirmation or completed-message presentation. Preserve this exact Japanese companion label without creating a new grant or claiming a completed message after refusal.",
+    "localeCheck": "日本語の操作名、許可の条件、読書の継続をソースと照合。ソース上の意味の確認であり、母語話者や実機の受け入れ確認ではない。",
+    "inspectedFiles": [
+      "app/account-privacy.mjs",
+      "app/privacy-contract.mjs",
+      "app/reader-api.mjs",
+      "app/reader-companion.mjs",
+      "app/reader-conversation.mjs"
+    ],
+    "sourceFacts": [
+      "The shared currentConsentRefusal predicate requires code ai_consent_required, the exact PRIVACY_REVISION and a known AI scope.",
+      "The conversation adapter adds code, scope and revision only after a 428 current readingAI refusal passes that predicate.",
+      "The guide catch validates the predicate again; missing/stale revision errors become unknown, while a genuine current revision can expose the existing deliberate consent recovery.",
+      "Automatic companion messages still suppress consent prompts and failed background messages do not become completed visible replies."
+    ],
+    "contextChange": {
+      "predecessorSha256": "20bf5e575aba45508659e3b33b272b6565abd8ab2567a293df97c491a9d3cce1",
+      "currentConsumers": [
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 80,
+          "column": 41
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/reader-conversation.mjs",
+          "beforeSha256": "a1cc19f3ff3f9acbc96f97228f670402a6b68241e28cce86d24ade5930972311",
+          "afterSha256": "7e5b3462323838811958c31cca378a49ec5734c5903e32e83dd5214cef15e642"
+        }
+      ],
+      "addedContextFiles": []
+    },
+    "scope": "GET-486 final exact-consent-revision context renewal only; unchanged product wording and all predecessor evidence retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  }
+]

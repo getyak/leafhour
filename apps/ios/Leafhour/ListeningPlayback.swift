@@ -74,7 +74,7 @@ import LeafhourCore
             do { try await library.saveListeningResume(value) }
             catch {
                 guard let self, self.scope == marker else { return }
-                self.notice = "听书入口暂未保存，当前位置仍保留在此书中。"
+                self.notice = L("听书入口暂未保存，当前位置仍保留在此书中。")
             }
         }
     }
