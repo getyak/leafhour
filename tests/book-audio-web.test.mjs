@@ -181,11 +181,25 @@ for(const field of ['sha256','bytes','mimeType'])test('a ready manifest without 
 });
 
 test('pausing a generating window cancels its job; explicit resume continues only after cancellation and adopts saved clips',async t=>{
- const {f,jobs}=await editionFixture(t,{status:'generating',continuation:null,clips:[clip('c1','p1','First paragraph.',{status:'pending'})]});f.$('listen-chapter').click();await flush();
- assert.equal(f.counts.play,0);f.$('audio-toggle').click();await flush();assert.ok(f.calls.some(c=>c.url===base+'/jobs/j1/cancel'));
- const oldPoll=[...f.timers.values()].filter(timer=>timer.ms===750);assert.equal(oldPoll.length,0);
- f.$('audio-toggle').click();await flush();const latest=[...jobs.values()].at(-1);latest.status='ready';latest.clips[0].status='ready';
- const poll=[...f.timers.values()].find(timer=>timer.ms===750);assert.ok(poll);await poll.fn();await flush();
+ const cancellation=deferred(),resumed=deferred();let prepares=0,cancellationConfirmed=false;
+ t.after(()=>{cancellation.resolve(Response.json({}));resumed.resolve();});
+ const {f,jobs}=await editionFixture(t,{status:'generating',continuation:null,clips:[clip('c1','p1','First paragraph.',{status:'pending'})],request:async url=>{
+  if(url.startsWith(base+'/requests/')&&url.endsWith('/cancel'))return cancellation.promise;
+  if(url===base+'/prepare'&&++prepares===2){assert.equal(cancellationConfirmed,true,'resume must await durable cancellation');await resumed.promise;}
+ }});
+ const polling=()=>[...f.timers.values()].find(timer=>timer.ms===750);
+ f.$('listen-chapter').click();await eventually(()=>polling());assert.equal(f.counts.play,0);
+ f.$('audio-toggle').click();await eventually(()=>f.calls.some(c=>c.url===base+'/jobs/j1/cancel'));
+ assert.equal(polling(),undefined);
+ f.$('audio-toggle').click();await flush();
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
+ assert.equal(prepares,1,'pending cancellation cannot start another preparation');assert.equal(f.counts.play,0);
+ cancellationConfirmed=true;cancellation.resolve(Response.json({}));await eventually(()=>prepares===2);
+ // A fixed event-loop flush cannot stand in for this still-pending response.
+ await flush();assert.equal(polling(),undefined);assert.equal(f.counts.play,0);
+ resumed.resolve();await eventually(()=>polling());
+ const latest=jobs.get('j2');assert.ok(latest);latest.status='ready';latest.clips[0].status='ready';
+ await polling().fn();await playing(f);
  assert.equal(f.media.paused,false);assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,2);
 });
 
@@ -193,6 +207,45 @@ test('a pending clip download completed after pause stays silent and is reused o
  const gate=deferred();let downloads=0;const {f}=await editionFixture(t,{continuation:null,clips:[clip('c1','p1','First paragraph.')],request:url=>url===base+'/e/clips/c1'&&++downloads===1?gate.promise:undefined});f.$('listen-chapter').click();await flush();
  f.$('audio-toggle').click();await flush();gate.resolve(new Response(new Blob(['unit media'],{type:'audio/mpeg'})));await flush();assert.equal(f.counts.play,0);
  f.$('audio-toggle').click();await flush();assert.equal(f.counts.play,1);assert.equal(downloads,1);
+});
+
+for(const action of ['source-pause','close','dispose','newer-resume'])test('stale UI resume cannot play after '+action+' while cancellation is pending',async t=>{
+ const cancellation=deferred();t.after(()=>cancellation.resolve(Response.json({})));
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url.startsWith(base+'/requests/')&&url.endsWith('/cancel'))return cancellation.promise;
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return Response.json({id:'next',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'generating',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02',status:'pending'})],continuation:null});
+ }});
+ f.$('listen-chapter').click();await playing(f);await eventually(()=>[...f.timers.values()].some(timer=>timer.ms===750));
+ const media=f.media;media.currentTime=12.5;await f.$('audio-toggle').onclick();
+ assert.equal(media.paused,true);const resumes=[f.$('audio-toggle').onclick()];
+ if(action==='source-pause')await f.$('audio-source').onclick();
+ else if(action==='close')await f.$('audio-close').onclick();
+ else if(action==='dispose')f.close();
+ else resumes.push(f.$('audio-toggle').onclick());
+ assert.equal(f.counts.play,1);assert.equal(media.paused,true);
+ cancellation.resolve(Response.json({}));await Promise.all(resumes);
+ if(action==='newer-resume'){
+  await playing(f);assert.equal(f.counts.play,2,'only the latest valid UI resume may play');
+  assert.equal(media.currentTime,12.5,'valid resume keeps the cached position');
+ }else{
+  assert.equal(f.counts.play,1,'the stale continuation must never call media.play');assert.equal(media.paused,true);
+ }
+});
+
+test('a current cancellation failure still allows downloaded audio to resume without another preparation',async t=>{
+ const cancellation=deferred();t.after(()=>cancellation.resolve(Response.json({})));
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url.startsWith(base+'/requests/')&&url.endsWith('/cancel'))return cancellation.promise;
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return Response.json({id:'next',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'generating',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02',status:'pending'})],continuation:null});
+ }});
+ f.$('listen-chapter').click();await playing(f);await eventually(()=>[...f.timers.values()].some(timer=>timer.ms===750));
+ const media=f.media,source=media.src;media.currentTime=12.5;await f.$('audio-toggle').onclick();
+ const resumed=f.$('audio-toggle').onclick();cancellation.reject(Error('Synthetic cancellation unavailable'));await resumed;
+ assert.equal(media.paused,false);assert.equal(f.counts.play,2);
+ assert.equal(media.src,source);assert.equal(media.currentTime,12.5);
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));
+ assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,2,'no cloud preparation after cancellation failed');
+ assert.equal([...f.timers.values()].some(timer=>timer.ms===750),false);
 });
 
 test('a failed lookahead preserves current playback and explicitly retries its original request at the waiting position',async t=>{

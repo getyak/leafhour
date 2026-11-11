@@ -1,0 +1,822 @@
+[
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Prepare first-chapter audio after upload labels the independent upload opt-in. It does not enable that setting or imply that an explicit playback resume has completed generation.",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "98f5da3577ebffad396a79631ce7c47382080431ecfc2c08457e7e29f444e32e",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“上传后自动准备首章音频”只描述已勾选后新上传书籍的首章准备；此次暂停与继续修复不改变该勾选，不暗示继续播放会开启上传自动任务。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "aa8009e03d6af1d335db32aeb416626041749f70fddb311a76bfed54df7bcc71",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「上傳後自動準備首章音訊」限於已勾選之新上傳書籍的首章；此次暫停與繼續修正不會開啟此設定，也不擴大為全書自動處理。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "3c0e8af8c95bc1ce9bc06c2be2fd0f8bde41c3498c261d5326241a68b0b91c3f",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「アップロード後に第1章の音声を準備」はアップロード設定の項目名です。今回の再開処理はこの設定を変更せず、音声の準備完了も意味しません。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "859e7825078722334715dadec577fca48a67e9ca23b6539a23d6bca357943db0",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Allow and first chapter describe the existing account opt-in and bounded upload disclosure. Reading remains independent while audio is prepared; the text makes no free-service or automatic-restart promise.",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "07f1796f305c18f847a7714f296b1c71e6f61c996f7bfe1e3466992050a9cbe5",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“允许”明确是上传首章文字的授权，“不影响正文导入”说明异步音频不会阻塞正文。此次取消失败只停止语音队列，不改变导入与首章开关。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "44bf41c811b6d8deb22dc0f3d2ef4069c35aa3b0755296e30c0fd3605873986d",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「允許」表明傳送新上傳書籍首章的授權；「不影響正文匯入」保留非阻塞匯入的事實。取消或繼續播放均不擴大這項授權。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "195124503880d404313d75cc3196acfc06b2230878756aa1528e589eb5036612",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「第1章を音声サービスへ送信」と「準備中も本文を読めます」は既存の範囲と非同期処理を示します。再開操作による追加のアップロード許可や料金免除は約束しません。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "03faaa81fcec6334e8eb76137a75f18358c36e3ff09f50a5c9704e106104ab4e",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "after": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "decision": "preserve",
+    "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Queued and continue when the service is available apply while the current listening intent remains active. The explicit option to pause now also prevents an older awaited resume from preparing or playing audio.",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "5dbe29a46f24ba2e7a287fb8404ef7dc586993e1c2b1fd6e88d1b19cc8e7df6b",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "after": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "decision": "preserve",
+    "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“声音正在排队”没有宣称已生成或已播放；“也可以暂停听读”对应最新暂停会阻止旧继续操作在取消回执到达后重新准备或播放。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "89ec0848271e97a0d0e3858d96d627682c7661508148b94da213ff580c4eef42",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "after": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "decision": "preserve",
+    "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「聲音正在排隊」僅表示等候服務；「也可以暫停聽讀」對應最新暫停會使舊的繼續操作失效，避免取消回覆較晚時重新準備或播放。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "fb590326c623cee3946121b1814f2747232d5c14cf3c844751cfe98ce7c2f47c",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "after": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "decision": "preserve",
+    "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「待機中」「利用可能になると続行」は有効な再生意思が続く場合の待機状態です。「一時停止できます」は遅れて完了した古い再開操作でも停止を守る動作と一致します。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "c661ff5c93b6bd2995b2d971b251d1054009b43a9335fca4b7e9d5227e4fb551",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "after": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "decision": "preserve",
+    "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Next audio scopes the failure to future preparation; can keep listening describes verified downloaded clips. A still-current explicit resume preserves cached playback even if durable cancellation is offline, while the cloud queue remains stopped.",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "f90c10b79a135294b3642bacb93db1f18e1485f5026530b5494405e700f1863d",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "after": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "decision": "preserve",
+    "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“后续声音”只指接下来的准备；“已下载的片段仍可继续播放”对应当前有效的继续操作在取消请求离线失败时仍可播放已核对缓存，且不会重发云准备。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "44bfa86d37a24c68960bfd336a91e2cf26f6a1c5ace12a83bf8a80b119fe4be9",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "after": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "decision": "preserve",
+    "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「後續聲音」只表示接下來的準備失敗；「已下載的片段仍可繼續播放」符合目前有效的繼續操作可使用已驗證快取、雲端佇列仍停止的行為。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "6b02a44d7b641d2f82b337b8ff3705f3270cfe50f84415b23cc369016dbba93e",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "after": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "decision": "preserve",
+    "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「続きの音声」は今後の準備だけを指します。「ダウンロード済みの音声は引き続き再生できます」は取消確認がオフラインで失敗しても有効な再開操作で保存済み音声を聴ける動作と一致します。",
+    "sourceFacts": [
+      "The exact catalogue bytes are preserved for every locale. This is an independent source-context renewal for the GET-486 cancellation repair within the GET-202 copy program, not a human-language or live-provider approval.",
+      "createBookAudioPlayback.resume captures a generation and checks its current scope before each window and after durable cancellation. A stale pause, disposal, owner change or newer resume returns false before another prepare; stale cancellation errors do not overwrite the current interface.",
+      "The resume boolean denotes a still-valid media intent, not successful generation. A current cancellation failure stops the cloud queue and reports the error, but permits a still-current caller to use verified downloaded audio without a new preparation or polling timer.",
+      "All three Web resume continuations require a true result and recheck their captured flow, queue, epoch/current scope and desired state before loading or playing media. A newer pause, close or disposal cannot be overridden by an older continuation.",
+      "The queued retry deadline and bounded window behavior are preserved. A valid queued resume can return true while retaining its future timer; no early preparation or provider fallback is introduced.",
+      "The account first-chapter upload opt-in, disclosure, source-provider selection and Gemini role preferences remain independent and unchanged. No extra upload task, broader source context or automatic provider substitution is enabled.",
+      "Static inventory consumers remain empty for these dynamic M(...) leaves. The fixed-label owner sites were inspected; unresolved static discovery, the historical unknown decisions and real cloud/iOS acceptance remain separate."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "894ab40238ac9a73ea24492ce12f7c384e00fe3f001c713d66bda5d4cd255389",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/book-audio-playback.mjs",
+          "beforeSha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c",
+          "afterSha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+        },
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442",
+          "afterSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+        }
+      ],
+      "addedFiles": []
+    }
+  }
+]
