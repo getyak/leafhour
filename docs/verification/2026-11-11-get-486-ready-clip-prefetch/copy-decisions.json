@@ -1,0 +1,870 @@
+[
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "rationale": "The upload preference still requires its own explicit account action. Downloading already-ready audio and changing playback intent never enables first-chapter preparation for future uploads.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Prepare first-chapter audio after upload names the existing independent upload preference; it does not claim that ready-clip playback or a resume enables future preparation.",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "081e8f584f2a61e4ab004181d6917539a04cee65b53aebbed366e2dbbc480611",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "rationale": "The upload preference still requires its own explicit account action. Downloading already-ready audio and changing playback intent never enables first-chapter preparation for future uploads.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“上传后”“首章”仍限定独立设置的时机与范围；准备已存在音频的下一片不会开启这项设置，也不扩大为整本。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "929f74ba966e03320a043bc87ac1aa74c4bba831ac907686503a01656c342b74",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "rationale": "The upload preference still requires its own explicit account action. Downloading already-ready audio and changing playback intent never enables first-chapter preparation for future uploads.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「上傳後」「首章」仍限定獨立設定的時機與範圍；下載既有音訊的下一片不會開啟這項設定，也不擴大為整本。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "2636cbdfc575d4123d9a0b60b2702d6adabdd01d25d16b735313cac182813a86",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "rationale": "The upload preference still requires its own explicit account action. Downloading already-ready audio and changing playback intent never enables first-chapter preparation for future uploads.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「アップロード後」「第1章」は既存の独立設定の時点と範囲を示す。準備済み音声の先読みや再生再開が設定を有効にするとは説明していない。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "1eece661ff0ddfd224093b17b37448ef4c3d0a567ca69b5aff0130630cee86a6",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "rationale": "The disclosure still limits external speech processing to the first chapter of new uploads under the independent opt-in. Ready-clip downloading adds no upload processing and does not block reading.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Allow, first chapter and new uploads retain the existing consent boundary. Reading is available while preparation runs; fetching an already-ready clip introduces no additional external preparation.",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "a8b19a340787d8b26a1e93688b3d3efe7254838682cae277b94605b263155bf2",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "rationale": "The disclosure still limits external speech processing to the first chapter of new uploads under the independent opt-in. Ready-clip downloading adds no upload processing and does not block reading.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“允许”“新上传书籍的首章”保留主动授权及有界范围；“不影响正文导入”不承诺音频立即就绪，预取也不会新增生成。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "3db12c0481ce81d70b71e7ccbe4e48902b7afc4addc642079c1598901dfe313b",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "rationale": "The disclosure still limits external speech processing to the first chapter of new uploads under the independent opt-in. Ready-clip downloading adds no upload processing and does not block reading.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「允許」「新上傳書籍的首章」保留主動授權及有界範圍；「不影響正文匯入」不保證音訊立即就緒，先讀也不會新增生成。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "3b52c3db8ee5b1cd50a5133dedfe8b613e01e4f0dab07ac55c1fd21290a0eca6",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "rationale": "The disclosure still limits external speech processing to the first chapter of new uploads under the independent opt-in. Ready-clip downloading adds no upload processing and does not block reading.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「新しくアップロードした本」「第1章」「音声サービス」で処理範囲を限定し、準備中も本文を読めると伝える。先読みは新たな生成や許可変更を行わない。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "630210b123cd4a819fb6ccf29ee6a538f342b08b80de4fb27846718f956fd53e",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "after": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "decision": "preserve",
+    "rationale": "The queued message still refers to an active book-edition preparation waiting for its service deadline. The new ready-only legacy buffer excludes book editions, respects pause, and starts no preparation or provider fallback.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Queued and continue when the service is available describe current book-edition intent and its retry deadline. The visible option to pause remains accurate, including while a legacy ready download is pending.",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "b987812d60937a75cb13026991c33b7cd4b3d54e11e3a7a9514e5c06e3691163",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "after": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "decision": "preserve",
+    "rationale": "The queued message still refers to an active book-edition preparation waiting for its service deadline. The new ready-only legacy buffer excludes book editions, respects pause, and starts no preparation or provider fallback.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“正在排队”“服务恢复后”描述当前听读意图下的等待，不保证已经生成；“暂停听读”仍能阻止旧请求迟到后擅自播放。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "b406037199df68d2504fa57236f76057a49dceaa35b6912ca1587cdd269c6987",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "after": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "decision": "preserve",
+    "rationale": "The queued message still refers to an active book-edition preparation waiting for its service deadline. The new ready-only legacy buffer excludes book editions, respects pause, and starts no preparation or provider fallback.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「正在排隊」「服務恢復後」描述目前聽讀意圖下的等待，不保證已經生成；「暫停聽讀」仍能阻止舊請求延遲完成後擅自播放。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "772ce28a8850e440f7487acf87de5b07c1a08cf7198968339cf29ace05ccc374",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "after": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "decision": "preserve",
+    "rationale": "The queued message still refers to an active book-edition preparation waiting for its service deadline. The new ready-only legacy buffer excludes book editions, respects pause, and starts no preparation or provider fallback.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「待機中」「サービスが利用可能になると続行」は現在の再生意図と待機期限に従う。読書継続と一時停止の選択は保たれ、準備完了を装っていない。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "a61260c7e2912292847163874af2a000af791cdcd4dcea55c488039c9ecc86a4",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "after": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "decision": "preserve",
+    "rationale": "Failure remains scoped to future preparation while already downloaded edition audio remains usable by explicit current intent. The new legacy ready-clip buffer does not change this edition callback or promise successful generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "Next audio scopes the failure to later preparation. Can keep listening concerns already downloaded edition clips, while explicit pause/resume and the existing queue guards continue to control playback.",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "35aefd5e26bf829b658fb0b53547f69e93ac3bc8193ed4b9360fa9b9483c2691",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "after": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "decision": "preserve",
+    "rationale": "Failure remains scoped to future preparation while already downloaded edition audio remains usable by explicit current intent. The new legacy ready-clip buffer does not change this edition callback or promise successful generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "“后续声音暂时无法准备”只说明后续准备失败；“已下载的片段”限定可用内容，不表示全章成功，也不暗示自动切换语音服务。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "e7ca0641ec6a678e8290d08b0cb24f14225270da054051ff4e1c2c5f8fbcc755",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "after": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "decision": "preserve",
+    "rationale": "Failure remains scoped to future preparation while already downloaded edition audio remains usable by explicit current intent. The new legacy ready-clip buffer does not change this edition callback or promise successful generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「後續聲音暫時無法準備」僅說明後續準備失敗；「已下載的片段」限定可用內容，不表示全章成功，也不暗示自動切換語音服務。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "6cd6e86c74d344f557ed54afda3e0a853f41786c8fd65a6e63e9e963fb75ce17",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "after": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "decision": "preserve",
+    "rationale": "Failure remains scoped to future preparation while already downloaded edition audio remains usable by explicit current intent. The new legacy ready-clip buffer does not change this edition callback or promise successful generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "copyProgram": "GET-202",
+    "implementationIssue": "GET-486",
+    "localeCheck": "「続きの音声」「準備できませんでした」で失敗を後続処理に限定する。「ダウンロード済み」の再生は現在の明示的な操作に従い、全体成功や代替サービスを約束しない。",
+    "sourceFacts": [
+      "All sixteen catalogue values are byte-identical to their exact paused-resume predecessors. This is source and offline-contract review, not human-language, Production or iOS acceptance.",
+      "The new per-mounted ready buffer admits one positive integer clip size up to four MiB. It fetches only the next status-ready clip through GET and keys it by epoch, session, clip and SHA; no preparation, session creation or billing request is added.",
+      "Ready lookahead verifies declared size, actual Blob size, MIME and SHA before reuse. A failed optional download returns to the existing foreground clip path and does not choose another voice provider.",
+      "Pause and stop advance playbackCommand; pause clears the pending ticket play intent. Adoption keeps the same in-flight HTTP request, and a rapid explicit resume changes that ticket intent without another clip GET.",
+      "Matching load failure clears narration desired state, and finalization clears the current loading ticket and recalculates transport. The complete-mount 503 regression verifies Play after failure and explicit retry on the same saved session without POST.",
+      "Book-edition playback is explicitly excluded from this new buffer. Existing queued retry deadlines, bounded windows, cancellation-generation checks, currentResume checks and the later-preparation-failed callback remain present.",
+      "The account first-chapter setting remains an explicit bookAudioPreferences POST with owner validation; import admission checks the existing captured consent and first-chapter scope. Prefetch, pause and resume do not write that setting or broaden upload context.",
+      "Source narration preference, configured providers and Gemini role choices remain separate. The patch does not authorize new provider work, substitute providers, or claim that an interrupted provider result succeeded.",
+      "Static consumers remain unresolved for these dynamic M labels. The complete-mount host regressions cover pause, rapid resume and 503 control state with synthetic media; actual browser audio output and the requested quality target remain separate."
+    ],
+    "inspectedFiles": [
+      "app/audio-state.mjs",
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "4ae80154259b9ac32865a5e33ec0f7ebe49b9195e3aa4b1f04645375ca83c3fd",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077",
+          "afterSha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/audio-state.mjs",
+          "sha256": "aebefd69b3110380858dd67dde08775392d169d8cc17b511ebc495325b16d0df"
+        }
+      ]
+    }
+  }
+]

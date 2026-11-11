@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash,webcrypto} from 'node:crypto';
 import {parse} from 'acorn';
 import vm from 'node:vm';
 const source=await readFile(new URL('../app/reader-audio.js',import.meta.url),'utf8');
@@ -257,4 +258,48 @@ for(const cancel of ['selection-end','owner','overlay-close','new-overlay'])test
 });
 test('review R8: reader still dismisses on an unrelated input click',async t=>{
  const f=await audioBoundaryFixture();t.after(()=>f.close());const events=readerRecoveryEvents(f),input=f.document.createElement('input');input.id='unrelated-file-input';input.type='file';f.document.body.append(input);events.click({target:input});assert.equal(events.effects.dismiss,1);assert.equal(events.effects.closed,1);
+});
+
+for(const resumeTiming of ['after-download','before-download'])test('adopted ready clip stays paused and resumes '+resumeTiming+' without another download',async t=>{
+ const next=deferred(),actions=new Map();let digestDone;
+ const digestCompleted=new Promise(resolve=>digestDone=resolve);
+ const crypto={subtle:{async digest(...args){const result=await webcrypto.subtle.digest(...args);digestDone();return result;}},randomUUID:()=>webcrypto.randomUUID()};
+ const clip=(id,text)=>({id,passageId:'p1',status:'ready',bytes:Buffer.byteLength(text),mimeType:'audio/mpeg',sha256:createHash('sha256').update(text).digest('hex')});
+ const session={...syntheticSession,clips:[clip('first','first'),clip('next','next')]};
+ const f=await audioBoundaryFixture({markers:{'marginalia-audio-position-v1':'{"sessionId":"s"}'},
+  loader:async(_,module)=>({mountReaderAudio:options=>module.mountReaderAudio({...options,crypto,navigator:{mediaSession:{setActionHandler:(name,handler)=>actions.set(name,handler)}}})}),
+  request:url=>url.endsWith('/sessions/s')?Response.json(session):url.endsWith('/clips/first')?new Response(new Blob(['first'],{type:'audio/mpeg'})):url.endsWith('/clips/next')?{ok:true,headers:new Headers({'content-length':'4'}),blob:()=>next.promise}:undefined,
+ });t.after(()=>f.close());await flush();
+ assert.equal(f.calls.some(call=>call.url.includes('/clips/')),false,'restoration cannot download or play before an explicit action');
+ click(f,'audio-toggle');await flush();
+ assert.equal(f.counts.play,1);assert.equal(f.calls.filter(call=>call.url.endsWith('/clips/next')).length,1,'the real media play event starts lookahead');
+ f.media.onended();await flush();actions.get('pause')();assert.equal(f.media.paused,true);
+ if(resumeTiming==='before-download'){
+  actions.get('play')();await flush();assert.equal(f.counts.play,1,'resume waits for the same adopted download');
+  assert.equal(f.calls.filter(call=>call.url.endsWith('/clips/next')).length,1,'rapid resume cannot duplicate the adopted request');
+  assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'),'the pending download exposes its current playback intent');
+ }
+ next.resolve(new Blob(['next'],{type:'audio/mpeg'}));await digestCompleted;await flush();
+ if(resumeTiming==='after-download'){
+  assert.equal(f.counts.play,1,'a late adopted download cannot override the later system pause');assert.equal(f.media.paused,true);
+  click(f,'audio-toggle');await flush();
+ }
+ assert.equal(f.calls.filter(call=>call.url.endsWith('/clips/next')).length,1,'adoption reuses the same in-flight request');
+ assert.equal(f.counts.play,2);assert.equal(f.media.paused,false);
+ assert.equal(f.calls.filter(call=>call.url.endsWith('/clips/next')).length,1,'explicit resume reuses the downloaded media');
+ assert.equal(f.calls.some(call=>call.options.method==='POST'),false,'ready-clip lookahead never creates or prepares provider work');
+});
+
+test('failed ready clip download restores the play control and an explicit retry reuses the saved session',async t=>{
+ const first=deferred();let gets=0;
+ const f=await audioBoundaryFixture({markers:{'marginalia-audio-position-v1':'{"sessionId":"s"}'},request:url=>url.endsWith('/sessions/s')?Response.json(syntheticSession):url.endsWith('/clips/clip')?++gets===1?first.promise:new Response(new Blob(['ready clip'],{type:'audio/mpeg'})):undefined});
+ t.after(()=>f.close());await flush();click(f,'audio-toggle');await flush();
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'),'the active download can be paused');
+ first.resolve(Response.json({error:'Synthetic transport failure'},{status:503}));await flush();
+ assert.equal(f.media.paused,true);assert.equal(f.counts.play,0);
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'),'a settled failed download cannot advertise active playback');
+ click(f,'audio-toggle');await flush();assert.equal(gets,2);assert.equal(f.counts.play,1);assert.equal(f.media.paused,false);
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
+ assert.equal(f.calls.filter(call=>call.url.endsWith('/sessions/s')).length,1,'retry retains the existing session');
+ assert.equal(f.calls.some(call=>call.options.method==='POST'),false,'retrying a saved clip cannot start new provider work');
 });
