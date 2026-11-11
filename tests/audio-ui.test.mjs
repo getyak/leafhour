@@ -1,14 +1,15 @@
 import {t,requestUiRoute} from '../app/ui-locale.mjs';
 await requestUiRoute('zh-Hans');
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import vm from 'node:vm';import {createPlaybackState} from '../app/audio-state.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash,webcrypto} from 'node:crypto';import vm from 'node:vm';import {createPlaybackState,createReadyClipBuffer} from '../app/audio-state.mjs';
 const source=await readFile(new URL('../app/reader-audio.js',import.meta.url),'utf8');
 // Legacy focused function tests now inject the real audio owner's descriptor
 // formatting boundary. Actual complete-owner integration is exercised separately.
 const preparedContexts=new WeakSet();
 function runInAudioContext(code,context){
  if(!preparedContexts.has(context)){
-  preparedContexts.add(context);context.t=t;context.createUiLabels=()=>({attr:(target,attr,id,params)=>target?.setAttribute?.(attr,t(id,params)),text:(target,id,params)=>{if(target)target.textContent=t(id,params);},forget(){},prune(){}});context.openImport=()=>context.importInput?.click();context.disposed=false;context.markGeneration=0;context.cancelOwnedSession=()=>{};context.cancelOwnedRequest=()=>{};context.validScope=()=>true;context.listen=(target,type,handler)=>target.addEventListener(type,handler);
+  preparedContexts.add(context);context.readyClipBuffer=createReadyClipBuffer();context.t=t;context.createUiLabels=()=>({attr:(target,attr,id,params)=>target?.setAttribute?.(attr,t(id,params)),text:(target,id,params)=>{if(target)target.textContent=t(id,params);},forget(){},prune(){}});context.openImport=()=>context.importInput?.click();context.disposed=false;context.markGeneration=0;context.cancelOwnedSession=()=>{};context.cancelOwnedRequest=()=>{};context.validScope=()=>true;context.listen=(target,type,handler)=>target.addEventListener(type,handler);
   vm.runInContext(source.slice(source.indexOf('let sceneGeneration='),source.indexOf('const $=id=>')),context);
+  vm.runInContext(source.slice(source.indexOf('function transport('),source.indexOf("$('audio-toggle').onclick=")),context);
   const format=vm.runInContext('format',context);
   if(context.node){const node=context.node;context.node=(tag,cls,text)=>node(tag,cls,text===undefined?undefined:format(text));}
   for(const key of ['status','playerStatus'])if(context[key]){const fn=context[key];context[key]=(text,...args)=>fn(format(text),...args);}
@@ -98,4 +99,28 @@ test('narration continuation resumes the exact source offset and ends at the cha
  const context=vm.createContext({active:{mode:'selection',chapterId:'c',contentVersion:'v',language:'en',variant:'literal',clips:[{passageId:'p',end:4}]},reader:()=>({getBook:()=>({contentVersion:'v',sections:[{chapterId:'c',paragraphs:[{id:'p',original:'First source.'}]}]})})});
  runInAudioContext(source.slice(source.indexOf('function nextNarrationInput('),source.indexOf('let lastGuideJob')),context);
  assert.equal(context.nextNarrationInput().from.start,4);context.active.clips[0].end=13;assert.equal(context.nextNarrationInput(),null);context.active.mode='dialogue';assert.equal(context.nextNarrationInput(),null);
+});
+
+
+test('a ready next clip starts downloading during output and adoption uses that same download',async()=>{
+ const f=fixture(),calls=[];let finish;
+ f.context.crypto=webcrypto;
+ f.context.active.status='ready';f.context.active.clips=[{id:'first',status:'ready'},{id:'next',status:'ready',bytes:4,mimeType:'audio/mpeg',sha256:createHash('sha256').update('next').digest('hex')}];
+ f.context.readerFetch=async(path,options={})=>{calls.push({path,signal:options.signal});return {ok:true,blob:()=>path.endsWith('/next')?new Promise(resolve=>finish=resolve):Promise.resolve(new Blob(['first']))};};
+ await f.context.loadClip(0,true);assert.equal(f.media.paused,false);
+ f.context.warmReadyClip();await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls.map(value=>value.path),['/api/audio/clips/first','/api/audio/clips/next']);
+ const adopted=f.context.loadClip(1,true);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls.length,2,'The in-flight ready clip must not be fetched twice');
+ assert.equal(f.elements.get('audio-toggle').attributes['aria-label'],t('audio.pause'),'An in-flight requested clip offers Pause');
+ finish(new Blob(['next'],{type:'audio/mpeg'}));await adopted;
+ assert.equal(calls.length,2);assert.equal(f.media.paused,false);assert.equal(calls[1].signal.aborted,false);
+});
+
+test('pausing cancels only future ready-clip downloading',async()=>{
+ const f=fixture();let signal;
+ f.context.active.clips.push({id:'later',status:'ready',bytes:5,sha256:'b'.repeat(64)});f.context.index=1;
+ f.context.readerFetch=async(path,options)=>{signal=options.signal;return {ok:true,blob:()=>new Promise(()=>{})};};
+ f.context.warmReadyClip();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(signal.aborted,false);f.context.pauseReading();assert.equal(signal.aborted,true);assert.equal(f.media.paused,true);
 });
