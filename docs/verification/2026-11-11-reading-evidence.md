@@ -1,7 +1,9 @@
 # Quiet lookup evidence — implementation and local verification
 
 Task base: public main `a5d061c5`. Updated before delivery to public main
-`8db694b8`; its native narration changes are preserved and outside this PR.
+`8db694b8`, then `4f8a218e`; their narration changes are preserved and outside
+this PR. The generated copy-inventory digest was regenerated from the combined
+sources when resolving its merge conflict.
 
 ## Behavior
 
