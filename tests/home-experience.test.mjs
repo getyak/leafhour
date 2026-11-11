@@ -32,6 +32,42 @@ test('changing demo mode exposes one panel and leaves invalid input unchanged',a
  assert.equal(selectDemoMode(root,'read'),true);assert.deepEqual(panels.map(panel=>panel.hidden),[false,true,true]);
 });
 
+test('one playback clock streams a reply, freezes while paused and loops through all three modes',async()=>{
+ const {createDemoPlayback}=await import('../app/home-experience.mjs');
+ let now=0,id=0;const pending=new Map(),frames=[];
+ const advance=ms=>{const end=now+ms;while(pending.size){const [key,task]=[...pending].sort((a,b)=>a[1].at-b[1].at)[0];if(task.at>end)break;now=task.at;pending.delete(key);task.fn();}now=end;};
+ const playback=createDemoPlayback({now:()=>now,render:(mode,progress)=>frames.push({mode,progress}),setTimeout(fn,delay){const key=++id;pending.set(key,{at:now+delay,fn});return key;},clearTimeout:key=>pending.delete(key)});
+ assert.equal(pending.size,0);assert.equal(frames.at(-1).mode,'read');
+ playback.setRunning(true);advance(4800);assert.equal(frames.at(-1).mode,'translate');
+ advance(5640);assert.deepEqual(frames.at(-1),{mode:'ask',progress:0});
+ advance(2400);assert.ok(frames.at(-1).progress>0&&frames.at(-1).progress<1);
+ playback.setRunning(false);const frozen=frames.at(-1),count=frames.length;advance(60000);
+ assert.equal(pending.size,0);assert.equal(frames.length,count);assert.deepEqual(frames.at(-1),frozen);
+ playback.setRunning(true);advance(3000);assert.equal(frames.at(-1).progress,1);
+ advance(4440);assert.equal(frames.at(-1).mode,'read');
+ playback.select('ask');assert.deepEqual(frames.at(-1),{mode:'ask',progress:1});
+ assert.equal(playback.select('unknown'),false);playback.dispose();assert.equal(pending.size,0);
+});
+
+test('Web and iOS demos use the same localized source, question and reply without account data',()=>{
+ for(const locale of ['en','zh-Hans','zh-Hant','ja']){
+  const html=homeDocument(source,locale),stage=html.slice(html.indexOf('id="product-stage"'),html.indexOf('class="hero-capabilities"'));
+  for(const mode of ['read','translate','ask'])assert.equal([...stage.matchAll(new RegExp('data-demo-panel="'+mode+'"','g'))].length,2);
+  const replies=[...stage.matchAll(/data-demo-answer aria-hidden="true">([^<]+)</g)].map(match=>match[1]);
+  const questions=[...stage.matchAll(/class="showcase-question">([^<]+)</g)].map(match=>match[1]);
+  assert.equal(replies.length,2);assert.equal(replies[0],replies[1]);assert.equal(questions[0],questions[1]);
+  assert.doesNotMatch(stage,/test@|my question|非界面截图|Not an app screenshot/i);
+ }
+});
+
+test('audio cue lookup follows media time, including backward seeks and the end',async()=>{
+ const {transcriptCueAt}=await import('../app/home-experience.mjs');
+ const cues=[{start:0},{start:4.3},{start:8.1}];
+ assert.equal(transcriptCueAt(cues,0),0);assert.equal(transcriptCueAt(cues,4.29),0);
+ assert.equal(transcriptCueAt(cues,4.3),1);assert.equal(transcriptCueAt(cues,18.6),2);
+ assert.equal(transcriptCueAt(cues,2),0);assert.equal(transcriptCueAt([],2),-1);
+});
+
 test('a hidden homepage never queries or initializes browser APIs',async()=>{
  const {mountHomeExperience}=await import('../app/home-experience.mjs');
  const root={hidden:true,querySelector(){return null;}};

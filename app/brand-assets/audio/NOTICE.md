@@ -17,3 +17,11 @@ duration. It contains no account identity, provider request receipt or key.
 
 The homepage's “about 19 seconds” rounds the measured 18.6-second recording.
 The MP3 is copied byte-for-byte, without clipping or re-encoding.
+
+## Playback cues
+
+`alice-opening.json` also contains phrase-level playback cues estimated locally
+with whisper.cpp 1.9.4, the public `tiny.en-q5_1` model and DTW alignment. These
+are phrase cues, not verified word-level alignment. Their concatenated text is
+the original transcript; the audio bytes and hash are unchanged. No speech was
+regenerated and no account content was sent to an alignment service.

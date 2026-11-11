@@ -32,6 +32,45 @@ const webConsentAudioRenewalKeys=['audio.autoPrepareFirstChapter','audio.autoPre
 const webConsentImportKeys=['reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed'];
 const webConsentCompanionKeys=['companion.enable','companion.disable','companion.bubble','companion.unread','companion.continue','companion.enableFailed','companion.settingsFailed'];
 const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed','audio.autoPrepareFirstChapter','audio.autoPrepareFirstChapterPolicy','prefs.help','prefs.typeface.kai','reader.settings.details','prefs.saveFailed','reader.defaults.failed','translation.savedNotice','translation.backgroundSaved','reader.shell.backupPending','reader.session.markFailed'];
+// Historical supplement proofs use their fixed pre-sidebar source context.
+// Production export and the current-source test below never use these hashes.
+const historicalContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-sidebar-context.json',import.meta.url),'utf8'));
+async function historicalReviewInventory(root){
+  const inventory=await collectCopy({root});
+  for(const frozen of historicalContext.context.sourceFiles){
+    const input=inventory.source.inputs.find(row=>row.file===frozen.file);assert.ok(input);input.sha256=frozen.sha256;
+  }
+  for(const [key,consumers] of Object.entries(historicalContext.context.consumers)){
+    const item=inventory.items.find(row=>row.id===key);assert.ok(item);item.consumers=structuredClone(consumers);
+  }
+  return inventory;
+}
+async function historicalSourceHash(root,file){
+  return historicalContext.context.sourceFiles.find(row=>row.file===file)?.sha256||hash(await readFile(path.join(root,file)));
+}
+test('current sidebar sources reopen exact context bindings without renewing historical approval',async()=>{
+  const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});
+  await module.loadCopyLedger({root,inventory});
+  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8'));
+  const pair=row=>JSON.stringify([row.key,row.locale]),context=historicalContext.context;
+  assert.equal(historicalContext.sourceCommit,'3793ac186531de99b31d191d7bd67fdb5ff52be6');
+  assert.equal(historicalContext.contextSha256,'1ff8a9466b9d9c20b5ce8f6b3fcfa1163247339b7a982556415e8a018c53a263');
+  assert.equal(hash(JSON.stringify(context)),historicalContext.contextSha256);
+  assert.equal(context.reopenedPairs.length,41);assert.equal(context.originalUnknownPairs.length,60);
+  const prior=new Set(context.originalUnknownPairs.map(pair)),reopened=inventory.auditLedger.reopened;
+  assert.deepEqual(reopened.filter(row=>prior.has(pair(row))).map(({key,locale,reasons})=>({key,locale,reasons})),context.originalUnknownPairs);
+  const fresh=reopened.filter(row=>!prior.has(pair(row)));
+  assert.deepEqual(fresh.map(pair).sort(),context.reopenedPairs.map(pair).sort());
+  for(const expected of context.reopenedPairs){
+    const current=fresh.find(row=>pair(row)===pair(expected)),item=inventory.items.find(row=>row.id===expected.key);
+    assert.equal(item.localeReviews[expected.locale].state,'unknown');
+    assert.equal(item.values[expected.locale].sha256,expected.valueSha256,'wording drift must not masquerade as context-only drift');
+    assert.ok(current.reasons.every(reason=>['consumer locations changed','source context changed or incomplete'].includes(reason)));
+    const record=[...ledger.catalogueReviews,...ledger.catalogueRevisions].filter(row=>pair(row)===pair(expected)).at(-1);
+    assert.equal(record.evidence.recordSha256,expected.evidenceSha256,'context drift must not silently replace review evidence');
+  }
+  for(const frozen of context.sourceFiles)assert.notEqual(inventory.source.inputs.find(row=>row.file===frozen.file).sha256,frozen.sha256,'current approval uses physical source bytes, never the historical fixture');
+});
 function fixture(){
   const evidence=locales.map(locale=>({file:'app/ui-catalogs/'+locale+'.mjs',key:'a',locale,after:'Same',surface:'reader',trigger:'open details',handling:'rewrite',rationale:'Preserve the original and review boundaries.'}));
   const consumers=[{file:'app/view.mjs',line:1,column:1}];
@@ -202,7 +241,7 @@ test('structural decisions keep historical evidence separate from current unknow
 });
 
 test('English and Japanese flow review renews only inspected contexts and retains unknown history',async()=>{
-  const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});
+  const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);
   await module.loadCopyLedger({root,inventory});
   const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8'));
   const additions=ledger.catalogueReviews.filter(row=>row.evidence.file===enJaEvidenceFile);
@@ -243,7 +282,7 @@ test('English and Japanese flow review renews only inspected contexts and retain
 });
 
 test('public identity context renewals preserve all predecessor records and the sixty existing unknown decisions',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===publicIdentityEvidenceFile),evidence={};
  for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
  const inheritedBase=ledger.catalogueReviews.filter(row=>!get486EvidenceFiles.includes(row.evidence.file));
@@ -272,7 +311,7 @@ test('public identity context renewals preserve all predecessor records and the 
 });
 
 test('GET-486 adds exact consent, queue and language-context reviews while retaining all history and sixty unknown decisions',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),evidence={};
  for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
  const supplementFiles=new Set(get486EvidenceFiles),additions=ledger.catalogueReviews.filter(row=>supplementFiles.has(row.evidence.file)),revisions=ledger.catalogueRevisions.filter(row=>supplementFiles.has(row.evidence.file)),records=[...supplementFiles].flatMap(file=>evidence[file]);
@@ -319,7 +358,7 @@ test('GET-486 adds exact consent, queue and language-context reviews while retai
 });
 
 test('source-narration followup renews exactly sixteen drifted locale bindings and leaves the original sixty unknown',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),evidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
  const parent=ledger.catalogueRevisions.filter(row=>row.evidence.file!==sourceNarrationEvidenceFile&&row.evidence.file!==pausedResumeEvidenceFile&&row.evidence.file!==readyClipEvidenceFile),revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===sourceNarrationEvidenceFile),pairs=rows=>rows.map(row=>JSON.stringify([row.key,row.locale])).sort(),expected=sourceNarrationRenewalKeys.flatMap(key=>locales.map(locale=>({key,locale}))),inputs=new Map(inventory.source.inputs.map(file=>[file.file,file.sha256]));
  assert.equal(hash(JSON.stringify(ledger.catalogueReviews)),'bb9aa21dce94d0cabe9f962bd7fe76088530e3bae96804c9b8291c01f5bf53ad','all 311 inherited base decisions remain exactly serialized');
@@ -345,7 +384,7 @@ test('source-narration followup renews exactly sixteen drifted locale bindings a
 });
 
 test('paused-resume review appends sixteen exact successors without changing wording, history or unknown debt',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),evidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
  const parent=ledger.catalogueRevisions.slice(0,442),revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===pausedResumeEvidenceFile),records=evidence[pausedResumeEvidenceFile],inputs=new Map(inventory.source.inputs.map(file=>[file.file,file.sha256])),pairs=rows=>rows.map(row=>JSON.stringify([row.key,row.locale])).sort(),expected=sourceNarrationRenewalKeys.flatMap(key=>locales.map(locale=>({key,locale})));
  assert.equal(ledger.catalogueReviews.length,311);assert.equal(ledger.catalogueRevisions.length,474);assert.equal(revisions.length,16);assert.equal(records.length,16);
@@ -370,7 +409,7 @@ test('paused-resume review appends sixteen exact successors without changing wor
 
 test('the ledger retains GET-218 evidence and binds the first-use review with dynamic denominators',async()=>{
   const root=fileURLToPath(new URL('../',import.meta.url));
-  const inventory=await collectCopy({root});
+  const inventory=await historicalReviewInventory(root);
   await module.loadCopyLedger({root,inventory});
   const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8'));
   const historical=ledger.catalogueReviews.filter(row=>row.evidence.file==='docs/verification/get-218/copy-decisions.json');
@@ -527,7 +566,7 @@ test('an admitted static UI T1 reaches the real pinned Vale; a clean control pas
 
 
 test('consent modal context renews only six unchanged labels and keeps the sixty historical unknowns',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),file='docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json';
  const revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===file),evidence={};
  for(const name of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[name]=JSON.parse(await readFile(path.join(root,name),'utf8'));
@@ -539,7 +578,7 @@ test('consent modal context renews only six unchanged labels and keeps the sixty
   assert.ok(previous);assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);assert.equal(previous.valueSha256,row.valueSha256);assert.equal(record.before,record.after);assert.equal(row.review.decision,'preserve');assert.equal(record.humanReviewed,false);
   assert.equal(record.contextChange.predecessorSha256,row.supersedesSha256);assert.deepEqual(record.contextChange.currentConsumers,item.consumers);assert.equal(item.localeReviews[row.locale].state,'reviewed');
   assert.deepEqual(record.contextChange.changedFiles.map(row=>row.file),['app/library-chat.mjs']);
-  for(const changed of record.contextChange.changedFiles){assert.equal(changed.beforeSha256,previous.context.files.find(file=>file.file===changed.file).sha256);assert.equal(changed.afterSha256,hash(await readFile(path.join(root,changed.file))));}
+  for(const changed of record.contextChange.changedFiles){assert.equal(changed.beforeSha256,previous.context.files.find(file=>file.file===changed.file).sha256);assert.equal(changed.afterSha256,await historicalSourceHash(root,changed.file));}
  }
  const before=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==file)},evidence});
  assert.equal(before.auditLedger.reopened.length,66);assert.equal(inventory.auditLedger.reopened.length,60);
@@ -547,7 +586,7 @@ test('consent modal context renews only six unchanged labels and keeps the sixty
 });
 
 test('ready-clip copy review renews only sixteen inspected values and preserves all unknown history',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await historicalReviewInventory(root);await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),parent=ledger.catalogueRevisions.slice(0,458),revisions=ledger.catalogueRevisions.slice(458),evidence={};
  for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
  const records=evidence[readyClipEvidenceFile],inputs=new Map(inventory.source.inputs.map(file=>[file.file,file.sha256])),pairs=rows=>rows.map(row=>JSON.stringify([row.key,row.locale])).sort();

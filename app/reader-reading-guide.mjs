@@ -42,13 +42,20 @@ export function mountReaderGuide({surface,api,getTarget,storage=null,verifyOwner
  if(!surface?.setLeadingContent)return null;
  if(!document.getElementById?.('reader-guide-style')){const style=document.createElement('link');style.id='reader-guide-style';style.rel='stylesheet';style.href='/reader-reading-guide.css';document.head?.append(style);}
  const host=document.createElement('section');host.className='reader-reading-guide';host.setAttribute('aria-label',t('guide.title'));host.hidden=true;
- let state={state:'missing',guide:null};
+ let state={state:'missing',guide:null},moreOpen=false;
  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
  function paint(){
   host.replaceChildren();host.hidden=!getTarget();if(host.hidden)return;
   host.setAttribute('aria-label',t('guide.title'));host.setAttribute('aria-busy',String(state.state==='preparing'));
   host.append(node('h3',t('guide.title')));
-  if(state.guide){host.append(node('p',t('guide.attribution')),node('p',state.guide.opening),node('p',state.guide.method),node('p',state.guide.readingQuestion),node('small',t('guide.boundary')));}
+  if(state.guide){
+   const attribution=node('p',t('guide.attribution'));attribution.className='reader-guide-attribution';
+   const opening=node('p',state.guide.opening);opening.className='reader-guide-opening';
+   const more=node('details');more.className='reader-guide-more';more.open=moreOpen;
+   const summary=node('summary',t('guide.more')),question=node('p',state.guide.readingQuestion);question.className='reader-guide-question';
+   more.append(summary,node('p',state.guide.method),question,node('small',t('guide.boundary')));
+   more.addEventListener('toggle',()=>{if(host.contains(more))moreOpen=more.open;});host.append(attribution,opening,more);
+  }
   else{
    const status=node('p',t('guide.'+(state.state==='consent-required'?'consentRequired':['preparing','failed','missing'].includes(state.state)?state.state:'unknown')));status.setAttribute('role','status');host.append(status);
    if(state.state!=='preparing'){const retry=node('button',t(state.state==='consent-required'?'guide.allowAndPrepare':['failed','missing'].includes(state.state)?'guide.retry':'guide.check'));retry.type='button';retry.className='library-chat-text-button';retry.addEventListener('click',()=>void controller.retry());host.append(retry);}
