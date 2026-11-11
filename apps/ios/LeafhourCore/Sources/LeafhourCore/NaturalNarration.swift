@@ -58,11 +58,14 @@ public struct NaturalNarrationSelection: Sendable {
     public let targetLanguage: String?
     public let editionModel: String?
     public let editionVoiceID: String?
-    public init(identity: CloudBookIdentity, chapterID: String, passageID: String, sourceRange: NSRange, expectedText: String, nativePlainText: Bool, editionSourceText: String? = nil, targetLanguage: String? = nil, editionModel: String? = nil, editionVoiceID: String? = nil) {
+    /// Local immutable layer fingerprint. It is never added to provider input.
+    public let sourceFingerprint: String?
+    public init(identity: CloudBookIdentity, chapterID: String, passageID: String, sourceRange: NSRange, expectedText: String, nativePlainText: Bool, editionSourceText: String? = nil, targetLanguage: String? = nil, editionModel: String? = nil, editionVoiceID: String? = nil, sourceFingerprint: String? = nil) {
         self.identity = identity; self.chapterID = chapterID; self.passageID = passageID
         self.sourceRange = sourceRange; self.expectedText = expectedText; self.nativePlainText = nativePlainText
         self.editionSourceText = editionSourceText; self.targetLanguage = targetLanguage
         self.editionModel = editionModel; self.editionVoiceID = editionVoiceID
+        self.sourceFingerprint = sourceFingerprint
     }
     var path: String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))

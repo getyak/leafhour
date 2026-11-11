@@ -172,6 +172,66 @@ import AVFoundation
         _ = player.stopSpeaking(at: .immediate)
     }
 
+    func testVerifiedLegacyWindowsRefillSeriallyAndUseAbsoluteSourceEnds() async throws {
+        let ready = expectation(description: "Several verified legacy windows prepared during first output")
+        let rows = (0..<5).map { Self.legacySelection(index: $0, start: 37) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p4", ready: ready)
+        let player = ReaderNaturalSpeechPlayer()
+        player.client = loader; player.selection = rows[0]
+        var resolved: [String] = []
+        player.nextEditionSelection = { previous, end, _ in
+            XCTAssertEqual(end, NSMaxRange(previous.sourceRange), "Legacy received ranges are relative to the selected substring")
+            resolved.append(previous.passageID)
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText))
+        player.prepareNext(rows[1])
+        await fulfillment(of: [ready], timeout: 3)
+        let calls = await loader.passageIDs, concurrent = await loader.maxConcurrent
+        XCTAssertEqual(calls, (0..<5).map { "p\($0)" })
+        XCTAssertEqual(concurrent, 1)
+        XCTAssertTrue(player.isOutputPlaying, "Refill must not hold the first clip for a long warmup")
+        XCTAssertTrue(resolved.contains("p1"))
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testLegacyQueueStopsAtTwelveFutureWindows() async throws {
+        let ready = expectation(description: "Twelve future windows reached the hard boundary")
+        let rows = (0..<30).map { Self.legacySelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p12", ready: ready)
+        let player = ReaderNaturalSpeechPlayer()
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [ready], timeout: 3)
+        try await Task.sleep(for: .milliseconds(200))
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, (0...12).map { "p\($0)" })
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testLegacyQueueReservesAllTwentyPossibleServiceClips() async throws {
+        let ready = expectation(description: "One conservative legacy reservation fits")
+        let rows = (0..<5).map { Self.legacySelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p1", ready: ready)
+        let player = ReaderNaturalSpeechPlayer(maximumBufferedBlocks: 21)
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [ready], timeout: 3)
+        try await Task.sleep(for: .milliseconds(200))
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, ["p0", "p1"], "A thousand-unit legacy window can contain multiple service blocks")
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
     func testStandardBufferTargetsRealSecondsAndRefillsForDoubleSpeed() async throws {
         let normalReady = expectation(description: "At least three minutes of original-speed audio prepared")
         let doubleReady = expectation(description: "At least six minutes of original-speed audio prepared")
@@ -248,10 +308,16 @@ import AVFoundation
 
     func testPauseRetiresEveryPreparedAndInFlightSuccessor() async throws { try await assertBufferRetires(navigating: false) }
     func testNavigationRetiresLookaheadWithoutRestartingItsTimer() async throws { try await assertBufferRetires(navigating: true) }
+    func testLegacyPauseCancelsTheOriginalInFlightSuccessorAndStopsRefilling() async throws {
+        try await assertBufferRetires(navigating: false, legacy: true)
+    }
+    func testLegacyNavigationCancelsLookaheadWithoutRestartingItsTimer() async throws {
+        try await assertBufferRetires(navigating: true, legacy: true)
+    }
 
-    private func assertBufferRetires(navigating: Bool) async throws {
+    private func assertBufferRetires(navigating: Bool, legacy: Bool = false) async throws {
         let started = expectation(description: "Fourth window has an in-flight request"), cancelled = expectation(description: "That exact request cancelled")
-        let rows = (0..<20).map { Self.editionSelection(index: $0) }
+        let rows = (0..<20).map { legacy ? Self.legacySelection(index: $0) : Self.editionSelection(index: $0) }
         let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 2), lastPassage: "p19", ready: nil,
             blockedPassage: "p3", blockedStarted: started, blockedCancelled: cancelled)
         let player = ReaderNaturalSpeechPlayer()
@@ -269,6 +335,13 @@ import AVFoundation
         XCTAssertEqual(calls, ["p0", "p1", "p2", "p3"], "Retired work may not silently grow again")
         XCTAssertEqual(player.isOutputPlaying, navigating)
         _ = player.stopSpeaking(at: .immediate)
+    }
+
+    private static func legacySelection(index: Int, start: Int = 0) -> NaturalNarrationSelection {
+        let text = "Passage \(index)."
+        return NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: "isolated", bookID: "legacy-buffer", contentVersion: "v1", sourceFormat: "txt"),
+            chapterID: "ch1", passageID: "p\(index)", sourceRange: NSRange(location: start, length: text.utf16.count),
+            expectedText: text, nativePlainText: false, sourceFingerprint: String(repeating: "a", count: 64))
     }
 
     private static func editionSelection(index: Int, version: String = "v1") -> NaturalNarrationSelection {
