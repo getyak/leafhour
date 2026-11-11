@@ -109,6 +109,50 @@ final class NaturalNarrationTests: XCTestCase {
         XCTAssertEqual(observed.first?.model, "gemini-synthetic-tts")
         XCTAssertEqual(observed.first?.range, NSRange(location: 0, length: 8))
     }
+    func testLocalFingerprintKeepsLegacyRoutingAndClipRangesRelativeToTheSelectedWindow() async throws {
+        let raw = String(repeating: "x", count: 120) + "Read 😀. Next."
+        let fingerprint = SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+        let selected = NaturalNarrationSelection(identity: selection().identity, chapterID: "ch1", passageID: "p1",
+            sourceRange: NSRange(location: 120, length: 8), expectedText: "Read 😀.", nativePlainText: false,
+            sourceFingerprint: fingerprint)
+        let first = Data([1, 2, 3, 4]), second = Data([5, 6, 7, 8])
+        func clip(_ id: String, text: String, start: Int, bytes: Data) -> [String: Any] {
+            ["id": id, "text": text, "passageId": "p1", "start": start, "end": start + text.utf16.count,
+             "sourceHash": fingerprint, "voice": "Charon", "provider": "gemini", "model": "synthetic-tts", "status": "ready",
+             "bytes": bytes.count, "sha256": SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined(), "mimeType": "audio/mpeg"]
+        }
+        let clips = [clip("first", text: "Read ", start: 120, bytes: first), clip("second", text: "😀.", start: 125, bytes: second)]
+        let collector = NaturalClipCollector()
+        NaturalSpeechProtocol.handler = { request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), self.owner)
+            let path = request.url!.path
+            XCTAssertFalse(path.contains("/editions/"), "A local fingerprint must not select the edition API")
+            if path.hasSuffix("/clips/first") { return (200, first) }
+            if path.hasSuffix("/clips/second") { return (200, second) }
+            let body = NaturalNarrationTestTransport.body(request)
+            let input = try JSONSerialization.jsonObject(with: body) as! [String: Any]
+            XCTAssertNil(input["sourceFingerprint"])
+            XCTAssertNil(input["editionSourceText"])
+            XCTAssertFalse(String(decoding: body, as: UTF8.self).contains(fingerprint), "Local provenance must not expand the submitted input")
+            let parts = try XCTUnwrap(input["parts"] as? [[String: Any]])
+            XCTAssertEqual(parts.count, 1)
+            XCTAssertEqual(parts.first?["start"] as? Int, 120)
+            XCTAssertEqual(parts.first?["end"] as? Int, 128)
+            if path.hasSuffix("/prepare") { return (200, try JSONSerialization.data(withJSONObject: ["clips": clips])) }
+            XCTAssertTrue(path.hasSuffix("/sessions"))
+            XCTAssertEqual(input["voice"] as? String, "Charon")
+            return (202, try JSONSerialization.data(withJSONObject: ["id": "fingerprinted-session", "bookId": "sample", "contentVersion": "v1",
+                "idempotencyKey": input["idempotencyKey"]!, "status": "ready", "clips": clips]))
+        }
+        defer { NaturalSpeechProtocol.handler = nil }
+        try await client().streamNaturalNarration(selected, voiceID: "Charon", requestID: UUID()) { clip in await collector.append(clip) }
+        let observed = await collector.clips
+        XCTAssertEqual(observed.map(\.range), [NSRange(location: 0, length: 5), NSRange(location: 5, length: 3)])
+        XCTAssertEqual(observed.map(\.text).joined(), selected.expectedText)
+        XCTAssertEqual(observed.map(\.bytes), [first, second])
+        XCTAssertNil(selected.editionSourceText)
+        XCTAssertEqual(selected.sourceFingerprint, fingerprint)
+    }
     func testCancellationDuringCreationCancelsByTheOriginalRequestKey() async throws {
         let created = expectation(description: "Session creation reached transport"), cancelled = expectation(description: "Original request tombstoned")
         let requestID = UUID(), client = client()

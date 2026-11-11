@@ -8,17 +8,29 @@ import AVFoundation
     // clips. The engine must schedule both before the first one has ended.
     func testReadyClipsKeepOutputPlayingAcrossTheirBoundary() async throws {
         let finished = expectation(description: "Both clips reached output")
-        let probe = ContinuityProbe(finished: finished), player = ReaderNaturalSpeechPlayer()
-        player.client = ContinuityLoader(bytes: try Self.wave(), clips: 2)
+        let diagnostic = ContinuityDiagnostic()
+        let probe = ContinuityProbe(finished: finished, diagnostic: diagnostic), player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = ContinuityLoader(bytes: try Self.wave(), clips: 2, diagnostic: diagnostic)
         player.selection = Self.selection("One. Two.")
         player.delegate = probe
         var outputStates: [Bool] = []
-        player.onOutputStateChange = { outputStates.append($0) }
+        player.onOutputStateChange = { [weak player] output in
+            outputStates.append(output)
+            diagnostic.record("output_changed", output: output, preparedEnd: player?.currentPreparedEnd,
+                bufferedSeconds: player?.bufferedPlaybackSeconds)
+        }
+        diagnostic.record("speak_requested")
         player.speak(AVSpeechUtterance(string: "One. Two."))
         await fulfillment(of: [finished], timeout: 5)
-        XCTAssertEqual(probe.boundaries, [NSRange(location: 0, length: 5), NSRange(location: 5, length: 4)])
-        XCTAssertEqual(outputStates, [true, false], "Ready audio must not enter preparation again at each clip boundary")
-        _ = player.stopSpeaking(at: .immediate)
+        let report = diagnostic.report(preparedEnd: player.currentPreparedEnd, bufferedSeconds: player.bufferedPlaybackSeconds,
+            output: player.isOutputPlaying, finishCount: probe.finishCount, boundaries: probe.boundaries,
+            outputStates: outputStates, errorNoticePresent: player.errorNotice != nil)
+        print("LEAFHOUR_READY_CLIPS_DIAGNOSTIC " + report)
+        let attachment = XCTAttachment(string: report)
+        attachment.name = "Ready clip software callback stages"; attachment.lifetime = .keepAlways; add(attachment)
+        XCTAssertEqual(probe.boundaries, [NSRange(location: 0, length: 5), NSRange(location: 5, length: 4)], report)
+        XCTAssertEqual(outputStates, [true, false], "Ready audio must not enter preparation again at each clip boundary. " + report)
     }
 
     func testOneNextWindowIsPreparedBeforeCurrentOutputFinishesAndAdoptedOnce() async throws {
@@ -134,22 +146,47 @@ import AVFoundation
     }
 
     func testSpeedChangePrefetchesUsingActualBufferedSeconds() async throws {
+        let initialPrepared = expectation(description: "The complete 180-second initial window is decoded and prepared")
+        let started = expectation(description: "Initial audio reached actual output")
+        let premature = expectation(description: "Next window must not start above the normal-speed buffer threshold")
+        premature.isInverted = true
         let prepared = expectation(description: "Next window enters buffer at double speed")
-        let loader = EditionWindowLoader(bytes: try Self.wave(seconds: 180), prepared: prepared)
+        let loader = EditionWindowLoader(bytes: try Self.wave(seconds: 0.1), prepared: prepared,
+            initialBytes: try Self.wave(seconds: 180), normalSpeedNextStarted: premature)
         let player = ReaderNaturalSpeechPlayer()
-        player.client = loader; player.selection = Self.selection("First.")
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        let initial = NaturalNarrationSelection(identity: Self.selection("First.").identity, chapterID: "ch1", passageID: "p1",
+            sourceRange: NSRange(location: 0, length: 6), expectedText: "First.", nativePlainText: false, editionSourceText: "First.")
+        player.client = loader; player.selection = initial
+        var observedPreparation = false, observedOutput = false
+        player.onWindowPrepared = { selection, end in
+            if selection.chapterID == "ch1", !observedPreparation {
+                observedPreparation = true; XCTAssertEqual(end, 6); initialPrepared.fulfill()
+            }
+        }
+        player.onOutputStateChange = { playing in
+            if playing, !observedOutput { observedOutput = true; started.fulfill() }
+        }
         player.speak(AVSpeechUtterance(string: "First."))
-        let next = NaturalNarrationSelection(identity: Self.selection("First.").identity, chapterID: "ch2", passageID: "p2",
+        await fulfillment(of: [initialPrepared, started], timeout: 3)
+        XCTAssertEqual(player.currentPreparedEnd, 6)
+        XCTAssertTrue(player.isOutputPlaying)
+        XCTAssertGreaterThan(player.bufferedPlaybackSeconds, 120)
+        XCTAssertLessThanOrEqual(player.bufferedPlaybackSeconds, 180.1)
+        let next = NaturalNarrationSelection(identity: initial.identity, chapterID: "ch2", passageID: "p2",
             sourceRange: NSRange(location: 0, length: 5), expectedText: "Next.", nativePlainText: false, editionSourceText: "Next.")
         player.prepareNext(next)
-        try await Task.sleep(for: .milliseconds(200))
+        // Observe the forbidden request event across two prefetch-monitor ticks,
+        // after establishing the actual decoded and playing buffer.
+        await fulfillment(of: [premature], timeout: 1)
         let normalSpeed = await loader.chapters
         XCTAssertEqual(normalSpeed, ["ch1"], "180 seconds is already above the 120-second lookahead threshold at normal speed")
+        await loader.allowNextWindow()
         player.playbackRate = 2
+        XCTAssertLessThan(player.bufferedPlaybackSeconds, 120)
         await fulfillment(of: [prepared], timeout: 2)
         let doubleSpeed = await loader.chapters
         XCTAssertEqual(doubleSpeed, ["ch1", "ch2"])
-        _ = player.stopSpeaking(at: .immediate)
     }
 
     func testTenShortPassagesArePreparedWhileFirstAudioContinues() async throws {
@@ -169,6 +206,97 @@ import AVFoundation
         XCTAssertEqual(calls, (0..<10).map { "p\($0)" })
         XCTAssertEqual(concurrent, 1, "Durable request journal remains serial")
         XCTAssertTrue(player.isOutputPlaying, "The first two-second paragraph must continue while several successors are prepared")
+        _ = player.stopSpeaking(at: .immediate)
+    }
+
+    func testVerifiedLegacyWindowsRefillSeriallyAndUseAbsoluteSourceEnds() async throws {
+        let started = expectation(description: "First clip reached actual output before future audio is ready")
+        let blocked = expectation(description: "First future window is waiting at its generation barrier")
+        let ready = expectation(description: "Several verified legacy windows prepared during first output")
+        let rows = (0..<5).map { Self.legacySelection(index: $0, start: 37) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p4", ready: ready,
+            blockedPassage: "p1", blockedStarted: blocked)
+        let player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = loader; player.selection = rows[0]
+        var observedFirstOutput = false
+        player.onOutputStateChange = { playing in
+            if playing, !observedFirstOutput { observedFirstOutput = true; started.fulfill() }
+        }
+        var resolved: [String] = []
+        player.nextEditionSelection = { previous, end, _ in
+            XCTAssertEqual(end, NSMaxRange(previous.sourceRange), "Legacy received ranges are relative to the selected substring")
+            resolved.append(previous.passageID)
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText))
+        player.prepareNext(rows[1])
+        // Download completion and the real played-sample callback have no
+        // ordering guarantee. Hold the next window until output proves that
+        // playback does not wait for a fully prepared future queue.
+        await fulfillment(of: [blocked, started], timeout: 3)
+        XCTAssertTrue(player.isOutputPlaying, "First output must start while the future window is still blocked")
+        let waitingCalls = await loader.passageIDs
+        XCTAssertEqual(waitingCalls, ["p0", "p1"], "Future preparation must stay blocked until actual output is observed")
+        await loader.releaseBlockedPassage()
+        await fulfillment(of: [ready], timeout: 3)
+        let calls = await loader.passageIDs, concurrent = await loader.maxConcurrent
+        XCTAssertEqual(calls, (0..<5).map { "p\($0)" })
+        XCTAssertEqual(concurrent, 1)
+        XCTAssertTrue(player.isOutputPlaying, "Actual first output must continue while verified successors refill")
+        XCTAssertTrue(resolved.contains("p1"))
+    }
+
+    func testLegacyQueueStopsAtTwelveFutureWindows() async throws {
+        let initialized = expectation(description: "Initial audio is prepared and the first future window is blocked")
+        let ready = expectation(description: "Twelve future windows reached the hard boundary")
+        let checked = expectation(description: "The complete twelfth future window asks for its successor")
+        let forbidden = expectation(description: "A thirteenth future request must never start")
+        forbidden.isInverted = true
+        let rows = (0..<30).map { Self.legacySelection(index: $0) }
+        // This tests a source-window ceiling, independently of short first-clip
+        // exhaustion, artificial request latency, or the duration ceiling.
+        let firstAudio = try Self.wave(seconds: 30), futureAudio = try Self.wave(seconds: 0.1)
+        let loader = BufferWindowLoader(bytes: futureAudio, lastPassage: "p12", ready: ready,
+            blockedPassage: "p1", blockedStarted: initialized, audioByPassage: ["p0": firstAudio], delayMilliseconds: 0,
+            forbiddenPassage: "p13", forbiddenStarted: forbidden)
+        let player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = loader; player.selection = rows[0]
+        var observedBoundary = false
+        player.nextEditionSelection = { previous, _, _ in
+            if previous.passageID == "p12", !observedBoundary { observedBoundary = true; checked.fulfill() }
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [initialized], timeout: 3)
+        await loader.releaseBlockedPassage()
+        await fulfillment(of: [ready, checked], timeout: 3)
+        XCTAssertLessThan(player.bufferedPlaybackSeconds, 120, "The duration target must not hide a missing twelve-window ceiling")
+        await fulfillment(of: [forbidden], timeout: 1)
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, (0...12).map { "p\($0)" })
+        let concurrent = await loader.maxConcurrent
+        XCTAssertEqual(concurrent, 1)
+    }
+
+    func testLegacyQueueReservesAllTwentyPossibleServiceClips() async throws {
+        let ready = expectation(description: "One conservative legacy reservation fits")
+        let rows = (0..<5).map { Self.legacySelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p1", ready: ready)
+        let player = ReaderNaturalSpeechPlayer(maximumBufferedBlocks: 21)
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }), index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText)); player.prepareNext(rows[1])
+        await fulfillment(of: [ready], timeout: 3)
+        try await Task.sleep(for: .milliseconds(200))
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, ["p0", "p1"], "A thousand-unit legacy window can contain multiple service blocks")
         _ = player.stopSpeaking(at: .immediate)
     }
 
@@ -248,10 +376,16 @@ import AVFoundation
 
     func testPauseRetiresEveryPreparedAndInFlightSuccessor() async throws { try await assertBufferRetires(navigating: false) }
     func testNavigationRetiresLookaheadWithoutRestartingItsTimer() async throws { try await assertBufferRetires(navigating: true) }
+    func testLegacyPauseCancelsTheOriginalInFlightSuccessorAndStopsRefilling() async throws {
+        try await assertBufferRetires(navigating: false, legacy: true)
+    }
+    func testLegacyNavigationCancelsLookaheadWithoutRestartingItsTimer() async throws {
+        try await assertBufferRetires(navigating: true, legacy: true)
+    }
 
-    private func assertBufferRetires(navigating: Bool) async throws {
+    private func assertBufferRetires(navigating: Bool, legacy: Bool = false) async throws {
         let started = expectation(description: "Fourth window has an in-flight request"), cancelled = expectation(description: "That exact request cancelled")
-        let rows = (0..<20).map { Self.editionSelection(index: $0) }
+        let rows = (0..<20).map { legacy ? Self.legacySelection(index: $0) : Self.editionSelection(index: $0) }
         let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 2), lastPassage: "p19", ready: nil,
             blockedPassage: "p3", blockedStarted: started, blockedCancelled: cancelled)
         let player = ReaderNaturalSpeechPlayer()
@@ -269,6 +403,13 @@ import AVFoundation
         XCTAssertEqual(calls, ["p0", "p1", "p2", "p3"], "Retired work may not silently grow again")
         XCTAssertEqual(player.isOutputPlaying, navigating)
         _ = player.stopSpeaking(at: .immediate)
+    }
+
+    private static func legacySelection(index: Int, start: Int = 0) -> NaturalNarrationSelection {
+        let text = "Passage \(index)."
+        return NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: "isolated", bookID: "legacy-buffer", contentVersion: "v1", sourceFormat: "txt"),
+            chapterID: "ch1", passageID: "p\(index)", sourceRange: NSRange(location: start, length: text.utf16.count),
+            expectedText: text, nativePlainText: false, sourceFingerprint: String(repeating: "a", count: 64))
     }
 
     private static func editionSelection(index: Int, version: String = "v1") -> NaturalNarrationSelection {
@@ -304,31 +445,85 @@ import AVFoundation
 private struct ContinuityLoader: NaturalSpeechLoading {
     let bytes: Data
     let clips: Int
+    let diagnostic: ContinuityDiagnostic?
+    init(bytes: Data, clips: Int, diagnostic: ContinuityDiagnostic? = nil) {
+        self.bytes = bytes; self.clips = clips; self.diagnostic = diagnostic
+    }
     func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
                                 onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
         let pieces = clips == 2 ? ["One. ", "Two."] : [selection.expectedText]
         var offset = 0
-        for text in pieces {
+        for (index, text) in pieces.enumerated() {
+            diagnostic?.record("load_offer", clipIndex: index, range: NSRange(location: offset, length: text.utf16.count))
             try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: offset, length: text.utf16.count), text: text, provider: "fixture", model: nil))
+            diagnostic?.record("load_delivered", clipIndex: index)
             offset += text.utf16.count
         }
+        diagnostic?.record("load_complete")
     }
 }
 
 @MainActor private final class ContinuityProbe: NSObject, AVSpeechSynthesizerDelegate {
+    private nonisolated let diagnostic: ContinuityDiagnostic?
     var finished: XCTestExpectation
     var boundaries: [NSRange] = []
     var words: [String] = []
     var finishCount = 0
-    init(finished: XCTestExpectation) { self.finished = finished }
+    init(finished: XCTestExpectation, diagnostic: ContinuityDiagnostic? = nil) { self.finished = finished; self.diagnostic = diagnostic }
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.finishCount += 1; self.finished.fulfill() }
+        diagnostic?.record("delegate_finish_received")
+        Task { @MainActor in
+            self.diagnostic?.record("probe_finish_applied")
+            self.finishCount += 1; self.finished.fulfill()
+        }
     }
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in XCTFail("Fixture audio unexpectedly cancelled"); self.finished.fulfill() }
+        diagnostic?.record("delegate_cancel_received")
+        Task { @MainActor in
+            self.diagnostic?.record("probe_cancel_applied")
+            XCTFail("Fixture audio unexpectedly cancelled"); self.finished.fulfill()
+        }
     }
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString range: NSRange, utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.boundaries.append(range); self.words.append(utterance.speechString) }
+        diagnostic?.record("delegate_boundary_received", range: range)
+        Task { @MainActor in
+            self.diagnostic?.record("probe_boundary_applied", range: range)
+            self.boundaries.append(range); self.words.append(utterance.speechString)
+        }
+    }
+}
+
+/// Bounded test-only observations of software callbacks, never acoustic proof.
+/// Events contain fixed stage labels, times and numeric state; no source text,
+/// account identifiers, URLs or credentials are recorded.
+private final class ContinuityDiagnostic: @unchecked Sendable {
+    private let lock = NSLock()
+    private let started = ProcessInfo.processInfo.systemUptime
+    private var events: [[String: Any]] = []
+    private var dropped = 0
+    func record(_ phase: String, clipIndex: Int? = nil, range: NSRange? = nil, output: Bool? = nil,
+                preparedEnd: Int? = nil, bufferedSeconds: Double? = nil) {
+        var event: [String: Any] = ["phase": phase, "seconds": ProcessInfo.processInfo.systemUptime - started,
+            "mainThread": Thread.isMainThread]
+        if let clipIndex { event["clipIndex"] = clipIndex }
+        if let range { event["rangeLocation"] = range.location; event["rangeLength"] = range.length }
+        if let output { event["output"] = output }
+        if let preparedEnd { event["preparedEnd"] = preparedEnd }
+        if let bufferedSeconds, bufferedSeconds.isFinite { event["bufferedSeconds"] = bufferedSeconds }
+        lock.lock(); defer { lock.unlock() }
+        if events.count < 64 { events.append(event) } else { dropped += 1 }
+    }
+    func report(preparedEnd: Int?, bufferedSeconds: Double, output: Bool, finishCount: Int,
+                boundaries: [NSRange], outputStates: [Bool], errorNoticePresent: Bool) -> String {
+        lock.lock(); let savedEvents = events, savedDropped = dropped; lock.unlock()
+        let prepared: Any = preparedEnd.map { $0 as Any } ?? NSNull()
+        let buffered: Any = bufferedSeconds.isFinite ? bufferedSeconds as Any : NSNull()
+        let state: [String: Any] = ["case": "ready_clips_boundary", "evidence": "software_callbacks_only",
+            "preparedEnd": prepared, "bufferedSeconds": buffered, "output": output, "finishCount": finishCount,
+            "boundaries": boundaries.map { ["location": $0.location, "length": $0.length] }, "outputStates": outputStates,
+            "errorNoticePresent": errorNoticePresent, "events": savedEvents, "droppedEvents": savedDropped]
+        guard let data = try? JSONSerialization.data(withJSONObject: state, options: [.sortedKeys]) else { return "{\"diagnosticEncodingFailed\":true}" }
+        return String(decoding: data, as: UTF8.self)
     }
 }
 
@@ -367,12 +562,20 @@ private actor WindowLoader: NaturalSpeechLoading {
 
 private actor EditionWindowLoader: NaturalSpeechLoading {
     let bytes: Data, prepared: XCTestExpectation
+    private let initialBytes: Data?
+    private let normalSpeedNextStarted: XCTestExpectation?
+    private var nextWindowAllowed = false
     var chapters: [String] = []
-    init(bytes: Data, prepared: XCTestExpectation) { self.bytes = bytes; self.prepared = prepared }
+    init(bytes: Data, prepared: XCTestExpectation, initialBytes: Data? = nil, normalSpeedNextStarted: XCTestExpectation? = nil) {
+        self.bytes = bytes; self.prepared = prepared; self.initialBytes = initialBytes; self.normalSpeedNextStarted = normalSpeedNextStarted
+    }
+    func allowNextWindow() { nextWindowAllowed = true }
     func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
                                 onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
         chapters.append(selection.chapterID)
-        try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: nil))
+        if selection.chapterID == "ch2", !nextWindowAllowed { normalSpeedNextStarted?.fulfill() }
+        let audio = selection.chapterID == "ch1" ? initialBytes ?? bytes : bytes
+        try await onClip(NaturalNarrationClip(bytes: audio, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: nil))
         if selection.chapterID == "ch2" { prepared.fulfill() }
     }
 }
@@ -386,23 +589,37 @@ private actor BufferWindowLoader: NaturalSpeechLoading {
     private let blockedPassage: String?
     private let blockedStarted: XCTestExpectation?
     private let blockedCancelled: XCTestExpectation?
+    private var blockedReleased = false
+    private let audioByPassage: [String: Data]
+    private let delayMilliseconds: Int
+    private let forbiddenPassage: String?
+    private let forbiddenStarted: XCTestExpectation?
     func signal(passage: String, ready: XCTestExpectation) { extraSignals[passage] = ready }
-    init(bytes: Data, lastPassage: String, ready: XCTestExpectation?, blockedPassage: String? = nil, blockedStarted: XCTestExpectation? = nil, blockedCancelled: XCTestExpectation? = nil) {
+    func releaseBlockedPassage() { blockedReleased = true }
+    init(bytes: Data, lastPassage: String, ready: XCTestExpectation?, blockedPassage: String? = nil, blockedStarted: XCTestExpectation? = nil, blockedCancelled: XCTestExpectation? = nil,
+         audioByPassage: [String: Data] = [:], delayMilliseconds: Int = 20, forbiddenPassage: String? = nil, forbiddenStarted: XCTestExpectation? = nil) {
         self.bytes = bytes; self.lastPassage = lastPassage; self.ready = ready
         self.blockedPassage = blockedPassage; self.blockedStarted = blockedStarted; self.blockedCancelled = blockedCancelled
+        self.audioByPassage = audioByPassage; self.delayMilliseconds = delayMilliseconds
+        self.forbiddenPassage = forbiddenPassage; self.forbiddenStarted = forbiddenStarted
     }
     func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
                                 onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
         concurrent += 1; maxConcurrent = max(maxConcurrent, concurrent)
         defer { concurrent -= 1 }
         passageIDs.append(selection.passageID)
-        try await Task.sleep(for: .milliseconds(20))
+        if selection.passageID == forbiddenPassage { forbiddenStarted?.fulfill() }
+        if delayMilliseconds > 0 { try await Task.sleep(for: .milliseconds(delayMilliseconds)) }
         if selection.passageID == blockedPassage {
             blockedStarted?.fulfill()
-            do { try await Task.sleep(for: .seconds(60)) }
+            do {
+                let clock = ContinuousClock(), deadline = clock.now.advanced(by: .seconds(60))
+                while !blockedReleased, clock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+            }
             catch { blockedCancelled?.fulfill(); throw error }
         }
-        try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: "fixture"))
+        let audio = audioByPassage[selection.passageID] ?? bytes
+        try await onClip(NaturalNarrationClip(bytes: audio, mimeType: "audio/wav", range: NSRange(location: 0, length: selection.expectedText.utf16.count), text: selection.expectedText, provider: "fixture", model: "fixture"))
         if selection.passageID == lastPassage, !signalled { signalled = true; ready?.fulfill() }
         extraSignals.removeValue(forKey: selection.passageID)?.fulfill()
     }

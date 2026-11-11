@@ -66,6 +66,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 && selection.expectedText == other.expectedText && selection.nativePlainText == other.nativePlainText
                 && selection.editionSourceText == other.editionSourceText && selection.targetLanguage == other.targetLanguage
                 && selection.editionModel == other.editionModel && selection.editionVoiceID == other.editionVoiceID
+                && selection.sourceFingerprint == other.sourceFingerprint
                 && self.voice == voice && self.layer == layer
         }
     }
@@ -122,8 +123,8 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         scheduleAvailable(); finishIfNeeded()
     }
 
-    /// Seed the next exact window. Standard editions extend this queue only
-    /// from validated local successors and measured downloaded audio durations.
+    /// Seed the next exact window. Verified local successors extend the queue
+    /// serially using measured audio duration, without delaying initial output.
     func prepareNext(_ selection: NaturalNarrationSelection, layer requestedLayer: String? = nil) {
         let nextLayer = requestedLayer ?? layer
         guard utterance != nil, !paused, lookaheadAllowed, let active,
@@ -131,6 +132,8 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
               selection.identity == active.selection.identity,
               active.selection.editionSourceText == nil || (selection.editionSourceText != nil
                 && selection.editionModel == active.selection.editionModel && selection.editionVoiceID == active.selection.editionVoiceID) else { return }
+        if selection.chapterID == active.selection.chapterID, selection.passageID == active.selection.passageID,
+           let fingerprint = active.selection.sourceFingerprint, selection.sourceFingerprint != fingerprint { return }
         if next?.matches(selection, voice: voiceID, layer: nextLayer) != true {
             clearPreparedWindows()
             preparedWindows = [Window(selection: selection, voice: voiceID, layer: nextLayer)]
@@ -194,8 +197,8 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     }
     private func prepareNextIfPossible() {
         guard !paused, lookaheadAllowed, utterance != nil, let active, active.finished, active.task == nil, let client else { return }
-        let standard = active.selection.editionSourceText != nil && nextEditionSelection != nil
-        if !standard {
+        let adaptive = nextEditionSelection != nil && (active.selection.editionSourceText != nil || active.selection.sourceFingerprint != nil)
+        if !adaptive {
             guard let next, next.task == nil, !next.finished, next.error == nil else { return }
             if bufferedPlaybackSeconds > 120 { monitorPrefetch(); return }
             prefetchMonitor?.cancel(); prefetchMonitor = nil
@@ -214,20 +217,24 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             return
         }
         let tail = preparedWindows.last ?? active
-        guard tail.finished, let end = tail.receivedRanges.map(NSMaxRange).max(),
+        guard tail.finished, let end = sourceEnd(of: tail),
               let successor = nextEditionSelection?(tail.selection, end, tail.layer) else {
             lookaheadExhausted = true; prefetchMonitor?.cancel(); prefetchMonitor = nil; return
         }
         let candidate = successor.selection
-        guard candidate.identity == active.selection.identity, candidate.editionSourceText != nil,
+        let edition = active.selection.editionSourceText != nil
+        guard candidate.identity == active.selection.identity, (candidate.editionSourceText != nil) == edition,
               candidate.editionModel == active.selection.editionModel, candidate.editionVoiceID == active.selection.editionVoiceID,
+              edition || (candidate.sourceFingerprint != nil && candidate.expectedText.utf16.count <= 1000),
               !candidate.expectedText.isEmpty, ["original", "literal", "interpretive"].contains(successor.layer),
               !([active] + preparedWindows).contains(where: { $0.matches(candidate, voice: active.voice, layer: successor.layer) }) else {
             lookaheadExhausted = true; return
         }
         if candidate.chapterID == tail.selection.chapterID, candidate.passageID == tail.selection.passageID {
-            guard candidate.sourceRange.location == end, candidate.expectedText == tail.selection.expectedText,
-                  candidate.editionSourceText == tail.selection.editionSourceText, successor.layer == tail.layer,
+            guard candidate.sourceRange.location == end,
+                  (!edition || candidate.expectedText == tail.selection.expectedText),
+                  candidate.editionSourceText == tail.selection.editionSourceText,
+                  candidate.sourceFingerprint == tail.selection.sourceFingerprint, successor.layer == tail.layer,
                   candidate.targetLanguage == tail.selection.targetLanguage else { lookaheadExhausted = true; return }
         }
         guard canPrepare(candidate) else { return }
@@ -235,12 +242,24 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         preparedWindows.append(window)
         startLoading(window, client: client)
     }
+    private func sourceEnd(of window: Window) -> Int? {
+        guard let end = window.receivedRanges.map(NSMaxRange).max() else { return nil }
+        if window.selection.editionSourceText != nil { return end }
+        // Legacy clips are relative to the selected substring. Editions use
+        // absolute canonical passage offsets. Do not mix these coordinates.
+        guard end == window.selection.expectedText.utf16.count,
+              end == window.selection.sourceRange.length else { return nil }
+        return NSMaxRange(window.selection.sourceRange)
+    }
     private func canPrepare(_ selection: NaturalNarrationSelection) -> Bool {
         let clips = scheduled + (active?.clips ?? []) + preparedWindows.flatMap(\.clips)
         // A server window contains at most twelve 1200-unit blocks. Reserve
         // that upper bound before submission, including a possible block snap.
         let reservedCharacters = min(selection.expectedText.utf16.count, 12 * 1200)
-        let reservedBlocks = selection.expectedText.utf16.count <= 1200 ? 1 : 12
+        // Legacy verification accepts at most twenty service clips per request;
+        // even a <=1000-unit substring can contain several 200-unit blocks.
+        let reservedBlocks = selection.editionSourceText == nil ? 20 : (selection.expectedText.utf16.count <= 1200 ? 1 : 12)
+        if selection.editionSourceText == nil, preparedWindows.count >= 12 { return false }
         return clips.count + reservedBlocks <= maximumBufferedBlocks
             && clips.reduce(0, { $0 + $1.clip.text.utf16.count }) + reservedCharacters <= maximumBufferedSourceCharacters
     }

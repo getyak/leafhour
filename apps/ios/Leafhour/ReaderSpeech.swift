@@ -637,7 +637,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                 editionSourceText: usesBookAudioEdition ? content.source : nil,
                 targetLanguage: content.layer == "original" ? nil : session.translationSettings.targetLanguage.rawValue,
                 editionModel: usesBookAudioEdition ? naturalVoices.first(where: { $0.id == voiceID })?.model : nil,
-                editionVoiceID: usesBookAudioEdition ? naturalVoices.first(where: { $0.id == voiceID })?.editionVoiceID : nil)
+                editionVoiceID: usesBookAudioEdition ? naturalVoices.first(where: { $0.id == voiceID })?.editionVoiceID : nil,
+                sourceFingerprint: content.fingerprint)
             naturalPlayer.voiceID = voiceID; naturalPlayer.layer = content.layer
         }
         // Synthesize at one stable baseline. AVAudioUnitTimePitch applies the
@@ -686,19 +687,26 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             editionSourceText: usesBookAudioEdition ? upcoming.source : nil,
             targetLanguage: upcoming.layer == "original" ? nil : session.translationSettings.targetLanguage.rawValue,
             editionModel: usesBookAudioEdition ? naturalVoices.first(where: { $0.id == voiceID })?.model : nil,
-            editionVoiceID: usesBookAudioEdition ? naturalVoices.first(where: { $0.id == voiceID })?.editionVoiceID : nil), layer: upcoming.layer)
+            editionVoiceID: usesBookAudioEdition ? naturalVoices.first(where: { $0.id == voiceID })?.editionVoiceID : nil,
+            sourceFingerprint: upcoming.fingerprint), layer: upcoming.layer)
     }
     /// Resolve only the next source window from the current local book. The
     /// player asks again after measuring the actual downloaded audio duration.
     private func naturalEditionSuccessor(after previous: NaturalNarrationSelection, end: Int, layer: String) -> (selection: NaturalNarrationSelection, layer: String)? {
-        guard usesBookAudioEdition, playing, !paused, let session, let identity = session.book.cloud,
+        guard playing, !paused, let session, let identity = session.book.cloud,
               identity == naturalIdentity, identity == previous.identity,
               let index = passages.firstIndex(where: { ref in
                   let chapter = session.book.chapters[ref.chapter]
                   return chapter.id == previous.chapterID && chapter.passages[ref.passage].id == previous.passageID
               }), let current = makeContent(at: index), current.layer == layer,
-              current.source == previous.editionSourceText, current.text == previous.expectedText,
               end > previous.sourceRange.location, end <= current.text.utf16.count else { return nil }
+        let edition = usesBookAudioEdition
+        if edition {
+            guard current.source == previous.editionSourceText, current.text == previous.expectedText else { return nil }
+        } else {
+            guard Self.naturalSelectionMatches(previous, identity: identity, content: current, layer: layer, end: end,
+                targetLanguage: current.layer == "original" ? nil : session.translationSettings.targetLanguage.rawValue) else { return nil }
+        }
         let upcoming: ReaderSpeechContent, start: Int
         if let offset = Self.naturalContinuation(in: current.text, after: end) { upcoming = current; start = offset }
         else {
@@ -710,11 +718,24 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             guard let candidate, let first = candidate.sentences.first else { return nil }
             upcoming = candidate; start = first.location
         }
+        let nextEnd = edition ? upcoming.text.utf16.count : Self.naturalWindowEnd(upcoming.text, start: start)
+        guard nextEnd > start else { return nil }
         return (NaturalNarrationSelection(identity: identity, chapterID: upcoming.chapterID, passageID: upcoming.passageID,
-            sourceRange: NSRange(location: start, length: upcoming.text.utf16.count - start), expectedText: upcoming.text,
-            nativePlainText: session.book.rendersMarkdown && upcoming.layer == "original", editionSourceText: upcoming.source,
+            sourceRange: NSRange(location: start, length: nextEnd - start),
+            expectedText: edition ? upcoming.text : (upcoming.text as NSString).substring(with: NSRange(location: start, length: nextEnd - start)),
+            nativePlainText: session.book.rendersMarkdown && upcoming.layer == "original", editionSourceText: edition ? upcoming.source : nil,
             targetLanguage: upcoming.layer == "original" ? nil : session.translationSettings.targetLanguage.rawValue,
-            editionModel: previous.editionModel, editionVoiceID: previous.editionVoiceID), upcoming.layer)
+            editionModel: previous.editionModel, editionVoiceID: previous.editionVoiceID,
+            sourceFingerprint: upcoming.fingerprint), upcoming.layer)
+    }
+    static func naturalSelectionMatches(_ previous: NaturalNarrationSelection, identity: CloudBookIdentity,
+                                        content: ReaderSpeechContent, layer: String, end: Int, targetLanguage: String?) -> Bool {
+        let range = previous.sourceRange, length = content.text.utf16.count
+        guard previous.identity == identity, previous.chapterID == content.chapterID, previous.passageID == content.passageID,
+              content.layer == layer, previous.editionSourceText == nil, previous.sourceFingerprint == content.fingerprint,
+              range.location >= 0, range.location <= length, range.length > 0, range.length <= length - range.location,
+              NSMaxRange(range) == end, previous.targetLanguage == targetLanguage else { return false }
+        return (content.text as NSString).substring(with: range) == previous.expectedText
     }
     static var systemAudioGeneration: UInt { ReaderSpeechAudioOwnership.generation(AVAudioSession.sharedInstance()) }
     static func audioGeneration(for session: any ReaderSpeechAudioSession) -> UInt { ReaderSpeechAudioOwnership.generation(session) }
