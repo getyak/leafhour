@@ -1194,7 +1194,7 @@
       },
       {
         "file": "server/audio-service.mjs",
-        "sha256": "8ec8fffb3c5fb62896bd4d19597760526bec5d01ea8501d0d87e04c4a7fb1385"
+        "sha256": "7912b102ef26c8c74f5fb744df845d45a010f6278997dd6c09818c776fb683d8"
       },
       {
         "file": "server/audio-store.mjs",
@@ -1705,7 +1705,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "5af66b058cebd30eb0c904f0e6610476055c9ed7f31230bdc090b149728fed1a"
+    "inputDigest": "e4262ad05e8b1fe2e9db5b1af7529f67e64dd92b703e51c3dd23fa3a6ceb473e"
   },
   "locales": [
     "en",
@@ -287946,10 +287946,10 @@
       }
     },
     {
-      "id": "candidate:server/audio-service.mjs:15:489",
+      "id": "candidate:server/audio-service.mjs:15:502",
       "file": "server/audio-service.mjs",
       "line": 15,
-      "column": 489,
+      "column": 502,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "上次准备声音已中断，请明确重新开始。",
