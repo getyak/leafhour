@@ -163,13 +163,15 @@ test('a bad downloaded checksum is never played',async t=>{
  assert.ok(f.calls.some(c=>c.url===base+'/e/clips/bad'));assert.equal(f.counts.play,0);
 });
 
-test('explicit voice selection retains legacy narration and choosing the standard voice returns to the saved edition',async t=>{
- const {f}=await editionFixture(t,{continuation:null});f.$('open-voice-settings').click();await flush();
+for(const voice of ['Puck','natural-qwen'])test('explicit '+voice+' selection retains source narration and choosing the standard voice returns to the saved edition',async t=>{
+ const {f}=await editionFixture(t,{continuation:null,request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:true,bookAudio:{available:true},voices:[{id:'Puck',label:'Puck'},{id:'natural-qwen',label:'自然朗读 · Qwen',provider:'qwen',languages:['en','zh','ja']}] }):undefined});f.$('open-voice-settings').click();await flush();
  const narrator=f.$('audio-dialog').querySelector('select');assert.equal(narrator.value,'book-standard');
- narrator.value='Puck';narrator.onchange();f.$('audio-dialog').close();f.$('listen-chapter').click();await flush();
+ narrator.value=voice;narrator.onchange();f.$('audio-dialog').close();f.$('listen-chapter').click();await flush();
  assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,0);assert.equal(f.calls.filter(c=>c.url.endsWith('/sessions')).length,1);
+ assert.equal(JSON.parse(f.calls.find(c=>c.url.endsWith('/sessions')).options.body).voice,voice);
  f.$('open-voice-settings').click();await flush();const standard=f.$('audio-dialog').querySelector('select');standard.value='book-standard';standard.onchange();f.$('audio-dialog').close();f.$('listen-chapter').click();await flush();
  assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,1);assert.equal(f.media.paused,false);
+ assert.equal(f.storage.has('leafhour-source-narration-voice-v1|owner-a'),false);
 });
 
 for(const field of ['sha256','bytes','mimeType'])test('a ready manifest without '+field+' is rejected before downloading',async t=>{

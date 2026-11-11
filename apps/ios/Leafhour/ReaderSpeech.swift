@@ -137,6 +137,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
     var message: String?
+    /// Render only recognized service errors; keep the original receipt observable.
+    var displayMessage: String? { message.map { NarrationErrorPresentation.text($0) } }
     @ObservationIgnored private let synthesizer: any ReaderSpeechSynthesizing
     @ObservationIgnored private let audioSession: any ReaderSpeechAudioSession
     @ObservationIgnored private let audioOwnershipID = UUID()

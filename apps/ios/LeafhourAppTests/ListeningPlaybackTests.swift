@@ -1,9 +1,60 @@
 import AVFAudio
 import LeafhourCore
+import Observation
 import XCTest
 @testable import Leafhour
 
 @MainActor final class ListeningPlaybackTests: XCTestCase {
+    func testErrorPresentationChangesLanguageWithoutMutatingTheReceiptOrPausedPosition() async throws {
+        let previous = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
+        defer {
+            if let previous { UserDefaults.standard.set(previous, forKey: InterfaceLanguage.preferenceKey) }
+            else { UserDefaults.standard.removeObject(forKey: InterfaceLanguage.preferenceKey) }
+        }
+        let (model, book, root) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        await model.open(book)
+        let session = try XCTUnwrap(model.reader), synth = RetainedListeningSynthesizer()
+        session.state.preferences.viewMode = .source
+        let speech = ReaderSpeech(synthesizer: synth, audioSession: RetainedListeningAudioSession())
+        speech.start(session)
+        defer { speech.stop() }
+        let utterance = try XCTUnwrap(synth.spoken.last)
+        let spokenWord = (utterance.speechString as NSString).range(of: "listening")
+        XCTAssertNotEqual(spokenWord.location, NSNotFound)
+        let advanced = expectation(description: "The current utterance reports an actual nonzero word offset")
+        withObservationTracking { _ = speech.spokenWordRange } onChange: { advanced.fulfill() }
+        speech.speechSynthesizer(AVSpeechSynthesizer(), willSpeakRangeOfSpeechString: spokenWord, utterance: utterance)
+        await fulfillment(of: [advanced], timeout: 1)
+        XCTAssertEqual(speech.spokenWordRange, spokenWord)
+        speech.pause(); speech.speed = 1.25
+        let savedPosition = try XCTUnwrap(session.state.listeningPosition), offset = speech.displayOffset
+        let text = speech.text, voice = speech.voiceID, calls = synth.spoken.count
+        XCTAssertGreaterThan(offset, 0)
+        XCTAssertEqual(savedPosition.utf16Offset, offset)
+        speech.message = "MiniMax 连接失败或超时。"
+        for (language, expected) in [("en", "MiniMax could not connect or timed out."), ("ja", "MiniMax に接続できないか、タイムアウトしました。"), ("zh-Hans", "MiniMax 连接失败或超时。") ] {
+            InterfaceLanguage.saveSelection(language)
+            XCTAssertEqual(speech.displayMessage, expected)
+            XCTAssertEqual(speech.message, "MiniMax 连接失败或超时。")
+        }
+        let observed = expectation(description: "Changing the raw error invalidates its displayed presentation")
+        withObservationTracking { _ = speech.displayMessage } onChange: { observed.fulfill() }
+        let literal = "My source {0} · MiniMax 连接失败或超时。\n100% {1}"
+        speech.message = literal
+        await fulfillment(of: [observed], timeout: 1)
+        XCTAssertEqual(speech.displayMessage, literal)
+        XCTAssertEqual(speech.message, literal)
+        XCTAssertEqual(session.state.listeningPosition, savedPosition)
+        XCTAssertEqual(speech.displayOffset, offset)
+        XCTAssertEqual(speech.text, text)
+        XCTAssertEqual(speech.voiceID, voice)
+        XCTAssertEqual(speech.speed, 1.25)
+        XCTAssertEqual(synth.spoken.count, calls, "Rendering a failure cannot request audio or restart a paused player")
+        XCTAssertTrue(speech.paused)
+        XCTAssertFalse(speech.playing)
+    }
+
     func testLateVerificationFailureStopsAudioAfterReaderHasGoneAway() async throws {
         let (model, book, root) = try await fixture()
         defer { try? FileManager.default.removeItem(at: root) }

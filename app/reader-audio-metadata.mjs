@@ -8,8 +8,22 @@ export function readAudioMetadata({readerFetch,readerStorageKey,readerSession,st
   let prefs={narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true};
   try{prefs={...prefs,...JSON.parse(storage.getItem(readerStorageKey('marginalia-audio-preferences-v1'))||'{}')};}catch{}
   let error=false;if(!readerSession||readerSession.user)try{prefs={...prefs,...await get('preferences')};}catch{check();error=true;}
-  check();return {capabilities,prefs,error};
+  check();return {capabilities,prefs,error,sourceVoice:readSourceNarrationVoice({ownerId:readerSession?.user?.id,storage})};
  })().catch(error=>{check();return {capabilities:{speechAvailable:false,dialogueAvailable:false,local:true,voices:[]},prefs:{narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true},error:true,capabilitiesFailed:true};});
+}
+
+// Explicit source narration is account-local and never part of role preferences.
+const sourceVoiceNames={'natural-qwen':'Qwen','natural-minimax':'MiniMax'};
+export function sourceNarrationPreferenceKey(ownerId){return ownerId?'leafhour-source-narration-voice-v1|'+ownerId:null;}
+export function sourceNarrationVoiceName(id){return Object.hasOwn(sourceVoiceNames,id)?sourceVoiceNames[id]:undefined;}
+export function readSourceNarrationVoice({ownerId,storage}){
+ const key=sourceNarrationPreferenceKey(ownerId);if(!key)return null;
+ try{const id=storage.getItem(key);return sourceNarrationVoiceName(id)?id:null;}catch{return null;}
+}
+export function sourceNarrationVoices({capabilities,book,input}){
+ const original=String(book.sourceLanguage||'en').toLowerCase().split(/[-_]/)[0];
+ const languages=(input.parts?.length?input.parts:[input]).map(part=>(part.language||input.language||'en')==='en'?original:'zh');
+ return (capabilities?.voices||[]).filter(voice=>sourceNarrationVoiceName(voice.id)&&Array.isArray(voice.languages)&&languages.every(language=>voice.languages.includes(language)));
 }
 
 // Only exact built-in server identity/text pairs are UI. Customized capability
