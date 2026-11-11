@@ -106,8 +106,8 @@ test('Eleven errors stay sanitized and truncated streams never become ready audi
  await assert.rejects(createElevenLabsStreamingProvider({env,WebSocketClass:CutSocket}).synthesizeTurn({text:'Read',voiceId:'public-voice'}),{code:'provider_unavailable'});
 });
 test('Gemini routes remain delegated and natural voice cannot be cast into legacy provider',async()=>{
- let input;const legacy={available:true,model:'legacy',synthesize:async x=>{input=x;return {bytes:pcmWav(),mimeType:'audio/wav'};}};
- const provider=createNaturalSpeechProvider({env:{},geminiProvider:legacy});const result=await provider.synthesize({turns:[{voice:'Sulafat',text:'Read'}]});assert.equal(input.turns[0].voice,'Sulafat');assert.equal(result.provider,'gemini');assert.equal(result.model,'legacy');
+ let input;const legacy={available:true,model:'legacy',cacheFingerprint:'legacy-mp3-format',synthesize:async x=>{input=x;return {bytes:pcmWav(),mimeType:'audio/wav'};}};
+ const provider=createNaturalSpeechProvider({env:{},geminiProvider:legacy});const result=await provider.synthesize({turns:[{voice:'Sulafat',text:'Read'}]});assert.equal(input.turns[0].voice,'Sulafat');assert.equal(result.provider,'gemini');assert.equal(result.model,'legacy');assert.equal(provider.cacheFingerprint,'legacy-mp3-format');
 });
 test('natural responses reject a non-audio body rather than publishing a valid digest for invalid audio',async()=>{
  let calls=0;const provider=createNaturalSpeechProvider({env,fetcher:async()=>++calls===1?Response.json({output:{audio:{url:'https://fixture.oss-cn-beijing.aliyuncs.com/audio.wav'}}}):new Response('provider error body')});

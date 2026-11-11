@@ -1173,12 +1173,16 @@
         "sha256": "09c0408c5e20287aa502a0807dcd36fbc0e746fa298b0a13eab8cfb24b6bc5a2"
       },
       {
+        "file": "server/audio-encoding.mjs",
+        "sha256": "f3a612df0ad9927323f7ef2c5302b3e5d58b68c3a38812b0e6450b9490e71e26"
+      },
+      {
         "file": "server/audio-estimate.mjs",
         "sha256": "9111c0044c6cbb57ef11ffde04bf8e11d1e92aea2afed7e3923fd14e103b298c"
       },
       {
         "file": "server/audio-provider.mjs",
-        "sha256": "03906cc1ab86aefaf2e49a2f70a703616ed2acb6b6aa898a52884ec55305cb94"
+        "sha256": "8c908244288c4314a1e0b0ffa9657cc693ccfa7dbdb186a10aee730c9c7873eb"
       },
       {
         "file": "server/audio-routes.mjs",
@@ -1190,7 +1194,7 @@
       },
       {
         "file": "server/audio-service.mjs",
-        "sha256": "f13ae4002f549c047296c25171a6f87cd31e20ef0dd71ba8843ce978f03489a7"
+        "sha256": "8ec8fffb3c5fb62896bd4d19597760526bec5d01ea8501d0d87e04c4a7fb1385"
       },
       {
         "file": "server/audio-store.mjs",
@@ -1506,7 +1510,7 @@
       },
       {
         "file": "server/natural-speech-provider.mjs",
-        "sha256": "03aac20ac377fc50a5f6f03d83b53384cd82fe02e32b8cc3fa9a86bebbddc9af"
+        "sha256": "672e132fa799e18ab4b99c8f30fdd0776f9b38d9ae6da5331fafc6d23f5f8a0c"
       },
       {
         "file": "server/observability.mjs",
@@ -1701,7 +1705,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "8f4df0c20657740cad004c5e891b104e447bd8b8394f097067fc3890505bc8a5"
+    "inputDigest": "95158a1fe2f78d1f60d7272922915db3ddf5627845eeb06388f6d663bbfe057f"
   },
   "locales": [
     "en",
@@ -288124,9 +288128,29 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:6:35",
+      "id": "candidate:server/audio-encoding.mjs:7:30",
+      "file": "server/audio-encoding.mjs",
+      "line": 7,
+      "column": 30,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "声音格式无效，没有开始播放。",
+      "sha256": "dc05216bf1442de6c33af9bd116b059ab6768be9c776eab4e1515a98e89c5776",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/audio-provider.mjs:7:35",
       "file": "server/audio-provider.mjs",
-      "line": 6,
+      "line": 7,
       "column": 35,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288144,9 +288168,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:22:28",
+      "id": "candidate:server/audio-provider.mjs:11:28",
       "file": "server/audio-provider.mjs",
-      "line": 22,
+      "line": 11,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288164,9 +288188,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:23:355",
+      "id": "candidate:server/audio-provider.mjs:12:355",
       "file": "server/audio-provider.mjs",
-      "line": 23,
+      "line": 12,
       "column": 355,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288184,9 +288208,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:24:88",
+      "id": "candidate:server/audio-provider.mjs:13:88",
       "file": "server/audio-provider.mjs",
-      "line": 24,
+      "line": 13,
       "column": 88,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288204,9 +288228,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:31:65",
+      "id": "candidate:server/audio-provider.mjs:20:65",
       "file": "server/audio-provider.mjs",
-      "line": 31,
+      "line": 20,
       "column": 65,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288224,9 +288248,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:34:34",
+      "id": "candidate:server/audio-provider.mjs:23:34",
       "file": "server/audio-provider.mjs",
-      "line": 34,
+      "line": 23,
       "column": 34,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288244,9 +288268,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:34:80",
+      "id": "candidate:server/audio-provider.mjs:23:80",
       "file": "server/audio-provider.mjs",
-      "line": 34,
+      "line": 23,
       "column": 80,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288264,9 +288288,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:34:137",
+      "id": "candidate:server/audio-provider.mjs:23:137",
       "file": "server/audio-provider.mjs",
-      "line": 34,
+      "line": 23,
       "column": 137,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288284,9 +288308,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:34:194",
+      "id": "candidate:server/audio-provider.mjs:23:194",
       "file": "server/audio-provider.mjs",
-      "line": 34,
+      "line": 23,
       "column": 194,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288304,9 +288328,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:34:222",
+      "id": "candidate:server/audio-provider.mjs:23:222",
       "file": "server/audio-provider.mjs",
-      "line": 34,
+      "line": 23,
       "column": 222,
       "kind": "js-cjk-literal",
       "property": null,
@@ -288324,9 +288348,9 @@
       }
     },
     {
-      "id": "candidate:server/audio-provider.mjs:40:116",
+      "id": "candidate:server/audio-provider.mjs:29:116",
       "file": "server/audio-provider.mjs",
-      "line": 40,
+      "line": 29,
       "column": 116,
       "kind": "js-cjk-literal",
       "property": null,
@@ -348409,9 +348433,33 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "server/audio-encoding.mjs",
+      "line": 28,
+      "expression": "i",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-encoding.mjs",
+      "line": 33,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/audio-encoding.mjs",
+      "line": 33,
+      "expression": "1",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "server/audio-provider.mjs",
-      "line": 25,
+      "line": 14,
       "expression": "'speaker_'+(i+1)",
       "fragments": [
         "speaker_"
@@ -348421,7 +348469,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-provider.mjs",
-      "line": 27,
+      "line": 16,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -348429,7 +348477,7 @@
     {
       "kind": "computed-member",
       "file": "server/audio-provider.mjs",
-      "line": 37,
+      "line": 26,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -363658,11 +363706,11 @@
     "duplicateKeys": 0,
     "reviewedItems": 45,
     "unreviewedItems": 2480,
-    "candidates": 7834,
-    "candidatesUnreviewed": 7833,
+    "candidates": 7835,
+    "candidatesUnreviewed": 7834,
     "candidatesProtected": 144,
     "itemsProtected": 11,
-    "dynamicConsumers": 4688,
+    "dynamicConsumers": 4691,
     "consumerReferences": 2202,
     "keysWithoutStaticConsumers": 1361,
     "reviewedLocaleValues": 251,

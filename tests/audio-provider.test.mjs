@@ -2,11 +2,11 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createSpeechProvider} from '../server/audio-provider.mjs';import {createDialogueGenerator} from '../server/dialogue-generator.mjs';
 import {pcmWav,geminiSpeechResponse} from './audio-fixture.mjs';
 const env={GEMINI_API_KEY:'google-speech-secret',DEEPSEEK_API_KEY:'text-secret',OPENROUTER_API_KEY:'old-router-secret'},turns=[{text:'这一句。',voice:'Sulafat',instructions:'平静自然'}];
-test('speech uses Google official authentication and verbatim metadata, returning playable WAV',async()=>{
+test('speech uses Google official authentication and verbatim metadata, returning compact playable MP3',async()=>{
  let payload;const bytes=pcmWav(),provider=createSpeechProvider({env:{...env,READER_SPEECH_MODEL:'google/gemini-3.8-flash-tts'},fetcher:async(url,o)=>{
   assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/interactions');assert.equal(o.headers['x-goog-api-key'],env.GEMINI_API_KEY);assert.equal(o.headers.Authorization,undefined);assert.equal(o.redirect,'error');payload=JSON.parse(o.body);return Response.json(geminiSpeechResponse(bytes));
  }});
- const result=await provider.synthesize({turns});assert.equal(provider.available,true);assert.equal(result.mimeType,'audio/wav');assert.deepEqual(result.bytes,bytes);assert.equal(result.generationId,'gemini-generation');assert.equal(payload.model,'gemini-3.8-flash-tts');assert.equal(payload.store,false);assert.equal(payload.response_format.mime_type,'audio/wav');assert.ok(payload.generation_config.max_output_tokens<=2000);
+ const result=await provider.synthesize({turns});assert.equal(provider.available,true);assert.equal(result.mimeType,'audio/mpeg');assert.equal(result.bytes[0],0xff);assert.equal(result.bytes[1]&0xe0,0xe0);assert.match(provider.cacheFingerprint,/mp3-24000-mono-64kbps-v1/);assert.equal(result.generationId,'gemini-generation');assert.equal(payload.model,'gemini-3.8-flash-tts');assert.equal(payload.store,false);assert.equal(payload.response_format.mime_type,'audio/wav');assert.ok(payload.generation_config.max_output_tokens<=2000);
  assert.deepEqual(payload.input[0].content,[{type:'text',text:'这一句。',annotations:[{type:'speech_metadata',style:'平静自然'}]}]);assert.deepEqual(payload.generation_config.speech_config,[{voice:'Sulafat'}]);assert.doesNotMatch(JSON.stringify(payload),/secret/);
 });
 test('two voices retain speaker attribution and exact text without spoken speaker prefixes',async()=>{
@@ -35,5 +35,5 @@ test('cancelled, oversized and invalid speech cannot publish audio or start extr
 test('dialogue generator uses DeepSeek with bounded source JSON and propagates cancellation',async()=>{let payload;const generate=createDialogueGenerator({env,fetcher:async(url,o)=>{assert.equal(url,'https://api.deepseek.com/chat/completions');payload=JSON.parse(o.body);return Response.json({choices:[{message:{content:JSON.stringify({turns:[]})}}]});}});assert.deepEqual(await generate({bookId:'b',contentVersion:'v',passages:[{id:'p',original:'Read.'}]}),{turns:[]});assert.equal(payload.model,'deepseek-flash');assert.deepEqual(payload.thinking,{type:'disabled'});assert.ok(payload.max_tokens<=5000);assert.match(payload.messages[1].content,/Read/);});
 
 test('a longer valid WAV response stays within bounds and decodes without a parser stack failure',async()=>{
- const bytes=pcmWav(96000),provider=createSpeechProvider({env,fetcher:async()=>Response.json(geminiSpeechResponse(bytes))});assert.deepEqual((await provider.synthesize({turns})).bytes,bytes);
+ const bytes=pcmWav(96000),provider=createSpeechProvider({env,fetcher:async()=>Response.json(geminiSpeechResponse(bytes))});const result=await provider.synthesize({turns});assert.equal(result.mimeType,'audio/mpeg');assert.ok(result.bytes.length<bytes.length/4);
 });

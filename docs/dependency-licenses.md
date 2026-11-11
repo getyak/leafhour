@@ -75,3 +75,7 @@ The runtime integration pins `@sentry/node`10.77.1 and its MIT-licensed SDK fami
 ## Format-aware Markdown import
 
 The web importer pins the BSD-2-Clause CommonMark JavaScript reference parser 0.31.2. Its locked dependencies entities 3.0.1, mdurl 1.0.1 and minimist 1.2.8 use already-reviewed BSD/MIT expressions. Import reads the syntax tree and source positions; it does not render or execute source HTML. The 821-record inventory includes the four added packages and preserves their upstream integrity metadata and notices in installed packages.
+
+## Gemini narration encoding (GET-486)
+
+`@breezystack/lamejs` 1.2.7 is pinned with its npm integrity in the lockfile and declares the exact expression `LGPL-3.0`. Leafhour loads its unmodified JavaScript encoder as a separate server ESM dependency to encode Gemini PCM into mono 24 kHz, 64 kbps MP3. There is no new native executable or browser bundle. LAME attribution: [LAME project](https://lame.sourceforge.net/); package source: [shijinyu/lamejs](https://github.com/shijinyu/lamejs). The installed package's `LICENSE` contains LAME's attribution and linking guidance rather than the complete LGPL text; retain that notice and provide the [LGPLv3 terms](https://www.gnu.org/licenses/lgpl-3.0.html) and corresponding encoder source when redistributing the dependency. This inspection records the package and its source route, without treating its metadata as a legal ruling. Leafhour's source export still excludes `node_modules`.
