@@ -151,13 +151,26 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
    const next=rows[at],continuation=next?{chapterId:next.chapterId,passageId:next.passageId,start:next.start}:windows.at(-1)?.job?.continuation||null;
    return {editionId:clip.editionId,variant:input.variant,targetLanguage:input.variant==='original'?null:input.targetLanguage,clip:resumeAnchor(clip),clipIds:selected,seconds:Math.max(0,Math.min(Number.isFinite(seconds)?seconds:0,clip.durationSeconds)),continuation};
   },
+  // True preserves this media intent; it does not promise successful preparation.
   async resume(){
-   if(disposed)return;desired=true;generation++;
+   if(disposed||!current())return false;desired=true;const version=++generation;
    for(const window of windows){
-    if(window.cancelled){try{await window.cancellation;}catch(error){desired=false;onError(error);return;}window.cancelled=false;window.key=uuid()+'-'+ ++sequence;if(retryDelay(window)>0){window.resumePending=true;schedule(window);}else await prepareWindow(window);}
+    if(!live()||version!==generation)return false;
+    if(window.cancelled){
+     try{await window.cancellation;}catch(error){
+      if(!live()||version!==generation)return false;
+      desired=false;onError(error);
+      // Stop cloud work while keeping already downloaded audio usable.
+      return !disposed&&current()&&version===generation;
+     }
+     // Cancellation may finish after pause, disposal, an owner change or a newer resume.
+     if(!live()||version!==generation)return false;
+     window.cancelled=false;window.key=uuid()+'-'+ ++sequence;if(retryDelay(window)>0){window.resumePending=true;schedule(window);}else await prepareWindow(window);
+    }
     else if(window.failed){if(window.job)await refresh(window);else await prepareWindow(window);}else schedule(window);
    }
-   publish();void pump();
+   if(!live()||version!==generation)return false;
+   publish();void pump();return true;
   },
   update(index,seconds,duration,speed=1){position={index,seconds:Number.isFinite(seconds)?Math.max(0,seconds):0,duration,speed:Number.isFinite(speed)&&speed>0?speed:1};evictBlobs();if(live())void pump();},
   getBlob,pause,

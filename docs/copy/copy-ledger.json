@@ -35356,6 +35356,934 @@
         "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
       },
       "supersedesSha256": "7d1097ff6b094340383fc261f916d42ecacc51a77170b3b6c50ce72cae91a770"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "0cff883b3a5490101471105f8973a2924bdb0f54e99d69ad252e3f48e343c38b",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "08cee2918425b3d9e28995038979f900f093b9221d11824a15d880f8e873cf10"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "98f5da3577ebffad396a79631ce7c47382080431ecfc2c08457e7e29f444e32e"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "9ace80bab5f4e8a282e2ee451d77888028cfc9340f8f54f42b21662cdee625dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "ed9c8a272cf2ea527a7168e75c77024dbb6b4fe1e79b4eab0d8574fc7eb104ce"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "aa8009e03d6af1d335db32aeb416626041749f70fddb311a76bfed54df7bcc71"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "dcb643b8b904678b62241386ebc68f79fc5d74fb7e07b613cfa579ae79d22e85",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "ef9ad69b4cc56daff07d08da845b94ea92f6e4ff318e45560ed0beb900b1da3f"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "3c0e8af8c95bc1ce9bc06c2be2fd0f8bde41c3498c261d5326241a68b0b91c3f"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "91ac49be7647d0d6c2ef07d4f375e541345451177b080a7192bae58ce13aba2a",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "25bc9c3a10960db0fbade1a3d11884b8b0a82aeea70d7df4770f67e11bc53861"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The independent upload opt-in and first-chapter scope remain unchanged; a playback pause or resume never enables this setting.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "859e7825078722334715dadec577fca48a67e9ca23b6539a23d6bca357943db0"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "ae2e37491733c8c13b00bdd9f87efb23a62d14842e41558163c6df2e30e62ddb",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "342598e3ad4d318c981c02da2b6a74f864b12af440b48048b55d7025631d546b"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "07f1796f305c18f847a7714f296b1c71e6f61c996f7bfe1e3466992050a9cbe5"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "29362c5886ee96fe7c7c93533aaf97fec74fc1e07f70c89f903226eeb3918b30",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "f865c15ff8f55d9334d65d72c2642e62bc9ce461f870501d4356efff5c1d1c04"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "44bf41c811b6d8deb22dc0f3d2ef4069c35aa3b0755296e30c0fd3605873986d"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5f2114af16e17f896c810237368055364f2befcc13c1cbf6ef9dcdbeb0bd0739",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 6,
+        "recordSha256": "04d3d2bda1c53fc27abd8354cf75984ada4e025a0e24fa2e0c5b6b4a9988b640"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "195124503880d404313d75cc3196acfc06b2230878756aa1528e589eb5036612"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bee3b692cf3f1c92d877c0b23f1dd1385b43e4989df229099dedac5f4b54d8a4",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 7,
+        "recordSha256": "18b33ed84288ef1f1855d03f07b3926228d229c17ee83006f5d9dbe747cb3b0a"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The existing first-chapter service disclosure and nonblocking reading/import behavior remain accurate; cancellation recovery does not expand upload consent.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "03faaa81fcec6334e8eb76137a75f18358c36e3ff09f50a5c9704e106104ab4e"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "db46695ca9d88da8af321941428dd622bf56635487252522030da06c34541e77",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 8,
+        "recordSha256": "a5e8af044229f6caa164d29dbcb4f035399f6e09da1862e318e6e58cb2d14442"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "5dbe29a46f24ba2e7a287fb8404ef7dc586993e1c2b1fd6e88d1b19cc8e7df6b"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "1d204cbfd88b6d94058e443d3e858bfe8cab79481a6646eb2d793211b6e0a6df",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 9,
+        "recordSha256": "8bde70f9aa6ef629b36a0e15fac955b736260152c8a1b2e5ac0df0eb76b6b107"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "89ec0848271e97a0d0e3858d96d627682c7661508148b94da213ff580c4eef42"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "6dddd63923248fd39d1545cc37f21e1c5527bcf2d2f95ad4fe8813fe949b1d31",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 10,
+        "recordSha256": "ccc66dc900967db8b705f358756364f7255e62b2ecd0767ab2271b82a3ffd9c5"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "fb590326c623cee3946121b1814f2747232d5c14cf3c844751cfe98ce7c2f47c"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "2ade64c48f8c4b2469f348ebe58b67f00ccd277e13cc2584d1ec765d3685630a",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 11,
+        "recordSha256": "e503e1c7fe67cd34e0b48ef0ff8cbd22088a39da6b42cc855ff3429914325a31"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "Queued continuation remains conditional on the current listening intent; the latest pause invalidates old awaited resume work without bypassing retry deadlines.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "c661ff5c93b6bd2995b2d971b251d1054009b43a9335fca4b7e9d5227e4fb551"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "3b67da1cd16e7da388a5a8bb5e0ac1ec29739ff22169812aa0eb60595940c8a2",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 12,
+        "recordSha256": "e8f41455a07d43940d5cf0ded2d9112c77e8c9d1144d59801ab20c615d062e4a"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "f90c10b79a135294b3642bacb93db1f18e1485f5026530b5494405e700f1863d"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "72bb2911e456c6a06c5cee7399c3a9ca85e81508bc2ca05e6d50d42bf7cb28dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 13,
+        "recordSha256": "f592351256f23788c484123d6550d1efff2d7cbfb375cb75a3bac263d843e0a5"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "44bfa86d37a24c68960bfd336a91e2cf26f6a1c5ace12a83bf8a80b119fe4be9"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "e9532f60eb5b935e252e3f3124580d7c51939701835b07d1978fa5be9320a7e0",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 14,
+        "recordSha256": "07d919abc0f6a2e1e549d7df7889da5d4659a42b8f606cf7633afdfcda206267"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "6b02a44d7b641d2f82b337b8ff3705f3270cfe50f84415b23cc369016dbba93e"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "64e6a291768b2500c633f8127f825ef86ab5cc8fe90ae9c5f83602c3ddff2723",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-202-paused-resume/copy-decisions.json",
+        "index": 15,
+        "recordSha256": "56668a9ea39ac301e9425904aaf6768c4f3de839768ecdd4ee7d7fb596d80049"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7bd540b3c138b9b54862da00978400d73b4f546568efc85baf47114478792077"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The later-preparation failure leaves verified downloaded clips usable through a current explicit resume, including offline cancellation failure, while stale resumes remain silent and cannot prepare more audio.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "894ab40238ac9a73ea24492ce12f7c384e00fe3f001c713d66bda5d4cd255389"
     }
   ]
 }
