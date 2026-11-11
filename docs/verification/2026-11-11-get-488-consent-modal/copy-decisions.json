@@ -1,0 +1,250 @@
+[
+  {
+    "key": "sc.mod",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
+    "after": "The AI receives your question, reading position and relevant conversation history. Your private notes are not read automatically.",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+    "inspectedFiles": [
+      "app/library-chat.mjs",
+      "app/reader-chat-workspace.mjs",
+      "app/account-privacy.mjs"
+    ],
+    "contextChange": {
+      "predecessorSha256": "8f173d45b3e7d506b5f0c0737c83494656a72032be8650778f5d2d16e6e83f2f",
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd",
+          "afterSha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+        }
+      ]
+    },
+    "scope": "Six exact unchanged-value source-context renewals only; all predecessors and sixty historical unknown decisions retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+  },
+  {
+    "key": "sc.mod",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。",
+    "after": "AI 会收到你的问题、当前阅读位置和相关对话。不会自动读取私人笔记。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+    "inspectedFiles": [
+      "app/library-chat.mjs",
+      "app/reader-chat-workspace.mjs",
+      "app/account-privacy.mjs"
+    ],
+    "contextChange": {
+      "predecessorSha256": "838fb2b6910949e8dd62851de8a6a6a217de6f425593989bcaa2795705aa69d7",
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd",
+          "afterSha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+        }
+      ]
+    },
+    "scope": "Six exact unchanged-value source-context renewals only; all predecessors and sixty historical unknown decisions retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+  },
+  {
+    "key": "sc.mod",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。",
+    "after": "AI 會收到你的問題、當前閱讀位置和相關對話。不會自動讀取私人筆記。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+    "inspectedFiles": [
+      "app/library-chat.mjs",
+      "app/reader-chat-workspace.mjs",
+      "app/account-privacy.mjs"
+    ],
+    "contextChange": {
+      "predecessorSha256": "2d1f7a58be2a994786547ddf5d3c481e93d2c3c3d9777b0f219a56216def9ea3",
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd",
+          "afterSha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+        }
+      ]
+    },
+    "scope": "Six exact unchanged-value source-context renewals only; all predecessors and sixty historical unknown decisions retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+  },
+  {
+    "key": "sc.mod",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。",
+    "after": "質問、読書位置、関連する会話をAIに送ります。個人メモを自動で読み取ることはありません。",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "Reading chat → More → Settings → Data scope",
+    "trigger": "Reader explicitly opens the data-scope explanation",
+    "classifications": [
+      "A",
+      "B"
+    ],
+    "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+    "inspectedFiles": [
+      "app/library-chat.mjs",
+      "app/reader-chat-workspace.mjs",
+      "app/account-privacy.mjs"
+    ],
+    "contextChange": {
+      "predecessorSha256": "6fcda8bee90842bee1a4919af1a71a500a0edf864a8d9dc6759393325e6243ab",
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 98,
+          "column": 33
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd",
+          "afterSha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+        }
+      ]
+    },
+    "scope": "Six exact unchanged-value source-context renewals only; all predecessors and sixty historical unknown decisions retained.",
+    "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+  },
+  {
+    "key": "chat.settings",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "読書とサポートの設定",
+    "after": "読書とサポートの設定",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library conversation settings and assistant attribution",
+    "trigger": "open conversation settings or read an assistant reply",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+    "inspectedFiles": [
+      "app/library-chat.mjs",
+      "app/reader-chat-workspace.mjs",
+      "app/account-privacy.mjs"
+    ],
+    "contextChange": {
+      "predecessorSha256": "665c74d89a2f2122fe65e2d1dfdfb66abc01e18bcd8c9f9aa2bab4b3fd076048",
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 88,
+          "column": 90
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd",
+          "afterSha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+        }
+      ]
+    },
+    "scope": "Six exact unchanged-value source-context renewals only; all predecessors and sixty historical unknown decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  },
+  {
+    "key": "cm",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "AI · 読書アシスタント",
+    "after": "AI · 読書アシスタント",
+    "decision": "preserve",
+    "reviewedBy": "agent",
+    "humanReviewed": false,
+    "surface": "library conversation settings and assistant attribution",
+    "trigger": "open conversation settings or read an assistant reply",
+    "classifications": [
+      "A",
+      "E",
+      "F"
+    ],
+    "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+    "inspectedFiles": [
+      "app/library-chat.mjs",
+      "app/reader-chat-workspace.mjs",
+      "app/account-privacy.mjs"
+    ],
+    "contextChange": {
+      "predecessorSha256": "b40138a8f61e1c27b585946a97b886b8e51d029052754a6f451870da9d381d99",
+      "currentConsumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 214,
+          "column": 850
+        }
+      ],
+      "changedFiles": [
+        {
+          "file": "app/library-chat.mjs",
+          "beforeSha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd",
+          "afterSha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+        }
+      ]
+    },
+    "scope": "Six exact unchanged-value source-context renewals only; all predecessors and sixty historical unknown decisions retained.",
+    "exposure": "source-inspected owned label; current source binding only"
+  }
+]

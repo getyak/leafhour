@@ -34214,6 +34214,222 @@
       "supersedesSha256": "b0b2205449bd977cb13ecf88bde64e02cd26166af62dd90e4c7225dad8b06c75"
     },
     {
+      "key": "sc.mod",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "4afa810e01977034000e99f1551553fe3affefc7d998ff547c34add5f6875b75",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+        "index": 0,
+        "recordSha256": "92e31de3f089fc79e02784b9862a1569708ced215dca50f6e8e88c448b85cd83"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "8f173d45b3e7d506b5f0c0737c83494656a72032be8650778f5d2d16e6e83f2f"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "d2ee29cc5bd91fc233aed4de165f18e8895560beef0b6ad0a90678f36d616f41",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+        "index": 1,
+        "recordSha256": "f4dcc5297e737a60786732091b0fb43907b25b5d505c52ada2c5c41934771798"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "838fb2b6910949e8dd62851de8a6a6a217de6f425593989bcaa2795705aa69d7"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "e3d5e3d4dcf4e05c48c5541a9de909d9718fd9aa597e4f91ba08e813f832b662",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+        "index": 2,
+        "recordSha256": "c5961b08a7dc3dfc3c57594808ed242550f309162d6465d75e9470e0b543b9fa"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "2d1f7a58be2a994786547ddf5d3c481e93d2c3c3d9777b0f219a56216def9ea3"
+    },
+    {
+      "key": "sc.mod",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "983c9de66d7919e04c92155926a5cea3193530617c9e8e943a35eb773bacf013",
+      "context": {
+        "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+          },
+          {
+            "file": "server/reader-chat.mjs",
+            "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+        "index": 3,
+        "recordSha256": "a92fbecb91c8a27b9e7e1b8d502123fc5b1352428ac53defae4cc68834814099"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "Reading chat → More → Settings → Data scope",
+        "trigger": "Reader explicitly opens the data-scope explanation",
+        "classifications": [
+          "A",
+          "B"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+        "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred"
+      },
+      "supersedesSha256": "6fcda8bee90842bee1a4919af1a71a500a0edf864a8d9dc6759393325e6243ab"
+    },
+    {
+      "key": "chat.settings",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "3cf2eafcea588f7dcc8932648d8279c22746251015aadc64bc4c3c1cac2997a2",
+      "context": {
+        "consumersSha256": "124a38cdabc7664959d843b76ff8d35c7ba5e490d7ff0684272841362e3931ae",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+        "index": 4,
+        "recordSha256": "00b3051e766423b52276cc6040eb32af74bbf7f0e95499e8c9fed232d471b42c"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library conversation settings and assistant attribution",
+        "trigger": "open conversation settings or read an assistant reply",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "665c74d89a2f2122fe65e2d1dfdfb66abc01e18bcd8c9f9aa2bab4b3fd076048"
+    },
+    {
+      "key": "cm",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "d704806fc600db8f371dc62cffe46b9477fb6690a71fc89a7cf9a0f657ef5247",
+      "context": {
+        "consumersSha256": "04e62657f64efcdebbe10a1f6c18de2a198a89ffaf824e7e1c142b8b4a044c7a",
+        "files": [
+          {
+            "file": "app/library-chat.mjs",
+            "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
+          }
+        ]
+      },
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+        "index": 5,
+        "recordSha256": "5b81bc210fcae803dc9c4fc2b07720351a1f064510a725c5897574601e37b1bf"
+      },
+      "review": {
+        "by": "agent",
+        "surface": "library conversation settings and assistant attribution",
+        "trigger": "open conversation settings or read an assistant reply",
+        "classifications": [
+          "A",
+          "E",
+          "F"
+        ],
+        "decision": "preserve",
+        "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
+        "exposure": "source-inspected owned label; current source binding only"
+      },
+      "supersedesSha256": "b40138a8f61e1c27b585946a97b886b8e51d029052754a6f451870da9d381d99"
+    },
+    {
       "key": "audio.autoPrepareFirstChapter",
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",

@@ -332,6 +332,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   listen(launcher||trigger,'click',()=>root.open?close():controls.open());
   function escape(event){
     if(event.key!=='Escape'||!root.open||event.defaultPrevented||event.isComposing||composing)return;
+    const modal=event.target?.closest?.('dialog:modal');if(modal&&modal!==root)return;
     event.preventDefault();event.stopPropagation();
     const visible=n=>{if(n.hidden)return false;for(let parent=n.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent.hidden||parent.tagName==='DETAILS'&&!parent.open)return false;return true;};
     const opened=[...root.querySelectorAll('details')].filter(n=>n.open&&visible(n)&&(!menu.open||menu.contains(n))),focused=opened.filter(n=>n.contains(document.activeElement));

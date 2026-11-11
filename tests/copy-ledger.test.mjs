@@ -257,10 +257,14 @@ test('public identity context renewals preserve all predecessor records and the 
   const previous=[...ledger.catalogueReviews,...ledger.catalogueRevisions].find(previous=>hash(JSON.stringify(previous))===row.supersedesSha256),record=evidence[publicIdentityEvidenceFile][row.evidence.index],item=inventory.items.find(item=>item.id===row.key);
   assert.ok(previous);assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);assert.equal(previous.valueSha256,row.valueSha256);assert.equal(record.before,record.after);assert.equal(row.review.decision,'preserve');assert.equal(item.localeReviews[row.locale].state,'reviewed');assert.equal(record.reviewedBy,'agent');assert.equal(record.humanReviewed,false);
   assert.equal(record.contextChange.predecessorSha256,row.supersedesSha256);assert.deepEqual(record.contextChange.currentConsumers,item.consumers);assert.ok(record.contextChange.changedFiles.length>0);
-  for(const changed of record.contextChange.changedFiles){assert.ok(record.inspectedFiles.includes(changed.file));assert.equal(changed.afterSha256,inputs.get(changed.file));assert.notEqual(changed.beforeSha256,changed.afterSha256);}
+  for(const changed of record.contextChange.changedFiles){assert.ok(record.inspectedFiles.includes(changed.file));assert.equal(changed.afterSha256,row.context.files.find(file=>file.file===changed.file).sha256);if(item.localeReviews[row.locale].evidence.recordSha256===row.evidence.recordSha256)assert.equal(changed.afterSha256,inputs.get(changed.file));assert.notEqual(changed.beforeSha256,changed.afterSha256);}
   if(['daily.pause','daily.resume'].includes(row.key)){assert.equal(row.review.exposure,previous.review.exposure);assert.match(record.exposure,/current exposure unknown/);assert.deepEqual(item.consumers,[]);}
  }
- const before=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==publicIdentityEvidenceFile)},evidence}),renewed=new Set(expected);
+ // Removing a historical supplement must also remove its dependent revisions.
+ // Production validation still rejects any genuinely missing predecessor.
+ const removed=new Set(ledger.catalogueRevisions.filter(row=>row.evidence.file===publicIdentityEvidenceFile).map(row=>hash(JSON.stringify(row))));
+ const retained=ledger.catalogueRevisions.filter(row=>{if(removed.has(hash(JSON.stringify(row)))||removed.has(row.supersedesSha256)){removed.add(hash(JSON.stringify(row)));return false;}return true;});
+ const before=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueRevisions:retained},evidence}),renewed=new Set(expected);
  assert.equal(before.auditLedger.reopened.length,121);assert.equal(inventory.auditLedger.reopened.length,60);
  assert.deepEqual(inventory.auditLedger.reopened,before.auditLedger.reopened.filter(row=>!renewed.has(JSON.stringify([row.key,row.locale]))),'all previously unknown key/locale decisions remain unknown without re-review');
 });
@@ -282,7 +286,7 @@ test('GET-486 adds exact consent, queue and language-context reviews while retai
  const pairs=rows=>rows.map(row=>JSON.stringify([row.key,row.locale])).sort(),newPairs=[...webConsentAudioNewKeys,'audio.nextPreparationFailed'].flatMap(key=>locales.map(locale=>({key,locale}))),renewedPairs=[...webConsentAudioRenewalKeys,...webConsentImportKeys,...sourceLanguageRenewalKeys,'guide.consentRequired','guide.allowAndPrepare',...webConsentAudioRenewalKeys,'audio.queued','guide.consentRequired','guide.allowAndPrepare','guide.consentRequired','guide.allowAndPrepare'].flatMap(key=>locales.map(locale=>({key,locale}))).concat(webConsentCompanionKeys.flatMap(key=>[{key,locale:'ja'},{key,locale:'ja'}]));
  assert.equal(additions.length,16);assert.equal(revisions.length,106);assert.equal(evidence[webConsentAudioEvidenceFile].length,43);assert.equal(evidence[sourceLanguageEvidenceFile].length,32);assert.equal(evidence[consentRevisionEvidenceFile].length,15);assert.equal(evidence[audioContinuationEvidenceFile].length,16);assert.equal(evidence[guideLanguageEvidenceFile].length,8);assert.equal(evidence[guideLegacyCacheEvidenceFile].length,8);assert.equal(records.length,122);
  assert.deepEqual(pairs(additions),pairs(newPairs));assert.deepEqual(pairs(revisions),pairs(renewedPairs));
- assert.equal(ledger.catalogueReviews.length,295+additions.length);assert.equal(ledger.catalogueRevisions.length,314+revisions.length+16,'the separately bound source-narration followup appends exactly sixteen revisions');
+ assert.equal(ledger.catalogueReviews.length,295+additions.length);assert.equal(ledger.catalogueRevisions.filter(row=>row.evidence.file!=='docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json').length,314+revisions.length+16,'the sixteen source-narration and six independent consent-modal revisions are separately bound');
  const inputs=new Map(inventory.source.inputs.map(row=>[row.file,row.sha256]));
  for(const row of [...additions,...revisions]){
   const record=evidence[row.evidence.file][row.evidence.index],item=inventory.items.find(item=>item.id===row.key),historical=inventory.auditLedger.superseded.find(old=>old.recordSha256===hash(JSON.stringify(row)));
@@ -315,9 +319,12 @@ test('GET-486 adds exact consent, queue and language-context reviews while retai
 test('source-narration followup renews exactly sixteen drifted locale bindings and leaves the original sixty unknown',async()=>{
  const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
  const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),evidence={};for(const file of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[file]=JSON.parse(await readFile(path.join(root,file),'utf8'));
- const parent=ledger.catalogueRevisions.slice(0,420),revisions=ledger.catalogueRevisions.slice(420),pairs=rows=>rows.map(row=>JSON.stringify([row.key,row.locale])).sort(),expected=sourceNarrationRenewalKeys.flatMap(key=>locales.map(locale=>({key,locale}))),inputs=new Map(inventory.source.inputs.map(file=>[file.file,file.sha256]));
+ const parent=ledger.catalogueRevisions.filter(row=>row.evidence.file!==sourceNarrationEvidenceFile),revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===sourceNarrationEvidenceFile),pairs=rows=>rows.map(row=>JSON.stringify([row.key,row.locale])).sort(),expected=sourceNarrationRenewalKeys.flatMap(key=>locales.map(locale=>({key,locale}))),inputs=new Map(inventory.source.inputs.map(file=>[file.file,file.sha256]));
  assert.equal(hash(JSON.stringify(ledger.catalogueReviews)),'bb9aa21dce94d0cabe9f962bd7fe76088530e3bae96804c9b8291c01f5bf53ad','all 311 inherited base decisions remain exactly serialized');
- assert.equal(hash(JSON.stringify(parent)),'c3ab29e73f7f592f57c1258c65be3595c226ecacff99e9c7c5088fdba07b2ccc','the complete parent 420-revision history is immutable');
+ assert.equal(hash(JSON.stringify(ledger.catalogueRevisions.slice(0,420))),'c3ab29e73f7f592f57c1258c65be3595c226ecacff99e9c7c5088fdba07b2ccc','the complete parent 420-revision history is immutable');
+ assert.equal(ledger.catalogueRevisions.length,442);assert.equal(parent.length,426);
+ assert.equal(hash(JSON.stringify(ledger.catalogueRevisions.slice(420,426))),'f160ba77c9914ecb313de134bab87ae32e325e3841fa5f62ecac806258c34429','all six merged consent-modal revisions retain their exact original records');
+ assert.equal(hash(JSON.stringify(ledger.catalogueRevisions.slice(426))),'832a1d65b352a333109a8e303e6645b56660417b928a56c289cabd2b44abe89a','all sixteen independent source-narration revisions retain their exact original records');
  assert.equal(ledger.catalogueReviews.length,311);assert.equal(revisions.length,16);assert.equal(evidence[sourceNarrationEvidenceFile].length,16);assert.deepEqual(pairs(revisions),pairs(expected));assert.deepEqual(pairs(evidence[sourceNarrationEvidenceFile]),pairs(expected));
  for(const [index,row]of revisions.entries()){
   const previous=[...ledger.catalogueReviews,...parent].find(old=>hash(JSON.stringify(old))===row.supersedesSha256),record=evidence[sourceNarrationEvidenceFile][index],item=inventory.items.find(item=>item.id===row.key);assert.ok(previous);assert.equal(previous.evidence.file,audioContinuationEvidenceFile);assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);assert.equal(previous.valueSha256,row.valueSha256);
@@ -489,4 +496,25 @@ test('an admitted static UI T1 reaches the real pinned Vale; a clean control pas
     if(exit)assert.ok(alerts.some(alert=>alert.Check==='Leafhour.DevSpeak'&&alert.Line===entry.startLine&&alert.Severity==='error'));
     else assert.equal(alerts.length,0);
   }
+});
+
+
+test('consent modal context renews only six unchanged labels and keeps the sixty historical unknowns',async()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});await module.loadCopyLedger({root,inventory});
+ const ledger=JSON.parse(await readFile(path.join(root,'docs/copy/copy-ledger.json'),'utf8')),file='docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json';
+ const revisions=ledger.catalogueRevisions.filter(row=>row.evidence.file===file),evidence={};
+ for(const name of new Set([...ledger.catalogueReviews,...ledger.catalogueRevisions,...ledger.structuralDecisions].map(row=>row.evidence.file)))evidence[name]=JSON.parse(await readFile(path.join(root,name),'utf8'));
+ assert.equal(hash(JSON.stringify(ledger.catalogueRevisions.slice(0,420))),'c3ab29e73f7f592f57c1258c65be3595c226ecacff99e9c7c5088fdba07b2ccc');
+ const expected=[...locales.map(locale=>['sc.mod',locale]),['chat.settings','ja'],['cm','ja']].map(row=>JSON.stringify(row)).sort();
+ assert.equal(revisions.length,6);assert.equal(evidence[file].length,6);assert.deepEqual(revisions.map(row=>JSON.stringify([row.key,row.locale])).sort(),expected);
+ for(const row of revisions){
+  const previous=[...ledger.catalogueReviews,...ledger.catalogueRevisions].find(candidate=>hash(JSON.stringify(candidate))===row.supersedesSha256),record=evidence[file][row.evidence.index],item=inventory.items.find(item=>item.id===row.key);
+  assert.ok(previous);assert.equal(previous.key,row.key);assert.equal(previous.locale,row.locale);assert.equal(previous.valueSha256,row.valueSha256);assert.equal(record.before,record.after);assert.equal(row.review.decision,'preserve');assert.equal(record.humanReviewed,false);
+  assert.equal(record.contextChange.predecessorSha256,row.supersedesSha256);assert.deepEqual(record.contextChange.currentConsumers,item.consumers);assert.equal(item.localeReviews[row.locale].state,'reviewed');
+  assert.deepEqual(record.contextChange.changedFiles.map(row=>row.file),['app/library-chat.mjs']);
+  for(const changed of record.contextChange.changedFiles){assert.equal(changed.beforeSha256,previous.context.files.find(file=>file.file===changed.file).sha256);assert.equal(changed.afterSha256,hash(await readFile(path.join(root,changed.file))));}
+ }
+ const before=module.applyCopyLedger({inventory:structuredClone(inventory),ledger:{...ledger,catalogueRevisions:ledger.catalogueRevisions.filter(row=>row.evidence.file!==file)},evidence});
+ assert.equal(before.auditLedger.reopened.length,66);assert.equal(inventory.auditLedger.reopened.length,60);
+ assert.deepEqual(inventory.auditLedger.reopened,before.auditLedger.reopened.filter(row=>!expected.includes(JSON.stringify([row.key,row.locale]))));
 });

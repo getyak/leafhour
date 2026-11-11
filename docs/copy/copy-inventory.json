@@ -430,7 +430,7 @@
       },
       {
         "file": "app/library-chat.mjs",
-        "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+        "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
       },
       {
         "file": "app/library-daily-reading.mjs",
@@ -738,7 +738,7 @@
       },
       {
         "file": "app/reader-chat-workspace.mjs",
-        "sha256": "22f2dbae55144eb06c43ff326b073c1312bcfe9b4ac4b0ffda9ae486151d26ba"
+        "sha256": "c97db97e3a6933de3e349c79bb4aae06c545967b87a668b10e21aaab32282c3d"
       },
       {
         "file": "app/reader-companion-loader.mjs",
@@ -1701,7 +1701,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "c14ab48e3f5466d239017d767ceca68d84a54fdb80dd4befda241de2e7e95a3d"
+    "inputDigest": "d8b0fb94908686f19ca37ee23798e3754ffe90266cfaa21e72274c6f25264f3f"
   },
   "locales": [
     "en",
@@ -7717,19 +7717,19 @@
             "F"
           ],
           "decision": "preserve",
-          "rationale": "Inspected the existing settings summary and companion-only answer attribution beside the new cached public book/chapter presentation. The Japanese settings label still names reading support, while cm remains AI attribution for a companion answer and is not inserted into user words. Repainting public identities does not rebuild the chooser or resend drafts, and it never translates stored questions, quotations or AI answer prose. Preserve the already reviewed Japanese wording with its exact current consumers.",
+          "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
           "exposure": "source-inspected owned label; current source binding only",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
-            "index": 44,
-            "recordSha256": "8a9a17801222a4c1b18b97fa0ef82eb42c8ace716adc328a357c6682a4014cd6"
+            "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+            "index": 4,
+            "recordSha256": "00b3051e766423b52276cc6040eb32af74bbf7f0e95499e8c9fed232d471b42c"
           },
           "context": {
             "consumersSha256": "124a38cdabc7664959d843b76ff8d35c7ba5e490d7ff0684272841362e3931ae",
             "files": [
               {
                 "file": "app/library-chat.mjs",
-                "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+                "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
               }
             ]
           },
@@ -18523,7 +18523,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 362,
+          "line": 363,
           "column": 162
         }
       ],
@@ -18585,7 +18585,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 362,
+          "line": 363,
           "column": 155
         }
       ],
@@ -19645,19 +19645,19 @@
             "B"
           ],
           "decision": "preserve",
-          "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+          "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
           "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
-            "index": 40,
-            "recordSha256": "42f8a0b6485a387bb58859dfbf4ba83eeed277a30ec367fc2aa0bcc6d4d01efb"
+            "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+            "index": 0,
+            "recordSha256": "92e31de3f089fc79e02784b9862a1569708ced215dca50f6e8e88c448b85cd83"
           },
           "context": {
             "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
             "files": [
               {
                 "file": "app/library-chat.mjs",
-                "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+                "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
               },
               {
                 "file": "server/reader-chat.mjs",
@@ -19678,19 +19678,19 @@
             "B"
           ],
           "decision": "preserve",
-          "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+          "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
           "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
-            "index": 41,
-            "recordSha256": "31ac7358d5d51cf934b08ae8221f7761c8fd6374efb13e4b3e4f00f2163794d8"
+            "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+            "index": 1,
+            "recordSha256": "f4dcc5297e737a60786732091b0fb43907b25b5d505c52ada2c5c41934771798"
           },
           "context": {
             "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
             "files": [
               {
                 "file": "app/library-chat.mjs",
-                "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+                "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
               },
               {
                 "file": "server/reader-chat.mjs",
@@ -19711,19 +19711,19 @@
             "B"
           ],
           "decision": "preserve",
-          "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+          "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
           "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
-            "index": 42,
-            "recordSha256": "cadcd28761f4daf8a3e08976a34961aeb547ebd4da7bf32709f91390919ee987"
+            "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+            "index": 2,
+            "recordSha256": "c5961b08a7dc3dfc3c57594808ed242550f309162d6465d75e9470e0b543b9fa"
           },
           "context": {
             "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
             "files": [
               {
                 "file": "app/library-chat.mjs",
-                "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+                "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
               },
               {
                 "file": "server/reader-chat.mjs",
@@ -19744,19 +19744,19 @@
             "B"
           ],
           "decision": "preserve",
-          "rationale": "Inspected paintHint, the context/identity diff and composer/settings ownership. sc.mod is still combined with the confirmed book/library scope and any uncertain-send notice; it describes the question, reading position and relevant history without automatic private-note access. Public book and explicitly editorial chapter labels now repaint from cached current identity only. Questions, selected quotes and AI prose remain literal; source links, book selection, draft and turn IDs are unchanged. No request, generation, scope/grant mutation or private-note access is added by a locale change. The current four-locale disclosure remains accurate.",
+          "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
           "exposure": "Agent source review; unchanged locale values and revised permission checks inspected; no human approval inferred",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
-            "index": 43,
-            "recordSha256": "00867d018eb0f378d3a1c543a9784d03adcab14ceb749196a1910361af9000d8"
+            "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+            "index": 3,
+            "recordSha256": "a92fbecb91c8a27b9e7e1b8d502123fc5b1352428ac53defae4cc68834814099"
           },
           "context": {
             "consumersSha256": "fd65a11e78c50c2a43bfa1a73457672297daf8ef59ffae0528cd349abfc269ba",
             "files": [
               {
                 "file": "app/library-chat.mjs",
-                "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+                "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
               },
               {
                 "file": "server/reader-chat.mjs",
@@ -20767,7 +20767,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 369,
+          "line": 370,
           "column": 83
         },
         {
@@ -20804,6 +20804,11 @@
           "file": "app/popover-controls.mjs",
           "line": 103,
           "column": 68
+        },
+        {
+          "file": "app/reader-chat-workspace.mjs",
+          "line": 39,
+          "column": 90
         },
         {
           "file": "app/reader-immersion.mjs",
@@ -21029,7 +21034,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 360,
+          "line": 361,
           "column": 112
         },
         {
@@ -32629,19 +32634,19 @@
             "F"
           ],
           "decision": "preserve",
-          "rationale": "Inspected the existing settings summary and companion-only answer attribution beside the new cached public book/chapter presentation. The Japanese settings label still names reading support, while cm remains AI attribution for a companion answer and is not inserted into user words. Repainting public identities does not rebuild the chooser or resend drafts, and it never translates stored questions, quotations or AI answer prose. Preserve the already reviewed Japanese wording with its exact current consumers.",
+          "rationale": "Reviewed the unchanged conversation label and its source consumers after the native modal Escape guard. The nested native dialog owns Escape and Tab; the outer conversation keeps drafts, reading anchor and background isolation. No scope, model choice, settings action, source-language content or translated value is changed. The existing account privacy selection still requires a deliberate user choice.",
           "exposure": "source-inspected owned label; current source binding only",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-202-public-identity/copy-decisions.json",
-            "index": 45,
-            "recordSha256": "18d8b1f15594c7d61b56d8c8f8a937ada74030ab1beb946c6b6aebe48ae1d559"
+            "file": "docs/verification/2026-11-11-get-488-consent-modal/copy-decisions.json",
+            "index": 5,
+            "recordSha256": "5b81bc210fcae803dc9c4fc2b07720351a1f064510a725c5897574601e37b1bf"
           },
           "context": {
             "consumersSha256": "04e62657f64efcdebbe10a1f6c18de2a198a89ffaf824e7e1c142b8b4a044c7a",
             "files": [
               {
                 "file": "app/library-chat.mjs",
-                "sha256": "cbd5feed99fc926703660abc91d3763f7ecb3c882804698ed5369e533c7072dd"
+                "sha256": "a0fafa8bf4464ec67618a8201be8e5487ac5807c24fcf6fdb36ec59f53bd9e72"
               }
             ]
           },
@@ -253967,9 +253972,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:360:263",
+      "id": "candidate:app/library-chat.mjs:361:263",
       "file": "app/library-chat.mjs",
-      "line": 360,
+      "line": 361,
       "column": 263,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -253987,9 +253992,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:387:168",
+      "id": "candidate:app/library-chat.mjs:388:168",
       "file": "app/library-chat.mjs",
-      "line": 387,
+      "line": 388,
       "column": 168,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -271167,9 +271172,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:58:55",
+      "id": "candidate:app/reader-chat-workspace.mjs:76:55",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 58,
+      "line": 76,
       "column": 55,
       "kind": "js-attribute",
       "property": "aria-modal",
@@ -271187,9 +271192,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:59:54",
+      "id": "candidate:app/reader-chat-workspace.mjs:77:54",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 59,
+      "line": 77,
       "column": 54,
       "kind": "js-attribute",
       "property": "aria-modal",
@@ -331421,7 +331426,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 357,
+      "line": 358,
       "expression": "viewport.height+'px'",
       "fragments": [
         "px"
@@ -331431,7 +331436,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 357,
+      "line": 358,
       "expression": "viewport.offsetTop+'px'",
       "fragments": [
         "px"
@@ -331441,7 +331446,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 392,
+      "line": 393,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -331449,7 +331454,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 392,
+      "line": 393,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339607,22 +339612,6 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 65,
-      "expression": "historyKey",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-chat-workspace.mjs",
-      "line": 72,
-      "expression": "0",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-chat-workspace.mjs",
       "line": 83,
       "expression": "historyKey",
       "fragments": [],
@@ -339631,7 +339620,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 92,
+      "line": 91,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-chat-workspace.mjs",
+      "line": 102,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -339639,7 +339636,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 92,
+      "line": 111,
+      "expression": "historyKey",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-chat-workspace.mjs",
+      "line": 111,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -363648,7 +363653,7 @@
     "candidatesProtected": 144,
     "itemsProtected": 11,
     "dynamicConsumers": 4687,
-    "consumerReferences": 2201,
+    "consumerReferences": 2202,
     "keysWithoutStaticConsumers": 1361,
     "reviewedLocaleValues": 251,
     "unreviewedLocaleValues": 9849,
@@ -370111,6 +370116,90 @@
       },
       {
         "collection": "catalogueRevisions",
+        "index": 293,
+        "key": "sc.mod",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "8f173d45b3e7d506b5f0c0737c83494656a72032be8650778f5d2d16e6e83f2f",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 420,
+          "recordSha256": "690a83089f6271656f476a6e87b721a467b035c96878f23868bccfac031b348f"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 294,
+        "key": "sc.mod",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "838fb2b6910949e8dd62851de8a6a6a217de6f425593989bcaa2795705aa69d7",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 421,
+          "recordSha256": "6aab81e14d476f1eec44973379c73eddac05a9dc0c489d42d490797052da8566"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 295,
+        "key": "sc.mod",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "2d1f7a58be2a994786547ddf5d3c481e93d2c3c3d9777b0f219a56216def9ea3",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 422,
+          "recordSha256": "0c20c00b810b9bbaf305ad332c42a48a861b14fb0514d9d96b0bf15efa9ef389"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 296,
+        "key": "sc.mod",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "6fcda8bee90842bee1a4919af1a71a500a0edf864a8d9dc6759393325e6243ab",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 423,
+          "recordSha256": "6cb09fbf4f2206825f84b474767fa85d57a943468ed1f18731d40e65fbec800f"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 297,
+        "key": "chat.settings",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "665c74d89a2f2122fe65e2d1dfdfb66abc01e18bcd8c9f9aa2bab4b3fd076048",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 424,
+          "recordSha256": "90bf2bdf3c3994e51d9e827683c2997cc47387b71a71ddd0fce607936f94e1e5"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 298,
+        "key": "cm",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "b40138a8f61e1c27b585946a97b886b8e51d029052754a6f451870da9d381d99",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 425,
+          "recordSha256": "063af093b1b33eaf413aca4545f29d4dbc2c224b4b7001d1d4bbf0d6403d3efb"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
         "index": 392,
         "key": "audio.autoPrepareFirstChapter",
         "locale": "en",
@@ -370119,7 +370208,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 420,
+          "index": 426,
           "recordSha256": "98f5da3577ebffad396a79631ce7c47382080431ecfc2c08457e7e29f444e32e"
         }
       },
@@ -370133,7 +370222,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 421,
+          "index": 427,
           "recordSha256": "aa8009e03d6af1d335db32aeb416626041749f70fddb311a76bfed54df7bcc71"
         }
       },
@@ -370147,7 +370236,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 422,
+          "index": 428,
           "recordSha256": "3c0e8af8c95bc1ce9bc06c2be2fd0f8bde41c3498c261d5326241a68b0b91c3f"
         }
       },
@@ -370161,7 +370250,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 423,
+          "index": 429,
           "recordSha256": "859e7825078722334715dadec577fca48a67e9ca23b6539a23d6bca357943db0"
         }
       },
@@ -370175,7 +370264,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 424,
+          "index": 430,
           "recordSha256": "07f1796f305c18f847a7714f296b1c71e6f61c996f7bfe1e3466992050a9cbe5"
         }
       },
@@ -370189,7 +370278,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 425,
+          "index": 431,
           "recordSha256": "44bf41c811b6d8deb22dc0f3d2ef4069c35aa3b0755296e30c0fd3605873986d"
         }
       },
@@ -370203,7 +370292,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 426,
+          "index": 432,
           "recordSha256": "195124503880d404313d75cc3196acfc06b2230878756aa1528e589eb5036612"
         }
       },
@@ -370217,7 +370306,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 427,
+          "index": 433,
           "recordSha256": "03faaa81fcec6334e8eb76137a75f18358c36e3ff09f50a5c9704e106104ab4e"
         }
       },
@@ -370231,7 +370320,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 428,
+          "index": 434,
           "recordSha256": "5dbe29a46f24ba2e7a287fb8404ef7dc586993e1c2b1fd6e88d1b19cc8e7df6b"
         }
       },
@@ -370245,7 +370334,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 429,
+          "index": 435,
           "recordSha256": "89ec0848271e97a0d0e3858d96d627682c7661508148b94da213ff580c4eef42"
         }
       },
@@ -370259,7 +370348,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 430,
+          "index": 436,
           "recordSha256": "fb590326c623cee3946121b1814f2747232d5c14cf3c844751cfe98ce7c2f47c"
         }
       },
@@ -370273,7 +370362,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 431,
+          "index": 437,
           "recordSha256": "c661ff5c93b6bd2995b2d971b251d1054009b43a9335fca4b7e9d5227e4fb551"
         }
       },
@@ -370287,7 +370376,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 432,
+          "index": 438,
           "recordSha256": "f90c10b79a135294b3642bacb93db1f18e1485f5026530b5494405e700f1863d"
         }
       },
@@ -370301,7 +370390,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 433,
+          "index": 439,
           "recordSha256": "44bfa86d37a24c68960bfd336a91e2cf26f6a1c5ace12a83bf8a80b119fe4be9"
         }
       },
@@ -370315,7 +370404,7 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 434,
+          "index": 440,
           "recordSha256": "6b02a44d7b641d2f82b337b8ff3705f3270cfe50f84415b23cc369016dbba93e"
         }
       },
@@ -370329,12 +370418,12 @@
         "historicalEvidence": "verified",
         "replacedBy": {
           "collection": "catalogueRevisions",
-          "index": 435,
+          "index": 441,
           "recordSha256": "894ab40238ac9a73ea24492ce12f7c384e00fe3f001c713d66bda5d4cd255389"
         }
       }
     ],
-    "catalogueRecordCount": 747,
+    "catalogueRecordCount": 753,
     "effectiveCatalogueRecordCount": 311,
     "structuralDecisions": [
       {
@@ -370625,7 +370714,7 @@
     ],
     "registry": {
       "file": "docs/copy/copy-ledger.json",
-      "sha256": "0552685540a5fc8bc6c0cef0b6837154dacc297b811d49160a24914b69242705"
+      "sha256": "77e86fd7784e1bc6f92248435974a88db57ddb6fca125ec67b21b4731c235a94"
     }
   }
 }

@@ -17,8 +17,26 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
  function contain(){
   for(const [node,value]of inert)if(root.contains(node)){node.inert=value;inert.delete(node);}
   if(!scrollLock){scrollLock={overflow:body.style.getPropertyValue('overflow')};body.style.setProperty('overflow','hidden');}
-  for(const node of body.children)if(node!==root&&!node.contains?.(root)&&!inert.has(node)){inert.set(node,node.inert);node.inert=true;}
-  if(!observer&&window.MutationObserver){observer=new window.MutationObserver(contain);observer.observe(body,{childList:true});}
+  for(const node of body.children){
+   if(node===root||node.contains?.(root))continue;
+   // Native modal dialogs own the top layer and its focus. A privacy prompt
+   // added by the active chat must remain operable; ordinary overlays remain
+   // isolated. Restore only values this workspace actually captured.
+   if(node.matches?.('dialog:modal')){
+    if(inert.has(node)){
+     const previous=inert.get(node);node.inert=previous;inert.delete(node);
+     if(!previous&&!node.contains(document.activeElement)){
+      const target=node.querySelector('[autofocus]')||node.querySelector('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]')||node;
+      target.focus?.({preventScroll:true});
+     }
+    }
+    continue;
+   }
+   if(!inert.has(node)){inert.set(node,node.inert);node.inert=true;}
+  }
+  if(!observer&&window.MutationObserver){observer=new window.MutationObserver(records=>{
+   if(records.some(record=>record.type==='childList'&&record.target===body||record.type==='attributes'&&record.target?.tagName==='DIALOG'))contain();
+  });observer.observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});}
  }
  function capture(){
   const reader=getReader(),book=reader?.getBook?.(),anchor=reader?.getAnchor?.();
@@ -68,6 +86,7 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
  for(const name of ['reader:page','reader:jump','reader:chapter','reader:session-changed'])listen(document,name,()=>{returnAnchor=null;if(restoreFrame!==null)window.cancelAnimationFrame?.(restoreFrame);restoreFrame=null;});
  listen(root,'keydown',event=>{
   if(!opened||event.key!=='Tab')return;
+  const modal=event.target?.closest?.('dialog:modal');if(modal&&modal!==root)return;
   const nodes=[...root.querySelectorAll('button,input,textarea,select,summary,a[href],[tabindex]')].filter(node=>!node.disabled&&node.getAttribute('tabindex')!=='-1'&&!node.closest?.('[hidden],[inert]')&&node.getClientRects().length);
   const first=nodes[0]||root,last=nodes.at(-1)||root;
   if(!nodes.length||!root.contains(document.activeElement)||event.shiftKey&&document.activeElement===first||!event.shiftKey&&document.activeElement===last||document.activeElement===root){event.preventDefault();(event.shiftKey?last:first).focus({preventScroll:true});}

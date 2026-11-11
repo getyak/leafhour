@@ -17,12 +17,14 @@ function fixture(width=1440,stored){
  const document=new EventTarget();document.createElement=()=>new Element(document);document.body=new Element(document);document.documentElement=new Element(document);document.activeElement=document.body;
  const root=new Element(document),book=new Element(document),header=new Element(document);header.inert=true;root.setAttribute('aria-modal','false');document.body.append(book,header,root);
  const window=new EventTarget(),frames=new Map();let id=0,currentBook={bookId:'one',contentVersion:'v1'};Object.assign(window,{innerWidth:width,requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
+ const observers=[];window.MutationObserver=class{constructor(callback){this.callback=callback;observers.push(this);}observe(target,options){this.target=target;this.options=options;this.active=true;}disconnect(){this.active=false;}};
  const writes=[],restored=[];const storage={getItem:()=>stored??null,setItem:(k,v)=>writes.push([k,v])};
  const reader={getBook:()=>currentBook,getAnchor:()=>({passageId:'p12',offset:104}),restoreAnchor:a=>restored.push(a)};
  const workspace=mountReaderChatWorkspace({root,document,window,storage,getReader:()=>reader,labels:{resize:'Resize AI workspace'}});
  const flush=()=>{for(let n=0;frames.size&&n<10;n++){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());}};
  const key=(node,key,shiftKey=false)=>{const event=new Event('keydown',{cancelable:true});Object.assign(event,{key,shiftKey});node.dispatchEvent(event);return event;};
- return {workspace,root,book,header,document,window,reader,storage,writes,restored,flush,key,changeBook:()=>{currentBook={bookId:'two',contentVersion:'v1'};}};
+ const notify=records=>{for(const observer of observers)if(observer.active)observer.callback(records);};
+ return {workspace,root,book,header,document,window,reader,storage,writes,restored,flush,key,notify,observers,changeBook:()=>{currentBook={bookId:'two',contentVersion:'v1'};}};
 }
 test('every viewport contains a margin note without reflowing the reader',()=>{
  for(const width of [320,390,1440]){const f=fixture(width);f.workspace.setOpen(true);assert.equal(f.root.getAttribute('aria-modal'),'true');assert.equal(f.root.classList.contains('is-reader-margin-note'),true);assert.equal(f.book.inert,true);assert.equal(f.header.inert,true);assert.equal(f.document.body.style.getPropertyValue('overflow'),'hidden');assert.equal(f.document.body.classList.contains('has-reader-chat'),false);assert.equal(f.document.body.style.getPropertyValue('--reader-chat-width'),'');f.flush();assert.deepEqual(f.restored,[]);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104}]);assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();}
@@ -48,6 +50,28 @@ test('Tab and Shift+Tab stay within the conversation at desktop and phone widths
 });
 test('disposal releases only its inert and scroll ownership',()=>{
  const f=fixture();f.document.body.style.setProperty('overflow','auto');f.workspace.setOpen(true);f.workspace.dispose();assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);assert.equal(f.root.getAttribute('aria-modal'),'false');assert.equal(f.document.body.style.getPropertyValue('overflow'),'auto');assert.equal(f.root.classList.contains('reader-chat-workspace'),false);
+});
+
+function nativeDialog(f,{open=false,inert=false}={}){const dialog=new Element(f.document);dialog.tagName='DIALOG';dialog.nativeModal=open;dialog.inert=inert;dialog.matches=selector=>selector==='dialog:modal'&&dialog.nativeModal;return dialog;}
+test('a newly opened native consent dialog remains interactive above the contained chat',()=>{
+ for(const width of [390,1440]){
+  const f=fixture(width);f.workspace.setOpen(true);const consent=nativeDialog(f,{open:true});f.document.body.append(consent);
+  f.notify([{type:'childList',target:f.document.body}]);
+  assert.equal(consent.inert,false);assert.equal(f.book.inert,true);assert.equal(f.header.inert,true);
+  f.workspace.setOpen(false);assert.equal(consent.inert,false);f.workspace.dispose();
+ }
+});
+test('an existing dialog releases only workspace-owned inert while modal and is contained again on close',()=>{
+ const f=fixture(),consent=nativeDialog(f);f.document.body.append(consent);f.workspace.setOpen(true);assert.equal(consent.inert,true);
+ consent.nativeModal=true;f.notify([{type:'attributes',attributeName:'open',target:consent}]);assert.equal(consent.inert,false);
+ consent.nativeModal=false;f.notify([{type:'attributes',attributeName:'open',target:consent}]);assert.equal(consent.inert,true);
+ consent.nativeModal=true;f.notify([{type:'attributes',attributeName:'open',target:consent}]);assert.equal(consent.inert,false);
+ f.workspace.setOpen(false);assert.equal(consent.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();
+});
+test('nonmodal overlays and previously explicit inert remain protected',()=>{
+ const f=fixture(),nonmodal=nativeDialog(f),alreadyInert=nativeDialog(f,{open:true,inert:true});f.document.body.append(nonmodal,alreadyInert);f.workspace.setOpen(true);
+ f.notify([{type:'childList',target:f.document.body}]);assert.equal(nonmodal.inert,true);assert.equal(alreadyInert.inert,true);
+ f.workspace.dispose();assert.equal(nonmodal.inert,false);assert.equal(alreadyInert.inert,true);
 });
 
 test('an explicit source jump cancels the queued close restore even without a reader layout ticket',()=>{

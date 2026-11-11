@@ -128,6 +128,17 @@ test('a host copy-ledger edit skips automatic upload before requiring a new nati
   assert.equal(product.planExists,false);
 });
 
+test('the explicit production HTTP guard does not request an unrelated iOS upload',async()=>{
+  const releaseConfig={marketingVersion:'0.1.0',previousMarketingVersion:'0.0.0',changeType:'patch'};
+  const guard=change('tools/production-request-once.mjs');
+  assertDecision(await runPrepare({files:[guard,change('tests/production-request-once.test.mjs'),change('release-files.json')],releaseConfig}),false);
+  for(const files of [[guard,change('apps/ios/Leafhour/ReaderScreen.swift')],[change('tools/production-request-other.mjs')]]){
+    const product=await runPrepare({files,releaseConfig});
+    assert.match(product.error?.message??'',/trusted previous marketing version/);
+    assert.equal(product.planExists,false);
+  }
+});
+
 test('automatic preparation still writes a release plan when QA changes accompany product code',async()=>{
   assertDecision(await runPrepare({files:[...testOnlyFiles(),change('apps/ios/Leafhour/ReaderScreen.swift')]}),true);
 });
