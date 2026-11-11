@@ -8,6 +8,97 @@ export function selectDemoMode(root,mode){
  root.dataset.mode=mode;return true;
 }
 
+// One clock drives both viewports. Pausing freezes the current reply as well as
+// the slide; there is no animation frame loop or background catch-up.
+export function createDemoPlayback({render,setTimeout,clearTimeout,now=()=>performance.now()}){
+ const modes=['read','translate','ask'],duration={read:4800,translate:5600,ask:9800};
+ let mode='read',elapsed=0,timer=null,running=false,disposed=false,armedAt=0,delay=0;
+ const paint=()=>render(mode,mode==='ask'?Math.max(0,Math.min(1,(elapsed-650)/4600)):1);
+ const cancel=()=>{if(timer!==null)clearTimeout(timer);timer=null;};
+ const schedule=()=>{cancel();if(!running||disposed)return;delay=mode==='ask'?Math.min(120,duration[mode]-elapsed):duration[mode]-elapsed;armedAt=now();timer=setTimeout(()=>{timer=null;elapsed+=delay;if(elapsed>=duration[mode]){mode=modes[(modes.indexOf(mode)+1)%modes.length];elapsed=0;}paint();schedule();},delay);};
+ paint();
+ return {
+  setRunning(value){if(disposed||running===value)return;if(!value&&timer!==null)elapsed+=Math.max(0,Math.min(delay,now()-armedAt));running=value;schedule();},
+  select(next){if(disposed||!modes.includes(next))return false;mode=next;elapsed=next==='ask'?5250:0;paint();schedule();return true;},
+  dispose(){disposed=true;running=false;cancel();}
+ };
+}
+
+export function mountDemoPlayback(stage,win){
+ const doc=stage?.ownerDocument,button=stage?.querySelector?.('[data-demo-playback]');
+ if(!doc||!button||!win?.setTimeout)return ()=>{};
+ const root=stage.closest('#home-view'),media=win.matchMedia('(prefers-reduced-motion: reduce)'),cleanups=[];
+ const answers=[...stage.querySelectorAll('[data-demo-answer]')].map(node=>({node,text:Array.from(node.textContent)}));
+ let visible=!win.IntersectionObserver,hover=false,focused=false,manual=false,departed=false,explicitPlay=false,disposed=false;
+ let previousMode=null,replyProgress=1,scrollTargets=[];
+ const scrollReply=()=>{for(const {node,overflow} of scrollTargets)node.scrollTop=overflow*Math.max(0,(replyProgress-.35)/.65);};
+ const measureReply=()=>{if(disposed||stage.dataset.mode!=='ask')return;scrollTargets=[...stage.querySelectorAll('.showcase-messages')].map(node=>({node,overflow:Math.max(0,node.scrollHeight-node.clientHeight)}));scrollReply();};
+ const listen=(target,type,fn)=>{target.addEventListener(type,fn);cleanups.push(()=>target.removeEventListener(type,fn));};
+ const playback=createDemoPlayback({setTimeout:win.setTimeout.bind(win),clearTimeout:win.clearTimeout.bind(win),render(mode,progress){
+  selectDemoMode(stage,mode);
+  stage.querySelector('.web-reader-demo').dataset.mode=mode;
+  stage.dataset.reply=progress>=1?'complete':progress>0?'streaming':'thinking';
+  for(const {node,text} of answers){const value=text.slice(0,Math.ceil(text.length*progress)).join('');if(node.textContent!==value)node.textContent=value;}
+  replyProgress=progress;
+  if(mode==='ask'){if(previousMode!==mode)measureReply();else scrollReply();}
+  previousMode=mode;
+ }});
+ const update=()=>{
+  if(disposed)return;
+  const running=visible&&((!hover&&!focused)||explicitPlay)&&!manual&&!departed&&!doc.hidden&&!root?.hidden&&(!root||root.contains(stage))&&!media.matches;
+  playback.setRunning(running);stage.dataset.playing=String(running);
+  button.hidden=media.matches;button.setAttribute('aria-label',manual||media.matches?button.dataset.resumeLabel:button.dataset.pauseLabel);
+  button.querySelector('[data-demo-playback-icon]').textContent=manual||media.matches?'▶':'Ⅱ';
+ };
+ for(const tab of stage.querySelectorAll('[data-demo-mode]'))listen(tab,'click',()=>{manual=true;explicitPlay=false;playback.select(tab.dataset.demoMode);update();});
+ for(const back of stage.querySelectorAll('[data-demo-return]'))listen(back,'click',()=>{manual=true;playback.select('read');update();stage.querySelector('[data-demo-mode="read"]').focus({preventScroll:true});});
+ listen(button,'click',()=>{manual=!manual;explicitPlay=!manual;update();});
+ listen(stage,'pointerenter',event=>{if(event.pointerType&&event.pointerType!=='mouse')return;hover=true;explicitPlay=false;update();});
+ listen(stage,'pointerleave',()=>{hover=false;update();});
+ listen(stage,'focusin',()=>{focused=true;explicitPlay=false;update();});
+ listen(stage,'focusout',()=>{queueMicrotask(()=>{focused=stage.contains(doc.activeElement);update();});});
+ listen(doc,'visibilitychange',update);listen(media,'change',()=>{if(media.matches)playback.select(stage.dataset.mode);update();});
+ listen(win,'pagehide',()=>{departed=true;update();});listen(win,'pageshow',()=>{departed=false;update();});
+ if(win.IntersectionObserver){const observer=new win.IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.15);update();},{threshold:[0,.15]});observer.observe(stage);cleanups.push(()=>observer.disconnect());}
+ if(win.MutationObserver&&root){const observer=new win.MutationObserver(update);observer.observe(root,{attributes:true,attributeFilter:['hidden'],childList:true});cleanups.push(()=>observer.disconnect());}
+ if(win.ResizeObserver){const observer=new win.ResizeObserver(measureReply);observer.observe(stage);cleanups.push(()=>observer.disconnect());}
+ doc.fonts?.ready.then(()=>measureReply());
+ stage.dataset.demoEnhanced='true';update();
+ return ()=>{disposed=true;playback.dispose();for(const cleanup of cleanups)cleanup();delete stage.dataset.demoEnhanced;for(const {node,text} of answers)node.textContent=text.join('');};
+}
+
+export function transcriptCueAt(cues,time){
+ let active=-1;
+ for(let index=0;index<cues.length;index++){if(time<cues[index].start)break;active=index;}
+ return active;
+}
+
+export function mountListeningTranscript(root,win){
+ const audio=root?.querySelector('[data-home-audio]'),text=root?.querySelector('#listening-transcript'),doc=root?.ownerDocument;
+ if(!audio?.addEventListener||!text||!win?.fetch||!doc?.createElement)return ()=>{};
+ const original=text.textContent,abort=new AbortController(),cleanups=[];
+ let disposed=false,cues=null,nodes=[],last=-2;
+ const update=()=>{
+  if(!cues)return;
+  const active=audio.ended?cues.length-1:transcriptCueAt(cues,Math.max(0,audio.currentTime||0));
+  if(active===last)return;last=active;
+  nodes.forEach((node,index)=>{node.dataset.cueState=index===active?'current':index<active?'past':'future';});
+ };
+ const fallback=()=>{cues=null;text.textContent=original;delete text.dataset.followAudio;};
+ for(const event of ['timeupdate','seeking','seeked','play','ended']){audio.addEventListener(event,update);cleanups.push(()=>audio.removeEventListener(event,update));}
+ audio.addEventListener('error',fallback);cleanups.push(()=>audio.removeEventListener('error',fallback));
+ win.fetch('/brand-assets/audio/alice-opening.json',{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('No transcript');return response.json();}).then(data=>{
+  if(disposed||audio.error)return;
+  const candidate=data.cues;
+  if(!Array.isArray(candidate)||!candidate.length||candidate.map(cue=>cue.text).join('')!==original||candidate.some((cue,index)=>!Number.isFinite(cue.start)||cue.start<0||(index&&cue.start<=candidate[index-1].start)))return;
+  cues=candidate;const visual=doc.createElement('span');visual.setAttribute('aria-hidden','true');
+  nodes=cues.map(cue=>{const node=doc.createElement('span');node.textContent=cue.text;node.className='listening-cue';visual.append(node);return node;});
+  const accessible=doc.createElement('span');accessible.className='sr-only';accessible.textContent=original;
+  text.replaceChildren(visual,accessible);text.dataset.followAudio='true';update();
+ }).catch(()=>{});
+ return ()=>{disposed=true;abort.abort();for(const cleanup of cleanups)cleanup();fallback();};
+}
+
 export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  const stage=root?.querySelector('#product-stage'),doc=root?.ownerDocument;
  if(!root||root.hidden||!stage||!win)return ()=>{};
@@ -15,8 +106,7 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  let engaged=false;
  let disposed=false,visible=true,motion=null,scene=null,loading=false,generation=0;
  const listen=(target,type,fn,options)=>{target.addEventListener(type,fn,options);cleanups.push(()=>target.removeEventListener(type,fn,options));};
- for(const button of demo.querySelectorAll('[data-demo-mode]'))listen(button,'click',()=>selectDemoMode(demo,button.dataset.demoMode));
- listen(demo.querySelector('[data-demo-return]'),'click',()=>{selectDemoMode(demo,'read');demo.querySelector('[data-demo-mode="read"]').focus({preventScroll:true});});
+ cleanups.push(mountDemoPlayback(stage,win),mountListeningTranscript(root,win));
  // Native controls remain usable without JavaScript. The recording is a saved
  // public excerpt: loading the homepage never submits text to a speech service.
  const audio=root.querySelector('[data-home-audio]');

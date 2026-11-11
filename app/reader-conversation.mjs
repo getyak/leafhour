@@ -10,7 +10,7 @@ import {readChatResponse} from './chat-stream.mjs';
 import {currentConsentRefusal} from './privacy-contract.mjs';
 
 export function readerInteractionBlocked(document,target){
-  return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-margin-note')?.classList?.contains('is-reader-margin-note')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
+  return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
 }
 
 export function readerConversationContext(reader,bookId){
@@ -21,9 +21,10 @@ export function readerConversationContext(reader,bookId){
   return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
 }
 
-export function mountReaderConversation({bookId,session,getReader,root,request=fetch,navigate=url=>location.assign(url),replace=url=>location.replace(url),mountChat=mountLibraryChat,mountCompanion=null,mountGuide=null,integration=null,openLogin=null,uploadController=null,mountUpload=null,renderMarkdown=null,announce=()=>{}}){
+export function mountReaderConversation({bookId,session,getReader,root,request=fetch,navigate=url=>location.assign(url),replace=url=>location.replace(url),mountChat=mountLibraryChat,mountCompanion=null,mountGuide=null,integration=null,openLogin=null,uploadController=null,mountUpload=null,renderMarkdown=null,announce=()=>{},window=globalThis.window}){
   if(!bookId||!root)return null;
-  let chat,companion,guide,workspace,disposed=false;
+  let chat,companion,guide,workspace,disposed=false,automaticOpening=false,initialExpansionHandled=false;
+  const expansionKey='leafhour:reader-chat-expanded:1';
   const events=globalThis.document,listeners=[];
   const on=(name,handler)=>{events.addEventListener(name,handler);listeners.push(()=>events.removeEventListener(name,handler));};
   const requireActive=()=>{if(disposed)throw Object.assign(Error('Conversation disposed'),{code:'READER_CONVERSATION_DISPOSED'});};
@@ -51,7 +52,10 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
   };
   let taskStorage=null;try{taskStorage=globalThis.localStorage;}catch{}
   chat=mountChat({root,api,uploadController,mountUpload,renderMarkdown,uploadOptions:{request,storage:taskStorage},getSession:()=>session,getOwner:()=>session?.user?.id||null,getBooks:()=>{const current=context();return current?[current.book]:[];},getCurrentBook:()=>bookId,getCurrentPassage:()=>context()?.passageId||null,externalLauncher,
-    openAuth,dismissOnOutside:()=>false,onViewChange:opened=>{if(opened)getReader()?.dismissTools?.({preserveSelection:true});workspace?.setOpen(opened);},
+    openAuth,dismissOnOutside:()=>false,onViewChange:opened=>{
+      if(opened)getReader()?.dismissTools?.({preserveSelection:true});workspace?.setOpen(opened,{history:!automaticOpening});
+      if(!automaticOpening&&!disposed&&window?.innerWidth>=1100)try{taskStorage?.setItem(expansionKey,String(opened));}catch{}
+    },
     onNavigateToPassage:(targetBook,passageId)=>{
       const current=context();if(targetBook!==bookId||!current?.passages.has(passageId))return false;
       const reader=getReader();chat.close();reader.dismissTools?.();
@@ -102,7 +106,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     queueMicrotask(()=>{if(!disposed&&revision===followSelection)followCandidate(candidate);});
   };
   root.addEventListener?.('reading-chat-open',followOnOpen);listeners.push(()=>root.removeEventListener?.('reading-chat-open',followOnOpen));
-  workspace=mountReaderChatWorkspace({root,getReader,onBack:()=>chat.close(),labels:{resize:t('chat.resize')}});
+  workspace=mountReaderChatWorkspace({root,window,getReader,onBack:()=>chat.close(),desktopSidebar:true,labels:{resize:t('chat.resize')}});
   listeners.push(onUiLocaleChange(()=>workspace.setLabels({resize:t('chat.resize')})));
   if(typeof chat.surface==='function'){const options={bookId,getOwner:()=>session?.user?.id||null,getReader,api,chat,openAuth,integration:integration?{anchor:integration.companionAnchor,onUnread:integration.onUnread,onFocusReturn:integration.focusReturn}:null};if(mountCompanion)companion=mountCompanion(options);else chat.companionReady=import('./reader-companion-loader.mjs').then(m=>{if(!disposed)companion=m.mountReaderCompanion(options);}).catch(()=>{});}
   if(typeof chat.surface==='function'){
@@ -111,8 +115,16 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     else chat.guideReady=import('./reader-reading-guide.mjs').then(module=>{if(!disposed){guide=module.mountReaderGuide(options);void guide?.prepare();}}).catch(()=>{});
   }
   let restoredPerson=false;
+  const expandInitialMargin=()=>{
+    if(disposed||initialExpansionHandled||!session?.user||!context())return;
+    initialExpansionHandled=true;
+    let collapsed=false;try{collapsed=taskStorage?.getItem(expansionKey)==='false';}catch{}
+    if(!(window?.innerWidth>=1100)||collapsed||root.open)return;
+    automaticOpening=true;
+    try{chat.open?.({bookId,focus:false});}finally{automaticOpening=false;}
+  };
   const restorePerson=()=>{if(disposed||restoredPerson||!context())return;try{const storage=globalThis.sessionStorage;if(!storage?.getItem('leafhour:person-return:1'))return;restoredPerson=true;void import('./person-return-controller.mjs').then(m=>{if(!disposed)return m.restorePersonReadingReturn({storage,owner:session?.user?.id||'guest',bookId,getReader,chat,isCurrent:()=>!disposed});}).catch(()=>{});}catch{}};
-  on('reader:ready',()=>{if(!disposed){chat.update();void guide?.prepare();void restorePerson();}});
+  on('reader:ready',()=>{if(!disposed){chat.update();void guide?.prepare();expandInitialMargin();void restorePerson();}});
   on('reader:audio-question',event=>{
     if(disposed)return;
     const detail=event.detail,current=context();
@@ -120,6 +132,6 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     chat.open?.({bookId,passageId:detail.passageId,draft:detail.draft});
   });
   disposeChat=chat.dispose?.bind(chat);chat.dispose=dispose;
-  if(context()){chat.update();void guide?.prepare();void restorePerson();}
+  if(context()){chat.update();void guide?.prepare();expandInitialMargin();void restorePerson();}
   return chat;
 }

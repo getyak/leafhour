@@ -22,5 +22,44 @@
     "durationSeconds": 18.625306122449146,
     "sha256": "d79288ebdd7b3265190fcfee4e9a252ac05d98dbeee3eaa07780b494bc6610a3"
   },
-  "transcript": "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”"
+  "transcript": "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”",
+  "timing": {
+    "method": "whisper.cpp 1.9.4 · tiny.en-q5_1 · DTW",
+    "precision": "phrase-level estimates",
+    "audioSha256": "d79288ebdd7b3265190fcfee4e9a252ac05d98dbeee3eaa07780b494bc6610a3"
+  },
+  "cues": [
+    {
+      "start": 0,
+      "text": "Alice was beginning to get very tired of "
+    },
+    {
+      "start": 2.86,
+      "text": "sitting by her sister on the bank, "
+    },
+    {
+      "start": 4.9,
+      "text": "and of having nothing to do: "
+    },
+    {
+      "start": 7.12,
+      "text": "once or twice she had peeped into the book her sister was reading, "
+    },
+    {
+      "start": 10.8,
+      "text": "but it had no pictures or conversations in it, "
+    },
+    {
+      "start": 13.76,
+      "text": "“and what is the use of a book,” "
+    },
+    {
+      "start": 15.8,
+      "text": "thought Alice "
+    },
+    {
+      "start": 16.86,
+      "text": "“without pictures or conversations?”"
+    }
+  ]
 }

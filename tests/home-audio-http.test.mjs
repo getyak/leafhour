@@ -21,6 +21,13 @@ test('anonymous homepage audio serves the saved public bytes with audio MIME and
  assert.equal(section.chapterId,expected.source.chapterId);
  assert.equal(section.paragraphs.find(p=>p.id===expected.source.passageId).original,expected.transcript);
  assert.equal(expected.audio.sha256,'d79288ebdd7b3265190fcfee4e9a252ac05d98dbeee3eaa07780b494bc6610a3','the promoted recording keeps its audited identity');
+ assert.equal(expected.cues.map(cue=>cue.text).join(''),expected.transcript,'timed phrases preserve every character of the original');
+ assert.equal(expected.cues[0].start,0);
+ assert.equal(expected.timing.audioSha256,expected.audio.sha256);
+ for(const [index,cue] of expected.cues.entries()){
+  assert.ok(cue.start>=0&&cue.start<expected.audio.durationSeconds);
+  if(index)assert.ok(cue.start>expected.cues[index-1].start);
+ }
  const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
  for(const locale of ['en','zh-Hans','zh-Hant','ja']){
   const html=homeDocument(source,locale),start=html.indexOf('<section class="story-listening"'),listening=html.slice(start,html.indexOf('</section>',start));

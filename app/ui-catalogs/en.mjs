@@ -3,6 +3,7 @@
 // default data: every other catalogue carries the same keys.
 export default Object.freeze({
 "guide.title":"Reading guide",
+"guide.more":"Reading approach",
 "guide.attribution":"AI · opening sample draft",
 "guide.boundary":"Based on bibliographic details and the opening sample. Missing background stays unknown.",
 "guide.preparing":"Preparing the guide. You can keep reading.",

@@ -1,1 +1,12 @@
-.reader-reading-guide{padding:16px 0;border-bottom:1px solid var(--line-hairline);overflow-wrap:anywhere;line-height:1.8}.reader-reading-guide h3{font-size:16px;font-weight:500;margin:0 0 12px}.reader-reading-guide p{white-space:pre-wrap;margin:12px 0}.reader-reading-guide small{display:block;color:var(--muted);font-size:12px}.reader-reading-guide button{min-height:44px}
+.reader-reading-guide{padding:0 0 24px;margin-bottom:26px;border-bottom:1px solid var(--line-hairline);overflow-wrap:anywhere;font:14px/1.9 var(--interface)}
+.reader-reading-guide h3{font:400 24px/1.35 var(--font-serif);letter-spacing:var(--track-heading);margin:0 0 8px}
+.reader-reading-guide p{white-space:pre-wrap;margin:14px 0}
+.reader-reading-guide .reader-guide-attribution{margin:0 0 18px;color:var(--muted);font:12px/1.6 var(--interface)}
+.reader-reading-guide .reader-guide-opening{margin:0 0 16px}
+.reader-reading-guide small{display:block;color:var(--muted);font:12px/1.75 var(--interface)}
+.reader-guide-more>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;list-style:none;cursor:pointer;color:var(--accent);font:12px/1.6 var(--interface)}
+.reader-guide-more>summary::-webkit-details-marker{display:none}
+.reader-guide-more>summary::after{content:'+';font-size:18px;font-weight:400}
+.reader-guide-more[open]>summary::after{content:'−'}
+.reader-guide-more .reader-guide-question{border-left:2px solid var(--line-control);padding-left:14px;margin-block:18px;font-family:var(--font-serif);font-size:16px}
+.reader-reading-guide button{min-height:44px}
