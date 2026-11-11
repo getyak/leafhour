@@ -181,11 +181,25 @@ for(const field of ['sha256','bytes','mimeType'])test('a ready manifest without 
 });
 
 test('pausing a generating window cancels its job; explicit resume continues only after cancellation and adopts saved clips',async t=>{
- const {f,jobs}=await editionFixture(t,{status:'generating',continuation:null,clips:[clip('c1','p1','First paragraph.',{status:'pending'})]});f.$('listen-chapter').click();await flush();
- assert.equal(f.counts.play,0);f.$('audio-toggle').click();await flush();assert.ok(f.calls.some(c=>c.url===base+'/jobs/j1/cancel'));
- const oldPoll=[...f.timers.values()].filter(timer=>timer.ms===750);assert.equal(oldPoll.length,0);
- f.$('audio-toggle').click();await flush();const latest=[...jobs.values()].at(-1);latest.status='ready';latest.clips[0].status='ready';
- const poll=[...f.timers.values()].find(timer=>timer.ms===750);assert.ok(poll);await poll.fn();await flush();
+ const cancellation=deferred(),resumed=deferred();let prepares=0,cancellationConfirmed=false;
+ t.after(()=>{cancellation.resolve(Response.json({}));resumed.resolve();});
+ const {f,jobs}=await editionFixture(t,{status:'generating',continuation:null,clips:[clip('c1','p1','First paragraph.',{status:'pending'})],request:async url=>{
+  if(url.startsWith(base+'/requests/')&&url.endsWith('/cancel'))return cancellation.promise;
+  if(url===base+'/prepare'&&++prepares===2){assert.equal(cancellationConfirmed,true,'resume must await durable cancellation');await resumed.promise;}
+ }});
+ const polling=()=>[...f.timers.values()].find(timer=>timer.ms===750);
+ f.$('listen-chapter').click();await eventually(()=>polling());assert.equal(f.counts.play,0);
+ f.$('audio-toggle').click();await eventually(()=>f.calls.some(c=>c.url===base+'/jobs/j1/cancel'));
+ assert.equal(polling(),undefined);
+ f.$('audio-toggle').click();await flush();
+ assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
+ assert.equal(prepares,1,'pending cancellation cannot start another preparation');assert.equal(f.counts.play,0);
+ cancellationConfirmed=true;cancellation.resolve(Response.json({}));await eventually(()=>prepares===2);
+ // A fixed event-loop flush cannot stand in for this still-pending response.
+ await flush();assert.equal(polling(),undefined);assert.equal(f.counts.play,0);
+ resumed.resolve();await eventually(()=>polling());
+ const latest=jobs.get('j2');assert.ok(latest);latest.status='ready';latest.clips[0].status='ready';
+ await polling().fn();await playing(f);
  assert.equal(f.media.paused,false);assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,2);
 });
 
