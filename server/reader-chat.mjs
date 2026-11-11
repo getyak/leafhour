@@ -18,6 +18,7 @@ import {portableChatTurns,valueEqual,exportChatTurn,normalizeChatVoiceReceipt,no
 import {createReaderCompanionService} from './reader-companion.mjs';
 import {createReaderAnnotationsService} from './reader-annotations.mjs';
 import {createReadingAgentTools} from './reading-agent-tools.mjs';
+import {safeReadingActivity as safeActivity} from './reading-agent-evidence.mjs';
 import {createLibraryChatHistory} from './library-chat-history.mjs';
 import {readChatScope,changeChatScope,checkChatScopeRevision} from '../app/reading-chat-scope.mjs';
 
@@ -31,8 +32,7 @@ const bytes=value=>Buffer.byteLength(JSON.stringify(value));
 const text=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&value.isWellFormed();
 const safeId=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(value);
 const identity=user=>{if(!text(user?.id,256)||user.is_anonymous)throw invalid('请先进入自己的书房',401);return user;};
-const publicTurn=turn=>structuredClone({...(turn.reactionTargets?{reactionTargets:turn.reactionTargets,reactions:turn.reactions}:{}),id:turn.id,...(turn.images?.length?{images:turn.images}:{}),passageId:turn.passageId,contentVersion:turn.contentVersion,...(turn.scopeRevision!==undefined?{scopeRevision:turn.scopeRevision}:{}),text:turn.text,...(turn.voice?{voice:turn.voice}:{}),...(turn.peopleWrites===true?{peopleWrites:true}:{}),...(turn.preferenceWrites===true?{preferenceWrites:true}:{}),...(turn.quote!==undefined?{quote:turn.quote}:{}),...(turn.replyTo?{replyTo:turn.replyTo}:{}),...(turn.guideContext?{guideContext:turn.guideContext}:{}),origin:turn.kind==='companion'?'ai':'user',...(turn.kind==='companion'?{kind:'companion'}:{}),createdAt:turn.createdAt,status:turn.status,answer:turn.answer,activity:safeActivity(turn.activity),...(turn.error?{error:turn.error}:{}),...(turn.status==='failed'&&FAILURE_CODES.has(turn.failureCode)?{failureCode:turn.failureCode}:{})});
-const safeActivity=value=>(Array.isArray(value)?value:[]).slice(-48).map(item=>Object.fromEntries(['tool','label','status','bookId','chapterId'].filter(key=>typeof item[key]==='string'&&item[key].length<=200).map(key=>[key,item[key]])));
+const publicTurn=turn=>structuredClone({...(turn.reactionTargets?{reactionTargets:turn.reactionTargets,reactions:turn.reactions}:{}),id:turn.id,...(turn.images?.length?{images:turn.images}:{}),passageId:turn.passageId,contentVersion:turn.contentVersion,...(turn.scopeRevision!==undefined?{scopeRevision:turn.scopeRevision}:{}),text:turn.text,...(turn.voice?{voice:turn.voice}:{}),...(turn.peopleWrites===true?{peopleWrites:true}:{}),...(turn.preferenceWrites===true?{preferenceWrites:true}:{}),...(turn.quote!==undefined?{quote:turn.quote}:{}),...(turn.replyTo?{replyTo:turn.replyTo}:{}),...(turn.guideContext?{guideContext:turn.guideContext}:{}),origin:turn.kind==='companion'?'ai':'user',...(turn.kind==='companion'?{kind:'companion'}:{}),createdAt:turn.createdAt,status:turn.status,answer:turn.answer,activity:safeActivity(turn.activity),...(turn.evidenceIncomplete===true?{evidenceIncomplete:true}:{}),...(turn.activityTruncated===true?{activityTruncated:true}:{}),...(turn.error?{error:turn.error}:{}),...(turn.status==='failed'&&FAILURE_CODES.has(turn.failureCode)?{failureCode:turn.failureCode}:{})});
 const empty=bookId=>bookId===null?{kind:'leafhour-library-chat',schemaVersion:1,scope:'library',conversationId:LIBRARY_CHAT_ID,turns:[]}:{kind:'marginalia-reader-chat',schemaVersion:1,bookId,turns:[]};
 
 function contextFor(book,index,passageId,position){
@@ -262,9 +262,11 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
           const turn=data.turns.find(t=>t.id===input.id);
           if(controller.signal.aborted||!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return null;
           const item=safeActivity([activity])[0];if(!item)return null;
+          if(item.status==='failed'||item.partialFailure===true)turn.evidenceIncomplete=true;
           const activities=turn.activity||[];
-          const prior=activities.findLastIndex(a=>a.tool===item.tool&&a.status==='running');
-          if(item.status!=='running'&&prior>=0)activities[prior]=item;else activities.push(item);
+          const prior=activities.findLastIndex(a=>item.callId?a.callId===item.callId:!a.callId&&a.tool===item.tool&&a.status==='running');
+          if(prior>=0)activities[prior]=item;else activities.push(item);
+          if(activities.length>48)turn.activityTruncated=true;
           turn.activity=activities.slice(-48);return null;
         });
       };

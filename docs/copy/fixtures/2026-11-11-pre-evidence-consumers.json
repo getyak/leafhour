@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "a5d061c56a779a90855a705503e3ce6fa12309dc",
+  "contextSha256": "75015d92c798079538f71bfca54c3d42c754cf1a600595b9df157875eba94642",
+  "context": {
+    "consumers": {
+      "portal.empty.uploadHelp": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 191,
+          "column": 111
+        },
+        {
+          "file": "app/portal.js",
+          "line": 293,
+          "column": 314
+        }
+      ]
+    },
+    "sourceFiles": [
+      {
+        "file": "server/reader-chat.mjs",
+        "sha256": "c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e"
+      }
+    ]
+  }
+}

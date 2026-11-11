@@ -35,12 +35,13 @@ const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','porta
 // Historical supplement proofs use their fixed pre-sidebar source context.
 // Production export and the current-source test below never use these hashes.
 const historicalContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-sidebar-context.json',import.meta.url),'utf8'));
+const evidenceContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-evidence-consumers.json',import.meta.url),'utf8'));
 async function historicalReviewInventory(root){
   const inventory=await collectCopy({root});
-  for(const frozen of historicalContext.context.sourceFiles){
+  for(const frozen of [...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
     const input=inventory.source.inputs.find(row=>row.file===frozen.file);assert.ok(input);input.sha256=frozen.sha256;
   }
-  for(const [key,consumers] of Object.entries(historicalContext.context.consumers)){
+  for(const [key,consumers] of Object.entries({...evidenceContext.context.consumers,...historicalContext.context.consumers})){
     const item=inventory.items.find(row=>row.id===key);assert.ok(item);item.consumers=structuredClone(consumers);
   }
   return inventory;
@@ -48,6 +49,13 @@ async function historicalReviewInventory(root){
 async function historicalSourceHash(root,file){
   return historicalContext.context.sourceFiles.find(row=>row.file===file)?.sha256||hash(await readFile(path.join(root,file)));
 }
+test('reading-evidence historical context fixture pins only the unchanged predecessor context',()=>{
+ assert.equal(evidenceContext.sourceCommit,'a5d061c56a779a90855a705503e3ce6fa12309dc');
+ assert.equal(evidenceContext.contextSha256,'75015d92c798079538f71bfca54c3d42c754cf1a600595b9df157875eba94642');
+ assert.equal(hash(JSON.stringify(evidenceContext.context)),evidenceContext.contextSha256);
+ assert.deepEqual(Object.keys(evidenceContext.context.consumers),['portal.empty.uploadHelp']);
+ assert.deepEqual(evidenceContext.context.sourceFiles,[{file:'server/reader-chat.mjs',sha256:'c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e'}]);
+});
 test('current sidebar sources reopen exact context bindings without renewing historical approval',async()=>{
   const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});
   await module.loadCopyLedger({root,inventory});
