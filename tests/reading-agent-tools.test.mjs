@@ -3,9 +3,41 @@ import {createChatBudget} from '../harness/chat-generator.mjs';
 import assert from 'node:assert/strict';
 import {createReadingAgentTools} from '../server/reading-agent-tools.mjs';
 import {createWebSearch,searchOpenLibrary} from '../server/reading-agent-search.mjs';
+import {safeChatUrl} from '../app/library-chat-markdown.mjs';
 // Existing Agent capability checks explicitly opt into library scope; default-book denial is covered in reading-chat-scope.test.mjs.
 const book=(id='one',text='First passage.')=>({bookId:id,title:'Book '+id,author:'Author',visibility:'private',contentVersion:'v1',source:{filename:'secret'},chapters:[{id:'c1',title:'Chapter',startPassageId:'p1'}],sections:[{chapterId:'c1',paragraphs:[{id:'p1',original:text,translations:{literal:{text:'直译匹配',status:'draft'},interpretive:{text:'意译匹配',status:'ready'}}},{id:'p2',original:'Second passage.',translations:{}}]}]});
 function setup(books=[book()]){const data=new Map(books.map(b=>[b.bookId,b])),user={id:'me'};let lists=0;const library={getBook:async(u,id)=>{assert.equal(u,user);if(!data.has(id))throw Error('private secret');return structuredClone(data.get(id));},list:async u=>{assert.equal(u,user);lists++;return [...data.values()];}};return {data,library,user,tools:createReadingAgentTools({scope:'library',library,user,bookId:'one',passageId:'p1',searchBooks:async()=>[],searchWeb:async()=>({sources:[]})}),lists:()=>lists};}
+
+test('reading receipts identify the delivered book, chapter, passage and partial result without copying source payloads',async()=>{
+ const s=setup(),activity=[],tools=createReadingAgentTools({...s,scope:'book',bookId:'one',passageId:'p1',onActivity:async item=>activity.push(item)});
+ await tools.execute('reader_get_context');
+ const [started,finished]=activity;assert.ok(started.callId);assert.equal(finished.callId,started.callId);
+ assert.equal(finished.bookTitle,'Book one');assert.equal(finished.chapterTitle,'Chapter');assert.equal(finished.passageId,'p1');assert.equal(finished.contentVersion,'v1');
+ assert.equal(finished.resultKind,'passages');assert.equal(finished.resultCount,1);assert.equal(finished.hasMore,true);
+ assert.equal(JSON.stringify(activity).includes('First passage.'),false);assert.equal(JSON.stringify(activity).includes('secret'),false);
+});
+
+test('search receipts distinguish an empty result, a returned page and partial external failure',async()=>{
+ const s=setup(),activity=[],tools=createReadingAgentTools({...s,scope:'library',bookId:'one',onActivity:async item=>activity.push(item),searchBooks:async()=>{throw Error('PROVIDER_SECRET');}});
+ await tools.execute('reader_search',{query:'not present'});await tools.execute('reader_search',{query:'匹配',limit:1});await tools.execute('reader_recommend_books',{query:'not present'});
+ const completed=activity.filter(a=>a.status==='completed');
+ assert.deepEqual(completed.map(a=>[a.query,a.resultKind,a.resultCount]),[['not present','matches',0],['匹配','matches',1],['not present','books',0]]);
+ assert.equal(completed[1].hasMore,true);assert.equal(completed[2].partialFailure,true);assert.equal(JSON.stringify(activity).includes('PROVIDER_SECRET'),false);
+});
+
+test('failed reads do not add inaccessible titles or provider messages to evidence',async()=>{
+ const s=setup(),activity=[],tools=createReadingAgentTools({...s,scope:'library',bookId:'one',onActivity:async item=>activity.push(item)});
+ await tools.execute('reader_read_chapter',{bookId:'inaccessible',chapterId:'c1'});
+ const failed=activity.at(-1);assert.equal(failed.status,'failed');assert.ok(failed.callId);assert.equal(failed.bookTitle,undefined);assert.equal(failed.resultCount,undefined);assert.equal(JSON.stringify(activity).includes('private secret'),false);
+});
+
+test('different cited layers of one passage have distinct registered versioned links',async()=>{
+ const {tools}=setup();await tools.execute('reader_get_context');
+ const original=await tools.execute('reader_cite',{bookId:'one',passageId:'p1',layer:'original',quote:'First'}),literal=await tools.execute('reader_cite',{bookId:'one',passageId:'p1',layer:'literal',quote:'直译'});
+ assert.notEqual(original.url,literal.url);
+ for(const ref of [original,literal]){const url=new URL(ref.url,'https://reader.test');assert.equal(url.searchParams.get('layer'),ref.layer);assert.equal(url.searchParams.get('contentVersion'),'v1');assert.equal(safeChatUrl(ref.url,{sourceRefs:[original,literal]}),ref.url);}
+ const base='/read?book=one&passage=p1';assert.equal(safeChatUrl(base,{sourceRefs:[{...original,url:base},{...literal,url:base}]}),null,'ambiguous historical links must not pick the first text layer');
+});
 test('identity injection and inaccessible books fail safely; list metadata cannot leak records',async()=>{const {tools}=setup();assert.equal(tools.definitions.length,11);for(const d of tools.definitions)assert.equal(d.parameters.additionalProperties,false);assert.ok((await tools.execute('reader_list_books',{userId:'other'})).error);assert.deepEqual(await tools.execute('reader_get_outline',{bookId:'other'}),await tools.execute('reader_get_outline',{bookId:'missing'}));const result=await tools.execute('reader_list_books',{});assert.equal(result.books[0].title,'Book one');assert.equal(JSON.stringify(result).includes('secret'),false);});
 test('cross-book exact citations require read visibility and verify cited layers and versions',async()=>{const {tools,data,lists}=setup([book(),book('two')]);assert.ok((await tools.execute('reader_cite',{bookId:'two',passageId:'p1',quote:'First',layer:'original'})).error);await tools.execute('reader_read_chapter',{bookId:'two',chapterId:'c1'});const ref=await tools.execute('reader_cite',{bookId:'two',passageId:'p1',quote:'直译',layer:'literal'});assert.match(ref.url,/book=two/);assert.equal(ref.layer,'literal');const refs=tools.sources();refs[0].quote='tamper';assert.equal(tools.sources()[0].quote,'直译');await tools.verify();assert.equal(lists(),0);data.get('two').sections[0].paragraphs[0].translations.literal.text='changed';await assert.rejects(tools.verify());});
 test('search independently finds literal and interpretive layers and paginates',async()=>{const {tools}=setup();const a=await tools.execute('reader_search',{query:'匹配',limit:1});assert.equal(a.results[0].layer,'literal');assert.equal(a.nextOffset,1);const b=await tools.execute('reader_search',{query:'匹配',offset:a.nextOffset,limit:1});assert.equal(b.results[0].layer,'interpretive');assert.ok((await tools.execute('reader_cite',{bookId:'one',passageId:'p1',quote:'First',layer:'original'})).error);});

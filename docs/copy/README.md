@@ -91,6 +91,14 @@ No registry record, review evidence or wording was renewed to suppress this
 drift. A separate integration test scans the actual checkout and verifies all
 101 unknown bindings, unchanged value/evidence hashes and the exact new pairs.
 
+The reading-evidence update additionally pins the unchanged historical
+`portal.empty.uploadHelp` consumer locations and the pre-change
+`server/reader-chat.mjs` hash in
+`fixtures/2026-11-11-pre-evidence-consumers.json`, from public main `a5d061c5`.
+Only the historical supplement helper consumes this fixture. Current-source
+scanning still reads the actual receipt implementation and reports context
+drift; no copy approval, predecessor record or review evidence is renewed.
+
 ## First-use privacy review (2026-11-10)
 
 The [first-use review](../verification/get-202-first-use/README.md) adds twenty individually inspected decisions for five existing labels across four locales. These preserve the current wording and bind the actual translation trigger as well as the labels. The earlier GET-218 records remain historical evidence. Current generated counts, reopened contexts, unknown surfaces and nontechnical-reader feedback remain separate; this addition does not complete GET-202.

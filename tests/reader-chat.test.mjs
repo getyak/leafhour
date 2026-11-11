@@ -190,6 +190,28 @@ test('actual activity is visible during pending generation and cancelled runs ca
   await assert.rejects(captured.tools.execute('reader_get_context',{}));assert.equal((await service.view(alice,'chat-book')).turns[0].status,'cancelled');
 });
 
+test('concurrent chapter receipts retain their call identity, ordered targets and safe result metadata after reload',async t=>{
+ const {service}=await fixture(t,{generator:async job=>{
+  await Promise.all(['ch1','ch2'].map(chapterId=>job.tools.execute('reader_read_chapter',{bookId:'chat-book',chapterId})));
+  return validAnswer();
+ }});
+ await service.send(alice,'chat-book',input());
+ const turn=(await service.view(alice,'chat-book')).turns[0];
+ assert.deepEqual(turn.activity.map(a=>[a.chapterId,a.chapterTitle,a.resultKind,a.resultCount,a.status]),[['ch1','第一章','passages',3,'completed'],['ch2','第二章','passages',2,'completed']]);
+ assert.equal(new Set(turn.activity.map(a=>a.callId)).size,2);assert.ok(turn.activity.every(a=>a.callId&&a.bookTitle==='阅读样本'&&a.contentVersion==='edition-1'));
+ assert.equal(JSON.stringify(turn.activity).includes('PRIVATE'),false);
+});
+
+test('failed lookup qualification survives a bounded recent activity window',async t=>{
+ const {service}=await fixture(t,{dataStore:sharedStore(),generator:async job=>{
+  await job.tools.execute('reader_read_chapter',{bookId:'chat-book',chapterId:'unavailable'});
+  for(let n=0;n<48;n++)await job.tools.execute('reader_get_outline',{bookId:'chat-book'});
+  return validAnswer();
+ }});
+ await service.send(alice,'chat-book',input());const turn=(await service.view(alice,'chat-book')).turns[0];
+ assert.equal(turn.activity.length,48);assert.equal(turn.evidenceIncomplete,true);assert.equal(turn.activityTruncated,true);assert.ok(turn.activity.every(a=>a.status==='completed'));
+});
+
 test('cancellation from another service defeats a late model answer durably',async t=>{
   const entered=deferred(),finish=deferred();const {service,create}=await fixture(t,{generator:async()=>{entered.resolve();await finish.promise;return validAnswer();}});
   const pending=service.send(alice,'chat-book',input());await entered.promise;const other=await create();
@@ -305,7 +327,7 @@ test('a cross-book source is registered under its actual book',async t=>{
   const entered=deferred(),finish=deferred();let captured;
   const {service,seed}=await fixture(t,{generator:async job=>{captured=job;await job.tools.execute('reader_read_chapter',{bookId:'second-book',chapterId:'ch1'});await job.tools.execute('reader_cite',{bookId:'second-book',passageId:'p1',layer:'original',quote:'A real second-book source.'});entered.resolve();await finish.promise;return {kind:'conversation',summary:'跨书比较'};}});
   await seed(alice,other);await service.configureScope(alice,'chat-book',{mode:'library',baseRevision:0});const pending=service.send(alice,'chat-book',input({scopeRevision:1}));await entered.promise;finish.resolve();const turn=await pending;
-  assert.equal(turn.status,'completed');assert.equal(turn.answer.sourceRefs[0].bookId,'second-book');assert.equal(turn.answer.sourceRefs[0].url,'/read?book=second-book&passage=p1');assert.ok(turn.activity.some(a=>a.bookId==='second-book'&&a.status==='completed'));assert.equal(captured.signal.aborted,true);
+  assert.equal(turn.status,'completed');assert.equal(turn.answer.sourceRefs[0].bookId,'second-book');assert.equal(turn.answer.sourceRefs[0].url,'/read?book=second-book&passage=p1&contentVersion=edition-1&layer=original');assert.ok(turn.activity.some(a=>a.bookId==='second-book'&&a.status==='completed'));assert.equal(captured.signal.aborted,true);
 });
 test('history retains complete original pairs beyond the old byte window',async t=>{
  const jobs=[];const {service}=await fixture(t,{generator:async job=>{jobs.push(job);return {kind:'conversation',summary:'中'.repeat(4000)};}});
