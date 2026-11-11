@@ -21,7 +21,10 @@ const hostOnly=new Set(['scripts/copy-ledger.mjs','tools/copy-lint-debt.json','t
   'scripts/ios/get328_build_only.py','scripts/ios/build_only_budget.py','scripts/ios/verify-get328-app-traits.mjs',
   // Public software export inventory and local-only homepage server: neither
   // is read by project.yml, archive.sh, signing, upload or receipt validation.
-  'release-files.json','tools/preview-homepage.mjs','tools/check-public-build.mjs']);
+  'release-files.json','tools/preview-homepage.mjs','tools/check-public-build.mjs',
+  // Standalone host HTTP dispatch fencing. No native archive/build/signing
+  // input imports or invokes this module; neighboring tooling stays relevant.
+  'tools/production-request-once.mjs']);
 const statuses=new Set(['added','modified','removed','renamed','copied','changed','unchanged']);
 const isSha=value=>typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
 const isPath=value=>typeof value==='string' && value.length>0 && !/[\\\0\r\n]/.test(value)

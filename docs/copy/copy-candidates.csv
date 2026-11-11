@@ -4637,8 +4637,8 @@ candidate:app/library-chat.mjs:196:113,js-attribute,app/library-chat.mjs,196,ari
 candidate:app/library-chat.mjs:324:234,js-attribute,app/library-chat.mjs,324,aria-expanded,unknown,reviewable,,false
 candidate:app/library-chat.mjs:324:294,js-attribute,app/library-chat.mjs,324,aria-expanded,unknown,reviewable,,false
 candidate:app/library-chat.mjs:330:159,js-cjk-literal,app/library-chat.mjs,330,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:360:263,js-attribute,app/library-chat.mjs,360,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:387:168,js-attribute,app/library-chat.mjs,387,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:361:263,js-attribute,app/library-chat.mjs,361,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:388:168,js-attribute,app/library-chat.mjs,388,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
@@ -5545,8 +5545,8 @@ candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-action
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
 candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actions.mjs,131,role,unknown,reviewable,,status
-candidate:app/reader-chat-workspace.mjs:58:55,js-attribute,app/reader-chat-workspace.mjs,58,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:59:54,js-attribute,app/reader-chat-workspace.mjs,59,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:76:55,js-attribute,app/reader-chat-workspace.mjs,76,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:77:54,js-attribute,app/reader-chat-workspace.mjs,77,aria-modal,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
 candidate:app/reader-conversation.mjs:49:60,js-cjk-literal,app/reader-conversation.mjs,49,,unknown,reviewable,,对话暂时无法载入，请重试。

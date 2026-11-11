@@ -1,6 +1,6 @@
 # Leafhour 的唯一小时发布入口
 
-[GET-314](https://linear.app/getyak/issue/GET-314) 保持 In Progress。PR260 的 CI 分流与 PR333 的默认关闭控制器已经交付；当前 Draft 准备两阶段切换，**尚未启用小时限流**。执行顺序、精确对象、未知结果、保守设置下限和退出步骤见[两阶段切换清单](hourly-publishing-cutover.md)。
+[GET-314](https://linear.app/getyak/issue/GET-314) 保持 In Progress。PR260 的 CI 分流与 PR333 的默认关闭控制器已经交付。2026-11-11 现场核对：原库及 witness 已存在，seed 已确认，原项目仍跟踪 `main`，自动入口仍关闭，**尚未启用小时限流**。不能把普通 main 的 Production 验证工作流绿灯当作已发布。执行顺序、精确对象、未知结果、保守设置下限和退出步骤见[两阶段切换清单](hourly-publishing-cutover.md)。
 
 先经审阅和 CI 合并 production-only Git 策略，让 main 停止自动部署，原健康版本继续服务；普通 main 合并可继续积累。旧请求全部收敛后，分别固定当前 main M、健康 legacy L/deployment D；不再要求 M==live 或全局冻结 main 一小时。bootstrap 不要求新 M CI 完成，真实发布始终要求当时最新 main 的最新同源成功 CI。
 
@@ -33,4 +33,17 @@ runtime 保留 prepared 120秒 lease、sending/uncertain/accepted 只读协调�
 
 `deploy/hourly-publisher/` 提供无凭据配置、launchd 模板和 review-only 计划。控制器工具固定经审阅的完整来源，不自动跟随 main。现有 vc.js 依赖 env node，模板必须填已验证 Node 目录，并用相同用户/最小 PATH 只读验证；CLI 变化或消失时停止，不能自动重装/登录。仅安装一个每300秒 tick 的入口；不保留第二个 cron、hook 或 CLI 发布旁路。
 
-本轮只执行有界离线宿主检查，不做大构建/UI/账号/模型调用。实际部署、同源 HTTP 与两个真实窗口分别记账；无有用变更则等待，不为空提交或重复部署制造验收。只有全部完成才 Done。
+## 自动入口关闭时的单次明确授权发布
+
+此前 GET-480、GET-486 和本次官网更新分别得到用户的正式发布要求。这种单次授权不等于启用每小时自动发布，也不是普通功能任务的默认旁路。自动入口启用后，不使用本节另发请求。
+
+1. 核对现有身份、原 team/project/repository、正式域名、最新 main 完整 SHA 与该来源最新成功 CI。完整分页读取 provider 清单，所有已知请求结果必须闭合，最近实际请求与本次至少相隔 3660 秒。同源发布已经进行时只复用并验收，不再请求。
+2. 全程持有原 `publisher.sqlite3.lock`，保留原库、witness、production ref 的身份与字节。将固定来源、项目、CI、清单和请求意图持久保存并 fsync；不修改 bootstrap、清除 unknown、重选 seed 或建立另一个状态库。
+3. 使用既有登录和同版本官方 CLI JS 入口。原生 launcher 可能不转发额外 FD，不能用它来证明实际请求进程继承了发布锁。实际请求进程须核对继承 FD 与原锁的 inode/device，并验证父进程关闭 FD 后仍持锁。
+4. `vc api` 的默认重试以及认证层重放可能重复创建部署。除关闭重试外，使用 `tools/production-request-once.mjs` 在实际 dispatcher 调用前，以 `O_EXCL` 创建并 fsync 唯一发送标记，分别核对原始 origin 和精确相对 path，拒绝重定向。保留既有普通 Agent/ProxyAgent 传输；delegate 必须是经审阅、没有内部重试的传输，不能包裹 RetryAgent。该工具不读取凭据、不验证发布授权，也不代替项目、来源、锁或时间门禁。
+5. Git 请求使用 `ref: main` 和明确的完整 `sha`，不设置 `withLatestCommit` 或强制新部署。结果未知时，发送标记保留，按原项目、来源和已知回执只读协调，不重发。参考[官方 GitHub GitSource 契约](https://github.com/vercel/sdk/blob/main/docs/models/createdeploymentgitsource1.md)。
+6. 分别核实唯一部署、Production/READY、正式域名别名、`release.json` 同源及真实页面流程；最后读回原库/witness/ref 未变、自动入口仍关闭。历史 provider 记录缺失只能标为缺失，不能凭 CLI 字符串推断 404，更不能据此完成小时入口切换。
+
+发送标记在请求发生前建立，因此即使没有收到响应也可能没有真正发送；这个情况仍是 unknown。重启、第二个进程、CLI 重试、认证重放均不能拿同一标记再次发送。2026-11-11 官网发布与英日验收见[现场记录](verification/2026-11-11-public-en-ja-release.md)。
+
+控制器准备阶段的离线宿主检查，与后续明确授权的单次部署、同源 HTTP、页面验收及两个真实小时窗口分别记账。不为空提交或重复部署制造验收；GET-314 只有完整切换和所需真实窗口全部完成后才 Done。
