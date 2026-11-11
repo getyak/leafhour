@@ -1,0 +1,230 @@
+{
+  "generatedAt": "2026-11-11T07:53:14.172Z",
+  "items": [
+    {
+      "file": "exports/iphone/01-library.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "34dd7942405522da7103ad0099f46cf2927351265343761356105b11192a974d",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6557379641330596,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1206,
+        "h": 2622
+      }
+    },
+    {
+      "file": "exports/iphone/02-reading.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "03fab37660187e2b02172a24b3e90653a6f655ac29d9f7437acb67effd7ee0e5",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6557379641330596,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1206,
+        "h": 2622
+      }
+    },
+    {
+      "file": "exports/iphone/03-listening.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "b584db31e6387681bc93aacfe8fd44170e58a43f41ab12b1d1a69cc56d19ffc4",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6557379641330596,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1206,
+        "h": 2622
+      }
+    },
+    {
+      "file": "exports/iphone/04-squirrel.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "f0da0f3dc80df7c4a55df8a33b89eac8603dd8ec94a9cc0d66a54e56a64c3b39",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6557379641330596,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1206,
+        "h": 2622
+      }
+    },
+    {
+      "file": "exports/iphone/05-languages.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "995067ec43c70649821104aae045cddffd91e6029e3041a315e107f9b3893b75",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6557379641330596,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1206,
+        "h": 2622
+      }
+    },
+    {
+      "file": "exports/iphone-large/01-library.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "a552500ccb92ec7073c666ba426b3a6b45f8db80b26ba18b0fb9721ea4cd2465",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6561611353207368,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1320,
+        "h": 2868
+      }
+    },
+    {
+      "file": "exports/iphone-large/02-reading.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "052e1e8b50e96888ebb6d8cd836f748497fc1b57770a8d6deaef9de8190d7057",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6561611353207368,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1320,
+        "h": 2868
+      }
+    },
+    {
+      "file": "exports/iphone-large/03-listening.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "f9de29f58c0f0690836d00b982f92ea13c047cf2937682d714647a15af2e48d1",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6561611353207368,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1320,
+        "h": 2868
+      }
+    },
+    {
+      "file": "exports/iphone-large/04-squirrel.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "256547b718912eff9c4a4dac2d95b4f388f677bd9c6b62de8a3918a48d35337f",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6561611353207368,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1320,
+        "h": 2868
+      }
+    },
+    {
+      "file": "exports/iphone-large/05-languages.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "6b2a2cd110c6631f1086902ad331274c00170ed8b9e9b1979dd16f231d34fa5a",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6561611353207368,
+      "naturalWidth": 1206,
+      "naturalHeight": 2622,
+      "canvas": {
+        "w": 1320,
+        "h": 2868
+      }
+    },
+    {
+      "file": "exports/ipad/01-library.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5c1998a23b35cbbd40fd1a672e8f086b2ab526a39ab17f113acd97168455a263",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6085549480575085,
+      "naturalWidth": 2064,
+      "naturalHeight": 2752,
+      "canvas": {
+        "w": 2064,
+        "h": 2752
+      }
+    },
+    {
+      "file": "exports/ipad/02-reading.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "031fded95761b19a00e1ac151ba73511b6c47560a40f579bafa8950c58f90817",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6085549480575085,
+      "naturalWidth": 2064,
+      "naturalHeight": 2752,
+      "canvas": {
+        "w": 2064,
+        "h": 2752
+      }
+    },
+    {
+      "file": "exports/ipad/03-listening.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "11098f0bd2765a7ba7622cf11469f65a96f76e98c4a6f63126322f6bb5c7f9ba",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6085549480575085,
+      "naturalWidth": 2064,
+      "naturalHeight": 2752,
+      "canvas": {
+        "w": 2064,
+        "h": 2752
+      }
+    },
+    {
+      "file": "exports/ipad/04-squirrel.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2058e52c95775acdf9610052e78cbd63c2277f87e309be867fa7d4d91c8a7426",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6085549480575085,
+      "naturalWidth": 1296,
+      "naturalHeight": 2327,
+      "canvas": {
+        "w": 2064,
+        "h": 2752
+      }
+    },
+    {
+      "file": "exports/ipad/05-languages.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "86a33d0723a849f750a82f352b98be35e29fe3eca55be890fc2b6da83f55d970",
+      "titleFits": true,
+      "subtitleFits": true,
+      "screenshotArea": 0.6085549480575085,
+      "naturalWidth": 2064,
+      "naturalHeight": 2680,
+      "canvas": {
+        "w": 2064,
+        "h": 2752
+      }
+    }
+  ]
+}

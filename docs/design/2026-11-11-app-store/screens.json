@@ -1,0 +1,66 @@
+{
+  "iphone": {
+    "01-library": {
+      "file": "assets/iphone-library.png",
+      "width": 1206,
+      "cropTop": 170,
+      "alt": "Six public-domain books in the native iPhone Favorites shelf"
+    },
+    "02-reading": {
+      "file": "assets/iphone-reading.png",
+      "width": 1206,
+      "cropTop": 170,
+      "alt": "Alice's Adventures in Wonderland in the native iPhone reader"
+    },
+    "03-listening": {
+      "file": "assets/iphone-listening.png",
+      "width": 1206,
+      "cropTop": 170,
+      "alt": "Native iPhone listening screen with playback controls"
+    },
+    "04-squirrel": {
+      "file": "assets/iphone-squirrel.png",
+      "width": 1206,
+      "cropTop": 170,
+      "alt": "A real English question and answer about the opening of Alice"
+    },
+    "05-languages": {
+      "file": "assets/iphone-languages.png",
+      "width": 1206,
+      "cropTop": 170,
+      "alt": "Original Alice text and an existing Chinese translation on iPhone"
+    }
+  },
+  "ipad": {
+    "01-library": {
+      "file": "assets/ipad-library.png",
+      "width": 2064,
+      "cropTop": 52,
+      "alt": "Six public-domain books in the native iPad Favorites shelf"
+    },
+    "02-reading": {
+      "file": "assets/ipad-reading.png",
+      "width": 2064,
+      "cropTop": 0,
+      "alt": "The real iPad reader showing Alice's opening"
+    },
+    "03-listening": {
+      "file": "assets/ipad-listening.png",
+      "width": 2064,
+      "cropTop": 0,
+      "alt": "The real iPad listening screen with playback controls"
+    },
+    "04-squirrel": {
+      "file": "assets/ipad-squirrel-detail.png",
+      "width": 1296,
+      "cropTop": 0,
+      "alt": "Detail crop of the real new English question and AI answer, with larger system text"
+    },
+    "05-languages": {
+      "file": "assets/ipad-languages.png",
+      "width": 2064,
+      "cropTop": 0,
+      "alt": "The real iPad parallel reader with original text and cached Chinese translation"
+    }
+  }
+}
