@@ -116,12 +116,10 @@ struct ReaderContentsPanel: View {
             .background(Color(uiColor: session.state.preferences.paperColor))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
+                    Button(L("定位\(currentLabel)"), systemImage: "scope") {
                         query = ""; searchPresented = false; locationRequest += 1
-                    } label: {
-                        Image(systemName: "scope").frame(minWidth: 44, minHeight: 44)
                     }
-                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(L("定位\(currentLabel)"))
                     .accessibilityHint(L("清除目录搜索，滚动到正在阅读的位置，不改变书页"))
                     .accessibilityIdentifier("reader-contents-locate-current")
