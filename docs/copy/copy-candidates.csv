@@ -6593,15 +6593,15 @@ candidate:server/catalog-chapters.mjs:19:82,js-cjk-literal,server/catalog-chapte
 candidate:server/catalog-chapters.mjs:19:103,js-cjk-literal,server/catalog-chapters.mjs,19,,unknown,reviewable,,术语表
 candidate:server/catalog-chapters.mjs:20:210,js-cjk-literal,server/catalog-chapters.mjs,20,,unknown,reviewable,,论公民的不服从义务
 candidate:server/catalog-chapters.mjs:21:77,js-cjk-literal,server/catalog-chapters.mjs,21,,unknown,reviewable,,出版说明与前言
-candidate:server/chapter-read-store.mjs:11:21,js-cjk-literal,server/chapter-read-store.mjs,11,,unknown,reviewable,,书籍正在保存，请稍后重新打开
-candidate:server/chapter-read-store.mjs:21:103,js-cjk-literal,server/chapter-read-store.mjs,21,,unknown,reviewable,,书籍正在保存，请稍后重新打开
-candidate:server/chapter-read-store.mjs:22:47,js-cjk-literal,server/chapter-read-store.mjs,22,,unknown,reviewable,,请先进入自己的书房
-candidate:server/chapter-read-store.mjs:78:58,js-cjk-literal,server/chapter-read-store.mjs,78,,unknown,reviewable,,找不到这本书
-candidate:server/chapter-read-store.mjs:79:78,js-cjk-literal,server/chapter-read-store.mjs,79,,unknown,reviewable,,找不到这本书
-candidate:server/chapter-read-store.mjs:88:61,js-cjk-literal,server/chapter-read-store.mjs,88,,unknown,reviewable,,找不到这一章
-candidate:server/chapter-read-store.mjs:92:172,js-cjk-literal,server/chapter-read-store.mjs,92,,unknown,reviewable,,章节内容无法核对，请重新打开这本书
-candidate:server/chapter-read-store.mjs:97:98,js-cjk-literal,server/chapter-read-store.mjs,97,,unknown,reviewable,,书籍内容无法核对，请重新打开这本书
-candidate:server/chapter-read-store.mjs:100:212,js-cjk-literal,server/chapter-read-store.mjs,100,,unknown,reviewable,,书籍内容无法核对，请重新打开这本书
+candidate:server/chapter-read-store.mjs:12:21,js-cjk-literal,server/chapter-read-store.mjs,12,,unknown,reviewable,,书籍正在保存，请稍后重新打开
+candidate:server/chapter-read-store.mjs:32:103,js-cjk-literal,server/chapter-read-store.mjs,32,,unknown,reviewable,,书籍正在保存，请稍后重新打开
+candidate:server/chapter-read-store.mjs:33:47,js-cjk-literal,server/chapter-read-store.mjs,33,,unknown,reviewable,,请先进入自己的书房
+candidate:server/chapter-read-store.mjs:89:58,js-cjk-literal,server/chapter-read-store.mjs,89,,unknown,reviewable,,找不到这本书
+candidate:server/chapter-read-store.mjs:90:78,js-cjk-literal,server/chapter-read-store.mjs,90,,unknown,reviewable,,找不到这本书
+candidate:server/chapter-read-store.mjs:99:61,js-cjk-literal,server/chapter-read-store.mjs,99,,unknown,reviewable,,找不到这一章
+candidate:server/chapter-read-store.mjs:103:172,js-cjk-literal,server/chapter-read-store.mjs,103,,unknown,reviewable,,章节内容无法核对，请重新打开这本书
+candidate:server/chapter-read-store.mjs:108:98,js-cjk-literal,server/chapter-read-store.mjs,108,,unknown,reviewable,,书籍内容无法核对，请重新打开这本书
+candidate:server/chapter-read-store.mjs:111:212,js-cjk-literal,server/chapter-read-store.mjs,111,,unknown,reviewable,,书籍内容无法核对，请重新打开这本书
 candidate:server/chat-images.mjs:15:63,js-cjk-literal,server/chat-images.mjs,15,,unknown,reviewable,,请先进入自己的书房
 candidate:server/chat-images.mjs:16:54,js-cjk-literal,server/chat-images.mjs,16,,unknown,reviewable,,找不到这张图片
 candidate:server/chat-images.mjs:19:33,js-cjk-literal,server/chat-images.mjs,19,,unknown,reviewable,,生图服务尚未配置
@@ -7234,14 +7234,14 @@ candidate:server/mcp.mjs:75:323,js-cjk-literal,server/mcp.mjs,75,,unknown,review
 candidate:server/mcp.mjs:78:122,js-cjk-literal,server/mcp.mjs,78,,unknown,reviewable,,指定书籍的有界来源、版本和目录。nextUri 可继续读取；知道 URI 不等于有权访问。
 candidate:server/mcp.mjs:79:171,js-cjk-literal,server/mcp.mjs,79,,unknown,reviewable,,授权章节的有界正文和来源。原样跟随 nextUri 续读，私人评论需要额外授权。
 candidate:server/mcp.mjs:80:148,js-cjk-literal,server/mcp.mjs,80,,unknown,reviewable,,指定授权段落的原文、独立译文状态与来源；原样跟随 nextUri，无损续读长段。
-candidate:server/media-config.mjs:5:243,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,温暖
-candidate:server/media-config.mjs:5:260,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,平静地读，适合长一些的段落
-candidate:server/media-config.mjs:5:296,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,清晰
-candidate:server/media-config.mjs:5:313,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,条理清楚，适合讲解
-candidate:server/media-config.mjs:5:343,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,轻快
-candidate:server/media-config.mjs:5:360,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,语气轻松，适合对话
-candidate:server/media-config.mjs:5:390,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,沉稳
-candidate:server/media-config.mjs:5:407,js-cjk-literal,server/media-config.mjs,5,,unknown,reviewable,,声音坚定，节奏从容
+candidate:server/media-config.mjs:6:258,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,温暖
+candidate:server/media-config.mjs:6:275,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,平静地读，适合长一些的段落
+candidate:server/media-config.mjs:6:311,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,清晰
+candidate:server/media-config.mjs:6:328,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,条理清楚，适合讲解
+candidate:server/media-config.mjs:6:358,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,轻快
+candidate:server/media-config.mjs:6:375,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,语气轻松，适合对话
+candidate:server/media-config.mjs:6:405,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,沉稳
+candidate:server/media-config.mjs:6:422,js-cjk-literal,server/media-config.mjs,6,,unknown,reviewable,,声音坚定，节奏从容
 candidate:server/model-config.mjs:12:34,js-cjk-literal,server/model-config.mjs,12,,unknown,reviewable,,已配置，待验证
 candidate:server/model-config.mjs:12:44,js-cjk-literal,server/model-config.mjs,12,,unknown,reviewable,,未配置（可填写 DEEPSEEK_API_KEY）
 candidate:server/model-config.mjs:13:51,js-cjk-literal,server/model-config.mjs,13,,unknown,reviewable,,已配置，待验证

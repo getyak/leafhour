@@ -6,12 +6,23 @@ import {digest,fail} from './document-import.mjs';
 import {createLockedJsonStore} from './locked-json-store.mjs';
 import {createImmutableReadCache} from './immutable-read-cache.mjs';
 import {introductionContext} from '../app/book-introduction.mjs';
+import {inferSourceLanguage} from '../app/source-language.mjs';
 
 const contentHash=value=>digest(JSON.stringify(value,(_key,row)=>row&&typeof row==='object'&&!Array.isArray(row)?Object.fromEntries(Object.entries(row).sort(([a],[b])=>a<b?-1:a>b?1:0)):row));
 const busy=()=>fail('书籍正在保存，请稍后重新打开',409);
 const LEASE_MS=5*60*1000;
 const active=row=>Object.values(row.writers||{}).some(until=>until>Date.now());
 const valid=(row,fingerprint)=>row.snapshot?.schemaVersion===2&&row.snapshot.catalogFingerprint===fingerprint&&!active(row);
+// Old private snapshots may predate Kana-aware language inference. Derive only
+// this positive correction from their existing bounded original sample. Keep
+// immutable cache documents and their integrity hashes unchanged.
+const cachedBookMetadata=(book,snapshot)=>book.visibility==='private'&&book.sourceLanguage==='zh'
+ &&inferSourceLanguage((snapshot.introductionSections||[]).flatMap(section=>section.paragraphs||[]).map(p=>p.original||'').join('\n'))==='ja'
+ ?{...book,sourceLanguage:'ja'}:book;
+const cachedSnapshotMetadata=snapshot=>{
+ const book=cachedBookMetadata(snapshot.book,snapshot);
+ return book===snapshot.book?snapshot:{...snapshot,book};
+};
 
 // The canonical book remains the export/agent format. Reading snapshots are
 // immutable chapter documents behind one CAS-published manifest. A durable
@@ -78,10 +89,10 @@ export function createChapterReadStore({dataDir,dataStore=null,loadBook,catalogF
   if(typeof id!=='string'||!id||id.length>128)throw fail('找不到这本书',404);
   const fingerprint=catalogFingerprint(id);if(!user&&!fingerprint)throw fail('找不到这本书',404);
   const base=root(user,id),current=await state(base);
-  if(valid(current,fingerprint))return current.snapshot;
+  if(valid(current,fingerprint))return cachedSnapshotMetadata(current.snapshot);
   const key=stateKey(base);let work=builds.get(key);
   if(!work){work=build(user,id,base,fingerprint);builds.set(key,work);}
-  try{return await work;}finally{if(builds.get(key)===work)builds.delete(key);}
+  try{return cachedSnapshotMetadata(await work);}finally{if(builds.get(key)===work)builds.delete(key);}
  }
  async function assertCurrent(user,id,snapshot){const current=await state(root(user,id));if(!valid(current,catalogFingerprint(id))||current.snapshot.id!==snapshot.id)throw busy();}
  async function chapter(user,id,snapshot,chapterId){
@@ -100,7 +111,7 @@ export function createChapterReadStore({dataDir,dataStore=null,loadBook,catalogF
    if(!value||value.bookId!==id||value.contentVersion!==snapshot.contentVersion||value.book?.bookId!==id||value.book?.contentVersion!==snapshot.contentVersion||contentHash(value)!==snapshot.aggregate)throw fail('书籍内容无法核对，请重新打开这本书',409);
    return value;
   });
-  return value.book;
+  return cachedBookMetadata(value.book,snapshot);
  }
  return {writing,manifest,chapter,complete,assertCurrent};
 }

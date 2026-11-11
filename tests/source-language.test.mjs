@@ -9,6 +9,7 @@ import {createLibraryService} from '../server/library-service.mjs';
 import {digest} from '../server/document-import.mjs';
 import {createIngestionStorage} from '../server/ingestion-storage.mjs';
 import {createBookAudioService} from '../server/book-audio-service.mjs';
+import {createChapterReadStore} from '../server/chapter-read-store.mjs';
 import {pcmWav} from './audio-fixture.mjs';
 
 const japanese='ある日の事でございます。御釈迦様は極楽の蓮池のふちを、一人でぶらぶら御歩きになっていらっしゃいました。';
@@ -60,4 +61,48 @@ test('old private Japanese metadata is corrected on reading and normal listing w
  assert.equal((await fresh.list(owner))[0].sourceLanguage,'ja');
  assert.deepEqual(read.sections,stored.sections);assert.deepEqual(read.chapters,stored.chapters);assert.equal(read.contentVersion,stored.contentVersion);assert.equal(read.bookId,stored.bookId);
  assert.equal(await readFile(file,'utf8'),before);assert.equal(await readFile(indexFile,'utf8'),indexBefore);
+});
+
+for(const large of [false,true])test(`old persisted Japanese ${large?'partial':'complete'} reading snapshot corrects its language without rewriting cached source`,async t=>{
+ const f=await libraryFixture(t),source=large?(japanese+'\n\n').repeat(2200):japanese;
+ const imported=await f.library.importDocument(owner,{filename:'cached-japanese.txt',bytes:Buffer.from(source)});
+ const canonicalFile=path.join(f.dataDir,'users',digest(owner.id),'books',digest(imported.bookId)+'.json');
+ const legacyBook={...await f.library.getBook(owner,imported.bookId),sourceLanguage:'zh'};
+ const legacy=createChapterReadStore({dataDir:f.dataDir,loadBook:async()=>legacyBook,catalogFingerprint:()=>null});
+ await legacy.writing(canonicalFile,async()=>{});
+ const old=await legacy.manifest(owner,imported.bookId);
+ const base=path.join(f.dataDir,'users',digest(owner.id),'reading',digest(imported.bookId));
+ const paths=[canonicalFile,path.join(base,'manifest.json'),...Object.values(old.chapters).map(hash=>path.join(base,'chapters',hash+'.json')),
+  ...(old.aggregate?[path.join(base,'complete',old.aggregate+'.json')]:[])];
+ const storedPaths=paths.map((file,index)=>index===0?file:path.join(f.dataDir,'chapter-store',digest(file)+'.json'));
+ assert.equal(JSON.parse(await readFile(storedPaths[1],'utf8')).snapshot.book.sourceLanguage,'zh','Fixture stores the original legacy metadata even if returned metadata is corrected');
+ const before=await Promise.all(storedPaths.map(file=>readFile(file,'utf8')));
+ const fresh=await createLibraryService({dataDir:f.dataDir,catalogDir:null});
+ assert.equal((await fresh.getBook(owner,imported.bookId)).sourceLanguage,'ja');
+ const manifest=await fresh.readingManifest(owner,imported.bookId),view=await fresh.readingView(owner,imported.bookId);
+ assert.equal(manifest.sourceLanguage,'ja');assert.equal(view.sourceLanguage,'ja');
+ assert.equal(manifest.readingCache.snapshotId,old.id);assert.equal(view.readingCache.snapshotId,old.id);
+ assert.deepEqual(manifest.readingCache.chapters,{...old.chapters});assert.deepEqual(view.readingCache.chapters,{...old.chapters});
+ assert.equal(view.contentVersion,imported.contentVersion);assert.equal(view.bookId,imported.bookId);
+ assert.equal(Boolean(view.reading?.partial),large);
+ assert.deepEqual(await Promise.all(storedPaths.map(file=>readFile(file,'utf8'))),before,'Metadata correction must leave canonical and immutable source/cache bytes intact');
+});
+
+for(const variant of ['Chinese punctuation','public catalog','missing original sample'])test('cached language correction preserves '+variant,async t=>{
+ const f=await libraryFixture(t),source=variant==='Chinese punctuation'?'你好。「天地」与、世界。':japanese;
+ const imported=await f.library.importDocument(owner,{filename:'negative-language.txt',bytes:Buffer.from(source)});
+ const book={...await f.library.getBook(owner,imported.bookId),sourceLanguage:'zh',visibility:variant==='public catalog'?'public':'private'};
+ const options={dataDir:f.dataDir,loadBook:async()=>book,catalogFingerprint:()=>variant==='public catalog'?'synthetic-public-fingerprint':null};
+ const cache=createChapterReadStore(options);
+ await cache.writing(path.join(f.dataDir,'users',digest(owner.id),'books',digest(book.bookId)+'.json'),async()=>{});
+ await cache.manifest(owner,book.bookId);
+ const key=path.join(f.dataDir,'users',digest(owner.id),'reading',digest(book.bookId),'manifest.json');
+ const file=path.join(f.dataDir,'chapter-store',digest(key)+'.json');
+ if(variant==='missing original sample'){
+  const row=JSON.parse(await readFile(file,'utf8'));row.snapshot.introductionSections=[];await writeFile(file,JSON.stringify(row));
+ }
+ const before=await readFile(file,'utf8'),fresh=createChapterReadStore({...options,loadBook:async()=>{throw Error('A valid persisted cache must not rebuild');}});
+ const snapshot=await fresh.manifest(owner,book.bookId);
+ assert.equal(snapshot.book.sourceLanguage,'zh');assert.equal((await fresh.complete(owner,book.bookId,snapshot)).sourceLanguage,'zh');
+ assert.equal(await readFile(file,'utf8'),before);
 });
