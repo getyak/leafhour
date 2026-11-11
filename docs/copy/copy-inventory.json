@@ -1306,7 +1306,7 @@
       },
       {
         "file": "server/chapter-read-store.mjs",
-        "sha256": "39cec32c5c90746e28744ecae9621458c453945a92e40ca2447f4cd24e18c0a5"
+        "sha256": "cc20b3901d1147a1e3a4b7ec80b9d1373fd022a4813447e3ef1b26a952db52d6"
       },
       {
         "file": "server/chat-context.mjs",
@@ -1701,7 +1701,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "b7acec60971fb3500d15c7cbcb75c81612b2a2fb1d3cd6fb9c9d215c291b894a"
+    "inputDigest": "8f4df0c20657740cad004c5e891b104e447bd8b8394f097067fc3890505bc8a5"
   },
   "locales": [
     "en",
@@ -294104,9 +294104,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:11:21",
+      "id": "candidate:server/chapter-read-store.mjs:12:21",
       "file": "server/chapter-read-store.mjs",
-      "line": 11,
+      "line": 12,
       "column": 21,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294124,9 +294124,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:21:103",
+      "id": "candidate:server/chapter-read-store.mjs:32:103",
       "file": "server/chapter-read-store.mjs",
-      "line": 21,
+      "line": 32,
       "column": 103,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294144,9 +294144,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:22:47",
+      "id": "candidate:server/chapter-read-store.mjs:33:47",
       "file": "server/chapter-read-store.mjs",
-      "line": 22,
+      "line": 33,
       "column": 47,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294164,9 +294164,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:78:58",
+      "id": "candidate:server/chapter-read-store.mjs:89:58",
       "file": "server/chapter-read-store.mjs",
-      "line": 78,
+      "line": 89,
       "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294184,9 +294184,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:79:78",
+      "id": "candidate:server/chapter-read-store.mjs:90:78",
       "file": "server/chapter-read-store.mjs",
-      "line": 79,
+      "line": 90,
       "column": 78,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294204,9 +294204,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:88:61",
+      "id": "candidate:server/chapter-read-store.mjs:99:61",
       "file": "server/chapter-read-store.mjs",
-      "line": 88,
+      "line": 99,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294224,9 +294224,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:92:172",
+      "id": "candidate:server/chapter-read-store.mjs:103:172",
       "file": "server/chapter-read-store.mjs",
-      "line": 92,
+      "line": 103,
       "column": 172,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294244,9 +294244,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:97:98",
+      "id": "candidate:server/chapter-read-store.mjs:108:98",
       "file": "server/chapter-read-store.mjs",
-      "line": 97,
+      "line": 108,
       "column": 98,
       "kind": "js-cjk-literal",
       "property": null,
@@ -294264,9 +294264,9 @@
       }
     },
     {
-      "id": "candidate:server/chapter-read-store.mjs:100:212",
+      "id": "candidate:server/chapter-read-store.mjs:111:212",
       "file": "server/chapter-read-store.mjs",
-      "line": 100,
+      "line": 111,
       "column": 212,
       "kind": "js-cjk-literal",
       "property": null,
@@ -351906,7 +351906,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 29,
+      "line": 40,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -351914,7 +351914,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 29,
+      "line": 40,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -351922,7 +351922,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 29,
+      "line": 40,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -351930,7 +351930,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 29,
+      "line": 40,
       "expression": "3",
       "fragments": [],
       "unresolved": true
@@ -351938,7 +351938,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 30,
+      "line": 41,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -351946,7 +351946,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 30,
+      "line": 41,
       "expression": "3",
       "fragments": [],
       "unresolved": true
@@ -351954,7 +351954,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 35,
+      "line": 46,
       "expression": "token",
       "fragments": [],
       "unresolved": true
@@ -351962,7 +351962,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 37,
+      "line": 48,
       "expression": "token",
       "fragments": [],
       "unresolved": true
@@ -351970,7 +351970,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 57,
+      "line": 68,
       "expression": "chapter.id",
       "fragments": [],
       "unresolved": true
@@ -351978,7 +351978,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 58,
+      "line": 69,
       "expression": "chapter.id",
       "fragments": [],
       "unresolved": true
@@ -351986,7 +351986,7 @@
     {
       "kind": "concatenation",
       "file": "server/chapter-read-store.mjs",
-      "line": 58,
+      "line": 69,
       "expression": "hash+'.json'",
       "fragments": [
         ".json"
@@ -351996,7 +351996,7 @@
     {
       "kind": "concatenation",
       "file": "server/chapter-read-store.mjs",
-      "line": 62,
+      "line": 73,
       "expression": "hash+'.json'",
       "fragments": [
         ".json"
@@ -352006,7 +352006,7 @@
     {
       "kind": "concatenation",
       "file": "server/chapter-read-store.mjs",
-      "line": 89,
+      "line": 100,
       "expression": "snapshot.chapters[chapterId]+'.json'",
       "fragments": [
         ".json"
@@ -352016,7 +352016,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 89,
+      "line": 100,
       "expression": "chapterId",
       "fragments": [],
       "unresolved": true
@@ -352024,7 +352024,7 @@
     {
       "kind": "computed-member",
       "file": "server/chapter-read-store.mjs",
-      "line": 92,
+      "line": 103,
       "expression": "chapterId",
       "fragments": [],
       "unresolved": true
@@ -352032,7 +352032,7 @@
     {
       "kind": "concatenation",
       "file": "server/chapter-read-store.mjs",
-      "line": 98,
+      "line": 109,
       "expression": "snapshot.aggregate+'.json'",
       "fragments": [
         ".json"
