@@ -14,6 +14,15 @@ test('two voices retain speaker attribution and exact text without spoken speake
  const rows=[{text:'First.',voice:'Charon'},{text:'Why?',voice:'Puck'},{text:'Again.',voice:'Charon'}];await provider.synthesize({turns:rows});
  const speakers=payload.generation_config.speech_config.speakers;assert.deepEqual(speakers.map(s=>s.voice),['Charon','Puck']);const content=payload.input[0].content;assert.deepEqual(content.map(c=>c.text),rows.map(t=>t.text));assert.deepEqual(content.map(c=>c.annotations[0].speaker),[speakers[0].speaker,speakers[1].speaker,speakers[0].speaker]);
 });
+test('an explicit Flash-Lite choice preserves source, uses a distinct cache identity and never falls back',async()=>{
+ const configured={...env,READER_SPEECH_MODEL:'gemini-3.8-flash-lite-tts'},seen=[];
+ const provider=createSpeechProvider({env:configured,fetcher:async(url,o)=>{seen.push(JSON.parse(o.body));return Response.json(geminiSpeechResponse());}});
+ const source=[{text:'学而时习之。',voice:'Kore'}],result=await provider.synthesize({turns:source});
+ assert.equal(seen.length,1);assert.equal(seen[0].model,'gemini-3.8-flash-lite-tts');assert.equal(seen[0].input[0].content[0].text,source[0].text);
+ assert.equal(result.mimeType,'audio/mpeg');assert.notEqual(provider.cacheFingerprint,createSpeechProvider({env}).cacheFingerprint);
+ let failures=0;const denied=createSpeechProvider({env:configured,fetcher:async(_,o)=>{failures++;assert.equal(JSON.parse(o.body).model,'gemini-3.8-flash-lite-tts');return new Response('',{status:403});}});
+ await assert.rejects(denied.synthesize({turns:source}),{code:'provider_unavailable'});assert.equal(failures,1);
+});
 test('a legacy OpenRouter key alone cannot enable or receive official speech requests',async()=>{
  let calls=0;const provider=createSpeechProvider({env:{OPENROUTER_API_KEY:'old-router-secret'},fetcher:async()=>{calls++;throw Error('must not call');}});assert.equal(provider.available,false);await assert.rejects(provider.synthesize({turns}),{status:503,code:'not_configured'});assert.equal(calls,0);
 });
