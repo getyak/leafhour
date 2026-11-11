@@ -186,6 +186,37 @@ test('answers without evidence have no empty disclosure',async t=>{
  const s=setup(t);s.setTurns([{id:'plain',status:'completed',text:'Question',answer:{summary:'Answer',sourceRefs:[]}}]);s.chat.open();await flush();assert.equal(s.find('library-chat-evidence'),undefined);
 });
 
+test('one quiet disclosure reveals ordered lookup objects, empty results and directly reachable quotations',async t=>{
+ await requestUiRoute('zh-Hans');t.after(()=>requestUiRoute('en'));
+ const navigations=[],ref={bookId:'one',chapterId:'c1',chapterTitle:'Chapter One',contentVersion:'v1',passageId:'p1',quote:'An exact source sentence.',layer:'original'};
+ const s=setup(t,{navigate:(...args)=>{navigations.push(args);return true;}});
+ s.setTurns([{id:'specific-evidence',text:'Explain?',status:'completed',activity:[
+  {callId:'a',tool:'reader_read_chapter',status:'completed',bookTitle:'Book One',chapterTitle:'Chapter One',resultKind:'passages',resultCount:2,hasMore:true},
+  {callId:'b',tool:'reader_search',status:'completed',query:'infinite play',resultKind:'matches',resultCount:0},
+  {callId:'c',tool:'reader_search_web',status:'failed',query:'public context'},
+ ],answer:{summary:'A sourced answer.',sourceRefs:[ref]}}]);s.chat.open();await flush();
+ const evidence=s.find('library-chat-evidence');assert.equal(evidence.open,false);evidence.open=true;
+ assert.equal(s.find('library-chat-references').tagName,'SECTION');assert.equal(s.find('library-chat-activity-details').tagName,'SECTION');
+ const detail=plain(evidence);for(const text of ['Book One','Chapter One','infinite play','public context','An exact source sentence.','已返回 2 段','未找到匹配内容','还有后续内容'])assert.ok(detail.includes(text),text);
+ const source=s.all().find(n=>n.className==='library-chat-source-link'&&n.parentElement?.tagName==='BLOCKQUOTE');assert.ok(source);
+ const url=new URL(source.href,'https://leafhour.example');assert.equal(url.searchParams.get('contentVersion'),'v1');assert.equal(url.searchParams.get('layer'),'original');
+ type(s.input(),'Retained draft');const click=new Event('click',{cancelable:true});source.dispatchEvent(click);assert.equal(click.defaultPrevented,true);assert.deepEqual(navigations.at(-1),['one','p1',ref]);
+ s.chat.open();await flush();assert.equal(s.input().value,'Retained draft');assert.equal(s.calls.filter(c=>c.payload).length,0);
+});
+
+test('partial external failures remain visible with collapsed evidence and legacy receipts do not invent targets',async t=>{
+ const s=setup(t);s.setTurns([{id:'partial-evidence',text:'Find books',status:'completed',activity:[{tool:'reader_recommend_books',status:'completed',query:'a query',resultKind:'books',resultCount:1,partialFailure:true},{tool:'reader_get_context',status:'completed'}],answer:{summary:'A limited answer.',sourceRefs:[]}}]);s.chat.open();await flush();
+ assert.equal(s.find('library-chat-evidence').open,false);assert.ok(s.find('library-chat-evidence-warning'));assert.ok(plain(s.find('library-chat-activity-details')).includes('a query'));
+ assert.equal(s.find('library-chat-references'),undefined);
+});
+
+test('earlier failures stay visible when only recent successful receipts remain or an archive omits the activity log',async t=>{
+ const s=setup(t);s.setTurns([{id:'truncated',text:'Find context',status:'completed',evidenceIncomplete:true,activityTruncated:true,activity:[{tool:'reader_get_outline',status:'completed'}],answer:{summary:'A limited answer.',sourceRefs:[]}}]);s.chat.open();await flush();
+ assert.ok(s.find('library-chat-evidence-warning'));assert.ok(plain(s.find('library-chat-activity-details')).includes(uiText('chat.activity.recent',{count:1})));
+ s.setTurns([{id:'archived',text:'Find context',status:'completed',evidenceIncomplete:true,activity:[],answer:{summary:'An imported limited answer.',sourceRefs:[]}}]);s.chat.close();s.chat.open();await flush();
+ assert.ok(s.find('library-chat-evidence-warning'));assert.equal(s.find('library-chat-evidence'),undefined,'a qualification does not require an empty disclosure');
+});
+
 test('folding a long answer keeps its qualification and source access available',async t=>{
  const s=setup(t);s.setTurns([{id:'long',status:'completed',text:'Question',activity:[{tool:'reader_search_web',status:'failed'}],answer:{summary:'Long answer. '.repeat(110),sourceRefs:[{passageId:'p1',quote:'Source'}]}}]);s.chat.open();await flush();
  s.find('library-chat-answer-toggle').click();assert.equal(s.find('library-chat-markdown').hidden,true);assert.notEqual(s.find('library-chat-evidence').hidden,true);assert.notEqual(s.find('library-chat-evidence-warning').hidden,true);
@@ -335,8 +366,8 @@ test('Markdown renders real headings tables quotes and code safely with only reg
   const navigated=[];const s=setup(t,{navigate:(...args)=>{navigated.push(args);return true;}});
   s.setTurns([{id:'md',status:'completed',text:'比较章节',answer:{summary:'## 两章的联系\n\n| 章节 | 观点 |\n| --- | --- |\n| 第一章 | **开始** |\n| 第二章 | *变化* |\n\n> 一段引用\n\n```js\n<img src=x onerror=alert(1)>\n```\n\n[原文](/read?book=two&passage=p4) [伪造](/read?book=secret&passage=p5) [坏链接](javascript:alert(1)) [网站](https://example.org/a) `inline`',sourceRefs:[{bookId:'two',passageId:'p4',quote:'真实引用',layer:'literal',translationStatus:'draft',url:'/read?book=two&passage=p4'}],recommendations:[{bookId:'two',title:'已有书',owned:true,url:'/read?book=two',source:'library'},{bookId:'public',title:'公版',owned:false,url:'/read?book=public',source:'catalog'},{title:'外部',owned:false,url:'https://openlibrary.org/works/OL1W',source:'openlibrary'}]}}]);
   s.chat.open();await flush();const tags=s.all().map(n=>n.tagName);for(const tag of ['H2','TABLE','BLOCKQUOTE','PRE','CODE','STRONG','EM'])assert.ok(tags.includes(tag),tag);assert.ok(!tags.includes('IMG'));
-  const links=s.all().filter(n=>n.tagName==='A');assert.ok(!links.some(n=>String(n.href).includes('secret')||String(n.href).startsWith('javascript:')));assert.ok(links.some(n=>n.href==='/read?book=two&passage=p4'));await requestUiRoute('zh-Hans');t.after(async()=>{await requestUiRoute('en');});assert.ok(plain(s.find('library-chat-references')).includes('直译 · 草稿'),'citation layer and draft labels stay literal under the Chinese UI');assert.ok(plain(s.find('library-chat-recommendations')).includes('可直接阅读'));assert.ok(plain(s.find('library-chat-recommendations')).includes('外部书目'));await requestUiRoute('en');assert.ok(plain(s.find('library-chat-recommendations')).includes('Ready to read'));assert.ok(plain(s.find('library-chat-recommendations')).includes('External book'));
-  links.find(n=>n.href==='/read?book=two&passage=p4').click();assert.equal(navigated.length,0,'other-book links use normal navigation');
+  const links=s.all().filter(n=>n.tagName==='A');assert.ok(!links.some(n=>String(n.href).includes('secret')||String(n.href).startsWith('javascript:')));assert.ok(links.some(n=>n.href==='/read?book=two&passage=p4&layer=literal'));await requestUiRoute('zh-Hans');t.after(async()=>{await requestUiRoute('en');});assert.ok(plain(s.find('library-chat-references')).includes('直译 · 草稿'),'citation layer and draft labels stay literal under the Chinese UI');assert.ok(plain(s.find('library-chat-recommendations')).includes('可直接阅读'));assert.ok(plain(s.find('library-chat-recommendations')).includes('外部书目'));await requestUiRoute('en');assert.ok(plain(s.find('library-chat-recommendations')).includes('Ready to read'));assert.ok(plain(s.find('library-chat-recommendations')).includes('External book'));
+  links.find(n=>n.href==='/read?book=two&passage=p4&layer=literal').click();assert.equal(navigated.length,0,'other-book links use normal navigation');
 });
 test('automatic progress reads continue beyond twelve polls throughout the run lease',async t=>{
  t.mock.timers.enable({apis:['setTimeout','Date'],now:1000});

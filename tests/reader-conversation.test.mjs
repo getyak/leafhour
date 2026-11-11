@@ -13,6 +13,25 @@ import {mountReaderCompanion} from '../app/reader-companion.mjs';
 const book={bookId:'book-one',sections:[{paragraphs:[{id:'p1'},{id:'p2'}]}]};
 const reader=(selected='p2',anchor='p1')=>({getBook:()=>book,isSelectionActive:()=>true,getSelectedId:()=>selected,getAnchor:()=>({passageId:anchor})});
 
+test('source return delegates mismatched source versions or hidden text layers to the version-checked reader route',()=>{
+ let jumps=0;
+ const current={...reader(),getBook:()=>({...book,contentVersion:'v1',sections:[{paragraphs:[{id:'p1',original:'Source',translations:{literal:{text:'译文'}}}]}]}),getState:()=>({mode:'zh',variant:'literal'}),isQuoteVisible:s=>s.parts[0].language==='zh'&&s.parts[0].variant==='literal',dismissTools(){},goToPassage:async()=>{jumps++;return true;}};
+ const f=mount({getReader:()=>current});
+ assert.equal(f.hooks.onNavigateToPassage('book-one','p1',{contentVersion:'v0',layer:'literal',quote:'译文'}),false);
+ assert.equal(f.hooks.onNavigateToPassage('book-one','p1',{contentVersion:'v1',layer:'original',quote:'Source'}),false);
+ assert.equal(jumps,0);
+ assert.equal(f.hooks.onNavigateToPassage('book-one','p1',{contentVersion:'v1',layer:'literal',quote:'译文'}),true);assert.equal(jumps,1);
+});
+
+test('source return checks actual quotation visibility rather than global mode when a passage overrides its text layer',()=>{
+ let jumps=0,visible=false;
+ const content={...book,contentVersion:'v1',sections:[{paragraphs:[{id:'p1',original:'Source sentence.'}]}]};
+ const current={...reader(),getBook:()=>content,getState:()=>({mode:'en',variant:'literal'}),isQuoteVisible:()=>visible,dismissTools(){},goToPassage:async()=>{jumps++;return true;}};
+ const f=mount({getReader:()=>current}),ref={contentVersion:'v1',layer:'original',quote:'Source sentence.'};
+ assert.equal(f.hooks.onNavigateToPassage('book-one','p1',ref),false);assert.equal(jumps,0);
+ visible=true;assert.equal(f.hooks.onNavigateToPassage('book-one','p1',ref),true);assert.equal(jumps,1);
+});
+
 test('missing and stale privacy revisions do not offer an authorization action that cannot succeed',async()=>{
  for(const revision of [undefined,'obsolete-policy']){
   const f=mount({request:async()=>Response.json({code:'ai_consent_required',scope:'readingAI',revision},{status:428})});

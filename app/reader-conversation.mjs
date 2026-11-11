@@ -56,8 +56,14 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
       if(opened)getReader()?.dismissTools?.({preserveSelection:true});workspace?.setOpen(opened,{history:!automaticOpening});
       if(!automaticOpening&&!disposed&&window?.innerWidth>=1100)try{taskStorage?.setItem(expansionKey,String(opened));}catch{}
     },
-    onNavigateToPassage:(targetBook,passageId)=>{
+    onNavigateToPassage:(targetBook,passageId,reference={})=>{
       const current=context();if(targetBook!==bookId||!current?.passages.has(passageId))return false;
+      if(reference.contentVersion&&reference.contentVersion!==current.book.contentVersion)return false;
+      if(reference.layer){
+        const passage=current.book.sections.flatMap(section=>section.paragraphs).find(p=>p.id===passageId),value=reference.layer==='original'?passage?.original:passage?.translations?.[reference.layer]?.text;
+        const start=typeof value==='string'&&typeof reference.quote==='string'&&reference.quote?value.indexOf(reference.quote):-1;
+        if(start<0||getReader()?.isQuoteVisible?.({parts:[{passageId,language:reference.layer==='original'?'en':'zh',variant:reference.layer,start,end:start+reference.quote.length,text:reference.quote}]})!==true)return false;
+      }
       const reader=getReader();chat.close();reader.dismissTools?.();
       const navigationCurrent=()=>!disposed&&getReader()===reader,focusAtStart=events.activeElement;
       Promise.resolve(reader.goToPassage(passageId,{validate:navigationCurrent})).then(changed=>{if(changed&&navigationCurrent()&&events.activeElement===focusAtStart)events.getElementById?.(passageId)?.focus({preventScroll:true});}).catch(()=>{if(navigationCurrent())announce(t('reader.b1.chapterFailed'));});return true;
