@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';import {createReaderServer} from '../server/server.mjs';
+import {createHash} from 'node:crypto';import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';import {createReaderServer} from '../server/server.mjs';
 import {createSpeechProvider} from '../server/audio-provider.mjs';import {pcmWav,geminiSpeechResponse} from './audio-fixture.mjs';
 test('audio HTTP requires an owner, rejects stale identity and serves private exact audio bytes',async t=>{
  const dir=await mkdtemp(path.join(tmpdir(),'reader-audio-http-')),bytes=pcmWav();let officialCalls=0;
@@ -10,7 +10,7 @@ test('audio HTTP requires an owner, rejects stale identity and serves private ex
  assert.equal((await post('sessions',{...headers,Origin:'https://other.example'})).status,403);
  assert.equal((await post('sessions',{...headers,'X-Reader-Owner':'another'})).status,409);
  const response=await post('sessions');assert.equal(response.status,202);let s=await response.json();for(let i=0;i<30&&s.status==='generating';i++){await new Promise(r=>setTimeout(r,15));s=await(await fetch(root+'sessions/'+s.id,{headers})).json();}assert.equal(s.status,'ready');
- const clip=await fetch(root+'clips/'+s.clips[0].id,{headers});assert.match(clip.headers.get('content-type'),/audio\/wav/);assert.deepEqual(Buffer.from(await clip.arrayBuffer()),bytes);assert.match(clip.headers.get('cache-control'),/private/);assert.match(clip.headers.get('content-disposition'),/\.wav/);assert.equal(officialCalls,1);
+ const clip=await fetch(root+'clips/'+s.clips[0].id,{headers});assert.match(clip.headers.get('content-type'),/audio\/mpeg/);const delivered=Buffer.from(await clip.arrayBuffer());assert.equal(delivered[0],255);assert.equal(delivered[1]&0xe0,0xe0);assert.notDeepEqual(delivered,bytes);assert.equal(createHash('sha256').update(delivered).digest('hex'),s.clips[0].sha256);assert.match(clip.headers.get('cache-control'),/private/);assert.match(clip.headers.get('content-disposition'),/\.mp3/);assert.equal(officialCalls,1);
  const cancelUrl=root+'requests/http-cancelled/cancel';assert.equal((await fetch(cancelUrl,{method:'POST',headers,body:'{}'})).status,200);
  assert.equal((await fetch(cancelUrl,{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:'{}'})).status,401);
  const cancelled=await fetch(root+'sessions',{method:'POST',headers,body:JSON.stringify({...input,idempotencyKey:'http-cancelled'})});assert.equal((await cancelled.json()).status,'cancelled');assert.equal(officialCalls,1);

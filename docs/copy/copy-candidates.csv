@@ -6294,17 +6294,18 @@ candidate:server/audio-content.mjs:93:107,js-cjk-literal,server/audio-content.mj
 candidate:server/audio-content.mjs:96:225,js-cjk-literal,server/audio-content.mjs,96,,unknown,reviewable,,讲稿内容未通过检查。
 candidate:server/audio-content.mjs:97:58,js-cjk-literal,server/audio-content.mjs,97,,unknown,reviewable,,讲稿过长。
 candidate:server/audio-content.mjs:98:180,js-cjk-literal,server/audio-content.mjs,98,,unknown,reviewable,,讲稿出处未通过检查，请重新生成。
-candidate:server/audio-provider.mjs:6:35,js-cjk-literal,server/audio-provider.mjs,6,,unknown,reviewable,,声音格式无效，没有开始播放。
-candidate:server/audio-provider.mjs:22:28,js-cjk-literal,server/audio-provider.mjs,22,,unknown,reviewable,,声音服务尚未配置，请填写 GEMINI_API_KEY。
-candidate:server/audio-provider.mjs:23:355,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,朗读文字或声音无效。
-candidate:server/audio-provider.mjs:24:88,js-cjk-literal,server/audio-provider.mjs,24,,unknown,reviewable,,一次最多使用两个声音。
-candidate:server/audio-provider.mjs:31:65,js-cjk-literal,server/audio-provider.mjs,31,,unknown,reviewable,,Gemini 声音服务连接失败或超时，请稍后重试。
-candidate:server/audio-provider.mjs:34:34,js-cjk-literal,server/audio-provider.mjs,34,,unknown,reviewable,,Gemini 声音服务额度不足，请检查 Google 配置。
-candidate:server/audio-provider.mjs:34:80,js-cjk-literal,server/audio-provider.mjs,34,,unknown,reviewable,,Gemini 额度已用完或请求较多，请检查配额后重试。
-candidate:server/audio-provider.mjs:34:137,js-cjk-literal,server/audio-provider.mjs,34,,unknown,reviewable,,Gemini API Key 无效或没有模型权限，请检查 Google 官方配置。
-candidate:server/audio-provider.mjs:34:194,js-cjk-literal,server/audio-provider.mjs,34,,unknown,reviewable,,Gemini 模型或语音配置无效，请检查服务配置。
-candidate:server/audio-provider.mjs:34:222,js-cjk-literal,server/audio-provider.mjs,34,,unknown,reviewable,,Gemini 声音生成失败，文字仍已保留。
-candidate:server/audio-provider.mjs:40:116,js-cjk-literal,server/audio-provider.mjs,40,,unknown,reviewable,,Gemini 声音接收中断，请重新生成这一段。
+candidate:server/audio-encoding.mjs:7:30,js-cjk-literal,server/audio-encoding.mjs,7,,unknown,reviewable,,声音格式无效，没有开始播放。
+candidate:server/audio-provider.mjs:7:35,js-cjk-literal,server/audio-provider.mjs,7,,unknown,reviewable,,声音格式无效，没有开始播放。
+candidate:server/audio-provider.mjs:11:28,js-cjk-literal,server/audio-provider.mjs,11,,unknown,reviewable,,声音服务尚未配置，请填写 GEMINI_API_KEY。
+candidate:server/audio-provider.mjs:12:355,js-cjk-literal,server/audio-provider.mjs,12,,unknown,reviewable,,朗读文字或声音无效。
+candidate:server/audio-provider.mjs:13:88,js-cjk-literal,server/audio-provider.mjs,13,,unknown,reviewable,,一次最多使用两个声音。
+candidate:server/audio-provider.mjs:20:65,js-cjk-literal,server/audio-provider.mjs,20,,unknown,reviewable,,Gemini 声音服务连接失败或超时，请稍后重试。
+candidate:server/audio-provider.mjs:23:34,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,Gemini 声音服务额度不足，请检查 Google 配置。
+candidate:server/audio-provider.mjs:23:80,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,Gemini 额度已用完或请求较多，请检查配额后重试。
+candidate:server/audio-provider.mjs:23:137,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,Gemini API Key 无效或没有模型权限，请检查 Google 官方配置。
+candidate:server/audio-provider.mjs:23:194,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,Gemini 模型或语音配置无效，请检查服务配置。
+candidate:server/audio-provider.mjs:23:222,js-cjk-literal,server/audio-provider.mjs,23,,unknown,reviewable,,Gemini 声音生成失败，文字仍已保留。
+candidate:server/audio-provider.mjs:29:116,js-cjk-literal,server/audio-provider.mjs,29,,unknown,reviewable,,Gemini 声音接收中断，请重新生成这一段。
 candidate:server/audio-routes.mjs:9:232,js-cjk-literal,server/audio-routes.mjs,9,,unknown,reviewable,,此实例暂未开启听读，仍可继续阅读。
 candidate:server/audio-routes.mjs:10:33,js-cjk-literal,server/audio-routes.mjs,10,,unknown,reviewable,,请先进入自己的书房，再准备声音。
 candidate:server/audio-routes.mjs:16:124,js-cjk-literal,server/audio-routes.mjs,16,,unknown,reviewable,,此实例暂未开启听读。

@@ -60,3 +60,11 @@ test('long English sentences are chunked from their exact selection rather than 
  const prepared=await audio.prepare(owner,'audio-book',{contentVersion:'v1',chapterId:'ch1',parts:[{passageId:'p1'}]});assert.equal(prepared.clips.map(c=>c.text).join(''),text);
  for(const clip of prepared.clips){assert.ok(clip.text.length<=200);assert.equal(text.slice(clip.start,clip.end),clip.text);if(clip.end<text.length)assert.ok(!(/[A-Za-z]/.test(text[clip.end-1])&&/[A-Za-z]/.test(text[clip.end])));}
 });
+
+test('a new encoding cache keeps old WAV sessions intact and reuses only the new MP3 bytes',async t=>{
+ let calls=0;const wav=Buffer.from('old-wav'),mp3=Buffer.from('new-mp3'),legacy={available:true,model:'same-gemini-model',synthesize:async()=>{calls++;return {bytes:wav,mimeType:'audio/wav'};}};
+ const f=await fixture(t,legacy),old=await f.audio.createSession(owner,'audio-book',f.request),oldReady=await settled(f.audio,old.id);await f.audio.close();
+ const compact=await f.instance({speechProvider:{...legacy,cacheFingerprint:'same-model-new-encoding',synthesize:async()=>{calls++;return {bytes:mp3,mimeType:'audio/mpeg'};}}}),created=await compact.createSession(owner,'audio-book',{...f.request,idempotencyKey:'new-encoding'}),ready=await settled(compact,created.id);
+ assert.equal(calls,2);assert.equal(ready.clips[0].mimeType,'audio/mpeg');assert.deepEqual((await compact.getClip(owner,'audio-book',ready.clips[0].id)).bytes,mp3);assert.deepEqual((await compact.getClip(owner,'audio-book',oldReady.clips[0].id)).bytes,wav);
+ const reused=await compact.createSession(owner,'audio-book',{...f.request,idempotencyKey:'reused-encoding'});assert.equal(reused.status,'ready');assert.equal(calls,2);assert.deepEqual((await compact.getClip(owner,'audio-book',reused.clips[0].id)).bytes,mp3);
+});

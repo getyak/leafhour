@@ -66,6 +66,10 @@
     "(MIT OR CC0-1.0)": {
       "status": "reviewed",
       "note": "Disjunctive expression: the licensee may choose MIT or CC0-1.0 for type-fest. Keep the exact expression; do not collapse it to one license or treat both as cumulative conditions."
+    },
+    "LGPL-3.0": {
+      "status": "reviewed",
+      "note": "Exact declared expression for @breezystack/lamejs 1.2.7. Unmodified JavaScript encoder, loaded as a separate ESM dependency; upstream source and packaged attribution are recorded in docs/dependency-licenses.md. No bundled native encoder is introduced. Keep LGPL notices and source-availability obligations when redistributing it."
     }
   }
 }

@@ -3,7 +3,7 @@
   "kind": "leafhour-dependency-license-inventory",
   "lockfile": {
     "path": "package-lock.json",
-    "sha256": "13f2fa561d892eeabf3d899c99b82735b3110eb040b3f26ec188b75dd8ff423e",
+    "sha256": "462197455a983be0ca5b5f9dce29f55fd00428a8d178b585ad21723d46a9afcd",
     "lockfileVersion": 3,
     "name": "leafhour",
     "version": "0.3.0"
@@ -14,7 +14,7 @@
     "license": "AGPL-3.0-only"
   },
   "summary": {
-    "packageCount": 821,
+    "packageCount": 822,
     "licenseExpressions": {
       "(MIT AND Zlib)": 3,
       "(MIT OR CC0-1.0)": 1,
@@ -26,6 +26,7 @@
       "BSD-3-Clause": 20,
       "BlueOak-1.0.0": 8,
       "ISC": 18,
+      "LGPL-3.0": 1,
       "LGPL-3.0-or-later": 10,
       "MIT": 653,
       "MIT-0": 1,
@@ -34,14 +35,14 @@
       "Unlicense": 1
     },
     "classification": {
-      "production": 668,
+      "production": 669,
       "dev": 37,
       "optional": 90,
       "devOptional": 26
     },
     "platformGated": 114,
     "provenance": {
-      "npm-registry": 821,
+      "npm-registry": 822,
       "hosted-tarball": 0,
       "git": 0,
       "other": 0,
@@ -323,6 +324,17 @@
       "resolved": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.10.tgz",
       "integrity": "sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA==",
       "path": "node_modules/@babel/runtime"
+    },
+    {
+      "name": "@breezystack/lamejs",
+      "version": "1.2.7",
+      "license": "LGPL-3.0",
+      "dev": false,
+      "optional": false,
+      "provenance": "npm-registry",
+      "resolved": "https://registry.npmjs.org/@breezystack/lamejs/-/lamejs-1.2.7.tgz",
+      "integrity": "sha512-6wc7ck65ctA75Hq7FYHTtTvGnYs6msgdxiSUICQ+A01nVOWg6rqouZB8IdyteRlfpYYiFovkf67dIeOgWIUzTA==",
+      "path": "node_modules/@breezystack/lamejs"
     },
     {
       "name": "@deepseek-ai/cordis",

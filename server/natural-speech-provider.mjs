@@ -61,7 +61,7 @@ export function createNaturalSpeechProvider({env=process.env,fetcher=fetch,WebSo
   const id=voice==='natural-auto'?(detectLanguage(text)==='zh'?['minimax','qwen','elevenlabs']:['elevenlabs','qwen','minimax']).find(k=>configuration[k].available):voice.slice('natural-'.length),c=configuration[id];
   return {provider:id,model:c.model,providerVoice:c.voice,configFingerprint:audioHash(['natural-speech-v1',id,c.model,c.voice,c.endpoint,id==='elevenlabs'?'mp3_44100_128':id==='minimax'?'mp3_24000':'wav',id==='qwen'?'Auto':''])};
  }
- return {available:geminiProvider.available||Object.values(configuration).some(c=>c.available),model:geminiProvider.model,resolve,async synthesize(input){
+ return {available:geminiProvider.available||Object.values(configuration).some(c=>c.available),model:geminiProvider.model,cacheFingerprint:geminiProvider.cacheFingerprint,resolve,async synthesize(input){
   const {turns,signal}=input;
   if(!Array.isArray(turns)||!turns.length)throw audioError('朗读文字或声音无效。');
   const natural=turns.some(t=>t.voice?.startsWith('natural-'));
