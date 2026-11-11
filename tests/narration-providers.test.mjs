@@ -207,3 +207,19 @@ test('createFishProvider: builds correct speaker tags', async () => {
   assert.deepEqual(capturedRequest.reference_id, ['voice1', 'voice2']);
   assert.equal(capturedRequest.model, 'drama-3');
 });
+
+for(const [reason,error] of [
+ ['provider_timeout',Object.assign(Error('private upstream detail'),{name:'TimeoutError'})],
+ ['connect_timeout',Object.assign(Error('private upstream detail'),{cause:{code:'UND_ERR_CONNECT_TIMEOUT'}})],
+ ['dns_unavailable',Object.assign(Error('private upstream detail'),{cause:{code:'ENOTFOUND'}})],
+ ['connection_reset',Object.assign(Error('private upstream detail'),{cause:{code:'ECONNRESET'}})],
+ ['tls_unavailable',Object.assign(Error('private upstream detail'),{cause:{code:'CERT_HAS_EXPIRED'}})],
+ ['invalid_provider_configuration',Object.assign(Error('private upstream detail'),{code:'ERR_INVALID_CHAR'})],
+ ['transport_unavailable',Object.assign(Error('private upstream detail'),{cause:{code:'private-unknown-code'}})]
+])for(const [provider,key] of [[createMiniMaxProvider,'MINIMAX_API_KEY'],[createQwenProvider,'QWEN_API_KEY']])test(provider.name+' records only an allowlisted '+reason+' diagnostic',async()=>{
+ let calls=0;const adapter=provider({env:{[key]:'synthetic-secret'},fetcher:async()=>{calls++;throw error;}});
+ await assert.rejects(adapter.synthesizeTurn({text:'Synthetic source.'}),actual=>{
+  assert.equal(actual.code,'provider_unavailable');assert.equal(actual.status,502);assert.equal(actual.diagnosticCode,reason);
+  const serialized=JSON.stringify(actual);assert.equal(serialized.includes('private upstream detail'),false);assert.equal(serialized.includes('synthetic-secret'),false);assert.equal(serialized.includes('private-unknown-code'),false);assert.equal(actual.cause,undefined);return true;
+ });assert.equal(calls,1,'transport diagnostics never retry a paid request');
+});

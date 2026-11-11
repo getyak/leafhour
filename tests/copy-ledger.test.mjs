@@ -36,9 +36,10 @@ const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','porta
 // Production export and the current-source test below never use these hashes.
 const historicalContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-sidebar-context.json',import.meta.url),'utf8'));
 const evidenceContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-evidence-consumers.json',import.meta.url),'utf8'));
+const cachedResumeContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-12-pre-cached-resume-context.json',import.meta.url),'utf8'));
 async function historicalReviewInventory(root){
   const inventory=await collectCopy({root});
-  for(const frozen of [...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
+  for(const frozen of [...cachedResumeContext.context.sourceFiles,...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
     const input=inventory.source.inputs.find(row=>row.file===frozen.file);assert.ok(input);input.sha256=frozen.sha256;
   }
   for(const [key,consumers] of Object.entries({...evidenceContext.context.consumers,...historicalContext.context.consumers})){
@@ -56,6 +57,13 @@ test('reading-evidence historical context fixture pins only the unchanged predec
  assert.deepEqual(Object.keys(evidenceContext.context.consumers),['portal.empty.uploadHelp']);
  assert.deepEqual(evidenceContext.context.sourceFiles,[{file:'server/reader-chat.mjs',sha256:'c498ba06f0293f849a057723705e4f179fd14ec574f830b3f96ffa81111a602e'}]);
 });
+test('cached-resume historical fixture preserves the sixteen unrenewed copy bindings',()=>{
+ assert.equal(cachedResumeContext.sourceCommit,'21abc33a0a7e726f37f43ea69c5aeb3e121ea2d5');
+ assert.equal(cachedResumeContext.contextSha256,'e478404e4967b13f0c884569a632f16eeaf8f669773d9410a83121507cbe9734');
+ assert.equal(hash(JSON.stringify(cachedResumeContext.context)),cachedResumeContext.contextSha256);
+ assert.deepEqual(cachedResumeContext.context.sourceFiles,[{file:'app/book-audio-playback.mjs',sha256:'af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf'}]);
+ assert.deepEqual(cachedResumeContext.context.reopenedPairs.map(row=>[row.key,row.locale]),sourceNarrationRenewalKeys.flatMap(key=>locales.map(locale=>[key,locale])));
+});
 test('current sidebar sources reopen exact context bindings without renewing historical approval',async()=>{
   const root=fileURLToPath(new URL('../',import.meta.url)),inventory=await collectCopy({root});
   await module.loadCopyLedger({root,inventory});
@@ -68,8 +76,8 @@ test('current sidebar sources reopen exact context bindings without renewing his
   const prior=new Set(context.originalUnknownPairs.map(pair)),reopened=inventory.auditLedger.reopened;
   assert.deepEqual(reopened.filter(row=>prior.has(pair(row))).map(({key,locale,reasons})=>({key,locale,reasons})),context.originalUnknownPairs);
   const fresh=reopened.filter(row=>!prior.has(pair(row)));
-  assert.deepEqual(fresh.map(pair).sort(),context.reopenedPairs.map(pair).sort());
-  for(const expected of context.reopenedPairs){
+  assert.deepEqual(fresh.map(pair).sort(),[...context.reopenedPairs,...cachedResumeContext.context.reopenedPairs].map(pair).sort());
+  for(const expected of [...context.reopenedPairs,...cachedResumeContext.context.reopenedPairs]){
     const current=fresh.find(row=>pair(row)===pair(expected)),item=inventory.items.find(row=>row.id===expected.key);
     assert.equal(item.localeReviews[expected.locale].state,'unknown');
     assert.equal(item.values[expected.locale].sha256,expected.valueSha256,'wording drift must not masquerade as context-only drift');
@@ -77,7 +85,7 @@ test('current sidebar sources reopen exact context bindings without renewing his
     const record=[...ledger.catalogueReviews,...ledger.catalogueRevisions].filter(row=>pair(row)===pair(expected)).at(-1);
     assert.equal(record.evidence.recordSha256,expected.evidenceSha256,'context drift must not silently replace review evidence');
   }
-  for(const frozen of context.sourceFiles)assert.notEqual(inventory.source.inputs.find(row=>row.file===frozen.file).sha256,frozen.sha256,'current approval uses physical source bytes, never the historical fixture');
+  for(const frozen of [...context.sourceFiles,...cachedResumeContext.context.sourceFiles])assert.notEqual(inventory.source.inputs.find(row=>row.file===frozen.file).sha256,frozen.sha256,'current approval uses physical source bytes, never the historical fixture');
 });
 function fixture(){
   const evidence=locales.map(locale=>({file:'app/ui-catalogs/'+locale+'.mjs',key:'a',locale,after:'Same',surface:'reader',trigger:'open details',handling:'rewrite',rationale:'Preserve the original and review boundaries.'}));

@@ -1703,5 +1703,6 @@
   "tests/home-reading-language.test.mjs",
   "tests/japanese-typography-browser.test.mjs",
   "tests/catalog-presentation-http.test.mjs",
-  "tests/platform-desktop-startup.test.mjs"
+  "tests/platform-desktop-startup.test.mjs",
+  "docs/copy/fixtures/2026-11-12-pre-cached-resume-context.json"
 ]
