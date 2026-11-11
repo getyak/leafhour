@@ -1597,6 +1597,8 @@
   "app/brand-assets/product/web-translation-640.webp",
   "app/brand-assets/product/reading-room-900.webp",
   "tools/hourly-publisher.py",
+  "tools/production-request-once.mjs",
+  "tests/production-request-once.test.mjs",
   "tools/production-trigger.mjs",
   "tests/production-trigger.test.mjs",
   "tools/hourly_publisher/controller.py",
