@@ -60,8 +60,54 @@ final class NaturalNarrationTests: XCTestCase {
     }
     func testCloudVoiceIDsRejectArbitraryServiceOrSystemVoice() {
         XCTAssertTrue(NaturalNarrationVoice.isNatural("natural-auto"))
+        for voice in ["Sulafat", "Charon", "Puck", "Kore"] {
+            XCTAssertTrue(NaturalNarrationVoice.isNatural(voice), "Advertised Gemini choices use the same verified cloud path")
+        }
+        XCTAssertFalse(NaturalNarrationVoice.isNatural("gemini-https://other.test"))
+        XCTAssertFalse(NaturalNarrationVoice.isNatural("UnknownGeminiVoice"))
         XCTAssertFalse(NaturalNarrationVoice.isNatural("natural-https://other.test"))
         XCTAssertFalse(NaturalNarrationVoice.isNatural("com.apple.voice.en-US"))
+    }
+
+    func testCapabilityChoicesRequireAvailabilityAndRejectUnknownGeminiIDs() async throws {
+        let voices = ["Sulafat", "Charon", "Puck", "Kore", "UnknownGeminiVoice"].map {
+            ["id": $0, "label": "Gemini · " + $0, "provider": "gemini", "model": "synthetic-tts"]
+        }
+        for available in [false, true] {
+            NaturalSpeechProtocol.handler = { request in
+                XCTAssertTrue(request.url!.path.hasSuffix("/capabilities"), "Loading choices must not generate speech")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), self.owner)
+                return (200, try JSONSerialization.data(withJSONObject: ["speechAvailable": available, "naturalVoices": voices]))
+            }
+            defer { NaturalSpeechProtocol.handler = nil }
+            let choices = try await client().naturalNarrationVoices(identity: selection().identity)
+            XCTAssertEqual(choices.map(\.id), available ? ["Sulafat", "Charon", "Puck", "Kore"] : [])
+            XCTAssertTrue(choices.allSatisfy { $0.displayLabel == "Gemini · " + $0.id })
+        }
+    }
+
+    func testGeminiChoiceDownloadsOnlyVerifiedSourceWithTheExplicitVoice() async throws {
+        let bytes = Data([1, 2, 3, 4])
+        let hash = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let clip: [String: Any] = ["id": "gemini-clip", "text": "Read 😀.", "passageId": "p1", "start": 0, "end": 8,
+            "voice": "Sulafat", "provider": "gemini", "model": "gemini-synthetic-tts", "status": "ready", "bytes": bytes.count, "sha256": hash, "mimeType": "audio/wav"]
+        let collector = NaturalClipCollector()
+        NaturalSpeechProtocol.handler = { request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), self.owner)
+            if request.url!.path.hasSuffix("/prepare") { return (200, try JSONSerialization.data(withJSONObject: ["clips": [clip]])) }
+            if request.url!.path.hasSuffix("/clips/gemini-clip") { return (200, bytes) }
+            let input = try JSONSerialization.jsonObject(with: NaturalNarrationTestTransport.body(request)) as! [String: Any]
+            XCTAssertEqual(input["voice"] as? String, "Sulafat")
+            return (202, try JSONSerialization.data(withJSONObject: ["id": "gemini-session", "bookId": "sample", "contentVersion": "v1", "idempotencyKey": input["idempotencyKey"]!, "status": "ready", "clips": [clip]]))
+        }
+        defer { NaturalSpeechProtocol.handler = nil }
+        try await client().streamNaturalNarration(selection(), voiceID: "Sulafat", requestID: UUID()) { clip in await collector.append(clip) }
+        let observed = await collector.clips
+        XCTAssertEqual(observed.count, 1)
+        XCTAssertEqual(observed.first?.bytes, bytes)
+        XCTAssertEqual(observed.first?.provider, "gemini")
+        XCTAssertEqual(observed.first?.model, "gemini-synthetic-tts")
+        XCTAssertEqual(observed.first?.range, NSRange(location: 0, length: 8))
     }
     func testCancellationDuringCreationCancelsByTheOriginalRequestKey() async throws {
         let created = expectation(description: "Session creation reached transport"), cancelled = expectation(description: "Original request tombstoned")
