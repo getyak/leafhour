@@ -6369,7 +6369,7 @@ candidate:server/audio-scenes.mjs:6:72,js-cjk-literal,server/audio-scenes.mjs,6,
 candidate:server/audio-service.mjs:9:55,js-cjk-literal,server/audio-service.mjs,9,,unknown,reviewable,,请先进入自己的书房。
 candidate:server/audio-service.mjs:10:29,js-cjk-literal,server/audio-service.mjs,10,,unknown,reviewable,,找不到这次听读。
 candidate:server/audio-service.mjs:12:99,js-cjk-literal,server/audio-service.mjs,12,,unknown,reviewable,,声音任务时限无效。
-candidate:server/audio-service.mjs:15:489,js-cjk-literal,server/audio-service.mjs,15,,unknown,reviewable,,上次准备声音已中断，请明确重新开始。
+candidate:server/audio-service.mjs:15:502,js-cjk-literal,server/audio-service.mjs,15,,unknown,reviewable,,上次准备声音已中断，请明确重新开始。
 candidate:server/audio-service.mjs:21:206,js-cjk-literal,server/audio-service.mjs,21,,unknown,reviewable,,这次导听已经停止，未继续准备声音。
 candidate:server/audio-service.mjs:30:174,js-cjk-literal,server/audio-service.mjs,30,,unknown,reviewable,,讲稿已经更新，请重新选择。
 candidate:server/audio-service.mjs:30:310,js-cjk-literal,server/audio-service.mjs,30,,unknown,reviewable,,正文版本已变化。

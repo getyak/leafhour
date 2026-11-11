@@ -1,7 +1,7 @@
 # Quiet lookup evidence — implementation and local verification
 
 Task base: public main `a5d061c5`. Updated before delivery to public main
-`8db694b8`, then `4f8a218e`; their narration changes are preserved and outside
+`8db694b8`, `4f8a218e`, then `b7457627`; their narration changes are preserved and outside
 this PR. The generated copy-inventory digest was regenerated from the combined
 sources when resolving its merge conflict.
 
@@ -58,6 +58,23 @@ reproduced locally before adding the module. The release import-coverage and
 real disposable release startup/restart suites then passed all 11 tests;
 the allowlist export check passed with 1,705 files. Because the shared release
 manifest changed, the existing conservative CI policy selects every area.
+
+The synced `f9879b89` Web CI passed the full suite, builds and packaged AWS
+runtime/PDF checks. Its native job failed only the existing first audio test,
+`testAutomaticAdvanceAdoptsAStillPreparingWindowWithoutAnotherRequest`, at its
+three-second wait. The simulator logged audio overload during cold startup;
+the remaining 18 continuity cases passed. Native code and workflow were
+unchanged from the successful `8db694b8` baseline. A failed-job-only retry
+preserved Web/catalogue results, then a further target-branch update required
+another source sync. The final commit must still pass every selected CI area.
+
+After syncing `b7457627`, the related local run encountered two real-process
+startup/restart timeouts while the shared Mac reported load averages above
+300. The earlier 11 release/startup checks had passed before this sync. The
+run finished with 258 passes, one failure, one timeout cancellation and one
+existing skip. Pinned copy lint passed. The timeout results are retained, and
+the exact final-commit CI remains required; neither test deadlines nor
+assertions were relaxed.
 
 ## Rendered interaction
 
