@@ -888,6 +888,7 @@
   "server/reader-companion.mjs",
   "server/reader-shell.mjs",
   "server/reading-activity.mjs",
+  "server/reading-agent-evidence.mjs",
   "server/reading-agent-search.mjs",
   "server/reading-agent-tools.mjs",
   "server/reading-guide.mjs",

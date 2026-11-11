@@ -49,6 +49,14 @@ on focused rerun; all copy-ledger regressions passed after the historical
 fixture fix. The already-failed full run was stopped rather than reported as
 passing. Exact-commit PR CI remains the full-suite merge gate.
 
+The first PR CI completed 5,834 tests with 5,826 passes, six skips and two
+failures. Both failures had the same cause: the new server evidence module
+was absent from the explicit self-hosted release allowlist. Both were
+reproduced locally before adding the module. The release import-coverage and
+real disposable release startup/restart suites then passed all 11 tests;
+the allowlist export check passed with 1,705 files. Because the shared release
+manifest changed, the existing conservative CI policy selects every area.
+
 ## Rendered interaction
 
 Browser plugin unavailable; used existing local Playwright and Chrome with
