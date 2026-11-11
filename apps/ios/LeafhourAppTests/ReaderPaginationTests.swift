@@ -816,6 +816,56 @@ final class ReaderPaginationTests: XCTestCase {
         coordinator.invalidate(); _ = await session.flush()
     }
 
+    func testChapterTailKeepsItsSourceLineWhenReaderControlsChangeHeight() async throws {
+        let session = try await session(chapters: 2)
+        session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = .none
+        let tools = UIEdgeInsets(top: 64, left: 24, bottom: 180, right: 24)
+        let quiet = UIEdgeInsets(top: 4, left: 24, bottom: 16, right: 24)
+        let (view, coordinator) = await text(session, pageInsets: tools)
+        let last = try XCTUnwrap(ReaderTextPagination(textView: view, readingTop: tools.top, bottomInset: tools.bottom).origins.last)
+        view.setContentOffset(CGPoint(x: 0, y: last), animated: false)
+        XCTAssertTrue(coordinator.checkpointVisible())
+        let saved = try XCTUnwrap(session.currentAnchor)
+        XCTAssertGreaterThan(saved.characterOffset, 0, "The fixture must reach the real final source paragraph, beyond its opening")
+        let passage = try XCTUnwrap(session.chapter.passages.first { $0.id == saved.passageID })
+        var exercisesTailBeyondGrid = false
+        for insets in [quiet, tools, quiet, quiet] {
+            var parent = coordinator.parent; parent.pageInsets = insets; coordinator.parent = parent
+            coordinator.updateContent(view); await drain(); await drain(); view.layoutIfNeeded()
+            XCTAssertTrue(coordinator.checkpointVisible())
+            XCTAssertEqual(session.currentAnchor, saved, "Opening or closing controls at the chapter tail must not move the saved source line backwards")
+            let span = try XCTUnwrap(coordinator.spans.first { $0.passage.id == saved.passageID && !$0.isTranslation })
+            let utf16 = passage.text.unicodeScalars.prefix(saved.characterOffset).reduce(0) { $0 + $1.utf16.count }
+            let index = span.range.location + utf16 - span.sourceUTF16Start
+            let glyph = view.layoutManager.glyphRange(forCharacterRange: NSRange(location: index, length: 1), actualCharacterRange: nil)
+            let sourceRect = view.layoutManager.boundingRect(forGlyphRange: glyph, in: view.textContainer)
+            let sourceOrigin = max(-view.adjustedContentInset.top, sourceRect.minY + view.textContainerInset.top - insets.top)
+            let grid = ReaderTextPagination(textView: view, readingTop: insets.top, bottomInset: insets.bottom)
+            exercisesTailBeyondGrid = exercisesTailBeyondGrid || sourceOrigin > (grid.origins.last ?? 0) + 0.5
+            let rect = sourceRect.offsetBy(dx: view.textContainerInset.left, dy: view.textContainerInset.top - view.contentOffset.y)
+            XCTAssertGreaterThan(rect.intersection(CGRect(x: 0, y: insets.top, width: view.bounds.width, height: view.bounds.height - insets.top - insets.bottom)).height, 0, "The preserved source must actually be visible in TextKit")
+        }
+        XCTAssertTrue(exercisesTailBeyondGrid, "At least one real layout must expose the old clamp boundary; otherwise this fixture does not test the regression")
+        XCTAssertGreaterThan(view.contentInset.bottom, 0)
+        var preferences = session.state.preferences; preferences.navigationMode = .scroll
+        session.changePreferences(preferences); coordinator.updateContent(view); await drain(); await drain()
+        XCTAssertEqual(view.contentInset.bottom, 0, "Continuous scrolling must release the extra allowance while still at the same chapter tail")
+        XCTAssertEqual(session.chapterIndex, 0)
+        preferences.navigationMode = .paged
+        session.changePreferences(preferences); coordinator.updateContent(view); await drain(); await drain()
+        XCTAssertTrue(coordinator.checkpointVisible())
+        XCTAssertEqual(session.currentAnchor, saved)
+        XCTAssertTrue(coordinator.turnPage(.previous)); await settlePageTurn(view)
+        XCTAssertLessThan(try XCTUnwrap(session.currentAnchor).characterOffset, saved.characterOffset)
+        for _ in 0..<8 where session.chapterIndex == 0 {
+            guard coordinator.turnPage(.next) else { XCTFail("A chapter tail must still advance"); break }
+            await settlePageTurn(view)
+        }
+        XCTAssertEqual(session.chapterIndex, 1, "The extra tail allowance must not introduce an unreachable blank page")
+        _ = await session.flush()
+    }
+
     func testSavedPagedScalarAnchorRemainsVisibleAcrossFontWidthAndModeReflow() async throws {
         let session = try await session(); session.state.preferences.navigationMode = .paged
         let (view, coordinator) = await text(session)
