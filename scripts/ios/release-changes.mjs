@@ -1,12 +1,18 @@
 import {completeReleaseTreeChanges} from './release-tree-comparison.mjs';
 
-// Finite Release-equivalence proof for the reviewed GET-328 preparation and
-// DEBUG-only App trait observation. These are Git blob IDs, not commit IDs. Do not turn this
-// into a directory-wide DEBUG/project exemption or infer equivalence from a patch.
+// Finite Release-equivalence proofs for reviewed shared inputs. These are Git
+// blob IDs, not commit IDs. Unknown dependency/project blobs remain relevant;
+// a patch or directory-wide exemption cannot establish equivalence.
 const reviewedPairs=new Map([
   ['apps/ios/project.yml',['6f4f1640cecae45e2ee86f692df8bdeb840ac640','026bfb94225bb058ceb725147f3678cd2df3d5a8']],
   ['apps/ios/Leafhour.xcodeproj/project.pbxproj',['7020d4306d650f6d8680b77e055c213727295e03','5c0645ea7ce691dd3e98d37a4eaa48da66f66c7b']],
   ['apps/ios/Leafhour/VideoAcceptanceFixture.swift',['352f1e568158996348fdef37d69746b2e46a07fd','8299124e331c20d8cce23db6150bcff0b0086839']],
+  // GET-486 adds only pinned @breezystack/lamejs for server MP3 encoding.
+  // The reviewed Release project/archive graph does not import, execute or
+  // bundle root npm dependencies. Both exact endpoints are required; all
+  // native/build/signing graph changes still trigger normal release checks.
+  ['package.json',['4fbcbe486d1a14f4b7bede2eabb6c6a6f8f0156f','4c839e5f188de5fb624c706b311beb3d5e206367']],
+  ['package-lock.json',['9e5bfde9d3a340f698cdb4b4eb72040bc6b48278','565661a8f076611325b63488d2c6c72d6b76dc9f']],
 ]);
 const qaOnly=new Set([
   'apps/ios/Config/GET328Acceptance.xcconfig',
