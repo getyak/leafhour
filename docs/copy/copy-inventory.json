@@ -1474,7 +1474,7 @@
       },
       {
         "file": "server/media-config.mjs",
-        "sha256": "5e470e4d201639c2db85fa28d8d6e21e32355b02681ccf74e50223e86eb473ac"
+        "sha256": "9cd943366583727155b821fa36960254d84ea2f0ab76e8cacb8e34fd06d7e86a"
       },
       {
         "file": "server/model-config.mjs",
@@ -1701,7 +1701,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "8aafebf0e9fd0b321f7ee041ce30571629e024acf26cae1b1868a4fcb336dba1"
+    "inputDigest": "b7acec60971fb3500d15c7cbcb75c81612b2a2fb1d3cd6fb9c9d215c291b894a"
   },
   "locales": [
     "en",
@@ -306924,10 +306924,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:243",
+      "id": "candidate:server/media-config.mjs:6:258",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 243,
+      "line": 6,
+      "column": 258,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "温暖",
@@ -306944,10 +306944,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:260",
+      "id": "candidate:server/media-config.mjs:6:275",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 260,
+      "line": 6,
+      "column": 275,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "平静地读，适合长一些的段落",
@@ -306964,10 +306964,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:296",
+      "id": "candidate:server/media-config.mjs:6:311",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 296,
+      "line": 6,
+      "column": 311,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "清晰",
@@ -306984,10 +306984,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:313",
+      "id": "candidate:server/media-config.mjs:6:328",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 313,
+      "line": 6,
+      "column": 328,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "条理清楚，适合讲解",
@@ -307004,10 +307004,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:343",
+      "id": "candidate:server/media-config.mjs:6:358",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 343,
+      "line": 6,
+      "column": 358,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "轻快",
@@ -307024,10 +307024,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:360",
+      "id": "candidate:server/media-config.mjs:6:375",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 360,
+      "line": 6,
+      "column": 375,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "语气轻松，适合对话",
@@ -307044,10 +307044,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:390",
+      "id": "candidate:server/media-config.mjs:6:405",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 390,
+      "line": 6,
+      "column": 405,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "沉稳",
@@ -307064,10 +307064,10 @@
       }
     },
     {
-      "id": "candidate:server/media-config.mjs:5:407",
+      "id": "candidate:server/media-config.mjs:6:422",
       "file": "server/media-config.mjs",
-      "line": 5,
-      "column": 407,
+      "line": 6,
+      "column": 422,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "声音坚定，节奏从容",
@@ -356327,6 +356327,16 @@
     },
     {
       "kind": "concatenation",
+      "file": "server/media-config.mjs",
+      "line": 5,
+      "expression": "'Gemini · '+id",
+      "fragments": [
+        "Gemini · "
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
       "file": "server/model-config.mjs",
       "line": 13,
       "expression": "'当前部署尚未支持'+(env.GEMINI_API_KEY?'（Key 已配置）':'')",
@@ -363652,7 +363662,7 @@
     "candidatesUnreviewed": 7833,
     "candidatesProtected": 144,
     "itemsProtected": 11,
-    "dynamicConsumers": 4687,
+    "dynamicConsumers": 4688,
     "consumerReferences": 2202,
     "keysWithoutStaticConsumers": 1361,
     "reviewedLocaleValues": 251,
