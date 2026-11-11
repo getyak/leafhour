@@ -1,7 +1,7 @@
 import {t,uiReady,createUiLabels,onUiLocaleChange} from './ui-locale.mjs';
 import {readerFetch,readerStorageKey,readerSession} from './reader-api.mjs';
 import {mountListenChapterEntry} from './reader-navigation.mjs';
-import {readAudioMetadata,audioVoiceUi} from './reader-audio-metadata.mjs';
+import {readAudioMetadata,audioVoiceUi,sourceNarrationVoiceName,sourceNarrationVoices} from './reader-audio-metadata.mjs';
 
 const loadAudio=retry=>retry?import('./reader-audio.js?retry=1'):import('./reader-audio.js');
 const owners=new WeakMap();
@@ -96,7 +96,13 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
   if(!same(scope,next)){controller?.dispose();controller=null;mounting=null;scope=next;
    if(scope){const s=scope;s.metadata=ready.then(()=>readAudioMetadata({readerFetch:fetchAudio,readerStorageKey:storageKey,readerSession:session,storage,valid:()=>validScope(s)}));
     label($('settings-listening-summary'),'audioBootstrap.loading');
-    s.metadata.then(snapshot=>{if(!validScope(s))return;const p=snapshot.prefs;if(snapshot.error)label($('settings-listening-summary'),'audioBootstrap.metadataFailed');else label($('settings-listening-summary'),'audio.summary',{voice:audioVoiceUi(snapshot.capabilities.voices?.find(v=>v.id===p.narrator))||{id:'audio.narrator'},speed:p.speed,follow:{id:p.follow?'audio.following':'audio.freeReading'}});}).catch(()=>{});
+    s.metadata.then(snapshot=>{
+     if(!validScope(s))return;const p=snapshot.prefs;
+     if(snapshot.error){label($('settings-listening-summary'),'audioBootstrap.metadataFailed');return;}
+     const chosen=snapshot.sourceVoice,available=chosen&&sourceNarrationVoices({capabilities:snapshot.capabilities,book:s.owner.getBook(),input:{language:s.owner.getState().mode==='en'?'en':'zh'}}).some(voice=>voice.id===chosen);
+     const voice=chosen?(available?sourceNarrationVoiceName(chosen):{id:'audio.voicesUnavailable'}):audioVoiceUi(snapshot.capabilities.voices?.find(v=>v.id===p.narrator))||{id:'audio.narrator'};
+     label($('settings-listening-summary'),'audio.summary',{voice,speed:p.speed,follow:{id:p.follow?'audio.following':'audio.freeReading'}});
+    }).catch(()=>{});
    }
   }
   selected();if(scope&&hasRestore()){const s=scope,stamp=generation,intent={scope:s,overlay:document.querySelector('dialog[open]'),overlays:[...document.querySelectorAll('dialog[open]')],canceled:false};watchOverlay(intent.overlay);intent.valid=()=>validScope(s)&&generation===stamp&&!intent.canceled;restoration=intent;void restore(intent);}

@@ -149,6 +149,20 @@ export function createElevenLabsProvider({env = process.env, fetcher = fetch} = 
   };
 }
 
+// Qwen can finalize the HTTP download while retaining this exact streaming
+// placeholder pair. Repair only a complete canonical PCM body, never a generic
+// truncated RIFF file or another provider's output. PCM bytes stay untouched.
+function normalizeQwenStreamingWav(bytes,response){
+  if(bytes.length<44||bytes.readUInt32LE(4)!==0x7fffffbf||bytes.readUInt32LE(40)!==0x7fffff9b)return;
+  const invalid=()=>{throw audioError('Qwen 声音文件格式无效。',502,'invalid_audio');};
+  const declared=response.headers.get('content-length');
+  if(response.status!==200||response.headers.get('content-range')!==null||declared!==null&&(!/^\d+$/.test(declared)||Number(declared)!==bytes.length))invalid();
+  if(bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,16)!=='WAVEfmt '||bytes.readUInt32LE(16)!==16||bytes.readUInt16LE(20)!==1||bytes.toString('ascii',36,40)!=='data')invalid();
+  const channels=bytes.readUInt16LE(22),rate=bytes.readUInt32LE(24),byteRate=bytes.readUInt32LE(28),alignment=bytes.readUInt16LE(32),bits=bytes.readUInt16LE(34),dataLength=bytes.length-44;
+  if(![1,2].includes(channels)||rate<8000||rate>192000||![8,16,24,32].includes(bits)||alignment!==channels*bits/8||byteRate!==rate*alignment||!dataLength||dataLength%alignment!==0||dataLength%2!==0)invalid();
+  bytes.writeUInt32LE(bytes.length-8,4);bytes.writeUInt32LE(dataLength,40);
+}
+
 /**
  * Alibaba Qwen Audio 3.1 TTS Plus adapter
  * Docs: https://help.aliyun.com/zh/model-studio/developer-reference/qwen-audio-api
@@ -224,8 +238,10 @@ export function createQwenProvider({env = process.env, fetcher = fetch} = {}) {
       const audioResponse = await fetcher(audioUrl.href, {signal: combined, redirect: 'error'});
       if (!audioResponse.ok) throw audioError('Qwen 音频下载失败。', 502, 'invalid_response');
       const audioBuffer = await audioResponse.arrayBuffer();
+      combined.throwIfAborted();
       const bytes = Buffer.from(audioBuffer);
       if (!bytes.length || bytes.length > 4000000) throw audioError('声音文件超过存储上限，请缩短范围。', 502, 'invalid_audio');
+      normalizeQwenStreamingWav(bytes,audioResponse);
 
       return {
         bytes,

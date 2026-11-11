@@ -718,15 +718,15 @@
       },
       {
         "file": "app/reader-audio-bootstrap.mjs",
-        "sha256": "8de8b76d88e37efcee10357ad2232db0eee70f92bac5c6bc97ed98825a46fd42"
+        "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
       },
       {
         "file": "app/reader-audio-metadata.mjs",
-        "sha256": "6b38b2417bac6fd33f82e51ab41b01d2618ef48bd8879535f7deb1559326e49a"
+        "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+        "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -1486,7 +1486,7 @@
       },
       {
         "file": "server/narration-providers.mjs",
-        "sha256": "fcdcfbdb2e321a0bfc7f02d7a9a5593b698e56e491f943d226cffff37e97185f"
+        "sha256": "8eaecbb1d65e35d81d97de8d77fa0595d0b3366c3d9f0769df959f91fdb559e5"
       },
       {
         "file": "server/narration-service.mjs",
@@ -1701,7 +1701,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "b2dd7fb18db85352954aef974a23c6345f69efa9b442bb9cca99f7a6bb43f78a"
+    "inputDigest": "d8b0fb94908686f19ca37ee23798e3754ffe90266cfaa21e72274c6f25264f3f"
   },
   "locales": [
     "en",
@@ -23601,7 +23601,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 272,
+          "line": 295,
           "column": 255
         },
         {
@@ -117344,7 +117344,13 @@
       },
       "missingLocales": [],
       "duplicates": [],
-      "consumers": [],
+      "consumers": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "line": 103,
+          "column": 73
+        }
+      ],
       "hints": [
         {
           "kind": "key-namespace",
@@ -119444,8 +119450,8 @@
       "consumers": [
         {
           "file": "app/reader-audio-bootstrap.mjs",
-          "line": 99,
-          "column": 381
+          "line": 104,
+          "column": 119
         }
       ],
       "hints": [
@@ -121184,8 +121190,8 @@
       "consumers": [
         {
           "file": "app/reader-audio-bootstrap.mjs",
-          "line": 99,
-          "column": 212
+          "line": 104,
+          "column": 44
         }
       ],
       "hints": [
@@ -121496,8 +121502,8 @@
       "consumers": [
         {
           "file": "app/reader-audio-bootstrap.mjs",
-          "line": 99,
-          "column": 363
+          "line": 104,
+          "column": 101
         }
       ],
       "hints": [
@@ -122139,12 +122145,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 0,
-            "recordSha256": "8c9e96690307b2374643a6256781877941facdc9bd088dd127131bb3c34e57cb"
+            "recordSha256": "82c5619a57a9a6c709d2d037091debb6c8750aeba5f7a002e5a54379e60d3566"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122158,8 +122164,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122196,12 +122210,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 1,
-            "recordSha256": "14fe917d8d9db2db366bfa9ba82ee7b6ecfd4aa51d9dab7d3a097e83b2ab028f"
+            "recordSha256": "b742025b7e47e51651eb49890714e801c2278d3d4c77330e28cf787c4126c00d"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122215,8 +122229,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122253,12 +122275,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 2,
-            "recordSha256": "31f0ba68fd6c7cc346874a97fa50ae0e77cf5150f7cf6fe7537add78ec73d74c"
+            "recordSha256": "68e8956325afea6d13b4bfc399ec77cc8309fc7a16ea96da7bf672b92b2d32d9"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122272,8 +122294,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122310,12 +122340,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 3,
-            "recordSha256": "ed0ea3a59927bbf9c890ec40103665ef94a17f55d3f10286247d1eeece37c1bc"
+            "recordSha256": "0b30b9bd7f0640375f6872d2e25543719e6d017f7a536168ae6214957dec9369"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122329,8 +122359,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122422,12 +122460,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 4,
-            "recordSha256": "52ff4acc5db38b127ae4b6cb35261976ab7f7b5e54effea7f61459f56685c67d"
+            "recordSha256": "539748ae90e4f104d15fd02c496703324075c2e06b5500e9af6ed9cca1a29156"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122441,8 +122479,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122479,12 +122525,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 5,
-            "recordSha256": "16349fd384cad97137d9d8cc239d1d808177ae7f9d8794e1ca5dcf5fc8d680a9"
+            "recordSha256": "1b72c90e681be1179d19586823eebb02d1d404c24987413beec6c1429c7141dd"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122498,8 +122544,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122536,12 +122590,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 6,
-            "recordSha256": "c02ef1b51ecc3af6ac09125f02a2b31cdcfcc73c017aea0591064831a49e172f"
+            "recordSha256": "a264d0596ff53f597ff524a703e06ea06a9987dd6ed9e4d7731aed938f92d86e"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122555,8 +122609,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -122593,12 +122655,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The changed reader owner distinguishes a later preparation failure from usability of an already-downloaded ready clip. This affects player feedback and resume status only. The separate first-chapter account choice, saved off-by-default state, captured future-upload admission and current speech permission remain unchanged, so the exact four-locale consent wording is retained.",
+          "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 7,
-            "recordSha256": "b0d27895f490305001b86d66217e13f4dad5c4f61bb40e23a78c30a06fd69efe"
+            "recordSha256": "c7a6145dcfc28a3dabfa11b59b0437a72a2831cef45215134c4414fcf5eda59c"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -122612,8 +122674,16 @@
                 "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "app/source-language.mjs",
@@ -123088,8 +123158,8 @@
       "consumers": [
         {
           "file": "app/reader-audio-bootstrap.mjs",
-          "line": 99,
-          "column": 311
+          "line": 103,
+          "column": 177
         }
       ],
       "hints": [
@@ -124196,12 +124266,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+          "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 8,
-            "recordSha256": "bb1b01b556fafa1e05bb1e6daf2e206a37a2daab6299b21d91a2f9f8c80f1c5e"
+            "recordSha256": "7f91024ca0d7ed5bffe5434738783f4243d1c8c68976c1769b7b608b6da0fc2c"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124211,8 +124281,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "server/book-audio-service.mjs",
@@ -124233,12 +124311,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+          "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 9,
-            "recordSha256": "61d69af90b013330036891f1f1a669f4927e23705cc076132b59e6d780fd3ed3"
+            "recordSha256": "52b5a22873ab9a46af039b8387dbca7dd425d9e044bdd455b1df5dbae8c66be2"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124248,8 +124326,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "server/book-audio-service.mjs",
@@ -124270,12 +124356,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+          "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 10,
-            "recordSha256": "3adb219a450c896138ec0d27738817f96c25dbbe9b54c4e4c16b77b8db30d092"
+            "recordSha256": "1e19eb31ba92849fa216c149892bcd0f435ed7054942b0a6745bc47757836f2f"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124285,8 +124371,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "server/book-audio-service.mjs",
@@ -124307,12 +124401,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The queued status still means a deferred retryAt window and permits reading or pause. The changed reader owner now describes a later preparation failure separately when a ready downloaded clip is present, and preserves that failure during an unsuccessful resume. It does not relabel failed work as queued or expand the retry window. Preserve the exact four-locale queued wording.",
+          "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 11,
-            "recordSha256": "b58ccc2cf2ee338a46effc42fe61be9ae598be2b7dfb0d1b7cdddc7e2214b200"
+            "recordSha256": "9c5e612f675afff3fba3342a9ef1bab2a5fb9dbebcc53e2f089c38bfdab94f35"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124322,8 +124416,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               },
               {
                 "file": "server/book-audio-service.mjs",
@@ -124399,12 +124501,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+          "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 12,
-            "recordSha256": "c99b452b0b9f792be10484d918e84dd71e8c515b10f96ada8c84d3fd352eeba9"
+            "recordSha256": "02466da499f56072345cd06e69de34441968b01b4030d1db9cb8a6f375cd14eb"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124414,8 +124516,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               }
             ]
           },
@@ -124432,12 +124542,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+          "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 13,
-            "recordSha256": "956beacd37be5e383e2ed515bf860dc23c9fb64f1b376f1d480c15b70e0f0ed6"
+            "recordSha256": "fb262d881c8254cf20323e1c115434cc288dcf37940864cf6425a5fbb440e864"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124447,8 +124557,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               }
             ]
           },
@@ -124465,12 +124583,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+          "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 14,
-            "recordSha256": "1e11c1dc32a8ab0cdbc6b70a83b41fd4d6260b431a703150e25c0660670a1554"
+            "recordSha256": "28034589e70e7a00ddaac94c6e64ea1a248f40ba1df57cb7c5e589b064b33699"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124480,8 +124598,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               }
             ]
           },
@@ -124498,12 +124624,12 @@
             "E"
           ],
           "decision": "preserve",
-          "rationale": "The label reports the next audio preparation failure while preserving the narrower fact that downloaded clips remain playable. It does not claim the current clip is playing, that all following audio exists, that preparation succeeded, or that the service will recover. The exact condition also covers pause/resume, and the status remains visible when a requested resume fails again.",
+          "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
           "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
           "evidence": {
-            "file": "docs/verification/2026-11-11-get-486-web-consent-audio/audio-continuation-copy-decisions.json",
+            "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
             "index": 15,
-            "recordSha256": "71a2690410eda0a2946fc12f2950c3b3d06a15b8ed6167802bc1131698b3c9e4"
+            "recordSha256": "91b4a9039ec635ae410a206fde9ce21a373504ab6dee566843d5586c858a9f71"
           },
           "context": {
             "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -124513,8 +124639,16 @@
                 "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
               },
               {
+                "file": "app/reader-audio-bootstrap.mjs",
+                "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+              },
+              {
+                "file": "app/reader-audio-metadata.mjs",
+                "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+              },
+              {
                 "file": "app/reader-audio.js",
-                "sha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5"
+                "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
               }
             ]
           },
@@ -135466,12 +135600,12 @@
       "consumers": [
         {
           "file": "app/reader-audio-bootstrap.mjs",
-          "line": 99,
-          "column": 136
+          "line": 101,
+          "column": 63
         },
         {
           "file": "app/reader-audio.js",
-          "line": 267,
+          "line": 290,
           "column": 184
         }
       ],
@@ -270598,9 +270732,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:18:17",
+      "id": "candidate:app/reader-audio-metadata.mjs:32:17",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 18,
+      "line": 32,
       "column": 17,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270618,9 +270752,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:18:34",
+      "id": "candidate:app/reader-audio-metadata.mjs:32:34",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 18,
+      "line": 32,
       "column": 34,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270638,9 +270772,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:19:16",
+      "id": "candidate:app/reader-audio-metadata.mjs:33:16",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 19,
+      "line": 33,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270658,9 +270792,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:19:33",
+      "id": "candidate:app/reader-audio-metadata.mjs:33:33",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 19,
+      "line": 33,
       "column": 33,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270678,9 +270812,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:20:14",
+      "id": "candidate:app/reader-audio-metadata.mjs:34:14",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 20,
+      "line": 34,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270698,9 +270832,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:20:31",
+      "id": "candidate:app/reader-audio-metadata.mjs:34:31",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 20,
+      "line": 34,
       "column": 31,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270718,9 +270852,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:21:14",
+      "id": "candidate:app/reader-audio-metadata.mjs:35:14",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 21,
+      "line": 35,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270738,9 +270872,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-metadata.mjs:21:31",
+      "id": "candidate:app/reader-audio-metadata.mjs:35:31",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 21,
+      "line": 35,
       "column": 31,
       "kind": "js-cjk-literal",
       "property": null,
@@ -270818,9 +270952,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:74:181",
+      "id": "candidate:app/reader-audio.js:76:181",
       "file": "app/reader-audio.js",
-      "line": 74,
+      "line": 76,
       "column": 181,
       "kind": "js-attribute",
       "property": "role",
@@ -270838,9 +270972,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:74:218",
+      "id": "candidate:app/reader-audio.js:76:218",
       "file": "app/reader-audio.js",
-      "line": 74,
+      "line": 76,
       "column": 218,
       "kind": "js-attribute",
       "property": "aria-live",
@@ -270858,9 +270992,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:86:95",
+      "id": "candidate:app/reader-audio.js:88:95",
       "file": "app/reader-audio.js",
-      "line": 86,
+      "line": 88,
       "column": 95,
       "kind": "js-attribute",
       "property": "aria-current",
@@ -270878,9 +271012,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:108:88",
+      "id": "candidate:app/reader-audio.js:110:88",
       "file": "app/reader-audio.js",
-      "line": 108,
+      "line": 110,
       "column": 88,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -270898,10 +271032,10 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:109:562",
+      "id": "candidate:app/reader-audio.js:111:681",
       "file": "app/reader-audio.js",
-      "line": 109,
-      "column": 562,
+      "line": 111,
+      "column": 681,
       "kind": "js-attribute",
       "property": "aria-busy",
       "value": "false",
@@ -270918,9 +271052,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:164:225",
+      "id": "candidate:app/reader-audio.js:167:225",
       "file": "app/reader-audio.js",
-      "line": 164,
+      "line": 167,
       "column": 225,
       "kind": "js-attribute",
       "property": "aria-hidden",
@@ -270938,9 +271072,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:269:285",
+      "id": "candidate:app/reader-audio.js:292:285",
       "file": "app/reader-audio.js",
-      "line": 269,
+      "line": 292,
       "column": 285,
       "kind": "js-cjk-literal",
       "property": null,
@@ -307830,9 +307964,29 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:167:26",
+      "id": "candidate:server/narration-providers.mjs:157:39",
       "file": "server/narration-providers.mjs",
-      "line": 167,
+      "line": 157,
+      "column": 39,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "Qwen 声音文件格式无效。",
+      "sha256": "bce933dd69db4577417ef797f6f0eb48d0e6d46e8cd4f7c4a769852e52ff2316",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/narration-providers.mjs:181:26",
+      "file": "server/narration-providers.mjs",
+      "line": 181,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -307850,74 +308004,14 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:171:26",
+      "id": "candidate:server/narration-providers.mjs:185:26",
       "file": "server/narration-providers.mjs",
-      "line": 171,
+      "line": 185,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "单段文本超过 600 字符。",
       "sha256": "408b2baa67b7a939febeec71238bf7f7f42dea58fe4b6da972c7593d56b67d6d",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/narration-providers.mjs:197:26",
-      "file": "server/narration-providers.mjs",
-      "line": 197,
-      "column": 26,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "Qwen 连接失败或超时。",
-      "sha256": "3e7f13023c7f5ac3794c40ec3017d51631f76fa237eb47ee3ca4006b8c1b4a7a",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/narration-providers.mjs:205:28",
-      "file": "server/narration-providers.mjs",
-      "line": 205,
-      "column": 28,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "Qwen API key 无效。",
-      "sha256": "5b377868724454cce930e00b16fd941627275fb32ffbc7c68a3efa745b5c1c2c",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/narration-providers.mjs:208:28",
-      "file": "server/narration-providers.mjs",
-      "line": 208,
-      "column": 28,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "Qwen 请求过于频繁。",
-      "sha256": "773cd008ed768df8b42e246986d9b56800bdb1dec887c5f6086267e57424f2b9",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -307936,6 +308030,66 @@
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "Qwen 连接失败或超时。",
+      "sha256": "3e7f13023c7f5ac3794c40ec3017d51631f76fa237eb47ee3ca4006b8c1b4a7a",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/narration-providers.mjs:219:28",
+      "file": "server/narration-providers.mjs",
+      "line": 219,
+      "column": 28,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "Qwen API key 无效。",
+      "sha256": "5b377868724454cce930e00b16fd941627275fb32ffbc7c68a3efa745b5c1c2c",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/narration-providers.mjs:222:28",
+      "file": "server/narration-providers.mjs",
+      "line": 222,
+      "column": 28,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "Qwen 请求过于频繁。",
+      "sha256": "773cd008ed768df8b42e246986d9b56800bdb1dec887c5f6086267e57424f2b9",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/narration-providers.mjs:225:26",
+      "file": "server/narration-providers.mjs",
+      "line": 225,
+      "column": 26,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "Qwen 生成失败。",
       "sha256": "02a64373433291c8d26ac645f9d147b8232e20d790df9faa763c4e8690410ee3",
       "protected": false,
@@ -307950,9 +308104,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:217:26",
+      "id": "candidate:server/narration-providers.mjs:231:26",
       "file": "server/narration-providers.mjs",
-      "line": 217,
+      "line": 231,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -307970,9 +308124,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:222:168",
+      "id": "candidate:server/narration-providers.mjs:236:168",
       "file": "server/narration-providers.mjs",
-      "line": 222,
+      "line": 236,
       "column": 168,
       "kind": "js-cjk-literal",
       "property": null,
@@ -307990,9 +308144,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:225:47",
+      "id": "candidate:server/narration-providers.mjs:239:47",
       "file": "server/narration-providers.mjs",
-      "line": 225,
+      "line": 239,
       "column": 47,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308010,9 +308164,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:228:69",
+      "id": "candidate:server/narration-providers.mjs:243:69",
       "file": "server/narration-providers.mjs",
-      "line": 228,
+      "line": 243,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308030,9 +308184,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:254:26",
+      "id": "candidate:server/narration-providers.mjs:270:26",
       "file": "server/narration-providers.mjs",
-      "line": 254,
+      "line": 270,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308050,9 +308204,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:258:26",
+      "id": "candidate:server/narration-providers.mjs:274:26",
       "file": "server/narration-providers.mjs",
-      "line": 258,
+      "line": 274,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308070,9 +308224,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:292:26",
+      "id": "candidate:server/narration-providers.mjs:308:26",
       "file": "server/narration-providers.mjs",
-      "line": 292,
+      "line": 308,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308090,9 +308244,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:300:28",
+      "id": "candidate:server/narration-providers.mjs:316:28",
       "file": "server/narration-providers.mjs",
-      "line": 300,
+      "line": 316,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308110,9 +308264,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:303:28",
+      "id": "candidate:server/narration-providers.mjs:319:28",
       "file": "server/narration-providers.mjs",
-      "line": 303,
+      "line": 319,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308130,9 +308284,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:306:26",
+      "id": "candidate:server/narration-providers.mjs:322:26",
       "file": "server/narration-providers.mjs",
-      "line": 306,
+      "line": 322,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308150,9 +308304,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:312:26",
+      "id": "candidate:server/narration-providers.mjs:328:26",
       "file": "server/narration-providers.mjs",
-      "line": 312,
+      "line": 328,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308170,9 +308324,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:317:69",
+      "id": "candidate:server/narration-providers.mjs:333:69",
       "file": "server/narration-providers.mjs",
-      "line": 317,
+      "line": 333,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308190,9 +308344,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:345:26",
+      "id": "candidate:server/narration-providers.mjs:361:26",
       "file": "server/narration-providers.mjs",
-      "line": 345,
+      "line": 361,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308210,9 +308364,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:349:26",
+      "id": "candidate:server/narration-providers.mjs:365:26",
       "file": "server/narration-providers.mjs",
-      "line": 349,
+      "line": 365,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308230,9 +308384,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:374:26",
+      "id": "candidate:server/narration-providers.mjs:390:26",
       "file": "server/narration-providers.mjs",
-      "line": 374,
+      "line": 390,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308250,9 +308404,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:405:26",
+      "id": "candidate:server/narration-providers.mjs:421:26",
       "file": "server/narration-providers.mjs",
-      "line": 405,
+      "line": 421,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308270,9 +308424,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:414:28",
+      "id": "candidate:server/narration-providers.mjs:430:28",
       "file": "server/narration-providers.mjs",
-      "line": 414,
+      "line": 430,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308290,9 +308444,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:418:28",
+      "id": "candidate:server/narration-providers.mjs:434:28",
       "file": "server/narration-providers.mjs",
-      "line": 418,
+      "line": 434,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308310,9 +308464,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:421:28",
+      "id": "candidate:server/narration-providers.mjs:437:28",
       "file": "server/narration-providers.mjs",
-      "line": 421,
+      "line": 437,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308330,9 +308484,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:424:26",
+      "id": "candidate:server/narration-providers.mjs:440:26",
       "file": "server/narration-providers.mjs",
-      "line": 424,
+      "line": 440,
       "column": 26,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308350,9 +308504,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:429:69",
+      "id": "candidate:server/narration-providers.mjs:445:69",
       "file": "server/narration-providers.mjs",
-      "line": 429,
+      "line": 445,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -308370,9 +308524,9 @@
       }
     },
     {
-      "id": "candidate:server/narration-providers.mjs:447:51",
+      "id": "candidate:server/narration-providers.mjs:463:51",
       "file": "server/narration-providers.mjs",
-      "line": 447,
+      "line": 463,
       "column": 51,
       "kind": "js-cjk-literal",
       "property": null,
@@ -338736,7 +338890,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-bootstrap.mjs",
-      "line": 104,
+      "line": 110,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -338752,9 +338906,35 @@
       "unresolved": true
     },
     {
+      "kind": "concatenation",
+      "file": "app/reader-audio-metadata.mjs",
+      "line": 17,
+      "expression": "'leafhour-source-narration-voice-v1|'+ownerId",
+      "fragments": [
+        "leafhour-source-narration-voice-v1|"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio-metadata.mjs",
+      "line": 18,
+      "expression": "id",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "computed-member",
       "file": "app/reader-audio-metadata.mjs",
       "line": 24,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio-metadata.mjs",
+      "line": 38,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -338762,7 +338942,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 25,
+      "line": 39,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -338770,7 +338950,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 25,
+      "line": 39,
       "expression": "voice.id",
       "fragments": [],
       "unresolved": true
@@ -338778,7 +338958,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 26,
+      "line": 40,
       "expression": "'audio.voice.'+voice.id+'.'",
       "fragments": [
         "audio.voice.",
@@ -338789,7 +338969,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-metadata.mjs",
-      "line": 26,
+      "line": 40,
       "expression": "'audio.voice.'+voice.id",
       "fragments": [
         "audio.voice."
@@ -338809,7 +338989,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 58,
+      "line": 60,
       "expression": "'/api/audio/'+action",
       "fragments": [
         "/api/audio/"
@@ -338819,7 +338999,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 63,
+      "line": 65,
       "expression": "'/api/audio/sessions/'+encodeURIComponent(session.id)+'/cancel'",
       "fragments": [
         "/api/audio/sessions/",
@@ -338830,7 +339010,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 63,
+      "line": 65,
       "expression": "'/api/audio/sessions/'+encodeURIComponent(session.id)",
       "fragments": [
         "/api/audio/sessions/"
@@ -338840,7 +339020,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 66,
+      "line": 68,
       "expression": "'request:'+key",
       "fragments": [
         "request:"
@@ -338850,7 +339030,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 67,
+      "line": 69,
       "expression": "'request:'+key",
       "fragments": [
         "request:"
@@ -338860,7 +339040,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 67,
+      "line": 69,
       "expression": "'/api/audio/requests/'+encodeURIComponent(key)+'/cancel'",
       "fragments": [
         "/api/audio/requests/",
@@ -338871,7 +339051,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 67,
+      "line": 69,
       "expression": "'/api/audio/requests/'+encodeURIComponent(key)",
       "fragments": [
         "/api/audio/requests/"
@@ -338881,19 +339061,11 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 77,
+      "line": 79,
       "expression": "Math.ceil(window.innerHeight-player.getBoundingClientRect().top+12)+'px'",
       "fragments": [
         "px"
       ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 82,
-      "expression": "index",
-      "fragments": [],
       "unresolved": true
     },
     {
@@ -338907,7 +339079,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 85,
+      "line": 86,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -338915,7 +339087,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 88,
+      "line": 87,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 90,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -338923,7 +339103,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 89,
+      "line": 91,
       "expression": "'edition:'+saved.editionId",
       "fragments": [
         "edition:"
@@ -338933,7 +339113,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 94,
+      "line": 96,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -338941,7 +339121,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 96,
+      "line": 98,
       "expression": "'/api/audio/clips/'+clip.id",
       "fragments": [
         "/api/audio/clips/"
@@ -338951,7 +339131,7 @@
     {
       "kind": "template",
       "file": "app/reader-audio.js",
-      "line": 102,
+      "line": 104,
       "expression": "`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`",
       "fragments": [
         ":"
@@ -338961,7 +339141,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 102,
+      "line": 104,
       "expression": "time(media.currentTime)+' / '",
       "fragments": [
         " / "
@@ -338971,7 +339151,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 105,
+      "line": 107,
       "expression": "'sessions/'+sessionId",
       "fragments": [
         "sessions/"
@@ -338981,7 +339161,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 105,
+      "line": 107,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -338989,7 +339169,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 150,
+      "line": 153,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -338997,7 +339177,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 151,
+      "line": 154,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339005,7 +339185,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 151,
+      "line": 154,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339013,7 +339193,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 152,
+      "line": 155,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339021,7 +339201,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 157,
+      "line": 160,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339029,7 +339209,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 157,
+      "line": 160,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339037,7 +339217,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 162,
+      "line": 165,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339045,7 +339225,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 163,
+      "line": 166,
       "expression": "at",
       "fragments": [],
       "unresolved": true
@@ -339053,7 +339233,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 163,
+      "line": 166,
       "expression": "active.variant",
       "fragments": [],
       "unresolved": true
@@ -339061,7 +339241,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 163,
+      "line": 166,
       "expression": "at+1",
       "fragments": [],
       "unresolved": true
@@ -339069,7 +339249,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 163,
+      "line": 166,
       "expression": "at+1",
       "fragments": [],
       "unresolved": true
@@ -339077,7 +339257,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 166,
+      "line": 169,
       "expression": "'dialogues/'+lastGuideJob.dialogueId",
       "fragments": [
         "dialogues/"
@@ -339087,7 +339267,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 166,
+      "line": 169,
       "expression": "'sessions/'+job.sessionId",
       "fragments": [
         "sessions/"
@@ -339097,7 +339277,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 166,
+      "line": 169,
       "expression": "'sessions/'+s.id+'/cancel'",
       "fragments": [
         "sessions/",
@@ -339108,7 +339288,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 166,
+      "line": 169,
       "expression": "'sessions/'+s.id",
       "fragments": [
         "sessions/"
@@ -339118,7 +339298,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 179,
+      "line": 182,
       "expression": "'–'+time.max",
       "fragments": [
         "–"
@@ -339128,7 +339308,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 185,
+      "line": 188,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339136,7 +339316,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 190,
+      "line": 193,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339144,7 +339324,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 229,
+      "line": 232,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -339154,7 +339334,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 229,
+      "line": 232,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339162,7 +339342,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 229,
+      "line": 232,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339170,7 +339350,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 229,
+      "line": 232,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -339180,7 +339360,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 233,
+      "line": 245,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339188,7 +339368,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 233,
+      "line": 245,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339196,7 +339376,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 233,
+      "line": 245,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339204,7 +339384,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 237,
+      "line": 249,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339212,7 +339392,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 239,
+      "line": 252,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339220,7 +339400,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 239,
+      "line": 260,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339228,7 +339408,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 273,
+      "line": 296,
       "expression": "'sessions/'+id",
       "fragments": [
         "sessions/"
@@ -339238,7 +339418,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 273,
+      "line": 296,
       "expression": "s.position?.clipIndex||0",
       "fragments": [],
       "unresolved": true
@@ -339246,7 +339426,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 274,
+      "line": 297,
       "expression": "'guides/'+job.id",
       "fragments": [
         "guides/"
@@ -339256,7 +339436,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 274,
+      "line": 297,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -339266,7 +339446,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 285,
+      "line": 308,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339274,7 +339454,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 313,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339282,7 +339462,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 313,
       "expression": "'/api/audio/clips/'+active.clips[index].id",
       "fragments": [
         "/api/audio/clips/"
@@ -339292,7 +339472,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 313,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -339300,7 +339480,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 313,
       "expression": "'leafhour-'+(index+1)",
       "fragments": [
         "leafhour-"
@@ -339310,7 +339490,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 313,
       "expression": "'dialogues/'+active.dialogueId",
       "fragments": [
         "dialogues/"
@@ -339320,7 +339500,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 313,
+      "line": 336,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -356279,7 +356459,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 189,
+      "line": 203,
       "expression": "`Bearer ${key}`",
       "fragments": [
         "Bearer "
@@ -356289,7 +356469,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 280,
+      "line": 296,
       "expression": "`${env.MINIMAX_API_BASE || 'https://api.minimax.io/v1'}/t2a_v2`",
       "fragments": [
         "/t2a_v2"
@@ -356299,7 +356479,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 284,
+      "line": 300,
       "expression": "`Bearer ${key}`",
       "fragments": [
         "Bearer "
@@ -356309,7 +356489,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 365,
+      "line": 381,
       "expression": "` [${t.audioTag}]`",
       "fragments": [
         " [",
@@ -356320,7 +356500,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 366,
+      "line": 382,
       "expression": "`<|speaker:${speakerIndex}|>${t.text}${direction}`",
       "fragments": [
         "<|speaker:",
@@ -356331,7 +356511,7 @@
     {
       "kind": "template",
       "file": "server/narration-providers.mjs",
-      "line": 397,
+      "line": 413,
       "expression": "`Bearer ${key}`",
       "fragments": [
         "Bearer "
@@ -356341,7 +356521,7 @@
     {
       "kind": "computed-member",
       "file": "server/narration-providers.mjs",
-      "line": 448,
+      "line": 464,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -363468,13 +363648,13 @@
     "duplicateKeys": 0,
     "reviewedItems": 45,
     "unreviewedItems": 2480,
-    "candidates": 7833,
-    "candidatesUnreviewed": 7832,
+    "candidates": 7834,
+    "candidatesUnreviewed": 7833,
     "candidatesProtected": 144,
     "itemsProtected": 11,
-    "dynamicConsumers": 4684,
-    "consumerReferences": 2201,
-    "keysWithoutStaticConsumers": 1362,
+    "dynamicConsumers": 4687,
+    "consumerReferences": 2202,
+    "keysWithoutStaticConsumers": 1361,
     "reviewedLocaleValues": 251,
     "unreviewedLocaleValues": 9849,
     "reviewedStaticItems": 1
@@ -370017,9 +370197,233 @@
           "index": 425,
           "recordSha256": "063af093b1b33eaf413aca4545f29d4dbc2c224b4b7001d1d4bbf0d6403d3efb"
         }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 392,
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "d666222b6d6374fc2114450b9b361a44612db3309d79481f5bb44567d22e8bb4",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 426,
+          "recordSha256": "98f5da3577ebffad396a79631ce7c47382080431ecfc2c08457e7e29f444e32e"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 393,
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "9a009eaad4aac4dcdffc2c24cca2e056a4fcac1074c286bd94688d1dec7c826f",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 427,
+          "recordSha256": "aa8009e03d6af1d335db32aeb416626041749f70fddb311a76bfed54df7bcc71"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 394,
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "ead693335b87213f0335ade60283f305a631f52a31019209fb9c0e6b107fa086",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 428,
+          "recordSha256": "3c0e8af8c95bc1ce9bc06c2be2fd0f8bde41c3498c261d5326241a68b0b91c3f"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 395,
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "ccc352f5d0c487bb0e27d89bba3a41f99450a436f9d74861121ca8a9b6c776f3",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 429,
+          "recordSha256": "859e7825078722334715dadec577fca48a67e9ca23b6539a23d6bca357943db0"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 396,
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "3cf65eb5511eed780d5aa6295c46a91521c86c72309365b5ebc2c87c98f373d9",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 430,
+          "recordSha256": "07f1796f305c18f847a7714f296b1c71e6f61c996f7bfe1e3466992050a9cbe5"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 397,
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "5c711712ef11c4d62993f9b25ec8c6698d1b3c12714346b4cb8a5b98f30daae9",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 431,
+          "recordSha256": "44bf41c811b6d8deb22dc0f3d2ef4069c35aa3b0755296e30c0fd3605873986d"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 398,
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "2691cdbdf953c6627069b151f228907f0c0bf4c32296c6e3cc6cfb755064b143",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 432,
+          "recordSha256": "195124503880d404313d75cc3196acfc06b2230878756aa1528e589eb5036612"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 399,
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "6420708af02aebcc3da3e83f4832d545252930fc22457bfdf412826dfe822d8a",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 433,
+          "recordSha256": "03faaa81fcec6334e8eb76137a75f18358c36e3ff09f50a5c9704e106104ab4e"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 400,
+        "key": "audio.queued",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "de714b52afafe34c8f93c49c2962636ae2ba417f723075deebe2f2f342d9065d",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 434,
+          "recordSha256": "5dbe29a46f24ba2e7a287fb8404ef7dc586993e1c2b1fd6e88d1b19cc8e7df6b"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 401,
+        "key": "audio.queued",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "d5218069b613816466d5d30ec6ad3fbfdd9814c962908a895da2fbaa97029fb6",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 435,
+          "recordSha256": "89ec0848271e97a0d0e3858d96d627682c7661508148b94da213ff580c4eef42"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 402,
+        "key": "audio.queued",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "801ffce74d2bd5383cbfa327a5b88ec39e7dbc6bce4f0a04fb5ffc60c78a2069",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 436,
+          "recordSha256": "fb590326c623cee3946121b1814f2747232d5c14cf3c844751cfe98ce7c2f47c"
+        }
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 403,
+        "key": "audio.queued",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "7bf36406f960e3200b143e9bc04a7ea2f97b637290b5279df5b1b68dcf24a41a",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 437,
+          "recordSha256": "c661ff5c93b6bd2995b2d971b251d1054009b43a9335fca4b7e9d5227e4fb551"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 307,
+        "key": "audio.nextPreparationFailed",
+        "locale": "en",
+        "state": "superseded",
+        "recordSha256": "983c80e5fc98240b81332acdc202359707f7e27d1b322be24335e51ea2c7d46b",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 438,
+          "recordSha256": "f90c10b79a135294b3642bacb93db1f18e1485f5026530b5494405e700f1863d"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 308,
+        "key": "audio.nextPreparationFailed",
+        "locale": "zh-Hans",
+        "state": "superseded",
+        "recordSha256": "4358d35e6122d701ae93032ead7a4a0756994e55ef5c020d6dae37ddbf57a6ac",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 439,
+          "recordSha256": "44bfa86d37a24c68960bfd336a91e2cf26f6a1c5ace12a83bf8a80b119fe4be9"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 309,
+        "key": "audio.nextPreparationFailed",
+        "locale": "zh-Hant",
+        "state": "superseded",
+        "recordSha256": "a7b4b3ed2a1b2c6c6e217f42e18010521a1fddd1b2b00bae909cf92fc465f9b0",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 440,
+          "recordSha256": "6b02a44d7b641d2f82b337b8ff3705f3270cfe50f84415b23cc369016dbba93e"
+        }
+      },
+      {
+        "collection": "catalogueReviews",
+        "index": 310,
+        "key": "audio.nextPreparationFailed",
+        "locale": "ja",
+        "state": "superseded",
+        "recordSha256": "7d1097ff6b094340383fc261f916d42ecacc51a77170b3b6c50ce72cae91a770",
+        "historicalEvidence": "verified",
+        "replacedBy": {
+          "collection": "catalogueRevisions",
+          "index": 441,
+          "recordSha256": "894ab40238ac9a73ea24492ce12f7c384e00fe3f001c713d66bda5d4cd255389"
+        }
       }
     ],
-    "catalogueRecordCount": 737,
+    "catalogueRecordCount": 753,
     "effectiveCatalogueRecordCount": 311,
     "structuralDecisions": [
       {
@@ -370310,7 +370714,7 @@
     ],
     "registry": {
       "file": "docs/copy/copy-ledger.json",
-      "sha256": "7ec91dc3821131b98ca6a691d36e3707e08b96ddbc1f474b2fe051f9a613520d"
+      "sha256": "77e86fd7784e1bc6f92248435974a88db57ddb6fca125ec67b21b4731c235a94"
     }
   }
 }

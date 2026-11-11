@@ -1,0 +1,806 @@
+[
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Prepare first-chapter audio after upload",
+    "after": "Prepare first-chapter audio after upload",
+    "decision": "preserve",
+    "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "The label asks to prepare audio after upload; it does not claim that preparation has already been enabled or completed.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "d666222b6d6374fc2114450b9b361a44612db3309d79481f5bb44567d22e8bb4",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "上传后自动准备首章音频",
+    "after": "上传后自动准备首章音频",
+    "decision": "preserve",
+    "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "上传后和首章限定自动准备的触发点与范围；标签不表示已开启，也不表示声音已完成。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "9a009eaad4aac4dcdffc2c24cca2e056a4fcac1074c286bd94688d1dec7c826f",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "上傳後自動準備首章音訊",
+    "after": "上傳後自動準備首章音訊",
+    "decision": "preserve",
+    "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "上傳後、首章及音訊均使用繁體字，準備動作的觸發點和範圍明確，沒有宣告已開啟或已完成。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "ead693335b87213f0335ade60283f305a631f52a31019209fb9c0e6b107fa086",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapter",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "アップロード後に第1章の音声を準備",
+    "after": "アップロード後に第1章の音声を準備",
+    "decision": "preserve",
+    "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "アップロード後 and 第1章 limit the opt-in trigger and chapter scope; 準備 is an action label rather than a completion claim.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "ccc352f5d0c487bb0e27d89bba3a41f99450a436f9d74861121ca8a9b6c776f3",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "after": "Allow the first chapter of new uploads to be sent to the speech service. Reading is available while audio is prepared.",
+    "decision": "preserve",
+    "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "Allow names the separate first-chapter external-speech consent and says reading remains available during preparation.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "3cf65eb5511eed780d5aa6295c46a91521c86c72309365b5ebc2c87c98f373d9",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "after": "允许将新上传书籍的首章文字发送给语音服务；不影响正文导入。",
+    "decision": "preserve",
+    "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "允许发送首章文字说明独立的语音处理同意，正文导入不被等待声音阻塞；没有扩大为全书任务。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "5c711712ef11c4d62993f9b25ec8c6698d1b3c12714346b4cb8a5b98f30daae9",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "after": "允許將新上傳書籍的首章文字傳送給語音服務；不影響正文匯入。",
+    "decision": "preserve",
+    "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "允許將首章文字傳送給語音服務交代獨立同意；不影響正文匯入與現有非阻塞流程一致。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "2691cdbdf953c6627069b151f228907f0c0bf4c32296c6e3cc6cfb755064b143",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.autoPrepareFirstChapterPolicy",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "after": "新しくアップロードした本の第1章を音声サービスへ送信します。音声の準備中も本文を読めます。",
+    "decision": "preserve",
+    "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "第1章の音声サービスへの送信 states the external processing disclosure; 準備中も本文を読めます matches nonblocking reading.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "The existing account book-audio preferences GET/POST and boolean autoPrepareFirstChapter schema remain independent. Imports still require the stored account opt-in, private book and version-matching first chapter; selecting a local source voice does not enable that opt-in or submit an upload job."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/book-reading-languages.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "app/source-language.mjs",
+      "server/book-audio-imports.mjs",
+      "server/book-audio-preferences.mjs",
+      "server/library-service.mjs",
+      "server/portal.mjs"
+    ],
+    "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "6420708af02aebcc3da3e83f4832d545252930fc22457bfdf412826dfe822d8a",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "after": "Audio is queued. It will continue when the service is available; you can keep reading or pause listening.",
+    "decision": "preserve",
+    "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "Queued and when the service is available describe a waiting job; keep reading and pause remain real actions rather than a ready-audio promise.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "pendingMessage maps queued book-edition jobs to this label. Existing future retryAt deadlines, bounded timers and pause/resume remain in book-audio-playback; explicit natural selections instead submit the prepared source parts through sessions. This label makes no ready-media or reconciliation claim."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "de714b52afafe34c8f93c49c2962636ae2ba417f723075deebe2f2f342d9065d",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "after": "声音正在排队，服务恢复后会继续。你可以继续阅读，也可以暂停听读。",
+    "decision": "preserve",
+    "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "正在排队和服务恢复后会继续保留等待状态，继续阅读与暂停听读都是现有可执行操作。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "pendingMessage maps queued book-edition jobs to this label. Existing future retryAt deadlines, bounded timers and pause/resume remain in book-audio-playback; explicit natural selections instead submit the prepared source parts through sessions. This label makes no ready-media or reconciliation claim."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "d5218069b613816466d5d30ec6ad3fbfdd9814c962908a895da2fbaa97029fb6",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "after": "聲音正在排隊，服務恢復後會繼續。你可以繼續閱讀，也可以暫停聽讀。",
+    "decision": "preserve",
+    "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "排隊、服務恢復及暫停聽讀保留繁體用字，表示可恢復的等待狀態，沒有聲稱聲音已備妥。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "pendingMessage maps queued book-edition jobs to this label. Existing future retryAt deadlines, bounded timers and pause/resume remain in book-audio-playback; explicit natural selections instead submit the prepared source parts through sessions. This label makes no ready-media or reconciliation claim."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "801ffce74d2bd5383cbfa327a5b88ec39e7dbc6bce4f0a04fb5ffc60c78a2069",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.queued",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "after": "音声は待機中です。サービスが利用可能になると続行します。読書を続けるか、聴くのを一時停止できます。",
+    "decision": "preserve",
+    "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "待機中 and 利用可能になると続行 describe the deferred job; 読書を続ける and 一時停止 remain available actions.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "pendingMessage maps queued book-edition jobs to this label. Existing future retryAt deadlines, bounded timers and pause/resume remain in book-audio-playback; explicit natural selections instead submit the prepared source parts through sessions. This label makes no ready-media or reconciliation claim."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js",
+      "server/book-audio-service.mjs"
+    ],
+    "exposure": "source-inspected label; current-browser and native-language acceptance remain separate",
+    "contextChange": {
+      "predecessorSha256": "7bf36406f960e3200b143e9bc04a7ea2f97b637290b5279df5b1b68dcf24a41a",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "en",
+    "file": "app/ui-catalogs/en.mjs",
+    "before": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "after": "The next audio could not be prepared. You can keep listening to downloaded clips.",
+    "decision": "preserve",
+    "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "The next audio limits the failure to later preparation; downloaded clips accurately names the retained playable media.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "playBookReading shows this notice only when a later edition preparation error arrives while media.src is present and the current clip is ready. Retained downloaded media remains playable; pause/resume keeps the later failure notice. Initial no-media and natural-session failures retain their existing generic failure paths."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "983c80e5fc98240b81332acdc202359707f7e27d1b322be24335e51ea2c7d46b",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hans",
+    "file": "app/ui-catalogs/zh-Hans.mjs",
+    "before": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "after": "后续声音暂时无法准备，已下载的片段仍可继续播放。",
+    "decision": "preserve",
+    "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "后续声音把失败限制在下一批准备；已下载的片段仍可继续播放符合保留当前媒体的条件。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "playBookReading shows this notice only when a later edition preparation error arrives while media.src is present and the current clip is ready. Retained downloaded media remains playable; pause/resume keeps the later failure notice. Initial no-media and natural-session failures retain their existing generic failure paths."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "4358d35e6122d701ae93032ead7a4a0756994e55ef5c020d6dae37ddbf57a6ac",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "zh-Hant",
+    "file": "app/ui-catalogs/zh-Hant.mjs",
+    "before": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "after": "後續聲音暫時無法準備，已下載的片段仍可繼續播放。",
+    "decision": "preserve",
+    "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "後續聲音限定下一批失敗，已下載的片段仍可繼續播放符合保留的媒體與暫停恢復行為。",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "playBookReading shows this notice only when a later edition preparation error arrives while media.src is present and the current clip is ready. Retained downloaded media remains playable; pause/resume keeps the later failure notice. Initial no-media and natural-session failures retain their existing generic failure paths."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "a7b4b3ed2a1b2c6c6e217f42e18010521a1fddd1b2b00bae909cf92fc465f9b0",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  },
+  {
+    "key": "audio.nextPreparationFailed",
+    "locale": "ja",
+    "file": "app/ui-catalogs/ja.mjs",
+    "before": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "after": "続きの音声を準備できませんでした。ダウンロード済みの音声は引き続き再生できます。",
+    "decision": "preserve",
+    "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services.",
+    "humanReviewed": false,
+    "reviewedBy": "agent",
+    "localeCheck": "続きの音声 limits the failure to later audio; ダウンロード済み and 引き続き再生できます describe the retained playable clips.",
+    "sourceFacts": [
+      "The source narrator select adds only configured, language-applicable explicit Qwen/MiniMax choices. Its account-local preference is separate from Gemini narrator/guide/questioner preferences and from backup casting. No automatic provider fallback or arbitrary-text natural preview was added.",
+      "Cold bootstrap and the mounted player share read-only account selection, provider naming and language checks in reader-audio-metadata.mjs. Missing configuration or unsupported source language shows the localized unavailable state rather than claiming a Gemini selection.",
+      "Static inventory consumers remain empty for this dynamic M(...) leaf. Direct fixed-label owner sites were inspected; this supplement does not certify static discovery, human language review, current-browser acceptance, native playback or a real provider result.",
+      "playBookReading shows this notice only when a later edition preparation error arrives while media.src is present and the current clip is ready. Retained downloaded media remains playable; pause/resume keeps the later failure notice. Initial no-media and natural-session failures retain their existing generic failure paths."
+    ],
+    "inspectedFiles": [
+      "app/book-audio-playback.mjs",
+      "app/reader-audio-bootstrap.mjs",
+      "app/reader-audio-metadata.mjs",
+      "app/reader-audio.js"
+    ],
+    "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed",
+    "contextChange": {
+      "predecessorSha256": "7d1097ff6b094340383fc261f916d42ecacc51a77170b3b6c50ce72cae91a770",
+      "predecessorConsumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "currentConsumers": [],
+      "changedFiles": [
+        {
+          "file": "app/reader-audio.js",
+          "beforeSha256": "51ccc48e5f928e79988f52a2a96dd6f2cb3c8d1bf9c208d9f9410fd5d7e2a7b5",
+          "afterSha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+        }
+      ],
+      "addedFiles": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+        },
+        {
+          "file": "app/reader-audio-metadata.mjs",
+          "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+        }
+      ]
+    }
+  }
+]

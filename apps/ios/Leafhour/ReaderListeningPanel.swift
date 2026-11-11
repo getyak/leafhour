@@ -418,7 +418,7 @@ struct ReaderListeningPanel: View {
     }
     private var transport: some View {
         VStack(spacing: 8) {
-            if let message = speech.message {
+            if let message = speech.displayMessage {
                 VStack(spacing: 4) {
                     Text(message).font(.caption).foregroundStyle(.secondary)
                     if NaturalNarrationVoice.isNatural(speech.voiceID) {

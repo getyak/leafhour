@@ -85,7 +85,7 @@ struct ListeningMiniPlayer: View {
         }.frame(width: 38, height: 42).clipShape(RoundedRectangle(cornerRadius: 7)).accessibilityHidden(true)
     }
     private func status(_ session: ReaderSession, _ speech: ReaderSpeech) -> String {
-        if let error = speech.message { return error }
+        if let error = speech.displayMessage { return error }
         if let notice = playback.notice { return notice }
         let chapterID = speech.chapterID ?? session.state.listeningPosition?.chapterID
         let chapter = session.displayChapterTitle(chapterID.flatMap { id in session.book.chapters.first { $0.id == id } } ?? session.chapter)

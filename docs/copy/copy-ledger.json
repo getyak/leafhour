@@ -34428,6 +34428,934 @@
         "exposure": "source-inspected owned label; current source binding only"
       },
       "supersedesSha256": "b40138a8f61e1c27b585946a97b886b8e51d029052754a6f451870da9d381d99"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "0cff883b3a5490101471105f8973a2924bdb0f54e99d69ad252e3f48e343c38b",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 0,
+        "recordSha256": "82c5619a57a9a6c709d2d037091debb6c8750aeba5f7a002e5a54379e60d3566"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "d666222b6d6374fc2114450b9b361a44612db3309d79481f5bb44567d22e8bb4"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "9ace80bab5f4e8a282e2ee451d77888028cfc9340f8f54f42b21662cdee625dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 1,
+        "recordSha256": "b742025b7e47e51651eb49890714e801c2278d3d4c77330e28cf787c4126c00d"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "9a009eaad4aac4dcdffc2c24cca2e056a4fcac1074c286bd94688d1dec7c826f"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "dcb643b8b904678b62241386ebc68f79fc5d74fb7e07b613cfa579ae79d22e85",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 2,
+        "recordSha256": "68e8956325afea6d13b4bfc399ec77cc8309fc7a16ea96da7bf672b92b2d32d9"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "ead693335b87213f0335ade60283f305a631f52a31019209fb9c0e6b107fa086"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapter",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "91ac49be7647d0d6c2ef07d4f375e541345451177b080a7192bae58ce13aba2a",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 3,
+        "recordSha256": "0b30b9bd7f0640375f6872d2e25543719e6d017f7a536168ae6214957dec9369"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The upload auto-prepare switch still reads and writes the same independent account book-audio opt-in. Selecting a source narration provider is local to the account and does not change this switch or request an upload generation. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "ccc352f5d0c487bb0e27d89bba3a41f99450a436f9d74861121ca8a9b6c776f3"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "ae2e37491733c8c13b00bdd9f87efb23a62d14842e41558163c6df2e30e62ddb",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 4,
+        "recordSha256": "539748ae90e4f104d15fd02c496703324075c2e06b5500e9af6ed9cca1a29156"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "3cf65eb5511eed780d5aa6295c46a91521c86c72309365b5ebc2c87c98f373d9"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "29362c5886ee96fe7c7c93533aaf97fec74fc1e07f70c89f903226eeb3918b30",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 5,
+        "recordSha256": "1b72c90e681be1179d19586823eebb02d1d404c24987413beec6c1429c7141dd"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "5c711712ef11c4d62993f9b25ec8c6698d1b3c12714346b4cb8a5b98f30daae9"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "5f2114af16e17f896c810237368055364f2befcc13c1cbf6ef9dcdbeb0bd0739",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 6,
+        "recordSha256": "a264d0596ff53f597ff524a703e06ea06a9987dd6ed9e4d7731aed938f92d86e"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "2691cdbdf953c6627069b151f228907f0c0bf4c32296c6e3cc6cfb755064b143"
+    },
+    {
+      "key": "audio.autoPrepareFirstChapterPolicy",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "bee3b692cf3f1c92d877c0b23f1dd1385b43e4989df229099dedac5f4b54d8a4",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 7,
+        "recordSha256": "c7a6145dcfc28a3dabfa11b59b0437a72a2831cef45215134c4414fcf5eda59c"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/book-reading-languages.mjs",
+            "sha256": "04733c1a9791178f69eaa8f9cc35786388d1e650520cf727600b102ce07e1cc6"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "app/source-language.mjs",
+            "sha256": "40587993523ff4da3ab4332b8bb6a0e27106dcc7793f458e12c652501ccc1f7c"
+          },
+          {
+            "file": "server/book-audio-imports.mjs",
+            "sha256": "670e0dc82e7d5685ea5026cc1a32e6d0d9224a774d3db6b4396673c1d4620d4a"
+          },
+          {
+            "file": "server/book-audio-preferences.mjs",
+            "sha256": "30a7c2a6ca0e24f3b027c877c2648fb5c4768c590d3e34ab4e1e9bdf0a80e597"
+          },
+          {
+            "file": "server/library-service.mjs",
+            "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+          },
+          {
+            "file": "server/portal.mjs",
+            "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "first-chapter audio preference and import admission",
+        "trigger": "explicitly enable first-chapter audio for future uploads",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The original disclosure still describes the unchanged upload first-chapter consent. Qwen/MiniMax source narration is explicitly selected, never used as an automatic provider fallback, and never changes role preferences or this consent. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed"
+      },
+      "supersedesSha256": "6420708af02aebcc3da3e83f4832d545252930fc22457bfdf412826dfe822d8a"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "db46695ca9d88da8af321941428dd622bf56635487252522030da06c34541e77",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 8,
+        "recordSha256": "7f91024ca0d7ed5bffe5434738783f4243d1c8c68976c1769b7b608b6da0fc2c"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "de714b52afafe34c8f93c49c2962636ae2ba417f723075deebe2f2f342d9065d"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "1d204cbfd88b6d94058e443d3e858bfe8cab79481a6646eb2d793211b6e0a6df",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 9,
+        "recordSha256": "52b5a22873ab9a46af039b8387dbca7dd425d9e044bdd455b1df5dbae8c66be2"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "d5218069b613816466d5d30ec6ad3fbfdd9814c962908a895da2fbaa97029fb6"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "6dddd63923248fd39d1545cc37f21e1c5527bcf2d2f95ad4fe8813fe949b1d31",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 10,
+        "recordSha256": "1e19eb31ba92849fa216c149892bcd0f435ed7054942b0a6745bc47757836f2f"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "801ffce74d2bd5383cbfa327a5b88ec39e7dbc6bce4f0a04fb5ffc60c78a2069"
+    },
+    {
+      "key": "audio.queued",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "2ade64c48f8c4b2469f348ebe58b67f00ccd277e13cc2584d1ec765d3685630a",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 11,
+        "recordSha256": "9c5e612f675afff3fba3342a9ef1bab2a5fb9dbebcc53e2f089c38bfdab94f35"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          },
+          {
+            "file": "server/book-audio-service.mjs",
+            "sha256": "44f4b9eb0c4245078c9491cec764c02cb8d2ad234969a9e001e39787bf2cf313"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader listening-player queued status",
+        "trigger": "a book-edition window has queued status and a future retryAt while no ready clip is playing",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The edition retryAt state, deadline timers and pause/resume behavior are unchanged. Explicit source voices use the existing selected-parts session path; the queue label does not claim that audio is ready. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected label; current-browser and native-language acceptance remain separate"
+      },
+      "supersedesSha256": "7bf36406f960e3200b143e9bc04a7ea2f97b637290b5279df5b1b68dcf24a41a"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "en",
+      "file": "app/ui-catalogs/en.mjs",
+      "valueSha256": "3b67da1cd16e7da388a5a8bb5e0ac1ec29739ff22169812aa0eb60595940c8a2",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 12,
+        "recordSha256": "02466da499f56072345cd06e69de34441968b01b4030d1db9cb8a6f375cd14eb"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "983c80e5fc98240b81332acdc202359707f7e27d1b322be24335e51ea2c7d46b"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "zh-Hans",
+      "file": "app/ui-catalogs/zh-Hans.mjs",
+      "valueSha256": "72bb2911e456c6a06c5cee7399c3a9ca85e81508bc2ca05e6d50d42bf7cb28dd",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 13,
+        "recordSha256": "fb262d881c8254cf20323e1c115434cc288dcf37940864cf6425a5fbb440e864"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "4358d35e6122d701ae93032ead7a4a0756994e55ef5c020d6dae37ddbf57a6ac"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "zh-Hant",
+      "file": "app/ui-catalogs/zh-Hant.mjs",
+      "valueSha256": "e9532f60eb5b935e252e3f3124580d7c51939701835b07d1978fa5be9320a7e0",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 14,
+        "recordSha256": "28034589e70e7a00ddaac94c6e64ea1a248f40ba1df57cb7c5e589b064b33699"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "a7b4b3ed2a1b2c6c6e217f42e18010521a1fddd1b2b00bae909cf92fc465f9b0"
+    },
+    {
+      "key": "audio.nextPreparationFailed",
+      "locale": "ja",
+      "file": "app/ui-catalogs/ja.mjs",
+      "valueSha256": "64e6a291768b2500c633f8127f825ef86ab5cc8fe90ae9c5f83602c3ddff2723",
+      "evidence": {
+        "file": "docs/verification/2026-11-11-get-486-cloud-followup/source-narration-copy-decisions.json",
+        "index": 15,
+        "recordSha256": "91b4a9039ec635ae410a206fde9ce21a373504ab6dee566843d5586c858a9f71"
+      },
+      "context": {
+        "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "files": [
+          {
+            "file": "app/book-audio-playback.mjs",
+            "sha256": "5b49ca1f5254b1a7c2ea1c33dbed2368bc86e8283a6ce59f1b693428f5a20a9c"
+          },
+          {
+            "file": "app/reader-audio-bootstrap.mjs",
+            "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+          },
+          {
+            "file": "app/reader-audio-metadata.mjs",
+            "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
+          },
+          {
+            "file": "app/reader-audio.js",
+            "sha256": "7a20bc0250454f908b136e8356cd48addd0a4aaab0a1af431432fd5e8a3cd442"
+          }
+        ]
+      },
+      "review": {
+        "by": "agent",
+        "surface": "reader player status after later edition preparation fails with ready media retained",
+        "trigger": "the edition queue reports an error while the current clip is ready and media.src is present",
+        "classifications": [
+          "A",
+          "E"
+        ],
+        "decision": "preserve",
+        "rationale": "The separate next-window failure notice still preserves playable audio and pause/resume. Voice selection is explicit, role casting remains Gemini, and a missing or unsupported source provider stops without switching services. The delivered four-locale wording bytes were inspected and remain unchanged. Cold and mounted source-provider summaries share one read-only resolver.",
+        "exposure": "source-inspected four-locale status; no new browser, real-provider or human-language acceptance claimed"
+      },
+      "supersedesSha256": "7d1097ff6b094340383fc261f916d42ecacc51a77170b3b6c50ce72cae91a770"
     }
   ]
 }
