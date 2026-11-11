@@ -16,6 +16,10 @@ const reviewedFiles=[
   {path:'apps/ios/Leafhour.xcodeproj/project.pbxproj',base:'7020d4306d650f6d8680b77e055c213727295e03',head:'5c0645ea7ce691dd3e98d37a4eaa48da66f66c7b'},
   {path:'apps/ios/Leafhour/VideoAcceptanceFixture.swift',base:'352f1e568158996348fdef37d69746b2e46a07fd',head:'8299124e331c20d8cce23db6150bcff0b0086839'},
 ];
+const audioDependencyFiles=[
+  {path:'package.json',base:'4fbcbe486d1a14f4b7bede2eabb6c6a6f8f0156f',head:'4c839e5f188de5fb624c706b311beb3d5e206367'},
+  {path:'package-lock.json',base:'9e5bfde9d3a340f698cdb4b4eb72040bc6b48278',head:'565661a8f076611325b63488d2c6c72d6b76dc9f'},
+];
 const change=(filename,extra={})=>({filename,status:'modified',sha:otherSha,...extra});
 const qaPaths=[
   'apps/ios/Config/GET328Acceptance.xcconfig',
@@ -71,7 +75,7 @@ async function runPrepare(options={}) {
     compareCommitsWithBasehead:async args=>{bounded(args);assert.equal(args.basehead,`${baseSha}...${headSha}`);return {data:comparison};},
     getContent:async args=>{
       bounded(args);assert.equal(args.ref,baseSha);
-      const reviewed=reviewedFiles.find(file=>file.path===args.path);
+      const reviewed=[...reviewedFiles,...audioDependencyFiles].find(file=>file.path===args.path);
       assert.ok(reviewed,`Unexpected baseline read: ${args.path}`);
       if(options.baseReadError)throw options.baseReadError;
       const data=Object.hasOwn(options.baseFiles??{},args.path)?options.baseFiles[args.path]:{type:'file',path:args.path,sha:reviewed.base};
@@ -118,6 +122,22 @@ function assertDecision(result,publish,version='0.1.1') {
 
 test('automatic preparation skips the exact reviewed QA-only batch after a trusted Apple receipt',async()=>{
   assertDecision(await runPrepare(),false);
+});
+
+test('the exact reviewed server MP3 dependency does not reserve or upload another native build',async()=>{
+  const releaseConfig={marketingVersion:'0.1.0',previousMarketingVersion:'0.0.0',changeType:'patch'};
+  const files=audioDependencyFiles.map(file=>change(file.path,{sha:file.head}));
+  assertDecision(await runPrepare({files,releaseConfig}),false);
+  for(const extra of [change('apps/ios/Leafhour/ReaderScreen.swift'),change('scripts/ios/archive.sh'),change('.github/workflows/release-ios.yml')]){
+    const product=await runPrepare({files:[...files,extra],releaseConfig});
+    assert.match(product.error?.message??'',/trusted previous marketing version/);
+    assert.equal(product.planExists,false);
+  }
+  for(const file of audioDependencyFiles){
+    const product=await runPrepare({files:files.map(value=>value.filename===file.path?{...value,sha:otherSha}:value),releaseConfig});
+    assert.match(product.error?.message??'',/trusted previous marketing version/);
+    assert.equal(product.planExists,false);
+  }
 });
 
 test('a host copy-ledger edit skips automatic upload before requiring a new native version',async()=>{

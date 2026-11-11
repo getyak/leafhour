@@ -3,20 +3,23 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {classifyIOSReleaseChanges} from '../scripts/ios/release-changes.mjs';
+import {releaseTreeFixture} from './release-tree-fixture.mjs';
 
 const baseSha='a'.repeat(40),headSha='b'.repeat(40),otherSha='c'.repeat(40);
-// Independent literals from the reviewed main baseline and DEBUG-only QA blob proofs.
+// Independent literals from reviewed baseline/head proofs; future blobs stay relevant.
 const pairs=[
   ['apps/ios/project.yml','6f4f1640cecae45e2ee86f692df8bdeb840ac640','026bfb94225bb058ceb725147f3678cd2df3d5a8'],
   ['apps/ios/Leafhour.xcodeproj/project.pbxproj','7020d4306d650f6d8680b77e055c213727295e03','5c0645ea7ce691dd3e98d37a4eaa48da66f66c7b'],
   ['apps/ios/Leafhour/VideoAcceptanceFixture.swift','352f1e568158996348fdef37d69746b2e46a07fd','8299124e331c20d8cce23db6150bcff0b0086839'],
+  ['package.json','4fbcbe486d1a14f4b7bede2eabb6c6a6f8f0156f','4c839e5f188de5fb624c706b311beb3d5e206367'],
+  ['package-lock.json','9e5bfde9d3a340f698cdb4b4eb72040bc6b48278','565661a8f076611325b63488d2c6c72d6b76dc9f'],
 ];
 const file=(filename,extra={})=>({filename,status:'modified',sha:otherSha,...extra});
 const comparison=files=>({status:'ahead',base_commit:{sha:baseSha},merge_base_commit:{sha:baseSha},files});
 const metadata=async path=>({type:'file',path,sha:pairs.find(p=>p[0]===path)?.[1]??otherSha});
 const classify=(files,options={})=>classifyIOSReleaseChanges({comparison:comparison(files),baseSha,headSha,readBaseFile:metadata,...options});
 
-test('the exact reviewed GET-328 mixed blobs and standalone test/QA changes need no binary',async()=>{
+test('the exact reviewed shared blobs and standalone test/QA changes need no binary',async()=>{
   const files=[];
   for(const [path,,expected] of pairs){
     // These immutable reviewed metadata fixtures do not freeze future source
@@ -139,4 +142,21 @@ test('malformed change metadata cannot make an automatic release disappear',asyn
 
 test('a failed baseline permission read stops preparation instead of authorizing an unnecessary archive',async()=>{
   await assert.rejects(classify([file(pairs[0][0],{sha:pairs[0][2]})],{readBaseFile:async()=>{throw Object.assign(Error('PRIVATE_PROVIDER_ERROR'),{status:403});}}),/Release|baseline|equivalence/);
+});
+
+test('complete Git trees keep the exact server dependency proof conservative on mode and type',async t=>{
+  const fixture=releaseTreeFixture();t.after(()=>fixture.dispose());
+  const web=Array.from({length:301},(_,i)=>({path:`app/review-copy-${i}.mjs`}));
+  for(const [path,before,after] of pairs.filter(([path])=>path==='package.json'||path==='package-lock.json')){
+    for(const update of [{},{mode:'100755'},{mode:'120000'},{mode:'160000',type:'commit'}]){
+      const base=fixture.tree([{path,sha:before}]),head=fixture.tree([...web,{path,sha:after,...update}]);
+      const result=await classifyIOSReleaseChanges({baseSha,headSha,
+        comparison:{status:'ahead',base_commit:{sha:baseSha,commit:{tree:{sha:base.sha}}},merge_base_commit:{sha:baseSha},files:Array.from({length:300},()=>({}))},
+        readBaseFile:async value=>{assert.equal(value,path);return {path,type:'file',sha:before};},
+        readCommit:async sha=>({sha,tree:{sha:sha===baseSha?base.sha:head.sha}}),
+        readTree:async sha=>sha===base.sha?base:head,
+      });
+      assert.equal(result.releaseRelevant,!!update.mode,path+' '+(update.mode||'ordinary file'));
+    }
+  }
 });
