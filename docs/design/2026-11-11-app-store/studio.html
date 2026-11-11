@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leafhour · App Store artwork</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9e8e1;color:#233f32;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}button,select{font:inherit}header{padding:24px 32px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #cbcfc5}header strong{font:28px Georgia,serif}header label{font-size:14px}select{margin-left:8px;padding:8px;border:1px solid #bdc7bb;border-radius:6px;background:#f9f8f3}.notice{margin-left:auto;font-size:13px;color:#667565}.gallery{display:flex;gap:24px;overflow-x:auto;padding:32px;align-items:flex-start}.tile{flex:none}.preview{position:relative;overflow:hidden;box-shadow:0 12px 30px #213b3220}.caption{font-size:13px;margin-top:12px;color:#667565}.poster{position:relative;overflow:hidden;width:1206px;height:2622px;background:#f3f1e7;color:#254834;transform-origin:top left}.brand{position:absolute;top:68px;left:80px;display:flex;align-items:center;gap:14px;font:52px Georgia,serif;letter-spacing:-2px}.brand svg{width:48px;height:48px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.kicker{position:absolute;right:82px;top:83px;font-size:25px;font-weight:500;letter-spacing:3px;text-transform:uppercase}.headline{position:absolute;left:80px;right:65px;top:168px;margin:0;font-size:109px;line-height:1.04;font-weight:600;letter-spacing:-5.2px}.headline em{font-family:Georgia,serif;font-weight:400;letter-spacing:-5px}.subtitle{position:absolute;left:84px;top:416px;margin:0;font-size:32px;line-height:1.35;color:#617565;letter-spacing:-.4px}.screen{position:absolute;left:78px;top:522px;width:1050px;height:2053px;overflow:hidden;border-radius:54px;background:#faf9f4;box-shadow:0 30px 65px #163c3220,0 0 0 2px #3f61551f}.screen img{display:block;width:100%;height:auto;position:relative}.poster.read{background:#e6eadf}.poster.listen{background:#254a3b;color:#f1f0e3}.listen .subtitle{color:#c1d2bd}.listen .screen{box-shadow:0 28px 70px #091e2844,0 0 0 2px #e5ebd71c}.poster.ask{background:#e1e8df}.poster.translate{background:#f2eee3}.poster.read .headline{font-size:101px}.tablet{width:2064px;height:2752px}.tablet .brand{top:74px;left:112px;font-size:62px}.tablet .brand svg{width:57px;height:57px}.tablet .kicker{right:116px;top:94px;font-size:28px}.tablet .headline{left:112px;top:195px;font-size:140px;letter-spacing:-6px;line-height:1.02;right:90px}.tablet.read .headline{font-size:132px}.tablet .subtitle{left:118px;top:501px;font-size:40px}.tablet .screen{left:82px;top:641px;width:1900px;height:2035px;border-radius:48px}.blocked{padding:80px;display:flex;flex-direction:column;justify-content:center;gap:40px}.blocked h1{font:90px Georgia,serif;margin:0}.blocked p{font-size:34px;line-height:1.5;max-width:1000px}.blocked .stamp{font-size:26px;letter-spacing:4px;color:#7a503e}.export-mode header,.export-mode .caption{display:none}.export-mode .gallery{padding:0;display:block;overflow:visible}.export-mode .tile{margin:0}.export-mode .preview{box-shadow:none}.export-mode{background:#f3f1e7}
+/* Fit actual screen geometry: the playback tray remains inside each frame. */
+.screen{left:98px;width:1010px;height:2053px}
+.tablet .brand{top:62px}.tablet .kicker{top:82px}.tablet .headline{top:155px;font-size:128px;line-height:1.02}.tablet.read .headline{font-size:122px}.tablet .subtitle{top:432px;font-size:38px}.tablet .screen{left:227px;top:545px;width:1610px;height:2147px}
+</style>
+<header><strong>Leafhour</strong><label>Artwork size<select id="family"><option value="iphone">iPhone · 1206 × 2622</option><option value="iphone-large">iPhone large · 1320 × 2868</option><option value="ipad">iPad 13 · 2064 × 2752</option><option value="duo-outer">Duo outer · capture pending</option><option value="duo-inner">Duo inner · capture pending</option></select></label><span class="notice">English · native screens · editable source</span></header>
+<main class="gallery" id="gallery"></main>
+<script>
+const frames=[
+ {id:'01-library',theme:'library',tag:'YOUR LIBRARY',title:'Your books.<br><em>Your quiet place.</em>',subtitle:'Keep the next chapter close.'},
+ {id:'02-reading',theme:'read',tag:'JUST READ',title:'A little more time<br><em>with a good book.</em>',subtitle:'Settle into a page that feels like yours.'},
+ {id:'03-listening',theme:'listen',tag:'READ & LISTEN',title:'Keep the<br><em>story going.</em>',subtitle:'Switch from reading to listening.'},
+ {id:'04-squirrel',theme:'ask',tag:'SQUIRREL AI',title:'Stay curious.<br><em>Ask Squirrel.</em>',subtitle:'Explore a passage, one question at a time.'},
+ {id:'05-languages',theme:'translate',tag:'BILINGUAL READING',title:'Read across<br><em>languages.</em>',subtitle:'Original text. Translation when you need it.'}
+];
+const families={iphone:{w:1206,h:2622},'iphone-large':{w:1320,h:2868},ipad:{w:2064,h:2752},'duo-outer':{w:1398,h:2034},'duo-inner':{w:2007,h:2853}};
+const mark='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32V20A13 13 0 0 1 21 7h11v11a14 14 0 0 1-14 14H8Z"/><path d="M16 23h7v-9"/></svg>';
+const params=new URLSearchParams(location.search);const exportMode=params.has('export');
+const imageConfig=fetch('screens.json').then(r=>{if(!r.ok)throw Error('Missing screen manifest');return r.json()});
+async function render(family){
+ const config=await imageConfig;const sz=families[family];if(!sz)throw Error('Unknown artwork family');
+ const gallery=document.getElementById('gallery');gallery.replaceChildren();const chosen=params.get('frame');
+ const list=family.startsWith('duo')?frames.slice(0,1):chosen?frames.filter(f=>f.id===chosen):frames;if(!list.length)throw Error('Unknown frame');
+ if(exportMode)document.body.classList.add('export-mode');
+ for(const frame of list){
+  const tile=document.createElement('section');tile.className='tile';
+  const preview=document.createElement('div');preview.className='preview';
+  const p=document.createElement('article');p.className='poster '+frame.theme+(family==='ipad'?' tablet':'');
+  const baseWidth=family==='ipad'?2064:1206;const baseHeight=family==='ipad'?2752:2622;
+  if(family.startsWith('duo')){
+   p.className='poster blocked';p.style.width=sz.w+'px';p.style.height=sz.h+'px';
+   p.innerHTML='<span class="stamp">LAYOUT SLOT · NOT A NATIVE CAPTURE</span><h1>iPhone Duo</h1><p>Real outer and inner display captures are pending a Duo-capable Xcode runtime. Ordinary iPhone and iPad screens have intentionally not been substituted.</p><p>'+sz.w+' × '+sz.h+' px</p>';
+  }else{
+   const screen=config[family==='ipad'?'ipad':'iphone']?.[frame.id];if(!screen)throw Error('Missing native screen: '+family+'/'+frame.id);
+   p.innerHTML='<div class="brand">'+mark+'<span>leafhour</span></div><div class="kicker">'+frame.tag+'</div><h1 class="headline">'+frame.title+'</h1><p class="subtitle">'+frame.subtitle+'</p><div class="screen"><img alt="'+screen.alt+'" src="'+screen.file+'"></div>';
+   const img=p.querySelector('img');img.style.top=-(screen.cropTop||0)/screen.width*(family==='ipad'?1610:1010)+'px';
+  }
+  const baseW=family.startsWith('duo')?sz.w:baseWidth;const baseH=family.startsWith('duo')?sz.h:baseHeight;
+  const scale=exportMode?sz.w/baseW:Math.min(350/sz.w,700/sz.h)*sz.w/baseW;
+  p.style.transform='scale('+scale+')';preview.style.width=baseW*scale+'px';preview.style.height=baseH*scale+'px';
+  preview.appendChild(p);tile.appendChild(preview);
+  const cap=document.createElement('div');cap.className='caption';cap.textContent=frame.id+' · '+sz.w+' × '+sz.h;tile.appendChild(cap);gallery.appendChild(tile);
+ }
+ await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));
+ document.documentElement.dataset.ready='true';window.artwork={family,frames:list.map(f=>f.id),size:sz};
+}
+document.getElementById('family').value=params.get('family')||'iphone';document.getElementById('family').addEventListener('change',e=>{document.documentElement.dataset.ready='false';render(e.target.value)});
+render(document.getElementById('family').value).catch(e=>{document.body.textContent=e.message;document.documentElement.dataset.error=e.message});
+</script>
+</html>

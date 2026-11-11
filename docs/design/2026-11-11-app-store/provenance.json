@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-11",
+  "sourceCommit": "66b61233",
+  "sourceMarketingVersion": "0.6.1",
+  "nativeBuildNumber": "1",
+  "captures": [
+    {
+      "file": "assets/ipad-languages.png",
+      "sha256": "2fee0f9426d6ac8e077655898449756579e3edc18101a4e7a130ed1cf7318469",
+      "width": 2064,
+      "height": 2680,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPad Pro 13-inch M5",
+      "crop": {
+        "original": [
+          2064,
+          2752
+        ],
+        "rectangle": [
+          0,
+          0,
+          2064,
+          2680
+        ],
+        "purpose": "Remove the last pixels of the dismissing sheet grabber"
+      }
+    },
+    {
+      "file": "assets/ipad-library.png",
+      "sha256": "51ad21dba29badb9fb3507ca190197c8c6c34ce00793a61a6af31ca084d26b76",
+      "width": 2064,
+      "height": 2752,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPad Pro 13-inch M5"
+    },
+    {
+      "file": "assets/ipad-listening.png",
+      "sha256": "84247911f7384c43bf1471c6882420d558f799af5eb538480bd5b50abc993e7f",
+      "width": 2064,
+      "height": 2752,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPad Pro 13-inch M5"
+    },
+    {
+      "file": "assets/ipad-reading.png",
+      "sha256": "5e6b6558f8ae9c01830d426b55c52030a91485239dec352ac8173496d0d2c67c",
+      "width": 2064,
+      "height": 2752,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPad Pro 13-inch M5"
+    },
+    {
+      "file": "assets/ipad-squirrel-detail.png",
+      "sha256": "fa63b75404b9378c142f6d358d1e58cd764e70262192f6830a6bad86b25c3a36",
+      "width": 1296,
+      "height": 2327,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPad Pro 13-inch M5",
+      "crop": {
+        "original": [
+          2064,
+          2752
+        ],
+        "rectangle": [
+          384,
+          425,
+          1296,
+          2327
+        ],
+        "purpose": "Only the new English turn; excludes earlier test conversation",
+        "systemTextSize": "accessibility-medium, restored to large afterward"
+      }
+    },
+    {
+      "file": "assets/iphone-languages.png",
+      "sha256": "96ecd37fb73bbb5fa8ed6e1f9e831417f8700482476aca1a7c99fe6c093b7937",
+      "width": 1206,
+      "height": 2622,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPhone 17 Pro"
+    },
+    {
+      "file": "assets/iphone-library.png",
+      "sha256": "bd9f892442b70f900112de59a2ae856f563bb28cf33ca8447ec8469ba3fc0d04",
+      "width": 1206,
+      "height": 2622,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPhone 17 Pro"
+    },
+    {
+      "file": "assets/iphone-listening.png",
+      "sha256": "782b525d67965f588046f7364c455fa4f65bb474df2ac6529926a5aae25a44d0",
+      "width": 1206,
+      "height": 2622,
+      "origin": "user-provided iPhone listening capture",
+      "device": "iPhone 17 Pro",
+      "buildIdentity": "Not supplied by user; not inferred from image"
+    },
+    {
+      "file": "assets/iphone-reading.png",
+      "sha256": "74470fe32957384c660e25d4fcf0d0025e008385708f32624db25c4365a60454",
+      "width": 1206,
+      "height": 2622,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPhone 17 Pro"
+    },
+    {
+      "file": "assets/iphone-squirrel.png",
+      "sha256": "57ee4f9e072d226b7fac3e32aab348687341519f75144144fcf30ba8b2c6017f",
+      "width": 1206,
+      "height": 2622,
+      "origin": "fresh native iOS 26.4 Simulator capture",
+      "device": "iPhone 17 Pro"
+    }
+  ],
+  "checks": {
+    "nativeServerAndAccountIdentityVerifiedOnBothSimulators": true,
+    "temporaryFavoritesRestored": true,
+    "automaticQAMonitorResumed": true
+  },
+  "duo": {
+    "status": "blocked",
+    "reason": "No Duo-capable runtime in local Xcode 26.4 or remote Xcode 26.6",
+    "outerPortrait": [
+      1398,
+      2034
+    ],
+    "innerPortrait": [
+      2007,
+      2853
+    ]
+  }
+}
