@@ -135,7 +135,7 @@ function realFixture(t){
   const all=n=>[n,...n.children.flatMap(all)];doc.getElementById=id=>all(doc.body).find(n=>n.id===id);doc.querySelectorAll=()=>[];doc.querySelector=()=>null;
   doc.visibilityState='visible';doc.hasFocus=()=>true;
   const previous={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,innerWidth:globalThis.innerWidth,innerHeight:globalThis.innerHeight,getSelection:globalThis.getSelection,setInterval:globalThis.setInterval,clearInterval:globalThis.clearInterval,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
-  const storage=new Map();globalThis.document=doc;globalThis.innerWidth=1200;globalThis.innerHeight=800;globalThis.getSelection=()=>null;
+  const storage=new Map([['leafhour:reader-chat-expanded:1','false']]);globalThis.document=doc;globalThis.innerWidth=1200;globalThis.innerHeight=800;globalThis.getSelection=()=>null;
   const timers=new Map();let timerId=0;globalThis.setInterval=(fn)=>{timers.set(++timerId,fn);return timerId;};globalThis.clearInterval=id=>timers.delete(id);globalThis.setTimeout=(fn)=>{timers.set(++timerId,fn);return timerId;};globalThis.clearTimeout=id=>timers.delete(id);
   globalThis.window={innerWidth:1200,requestAnimationFrame:fn=>setTimeout(fn),cancelAnimationFrame:id=>clearTimeout(id),matchMedia:()=>({matches:false,addEventListener(){}}),visualViewport:null,addEventListener(){},removeEventListener(){}};
   globalThis.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
@@ -315,4 +315,23 @@ test('guide consent refusal remains in the companion while settings and the read
  const host=f.all(f.dialog).find(node=>node.className==='reader-reading-guide'),message=f.all(host).find(node=>node.getAttribute('role')==='status'),action=f.all(host).find(node=>node.tagName==='BUTTON');
  assert.match(message.textContent,/AI|授权|允许/);assert.equal(action.textContent,'允许 AI 并准备前导');assert.equal(input.value,'Keep this reading question');assert.equal(f.doc.activeElement,input);
  granted=true;action.click();await new Promise(setImmediate);assert.equal(actions.at(-1).promptConsent,true,'only the explicit preparation action may request consent');assert.equal(input.value,'Keep this reading question');assert.equal(f.doc.activeElement,input);
+});
+
+test('wide signed-in readers expand once without requesting focus; collapsed and narrow readers stay quiet',t=>{
+ const previous=globalThis.localStorage;t.after(()=>{globalThis.localStorage=previous;});
+ for(const [width,preference,signedIn,expected]of [[1440,null,true,1],[1440,'false',true,0],[1440,'true',true,1],[390,null,true,0],[1440,null,false,0]]){
+  globalThis.localStorage={getItem:()=>preference,setItem(){}};
+  const opened=[];
+  const f=mount({window:{innerWidth:width},session:{user:signedIn?{id:'reader-one'}:null},mountChat:()=>({update(){},open:value=>opened.push(value)})});
+  f.events.dispatchEvent(new Event('reader:ready'));assert.equal(opened.length,expected);
+  if(expected)assert.deepEqual(opened[0],{bookId:'book-one',focus:false});f.instance.dispose();
+ }
+});
+
+test('explicit desktop collapse is remembered, while disposal does not change that choice',t=>{
+ const previous=globalThis.localStorage;t.after(()=>{globalThis.localStorage=previous;});
+ const writes=[];globalThis.localStorage={getItem:()=>null,setItem:(...values)=>writes.push(values)};
+ let hooks;const f=mount({window:{innerWidth:1440},mountChat:value=>{hooks=value;return {update(){},open(){}};}});
+ assert.deepEqual(writes,[]);hooks.onViewChange(false);assert.deepEqual(writes,[['leafhour:reader-chat-expanded:1','false']]);
+ f.instance.dispose();hooks.onViewChange(false);assert.equal(writes.length,1);
 });

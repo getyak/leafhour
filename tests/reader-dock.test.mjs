@@ -25,3 +25,30 @@ test('the dock uses existing settings and chat, and disposal restores the origin
  dock.unmount();assert.equal(host.parentElement,original);assert.equal(disposed,1);
  document.getElementById('reader-dock-settings').dispatchEvent(new Event('click'));assert.equal(opened,1,'disposed dock cannot reopen settings');
 });
+
+test('conversation updates do not reposition the dock while reading obstacles still do',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ const host=document.getElementById('reading-tools-chat-slot'),trigger=document.createElement('button');trigger.className='library-chat-trigger';host.append(trigger);
+ let notify,layouts=0,observed=[];
+ win.MutationObserver=class{constructor(callback){notify=callback;}observe(){}disconnect(){}};
+ win.ResizeObserver=class{observe(node){observed.push(node);}disconnect(){}};
+ const dock=mountReaderDock({document,window:win,mountPosition:()=>({layout(){layouts++;},dispose(){}})});
+ const original=layouts,message=document.createElement('div');message.className='library-chat-messages';
+ notify([{type:'childList',target:message,addedNodes:[document.createTextNode('An arriving answer')],removedNodes:[]}]);
+ notify([{type:'attributes',target:trigger,attributeName:'class'}]);win.flushFrames();assert.equal(layouts,original,'streamed message DOM and button decoration do not affect placement');
+ notify([{type:'attributes',target:document.getElementById('book-page'),attributeName:'class'}]);win.flushFrames();assert.equal(layouts,original+1);
+ const audio=document.createElement('aside');audio.id='audio-player';document.body.append(audio);
+ notify([{type:'childList',target:document.body,addedNodes:[audio],removedNodes:[]}]);win.flushFrames();assert.equal(layouts,original+2);assert.ok(observed.includes(audio),'late audio obstacles also get size observation');
+ dock.unmount();
+});
+
+test('a restored dock position stays inside the reading area beside an expanded sidebar',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ const host=document.getElementById('reading-tools-chat-slot'),trigger=document.createElement('button');trigger.className='library-chat-trigger';host.append(trigger);
+ document.body.classList.add('has-reader-chat');const chat=document.getElementById('reader-conversation');chat.open=true;chat.getBoundingClientRect=()=>({left:1000,right:1400,top:0,bottom:900,width:400,height:900});
+ let config;const dock=mountReaderDock({document,window:win,mountPosition:value=>{config=value;return {layout(){},dispose(){}};}});
+ const point=config.resolvePosition({left:1280,top:800,width:280,height:50,bounds:{left:12,top:12,width:1376,height:876}});
+ assert.ok(point.left+280<=988,'the sidebar must not cover the settings or conversation buttons');dock.unmount();
+});

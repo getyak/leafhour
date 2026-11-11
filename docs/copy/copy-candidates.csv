@@ -2824,6 +2824,7 @@ candidate:app/home-experience-copy.mjs:302:74,js-cjk-literal,app/home-experience
 candidate:app/home-experience-copy.mjs:303:4,js-cjk-literal,app/home-experience-copy.mjs,303,,unknown,reviewable,,原文、直译和意译分别保存，不同目标语言也各自保留。切换已有译文不会重新生成；修改文本后，相关音频需要重新准备。AI 译文仍标为草稿，缺译处保留原文。
 candidate:app/home-experience-copy.mjs:303:366,js-cjk-literal,app/home-experience-copy.mjs,303,,unknown,reviewable,,原文、直譯和意譯分別保存，不同目標語言也各自保留。切換已有譯文不會重新生成；修改文字後，相關音訊需要重新準備。AI 譯文仍標為草稿，缺譯處保留原文。
 candidate:app/home-experience-copy.mjs:303:444,js-cjk-literal,app/home-experience-copy.mjs,303,,unknown,reviewable,,原文・直訳・意訳は、訳す言語ごとに別々に保存します。保存済みの訳文を切り替えても、作り直しません。文章を編集した箇所は音声も再準備が必要です。AI 訳文は下書きと表示し、未翻訳の箇所には原文を残します。
+candidate:app/home-experience.mjs:94:91,js-attribute,app/home-experience.mjs,94,aria-hidden,unknown,reviewable,,true
 candidate:app/home-locale.mjs:13:4,js-cjk-literal,app/home-locale.mjs,13,,unknown,reviewable,,书架排序
 candidate:app/home-locale.mjs:13:26,js-cjk-literal,app/home-locale.mjs,13,,unknown,reviewable,,書架排序
 candidate:app/home-locale.mjs:13:34,js-cjk-literal,app/home-locale.mjs,13,,unknown,reviewable,,本の並び順
@@ -3679,8 +3680,58 @@ candidate:app/home-reading-example.mjs:5:34,js-cjk-literal,app/home-reading-exam
 candidate:app/home-reading-example.mjs:5:59,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,表示例
 candidate:app/home-reading-example.mjs:5:73,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,第1章
 candidate:app/home-reading-example.mjs:5:86,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,原文を読む
-candidate:app/home-reading-example.mjs:5:98,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,Web · 読書の表示例
-candidate:app/home-reading-example.mjs:5:119,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,iOS · レイアウト例
+candidate:app/home-reading-example.mjs:5:98,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,Web · 操作デモ
+candidate:app/home-reading-example.mjs:5:117,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,iOS · 操作デモ
+candidate:app/home-reading-example.mjs:5:135,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,原文を読む
+candidate:app/home-reading-example.mjs:5:151,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,訳文と比べる
+candidate:app/home-reading-example.mjs:5:164,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,AI に聞く
+candidate:app/home-reading-example.mjs:5:179,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,余白の対話
+candidate:app/home-reading-example.mjs:5:199,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,この一節について聞く…
+candidate:app/home-reading-example.mjs:5:221,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,この本
+candidate:app/home-reading-example.mjs:5:236,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,なぜ物語は退屈な場面から始まるの？
+candidate:app/home-reading-example.mjs:5:263,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,protected,quotation,静かな川辺と、その後の不思議な冒険との対比が生まれます。退屈しているアリスの目を通して読むと、白ウサギの登場がいっそう意外に感じられます。「絵も会話もない本」という言葉にも注目してみてください。
+candidate:app/home-reading-example.mjs:5:372,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,原文に戻る
+candidate:app/home-reading-example.mjs:5:386,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,デモを一時停止
+candidate:app/home-reading-example.mjs:5:403,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,デモを再生
+candidate:app/home-reading-example.mjs:5:416,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,読書機能
+candidate:app/home-reading-example.mjs:6:22,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,英文原文
+candidate:app/home-reading-example.mjs:6:41,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,中文意译 · AI 草稿
+candidate:app/home-reading-example.mjs:6:62,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,阅读示例
+candidate:app/home-reading-example.mjs:6:77,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,第一章
+candidate:app/home-reading-example.mjs:6:90,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,读这一页
+candidate:app/home-reading-example.mjs:6:101,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,Web · 交互演示
+candidate:app/home-reading-example.mjs:6:120,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,iOS · 交互演示
+candidate:app/home-reading-example.mjs:6:138,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,原文阅读
+candidate:app/home-reading-example.mjs:6:153,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,双语对照
+candidate:app/home-reading-example.mjs:6:164,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,问问 AI
+candidate:app/home-reading-example.mjs:6:178,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,松鼠 AI
+candidate:app/home-reading-example.mjs:6:198,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,聊聊这段文字…
+candidate:app/home-reading-example.mjs:6:216,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,当前这本书
+candidate:app/home-reading-example.mjs:6:233,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,为什么故事从无聊开始？
+candidate:app/home-reading-example.mjs:6:254,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,protected,quotation,平静的河岸，让接下来的奇遇显得更意外。我们先看到爱丽丝渴望有趣的事，才跟着她注意到白兔。再看看她对“没有图画，也没有对话”的抱怨，冒险已经有了一个小小的开端。
+candidate:app/home-reading-example.mjs:6:345,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,回到原句
+candidate:app/home-reading-example.mjs:6:358,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,暂停演示
+candidate:app/home-reading-example.mjs:6:372,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,继续演示
+candidate:app/home-reading-example.mjs:6:384,js-cjk-literal,app/home-reading-example.mjs,6,,unknown,reviewable,,阅读功能
+candidate:app/home-reading-example.mjs:7:22,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,英文原文
+candidate:app/home-reading-example.mjs:7:41,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,中文意譯 · AI 草稿
+candidate:app/home-reading-example.mjs:7:62,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,閱讀範例
+candidate:app/home-reading-example.mjs:7:77,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,第一章
+candidate:app/home-reading-example.mjs:7:90,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,讀這一頁
+candidate:app/home-reading-example.mjs:7:101,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,Web · 互動示範
+candidate:app/home-reading-example.mjs:7:120,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,iOS · 互動示範
+candidate:app/home-reading-example.mjs:7:138,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,原文閱讀
+candidate:app/home-reading-example.mjs:7:153,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,雙語對照
+candidate:app/home-reading-example.mjs:7:164,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,問問 AI
+candidate:app/home-reading-example.mjs:7:178,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,松鼠 AI
+candidate:app/home-reading-example.mjs:7:198,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,聊聊這段文字…
+candidate:app/home-reading-example.mjs:7:216,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,目前這本書
+candidate:app/home-reading-example.mjs:7:233,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,為什麼故事從無聊開始？
+candidate:app/home-reading-example.mjs:7:254,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,protected,quotation,平靜的河岸，讓接下來的奇遇顯得更意外。我們先看到愛麗絲渴望有趣的事，才跟著她注意到白兔。再看看她對「沒有圖畫，也沒有對話」的抱怨，冒險已經有了一個小小的開端。
+candidate:app/home-reading-example.mjs:7:345,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,回到原句
+candidate:app/home-reading-example.mjs:7:358,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,暫停示範
+candidate:app/home-reading-example.mjs:7:372,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,繼續示範
+candidate:app/home-reading-example.mjs:7:384,js-cjk-literal,app/home-reading-example.mjs,7,,unknown,reviewable,,閱讀功能
 candidate:app/home-sample.mjs:4:24,js-cjk-literal,app/home-sample.mjs,4,,unknown,reviewable,,简体中文
 candidate:app/home-sample.mjs:5:15,js-cjk-literal,app/home-sample.mjs,5,,unknown,reviewable,,中文意译 · 页面示例
 candidate:app/home-sample.mjs:6:15,js-cjk-literal,app/home-sample.mjs,6,,unknown,reviewable,,中文意譯 · 頁面範例
@@ -3734,7 +3785,7 @@ candidate:app/home.html:55:293,html-attribute,app/home.html,55,alt,unknown,revie
 candidate:app/home.html:56:311,html-attribute,app/home.html,56,alt,unknown,reviewable,,Web 真实界面：原文与中文译文并排阅读
 candidate:app/home.html:60:88,html-attribute,app/home.html,60,alt,unknown,reviewable,,iOS 真实界面：公版样书听读
 candidate:app/home.html:79:579,html-attribute,app/home.html,79,aria-label,unknown,reviewable,,打开爱丽丝梦游仙境
-candidate:app/home.html:91:66,html-attribute,app/home.html,91,aria-label,unknown,reviewable,,试听 Alice 英文原文
+candidate:app/home.html:91:70,html-attribute,app/home.html,91,aria-label,unknown,reviewable,,试听 Alice 英文原文
 candidate:app/home.html:108:73,html-attribute,app/home.html,108,aria-label,unknown,reviewable,,Leafhour 首页
 candidate:app/home.html:108:551,html-attribute,app/home.html,108,aria-label,unknown,reviewable,,打开书房导航
 candidate:app/home.html:110:53,html-attribute,app/home.html,110,aria-label,unknown,reviewable,,筛选书架
@@ -3868,7 +3919,7 @@ candidate:app/home.html:90:191,html-text,app/home.html,90,,unknown,reviewable,,L
 candidate:app/home.html:90:222,html-text,app/home.html,90,,unknown,reviewable,,Alice’s Adventures
 candidate:app/home.html:90:244,html-text,app/home.html,90,,unknown,reviewable,,in Wonderland
 candidate:app/home.html:90:291,html-text,app/home.html,90,,unknown,reviewable,,第一章：掉进兔子洞
-candidate:app/home.html:91:257,html-text,app/home.html,91,,unknown,reviewable,,打开试听音频
+candidate:app/home.html:91:261,html-text,app/home.html,91,,unknown,reviewable,,打开试听音频
 candidate:app/home.html:92:84,html-text,app/home.html,92,,unknown,protected,quotation,"Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”"
 candidate:app/home.html:93:48,html-text,app/home.html,93,,unknown,reviewable,,英文原文 · 合成朗读 · 约 19 秒
 candidate:app/home.html:93:161,html-text,app/home.html,93,,unknown,reviewable,,保存这一段
@@ -4631,14 +4682,14 @@ candidate:app/library-chat.mjs:75:162,js-attribute,app/library-chat.mjs,75,aria-
 candidate:app/library-chat.mjs:75:210,js-attribute,app/library-chat.mjs,75,aria-relevant,unknown,reviewable,,additions text
 candidate:app/library-chat.mjs:76:155,js-attribute,app/library-chat.mjs,76,role,unknown,reviewable,,status
 candidate:app/library-chat.mjs:79:266,js-attribute,app/library-chat.mjs,79,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
-candidate:app/library-chat.mjs:181:374,js-attribute,app/library-chat.mjs,181,aria-busy,unknown,reviewable,,true
-candidate:app/library-chat.mjs:181:414,js-attribute,app/library-chat.mjs,181,aria-live,unknown,reviewable,,off
-candidate:app/library-chat.mjs:196:113,js-attribute,app/library-chat.mjs,196,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:324:234,js-attribute,app/library-chat.mjs,324,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:324:294,js-attribute,app/library-chat.mjs,324,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:330:159,js-cjk-literal,app/library-chat.mjs,330,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:361:263,js-attribute,app/library-chat.mjs,361,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:388:168,js-attribute,app/library-chat.mjs,388,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:182:374,js-attribute,app/library-chat.mjs,182,aria-busy,unknown,reviewable,,true
+candidate:app/library-chat.mjs:182:414,js-attribute,app/library-chat.mjs,182,aria-live,unknown,reviewable,,off
+candidate:app/library-chat.mjs:197:113,js-attribute,app/library-chat.mjs,197,aria-hidden,unknown,reviewable,,true
+candidate:app/library-chat.mjs:326:234,js-attribute,app/library-chat.mjs,326,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:326:294,js-attribute,app/library-chat.mjs,326,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:332:159,js-cjk-literal,app/library-chat.mjs,332,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:363:263,js-attribute,app/library-chat.mjs,363,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:390:289,js-attribute,app/library-chat.mjs,390,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
@@ -5545,11 +5596,11 @@ candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-action
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
 candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actions.mjs,131,role,unknown,reviewable,,status
-candidate:app/reader-chat-workspace.mjs:76:55,js-attribute,app/reader-chat-workspace.mjs,76,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:77:54,js-attribute,app/reader-chat-workspace.mjs,77,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:78:67,js-attribute,app/reader-chat-workspace.mjs,78,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:79:54,js-attribute,app/reader-chat-workspace.mjs,79,aria-modal,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
-candidate:app/reader-conversation.mjs:49:60,js-cjk-literal,app/reader-conversation.mjs,49,,unknown,reviewable,,对话暂时无法载入，请重试。
+candidate:app/reader-conversation.mjs:50:60,js-cjk-literal,app/reader-conversation.mjs,50,,unknown,reviewable,,对话暂时无法载入，请重试。
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "
 candidate:app/reader-navigation.mjs:17:191,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"第 "
 candidate:app/reader-navigation.mjs:17:211,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,," 章"
@@ -5568,7 +5619,7 @@ candidate:app/reader-navigation.mjs:151:68,js-attribute,app/reader-navigation.mj
 candidate:app/reader-navigation.mjs:162:586,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
 candidate:app/reader-page-surface.mjs:50:128,js-attribute,app/reader-page-surface.mjs,50,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-page-surface.mjs:87:118,js-attribute,app/reader-page-surface.mjs,87,aria-controls,unknown,protected,identifier,chapter-text
-candidate:app/reader-reading-guide.mjs:53:196,js-attribute,app/reader-reading-guide.mjs,53,role,unknown,reviewable,,status
+candidate:app/reader-reading-guide.mjs:60:196,js-attribute,app/reader-reading-guide.mjs,60,role,unknown,reviewable,,status
 candidate:app/reader-return.mjs:44:124,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用参数重复，请从 Agent 重新打开引用。
 candidate:app/reader-return.mjs:44:257,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的来源版本与当前书籍不同，请让 Agent 重新读取当前目录后打开引用。
 candidate:app/reader-return.mjs:44:359,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的文本层无效，请从 Agent 重新打开引用。

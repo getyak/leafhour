@@ -63,8 +63,15 @@ test('public book identities and confirmed editorial context relabel without rep
  assert.equal(source.chapterTitle,chapter.title);assert.equal(turn.answer.summary,'AI 中文回答不改');
 });
 
+test('desktop notes retain a visible composer while reading an answer and after responsive layout changes',async t=>{
+ const s=setup(t);s.root.classList.add('reader-chat-workspace');s.setTurns([{id:'desktop-answer',status:'completed',text:'Why?',answer:{summary:'A direct answer.',sourceRefs:[]}}]);s.chat.open();await flush();
+ const form=s.find('library-chat-composer');assert.equal(form.hidden,false);s.find('library-chat-messages').dispatchEvent(new Event('wheel'));assert.equal(form.hidden,false);
+ s.root.classList.add('is-reader-chat-mobile');s.doc.dispatchEvent(new Event('reader:chat-layout'));assert.equal(form.hidden,true);
+ s.root.classList.toggle('is-reader-chat-mobile',false);s.doc.dispatchEvent(new Event('reader:chat-layout'));assert.equal(form.hidden,false);
+});
+
 test('reader reply rests the composer and wakes it without replacing reply or draft nodes',async t=>{
- const s=setup(t);s.root.classList.add('reader-chat-workspace');
+ const s=setup(t);s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');
  s.setTurns([{id:'rested',status:'completed',text:'Why?',answer:{summary:'A direct answer.',sourceRefs:[]}}]);
  s.chat.open();await flush();const row=s.find('library-chat-turn'),input=s.input(),form=s.find('library-chat-composer');
  assert.equal(form.hidden,true);assert.equal(s.find('library-chat-wake').hidden,false);
@@ -78,7 +85,7 @@ test('reader reply rests the composer and wakes it without replacing reply or dr
 });
 
 test('reader history folds repeated source and long reply depth while keeping the first answer and exact copy',async t=>{
- const s=setup(t);s.root.classList.add('reader-chat-workspace');
+ const s=setup(t);s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');
  const summary='The answer starts here.\n\n'+Array.from({length:8},(_,i)=>`${i+1}. Detailed point ${i+1}`).join('\n');
  s.setTurns([{id:'depth',status:'completed',text:'Why?',quote:uiQuote(),answer:{summary,sourceRefs:[]}}]);s.chat.open();await flush();
  const source=s.find('library-chat-selected-snapshot');assert.equal(source.tagName,'DETAILS');assert.equal(source.open,false);
@@ -92,7 +99,7 @@ test('resting reader stop restores the cancelled draft and keyboard focus',async
  const cancelled=deferred();let running;
  const old={id:'old',status:'completed',text:'Earlier?',answer:{summary:'An earlier answer.',sourceRefs:[]}};
  const s=setup(t,{handler:async(url,payload)=>{if(url.endsWith('/cancel'))return cancelled.promise;if(payload){running={...payload,status:'running',answer:null};return running;}return response(running?[old,running]:[old]);}});
- s.root.classList.add('reader-chat-workspace');s.chat.open();await flush();s.find('library-chat-wake').click();
+ s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');s.chat.open();await flush();s.find('library-chat-wake').click();
  type(s.input(),'A cancellable question');s.find('library-chat-composer').dispatchEvent(new Event('submit',{cancelable:true}));await flush();
  // This minimal DOM does not dispatch native blur when disabling the input.
  s.external.focus();s.find('library-chat-messages').dispatchEvent(new Event('wheel'));
@@ -102,7 +109,7 @@ test('resting reader stop restores the cancelled draft and keyboard focus',async
 });
 
 test('folded reader copy keeps raw Markdown and reveals every block before a denied-clipboard selection',async t=>{
- const s=setup(t);s.root.classList.add('reader-chat-workspace');
+ const s=setup(t);s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');
  const summary='Opening **answer**.\n\n'+Array.from({length:8},(_,i)=>`${i+1}. Exact *point* ${i+1}`).join('\n');
  s.setTurns([{id:'copy-fold',status:'completed',text:'Explain?',answer:{summary,sourceRefs:[]}}]);s.chat.open();await flush();
  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'navigator');let copied;
@@ -116,13 +123,13 @@ test('folded reader copy keeps raw Markdown and reveals every block before a den
 
 test('global library chat keeps its composer even when it uses workspace containment',async t=>{
  const s=setup(t,{accountDefault:true,handler:async()=>({...response([{id:'global',status:'completed',text:'Hi',answer:{summary:'Hello.',sourceRefs:[]}}]),bookId:'leafhour-library-chat'})});
- s.root.classList.add('reader-chat-workspace');s.chat.open();await flush();assert.equal(s.find('library-chat-composer').hidden,false);
+ s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');s.chat.open();await flush();assert.equal(s.find('library-chat-composer').hidden,false);
  s.input().focus();s.input().blur=()=>{s.doc.activeElement=s.doc.body;};type(s.input(),'A global draft');s.find('library-chat-messages').dispatchEvent(new Event('wheel'));assert.equal(s.doc.activeElement,s.input());
 });
 
 test('resting reader exposes asynchronous export errors without another render',async t=>{
  const s=setup(t,{books:[],handler:async(url)=>{if(url.endsWith('/export'))throw Error('Offline');return {...response([{id:'failed-export',status:'completed',text:'Hi',answer:{summary:'Hello.',sourceRefs:[]}}]),bookId:'leafhour-library-chat'};}});
- s.root.classList.add('reader-chat-workspace');s.chat.open();await flush();assert.equal(s.find('library-chat-composer').hidden,true);
+ s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');s.chat.open();await flush();assert.equal(s.find('library-chat-composer').hidden,true);
  s.all().find(n=>n.getAttribute('data-ui')==='export').click();await flush();
  assert.equal(s.find('library-chat-status-row').hidden,false);assert.equal(s.find('library-chat-status').classList.contains('has-error'),true);assert.equal(s.find('library-chat-composer').hidden,false);
  s.find('library-chat-messages').dispatchEvent(new Event('wheel'));assert.equal(s.find('library-chat-status-row').hidden,false);assert.equal(s.find('library-chat-composer').hidden,false);
@@ -217,7 +224,7 @@ test('a retained pending activity relabels the latest tool after a locale change
 });
 
 test('source navigation closes the modal margin and retains its unsent question',async t=>{
- const s=setup(t);s.root.classList.add('reader-chat-workspace');s.chat.open();await flush();type(s.input(),'Keep this draft');
+ const s=setup(t);s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');s.chat.open();await flush();type(s.input(),'Keep this draft');
  const event=new Event('click',{cancelable:true});s.find('library-chat-source-link').dispatchEvent(event);
  assert.equal(event.defaultPrevented,true);assert.equal(s.root.open,false);s.chat.open();await flush();assert.equal(s.input().value,'Keep this draft');assert.equal(s.calls.filter(c=>c.payload).length,0);
 });

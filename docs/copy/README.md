@@ -78,6 +78,19 @@ Maintenance rules:
 
 The full four-language audit, site-wide interaction/visual coverage, native-language review and human studies remain unfinished; see `docs/writing.md`.
 
+## Historical regression fixture (2026-11-11)
+
+`fixtures/2026-11-11-pre-sidebar-context.json` pins four source hashes and two
+consumer lists from public main `3793ac18`, with a fixed content digest. Only
+historical supplement tests consume these values; production inventory,
+export, ledger application and lint still read actual source bytes.
+
+The reader/sidebar update reopens 41 previously reviewed locale bindings due
+to source or consumer changes. The original 60 unknown bindings remain unknown.
+No registry record, review evidence or wording was renewed to suppress this
+drift. A separate integration test scans the actual checkout and verifies all
+101 unknown bindings, unchanged value/evidence hashes and the exact new pairs.
+
 ## First-use privacy review (2026-11-10)
 
 The [first-use review](../verification/get-202-first-use/README.md) adds twenty individually inspected decisions for five existing labels across four locales. These preserve the current wording and bind the actual translation trigger as well as the labels. The earlier GET-218 records remain historical evidence. Current generated counts, reopened contexts, unknown surfaces and nontechnical-reader feedback remain separate; this addition does not complete GET-202.

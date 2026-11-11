@@ -2,6 +2,7 @@
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
 "guide.title":"阅读前导",
+"guide.more":"阅读建议",
 "guide.attribution":"AI · 开篇取样草稿",
 "guide.boundary":"依据书目信息与开篇取样；背景不足处保留未知。",
 "guide.preparing":"前导正在准备，你可以继续阅读。",

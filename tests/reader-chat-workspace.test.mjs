@@ -20,20 +20,30 @@ function fixture(width=1440,stored){
  const observers=[];window.MutationObserver=class{constructor(callback){this.callback=callback;observers.push(this);}observe(target,options){this.target=target;this.options=options;this.active=true;}disconnect(){this.active=false;}};
  const writes=[],restored=[];const storage={getItem:()=>stored??null,setItem:(k,v)=>writes.push([k,v])};
  const reader={getBook:()=>currentBook,getAnchor:()=>({passageId:'p12',offset:104}),restoreAnchor:a=>restored.push(a)};
- const workspace=mountReaderChatWorkspace({root,document,window,storage,getReader:()=>reader,labels:{resize:'Resize AI workspace'}});
+ const workspace=mountReaderChatWorkspace({root,document,window,storage,desktopSidebar:true,getReader:()=>reader,labels:{resize:'Resize AI workspace'}});
  const flush=()=>{for(let n=0;frames.size&&n<10;n++){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());}};
  const key=(node,key,shiftKey=false)=>{const event=new Event('keydown',{cancelable:true});Object.assign(event,{key,shiftKey});node.dispatchEvent(event);return event;};
  const notify=records=>{for(const observer of observers)if(observer.active)observer.callback(records);};
  return {workspace,root,book,header,document,window,reader,storage,writes,restored,flush,key,notify,observers,changeBook:()=>{currentBook={bookId:'two',contentVersion:'v1'};}};
 }
-test('every viewport contains a margin note without reflowing the reader',()=>{
- for(const width of [320,390,1440]){const f=fixture(width);f.workspace.setOpen(true);assert.equal(f.root.getAttribute('aria-modal'),'true');assert.equal(f.root.classList.contains('is-reader-margin-note'),true);assert.equal(f.book.inert,true);assert.equal(f.header.inert,true);assert.equal(f.document.body.style.getPropertyValue('overflow'),'hidden');assert.equal(f.document.body.classList.contains('has-reader-chat'),false);assert.equal(f.document.body.style.getPropertyValue('--reader-chat-width'),'');f.flush();assert.deepEqual(f.restored,[]);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104}]);assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();}
+test('desktop keeps the reader interactive while narrow screens contain the drawer',()=>{
+ for(const width of [320,390,1100,1440]){const f=fixture(width),desktop=width>=1100;f.workspace.setOpen(true);assert.equal(f.root.getAttribute('aria-modal'),String(!desktop));assert.equal(f.root.classList.contains('is-reader-margin-note'),true);assert.equal(f.book.inert,!desktop);assert.equal(f.header.inert,true);assert.equal(f.document.body.style.getPropertyValue('overflow'),desktop?'':'hidden');assert.equal(f.document.body.classList.contains('has-reader-chat'),desktop);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104}]);assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();}
+});
+test('desktop reflow preserves the current reading anchor on both open and close',()=>{
+ const f=fixture();let position={passageId:'p12',offset:104};f.reader.getAnchor=()=>position;
+ f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[position]);
+ position={passageId:'p18',offset:28};f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104},position]);f.workspace.dispose();
+});
+test('crossing the drawer breakpoint releases and reacquires only its own isolation',()=>{
+ const f=fixture(390);f.workspace.setOpen(true);assert.equal(f.book.inert,true);
+ f.window.innerWidth=1440;f.window.dispatchEvent(new Event('resize'));assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);assert.equal(f.root.getAttribute('aria-modal'),'false');assert.equal(f.document.body.style.getPropertyValue('overflow'),'');
+ f.window.innerWidth=390;f.window.dispatchEvent(new Event('resize'));assert.equal(f.book.inert,true);assert.equal(f.root.getAttribute('aria-modal'),'true');f.workspace.dispose();
 });
 test('closing restores the captured reader position and retains prior overflow ownership',()=>{
  const f=fixture();f.document.body.style.setProperty('overflow','auto');f.workspace.setOpen(true);f.window.innerWidth=390;f.window.dispatchEvent(new Event('resize'));assert.equal(f.document.body.style.getPropertyValue('overflow'),'hidden');f.workspace.setOpen(false);assert.equal(f.document.body.style.getPropertyValue('overflow'),'auto');f.flush();assert.equal(f.restored.length,1);f.workspace.dispose();
 });
 test('a changed book or navigation ticket defeats the queued reading return',()=>{
- for(const kind of ['book','ticket','chapter']){const f=fixture();let valid=true;f.reader.captureLayout=()=>()=>valid;f.workspace.setOpen(true);if(kind==='book')f.changeBook();if(kind==='chapter')f.document.dispatchEvent(new Event('reader:chapter'));f.workspace.setOpen(false);if(kind==='ticket')valid=false;f.flush();assert.deepEqual(f.restored,[],kind);f.workspace.dispose();}
+ for(const kind of ['book','ticket','chapter']){const f=fixture(kind==='chapter'?390:1440);let valid=true;f.reader.captureLayout=()=>()=>valid;f.workspace.setOpen(true);if(kind==='book')f.changeBook();if(kind==='chapter')f.document.dispatchEvent(new Event('reader:chapter'));f.workspace.setOpen(false);if(kind==='ticket')valid=false;f.flush();assert.deepEqual(f.restored,[],kind);f.workspace.dispose();}
 });
 test('browser Back closes the destination once and preserves the surrounding history state',()=>{
  const f=fixture(),stack=[{libraryView:'shelf'}];let index=0,pushes=0,backs=0,closes=0,workspace;
@@ -43,10 +53,10 @@ test('browser Back closes the destination once and preserves the surrounding his
  workspace.setOpen(true);workspace.setOpen(false);assert.equal(backs,2);assert.equal(closes,1);workspace.dispose();
 });
 test('reopening before the return frame prevents an obsolete anchor restore',()=>{
- const f=fixture();f.workspace.setOpen(true);f.workspace.setOpen(false);f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[]);f.workspace.dispose();f.flush();assert.deepEqual(f.restored,[]);
+ const f=fixture();f.workspace.setOpen(true);f.workspace.setOpen(false);f.reader.getAnchor=()=>({passageId:'p19',offset:7});f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[{passageId:'p19',offset:7}]);f.workspace.dispose();f.flush();assert.equal(f.restored.length,1);
 });
-test('Tab and Shift+Tab stay within the conversation at desktop and phone widths',()=>{
- for(const width of [390,1440]){const f=fixture(width),first=new Element(f.document),last=new Element(f.document);f.root.append(first,last);for(const n of [first,last]){n.getClientRects=()=>[{}];n.closest=()=>null;}f.root.querySelectorAll=()=>[first,last];f.workspace.setOpen(true);last.focus();f.key(f.root,'Tab');assert.equal(f.document.activeElement,first);first.focus();f.key(f.root,'Tab',true);assert.equal(f.document.activeElement,last);f.workspace.dispose();}
+test('only the narrow drawer traps keyboard focus',()=>{
+ for(const width of [390,1440]){const f=fixture(width),first=new Element(f.document),last=new Element(f.document);f.root.append(first,last);for(const n of [first,last]){n.getClientRects=()=>[{}];n.closest=()=>null;}f.root.querySelectorAll=()=>[first,last];f.workspace.setOpen(true);last.focus();assert.equal(f.key(f.root,'Tab').defaultPrevented,width<1100);assert.equal(f.document.activeElement,width<1100?first:last);first.focus();assert.equal(f.key(f.root,'Tab',true).defaultPrevented,width<1100);assert.equal(f.document.activeElement,width<1100?last:first);f.workspace.dispose();}
 });
 test('disposal releases only its inert and scroll ownership',()=>{
  const f=fixture();f.document.body.style.setProperty('overflow','auto');f.workspace.setOpen(true);f.workspace.dispose();assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);assert.equal(f.root.getAttribute('aria-modal'),'false');assert.equal(f.document.body.style.getPropertyValue('overflow'),'auto');assert.equal(f.root.classList.contains('reader-chat-workspace'),false);
@@ -57,19 +67,19 @@ test('a newly opened native consent dialog remains interactive above the contain
  for(const width of [390,1440]){
   const f=fixture(width);f.workspace.setOpen(true);const consent=nativeDialog(f,{open:true});f.document.body.append(consent);
   f.notify([{type:'childList',target:f.document.body}]);
-  assert.equal(consent.inert,false);assert.equal(f.book.inert,true);assert.equal(f.header.inert,true);
+  assert.equal(consent.inert,false);assert.equal(f.book.inert,width<1100);assert.equal(f.header.inert,true);
   f.workspace.setOpen(false);assert.equal(consent.inert,false);f.workspace.dispose();
  }
 });
 test('an existing dialog releases only workspace-owned inert while modal and is contained again on close',()=>{
- const f=fixture(),consent=nativeDialog(f);f.document.body.append(consent);f.workspace.setOpen(true);assert.equal(consent.inert,true);
+ const f=fixture(390),consent=nativeDialog(f);f.document.body.append(consent);f.workspace.setOpen(true);assert.equal(consent.inert,true);
  consent.nativeModal=true;f.notify([{type:'attributes',attributeName:'open',target:consent}]);assert.equal(consent.inert,false);
  consent.nativeModal=false;f.notify([{type:'attributes',attributeName:'open',target:consent}]);assert.equal(consent.inert,true);
  consent.nativeModal=true;f.notify([{type:'attributes',attributeName:'open',target:consent}]);assert.equal(consent.inert,false);
  f.workspace.setOpen(false);assert.equal(consent.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();
 });
 test('nonmodal overlays and previously explicit inert remain protected',()=>{
- const f=fixture(),nonmodal=nativeDialog(f),alreadyInert=nativeDialog(f,{open:true,inert:true});f.document.body.append(nonmodal,alreadyInert);f.workspace.setOpen(true);
+ const f=fixture(390),nonmodal=nativeDialog(f),alreadyInert=nativeDialog(f,{open:true,inert:true});f.document.body.append(nonmodal,alreadyInert);f.workspace.setOpen(true);
  f.notify([{type:'childList',target:f.document.body}]);assert.equal(nonmodal.inert,true);assert.equal(alreadyInert.inert,true);
  f.workspace.dispose();assert.equal(nonmodal.inert,false);assert.equal(alreadyInert.inert,true);
 });
@@ -104,4 +114,13 @@ test('an older release timer cannot release a later close before its own history
  const f=fixture(),tasks=[],returns=[];let state={};
  f.window.setTimeout=fn=>tasks.push(fn);f.window.history={scrollRestoration:'auto',get state(){return state;},pushState(next){state=next;},replaceState(next){state=next;},back(){returns.push(()=>{state={};f.window.dispatchEvent(new Event('popstate'));});}};
  f.workspace.setOpen(true);f.workspace.setOpen(false);returns.shift()();f.workspace.setOpen(true);f.workspace.setOpen(false);tasks.splice(0).forEach(fn=>fn());assert.equal(f.window.history.scrollRestoration,'manual');returns.shift()();tasks.splice(0).forEach(fn=>fn());assert.equal(f.window.history.scrollRestoration,'auto');f.workspace.dispose();
+});
+
+
+test('closing desktop notes preserves a later chapter navigation instead of the opening position',()=>{
+ const f=fixture();f.workspace.setOpen(true);f.flush();f.document.dispatchEvent(new Event('reader:chapter'));
+ f.reader.getAnchor=()=>({passageId:'chapter2-p1',offset:37});f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored.at(-1),{passageId:'chapter2-p1',offset:37});f.workspace.dispose();
+});
+test('automatic expansion does not insert a browser Back destination',()=>{
+ const f=fixture();let pushes=0;f.window.history={state:{reader:true},pushState(){pushes++;}};f.workspace.setOpen(true,{history:false});assert.equal(pushes,0);f.workspace.setOpen(false);f.workspace.dispose();
 });

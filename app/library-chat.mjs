@@ -126,10 +126,11 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   const isMarginalNote=()=>!accountDefault&&root.classList.contains('reader-chat-workspace');
   function paintComposer(view){
     const visible=signedIn()&&(!!selectedBook||uploadEnabled);
-    if(!restingComposer&&decorations)restingComposer=decorations.mountRestingComposer({root,frame,form,footer,input,status,statusBar,node,ui,listen,isMarginalNote,getView:()=>currentView,hasScope:()=>!!confirmedScope(currentView),isComposing:()=>composing,onStop:stop,onLayout:()=>{fitViewport();updateLatest();}});
+    if(!restingComposer&&decorations)restingComposer=decorations.mountRestingComposer({root,frame,form,footer,input,status,statusBar,node,ui,listen,isMarginalNote:()=>isMarginalNote()&&root.classList.contains('is-reader-chat-mobile'),getView:()=>currentView,hasScope:()=>!!confirmedScope(currentView),isComposing:()=>composing,onStop:stop,onLayout:()=>{fitViewport();updateLatest();}});
     if(restingComposer)restingComposer.paint(view,visible);else{form.hidden=!visible;footer.hidden=!visible;}
   }
   function restComposer(){restingComposer?.rest();}
+  listen(document,'reader:chat-layout',()=>{if(root.open)paintComposer(state.view());});
   function clearPoll(){if(pollTimer)clearTimeout(pollTimer);pollTimer=null;}
   function syncOwner(){
     const next=activeOwner();if(next===owner)return false;forgetFollowedQuote();restingComposer?.reset();
@@ -158,7 +159,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   const turnNodes=new Map(),latestTurns=new WeakMap();
   const paintFor=(row,fn)=>{let paints=rowPaints.get(row);if(!paints)rowPaints.set(row,paints=[]);paints.push(fn);fn();};
   let leadingContent=null,preferLeading=false;
-  function showEmpty(element){turnNodes.clear();rowPaints.clear();messages.replaceChildren(...(leadingContent?[leadingContent]:[]),element);}
+  function showEmpty(element){turnNodes.clear();rowPaints.clear();messages.replaceChildren(...(leadingContent?[leadingContent]:[]),...(element?[element]:[]));}
   const renderActivity=(parent,turn,completed,ownerRow=parent)=>decorations.renderActivity({parent,turn,completed,ownerRow,node,ui,t,paintFor,createUiMessage});
   function pendingText(turn,view){
     if(turn.status==='failed'){const kind=({not_submitted:'notSubmitted',request_rejected:'rejected',generation_failed:'generation',pricing_unavailable:'pricing',save_failed:'save',result_invalid:'validation',context_changed:'context'})[turn.failureCode];return t(kind?'chat.failure.'+kind:turn.failureCode==='interrupted'?'cs.noAnswerContinue':'cs.noAnswer');}
@@ -177,7 +178,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   }
   function updatePrefix(row,turn){
     let answer=[...row.children].find(child=>child.className.split(' ').includes('library-chat-stream'));
-    if(!answer&&turn.partial?.text){answer=node('div','library-chat-answer library-chat-stream');const heading=node('div','library-chat-answer-heading');heading.append(node('p','library-chat-attribution','AI'));answer.append(heading,node('div','library-chat-stream-text'));row.insertBefore(answer,[...row.children].find(child=>child.className.includes('library-chat-turn-status'))||null);}
+    if(!answer&&turn.partial?.text){answer=node('div','library-chat-answer library-chat-stream');const heading=node('div','library-chat-answer-heading'+(isMarginalNote()?' sr-only':''));heading.append(node('p','library-chat-attribution','AI'));answer.append(heading,node('div','library-chat-stream-text'));row.insertBefore(answer,[...row.children].find(child=>child.className.includes('library-chat-turn-status'))||null);}
     if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy','true');answer.setAttribute('aria-live','off');}
   }
   const renderRecommendations=(parent,answer)=>decorations.renderRecommendations({parent,answer,node,ui,sourceHref});
@@ -194,6 +195,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     if(!displayTurns.length){
       const wide=confirmedScope(view)?.mode==='library',empty=emptyState(accountChat()?'chat.greeting':wide?'h.bk':'ex.fu',accountChat()?'chat.greetingBody':wide?'h.ch':null);
       if(accountChat()){const identity=node('span','library-chat-identity');identity.setAttribute('aria-hidden','true');empty.insertBefore(identity,empty.children[0]);showEmpty(empty);return;}
+      if(isMarginalNote()&&leadingContent){showEmpty();return;}
       const suggestions=node('div','library-chat-suggestions');
       for(const id of ['ex.f','ex.c',wide?'ex.r':'ex.a']){
         // A new explicit click writes the CURRENT localized suggestion text;
@@ -211,7 +213,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       if(cached?.node&&turn.status==='running'&&cached.status==='running'){updateActivity(cached.node,turn,view);desired.push(cached.node);nextNodes.set(key,{...cached,signature:rowSignature});continue;}
       const row=node('article','library-chat-turn');row.setAttribute('data-message-id',turn.id);if(turn.kind!=='companion'){const question=node('div','library-chat-question');question.append(ui('p','library-chat-attribution','mq'));if(turn.quote)decorations.renderSelectedSnapshot({quote:turn.quote,question,node,ui,sourceLink,marginal:isMarginalNote()});question.append(node('p','library-chat-text',turn.text));row.append(question);}
       if(turn.answer?.summary){
-        const answer=node('div','library-chat-answer'),answerHeading=node('div','library-chat-answer-heading'),copy=ui('button','library-chat-text-button library-chat-copy','cp');const answerText=markdownRenderer(document,turn.answer.summary,{sourceRefs:turn.answer.sourceRefs||[],onInternalLinkCreated:sourceHref,onInternalLink:(event,ref)=>{if(disposed)return;if(ref&&ref.bookId===currentBookId()&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&!(event.button>0)&&onNavigateToPassage?.(ref.bookId,ref.passageId)===true){event.preventDefault();finishSourceNavigation();}}});uiAttr(copy,'aria-label','copyAnswer');live(copy,'click',()=>decorations.copyAnswer({text:turn.answer.summary,element:answerText,control:copy,answer,isDisposed:()=>disposed,t}));answerHeading.append(turn.kind==='companion'?ui('p','library-chat-attribution','cm'):node('p','library-chat-attribution','AI'));answer.append(answerHeading,answerText);
+        const answer=node('div','library-chat-answer'),answerHeading=node('div','library-chat-answer-heading'+(isMarginalNote()?' sr-only':'')),copy=ui('button','library-chat-text-button library-chat-copy','cp');const answerText=markdownRenderer(document,turn.answer.summary,{sourceRefs:turn.answer.sourceRefs||[],onInternalLinkCreated:sourceHref,onInternalLink:(event,ref)=>{if(disposed)return;if(ref&&ref.bookId===currentBookId()&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&!(event.button>0)&&onNavigateToPassage?.(ref.bookId,ref.passageId)===true){event.preventDefault();finishSourceNavigation();}}});uiAttr(copy,'aria-label','copyAnswer');live(copy,'click',()=>decorations.copyAnswer({text:turn.answer.summary,element:answerText,control:copy,answer,isDisposed:()=>disposed,t}));answerHeading.append(turn.kind==='companion'?ui('p','library-chat-attribution','cm'):node('p','library-chat-attribution','AI'));answer.append(answerHeading,answerText);
 
         decorations.renderEvidence({parent:answer,turn,node,ui,t,sourceLink,createUiMessage,paintFor,ownerRow:row,bookId:selectedBook});renderRecommendations(answer,turn.answer);answer.append(copy);
         decorations.addAnswerFold({answer,heading:answerHeading,copy,summary:turn.answer.summary,ui,live,t,marginal:isMarginalNote()});row.append(answer);if(cached?.status==='running'&&turn.status==='completed')completedAnswer=answer;
@@ -375,7 +377,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   }
   const offLocale=onUiLocaleChange(updateLabels);void uiReady.then(()=>{if(!disposed){bindUi(root);updateLabels();}});
   const controls={
-    open({bookId,passageId,messageId,draft}={}){
+    open({bookId,passageId,messageId,draft,focus=true}={}){
       if(disposed)return;
       openingRevision++;
       if(externalLauncher?.onOpen?.()===false)return;
@@ -385,7 +387,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       const currentPassage=valid===LIBRARY_CHAT_ID?null:canFollow?(passageId||getCurrentPassage()||null):requestedPassage;
       if(!view.pending&&!view.retry?.uncertain&&(selectedBook!==valid||canFollow&&currentPassage!==requestedPassage))choose(valid,currentPassage);
       if(typeof draft==='string'&&draft.length<=2000&&!state.view().draft&&!state.view().pending&&!state.view().retry?.uncertain)state.setDraft(draft);
-      if(!root.open){viewOpen=true;opener=document.activeElement;root.show();onViewChange(true);closeButton.focus();}(launcher||trigger)?.setAttribute('aria-expanded','true');focusComposer=!!messageId;render();pollCount=0;load();
+      if(!root.open){viewOpen=true;opener=document.activeElement;root.show();onViewChange(true);if(focus)closeButton.focus();else(opener===document.body?document.getElementById('book-page')||opener:opener)?.focus?.({preventScroll:true});}(launcher||trigger)?.setAttribute('aria-expanded','true');focusComposer=!!messageId;render();pollCount=0;load();
     },
     quote(value,{draft}={}){
       if(disposed||syncOwner()||!signedIn()||value?.bookId!==selectedBook||!state.setQuote(value))return false;

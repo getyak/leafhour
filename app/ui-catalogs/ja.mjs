@@ -2,6 +2,7 @@
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
 "guide.title":"読書の手引き",
+"guide.more":"読み方のヒント",
 "guide.attribution":"AI · 冒頭の抜粋に基づく下書き",
 "guide.boundary":"書誌情報と冒頭の抜粋に基づきます。不明な背景は補いません。",
 "guide.preparing":"手引きを準備中です。読書を続けられます。",

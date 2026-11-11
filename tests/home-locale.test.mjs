@@ -53,7 +53,9 @@ test('localization never rewrites book sample text and leaves no source text in 
 test('each public language renders the authored home structure and its own presentation',()=>{
   for(const locale of homeLocales){
     const html=homeDocument(source,locale.code);
-    assert.deepEqual(ids(html),ids(source));assert.deepEqual(styles(html),styles(source));assert.deepEqual(scripts(html),scripts(source));
+    const renderedIds=ids(html);
+    assert.equal(new Set(renderedIds).size,renderedIds.length,'localized device panels keep unique document IDs');
+    assert.deepEqual(renderedIds.filter(id=>!id.startsWith('demo-phone-')),ids(source));assert.deepEqual(styles(html),styles(source));assert.deepEqual(scripts(html),scripts(source));
     assert.match(html,new RegExp('<html lang="'+locale.htmlLang+'">'));
     const canonical='https://leafhour.com'+locale.route;
     assert.match(html,new RegExp('<link rel="canonical" href="'+canonical.replace(/[/.]/g,'\\$&')+'">'));
