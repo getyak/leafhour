@@ -121,6 +121,7 @@ struct ReaderContentsPanel: View {
                     } label: {
                         Image(systemName: "scope").frame(minWidth: 44, minHeight: 44)
                     }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     .accessibilityLabel(L("定位\(currentLabel)"))
                     .accessibilityHint(L("清除目录搜索，滚动到正在阅读的位置，不改变书页"))
                     .accessibilityIdentifier("reader-contents-locate-current")
