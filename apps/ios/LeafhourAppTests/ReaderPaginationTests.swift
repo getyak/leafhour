@@ -817,20 +817,37 @@ final class ReaderPaginationTests: XCTestCase {
     }
 
     func testChapterTailKeepsItsSourceLineWhenReaderControlsChangeHeight() async throws {
-        let session = try await session(chapters: 2)
+        let session = try await session(chapters: 2, source: longParagraph)
         session.state.preferences.navigationMode = .paged
         session.state.preferences.pageAnimation = .none
         let tools = UIEdgeInsets(top: 64, left: 24, bottom: 180, right: 24)
         let quiet = UIEdgeInsets(top: 4, left: 24, bottom: 16, right: 24)
         let (view, coordinator) = await text(session, pageInsets: tools)
-        let last = try XCTUnwrap(ReaderTextPagination(textView: view, readingTop: tools.top, bottomInset: tools.bottom).origins.last)
+        func layout(_ insets: UIEdgeInsets) async throws -> CGFloat {
+            var parent = coordinator.parent; parent.pageInsets = insets; coordinator.parent = parent
+            coordinator.updateContent(view); await drain(); await drain(); view.layoutIfNeeded()
+            return try XCTUnwrap(ReaderTextPagination(textView: view, readingTop: insets.top, bottomInset: insets.bottom).origins.last)
+        }
+        // Page-grid remainders vary with the installed font metrics. Measure
+        // both real layouts first, then move from the later source line to the
+        // earlier grid. Never synthesize an anchor or assume which is later.
+        var toolsLast: CGFloat = 0, quietLast: CGFloat = 0
+        for height in [700, 680, 660, 640, 620] {
+            view.frame.size.height = CGFloat(height)
+            toolsLast = try await layout(tools); quietLast = try await layout(quiet)
+            if abs(toolsLast - quietLast) > 0.5 { break }
+        }
+        XCTAssertGreaterThan(abs(toolsLast - quietLast), 0.5, "The two actual page grids must have distinct final source lines")
+        let start = toolsLast > quietLast ? tools : quiet
+        let other = toolsLast > quietLast ? quiet : tools
+        let last = try await layout(start)
         view.setContentOffset(CGPoint(x: 0, y: last), animated: false)
         XCTAssertTrue(coordinator.checkpointVisible())
         let saved = try XCTUnwrap(session.currentAnchor)
         XCTAssertGreaterThan(saved.characterOffset, 0, "The fixture must reach the real final source paragraph, beyond its opening")
         let passage = try XCTUnwrap(session.chapter.passages.first { $0.id == saved.passageID })
         var exercisesTailBeyondGrid = false
-        for insets in [quiet, tools, quiet, quiet] {
+        for insets in [other, start, other, other] {
             var parent = coordinator.parent; parent.pageInsets = insets; coordinator.parent = parent
             coordinator.updateContent(view); await drain(); await drain(); view.layoutIfNeeded()
             XCTAssertTrue(coordinator.checkpointVisible())
