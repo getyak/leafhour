@@ -1,0 +1,17 @@
+# Preserve the chapter tail when reader controls change
+
+GET-486: the real 0.7.1 English journey completed its chapter, then normal opening and closing of Contents moved the same final paragraph from scalar 410 to 170. The visible text also moved backwards. Back and reopen preserved the later position. Percentages change with control insets and are not accepted as proof of source-position continuity.
+
+The renderer contains a separate confirmed code boundary: restoration clamps a verified source line to the last origin of a newly sized page grid. This patch extends the existing paged bottom allowance to include the verified source line. It leaves the page grid, source IDs, canonical offsets and normal next-chapter navigation intact. Scrolling releases the allowance through the existing mode-change path.
+
+A TextKit fixture starts on an actual final page and changes control insets in both directions, checks the exact canonical source anchor and the visible saved glyph, then exercises previous/next and switching to scrolling. The selected CI native group includes this fixture and the existing font/width/mode reflow test. The original real-device observation did not capture every inset and restore event, so this code boundary is not presented as a fully proven cause of that particular Contents interaction. Normal product verification remains required.
+
+Release declaration: patch 0.7.1 → 0.7.2, following the exact Apple COMPLETE/VALID receipt for 0.7.1 (158), build ID `64e99bb9-98fe-4412-a68f-087cb01df5a5`. No build number is reserved or reused here. No successful current CI, Apple upload or 95-point journey is claimed by this note.
+
+The affected host release checks pass 99 tests with zero failures or skips after adding the required version-specific release notes. The first run (98 passes, one missing-notes failure) is retained.
+
+The first PR CI run selected 32 native cases: 27 passed, four were skipped, and the chapter-tail fixture failed its precondition that a real layout expose the old clamp boundary. The other reflow case and all three natural audio suites passed. The failure was not a CI timeout. The fixture now measures the actual final origins of both real layouts across five bounded viewport heights, starts from the later page grid, and still requires an independent source line beyond the other grid. It preserves the exact source-anchor, visible-glyph, scrolling-release and next-chapter assertions.
+
+Both corrected native cases executed through the shared local iOS guard on Primary iPhone and passed: two passes, no failures or skips. The production source and test hashes were recorded before execution. A separate old-source negative-control build reached Simulator installation, which failed with “Failed to locate promise”; no test case executed. Only that task's Xcode child was interrupted after the installation error, and the helper restored the positive source byte for byte. This attempt is not a red assertion proof. The signed passing App was preserved separately before building the old source.
+
+Independent review found no remaining P0/P1/P2 in the corrected fixture, selected CI cases or version declaration. The positive execution and failed-install negative-control evidence remain distinct. After synchronizing with the latest main branch, the four affected host release suites passed 133 tests with no failures or skips. The next current-head CI result and normal in-App chapter-tail acceptance are still required.

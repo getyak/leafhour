@@ -3,6 +3,19 @@
 
 import {audioError} from './audio-content.mjs';
 
+// Keep network diagnostics to fixed codes; never retain provider errors or headers.
+function connectionFailure(message,error,signal){
+ const reasons=new Map([
+  ['UND_ERR_CONNECT_TIMEOUT','connect_timeout'],['ETIMEDOUT','connect_timeout'],
+  ['ENOTFOUND','dns_unavailable'],['EAI_AGAIN','dns_unavailable'],
+  ['ECONNRESET','connection_reset'],['UND_ERR_SOCKET','connection_reset'],
+  ['CERT_HAS_EXPIRED','tls_unavailable'],['UNABLE_TO_VERIFY_LEAF_SIGNATURE','tls_unavailable'],
+  ['ERR_INVALID_URL','invalid_provider_configuration'],['ERR_INVALID_CHAR','invalid_provider_configuration'],['ERR_HTTP_INVALID_HEADER_VALUE','invalid_provider_configuration']
+ ]);
+ const diagnosticCode=signal?.aborted||error?.name==='TimeoutError'?'provider_timeout':reasons.get(error?.cause?.code)||reasons.get(error?.code)||'transport_unavailable';
+ return Object.assign(audioError(message,502,'provider_unavailable'),{diagnosticCode});
+}
+
 /**
  * Detect content language from text
  * @param {string} text - text sample
@@ -208,7 +221,7 @@ export function createQwenProvider({env = process.env, fetcher = fetch} = {}) {
         });
       } catch (error) {
         if (signal?.aborted) throw signal.reason;
-        throw audioError('Qwen 连接失败或超时。', 502, 'provider_unavailable');
+        throw connectionFailure('Qwen 连接失败或超时。',error,combined);
       }
 
       if (!response.ok) {
@@ -305,7 +318,7 @@ export function createMiniMaxProvider({env = process.env, fetcher = fetch} = {})
         });
       } catch (error) {
         if (signal?.aborted) throw signal.reason;
-        throw audioError('MiniMax 连接失败或超时。', 502, 'provider_unavailable');
+        throw connectionFailure('MiniMax 连接失败或超时。',error,combined);
       }
 
       if (!response.ok) {

@@ -108,13 +108,13 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
   // Long deadlines use bounded timers; a timer or clock change cannot poll early.
   if(retryDelay(window)>0){schedule(window);return;}const version=generation;
   if(window.resumePending){await prepareWindow(window);return;}
-  try{await accept(window,await json('/jobs/'+encode(window.job.id)),version);}catch(error){window.failed=true;report(error);}
+  try{await accept(window,await json('/jobs/'+encode(window.job.id)),version);}catch(error){if(live()&&version===generation&&!window.cancelled){window.failed=true;report(error);}}
  }
  async function prepareWindow(window){
-  window.resumePending=false;window.inFlight=true;const version=generation;
+  window.resumePending=false;window.inFlight=true;const version=generation,operation=Symbol();window.inFlightOperation=operation;
   try{await accept(window,await json('/prepare',{...window.input,idempotencyKey:window.key}),version);}
-  catch(error){window.failed=true;report(error);}
-  finally{window.inFlight=false;if(live()){publish();void pump();}}
+  catch(error){if(live()&&version===generation&&!window.cancelled&&window.inFlightOperation===operation){window.failed=true;report(error);}}
+  finally{if(window.inFlightOperation===operation){window.inFlight=false;window.inFlightOperation=null;if(live()&&version===generation&&!window.cancelled){publish();void pump();}}}
  }
  function append(from){
   const window={input:{...input,chapterId:from.chapterId||input.chapterId,from:{passageId:from.passageId,start:from.start}},key:uuid()+'-'+ ++sequence,timer:null,job:null,inFlight:false,cancelled:false};windows.push(window);return window;
@@ -151,6 +151,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
    const next=rows[at],continuation=next?{chapterId:next.chapterId,passageId:next.passageId,start:next.start}:windows.at(-1)?.job?.continuation||null;
    return {editionId:clip.editionId,variant:input.variant,targetLanguage:input.variant==='original'?null:input.targetLanguage,clip:resumeAnchor(clip),clipIds:selected,seconds:Math.max(0,Math.min(Number.isFinite(seconds)?seconds:0,clip.durationSeconds)),continuation};
   },
+  // Wait for cancellation before renewing work, then let cached media resume.
   // True preserves this media intent; it does not promise successful preparation.
   async resume(){
    if(disposed||!current())return false;desired=true;const version=++generation;
@@ -165,9 +166,9 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
      }
      // Cancellation may finish after pause, disposal, an owner change or a newer resume.
      if(!live()||version!==generation)return false;
-     window.cancelled=false;window.key=uuid()+'-'+ ++sequence;if(retryDelay(window)>0){window.resumePending=true;schedule(window);}else await prepareWindow(window);
+     window.cancelled=false;window.key=uuid()+'-'+ ++sequence;if(retryDelay(window)>0){window.resumePending=true;schedule(window);}else void prepareWindow(window);
     }
-    else if(window.failed){if(window.job)await refresh(window);else await prepareWindow(window);}else schedule(window);
+    else if(window.failed){if(window.job)void refresh(window);else void prepareWindow(window);}else schedule(window);
    }
    if(!live()||version!==generation)return false;
    publish();void pump();return true;

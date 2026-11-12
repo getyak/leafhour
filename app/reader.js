@@ -594,7 +594,7 @@ listen(document,'keydown',e=>{
   if(e.target.closest('#audio-bootstrap-status,input,textarea,select')||e.target.isContentEditable)return;
   if(e.key==='Escape'){
     if(!$('paragraph-tools').hidden){e.preventDefault();if(!$('paragraph-more').hidden){$('paragraph-more').hidden=true;$('more-actions').setAttribute('aria-expanded','false');$('more-actions').focus({preventScroll:true});return;}const restore=$('paragraph-tools').contains(document.activeElement),id=selectedId;dismissTools();if(restore)document.getElementById(id)?.focus({preventScroll:true});return;}if(!$('note-panel').hidden){closePanel();$('chapter-text').querySelector('[data-id="'+selectedId+'"]')?.focus({preventScroll:true});return;}
-    if(document.fullscreenElement||immersion.isReading())immersion.handleKeydown(e);else readerTools.toolbar.conceal();return;
+    if(document.fullscreenElement||immersion.isReading?.())immersion.handleKeydown(e);else readerTools.toolbar.conceal();return;
   }
   if(!e.shiftKey&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!paragraphInputIsOwned(e.target))dismissForReading();
   if(e.key==='Enter'&&e.target.matches('.passage')){e.preventDefault();choosePassage(e.target.dataset.id);$('paragraph-tools').querySelector('button:not([hidden]):not(:disabled)')?.focus();}

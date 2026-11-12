@@ -99,6 +99,16 @@ Only the historical supplement helper consumes this fixture. Current-source
 scanning still reads the actual receipt implementation and reports context
 drift; no copy approval, predecessor record or review evidence is renewed.
 
+## Global reading context (2026-11-12)
+
+Global reading retains the preceding context and four renamed AI labels in
+`fixtures/2026-11-12-pre-global-reading.json`, sourced from public commit
+`21abc33a`. Only dated historical tests restore these source hashes, consumer
+locations and preceding values. The current-source test checks the expanded
+set of unknown bindings, including the independently preserved cached-audio
+fixture. Production collection, ledger application and lint read current
+sources. No existing review record or human approval is renewed.
+
 ## First-use privacy review (2026-11-10)
 
 The [first-use review](../verification/get-202-first-use/README.md) adds twenty individually inspected decisions for five existing labels across four locales. These preserve the current wording and bind the actual translation trigger as well as the labels. The earlier GET-218 records remain historical evidence. Current generated counts, reopened contexts, unknown surfaces and nontechnical-reader feedback remain separate; this addition does not complete GET-202.
@@ -110,3 +120,12 @@ An optional `catalogueRevisions` array preserves a new review of a previously bo
 Every revision's identity, referenced evidence and agent adjudication must remain intact, including intermediate nodes followed by later reviews. Its context must have a valid shape and digests; historical source bytes are allowed to drift. The effective final record separately passes the existing current-value, consumer-location and source-byte checks. Thus a fresh contextual review can renew valid old evidence, while a later valid review cannot conceal a malformed intermediate revision.
 
 `auditLedger.superseded` retains predecessor identity, hash, historical-evidence verification and the replacing record pointer. These rows never count as current approval. `catalogueRecordCount` counts all base and revision rows; `effectiveCatalogueRecordCount` counts base identities before current-source validation. `reopened` identifies revision rows with their collection as well as index. Registry schema version remains 1: legacy ledgers without the optional array still work, while malformed revision collections fail closed. Independent agent adjudication is never labelled human approval, and revisions do not create lint allowances.
+
+The cached-resume update pins only the predecessor `app/book-audio-playback.mjs`
+bytes in `fixtures/2026-11-12-pre-cached-resume-context.json` for historical
+supplement tests. Production collection, ledger validation, export and lint
+still use physical source bytes. The four unchanged audio labels reopen
+sixteen locale bindings after the behavior change; no review record or
+evidence was renewed. The current-source integration checks these pairs
+in addition to the existing sidebar drift, preserves all earlier unknowns,
+and verifies the original wording and evidence hashes.

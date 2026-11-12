@@ -23,14 +23,14 @@ copy export/lint. Keep human copy-review history unchanged.
 
 ## Tasks
 
-- [ ] Change existing UI regressions to require concrete failure receipts inside
+- [x] Change existing UI regressions to require concrete failure receipts inside
   collapsed evidence, with no generic warning or empty disclosure; observe red,
   remove the paragraph, and verify green. Rename AI entry/header via catalogs.
-- [ ] Add failing immersion/controller tests for explicit global entry, native
+- [x] Add failing immersion/controller tests for explicit global entry, native
   denial, pending exit, browser exit and cleanup. Extend
   `mountReaderImmersion` with `toggleReading`, `exitReading`, `isReading` and
   `onReadingChange(active)`, wire the dock and existing exit owner, then verify.
-- [ ] Add conversation regressions for suspend/restore without changing drafts
+- [x] Add conversation regressions for suspend/restore without changing drafts
   or saved expansion, stale reader guards and quiet initial expansion. Expose
   `setImmersive(active)` from the existing conversation owner and integrate it.
 - [ ] Verify affected reader/UI/locale/copy/release checks, inspect real browser
