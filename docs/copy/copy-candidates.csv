@@ -4089,8 +4089,9 @@ candidate:app/index.html:14:1345,html-attribute,app/index.html,14,aria-label,unk
 candidate:app/index.html:18:83,html-attribute,app/index.html,18,aria-label,unknown,reviewable,,Show navigation and reading tools
 candidate:app/index.html:23:90,html-attribute,app/index.html,23,aria-label,unknown,reviewable,,Book text
 candidate:app/index.html:27:59,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Reading tools
-candidate:app/index.html:27:264,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Reading settings
-candidate:app/index.html:27:599,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Immersive reading
+candidate:app/index.html:27:322,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Reading settings
+candidate:app/index.html:27:614,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Listen
+candidate:app/index.html:27:1074,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Immersive reading
 candidate:app/index.html:28:69,html-attribute,app/index.html,28,aria-label,unknown,reviewable,,Today’s reading
 candidate:app/index.html:30:154,html-attribute,app/index.html,30,aria-label,unknown,reviewable,,Expand reading tools
 candidate:app/index.html:30:224,html-attribute,app/index.html,30,title,unknown,reviewable,,Reading tools · Hover or tap to expand
@@ -4169,9 +4170,10 @@ candidate:app/index.html:21:184,html-text,app/index.html,21,,unknown,reviewable,
 candidate:app/index.html:24:132,html-text,app/index.html,24,,unknown,reviewable,,Previous chapter
 candidate:app/index.html:24:253,html-text,app/index.html,24,,unknown,reviewable,,Next chapter
 candidate:app/index.html:25:158,html-text,app/index.html,25,,unknown,reviewable,,I finished this chapter
-candidate:app/index.html:27:349,html-text,app/index.html,27,,unknown,reviewable,,Aa
-candidate:app/index.html:27:395,html-text,app/index.html,27,,unknown,reviewable,,Reading settings
-candidate:app/index.html:27:858,html-text,app/index.html,27,,unknown,reviewable,,Immerse
+candidate:app/index.html:27:407,html-text,app/index.html,27,,unknown,reviewable,,Aa
+candidate:app/index.html:27:453,html-text,app/index.html,27,,unknown,reviewable,,Reading settings
+candidate:app/index.html:27:880,html-text,app/index.html,27,,unknown,reviewable,,Listen
+candidate:app/index.html:27:1333,html-text,app/index.html,27,,unknown,reviewable,,Immerse
 candidate:app/index.html:30:610,html-text,app/index.html,30,,unknown,reviewable,,Read
 candidate:app/index.html:33:109,html-text,app/index.html,33,,unknown,reviewable,,Make time for a book
 candidate:app/index.html:33:323,html-text,app/index.html,33,,unknown,reviewable,,Collapse
@@ -5576,6 +5578,9 @@ candidate:app/reader-atmosphere.js:72:77,js-dom-literal,app/reader-atmosphere.js
 candidate:app/reader-atmosphere.js:72:114,js-attribute,app/reader-atmosphere.js,72,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-atmosphere.js:149:231,js-attribute,app/reader-atmosphere.js,149,aria-expanded,unknown,reviewable,,true
 candidate:app/reader-atmosphere.js:153:78,js-attribute,app/reader-atmosphere.js,153,aria-expanded,unknown,reviewable,,false
+candidate:app/reader-audio-controls.mjs:9:132,js-dom-literal,app/reader-audio-controls.mjs,9,textContent,unknown,reviewable,,⌄
+candidate:app/reader-audio-controls.mjs:10:140,js-attribute,app/reader-audio-controls.mjs,10,role,unknown,reviewable,,status
+candidate:app/reader-audio-controls.mjs:10:181,js-attribute,app/reader-audio-controls.mjs,10,aria-live,unknown,reviewable,,polite
 candidate:app/reader-audio-metadata.mjs:32:17,js-cjk-literal,app/reader-audio-metadata.mjs,32,,unknown,reviewable,,温暖
 candidate:app/reader-audio-metadata.mjs:32:34,js-cjk-literal,app/reader-audio-metadata.mjs,32,,unknown,reviewable,,平静地读，适合长一些的段落
 candidate:app/reader-audio-metadata.mjs:33:16,js-cjk-literal,app/reader-audio-metadata.mjs,33,,unknown,reviewable,,清晰
@@ -5584,16 +5589,16 @@ candidate:app/reader-audio-metadata.mjs:34:14,js-cjk-literal,app/reader-audio-me
 candidate:app/reader-audio-metadata.mjs:34:31,js-cjk-literal,app/reader-audio-metadata.mjs,34,,unknown,reviewable,,语气轻松，适合对话
 candidate:app/reader-audio-metadata.mjs:35:14,js-cjk-literal,app/reader-audio-metadata.mjs,35,,unknown,reviewable,,沉稳
 candidate:app/reader-audio-metadata.mjs:35:31,js-cjk-literal,app/reader-audio-metadata.mjs,35,,unknown,reviewable,,声音坚定，节奏从容
-candidate:app/reader-audio.js:43:107,js-attribute,app/reader-audio.js,43,aria-labelledby,unknown,protected,identifier,audio-dialog-title
-candidate:app/reader-audio.js:43:146,js-dom-literal,app/reader-audio.js,43,innerHTML,unknown,protected,quotation,"<header class=""audio-dialog-header""><h2 id=""audio-dialog-title""></h2><button type=""button"" aria-label=""Close listening panel"">Close</button></header><div class=""audio-dialog-body""></div>"
-candidate:app/reader-audio.js:44:143,js-dom-literal,app/reader-audio.js,44,innerHTML,unknown,protected,quotation,"<div class=""audio-player-main""><button class=""audio-play"" id=""audio-toggle"" aria-label=""Play"">▶</button><button class=""audio-playing-label"" id=""audio-expand"" aria-expanded=""false"" aria-controls=""audio-details""><strong id=""audio-now-title"">Listen to this passage</strong><small id=""audio-now-meta""></small></button><button class=""audio-player-icon audio-previous"" id=""audio-previous"" aria-label=""Previous clip"">‹</button><button class=""audio-player-icon audio-next"" id=""audio-next"" aria-label=""Next clip"">›</button><button class=""audio-player-icon"" id=""audio-close"" aria-label=""Stop and close audio"">×</button></div><div class=""audio-player-line""><input id=""audio-seek"" type=""range"" value=""0"" min=""0"" max=""100"" step=""0.1"" aria-label=""Clip progress""><span class=""audio-clock"" id=""audio-clock"">0:00 / 0:00</span></div><div class=""audio-player-details"" id=""audio-details"" hidden><button id=""audio-sound-settings"">Voice</button><select id=""audio-speed"" aria-label=""Playback speed""><option value=""0.75"">0.75×</option><option value=""1"">1×</option><option value=""1.25"">1.25×</option><option value=""1.5"">1.5×</option></select><button id=""audio-continue"" hidden>Prepare next part</button><button id=""audio-source"">View source</button><button id=""audio-ask"">Ask about this</button><button id=""audio-guide-retry"" hidden>Reload</button><button id=""audio-download"">Download clip</button><button id=""audio-script"" hidden>View script</button><button id=""audio-return-follow"" class=""audio-follow"" hidden>Return to spoken passage</button></div><p id=""audio-player-status"" class=""audio-player-status"" role=""status"" aria-live=""polite""></p>"
-candidate:app/reader-audio.js:77:181,js-attribute,app/reader-audio.js,77,role,unknown,reviewable,,status
-candidate:app/reader-audio.js:77:218,js-attribute,app/reader-audio.js,77,aria-live,unknown,reviewable,,polite
-candidate:app/reader-audio.js:89:95,js-attribute,app/reader-audio.js,89,aria-current,unknown,reviewable,,true
-candidate:app/reader-audio.js:128:88,js-attribute,app/reader-audio.js,128,aria-busy,unknown,reviewable,,true
-candidate:app/reader-audio.js:129:681,js-attribute,app/reader-audio.js,129,aria-busy,unknown,reviewable,,false
-candidate:app/reader-audio.js:185:225,js-attribute,app/reader-audio.js,185,aria-hidden,unknown,reviewable,,true
-candidate:app/reader-audio.js:310:285,js-cjk-literal,app/reader-audio.js,310,,unknown,reviewable,,读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。
+candidate:app/reader-audio.js:44:107,js-attribute,app/reader-audio.js,44,aria-labelledby,unknown,protected,identifier,audio-dialog-title
+candidate:app/reader-audio.js:44:146,js-dom-literal,app/reader-audio.js,44,innerHTML,unknown,protected,quotation,"<header class=""audio-dialog-header""><h2 id=""audio-dialog-title""></h2><button type=""button"" aria-label=""Close listening panel"">Close</button></header><div class=""audio-dialog-body""></div>"
+candidate:app/reader-audio.js:45:143,js-dom-literal,app/reader-audio.js,45,innerHTML,unknown,protected,quotation,"<div class=""audio-player-main""><button class=""audio-play"" id=""audio-toggle"" aria-label=""Play"">▶</button><button class=""audio-playing-label"" id=""audio-expand"" aria-expanded=""false"" aria-controls=""audio-details""><strong id=""audio-now-title"">Listen to this passage</strong><small id=""audio-now-meta""></small></button><button class=""audio-player-icon audio-previous"" id=""audio-previous"" aria-label=""Previous clip"">‹</button><button class=""audio-player-icon audio-next"" id=""audio-next"" aria-label=""Next clip"">›</button><button class=""audio-player-icon"" id=""audio-close"" aria-label=""Stop and close audio"">×</button></div><div class=""audio-player-line""><input id=""audio-seek"" type=""range"" value=""0"" min=""0"" max=""100"" step=""0.1"" aria-label=""Clip progress""><span class=""audio-clock"" id=""audio-clock"">0:00 / 0:00</span></div><div class=""audio-player-details"" id=""audio-details"" hidden><button id=""audio-sound-settings"">Voice</button><select id=""audio-speed"" aria-label=""Playback speed""><option value=""0.75"">0.75×</option><option value=""1"">1×</option><option value=""1.25"">1.25×</option><option value=""1.5"">1.5×</option></select><button id=""audio-continue"" hidden>Prepare next part</button><button id=""audio-source"">View source</button><button id=""audio-ask"">Ask about this</button><button id=""audio-guide-retry"" hidden>Reload</button><button id=""audio-download"">Download clip</button><button id=""audio-script"" hidden>View script</button><button id=""audio-return-follow"" class=""audio-follow"" hidden>Return to spoken passage</button></div><p id=""audio-player-status"" class=""audio-player-status"" role=""status"" aria-live=""polite""></p>"
+candidate:app/reader-audio.js:78:181,js-attribute,app/reader-audio.js,78,role,unknown,reviewable,,status
+candidate:app/reader-audio.js:78:218,js-attribute,app/reader-audio.js,78,aria-live,unknown,reviewable,,polite
+candidate:app/reader-audio.js:90:95,js-attribute,app/reader-audio.js,90,aria-current,unknown,reviewable,,true
+candidate:app/reader-audio.js:131:141,js-attribute,app/reader-audio.js,131,aria-busy,unknown,reviewable,,true
+candidate:app/reader-audio.js:132:681,js-attribute,app/reader-audio.js,132,aria-busy,unknown,reviewable,,false
+candidate:app/reader-audio.js:190:225,js-attribute,app/reader-audio.js,190,aria-hidden,unknown,reviewable,,true
+candidate:app/reader-audio.js:320:285,js-cjk-literal,app/reader-audio.js,320,,unknown,reviewable,,读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。
 candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-actions.mjs,60,aria-describedby,unknown,protected,identifier,book-intro-scope
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title

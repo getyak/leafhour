@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "width": 1440,
+      "silentRestore": true,
+      "sharedSurface": true,
+      "selectableQuote": true,
+      "sourcePreservesOutput": true,
+      "chatDraftPreserved": true,
+      "immersivePause": true,
+      "calls": 5
+    },
+    {
+      "width": 390,
+      "silentRestore": true,
+      "sharedSurface": true,
+      "selectableQuote": true,
+      "sourcePreservesOutput": true,
+      "chatDraftPreserved": true,
+      "immersivePause": true,
+      "calls": 5
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "Synthetic silent WAV; no provider synthesis or real audio quality acceptance.",
+    "Chromium desktop and emulated mobile; no physical iPhone or Safari."
+  ]
+}

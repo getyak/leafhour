@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "843dacdd2b80ad50b6e6e761cc6bf04a91ba6e7a",
+  "contextSha256": "de6157dcc7dc9d899d00037b6d81c5ad93867dfb77d3fc44157de68875abce50",
+  "context": {
+    "sourceFiles": [
+      {
+        "file": "app/index.html",
+        "sha256": "a5e670ac2ad94dab96ce01a79290dc2f5b8cfa0595390efb54791ec16c72c6e9"
+      },
+      {
+        "file": "app/reader-audio-bootstrap.mjs",
+        "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
+      },
+      {
+        "file": "app/reader-audio.js",
+        "sha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+      },
+      {
+        "file": "app/reader-dock.mjs",
+        "sha256": "92d15a94d388417661abf19dfbd6266b436c95c4b87bae1c0eba393e038bc063"
+      },
+      {
+        "file": "app/ui-catalogs/en.mjs",
+        "sha256": "17805b60e3631219c7fbf9c6a677e908a94ce2eee98180706dc8c17e56030a7f"
+      },
+      {
+        "file": "app/ui-catalogs/ja.mjs",
+        "sha256": "fdb1cf8fd21b3a55906aa436d3ee38205534f6fddced55fc11b66f7931b8b31d"
+      },
+      {
+        "file": "app/ui-catalogs/zh-Hans.mjs",
+        "sha256": "54ccf4d6eba4b37395e601b67ce66872376b2e700b05a56490e853cd685efeac"
+      },
+      {
+        "file": "app/ui-catalogs/zh-Hant.mjs",
+        "sha256": "0bd1fd5753bcdea60b95a0230572ba80eae564da402955c3503de30f2e38c828"
+      },
+      {
+        "file": "server/portal.mjs",
+        "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+      },
+      {
+        "file": "server/server.mjs",
+        "sha256": "3e376ea68919c9b88235a9688d6955637f2dd5df671debfc9c2f7546ec459555"
+      }
+    ],
+    "consumers": {
+      "close": [
+        {
+          "file": "app/account-privacy.mjs",
+          "line": 6,
+          "column": 644
+        },
+        {
+          "file": "app/auth-dialog.mjs",
+          "line": 111,
+          "column": 17
+        },
+        {
+          "file": "app/command-palette.mjs",
+          "line": 143,
+          "column": 27
+        },
+        {
+          "file": "app/gift-compose.mjs",
+          "line": 15,
+          "column": 27
+        },
+        {
+          "file": "app/home-navigation.mjs",
+          "line": 266,
+          "column": 27
+        },
+        {
+          "file": "app/home-navigation.mjs",
+          "line": 304,
+          "column": 34
+        },
+        {
+          "file": "app/home-public.mjs",
+          "line": 10,
+          "column": 24
+        },
+        {
+          "file": "app/interaction-craft.mjs",
+          "line": 50,
+          "column": 29
+        },
+        {
+          "file": "app/library-book-actions.mjs",
+          "line": 38,
+          "column": 78
+        },
+        {
+          "file": "app/library-book-actions.mjs",
+          "line": 88,
+          "column": 27
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 277,
+          "column": 112
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 364,
+          "column": 112
+        },
+        {
+          "file": "app/library-notebook.mjs",
+          "line": 97,
+          "column": 27
+        },
+        {
+          "file": "app/library-shell.mjs",
+          "line": 135,
+          "column": 31
+        },
+        {
+          "file": "app/library-shell.mjs",
+          "line": 137,
+          "column": 29
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 91,
+          "column": 17
+        },
+        {
+          "file": "app/people.mjs",
+          "line": 27,
+          "column": 25
+        },
+        {
+          "file": "app/people.mjs",
+          "line": 32,
+          "column": 278
+        },
+        {
+          "file": "app/portal.js",
+          "line": 163,
+          "column": 35
+        },
+        {
+          "file": "app/portal.js",
+          "line": 373,
+          "column": 37
+        },
+        {
+          "file": "app/pricing-checkout.mjs",
+          "line": 59,
+          "column": 60
+        },
+        {
+          "file": "app/reader-account.mjs",
+          "line": 30,
+          "column": 57
+        },
+        {
+          "file": "app/reader-annotations.mjs",
+          "line": 32,
+          "column": 21
+        },
+        {
+          "file": "app/reader-annotations.mjs",
+          "line": 32,
+          "column": 145
+        },
+        {
+          "file": "app/reader-atmosphere.js",
+          "line": 153,
+          "column": 15
+        },
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "line": 25,
+          "column": 126
+        },
+        {
+          "file": "app/reader-audio.js",
+          "line": 43,
+          "column": 505
+        },
+        {
+          "file": "app/reader-audio.js",
+          "line": 45,
+          "column": 38
+        },
+        {
+          "file": "app/reader-book-actions.mjs",
+          "line": 122,
+          "column": 32
+        },
+        {
+          "file": "app/reader-book-actions.mjs",
+          "line": 139,
+          "column": 29
+        },
+        {
+          "file": "app/reader-companion.mjs",
+          "line": 139,
+          "column": 143
+        },
+        {
+          "file": "app/reader-login.mjs",
+          "line": 33,
+          "column": 213
+        },
+        {
+          "file": "app/reader-login.mjs",
+          "line": 34,
+          "column": 141
+        },
+        {
+          "file": "app/reader-navigation.mjs",
+          "line": 155,
+          "column": 29
+        },
+        {
+          "file": "app/reader-navigation.mjs",
+          "line": 162,
+          "column": 270
+        },
+        {
+          "file": "app/reader-selection-original.mjs",
+          "line": 14,
+          "column": 16
+        },
+        {
+          "file": "app/reader.js",
+          "line": 700,
+          "column": 121
+        },
+        {
+          "file": "app/reading-dashboard.mjs",
+          "line": 70,
+          "column": 269
+        },
+        {
+          "file": "app/reading-dashboard.mjs",
+          "line": 85,
+          "column": 141
+        },
+        {
+          "file": "app/reading-manual-ui.mjs",
+          "line": 35,
+          "column": 144
+        },
+        {
+          "file": "app/reading-manual-ui.mjs",
+          "line": 64,
+          "column": 68
+        },
+        {
+          "file": "app/reading-session.js",
+          "line": 175,
+          "column": 27
+        },
+        {
+          "file": "app/settings-controls.mjs",
+          "line": 202,
+          "column": 27
+        },
+        {
+          "file": "app/share.js",
+          "line": 101,
+          "column": 25
+        },
+        {
+          "file": "app/site-appearance.mjs",
+          "line": 113,
+          "column": 32
+        },
+        {
+          "file": "app/translation-first-use.mjs",
+          "line": 52,
+          "column": 29
+        },
+        {
+          "file": "server/doubao-transcription.mjs",
+          "line": 50,
+          "column": 14
+        },
+        {
+          "file": "server/mcp-http.mjs",
+          "line": 111,
+          "column": 66
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 32,
+          "column": 163
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 51,
+          "column": 130
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 186,
+          "column": 16
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 194,
+          "column": 24
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 613,
+          "column": 110
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 614,
+          "column": 317
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 699,
+          "column": 114
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 700,
+          "column": 224
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 767,
+          "column": 110
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 769,
+          "column": 290
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 813,
+          "column": 112
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 815,
+          "column": 36
+        }
+      ],
+      "export": [
+        {
+          "file": "app/library-book-actions.mjs",
+          "line": 83,
+          "column": 48
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 85,
+          "column": 61
+        },
+        {
+          "file": "app/people.mjs",
+          "line": 54,
+          "column": 863
+        },
+        {
+          "file": "app/reader-audio.js",
+          "line": 313,
+          "column": 255
+        },
+        {
+          "file": "app/reading-workspace.mjs",
+          "line": 67,
+          "column": 73
+        },
+        {
+          "file": "app/reading-workspace.mjs",
+          "line": 67,
+          "column": 90
+        },
+        {
+          "file": "server/audio-routes.mjs",
+          "line": 13,
+          "column": 15
+        },
+        {
+          "file": "server/people-routes.mjs",
+          "line": 30,
+          "column": 72
+        },
+        {
+          "file": "server/people-routes.mjs",
+          "line": 37,
+          "column": 20
+        },
+        {
+          "file": "server/server.mjs",
+          "line": 169,
+          "column": 131
+        }
+      ],
+      "audioBootstrap.metadataFailed": [
+        {
+          "file": "app/reader-audio-bootstrap.mjs",
+          "line": 101,
+          "column": 63
+        },
+        {
+          "file": "app/reader-audio.js",
+          "line": 308,
+          "column": 184
+        }
+      ]
+    },
+    "reopenedPairs": []
+  }
+}

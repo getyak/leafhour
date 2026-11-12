@@ -4,6 +4,8 @@
 
 [打开交互样机](prototype.html) · [三种界面设计板](board.png) · [设计板页面](board.html) · [验证记录](review.md)
 
+Implementation evidence: [Web reader controls](../../verification/2026-11-12-reader-controls/README.md).
+
 我会把阅读工具与听书合成一个控制区。平时保留设置、听书、沉浸、AI 四个入口。存在续听会话时，增加一行小播放器。点开后才出现本段进度、跳段和声音设置。书页继续占据主要空间。
 
 这是原创设计方案，不代表 CrommaCode 作者的意见。样机采用公版《爱丽丝梦游仙境》，时间与播放状态均为示例。它不接入账号或模型，也不使用麦克风和声音输出。正式应用源码未修改。
