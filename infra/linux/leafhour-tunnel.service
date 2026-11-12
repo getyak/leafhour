@@ -1,0 +1,23 @@
+[Unit]
+Description=Leafhour Singapore production tunnel
+After=network-online.target leafhour-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=leafhour-tunnel
+Group=leafhour-tunnel
+ExecStart=/opt/leafhour/runtime/cloudflared-2026.11.0 --no-autoupdate tunnel --config /etc/leafhour-tunnel/config.yml run
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

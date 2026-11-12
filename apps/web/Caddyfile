@@ -9,9 +9,16 @@ http://:{$LEAFHOUR_WEB_PORT:18330} {
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy same-origin
 	route {
+		@wwwRead {
+			host www.leafhour.com
+			method GET HEAD
+		}
+		redir @wwwRead https://leafhour.com{uri} 302
+		@www host www.leafhour.com
+		respond @www 403
 		@private path /internal /internal/* /.env* /.git/* /local/* /node_modules/* /server/* /harness/* /packages/* /config/* /secrets/*
 		respond @private 404
-		@dynamic path / /library /read /_ui/* /api/* /mcp /mcp/* /.well-known/* /oauth/* /healthz /version /gift /gift/* /gift-preview
+		@dynamic path / /library /read /_ui/* /api/* /mcp /mcp/* /.well-known/* /oauth/* /healthz /version /gift /gift/* /gift-preview /people /people/* /p/* /billing /admin/billing
 		reverse_proxy @dynamic {$LEAFHOUR_API_UPSTREAM:127.0.0.1:18331}
 		@html path *.html /en /zh-hans /zh-hant /ja
 		header @html Cache-Control "no-cache"

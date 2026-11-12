@@ -1,0 +1,57 @@
+# Branch consolidation and Singapore deployment
+
+Date: 2026-11-12. This record distinguishes source delivery, host preparation, public cutover and client acceptance. Production evidence is appended only after each action is observed.
+
+## Source audit
+
+The clean primary checkout was fast-forwarded to `1fbb14ca2ab311cf73d6b9e6139ad1e63d188cca`. At that inspection, its HEAD matched `origin/main`; all 414 PR records were inspected and no PR was open. All 165 local branch references and all registered worktrees were inventoried before updating files. Fetch/prune removed remote references whose branches had already been deleted.
+
+Independent read-only review found no confirmed missing current implementation in the non-ancestor remote branches or the non-archived dirty worktrees:
+
+| Reference | Disposition |
+| --- | --- |
+| Book introduction / PR #108 | Delivered; keep newer account isolation and cancellation behavior on main |
+| Homepage example / PR #229 | Squash merged; main has newer language and source handling |
+| OCR evaluation / closed PR #211 | Superseded by #208; do not restore the old tool's duplicate-submission behavior |
+| Two GET-328 seven-once snapshots | All 12 changed files in the newer snapshot exactly match main; the other snapshot is older |
+| Deployment glob / closed PR #222 | Superseded by #221 |
+| Audio release baseline / closed PR #386 | Superseded by #385; do not revert current release metadata |
+| Duo reader / closed PR #273 | Explicitly retained, unmerged historical design; its chapter-wide automatic translation differs from today's bounded, explicitly enabled reading contract |
+
+Four dirty non-archived checkout groups contain previously delivered code or local QA settings. The listening checkout mostly reproduces merged #364; its remaining test difference removes stronger scrolling checks. Its local PosixSpawn scheme is a machine-specific runner setting. The GET-276 comparison implementation and fixtures already match main; later main adds additional release-classification checks. Both native continuity-test copies match main exactly. These checkouts were preserved, not overwritten or force-pushed.
+
+The local no-PR Pi histories were checked against corresponding merged PR heads. The portable GET-439 fixture matches main across all 33 changed paths; its linker fix is present in the current project. Private recovery ancestors, archived drafts and unique old reports remain local. No `ours` merge was used to manufacture ancestry or claim delivery of abandoned features.
+
+The repository currently reports **PRIVATE** through authenticated GitHub inspection, despite older project documents describing it as public. This migration does not change repository visibility. Deployment source is exported from the clean checked-out commit using the existing software allowlist, without Git history, private runtime data or local credentials.
+
+## Target and runtime choice
+
+The existing SSH reference was found on the owner's MacBook: the `smile-vps` alias uses its existing dedicated key. Operations use that SSH route without copying the private key. The host reports Debian 13, x86_64, four CPUs, about 5.8 GiB RAM and about 64 GiB available disk. Its public IP is independently reported in Singapore. The existing x-ui/xray listener on public 443 is preserved.
+
+The first migration retains the current production composition: `createPortal` with hosted authentication, domain storage and its existing background-task services. Web and API remain same-origin. The Mac's separate API/Agent trial does not implement all newer hosted voice paths and is not substituted for production in this migration. Supabase Auth, database, private originals and generated assets keep their existing identities and locations.
+
+A dedicated Linux user runs the hosted runtime on loopback; a separate user runs the loopback Caddy front door. A dedicated Cloudflare Tunnel reaches that front door without replacing the existing public 443 service. Existing production provider configuration is recovered into protected files outside the checkout; no credential values enter this record, the PR or the runtime artifact.
+
+## Local verification and review
+
+- Baseline CI-selection and iOS release-classification checks: 92 passed, zero failed.
+- Initial hosted-entry test failed because the new module did not yet exist. First implementation verification then encountered missing dependencies in the primary checkout; the task reused the existing target-compatible service dependency tree instead of installing another large Mac dependency tree.
+- Five hosted network/format/shutdown checks passed after implementation. Independent review identified a JSON-only response bug; the new CSS/MCP identity regression failed before the fix and passed afterward.
+- The next regression set reproduced missing candidate restrictions, retry hints and audio shutdown, plus the not-yet-added Linux-only iOS classification. After the fixes, 94 checks passed, zero failed/skipped. These use isolated data, loopback HTTP and an injected synthetic portal; they do not establish real-account or production acceptance.
+- The source classifier exempts only the exact Linux runtime entry and two service units from iOS binary publication. Neighboring unknown host inputs and mixed native changes remain release-relevant. The iOS archive/signing/upload graph does not consume these files.
+
+## Preparation status
+
+The official Node 22.23.3 Linux x64 archive was downloaded on the target and checked against its release SHA-256 list. Base tools were installed without restarting existing services. A dedicated tunnel identity was created in the verified Leafhour Cloudflare account; DNS has not yet been switched by this preparation record.
+
+An initial anonymous Git clone was rejected because the repository is private. A full-source streaming attempt was stopped in favor of the checked software export; incomplete transfer directories are not releases. The checked 1,708-file software export was subsequently transferred successfully. No application is installed from an incomplete directory.
+
+Linear's connector returned unavailable and its native app displayed a network error. No issue creation, status/label update or Done readback is claimed. Related existing publishing work: [GET-314](https://linear.app/getyak/issue/GET-314). The SSH access question was resolved autonomously through the existing MacBook reference.
+
+Public DNS/HTTPS cutover, actual hosted account/library verification, retained session behavior, provider calls, iOS backend reachability and physical TestFlight acceptance remain separate pending steps at this record's preparation point. No new iOS archive is required solely to preserve the existing `https://leafhour.com` backend origin.
+
+## Current CI budget block
+
+The latest main run [43180291797](https://github.com/getyak/leafhour/actions/runs/43180291797) and preceding main run 43147443280 failed before allocating a runner. GitHub check annotations explicitly state that an Actions budget prevents further use. The planning job has no executed steps and dependent checks are skipped. This is not a passing CI result or a source-test failure. The migration does not post replacement success checks or bypass this gate.
+
+The final affected local set passed 175 checks, with zero failures or skips. The Debian target independently completed dependency installation and module build, checksum-verified cloudflared 2026.11.0, validated the Caddy configuration and validated the three Leafhour systemd units. The systemd verifier also emitted an existing unrelated raft service warning; that service was not changed. Actual service startup, public cutover and device acceptance remain separate evidence.

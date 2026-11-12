@@ -1,0 +1,52 @@
+# Linux production host
+
+This entry runs the existing hosted production domain services in a long-lived Node process. It preserves Supabase Auth, database and private Storage; it does not import private books into the installation. The separate Mac API/Agent trial remains a different topology.
+
+The Singapore target is reached through the owner's existing `macbook` → `smile-vps` SSH references. Its login key stays on the MacBook. The host uses Debian 13/x86_64. Preserve its existing public 443 service; Leafhour uses a dedicated Cloudflare Tunnel to a loopback Caddy listener.
+
+| Component | Location / boundary |
+| --- | --- |
+| Immutable software releases | `/opt/leafhour/releases/<full-source-commit>` |
+| Active release pointer | `/opt/leafhour/current` |
+| Verified Node | `/opt/leafhour/runtime/node-v22.23.3-linux-x64` |
+| Hosted API and background tasks | `leafhour-hosted.service`, user `leafhour`, `127.0.0.1:18331` |
+| Public-file front door | `leafhour-web.service`, user `leafhour-web`, `127.0.0.1:18330` |
+| Dedicated tunnel | `leafhour-tunnel.service`, user `leafhour-tunnel`; no new inbound listener |
+| Production environment | `/etc/leafhour/production.env`, root-owned, group `leafhour`, mode `0640` |
+| Non-secret release identity / candidate mode | `/etc/leafhour/release.env` |
+| Private work/cache | `/var/lib/leafhour`, owned by the application user, mode `0700` |
+| Operator release state | `/opt/leafhour/state` (root only) |
+
+Web and tunnel users must not read application credentials. The application cannot write its executable, unit files, release identity, production environment or active-release pointer. The unit files suppress raw application output; inspect health/status and explicitly bounded diagnostics instead of turning on request/body/credential logging. No public path serves a source checkout or `/etc`/`/var/lib`.
+
+## Candidate and cutover
+
+Build on Linux x64 using the pinned Node runtime and `npm ci`; build modules from a checked, committed software export with `LEAFHOUR_SOURCE_COMMIT=<full-commit>`. The export's `release-source.json` and the module manifest must agree with the independently verified source commit. Verify source CI before activation. The Linux entry and service definitions are additional exact committed inputs; do not copy an arbitrary dirty checkout.
+
+Set `LEAFHOUR_CANDIDATE_READONLY=1` in the root-owned release environment before starting a candidate. Health returns `candidateReadOnly: true`. Only the finite SSR and session-identity routes are admitted; ingestion/audio status reads can resume tasks and are blocked. Do not infer execution pause from DNS alone. Verify the public-file build, MIME types, exact source identity and session identity through the loopback front door. Library and book reads can repair deferred import handoffs, so all those routes stay blocked until activation; verify actual library continuity after cutover. Use the existing canonical Host header, without weakening Origin checks.
+
+Before activation, record current DNS records, source, service status, outstanding work/uncertain receipts and a rollback release. Drain the old executor. Keep the previous automatic publisher disabled and preserve its database/witness; do not initialize a new copy, push `production` or submit a Vercel deployment as a shortcut. Update only the owned Web DNS records after the new runtime is ready. Preserve all mail and domain-verification records.
+
+Activation changes the root-owned release environment to `LEAFHOUR_CANDIDATE_READONLY=0` and starts the verified runtime. Domain task CAS/leases and provider uncertainty checks remain authoritative; a stopped process does not prove an external call was never submitted. Do not re-create or retry uncertain jobs during migration.
+
+## Updates and rollback
+
+The default production target after accepted cutover is this VPS, for both Web and iOS requests to `https://leafhour.com`. A backend-only change at that same origin does not require an iOS archive. Any actual native update still uses the repository's semantic version, independent build reservation and Apple receipt rules.
+
+For each subsequent update:
+
+1. Deliver the change through the usual PR/review/current-CI/merge gates. Freeze the full main commit and export only checked software plus exact Linux hosting inputs; build on the target architecture.
+2. Use one operator session and an exclusive `/opt/leafhour/state/publish.lock`. Inspect the durable deployment record before mutating services; unresolved `switching`/`failed` state requires reconciliation. Normal activations must be at least 3,600 seconds apart. This manual procedure does not enable another automatic publisher.
+3. Place and hash the complete new release before changing `current`; keep the previous complete release. Record the old/new source, CI proof, timestamps and `switching` phase before stopping the old runtime. Stop new work and drain/cancel using the existing domain contracts; retain uncertain dispatch receipts.
+4. Atomically replace the root-owned `current` symlink and matching release identity, restart only the Leafhour application and Web units, then read back loopback and external HTTPS source/health, login/library and affected capabilities. Record `active` only after actual verification. Do not clear user caches, sessions, drafts or private data.
+5. On failure, preserve the failed phase and evidence. Restore the previous compatible application pointer/identity and proxy/DNS route as appropriate; restart only owned units and verify actual results. Never revert the shared database or private objects as an application rollback.
+
+Useful read-only commands on the target:
+
+```sh
+systemctl status leafhour-hosted leafhour-web leafhour-tunnel --no-pager
+curl -fsS http://127.0.0.1:18331/healthz
+curl -fsS http://127.0.0.1:18330/version
+```
+
+Do not paste environment values, cookies, tunnel tokens or model-provider credentials into a ticket. Keep encrypted backup/recovery references outside source. The migration does not replace Supabase's backup policy or claim that a restore drill/physical-device test occurred merely because an HTTP probe passed.

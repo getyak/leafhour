@@ -19,6 +19,15 @@ const comparison=files=>({status:'ahead',base_commit:{sha:baseSha},merge_base_co
 const metadata=async path=>({type:'file',path,sha:pairs.find(p=>p[0]===path)?.[1]??otherSha});
 const classify=(files,options={})=>classifyIOSReleaseChanges({comparison:comparison(files),baseSha,headSha,readBaseFile:metadata,...options});
 
+test('reviewed Linux hosting inputs do not rebuild the iOS binary or exempt neighboring code',async()=>{
+ for(const host of ['apps/hosted/server.mjs','apps/web/Caddyfile','infra/linux/leafhour-hosted.service','infra/linux/leafhour-web.service','infra/linux/leafhour-tunnel.service']){
+  assert.equal((await classify([file(host)])).releaseRelevant,false);
+  assert.equal((await classify([file(host),file('apps/ios/Leafhour/ReaderScreen.swift')])).releaseRelevant,true);
+ }
+ assert.equal((await classify([file('infra/linux/future-build.sh')])).releaseRelevant,true);
+ assert.equal((await classify([file('apps/hosted/future-archive.mjs')])).releaseRelevant,true);
+});
+
 test('the exact reviewed shared blobs and standalone test/QA changes need no binary',async()=>{
   const files=[];
   for(const [path,,expected] of pairs){
