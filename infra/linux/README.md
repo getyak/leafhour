@@ -46,7 +46,7 @@ Useful read-only commands on the target:
 ```sh
 systemctl status leafhour-hosted leafhour-web leafhour-tunnel --no-pager
 curl -fsS http://127.0.0.1:18331/healthz
-curl -fsS http://127.0.0.1:18330/version
+curl -fsS -H 'Host: leafhour.com' http://127.0.0.1:18330/version
 ```
 
 Do not paste environment values, cookies, tunnel tokens or model-provider credentials into a ticket. Keep encrypted backup/recovery references outside source. The migration does not replace Supabase's backup policy or claim that a restore drill/physical-device test occurred merely because an HTTP probe passed.

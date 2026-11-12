@@ -15,7 +15,7 @@ concurrency:
 jobs:
   changes:
     name: Plan CI and check workflow contracts
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, leafhour-ci-linux]
     timeout-minutes: 5
     outputs:
       web: ${{ steps.plan.outputs.web }}
@@ -42,7 +42,7 @@ jobs:
   catalog-sources:
     needs: changes
     if: needs.changes.outputs.catalog == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, leafhour-ci-linux]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, leafhour-ci-linux]
     timeout-minutes: 15
     env:
       LEAFHOUR_VALE_BIN: ${{ github.workspace }}/.copy-tools/vale
@@ -148,9 +148,9 @@ jobs:
     defaults:
       run:
         shell: bash
-    # Explicit Intel pool avoids the documented arm64 capacity abandonment.
-    # Match the Simulator host architecture so the test step reuses this build.
-    runs-on: macos-15-intel
+    # A disposable macOS VM owns its simulator and never mounts host credentials.
+    # Match its architecture so build and tests reuse the same output.
+    runs-on: [self-hosted, leafhour-ci-macos]
     # Keep the existing bound; build and tests share one architecture.
     timeout-minutes: 45
     steps:
@@ -202,7 +202,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ios_release == 'true'
     name: Validate dormant TestFlight automation
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, leafhour-ci-linux]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -218,7 +218,7 @@ jobs:
     name: CI gate
     if: always()
     needs: [changes, catalog-sources, test, native-ios, ios-release-contracts]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, leafhour-ci-linux]
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,37 @@
+[Unit]
+Description=Leafhour CI private network with user-mode egress
+After=network-online.target leafhour-ci-network-prepare.service
+Wants=network-online.target
+Requires=leafhour-ci-network-prepare.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/leafhour-ci/bin/linux-network-start.py
+ExecStartPost=/usr/bin/bash -c 'for ((i=0;i<50;i++)); do /usr/sbin/ip -n leafhour-ci route get 1.1.1.1 >/dev/null 2>&1 && exit 0; sleep 0.1; done; exit 1'
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=5s
+KillMode=control-group
+SendSIGKILL=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_NET_ADMIN CAP_SETUID CAP_SETGID
+RootDirectory=/var/lib/leafhour-ci-root/sandbox
+MountAPIVFS=yes
+PrivatePIDs=yes
+ProtectHome=yes
+ProtectSystem=strict
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,mode=1777,size=16M
+TemporaryFileSystem=/var/tmp:rw,nosuid,nodev,mode=1777,size=4M
+ReadWritePaths=/tmp /var/tmp
+BindReadOnlyPaths=/usr /opt/leafhour-ci /etc/passwd /etc/group /etc/alternatives
+BindReadOnlyPaths=/run/netns/leafhour-ci
+BindPaths=/dev/net/tun
+InaccessiblePaths=-/usr/local
+TasksMax=16
+MemoryMax=128M
+CPUQuota=50%
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

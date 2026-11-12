@@ -1,0 +1,12 @@
+[Unit]
+Description=Create only the dedicated Leafhour CI network namespace
+Before=leafhour-ci-network.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/leafhour-ci/bin/linux-network-prepare.sh
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_NET_ADMIN
+MemoryMax=32M
+TasksMax=8
