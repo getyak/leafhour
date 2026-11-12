@@ -66,7 +66,7 @@ body:has(#reader-conversation + .library-chat-launcher) .reading-tools-panel{rig
 .library-chat-table table{width:100%;border-collapse:collapse;font:.9em/1.7 var(--chat-font);text-align:left}
 .library-chat-table th,.library-chat-table td{min-width:90px;padding:7px 9px;border:1px solid var(--chat-line);vertical-align:top}
 .library-chat-table th{font-weight:600}
-.library-chat-activity-details,.library-chat-evidence,.library-chat-evidence-warning{margin:10px 0 0;font:12px/1.8 var(--chat-font);color:var(--chat-muted)}
+.library-chat-activity-details,.library-chat-evidence{margin:10px 0 0;font:12px/1.8 var(--chat-font);color:var(--chat-muted)}
 .library-chat-activity-details summary{cursor:pointer}
 .library-chat-activity-details p{margin:3px 0}
 .library-chat-receipt{margin:10px 0}

@@ -166,7 +166,7 @@ export default Object.freeze({
   "chat.quote.receiptMismatch": "回覆與目前請求不一致，問題與引用皆已保留。",
 
   "reader.dock.settings": "閱讀設定",
-  "chat.entry": "旁註",
+  "chat.entry": "AI",
   "chat.resize": "調整 AI 工作區寬度",
 
   "audio.voice.Sulafat.label": "溫暖",
@@ -326,8 +326,8 @@ export default Object.freeze({
   "cs.interrupted": "連接中斷，正在確認這次提問的進度。請先確認結果，避免重複提問。",
   "cs.noAnswer": "這次沒有得到回答，問題已保留。",
   "cs.stopUncertain": "還不能確認是否已停止。請先查看進度，再決定是否重試。",
-  "open": "打開頁邊旁註",
-  "close": "收起閱讀對話",
+  "open": "打開 AI",
+  "close": "收起 AI",
   "currentPosition": "當前閱讀位置",
   "moreActions": "更多對話操作",
   "title": "和這本書的對話",
@@ -436,7 +436,7 @@ export default Object.freeze({
   "prefs.skipFailed": "暫不設置尚未記錄。",
   "prefs.conflictReload": "閱讀習慣已在另一處更新，請刷新後再試。",
   "bk": "這本書",
-  "dg": "旁註",
+  "dg": "AI",
   "rd": "正在讀",
   "rel": "重新載入",
   "scope.allowed": "允許查閱",
@@ -2310,7 +2310,7 @@ export default Object.freeze({
   "chat.receipt.more":"還有後續內容",
   "chat.receipt.partialFailure":"部分失敗",
   "chat.receipt.stopped":"已中斷",
-  "chat.evidence.incomplete":"部分查找失敗，回答可能不完整。",
+
   "audio.options": "更多聆聽方式",
   "translation.firstUse.title": "翻譯這一段？",
   "translation.firstUse.body": "翻譯會把這一段和前後各一段（如有）傳給 AI，不會附上你的筆記。",
@@ -2550,4 +2550,7 @@ export default Object.freeze({
   "share.copyLink":"複製試讀連結",
   "share.scanRead":"掃碼從這裡讀 · 公版原文",
   "share.linkCopied":"已複製試讀連結。",
+  "reader.immersion.short":"沉浸",
+  "reader.immersion.enter":"沉浸閱讀",
+  "reader.immersion.exit":"退出沉浸",
 });

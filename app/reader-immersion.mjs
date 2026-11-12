@@ -11,6 +11,7 @@ export function mountReaderImmersion({document,announce=()=>{},beforeLayout=()=>
   const header=document.getElementById('reading-header'),headerScreen=document.getElementById('enter-focus'),setting=document.getElementById('immersive-reading'),exit=document.getElementById('reader-exit-fullscreen');
   const supported=typeof document.documentElement.requestFullscreen==='function'&&document.fullscreenEnabled!==false;
   let focused=true,toolsOpen=false,pending=false,disposed=false,composing=false;
+  let reading=null;
   let cancelToolFocus=()=>{};
   const listeners=[];
   const listen=(target,name,fn,options)=>{const owned=event=>{if(!disposed)fn(event);};target.addEventListener(name,owned,options);listeners.push(()=>target.removeEventListener(name,owned,options));};
@@ -32,10 +33,10 @@ export function mountReaderImmersion({document,announce=()=>{},beforeLayout=()=>
   const offLocale=onUiLocaleChange(updateLabels);
   function sync(){
     if(disposed)return;
-    const full=!!document.fullscreenElement,hidden=focused&&!toolsOpen;
+    const full=!!document.fullscreenElement,hidden=reading?.isReading()||focused&&!toolsOpen;
     document.body.classList.toggle('is-focused',focused);document.body.dataset.readingTools=toolsOpen?'open':'closed';document.body.dataset.fullscreen=String(full);
     header.inert=hidden;header.setAttribute('aria-hidden',String(hidden));
-    headerScreen.hidden=!supported&&!full;if(exit){const hidden=!full||toolsOpen,restore=exit===document.activeElement&&hidden;exit.hidden=hidden;if(restore)restoreToolFocus();}setting.checked=focused;
+    headerScreen.hidden=!supported&&!full;if(exit){const hidden=!reading?.isReading()&&(!full||toolsOpen),restore=exit===document.activeElement&&hidden;exit.hidden=hidden;if(restore)restoreToolFocus();}setting.checked=focused;
     headerScreen.setAttribute('aria-pressed',String(full));updateLabels();
   }
   // GET-184 coordinator ownership: every close request routes through the one
@@ -46,12 +47,12 @@ export function mountReaderImmersion({document,announce=()=>{},beforeLayout=()=>
     const anchor=beforeLayout();requestToolsClose();focused=!!value;sync();afterLayout(anchor);
     document.dispatchEvent(new CustomEvent('reader:focus',{detail:{focused}}));
   }
-  function showTools({focus=true}={}){if(disposed||toolsOpen)return false;const wakeEdge=document.activeElement===document.getElementById('reader-top-edge');toolsOpen=true;sync();onToolsLayout();if(focus)cancelToolFocus=handoffReadingToolFocus({document,target:()=>header.querySelector('a[href],button:not([disabled]):not([hidden])'),blocked:()=>overlayOpen(document),current:()=>!disposed&&toolsOpen&&!header.inert,allowHiddenOpener:wakeEdge});return true;}
+  function showTools({focus=true}={}){if(disposed||toolsOpen)return false;if(reading?.isReading())void reading.exitReading();const wakeEdge=document.activeElement===document.getElementById('reader-top-edge');toolsOpen=true;sync();onToolsLayout();if(focus)cancelToolFocus=handoffReadingToolFocus({document,target:()=>header.querySelector('a[href],button:not([disabled]):not([hidden])'),blocked:()=>overlayOpen(document),current:()=>!disposed&&toolsOpen&&!header.inert,allowHiddenOpener:wakeEdge});return true;}
   function closeTools({restoreFocus=false}={}){cancelToolFocus();if(disposed||!toolsOpen)return false;toolsOpen=false;sync();onToolsLayout();if(restoreFocus)restoreToolFocus();return true;}
   function toggleTools(options){return toolsOpen?closeTools():showTools(options);}
   async function changeFullscreen(enter){
     if(disposed||pending||!enter&&!document.fullscreenElement)return false;
-    const anchor=beforeLayout(),restoreFocus=visible(document.activeElement)&&(document.activeElement===headerScreen||header?.contains(document.activeElement));requestToolsClose();pending=true;focused=true;sync();
+    const layoutCurrent=reading?.captureLayout(),anchor=beforeLayout(),restoreFocus=visible(document.activeElement)&&(document.activeElement===headerScreen||header?.contains(document.activeElement));requestToolsClose();pending=true;focused=true;sync();
     let failed=false;
     try{
       if(!enter)await document.exitFullscreen();
@@ -61,21 +62,21 @@ export function mountReaderImmersion({document,announce=()=>{},beforeLayout=()=>
     }catch{failed=!!document.fullscreenElement!==enter;if(failed&&!disposed)announce(t('reader.fullscreen.unavailable'));return !disposed&&!failed;}
     // GET-184: a fullscreen failure always lands on the visible pill, never a
     // removed floating control.
-    finally{pending=false;if(!disposed){sync();afterLayout(anchor);if(failed||restoreFocus)restoreToolFocus();}}
+    finally{pending=false;if(!disposed){sync();afterLayout(!layoutCurrent||layoutCurrent()?anchor:null);if(failed||restoreFocus)restoreToolFocus();}}
   }
   const toggleFullscreen=()=>changeFullscreen(!document.fullscreenElement),exitFullscreen=()=>changeFullscreen(false);
   // Called by the existing reader key owner AFTER its overlays have had Escape.
   // Browser close requests may exit without delivering a key to the page.
   function handleKeydown(event){
     if(disposed||composing||event.defaultPrevented||event.isComposing||event.keyCode===229||event.repeat||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,[contenteditable]'))return false;
-    if(event.key==='Escape')return exitFullscreen();
-    if(event.key?.toLowerCase()==='f'){event.preventDefault();return toggleFullscreen();}
+    if(event.key==='Escape')return reading?.isReading()?reading.exitReading():exitFullscreen();
+    if(event.key?.toLowerCase()==='f'){event.preventDefault();return reading?.isReading()?reading.exitReading():toggleFullscreen();}
     return false;
   }
   listen(document,'compositionstart',()=>composing=true);
   listen(document,'compositionend',()=>composing=false);
   listen(headerScreen,'click',toggleFullscreen);
-  if(exit)listen(exit,'click',exitFullscreen);
+  if(exit)listen(exit,'click',()=>reading?.isReading()?reading.exitReading():exitFullscreen());
   listen(setting,'change',()=>setFocused(setting.checked));
   listen(document,'fullscreenchange',()=>{if(document.body.dataset.fullscreen!==String(!!document.fullscreenElement))requestToolsClose();sync();afterLayout(null);});
   listen(document,'fullscreenerror',sync);
@@ -92,5 +93,5 @@ export function mountReaderImmersion({document,announce=()=>{},beforeLayout=()=>
     // released touch gesture receives that exception; cancellation/move still win.
     if(event.detail===0||previous&&!previous.inside&&!previous.cancelled&&(event.pointerId===undefined||previous.id===event.pointerId||previous.touchEnd&&event.pointerType==='mouse'))requestToolsClose(event.target);
   },true);
-  sync();return {setFocused,toggleTools,showTools,closeTools,toggleFullscreen,exitFullscreen,handleKeydown,restoreToolFocus,unmount(){if(disposed)return;disposed=true;cancelToolFocus();offLocale();for(const release of listeners)release();listeners.length=0;}};
+  sync();return {setFocused,toggleTools,showTools,closeTools,toggleFullscreen,exitFullscreen,captureAnchor:beforeLayout,restoreAnchor:afterLayout,setReadingOwner:owner=>{reading=owner;sync();},isReading:()=>!!reading?.isReading(),handleKeydown,restoreToolFocus,unmount(){if(disposed)return;disposed=true;cancelToolFocus();offLocale();for(const release of listeners)release();listeners.length=0;}};
 }

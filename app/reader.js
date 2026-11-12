@@ -103,7 +103,7 @@ const pagination=mountReaderPagination({document,isBlocked:target=>readerInterac
 const settingsUI=mountReaderSettings({document});
 syncLocaleChoice=()=>settingsUI.choices['reader-ui-choice']?.sync();
 let readerToolsHandle=null;
-const immersion=mountReaderImmersion({document,announce,beforeLayout:()=>anchor(),afterLayout:a=>{restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();dispatchReaderEvent('reader:layout');},onToolsLayout:()=>{if(!$('paragraph-tools').hidden)positionTools();},focusReturn:()=>readerToolsHandle?.toolFocusTarget,onToolsCloseRequest:target=>readerToolsHandle?.closeRequest?.(target)});
+const immersion=mountReaderImmersion({document,announce,beforeLayout:anchor,afterLayout:a=>{restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();dispatchReaderEvent('reader:layout');},onToolsLayout:()=>{if(!$('paragraph-tools').hidden)positionTools();},focusReturn:()=>readerToolsHandle?.toolFocusTarget,onToolsCloseRequest:target=>readerToolsHandle?.closeRequest?.(target)});
 const readerTools=readerToolsHandle=mountReaderTools({sessionRoot:$('reading-session'),immersion,document});
 void import('./reader-location.mjs').then(m=>!readerDisposed&&m.mountReaderLocation({document,tools:readerTools})).catch(()=>{});
 // GET-178 page adapter: reader appearance actions run through the existing
@@ -594,7 +594,7 @@ listen(document,'keydown',e=>{
   if(e.target.closest('#audio-bootstrap-status,input,textarea,select')||e.target.isContentEditable)return;
   if(e.key==='Escape'){
     if(!$('paragraph-tools').hidden){e.preventDefault();if(!$('paragraph-more').hidden){$('paragraph-more').hidden=true;$('more-actions').setAttribute('aria-expanded','false');$('more-actions').focus({preventScroll:true});return;}const restore=$('paragraph-tools').contains(document.activeElement),id=selectedId;dismissTools();if(restore)document.getElementById(id)?.focus({preventScroll:true});return;}if(!$('note-panel').hidden){closePanel();$('chapter-text').querySelector('[data-id="'+selectedId+'"]')?.focus({preventScroll:true});return;}
-    if(document.fullscreenElement)immersion.handleKeydown(e);else readerTools.toolbar.conceal();return;
+    if(document.fullscreenElement||immersion.isReading())immersion.handleKeydown(e);else readerTools.toolbar.conceal();return;
   }
   if(!e.shiftKey&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!paragraphInputIsOwned(e.target))dismissForReading();
   if(e.key==='Enter'&&e.target.matches('.passage')){e.preventDefault();choosePassage(e.target.dataset.id);$('paragraph-tools').querySelector('button:not([hidden]):not(:disabled)')?.focus();}
@@ -704,7 +704,7 @@ window.marginaliaReader={getShareIntent:whole=>{if(!whole&&selectedExcerpt)retur
 listen(document,'reader:translation',e=>{const p=paragraphMap.get(e.detail.id);if(!p)return;p.translations=e.detail.translations;const raw=book.sections.flatMap(s=>s.paragraphs).find(x=>x.id===p.id);if(raw)raw.translations=p.translations;const reveal=e.detail.reveal!==false&&selectedId===p.id;if(reveal)state.mode='parallel';if(document.getElementById(p.id))updateText();announceUi(reveal?'translation.savedNotice':'translation.backgroundSaved');});
 const readerConversation=mountReaderConversation({bookId:selectedBookId,request:readerFetch,session:readerSession,getReader:()=>window.marginaliaReader,root:$('reader-conversation'),integration:readerTools.chatIntegration,openLogin:()=>readerDock?.openLogin()??false,announce});
 readerTools.setChat(readerConversation);
-void import('./reader-dock.mjs').then(async module=>{if(readerDisposed)return;const ready=await module.loadReaderDockStyles(document);if(readerDisposed)return;if(!ready){readerTools.toolbar.reveal(false);return;}readerDock=module.mountReaderDock({document,getSession:()=>readerSession,getLoginReturn:()=>new URL(readerLoginUrl({bookId:selectedBookId,passageId:window.marginaliaReader.isSelectionActive()?selectedId:anchor()?.passageId,action:'chat',ui:getUiLinkLocale()}),location.origin).searchParams.get('next'),onSettings:openReaderSettings,onLayout:()=>readerConversation?.surface?.().position?.layout?.(),labels:()=>({ariaDescription:t('squirrel.drag.description'),title:t('squirrel.title')})});}).catch(()=>{if(!readerDisposed)readerTools.toolbar.reveal(false);});
+void import('./reader-dock.mjs').then(async module=>{if(readerDisposed)return;const ready=await module.loadReaderDockStyles(document);if(readerDisposed)return;if(!ready){readerTools.toolbar.reveal(false);return;}readerDock=module.mountReaderDock({document,immersion,translate:t,conversation:readerConversation,prepareReading:dismissTools,closeNotes:closePanel,getSession:()=>readerSession,getLoginReturn:()=>new URL(readerLoginUrl({bookId:selectedBookId,passageId:window.marginaliaReader.isSelectionActive()?selectedId:anchor()?.passageId,action:'chat',ui:getUiLinkLocale()}),location.origin).searchParams.get('next'),onSettings:openReaderSettings,onLayout:()=>readerConversation?.surface?.().position?.layout?.(),labels:()=>({ariaDescription:t('squirrel.drag.description'),title:t('squirrel.title')})});}).catch(()=>{if(!readerDisposed)readerTools.toolbar.reveal(false);});
 $('quote-to-ai').hidden=typeof readerConversation?.quoteSelection!=='function';
 boot().then(async()=>{
   if(readerDisposed)return;

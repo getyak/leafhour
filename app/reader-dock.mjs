@@ -1,5 +1,36 @@
 import {mountSquirrelPosition,resolveUnobstructedPosition} from './squirrel-position.mjs';
 
+// The optional global layout loads with the dock, outside the reader startup bundle.
+export function mountGlobalReading({document,immersion,beforeLayout=immersion.captureAnchor||(()=>null),afterLayout=immersion.restoreAnchor||(()=>{}),onReadingChange=()=>{},translate=()=>''}){
+ const entry=document.getElementById('reader-dock-immersion'),exit=document.getElementById('reader-exit-fullscreen'),removers=[],pendingLayouts=new Set();
+ let active=false,disposed=false,previousFocused=true,entering=false;
+ const listen=(node,type,fn)=>{node?.addEventListener(type,fn);removers.push(()=>node?.removeEventListener(type,fn));};
+ const refreshLabels=()=>{entry?.setAttribute('aria-pressed',String(active));const text=translate(active?'reader.immersion.exit':'reader.immersion.enter');if(typeof text==='string')entry?.setAttribute('aria-label',text);if(exit){const full=!!document.fullscreenElement,key=active&&!full?'reader.immersion.exit':'reader.fullscreen.exit',label=exit.querySelector?.('.quiet-label')||exit,value=translate(key);label.setAttribute('data-ui',key);if(typeof value==='string'){label.textContent=value;exit.setAttribute('aria-label',value);}}};
+ const restore=()=>{
+  if(disposed||!active)return;
+  const anchor=beforeLayout();active=false;document.body.dataset.readingImmersive='false';onReadingChange(false);immersion.setFocused(previousFocused);afterLayout(anchor);refreshLabels();entry?.focus({preventScroll:true});
+ };
+ async function exitReading(){
+  if(disposed||!active)return false;restore();
+  if(document.fullscreenElement)await immersion.exitFullscreen();
+  if(!disposed)immersion.setFocused(previousFocused);return !disposed;
+ }
+ async function toggleReading(){
+  if(active)return exitReading();if(disposed||entering)return false;
+  const anchor=beforeLayout();previousFocused=document.body.classList.contains('is-focused');active=true;entering=true;document.body.dataset.readingImmersive='true';onReadingChange(true);immersion.setFocused(true);afterLayout(anchor);refreshLabels();exit?.focus({preventScroll:true});
+  try{
+   if(!document.fullscreenElement)await immersion.toggleFullscreen();
+   if(!disposed&&!active){if(document.fullscreenElement)await immersion.exitFullscreen();if(!disposed)immersion.setFocused(previousFocused);}
+   return !disposed&&active;
+  }finally{entering=false;}
+ }
+ const owner={toggleReading,exitReading,captureLayout(){let changed=false;const events=['wheel','touchmove','pointerdown','keydown','reader:page','reader:jump','reader:chapter'],touch=()=>{changed=true;},finish=()=>{for(const event of events)document.removeEventListener(event,touch,true);pendingLayouts.delete(finish);return !changed;};for(const event of events)document.addEventListener(event,touch,true);pendingLayouts.add(finish);return finish;},updateLabels:refreshLabels,isReading:()=>active,dispose(){if(disposed)return;disposed=true;active=false;document.body.dataset.readingImmersive='false';for(const off of removers)off();for(const finish of pendingLayouts)finish();immersion.setReadingOwner(null);}};
+ listen(entry,'click',toggleReading);
+ listen(document,'fullscreenchange',()=>{if(active&&!document.fullscreenElement)restore();refreshLabels();});
+ listen(document,'reader:chat-layout',()=>{if(active&&document.getElementById('reader-conversation')?.open)void exitReading();});
+ document.body.dataset.readingImmersive='false';immersion.setReadingOwner(owner);refreshLabels();return owner;
+}
+
 const styles=new WeakMap();
 export function loadReaderDockStyles(document){
  if(styles.has(document))return styles.get(document);
@@ -12,12 +43,13 @@ export function loadReaderDockStyles(document){
 }
 
 // Presentation only: reuse the mounted conversation trigger and real settings.
-export function mountReaderDock({document=globalThis.document,window=document.defaultView,onSettings=()=>{},onLayout=()=>{},labels=()=>({}),getSession=()=>null,getLoginReturn,mountPosition=mountSquirrelPosition}={}){
+export function mountReaderDock({document=globalThis.document,window=document.defaultView,onSettings=()=>{},onLayout=()=>{},labels=()=>({}),getSession=()=>null,getLoginReturn,mountPosition=mountSquirrelPosition,immersion=null,beforeLayout,afterLayout,onReadingChange,translate,conversation,prepareReading=()=>{},closeNotes=()=>{}}={}){
  const root=document.getElementById('reader-dock'),settings=document.getElementById('reader-dock-settings'),host=document.getElementById('reading-tools-chat-slot'),trigger=host?.querySelector('.library-chat-trigger');
- if(!root||!settings||!host||!trigger)return {unmount(){},updateLabels(){}};
- const original=host.parentElement,next=host.nextSibling,listeners=[];
+ if(!root||!settings)return {unmount(){},updateLabels(){}};
+ const reading=immersion?mountGlobalReading({document,immersion,beforeLayout,afterLayout,onReadingChange:onReadingChange||((active)=>{if(active){prepareReading();if(!document.getElementById('note-panel')?.hidden)closeNotes();}conversation?.setImmersive(active);}),translate}):null;
+ const original=host?.parentElement,next=host?.nextSibling,listeners=[];
  let disposed=false,frame=null,position,moving=false,login=null,loginReady=null;
- root.append(host);root.hidden=false;document.body.classList.add('has-reader-dock');
+ if(trigger)root.append(host);root.hidden=false;document.body.classList.add('has-reader-dock');
  const listen=(node,type,fn,options)=>{node?.addEventListener(type,fn,options);listeners.push(()=>node?.removeEventListener(type,fn,options));};
  const obstacleIds=new Set(['book-page','audio-player','note-panel','reading-header','reading-tools-panel']);
  const obstacles=()=>[...obstacleIds].flatMap(id=>{
@@ -31,7 +63,7 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   if(!document.body.classList.contains('has-reader-chat')||!chat?.open)return bounds;
   return {...bounds,width:Math.min(bounds.width,Math.max(0,chat.getBoundingClientRect().left-12-bounds.left))};
  };
- position=mountPosition({launcher:root,handle:trigger,window,storageKey:'marginalia:reader-dock-position:v1',labels:labels(),resolvePosition:point=>resolveUnobstructedPosition({...point,bounds:readingBounds(point.bounds),obstacles:obstacles()}),onLayout});
+ position=mountPosition({launcher:root,handle:trigger||settings,window,storageKey:'marginalia:reader-dock-position:v1',labels:labels(),resolvePosition:point=>resolveUnobstructedPosition({...point,bounds:readingBounds(point.bounds),obstacles:obstacles()}),onLayout});
  listen(settings,'click',()=>{if(!disposed)onSettings();});
  for(const type of ['reader:layout','reader:focus','reader:page','reader:chapter','reader:ready','reader:chat-layout','reader:tools-open'])listen(document,type,schedule);
  listen(window,'scroll',schedule,{passive:true});
@@ -49,5 +81,5 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  const Observer=window.MutationObserver,observer=Observer?new Observer(records=>{if(!records.some(affectsGeometry))return;const player=document.getElementById('audio-player');if(player)resize?.observe(player);schedule();}):null;
  observer?.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-hidden']});
  layout();
- return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed)position.updateLabels(labels());},unmount(){if(disposed)return;disposed=true;login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();for(const off of listeners)off();if(original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');}};
+ return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();}},unmount(){if(disposed)return;disposed=true;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');}};
 }

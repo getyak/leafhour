@@ -36,19 +36,28 @@ const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','porta
 // Production export and the current-source test below never use these hashes.
 const historicalContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-sidebar-context.json',import.meta.url),'utf8'));
 const evidenceContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-evidence-consumers.json',import.meta.url),'utf8'));
+const globalReadingContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-12-pre-global-reading.json',import.meta.url),'utf8'));
 async function historicalReviewInventory(root){
   const inventory=await collectCopy({root});
-  for(const frozen of [...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
+  for(const item of globalReadingContext.context.missingItems)inventory.items.push(structuredClone(item));
+  for(const [key,values]of Object.entries(globalReadingContext.context.values))inventory.items.find(row=>row.id===key).values=structuredClone(values);
+  for(const frozen of [...globalReadingContext.context.sourceFiles,...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
     const input=inventory.source.inputs.find(row=>row.file===frozen.file);assert.ok(input);input.sha256=frozen.sha256;
   }
-  for(const [key,consumers] of Object.entries({...evidenceContext.context.consumers,...historicalContext.context.consumers})){
+  for(const [key,consumers] of Object.entries({...globalReadingContext.context.consumers,...evidenceContext.context.consumers,...historicalContext.context.consumers})){
     const item=inventory.items.find(row=>row.id===key);assert.ok(item);item.consumers=structuredClone(consumers);
   }
   return inventory;
 }
 async function historicalSourceHash(root,file){
-  return historicalContext.context.sourceFiles.find(row=>row.file===file)?.sha256||hash(await readFile(path.join(root,file)));
+  return historicalContext.context.sourceFiles.find(row=>row.file===file)?.sha256||globalReadingContext.context.sourceFiles.find(row=>row.file===file)?.sha256||hash(await readFile(path.join(root,file)));
 }
+test('global reading historical fixture pins its actual predecessor without renewing current approvals',()=>{
+ assert.equal(globalReadingContext.sourceCommit,'21abc33a0a7e726f37f43ea69c5aeb3e121ea2d5');
+ assert.equal(globalReadingContext.contextSha256,'53971bda4a1310c7ae255ef148389fc2ae0df7b193eb7328a12331263eea13d5');
+ assert.equal(hash(JSON.stringify(globalReadingContext.context)),globalReadingContext.contextSha256);
+ assert.deepEqual(Object.keys(globalReadingContext.context.values),['chat.entry','open','close','dg']);
+});
 test('reading-evidence historical context fixture pins only the unchanged predecessor context',()=>{
  assert.equal(evidenceContext.sourceCommit,'a5d061c56a779a90855a705503e3ce6fa12309dc');
  assert.equal(evidenceContext.contextSha256,'75015d92c798079538f71bfca54c3d42c754cf1a600595b9df157875eba94642');
@@ -68,7 +77,7 @@ test('current sidebar sources reopen exact context bindings without renewing his
   const prior=new Set(context.originalUnknownPairs.map(pair)),reopened=inventory.auditLedger.reopened;
   assert.deepEqual(reopened.filter(row=>prior.has(pair(row))).map(({key,locale,reasons})=>({key,locale,reasons})),context.originalUnknownPairs);
   const fresh=reopened.filter(row=>!prior.has(pair(row)));
-  assert.deepEqual(fresh.map(pair).sort(),context.reopenedPairs.map(pair).sort());
+  assert.deepEqual(fresh.map(pair).sort(),globalReadingContext.context.reopenedPairs.filter(row=>!prior.has(pair(row))).map(pair).sort());
   for(const expected of context.reopenedPairs){
     const current=fresh.find(row=>pair(row)===pair(expected)),item=inventory.items.find(row=>row.id===expected.key);
     assert.equal(item.localeReviews[expected.locale].state,'unknown');

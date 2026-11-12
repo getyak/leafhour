@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {fixture} from './annotation-dom-fixture.mjs';
 
+test('single-book readers without an AI trigger still expose settings and global reading',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs'),{mountReaderImmersion}=await import('../app/reader-immersion.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ const immersion=mountReaderImmersion({document});
+ const dock=mountReaderDock({document,window:win,immersion,mountPosition:()=>({layout(){},dispose(){}})});
+ assert.equal(document.getElementById('reader-dock').hidden,false);
+ document.getElementById('reader-dock-immersion').dispatchEvent(new Event('click'));for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(document.body.dataset.readingImmersive,'true');dock.unmount();immersion.unmount();
+});
+
 test('the source reader has a persistent settings dock independent of the sleeping tools',async()=>{
  const {document}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
  const dock=document.getElementById('reader-dock');assert.ok(dock,'the real reader needs the persistent dock');

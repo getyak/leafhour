@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mountReaderChatWorkspace} from '../app/reader-chat-workspace.mjs';
+import {mountReaderConversation} from '../app/reader-conversation.mjs';
 
 class Element extends EventTarget{
  constructor(doc){super();this.doc=doc;this.children=[];this.attrs=new Map();this.values=new Map();this.inert=false;this.hidden=false;this.isConnected=true;this.style={setProperty:(k,v)=>this.values.set(k,v),getPropertyValue:k=>this.values.get(k)||'',removeProperty:k=>this.values.delete(k)};const classes=new Set();this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)};}
@@ -26,6 +27,19 @@ function fixture(width=1440,stored){
  const notify=records=>{for(const observer of observers)if(observer.active)observer.callback(records);};
  return {workspace,root,book,header,document,window,reader,storage,writes,restored,flush,key,notify,observers,changeBook:()=>{currentBook={bookId:'two',contentVersion:'v1'};}};
 }
+test('restoring AI after immersion recreates narrow-screen Back history without changing the expansion choice',()=>{
+ const f=fixture(),previousDocument=globalThis.document,previousStorage=globalThis.localStorage;f.workspace.dispose();globalThis.document=f.document;
+ const source={bookId:'one',contentVersion:'v1',sections:[{paragraphs:[{id:'p12'}]}]};f.reader.getBook=()=>source;
+ const writes=[];globalThis.localStorage={getItem:()=> 'false',setItem:(...args)=>writes.push(args)};
+ const stack=[{reader:true}];let index=0,hooks;
+ f.window.history={get state(){return stack[index];},pushState(value){stack.splice(++index);stack[index]=value;},back(){index--;f.window.dispatchEvent(new Event('popstate'));}};
+ let chat;
+ try{
+  chat=mountReaderConversation({bookId:'one',session:{user:{id:'test-owner'}},getReader:()=>f.reader,root:f.root,window:f.window,mountChat:options=>{hooks=options;return {update(){},open(){f.root.open=true;hooks.onViewChange(true);},close(){f.root.open=false;hooks.onViewChange(false);}};}});
+  chat.open();assert.equal(index,1);writes.length=0;chat.setImmersive(true);assert.equal(index,0);f.window.innerWidth=390;chat.setImmersive(false);assert.equal(index,1);assert.deepEqual(writes,[]);
+  f.window.history.back();assert.equal(index,0);assert.equal(f.root.open,false);
+ }finally{chat?.dispose();globalThis.document=previousDocument;globalThis.localStorage=previousStorage;}
+});
 test('desktop keeps the reader interactive while narrow screens contain the drawer',()=>{
  for(const width of [320,390,1100,1440]){const f=fixture(width),desktop=width>=1100;f.workspace.setOpen(true);assert.equal(f.root.getAttribute('aria-modal'),String(!desktop));assert.equal(f.root.classList.contains('is-reader-margin-note'),true);assert.equal(f.book.inert,!desktop);assert.equal(f.header.inert,true);assert.equal(f.document.body.style.getPropertyValue('overflow'),desktop?'':'hidden');assert.equal(f.document.body.classList.contains('has-reader-chat'),desktop);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104}]);assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();}
 });
