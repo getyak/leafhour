@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-# Deliberately local to this runner's PATH. There is no Docker daemon/socket.
-# All descendants remain under the runner service cgroup's CPU/RAM/process limits.
-if [[ ${1:-} == run ]]; then
-  shift
-  exec /usr/bin/podman --cgroup-manager=cgroupfs run --cgroups=disabled "$@"
-fi
-exec /usr/bin/podman --cgroup-manager=cgroupfs "$@"

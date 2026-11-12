@@ -1,4 +1,0 @@
-self-hosted-runner:
-  labels:
-    - leafhour-ci-linux
-    - leafhour-ci-macos

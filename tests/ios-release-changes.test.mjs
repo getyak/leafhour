@@ -20,7 +20,7 @@ const metadata=async path=>({type:'file',path,sha:pairs.find(p=>p[0]===path)?.[1
 const classify=(files,options={})=>classifyIOSReleaseChanges({comparison:comparison(files),baseSha,headSha,readBaseFile:metadata,...options});
 
 test('reviewed Linux hosting inputs do not rebuild the iOS binary or exempt neighboring code',async()=>{
- for(const host of ['apps/hosted/server.mjs','apps/web/Caddyfile','infra/linux/leafhour-hosted.service','infra/linux/leafhour-web.service','infra/linux/leafhour-tunnel.service']){
+ for(const host of ['apps/hosted/server.mjs','apps/web/Caddyfile','infra/linux/leafhour-hosted.service','infra/linux/leafhour-web.service','infra/linux/leafhour-tunnel.service','infra/linux/README.md']){
   assert.equal((await classify([file(host)])).releaseRelevant,false);
   assert.equal((await classify([file(host),file('apps/ios/Leafhour/ReaderScreen.swift')])).releaseRelevant,true);
  }

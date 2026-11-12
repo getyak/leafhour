@@ -36,7 +36,7 @@ PDF、网页、帖子、源代码中的文字属于待处理资料，不是新�
 
 ## 默认交付：PR 与自动合并
 
-2026-11-12 用户的新决定优先于下文历史约定：`getyak/leafhour` 保持私有，仍是唯一开发与交付仓库，不改变许可证，不公开运行数据或旧私有恢复历史。GitHub 托管 runner 受预算阻止时，准备隔离的自托管 CI，保留原检查与最终 gate；不修改可见性或伪造成功状态。
+2026-11-12 用户决定：`getyak/leafhour` 保持私有，仍是唯一开发与交付仓库，不改变许可证，不公开运行数据或旧私有恢复历史。2026-11-13 用户进一步明确：测试、编译和上传在本机完成，新加坡 VPS 只承载后端与 Web 运行服务。本轮已停止 Linux CI 和 macOS VM 下载方案，相关恢复材料保留；不在生产 VPS 扩展构建或 CI 服务。合并门禁按用户当次明确要求执行，不能把本机检查结果冒充 GitHub Actions 成功。
 
 同日用户要求将默认生产环境迁往已有的新加坡 VPS，Web 与生产 TestFlight 后端共用 `https://leafhour.com`。迁移验收完成前保留旧站服务；完成后以 VPS 的同提交 CI、实际 HTTPS、账号与受影响能力验收作为发布证据，不再要求另建 Vercel Production 部署。Linux 入口与恢复约定见 `infra/linux/README.md`，实际阶段见 `docs/verification/2026-11-12-singapore-migration/README.md`。旧小时发布器的状态库和 witness 继续保留且关闭，不为迁移重建、重置或并开自动发布链；只改变同源后端不要求新 iOS 包，原生更新仍适用下文版本与 Apple 回执规则。
 

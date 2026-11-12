@@ -33,7 +33,7 @@ const hostOnly=new Set(['scripts/copy-ledger.mjs','tools/copy-lint-debt.json','t
   'tools/production-request-once.mjs',
   // Linux runtime entry and service units are never imported, executed or
   // bundled by the iOS project, archive, signing or upload graph.
-  'apps/hosted/server.mjs','apps/web/Caddyfile','infra/linux/leafhour-hosted.service','infra/linux/leafhour-web.service','infra/linux/leafhour-tunnel.service']);
+  'apps/hosted/server.mjs','apps/web/Caddyfile','infra/linux/leafhour-hosted.service','infra/linux/leafhour-web.service','infra/linux/leafhour-tunnel.service','infra/linux/README.md']);
 const statuses=new Set(['added','modified','removed','renamed','copied','changed','unchanged']);
 const isSha=value=>typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
 const isPath=value=>typeof value==='string' && value.length>0 && !/[\\\0\r\n]/.test(value)
