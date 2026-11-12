@@ -1276,9 +1276,16 @@ struct TextReadingView: UIViewRepresentable {
                         sourceY = image.minY + CGFloat(resourceY) * image.height
                     } else { sourceY = rect.minY }
                     let y = max(-view.adjustedContentInset.top, sourceY + view.textContainerInset.top - readingTop)
-                    let maximum = self.parent.session.state.preferences.navigationMode == .paged
-                        ? (self.pagination?.origins.last ?? -view.adjustedContentInset.top)
-                        : max(-view.adjustedContentInset.top, view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom)
+                    let maximum: CGFloat
+                    if self.parent.session.state.preferences.navigationMode == .paged {
+                        // A saved source line can lie after the last origin of a
+                        // newly sized page grid. Keep that real line at the top
+                        // instead of moving reading progress back to the grid.
+                        maximum = max(self.pagination?.origins.last ?? -view.adjustedContentInset.top, y)
+                        self.setPaginationBottomAllowance(maximum)
+                    } else {
+                        maximum = max(-view.adjustedContentInset.top, view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom)
+                    }
                     view.setContentOffset(CGPoint(x: 0, y: min(y, maximum)), animated: false)
                 } else { view.setContentOffset(.zero, animated: false) }
                 self.restoring = false; self.pendingTranslatedViewport = nil
