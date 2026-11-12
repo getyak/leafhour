@@ -106,7 +106,7 @@ function addAnswerFold({answer,heading,copy,summary,ui,live,t,marginal=false}){
    answer.insertBefore(fold,body.nextSibling||copy);return;
  }
  if(summary.length<=1200)return;
-          const content=[...answer.children].filter(n=>n!==heading&&n!==copy&&!n.classList.contains('library-chat-evidence-warning')&&!n.classList.contains('library-chat-evidence')),fold=ui('button','library-chat-text-button library-chat-answer-toggle','chat.answer.collapse');fold.type='button';fold.setAttribute('aria-expanded','true');
+          const content=[...answer.children].filter(n=>n!==heading&&n!==copy&&!n.classList.contains('library-chat-evidence')),fold=ui('button','library-chat-text-button library-chat-answer-toggle','chat.answer.collapse');fold.type='button';fold.setAttribute('aria-expanded','true');
           live(fold,'click',()=>{const collapsed=fold.getAttribute('aria-expanded')==='true';for(const n of content)n.hidden=collapsed;fold.setAttribute('aria-expanded',String(!collapsed));const id=collapsed?'chat.answer.expand':'chat.answer.collapse';fold.setAttribute('data-ui',id);fold.textContent=t(id);});answer.append(fold);
         }
 renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,activityLabel:(tool,t)=>t('chat.activity.'+activityKey(tool)),renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
@@ -155,7 +155,6 @@ function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,pa
 
 function renderChatEvidence(options){
  const {parent,turn,node,ui}=options;
- if(turn.evidenceIncomplete||turn.activity?.some(failed))parent.append(ui('p','library-chat-evidence-warning','chat.evidence.incomplete'));
  if(!turn.answer?.sourceRefs?.length&&!turn.activity?.length)return;
  const evidence=node('details','library-chat-evidence');evidence.append(ui('summary','','chat.evidence'));
  renderChatActivity({...options,parent:evidence,completed:true,disclosed:true});

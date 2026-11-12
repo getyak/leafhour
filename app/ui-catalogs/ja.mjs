@@ -166,7 +166,7 @@ export default Object.freeze({
   "chat.quote.receiptMismatch": "応答がこのリクエストと一致しません。質問と引用は保持されています。",
 
   "reader.dock.settings": "読書設定",
-  "chat.entry": "余白のメモ",
+  "chat.entry": "AI",
   "chat.resize": "AI ワークスペースの幅を調整",
 
   "audio.voice.Sulafat.label": "温かい声",
@@ -326,8 +326,8 @@ export default Object.freeze({
   "cs.interrupted": "接続が切れました。この質問の進捗を確認しています。二重送信を避けるため、先に結果をご確認ください。",
   "cs.noAnswer": "今回は回答を得られませんでした。質問は残っています。",
   "cs.stopUncertain": "停止したかまだ確認できません。進捗を見てから再試行を決めてください。",
-  "open": "余白のメモを開く",
-  "close": "読書の対話を閉じる",
+  "open": "AIを開く",
+  "close": "AIを閉じる",
   "currentPosition": "現在の読書位置",
   "moreActions": "対話のその他の操作",
   "title": "この本との対話",
@@ -436,7 +436,7 @@ export default Object.freeze({
   "prefs.skipFailed": "「あとで設定」はまだ記録されていません。",
   "prefs.conflictReload": "読書の好みは別の場所で更新されました。再読み込みしてからお試しください。",
   "bk": "この本",
-  "dg": "余白のメモ",
+  "dg": "AI",
   "rd": "読書中",
   "rel": "再読み込み",
   "scope.allowed": "閲覧範囲",
@@ -2310,7 +2310,7 @@ export default Object.freeze({
   "chat.receipt.more":"続きがあります",
   "chat.receipt.partialFailure":"一部失敗",
   "chat.receipt.stopped":"中断",
-  "chat.evidence.incomplete":"一部の検索に失敗しました。回答が不完全な場合があります。",
+
   "audio.options": "ほかの読み上げ方法",
   "translation.firstUse.title": "この段落を翻訳しますか？",
   "translation.firstUse.body": "翻訳のため、この段落と前後の段落（各1段落まで）をAIに送ります。ノートは送りません。",
@@ -2550,4 +2550,7 @@ export default Object.freeze({
   "share.copyLink":"試し読みリンクをコピー",
   "share.scanRead":"ここから読む · パブリックドメイン原文",
   "share.linkCopied":"試し読みリンクをコピーしました。",
+  "reader.immersion.short":"集中",
+  "reader.immersion.enter":"集中して読む",
+  "reader.immersion.exit":"集中表示を終了",
 });

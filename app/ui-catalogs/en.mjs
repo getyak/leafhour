@@ -167,7 +167,7 @@ export default Object.freeze({
   "chat.quote.receiptMismatch": "The reply does not match this request. Your question and quote are retained.",
 
   "reader.dock.settings": "Reading settings",
-  "chat.entry": "Margin notes",
+  "chat.entry": "AI",
   "chat.resize": "Resize AI workspace",
 
   "audio.voice.Sulafat.label": "Warm",
@@ -327,8 +327,8 @@ export default Object.freeze({
   "cs.interrupted": "The connection dropped; confirming the progress of this question. Check the result first to avoid asking twice.",
   "cs.noAnswer": "No answer this time; your question is kept.",
   "cs.stopUncertain": "It is not yet clear whether the question stopped. Check progress before retrying.",
-  "open": "Open margin notes",
-  "close": "Collapse the reading chat",
+  "open": "Open AI",
+  "close": "Close AI",
   "currentPosition": "Current reading position",
   "moreActions": "More conversation actions",
   "title": "Conversation about this book",
@@ -437,7 +437,7 @@ export default Object.freeze({
   "prefs.skipFailed": "“Set up later” is not recorded yet.",
   "prefs.conflictReload": "Reading preferences were updated elsewhere. Reload and try again.",
   "bk": "this book",
-  "dg": "Margin notes",
+  "dg": "AI",
   "rd": "Reading",
   "rel": "Reload",
   "scope.allowed": "Reading scope",
@@ -2311,7 +2311,7 @@ export default Object.freeze({
   "chat.receipt.more":"More content remains",
   "chat.receipt.partialFailure":"Partly failed",
   "chat.receipt.stopped":"Interrupted",
-  "chat.evidence.incomplete":"Some lookups failed. This answer may be incomplete.",
+
   "audio.options": "More listening options",
   "translation.firstUse.title": "Translate this paragraph?",
   "translation.firstUse.body": "Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.",
@@ -2551,4 +2551,7 @@ export default Object.freeze({
   "share.copyLink":"Copy reading link",
   "share.scanRead":"Scan to read from here · public-domain original",
   "share.linkCopied":"Reading link copied.",
+  "reader.immersion.short":"Immerse",
+  "reader.immersion.enter":"Immersive reading",
+  "reader.immersion.exit":"Exit immersive reading",
 });

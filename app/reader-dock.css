@@ -1,4 +1,6 @@
 /* Persistent controls use the real reading settings and conversation owners. */
+body[data-reading-immersive=true]{margin-right:0;--audio-player-clearance:0px}
+body[data-reading-immersive=true] :is(#reading-header,#reading-session,#reader-dock,#reader-top-edge,#audio-player,#reader-conversation,.library-chat-launcher){display:none!important}
 .reader-dock{--dock-right:max(24px,env(safe-area-inset-right));position:fixed;right:var(--dock-right);bottom:max(20px,env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100vw - 28px);padding:3px;border:1px solid var(--line-control);border-radius:28px;background:var(--panel);box-shadow:var(--shadow-popover);isolation:isolate}
 body.has-reader-chat .reader-dock{--dock-right:calc(var(--reader-chat-width) + 24px)}
 .reader-dock .reading-tools-chat-slot{display:block;width:auto;min-width:0}

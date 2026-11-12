@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {mountReaderImmersion as mountBaseImmersion} from '../app/reader-immersion.mjs';
+import {mountGlobalReading} from '../app/reader-dock.mjs';
 import {createParallelPair} from '../app/parallel-reading.mjs';
 import {requestUiRoute,bindUi} from '../app/ui-locale.mjs';
 
@@ -26,6 +28,59 @@ function fixture(){
   document.exitFullscreen=async()=>{document.fullscreenElement=null;document.dispatchEvent(new Event('fullscreenchange'));};
   return {document,nodes,requests:()=>requests};
 }
+
+function mountReading(options){const owner=mountBaseImmersion(options),reading=mountGlobalReading({...options,immersion:owner});return {...owner,toggleReading:reading.toggleReading,exitReading:reading.exitReading,unmount(){reading.dispose();owner.unmount();}};}
+function readingFixture(){
+ const f=fixture();for(const id of ['reader-dock-immersion','reader-exit-fullscreen'])f.nodes.set(id,new Element());
+ return f;
+}
+const settle=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
+
+test('the global reading action enters one quiet layout and restores the preceding view on exit',async()=>{
+ const mountReaderImmersion=mountReading,{document,nodes,requests}=readingFixture(),changes=[],layouts=[];
+ const control=nodes.get('reader-dock-immersion'),exit=nodes.get('reader-exit-fullscreen');
+ const owner=mountReaderImmersion({document,beforeLayout:()=>({passageId:'p2',offset:84}),afterLayout:a=>layouts.push(a),onReadingChange:active=>changes.push(active)});
+ owner.setFocused(false);control.dispatchEvent(new Event('click'));await settle();
+ assert.equal(document.body.dataset.readingImmersive,'true');assert.equal(nodes.get('reading-header').inert,true);assert.equal(requests(),1);assert.equal(exit.hidden,false);assert.equal(control.getAttribute('aria-pressed'),'true');
+ exit.dispatchEvent(new Event('click'));await settle();
+ assert.equal(document.body.dataset.readingImmersive,'false');assert.equal(document.fullscreenElement,null);assert.equal(document.body.classList.contains('is-focused'),false);assert.equal(control.focused,true);assert.deepEqual(changes,[true,false]);
+ assert.ok(layouts.some(a=>a?.passageId==='p2'&&a.offset===84));owner.unmount();control.dispatchEvent(new Event('click'));await settle();assert.equal(requests(),1);
+});
+
+test('global reading remains available without native fullscreen and Escape has a visible matching exit',async()=>{
+ const mountReaderImmersion=mountReading;
+ for(const unsupported of [true,false]){
+  const {document,nodes}=readingFixture();if(unsupported)document.fullscreenEnabled=false;else document.documentElement.requestFullscreen=async()=>{throw Error('Denied');};
+  const owner=mountReaderImmersion({document});nodes.get('reader-dock-immersion').dispatchEvent(new Event('click'));await settle();
+  assert.equal(document.body.dataset.readingImmersive,'true');assert.equal(nodes.get('reader-exit-fullscreen').hidden,false);assert.equal(document.fullscreenElement,null);
+  await owner.handleKeydown({key:'Escape',target:{closest:()=>null},preventDefault(){}});assert.equal(document.body.dataset.readingImmersive,'false');assert.equal(nodes.get('reader-exit-fullscreen').hidden,true);owner.unmount();
+ }
+});
+
+test('an exit during a pending reading entry restores the page and releases a late owned fullscreen entry',async()=>{
+ const mountReaderImmersion=mountReading,{document}=readingFixture(),changes=[];let finish;
+ document.documentElement.requestFullscreen=()=>new Promise(resolve=>{finish=()=>{document.fullscreenElement=document.documentElement;document.dispatchEvent(new Event('fullscreenchange'));resolve();};});
+ const owner=mountReaderImmersion({document,onReadingChange:active=>changes.push(active)});assert.equal(typeof owner.toggleReading,'function');
+ owner.setFocused(false);const pending=owner.toggleReading();assert.equal(document.body.dataset.readingImmersive,'true');await owner.exitReading();assert.equal(document.body.dataset.readingImmersive,'false');
+ finish();await pending;assert.equal(document.fullscreenElement,null);assert.equal(document.body.classList.contains('is-focused'),false);assert.deepEqual(changes,[true,false]);owner.unmount();
+});
+
+test('browser fullscreen exit and a deliberately opened AI workspace both leave global reading',async()=>{
+ const mountReaderImmersion=mountReading,{document,nodes}=readingFixture(),changes=[],chat=new Element();chat.open=false;nodes.set('reader-conversation',chat);
+ const owner=mountReaderImmersion({document,onReadingChange:active=>changes.push(active)});assert.equal(typeof owner.toggleReading,'function');await owner.toggleReading();
+ document.fullscreenElement=null;document.dispatchEvent(new Event('fullscreenchange'));assert.equal(document.body.dataset.readingImmersive,'false');
+ await owner.toggleReading();chat.open=true;document.dispatchEvent(new Event('reader:chat-layout'));await settle();assert.equal(document.body.dataset.readingImmersive,'false');assert.equal(document.fullscreenElement,null);assert.deepEqual(changes,[true,false,true,false]);owner.unmount();
+});
+
+test('settling native fullscreen never restores an old anchor after the reader moves',async()=>{
+ for(const deny of [true,false]){
+  const {document}=readingFixture();let finish,anchor={passageId:'p1',offset:80};
+  document.documentElement.requestFullscreen=()=>new Promise((resolve,reject)=>{finish=()=>{if(deny)reject(Error('Denied'));else{document.fullscreenElement=document.documentElement;document.dispatchEvent(new Event('fullscreenchange'));resolve();}};});
+  const owner=mountReading({document,beforeLayout:()=>({...anchor}),afterLayout:value=>{if(value)anchor=value;}});
+  const pending=owner.toggleReading();anchor={passageId:'p2',offset:60};document.dispatchEvent(new Event('reader:page'));finish();await pending;
+  assert.equal(anchor.passageId,'p2');owner.unmount();
+ }
+});
 
 test('reading opens immersive before JavaScript and bilingual labels only describe accessible groups',async()=>{
   const html=await readFile(new URL('../app/index.html',import.meta.url),'utf8');assert.ok(/<body[^>]*class="is-focused"/.test(html),'first paint must already be immersive');

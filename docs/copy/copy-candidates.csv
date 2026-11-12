@@ -4090,6 +4090,7 @@ candidate:app/index.html:18:83,html-attribute,app/index.html,18,aria-label,unkno
 candidate:app/index.html:23:90,html-attribute,app/index.html,23,aria-label,unknown,reviewable,,Book text
 candidate:app/index.html:27:59,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Reading tools
 candidate:app/index.html:27:264,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Reading settings
+candidate:app/index.html:27:599,html-attribute,app/index.html,27,aria-label,unknown,reviewable,,Immersive reading
 candidate:app/index.html:28:69,html-attribute,app/index.html,28,aria-label,unknown,reviewable,,Today’s reading
 candidate:app/index.html:30:154,html-attribute,app/index.html,30,aria-label,unknown,reviewable,,Expand reading tools
 candidate:app/index.html:30:224,html-attribute,app/index.html,30,title,unknown,reviewable,,Reading tools · Hover or tap to expand
@@ -4158,8 +4159,8 @@ candidate:app/index.html:14:451,html-text,app/index.html,14,,unknown,reviewable,
 candidate:app/index.html:14:944,html-text,app/index.html,14,,unknown,reviewable,,Aa
 candidate:app/index.html:14:1231,html-text,app/index.html,14,,unknown,reviewable,,Full screen
 candidate:app/index.html:14:1561,html-text,app/index.html,14,,unknown,reviewable,,Search and commands
-candidate:app/index.html:16:130,html-text,app/index.html,16,,unknown,reviewable,,Exit full screen
-candidate:app/index.html:16:177,html-text,app/index.html,16,,unknown,reviewable,,Esc
+candidate:app/index.html:16:150,html-text,app/index.html,16,,unknown,reviewable,,Exit full screen
+candidate:app/index.html:16:197,html-text,app/index.html,16,,unknown,reviewable,,Esc
 candidate:app/index.html:20:109,html-text,app/index.html,20,,unknown,reviewable,,Opening the book…
 candidate:app/index.html:20:213,html-text,app/index.html,20,,unknown,reviewable,,Back to library
 candidate:app/index.html:20:313,html-text,app/index.html,20,,unknown,reviewable,,Open again
@@ -4170,6 +4171,7 @@ candidate:app/index.html:24:253,html-text,app/index.html,24,,unknown,reviewable,
 candidate:app/index.html:25:158,html-text,app/index.html,25,,unknown,reviewable,,I finished this chapter
 candidate:app/index.html:27:349,html-text,app/index.html,27,,unknown,reviewable,,Aa
 candidate:app/index.html:27:395,html-text,app/index.html,27,,unknown,reviewable,,Reading settings
+candidate:app/index.html:27:858,html-text,app/index.html,27,,unknown,reviewable,,Immerse
 candidate:app/index.html:30:610,html-text,app/index.html,30,,unknown,reviewable,,Read
 candidate:app/index.html:33:109,html-text,app/index.html,33,,unknown,reviewable,,Make time for a book
 candidate:app/index.html:33:323,html-text,app/index.html,33,,unknown,reviewable,,Collapse
@@ -4671,7 +4673,7 @@ candidate:app/library-book-actions.mjs:94:154,js-attribute,app/library-book-acti
 candidate:app/library-book-actions.mjs:98:220,js-attribute,app/library-book-actions.mjs,98,aria-haspopup,unknown,reviewable,,menu
 candidate:app/library-book-actions.mjs:98:265,js-attribute,app/library-book-actions.mjs,98,aria-expanded,unknown,reviewable,,false
 candidate:app/library-chat-markdown.mjs:103:204,js-attribute,app/library-chat-markdown.mjs,103,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat-markdown.mjs:109:331,js-attribute,app/library-chat-markdown.mjs,109,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat-markdown.mjs:109:275,js-attribute,app/library-chat-markdown.mjs,109,aria-expanded,unknown,reviewable,,true
 candidate:app/library-chat.mjs:49:81,js-attribute,app/library-chat.mjs,49,aria-labelledby,unknown,protected,identifier,library-chat-title
 candidate:app/library-chat.mjs:50:34,js-attribute,app/library-chat.mjs,50,aria-modal,unknown,reviewable,,false
 candidate:app/library-chat.mjs:63:157,js-attribute,app/library-chat.mjs,63,aria-haspopup,unknown,reviewable,,dialog
@@ -5596,8 +5598,8 @@ candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-action
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
 candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actions.mjs,131,role,unknown,reviewable,,status
-candidate:app/reader-chat-workspace.mjs:78:67,js-attribute,app/reader-chat-workspace.mjs,78,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:79:54,js-attribute,app/reader-chat-workspace.mjs,79,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:90:67,js-attribute,app/reader-chat-workspace.mjs,90,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:91:54,js-attribute,app/reader-chat-workspace.mjs,91,aria-modal,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
 candidate:app/reader-conversation.mjs:50:60,js-cjk-literal,app/reader-conversation.mjs,50,,unknown,reviewable,,对话暂时无法载入，请重试。

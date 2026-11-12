@@ -197,9 +197,9 @@ test('injected conversation creates one reading-chat trigger in the tools surfac
   assert.equal(all(f.doc.body).filter(n=>n.className==='squirrel-companion-toggle').length,1,'exactly one companion toggle mounts');
   const trigger=all(triggerHost).find(n=>n.tagName==='BUTTON');
   assert.ok(trigger,'the AI trigger lives in the tools surface');
-  assert.match(trigger.getAttribute('aria-label')||trigger.textContent||'',/旁注|Margin notes/);
-  await requestUiRoute('en');assert.equal(trigger.textContent,'Margin notes');
-  await requestUiRoute('zh-Hans');assert.equal(trigger.textContent,'旁注');
+  assert.match(trigger.getAttribute('aria-label')||trigger.textContent||'',/AI/);
+  await requestUiRoute('en');assert.equal(trigger.textContent,'AI');
+  await requestUiRoute('zh-Hans');assert.equal(trigger.textContent,'AI');
   trigger.click();await flush();
   assert.equal(f.dialog.open,true,'the injected trigger opens the conversation');
   assert.equal(calls.opened,1,'opening chat performs the focus handoff to close tools');
@@ -353,4 +353,22 @@ test('explicit desktop collapse is remembered, while disposal does not change th
  let hooks;const f=mount({window:{innerWidth:1440},mountChat:value=>{hooks=value;return {update(){},open(){}};}});
  assert.deepEqual(writes,[]);hooks.onViewChange(false);assert.deepEqual(writes,[['leafhour:reader-chat-expanded:1','false']]);
  f.instance.dispose();hooks.onViewChange(false);assert.equal(writes.length,1);
+});
+
+test('global reading suspends the real conversation view without changing its draft or saved expansion choice',t=>{
+ const previous=globalThis.localStorage;t.after(()=>{globalThis.localStorage=previous;});const writes=[];
+ globalThis.localStorage={getItem:()=>null,setItem:(...args)=>writes.push(args)};
+ const root={open:true},input={value:'My unfinished question'};let current=reader(),hooks;
+ const f=mount({root,window:{innerWidth:1440},getReader:()=>current,mountChat:options=>{hooks=options;return {update(){},reset(){input.value='';},close(){root.open=false;hooks.onViewChange(false);},open(options={}){if(options.draft!==undefined)input.value=options.draft;root.open=true;hooks.onViewChange(true);}};}});
+ assert.equal(typeof f.instance.setImmersive,'function');f.instance.setImmersive(true);assert.equal(root.open,false);assert.equal(input.value,'My unfinished question');assert.deepEqual(writes,[]);
+ f.instance.setImmersive(false);assert.equal(root.open,true);assert.equal(input.value,'My unfinished question');assert.deepEqual(writes,[]);
+ f.instance.setImmersive(true);current=reader();f.instance.setImmersive(false);assert.equal(root.open,false,'a replaced reader must not inherit the old workspace');f.instance.dispose();
+});
+
+test('reader readiness during global reading never opens an AI sidebar and disposal does not reopen it',()=>{
+ const root={open:false};let loaded=false,opens=0;
+ const current={...reader(),getBook:()=>loaded?book:null};
+ const f=mount({root,window:{innerWidth:1440},getReader:()=>current,mountChat:()=>({update(){},close(){root.open=false;},open(){opens++;root.open=true;}})});
+ assert.equal(typeof f.instance.setImmersive,'function');f.instance.setImmersive(true);loaded=true;f.events.dispatchEvent(new Event('reader:ready'));assert.equal(opens,0);
+ f.instance.setImmersive(false);f.events.dispatchEvent(new Event('reader:ready'));assert.equal(opens,0);f.instance.dispose();f.instance.setImmersive(false);assert.equal(root.open,false);
 });

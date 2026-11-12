@@ -99,6 +99,16 @@ Only the historical supplement helper consumes this fixture. Current-source
 scanning still reads the actual receipt implementation and reports context
 drift; no copy approval, predecessor record or review evidence is renewed.
 
+## Global reading context (2026-11-12)
+
+Global reading retains the preceding context and four renamed AI labels in
+`fixtures/2026-11-12-pre-global-reading.json`, sourced from public commit
+`21abc33a`. Only dated historical tests restore these source hashes, consumer
+locations and preceding values. The current-source test checks the expanded
+set of unknown bindings, including the independently preserved cached-audio
+fixture. Production collection, ledger application and lint read current
+sources. No existing review record or human approval is renewed.
+
 ## First-use privacy review (2026-11-10)
 
 The [first-use review](../verification/get-202-first-use/README.md) adds twenty individually inspected decisions for five existing labels across four locales. These preserve the current wording and bind the actual translation trigger as well as the labels. The earlier GET-218 records remain historical evidence. Current generated counts, reopened contexts, unknown surfaces and nontechnical-reader feedback remain separate; this addition does not complete GET-202.

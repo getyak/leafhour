@@ -1,9 +1,21 @@
+// Preserve the physical chat and expansion preference while temporarily reading alone.
+export function mountImmersiveConversation({chat,root,getReader,bookId,isCurrent,preserveExpansion}){
+ let active=false,saved=null;
+ return {isActive:()=>active,setActive(value){
+  if(!isCurrent()||active===!!value)return;active=!!value;const reader=getReader();
+  if(active)saved={reader,version:reader?.getBook?.()?.contentVersion,opened:!!root.open};
+  const restore=saved;if(!active)saved=null;
+  preserveExpansion(true);try{if(active)chat.close?.({focus:false});else if(restore?.opened&&!root.open&&reader===restore.reader&&reader?.getBook?.()?.bookId===bookId&&reader?.getBook?.()?.contentVersion===restore.version)chat.open?.({bookId,focus:false});}finally{preserveExpansion(false);}
+ }};
+}
+
 // Desktop notes share the page with the reader; narrow screens use a drawer.
 // The history entry lets browser Back return to that same reading session.
 const scrollRestorationLeases=new WeakMap();
-export function mountReaderChatWorkspace({root,document=globalThis.document,window=globalThis.window,getReader=()=>null,onBack=()=>root?.close?.(),desktopSidebar=false}={}){
+export function mountReaderChatWorkspace({root,document=globalThis.document,window=globalThis.window,getReader=()=>null,onBack=()=>root?.close?.(),desktopSidebar=false,chat,bookId,isCurrent,preserveExpansion}={}){
+ const immersive=chat?mountImmersiveConversation({chat,root,getReader,bookId,isCurrent,preserveExpansion}):null,immersiveApi={setImmersive:immersive?.setActive,isImmersive:()=>immersive?.isActive()??false};
  const body=document?.body;
- if(!root?.classList||!body?.classList||!window?.addEventListener)return {setOpen(){},setLabels(){},isMobile:()=>false,isFullPage:()=>false,dispose(){}};
+ if(!root?.classList||!body?.classList||!window?.addEventListener)return {...immersiveApi,setOpen(){},setLabels(){},isMobile:()=>false,isFullPage:()=>false,dispose(){}};
  let disposed=false,opened=false,observer=null,scrollLock=null,returnAnchor=null,restoreFrame=null,historyEntry=null,scrollRestoration=null,historyReturnPending=false,historyRevision=0,openedReader=null,openedBook=null;
  const removers=[],inert=new Map(),originalModal=root.getAttribute('aria-modal'),originalTab=root.getAttribute('tabindex');
  const token='leafhour-chat-'+Math.random().toString(36).slice(2),historyKey='leafhourConversation';
@@ -94,7 +106,7 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
   const first=nodes[0]||root,last=nodes.at(-1)||root;
   if(!nodes.length||!root.contains(document.activeElement)||event.shiftKey&&document.activeElement===first||!event.shiftKey&&document.activeElement===last||document.activeElement===root){event.preventDefault();(event.shiftKey?last:first).focus({preventScroll:true});}
  });
- return {
+ return {...immersiveApi,
   setOpen(value,{history=true}={}){
    if(disposed||opened===!!value)return;
    if(restoreFrame!==null)window.cancelAnimationFrame?.(restoreFrame);restoreFrame=null;

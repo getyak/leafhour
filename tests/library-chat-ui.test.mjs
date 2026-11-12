@@ -175,7 +175,7 @@ test('answer evidence has one quiet entry and preserves references, failures and
  const evidence=s.find('library-chat-evidence'),references=s.find('library-chat-references'),activity=s.find('library-chat-activity-details'),context=s.find('library-chat-context');
  assert.ok(evidence);assert.equal(evidence.open,false);assert.equal(references.parentElement,evidence);assert.equal(activity.parentElement,evidence);
  assert.equal(context.parentElement,s.find('library-chat-menu-items'));assert.equal(context.open,false);
- const warning=s.find('library-chat-evidence-warning');assert.ok(warning);assert.equal(warning.parentElement,s.find('library-chat-answer'));
+ assert.equal(!!s.find('library-chat-evidence-warning'),false);assert.ok(plain(activity).includes(uiText('fl')));
  type(s.input(),'保留草稿');evidence.open=true;references.open=true;activity.open=true;const input=s.input();input.focus();
  await requestUiRoute('ja');assert.equal(s.find('library-chat-evidence'),evidence);assert.equal(evidence.open,true);assert.equal(references.open,true);assert.equal(activity.open,true);assert.equal(s.input(),input);assert.equal(input.value,'保留草稿');assert.equal(s.doc.activeElement,input);
  assert.equal(s.calls.filter(c=>c.payload).length,0);assert.ok(plain(references).includes('Source'));assert.ok(plain(references).includes(uiText('ds')));
@@ -204,22 +204,22 @@ test('one quiet disclosure reveals ordered lookup objects, empty results and dir
  s.chat.open();await flush();assert.equal(s.input().value,'Retained draft');assert.equal(s.calls.filter(c=>c.payload).length,0);
 });
 
-test('partial external failures remain visible with collapsed evidence and legacy receipts do not invent targets',async t=>{
+test('partial failures stay inside collapsed evidence and legacy receipts do not invent targets',async t=>{
  const s=setup(t);s.setTurns([{id:'partial-evidence',text:'Find books',status:'completed',activity:[{tool:'reader_recommend_books',status:'completed',query:'a query',resultKind:'books',resultCount:1,partialFailure:true},{tool:'reader_get_context',status:'completed'}],answer:{summary:'A limited answer.',sourceRefs:[]}}]);s.chat.open();await flush();
- assert.equal(s.find('library-chat-evidence').open,false);assert.ok(s.find('library-chat-evidence-warning'));assert.ok(plain(s.find('library-chat-activity-details')).includes('a query'));
+ assert.equal(s.find('library-chat-evidence').open,false);assert.equal(!!s.find('library-chat-evidence-warning'),false);assert.ok(plain(s.find('library-chat-activity-details')).includes('a query'));
  assert.equal(s.find('library-chat-references'),undefined);
 });
 
-test('earlier failures stay visible when only recent successful receipts remain or an archive omits the activity log',async t=>{
+test('truncated and imported activity does not add generic warning prose or empty disclosures',async t=>{
  const s=setup(t);s.setTurns([{id:'truncated',text:'Find context',status:'completed',evidenceIncomplete:true,activityTruncated:true,activity:[{tool:'reader_get_outline',status:'completed'}],answer:{summary:'A limited answer.',sourceRefs:[]}}]);s.chat.open();await flush();
- assert.ok(s.find('library-chat-evidence-warning'));assert.ok(plain(s.find('library-chat-activity-details')).includes(uiText('chat.activity.recent',{count:1})));
+ assert.equal(!!s.find('library-chat-evidence-warning'),false);assert.ok(plain(s.find('library-chat-activity-details')).includes(uiText('chat.activity.recent',{count:1})));
  s.setTurns([{id:'archived',text:'Find context',status:'completed',evidenceIncomplete:true,activity:[],answer:{summary:'An imported limited answer.',sourceRefs:[]}}]);s.chat.close();s.chat.open();await flush();
- assert.ok(s.find('library-chat-evidence-warning'));assert.equal(s.find('library-chat-evidence'),undefined,'a qualification does not require an empty disclosure');
+ assert.equal(!!s.find('library-chat-evidence-warning'),false);assert.equal(s.find('library-chat-evidence'),undefined,'an imported status does not create an empty disclosure');
 });
 
-test('folding a long answer keeps its qualification and source access available',async t=>{
+test('folding a long answer keeps source access without generic warning prose',async t=>{
  const s=setup(t);s.setTurns([{id:'long',status:'completed',text:'Question',activity:[{tool:'reader_search_web',status:'failed'}],answer:{summary:'Long answer. '.repeat(110),sourceRefs:[{passageId:'p1',quote:'Source'}]}}]);s.chat.open();await flush();
- s.find('library-chat-answer-toggle').click();assert.equal(s.find('library-chat-markdown').hidden,true);assert.notEqual(s.find('library-chat-evidence').hidden,true);assert.notEqual(s.find('library-chat-evidence-warning').hidden,true);
+ s.find('library-chat-answer-toggle').click();assert.equal(s.find('library-chat-markdown').hidden,true);assert.notEqual(s.find('library-chat-evidence').hidden,true);assert.equal(!!s.find('library-chat-evidence-warning'),false);
 });
 
 test('Escape unwinds nested settings before collapsing the chat',async t=>{

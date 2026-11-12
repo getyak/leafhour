@@ -1,0 +1,1233 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "21abc33a0a7e726f37f43ea69c5aeb3e121ea2d5",
+  "contextSha256": "53971bda4a1310c7ae255ef148389fc2ae0df7b193eb7328a12331263eea13d5",
+  "context": {
+    "sourceFiles": [
+      {
+        "file": "app/index.html",
+        "sha256": "be50ac4fa63b9d73b28298f7369db8522ed13a2dd77cad412c0f20467b2bb201"
+      },
+      {
+        "file": "app/library-chat-markdown.mjs",
+        "sha256": "5c0d3214f7580d374d8d61efaf8718d52bea55083d141e1e688cbdaaf39fc1e2"
+      },
+      {
+        "file": "app/reader-chat-workspace.mjs",
+        "sha256": "853f26ee5bab46a8fb19b6853b55a25a0b09b09492bf342933a2087059671ae4"
+      },
+      {
+        "file": "app/reader-conversation.mjs",
+        "sha256": "cb78566ff721f94bd9c8945dd8031d79d46ec9f93200861d376adf964a8844d6"
+      },
+      {
+        "file": "app/reader-dock.mjs",
+        "sha256": "34f1f45434af4567e3e231d88868e97e231c9b9fb4fca8fe11b82b10b0fc732b"
+      },
+      {
+        "file": "app/reader-immersion.mjs",
+        "sha256": "021455fbf17219fe83e8db47fa233e28f2818813009a5a36c8796aa52ccde792"
+      },
+      {
+        "file": "app/reader.js",
+        "sha256": "cc766e8a2a3a2860a95644e0c7914c2e2f1e6bc2defbd5a712ed45bfa8c117e0"
+      },
+      {
+        "file": "app/ui-catalogs/en.mjs",
+        "sha256": "7bcedfc9f76f5a28daf41f5ac67732c5bab2bfd35cd02cbdb070f633d9187c06"
+      },
+      {
+        "file": "app/ui-catalogs/ja.mjs",
+        "sha256": "368ab0937ea8ee6eb590ac2fbb0720a1613b6f119ce81c3ff751ec636df2b753"
+      },
+      {
+        "file": "app/ui-catalogs/zh-Hans.mjs",
+        "sha256": "730033d5f132fe16a5027f7b3149cb4db4c953eabc888c2229df8cafd24613a2"
+      },
+      {
+        "file": "app/ui-catalogs/zh-Hant.mjs",
+        "sha256": "4971f3747be92ca1abc9a3a01528df2f730b8aa48adaa969ade1a5d3f95ab743"
+      }
+    ],
+    "consumers": {
+      "chat.answer.collapse": [
+        {
+          "file": "app/library-chat-markdown.mjs",
+          "line": 105,
+          "column": 196
+        },
+        {
+          "file": "app/library-chat-markdown.mjs",
+          "line": 109,
+          "column": 254
+        },
+        {
+          "file": "app/library-chat-markdown.mjs",
+          "line": 110,
+          "column": 230
+        }
+      ],
+      "chat.resize": [
+        {
+          "file": "app/portal.js",
+          "line": 185,
+          "column": 189
+        },
+        {
+          "file": "app/portal.js",
+          "line": 185,
+          "column": 269
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "line": 115,
+          "column": 122
+        },
+        {
+          "file": "app/reader-conversation.mjs",
+          "line": 116,
+          "column": 69
+        }
+      ],
+      "open": [
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 21,
+          "column": 42
+        },
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 21,
+          "column": 333
+        },
+        {
+          "file": "app/book-import-shelf.mjs",
+          "line": 33,
+          "column": 233
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 17,
+          "column": 47
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 30,
+          "column": 24
+        },
+        {
+          "file": "app/chat-book-upload.mjs",
+          "line": 32,
+          "column": 363
+        },
+        {
+          "file": "app/gift-compose.mjs",
+          "line": 145,
+          "column": 115
+        },
+        {
+          "file": "app/home-navigation.mjs",
+          "line": 215,
+          "column": 25
+        },
+        {
+          "file": "app/interaction-craft.mjs",
+          "line": 37,
+          "column": 45
+        },
+        {
+          "file": "app/interaction-craft.mjs",
+          "line": 38,
+          "column": 30
+        },
+        {
+          "file": "app/interaction-craft.mjs",
+          "line": 74,
+          "column": 104
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 12,
+          "column": 92
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 63,
+          "column": 112
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 67,
+          "column": 78
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 277,
+          "column": 138
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 327,
+          "column": 358
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 373,
+          "column": 83
+        },
+        {
+          "file": "app/library-view-state.mjs",
+          "line": 154,
+          "column": 79
+        },
+        {
+          "file": "app/pdf-onboarding-state.mjs",
+          "line": 5,
+          "column": 68
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 53,
+          "column": 16
+        },
+        {
+          "file": "app/pdf-onboarding.mjs",
+          "line": 73,
+          "column": 167
+        },
+        {
+          "file": "app/personal-record-editor.mjs",
+          "line": 46,
+          "column": 84
+        },
+        {
+          "file": "app/popover-controls.mjs",
+          "line": 102,
+          "column": 81
+        },
+        {
+          "file": "app/popover-controls.mjs",
+          "line": 103,
+          "column": 68
+        },
+        {
+          "file": "app/reader-chat-workspace.mjs",
+          "line": 40,
+          "column": 90
+        },
+        {
+          "file": "app/reader-immersion.mjs",
+          "line": 36,
+          "column": 103
+        },
+        {
+          "file": "app/reading-tool-focus.mjs",
+          "line": 40,
+          "column": 62
+        },
+        {
+          "file": "app/reading-toolbar.mjs",
+          "line": 91,
+          "column": 62
+        },
+        {
+          "file": "app/reading-toolbar.mjs",
+          "line": 95,
+          "column": 145
+        },
+        {
+          "file": "app/reading-workspace-state.mjs",
+          "line": 6,
+          "column": 536
+        },
+        {
+          "file": "app/reading-workspace-state.mjs",
+          "line": 7,
+          "column": 508
+        },
+        {
+          "file": "app/reading-workspace.mjs",
+          "line": 74,
+          "column": 110
+        },
+        {
+          "file": "app/reading-workspace.mjs",
+          "line": 91,
+          "column": 1124
+        },
+        {
+          "file": "app/reading-workspace.mjs",
+          "line": 103,
+          "column": 276
+        },
+        {
+          "file": "app/settings-controls.mjs",
+          "line": 190,
+          "column": 79
+        },
+        {
+          "file": "app/settings-controls.mjs",
+          "line": 220,
+          "column": 32
+        },
+        {
+          "file": "app/site-appearance.mjs",
+          "line": 104,
+          "column": 32
+        },
+        {
+          "file": "app/translation-first-use.mjs",
+          "line": 63,
+          "column": 91
+        },
+        {
+          "file": "server/doubao-transcription.mjs",
+          "line": 51,
+          "column": 14
+        },
+        {
+          "file": "server/library-service.mjs",
+          "line": 641,
+          "column": 239
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 32,
+          "column": 107
+        },
+        {
+          "file": "server/natural-speech-provider.mjs",
+          "line": 51,
+          "column": 74
+        },
+        {
+          "file": "server/reading-workspace-service.mjs",
+          "line": 31,
+          "column": 131
+        },
+        {
+          "file": "server/reading-workspace-service.mjs",
+          "line": 50,
+          "column": 150
+        },
+        {
+          "file": "server/reading-workspace-service.mjs",
+          "line": 60,
+          "column": 62
+        },
+        {
+          "file": "server/reading-workspace-service.mjs",
+          "line": 63,
+          "column": 92
+        },
+        {
+          "file": "server/reading-workspace-service.mjs",
+          "line": 107,
+          "column": 169
+        },
+        {
+          "file": "server/server.mjs",
+          "line": 115,
+          "column": 37
+        }
+      ],
+      "reader.fullscreen.enter": [
+        {
+          "file": "app/reader-immersion.mjs",
+          "line": 30,
+          "column": 76
+        }
+      ],
+      "reader.fullscreen.short": [
+        {
+          "file": "app/reader-immersion.mjs",
+          "line": 29,
+          "column": 55
+        }
+      ],
+      "reader.fullscreen.exit": [
+        {
+          "file": "app/reader-immersion.mjs",
+          "line": 29,
+          "column": 30
+        },
+        {
+          "file": "app/reader-immersion.mjs",
+          "line": 30,
+          "column": 51
+        }
+      ],
+      "reader.fullscreen.unavailable": [
+        {
+          "file": "app/reader-immersion.mjs",
+          "line": 61,
+          "column": 88
+        }
+      ],
+      "squirrel.drag.description": [
+        {
+          "file": "app/portal.js",
+          "line": 178,
+          "column": 629
+        },
+        {
+          "file": "app/portal.js",
+          "line": 433,
+          "column": 53
+        },
+        {
+          "file": "app/reader.js",
+          "line": 707,
+          "column": 642
+        }
+      ],
+      "squirrel.title": [
+        {
+          "file": "app/portal.js",
+          "line": 178,
+          "column": 666
+        },
+        {
+          "file": "app/portal.js",
+          "line": 433,
+          "column": 90
+        },
+        {
+          "file": "app/reader.js",
+          "line": 707,
+          "column": 679
+        }
+      ],
+      "chat.evidence": [
+        {
+          "file": "app/library-chat-markdown.mjs",
+          "line": 160,
+          "column": 89
+        }
+      ]
+    },
+    "values": {
+      "chat.entry": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 170,
+          "column": 3,
+          "value": "Margin notes",
+          "sha256": "814efd17c7ea0378013bd1b9b8a8ff8844fad30181f569d7d82bf633d71332c6"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 169,
+          "column": 3,
+          "value": "旁注",
+          "sha256": "e2f27ac5486c62c57495c510097b3f6b2254d0c6ed26aead6839780a148dafd3"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 169,
+          "column": 3,
+          "value": "旁註",
+          "sha256": "8d880a6abbc9659598429797247d9206d73ef0b6b2f24f4c2937cb17c47093d3"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 169,
+          "column": 3,
+          "value": "余白のメモ",
+          "sha256": "5b09bf8939f6982f7048105ecaac13c453cf597ff15966054c590e6d4901e984"
+        }
+      },
+      "open": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 330,
+          "column": 3,
+          "value": "Open margin notes",
+          "sha256": "98ea62b21f2d00a0956e92667851bc6c2f5f2bcd4d25dd14281028bc04fb5053"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 329,
+          "column": 3,
+          "value": "打开页边旁注",
+          "sha256": "82f81fcfbf2fe4957e7e9e2ef2dd702620839cc5b8e11b3565d0745b0a570733"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 329,
+          "column": 3,
+          "value": "打開頁邊旁註",
+          "sha256": "a359140e830914a857bdec0c89b21f4d013532f78d0ce4f8c8ef1d2075aa779f"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 329,
+          "column": 3,
+          "value": "余白のメモを開く",
+          "sha256": "9a418e45ee33678088d55866330e7f220bb3bfce071e750ca2e6c25beba68a2a"
+        }
+      },
+      "close": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 331,
+          "column": 3,
+          "value": "Collapse the reading chat",
+          "sha256": "37b87f83f8b4a0f474a4931b26cae74be0d91bfef166eb857049d7fd801ea0ad"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 330,
+          "column": 3,
+          "value": "收起阅读对话",
+          "sha256": "226b29a97639b84ea8b3fcb26bfdd5b1dc9a69c007ab057a9fa45c0ac4b18019"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 330,
+          "column": 3,
+          "value": "收起閱讀對話",
+          "sha256": "a9e894046f7dedcf2dbac441d014ab42d3b4972519cf6590ffde5c0f06b87c2a"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 330,
+          "column": 3,
+          "value": "読書の対話を閉じる",
+          "sha256": "d4bcff648de182939e4fa5dea461f6465aebb00dc5311454d8f5696a70a51af7"
+        }
+      },
+      "dg": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 440,
+          "column": 3,
+          "value": "Margin notes",
+          "sha256": "814efd17c7ea0378013bd1b9b8a8ff8844fad30181f569d7d82bf633d71332c6"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 439,
+          "column": 3,
+          "value": "旁注",
+          "sha256": "e2f27ac5486c62c57495c510097b3f6b2254d0c6ed26aead6839780a148dafd3"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 439,
+          "column": 3,
+          "value": "旁註",
+          "sha256": "8d880a6abbc9659598429797247d9206d73ef0b6b2f24f4c2937cb17c47093d3"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 439,
+          "column": 3,
+          "value": "余白のメモ",
+          "sha256": "5b09bf8939f6982f7048105ecaac13c453cf597ff15966054c590e6d4901e984"
+        }
+      }
+    },
+    "missingItems": [
+      {
+        "id": "chat.evidence.incomplete",
+        "kind": "catalogue",
+        "values": {
+          "en": {
+            "file": "app/ui-catalogs/en.mjs",
+            "line": 2314,
+            "column": 3,
+            "value": "Some lookups failed. This answer may be incomplete.",
+            "sha256": "61f703eaa2142487ccd34cb96fc934e1a4d927a67afa694d6ac2afe17c7d8265"
+          },
+          "zh-Hans": {
+            "file": "app/ui-catalogs/zh-Hans.mjs",
+            "line": 2313,
+            "column": 3,
+            "value": "部分查找失败，回答可能不完整。",
+            "sha256": "ff802219fb5268e42d0064d4c6160b8b5279a1b44ee33a5b7203974a9332b483"
+          },
+          "zh-Hant": {
+            "file": "app/ui-catalogs/zh-Hant.mjs",
+            "line": 2313,
+            "column": 3,
+            "value": "部分查找失敗，回答可能不完整。",
+            "sha256": "4ce020876fd7ba66434f50890eea58ae099a9ad1c2b19342950c8f5da5fbd280"
+          },
+          "ja": {
+            "file": "app/ui-catalogs/ja.mjs",
+            "line": 2313,
+            "column": 3,
+            "value": "一部の検索に失敗しました。回答が不完全な場合があります。",
+            "sha256": "f350a176063dc0663c3f87bce4bb3842657adf602af08ce39513ec6203f6eda9"
+          }
+        },
+        "missingLocales": [],
+        "duplicates": [],
+        "consumers": [
+          {
+            "file": "app/library-chat-markdown.mjs",
+            "line": 158,
+            "column": 111
+          }
+        ],
+        "hints": [
+          {
+            "kind": "key-namespace",
+            "evidence": "key-namespace:chat",
+            "confidence": "low"
+          }
+        ],
+        "review": {
+          "state": "unreviewed",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
+        }
+      }
+    ],
+    "reopenedPairs": [
+      {
+        "key": "sample.notice",
+        "locale": "en"
+      },
+      {
+        "key": "sample.notice",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "sample.notice",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "sample.notice",
+        "locale": "ja"
+      },
+      {
+        "key": "sample.disclosure",
+        "locale": "en"
+      },
+      {
+        "key": "sample.disclosure",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "sample.disclosure",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "sample.disclosure",
+        "locale": "ja"
+      },
+      {
+        "key": "sample.disclosureGeneral",
+        "locale": "en"
+      },
+      {
+        "key": "sample.disclosureGeneral",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "sample.disclosureGeneral",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "sample.disclosureGeneral",
+        "locale": "ja"
+      },
+      {
+        "key": "sample.disclosureNone",
+        "locale": "en"
+      },
+      {
+        "key": "sample.disclosureNone",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "sample.disclosureNone",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "sample.disclosureNone",
+        "locale": "ja"
+      },
+      {
+        "key": "sample.disclosureMetadata",
+        "locale": "en"
+      },
+      {
+        "key": "sample.disclosureMetadata",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "sample.disclosureMetadata",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "sample.disclosureMetadata",
+        "locale": "ja"
+      },
+      {
+        "key": "translation.scopeBrief",
+        "locale": "en"
+      },
+      {
+        "key": "translation.scopeBrief",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "translation.scopeBrief",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "translation.scopeBrief",
+        "locale": "ja"
+      },
+      {
+        "key": "translation.backgroundSaved",
+        "locale": "en"
+      },
+      {
+        "key": "translation.backgroundSaved",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "translation.backgroundSaved",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "translation.backgroundSaved",
+        "locale": "ja"
+      },
+      {
+        "key": "translation.savedNotice",
+        "locale": "en"
+      },
+      {
+        "key": "translation.savedNotice",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "translation.savedNotice",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "translation.savedNotice",
+        "locale": "ja"
+      },
+      {
+        "key": "translation.incomplete",
+        "locale": "en"
+      },
+      {
+        "key": "translation.incomplete",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "translation.incomplete",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "translation.incomplete",
+        "locale": "ja"
+      },
+      {
+        "key": "translation.failed",
+        "locale": "en"
+      },
+      {
+        "key": "translation.failed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "translation.failed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "translation.failed",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.help",
+        "locale": "en"
+      },
+      {
+        "key": "prefs.help",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "prefs.help",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "prefs.help",
+        "locale": "ja"
+      },
+      {
+        "key": "dash.detail.empty.today",
+        "locale": "en"
+      },
+      {
+        "key": "dash.detail.empty.today",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "dash.detail.empty.today",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "dash.detail.empty.today",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.empty.signInHelp",
+        "locale": "en"
+      },
+      {
+        "key": "portal.empty.signInHelp",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.empty.signInHelp",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.empty.signInHelp",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.empty.uploadHelp",
+        "locale": "en"
+      },
+      {
+        "key": "portal.empty.uploadHelp",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.empty.uploadHelp",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.empty.uploadHelp",
+        "locale": "ja"
+      },
+      {
+        "key": "giftCompose.help",
+        "locale": "en"
+      },
+      {
+        "key": "giftCompose.help",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "giftCompose.help",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "giftCompose.help",
+        "locale": "ja"
+      },
+      {
+        "key": "audio.empty",
+        "locale": "en"
+      },
+      {
+        "key": "audio.empty",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "audio.empty",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "audio.empty",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.shell.aboutTranslation",
+        "locale": "en"
+      },
+      {
+        "key": "reader.shell.aboutTranslation",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.shell.aboutTranslation",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.shell.aboutTranslation",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.b1.sampleNotice",
+        "locale": "en"
+      },
+      {
+        "key": "reader.b1.sampleNotice",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.b1.sampleNotice",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.b1.sampleNotice",
+        "locale": "ja"
+      },
+      {
+        "key": "sc.mod",
+        "locale": "en"
+      },
+      {
+        "key": "sc.mod",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "sc.mod",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "sc.mod",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.upload.choose",
+        "locale": "en"
+      },
+      {
+        "key": "portal.upload.explanation",
+        "locale": "en"
+      },
+      {
+        "key": "portal.upload.intro",
+        "locale": "en"
+      },
+      {
+        "key": "portal.upload.retry",
+        "locale": "en"
+      },
+      {
+        "key": "portal.upload.storing",
+        "locale": "en"
+      },
+      {
+        "key": "portal.upload.choose",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.upload.explanation",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.upload.intro",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.upload.retry",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.upload.storing",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "portal.upload.choose",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.upload.explanation",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.upload.intro",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.upload.retry",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.upload.storing",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "portal.upload.choose",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.upload.explanation",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.upload.intro",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.upload.retry",
+        "locale": "ja"
+      },
+      {
+        "key": "portal.upload.storing",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.typeface.kai",
+        "locale": "en"
+      },
+      {
+        "key": "prefs.typeface.kai",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "prefs.typeface.kai",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "prefs.typeface.kai",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.settings.details",
+        "locale": "en"
+      },
+      {
+        "key": "reader.settings.details",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.settings.details",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.settings.details",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.saveFailed",
+        "locale": "en"
+      },
+      {
+        "key": "reader.defaults.failed",
+        "locale": "en"
+      },
+      {
+        "key": "prefs.saveFailed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.defaults.failed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "prefs.saveFailed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.defaults.failed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "prefs.saveFailed",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.defaults.failed",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.b1.importUnconfirmed",
+        "locale": "en"
+      },
+      {
+        "key": "reader.b1.importUnconfirmed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.b1.importUnconfirmed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.b1.importUnconfirmed",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.b1.importRefreshFailed",
+        "locale": "en"
+      },
+      {
+        "key": "reader.b1.importRefreshFailed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.b1.importRefreshFailed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.b1.importRefreshFailed",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.b1.imported",
+        "locale": "en"
+      },
+      {
+        "key": "reader.b1.imported",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.b1.imported",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.b1.imported",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.b1.importFailed",
+        "locale": "en"
+      },
+      {
+        "key": "reader.b1.importFailed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.b1.importFailed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.b1.importFailed",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.shell.backupPending",
+        "locale": "en"
+      },
+      {
+        "key": "reader.shell.backupPending",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.shell.backupPending",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.shell.backupPending",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.session.markFailed",
+        "locale": "en"
+      },
+      {
+        "key": "reader.session.markFailed",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "reader.session.markFailed",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "reader.session.markFailed",
+        "locale": "ja"
+      },
+      {
+        "key": "chat.settings",
+        "locale": "ja"
+      },
+      {
+        "key": "cm",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.target",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.shell.purposeHelp",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.paper.rose",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.paper.night",
+        "locale": "ja"
+      },
+      {
+        "key": "reader.shell.typography",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.enable",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.disable",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.bubble",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.unread",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.continue",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.enableFailed",
+        "locale": "ja"
+      },
+      {
+        "key": "companion.settingsFailed",
+        "locale": "ja"
+      },
+      {
+        "key": "prefs.target",
+        "locale": "en"
+      },
+      {
+        "key": "reader.shell.purposeHelp",
+        "locale": "en"
+      },
+      {
+        "key": "guide.consentRequired",
+        "locale": "en"
+      },
+      {
+        "key": "guide.consentRequired",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "guide.consentRequired",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "guide.consentRequired",
+        "locale": "ja"
+      },
+      {
+        "key": "guide.allowAndPrepare",
+        "locale": "en"
+      },
+      {
+        "key": "guide.allowAndPrepare",
+        "locale": "zh-Hans"
+      },
+      {
+        "key": "guide.allowAndPrepare",
+        "locale": "zh-Hant"
+      },
+      {
+        "key": "guide.allowAndPrepare",
+        "locale": "ja"
+      }
+    ]
+  }
+}
