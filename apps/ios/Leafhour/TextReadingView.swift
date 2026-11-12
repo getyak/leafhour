@@ -3,6 +3,10 @@ import UIKit
 import ImageIO
 import LeafhourCore
 
+private struct ReaderPagePreviewStore: ReaderStateStore {
+    func saveState(_ state: ReaderState, bookID: String) async throws { throw CocoaError(.fileWriteNoPermission) }
+}
+
 /// UIKit owns selection/copy and accessibility. Source XHTML never executes or loads remote resources.
 struct TextReadingView: UIViewRepresentable {
     let session: ReaderSession
@@ -63,9 +67,7 @@ struct TextReadingView: UIViewRepresentable {
             guard let session = coordinator?.parent.session else { return nil }
             return ReaderTapContext(owner: ObjectIdentifier(session), navigation: session.navigationID, preferences: session.state.preferences, size: coordinator?.view?.bounds.size ?? .zero)
         })
-        context.coordinator.pageTurn = ReaderPageTurnGestureHandler(view: view, blocked: { [weak view, weak coordinator = context.coordinator] in
-            (view?.selectedRange.length ?? 0) > 0 || coordinator?.restoring != false || coordinator?.parent.isReadingSurfaceActive != true || coordinator?.aiPullGesture?.ownsTouch == true
-        }, onTurn: { [weak coordinator = context.coordinator] direction in _ = coordinator?.turnPage(direction) })
+        context.coordinator.configurePageGesture(view)
         view.readerEdgeTapHandler = context.coordinator.edgeTap
         view.readerTapRecognizer = context.coordinator.edgeTap?.recognizer
         view.readerPageRecognizer = context.coordinator.pageTurn?.recognizer
@@ -96,7 +98,7 @@ struct TextReadingView: UIViewRepresentable {
         coordinator.parent = self
         coordinator.configureBookmarkGesture(view)
         coordinator.configureAIPullGesture(view)
-        if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns() }
+        if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns(); coordinator.cancelHeldPageDrag() }
         coordinator.updatePresentation(in: view)
         coordinator.updateContent(view)
         coordinator.dismissSelection(in: view, id: selectionDismissalID)
@@ -888,8 +890,10 @@ struct TextReadingView: UIViewRepresentable {
         func configureNavigation(_ view: UITextView) {
             guard !isInvalidated else { return }
             let paged = parent.session.state.preferences.navigationMode == .paged
+            configurePageGesture(view)
+            pageTurn?.validateContext()
             bookmarkGesture?.configure(enabled: (parent.onBookmark != nil || parent.onBookmarkCapture != nil) && parent.isReadingSurfaceActive)
-            pageTurn?.isEnabled = paged
+            pageTurn?.isEnabled = paged && parent.session.state.preferences.pageInput.allowsSwipe
             // Preserve UITextView's selection/editing recognizers and native
             // autoscroll. Only ordinary content-drag navigation changes mode.
             view.panGestureRecognizer.isEnabled = !paged
@@ -916,6 +920,102 @@ struct TextReadingView: UIViewRepresentable {
                 })
                 view.accessibilityCustomActions = actions
             }
+        }
+        private var dragPageDirection: ReaderPageDirection?
+        func cancelHeldPageDrag() {
+            let held = dragPageDirection != nil
+            dragPageDirection = nil; pageTurn?.cancel()
+            if held { pageCurl.cancel() }
+        }
+        func configurePageGesture(_ view: UITextView) {
+            guard pageTurn == nil else { return }
+            let handler = ReaderPageTurnGestureHandler(view: view, blocked: { [weak self, weak view] in
+                guard let self else { return true }
+                return self.isInvalidated || (view?.selectedRange.length ?? 0) > 0 || self.restoring
+                    || !self.parent.isReadingSurfaceActive || self.parent.session.packageVerificationError != nil
+                    || self.aiPullGesture?.ownsTouch == true
+            }, onTurn: { [weak self] direction in _ = self?.turnPage(direction) })
+            handler.onBegin = { [weak self] in self?.beginPageDrag($0) ?? false }
+            handler.onChange = { [weak self] in self?.pageCurl.updateInteractive(translation: $0) }
+            handler.onEnd = { [weak self] in self?.endPageDrag(commit: $0) }
+            handler.context = { [weak self, weak view] in
+                guard let self, let view else { return nil }
+                return ReaderTapContext(owner: ObjectIdentifier(self.parent.session), navigation: self.parent.session.navigationID,
+                    preferences: self.parent.session.state.preferences, size: view.bounds.size)
+            }
+            pageTurn = handler
+            (view as? ReflowTextView)?.readerPageRecognizer = handler.recognizer
+        }
+        private func beginPageDrag(_ direction: ReaderPageDirection) -> Bool {
+            guard !isInvalidated, !restoring, !pageCurl.isActive, pendingPageTransition == nil,
+                  let view, parent.isReadingSurfaceActive, view.selectedRange.length == 0,
+                  parent.session.state.preferences.navigationMode == .paged,
+                  parent.session.state.preferences.pageAnimation != .none, !UIAccessibility.isReduceMotionEnabled,
+                  let destination = pagePreview(direction) else { return false }
+            cancelPendingCapture()
+            guard pageCurl.beginInteractive(over: view, direction: direction, destination: destination, paper: pagePaper) else { return false }
+            dragPageDirection = direction
+            invalidateVisiblePage()
+            return true
+        }
+        private func endPageDrag(commit: Bool) {
+            guard let direction = dragPageDirection, pageCurl.isInteractive else { dragPageDirection = nil; return }
+            dragPageDirection = nil
+            if commit, turnPage(direction, fromDrag: true) { return }
+            pageCurl.returnInteractive { [weak self] in
+                self?.reportVisiblePage(); self?.drainQueuedPage(); self?.flushDeferredContentIfIdle()
+            }
+        }
+        private func pagePreview(_ direction: ReaderPageDirection) -> UIView? {
+            guard let view else { return nil }
+            refreshPagination()
+            guard let pagination else { return nil }
+            let preview = ReflowTextView()
+            preview.frame = CGRect(origin: .zero, size: view.bounds.size)
+            preview.isEditable = false; preview.isSelectable = false
+            preview.contentInsetAdjustmentBehavior = .never
+            preview.textContainer.lineFragmentPadding = view.textContainer.lineFragmentPadding
+            preview.textContainerInset = view.textContainerInset
+            preview.font = view.font
+            preview.backgroundColor = pagePaper
+            preview.overrideUserInterfaceStyle = view.traitCollection.userInterfaceStyle
+            preview.traitOverrides.preferredContentSizeCategory = view.traitCollection.preferredContentSizeCategory
+            preview.pagedReadingInsets = (view as? ReflowTextView)?.pagedReadingInsets
+            if let offset = pagination.destination(direction, from: view.contentOffset.y) {
+                preview.attributedText = view.attributedText
+                preview.contentInset = view.contentInset
+                preview.layoutManager.ensureLayout(for: preview.textContainer); preview.layoutIfNeeded()
+                preview.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
+                return ReaderPageCurlTransition.renderedPage(preview, paper: pagePaper)
+            }
+            let session = parent.session
+            guard !session.packageVerificationPending, session.packageVerificationError == nil else { return nil }
+            let windowAnchor = windowDestination(direction)
+            let chapter = windowAnchor == nil ? session.chapterIndex + (direction == .next ? 1 : -1) : session.chapterIndex
+            guard session.book.chapters.indices.contains(chapter) else { return nil }
+            let passages = session.book.chapters[chapter].passages
+            guard let passage = direction == .next ? passages.first : passages.last else { return nil }
+            var state = session.state
+            state.anchor = windowAnchor ?? ReadingAnchor(chapterID: session.book.chapters[chapter].id, passageID: passage.id,
+                characterOffset: direction == .previous ? max(0, passage.text.unicodeScalars.count - 1) : 0)
+            let local = ReaderSession(book: session.book, state: state, original: session.original, directory: session.directory, library: ReaderPagePreviewStore())
+            local.updateTranslations(session.translations)
+            local.setPublicCatalogPresentation(session.publicCatalogPresentation)
+            let parent = TextReadingView(session: local, pageInsets: self.parent.pageInsets, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {})
+            let renderer = parent.makeCoordinator(); renderer.view = preview
+            renderer.displayOwner = ObjectIdentifier(local); renderer.displayLanguage = local.translationSettings.targetLanguage
+            renderer.revealedSources = revealedSources; renderer.viewedTranslations = viewedTranslations
+            renderer.nextWindowEndsAtAnchor = windowAnchor != nil && direction == .previous
+            renderer.updateContent(preview)
+            // Use exactly the live reader's anchor restoration, including the
+            // context preceding a bounded text window and Markdown offsets.
+            renderer.restore(state.anchor, immediately: true)
+            if direction == .previous, let offset = renderer.pagination?.origins.last {
+                preview.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
+            }
+            let image = ReaderPageCurlTransition.renderedPage(preview, paper: pagePaper)
+            renderer.invalidate()
+            return image
         }
         private func refreshPagination() {
             // Restoration needs the new last line-aligned origin and its scroll
@@ -1008,6 +1108,7 @@ struct TextReadingView: UIViewRepresentable {
             pendingPageRequest = nil; respond(to: request, with: outcome)
         }
         private func cancelPageTransition(_ outcome: ReaderPageRequestOutcome) {
+            dragPageDirection = nil; pageTurn?.cancel()
             pendingPageTransition = nil; cancelQueuedUserTurns(); restorationCover = false; deferredContentUpdate = false
             finishPageRequest(outcome); pageCurl.cancel()
         }
@@ -1155,15 +1256,15 @@ struct TextReadingView: UIViewRepresentable {
             return ReadingAnchor(chapterID: parent.session.chapter.id, passageID: passage.id,
                 characterOffset: direction == .previous ? max(0, passage.text.unicodeScalars.count - 1) : 0)
         }
-        @discardableResult func turnPage(_ direction: ReaderPageDirection, origin: ReaderPageTurnOrigin = .user, fromQueue: Bool = false) -> Bool {
+        @discardableResult func turnPage(_ direction: ReaderPageDirection, origin: ReaderPageTurnOrigin = .user, fromQueue: Bool = false, fromDrag: Bool = false) -> Bool {
             guard parent.isReadingSurfaceActive else { return false }
-            if origin == .user, !fromQueue, !isInvalidated,
+            if origin == .user, !fromQueue, !fromDrag, !isInvalidated,
                (pageCurl.isActive || pendingTransitionIsCurrent || drainingQueuedPage || !queuedPages.isEmpty),
                let view, view.selectedRange.length == 0 {
                 queuedPages.append((direction, ObjectIdentifier(parent.session), parent.session.navigationID))
                 drainQueuedPage(); return true
             }
-            guard !isInvalidated, let view, !restoring, !pageCurl.isActive, view.selectedRange.length == 0 else { return false }
+            guard !isInvalidated, let view, !restoring, (!pageCurl.isActive || (fromDrag && pageCurl.isInteractive)), view.selectedRange.length == 0 else { return false }
             if parent.session.state.preferences.navigationMode == .scroll {
                 guard origin == .user else { return false }
                 view.layoutManager.ensureLayout(for: view.textContainer)
@@ -1182,8 +1283,8 @@ struct TextReadingView: UIViewRepresentable {
             guard let pagination else { return false }
             if let offset = pagination.destination(direction, from: view.contentOffset.y) {
                 guard abs(offset - view.contentOffset.y) > 0.5 else { return false }
-                let before = parent.session.state.preferences.pageAnimation == .none || UIAccessibility.isReduceMotionEnabled ? nil : pageCurl.snapshot(from: view)
-                pageCurl.protect(before, over: view, paper: pagePaper)
+                let before = fromDrag || parent.session.state.preferences.pageAnimation == .none || UIAccessibility.isReduceMotionEnabled ? nil : pageCurl.snapshot(from: view)
+                if !fromDrag { pageCurl.protect(before, over: view, paper: pagePaper) }
                 restorationGeneration += 1; cancelPendingCapture()
                 if origin == .user { parent.onReadingScroll() }
                 view.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
@@ -1195,8 +1296,8 @@ struct TextReadingView: UIViewRepresentable {
             let windowAnchor = windowDestination(direction)
             if let windowAnchor {
                 if origin == .user { parent.onReadingScroll() }
-                let snapshot = pageCurl.snapshot(from: view)
-                pageCurl.protect(snapshot, over: view, paper: pagePaper)
+                let snapshot = fromDrag ? nil : pageCurl.snapshot(from: view)
+                if !fromDrag { pageCurl.protect(snapshot, over: view, paper: pagePaper) }
                 nextWindowEndsAtAnchor = direction == .previous
                 let previousNavigation = parent.session.navigationID
                 parent.session.go(to: parent.session.chapterIndex, anchor: windowAnchor)
@@ -1210,8 +1311,8 @@ struct TextReadingView: UIViewRepresentable {
             let session = parent.session, chapter = session.chapterIndex + (direction == .next ? 1 : -1)
             guard session.book.chapters.indices.contains(chapter) else { return false }
             if origin == .user { parent.onReadingScroll() }
-            let snapshot = pageCurl.snapshot(from: view)
-            pageCurl.protect(snapshot, over: view, paper: pagePaper)
+            let snapshot = fromDrag ? nil : pageCurl.snapshot(from: view)
+            if !fromDrag { pageCurl.protect(snapshot, over: view, paper: pagePaper) }
             var anchor: ReadingAnchor?
             if direction == .previous, let passage = session.book.chapters[chapter].passages.last {
                 anchor = ReadingAnchor(chapterID: session.book.chapters[chapter].id, passageID: passage.id, characterOffset: max(0, passage.text.unicodeScalars.count - 1))
@@ -1225,14 +1326,14 @@ struct TextReadingView: UIViewRepresentable {
             updateContent(view)
             return true
         }
-        func restore(_ anchor: ReadingAnchor?, translatedViewport: TranslatedViewport? = nil, persistCheckpoint: Bool = false) {
+        func restore(_ anchor: ReadingAnchor?, translatedViewport: TranslatedViewport? = nil, persistCheckpoint: Bool = false, immediately: Bool = false) {
             guard !isInvalidated, let view else { return }
             restoring = true; cancelPendingCapture(); restorationGeneration += 1
             let generation = restorationGeneration, chapter = renderedChapterID, navigation = navigationID
             if pendingTransitionIsCurrent { pendingPageTransition?.restorationGeneration = generation }
             else if pendingPageTransition != nil { cancelPageTransition(.notReady) }
             let owner = indexedSessionID, chapterIndex = indexedChapterIndex
-            DispatchQueue.main.async { [weak self, weak view] in
+            let apply: @MainActor () -> Void = { [weak self, weak view] in
                 guard let self, !self.isInvalidated, let view, self.view === view, self.restorationGeneration == generation,
                       self.indexedSessionID == owner, owner == ObjectIdentifier(self.parent.session),
                       self.indexedChapterIndex == chapterIndex, chapterIndex == self.parent.session.chapterIndex,
@@ -1313,6 +1414,7 @@ struct TextReadingView: UIViewRepresentable {
                 if persistCheckpoint { self.schedulePersistence() }
                 self.flushDeferredContentIfIdle()
             }
+            if immediately { apply() } else { DispatchQueue.main.async(execute: apply) }
         }
         func paragraphCharacter(at point: CGPoint) -> Int? {
             guard let view, !restoring, view.attributedText.length > 0 else { return nil }

@@ -86,7 +86,7 @@ struct PDFReadingView: UIViewRepresentable {
         coordinator.parent = self
         coordinator.configureAIPullGesture(view)
         coordinator.bookmarkGesture?.configure(enabled: onBookmark != nil && isReadingSurfaceActive)
-        if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns() }
+        if !isReadingSurfaceActive { coordinator.edgeTap?.cancelPending(); coordinator.cancelQueuedUserTurns(); coordinator.cancelHeldPageDrag() }
         let hidden = !isSurfaceVisible
         let hiddenFromAccessibility = hidden || !isReadingSurfaceActive
         if view.isHidden != hidden { view.isHidden = hidden }
@@ -153,6 +153,7 @@ struct PDFReadingView: UIViewRepresentable {
         deinit { observers.forEach { NotificationCenter.default.removeObserver($0) }; scrolling?.invalidate(); delayed?.cancel(); pendingUpdate?.cancel() }
         func scheduleUpdate(_ view: PDFView) {
             guard !isInvalidated else { return }
+            pageTurn?.validateContext()
             let session = parent.session, owner = ObjectIdentifier(session)
             let mode = session.state.preferences.navigationMode, source = session.original
             let navigation = session.navigationID, dismissal = parent.selectionDismissalID
@@ -431,6 +432,14 @@ struct PDFReadingView: UIViewRepresentable {
                         return self.isInvalidated || !self.parent.isReadingSurfaceActive || self.restoring || self.view?.currentSelection != nil || !self.pageIsFitted || self.aiPullGesture?.ownsTouch == true
                     },
                     onTurn: { [weak self] direction in _ = self?.turnPage(direction) }, prioritizesScrollViewPans: true)
+                pageTurn?.onBegin = { [weak self] in self?.beginPageDrag($0) ?? false }
+                pageTurn?.onChange = { [weak self] in self?.pageCurl.updateInteractive(translation: $0) }
+                pageTurn?.onEnd = { [weak self] in self?.endPageDrag(commit: $0) }
+                pageTurn?.context = { [weak self, weak view] in
+                    guard let self, let view else { return nil }
+                    return ReaderTapContext(owner: ObjectIdentifier(self.parent.session), navigation: self.parent.session.navigationID,
+                        preferences: self.parent.session.state.preferences, size: view.bounds.size)
+                }
             }
             let paged = parent.session.state.preferences.navigationMode == .paged
             pageTurn?.isEnabled = paged && parent.session.state.preferences.pageInput.allowsSwipe
@@ -452,6 +461,32 @@ struct PDFReadingView: UIViewRepresentable {
                 })
                 view.accessibilityCustomActions = actions
             }
+        }
+        private var dragPageDirection: ReaderPageDirection?
+        func cancelHeldPageDrag() {
+            let held = dragPageDirection != nil
+            dragPageDirection = nil; pageTurn?.cancel()
+            if held { pageCurl.cancel() }
+        }
+        private func beginPageDrag(_ direction: ReaderPageDirection) -> Bool {
+            guard canTurnFittedPage, parent.isReadingSurfaceActive,
+                  parent.session.state.preferences.pageAnimation != .none, !UIAccessibility.isReduceMotionEnabled,
+                  let view, let document = view.document, let current = view.currentPage,
+                  let page = document.page(at: document.index(for: current) + (direction == .next ? 1 : -1)) else { return false }
+            let paper = parent.session.state.preferences.paperColor
+            let preview = UIImageView(image: page.thumbnail(of: CGSize(width: view.bounds.width * view.traitCollection.displayScale,
+                height: view.bounds.height * view.traitCollection.displayScale), for: view.displayBox))
+            preview.contentMode = .scaleAspectFit; preview.backgroundColor = paper
+            guard pageCurl.beginInteractive(over: view, direction: direction, destination: preview, paper: paper) else { return false }
+            dragPageDirection = direction
+            invalidateVisiblePage()
+            return true
+        }
+        private func endPageDrag(commit: Bool) {
+            guard let direction = dragPageDirection, pageCurl.isInteractive else { dragPageDirection = nil; return }
+            dragPageDirection = nil
+            if commit, turnPage(direction, fromDrag: true) { return }
+            pageCurl.returnInteractive { [weak self] in self?.reportVisiblePage(); self?.drainQueuedPage() }
         }
         private func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> ReaderPDFAccessibilityScrollResult {
             guard !isInvalidated, !restoring, view != nil, view?.currentSelection == nil,
@@ -571,6 +606,7 @@ struct PDFReadingView: UIViewRepresentable {
         private var drainingQueuedPage = false
         private var queuedPages: [(direction: ReaderPageDirection, owner: ObjectIdentifier, navigation: UUID)] = []
         private func cancelPageTurn() {
+            dragPageDirection = nil; pageTurn?.cancel()
             cancelQueuedUserTurns()
             turnGeneration += 1; nativePageTurn = nil; automaticDestination = nil
             pageCurl.cancel(); finishPageRequest(.notReady)
@@ -643,24 +679,25 @@ struct PDFReadingView: UIViewRepresentable {
             }
         }
         fileprivate func cancelQueuedUserTurns() { queuedPages = []; queueGeneration += 1; drainingQueuedPage = false }
-        @discardableResult func turnPage(_ direction: ReaderPageDirection, origin: ReaderPageTurnOrigin = .user, fromQueue: Bool = false) -> Bool {
+        @discardableResult func turnPage(_ direction: ReaderPageDirection, origin: ReaderPageTurnOrigin = .user, fromQueue: Bool = false, fromDrag: Bool = false) -> Bool {
             guard parent.isReadingSurfaceActive else { return false }
-            if origin == .user, !fromQueue, !isInvalidated, !restoring,
+            if origin == .user, !fromQueue, !fromDrag, !isInvalidated, !restoring,
                (pageCurl.isActive || nativePageTurn != nil || drainingQueuedPage || !queuedPages.isEmpty),
                view?.currentSelection == nil, pageIsFitted, parent.session.state.preferences.navigationMode == .paged {
                 queuedPages.append((direction, ObjectIdentifier(parent.session), parent.session.navigationID))
                 drainQueuedPage(); return true
             }
-            guard canTurnFittedPage,
+            guard (canTurnFittedPage || (fromDrag && pageCurl.isInteractive && !isInvalidated && !restoring
+                    && nativePageTurn == nil && pageIsFitted && parent.session.state.preferences.navigationMode == .paged)),
                   let view, view.currentSelection == nil, let document = view.document,
                   let page = view.currentPage else { return false }
             let next = document.index(for: page) + (direction == .next ? 1 : -1)
             guard next >= 0, next < document.pageCount else { return false }
             speechDestination = nil
             turnGeneration += 1
-            let snapshot = pageCurl.snapshot(from: view)
+            let snapshot = fromDrag ? nil : pageCurl.snapshot(from: view)
             let paper: UIColor = parent.session.state.preferences.paperColor
-            pageCurl.protect(snapshot, over: view, paper: paper)
+            if !fromDrag { pageCurl.protect(snapshot, over: view, paper: paper) }
             nativePageTurn = NativePageTurn(direction: direction, origin: origin, navigation: parent.session.navigationID,
                 owner: ObjectIdentifier(parent.session), pageIndex: next, snapshot: snapshot)
             switch direction {
