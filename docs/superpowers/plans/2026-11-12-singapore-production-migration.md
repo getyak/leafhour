@@ -4,6 +4,8 @@
 
 **Authorization:** The maintainer requested source synchronization and production migration on 2026-11-12. Routine implementation, review, PR/CI/merge and production cutover are authorized. Preserve accounts, runtime data, unrelated work, existing services and rollback references.
 
+**Build boundary (2026-11-13):** Tests, compilation and uploads run on the owner's Mac. The VPS only runs the backend and Web front door. The abandoned self-hosted CI/VM preparation is stopped; no VM was booted. The unresolved Actions budget gate is recorded separately from actual local verification. Tracking: [GET-522](https://linear.app/getyak/issue/GET-522/move-leafhour-production-to-the-singapore-vps), [PR #415](https://github.com/getyak/leafhour/pull/415).
+
 **Architecture:** Move the current hosted production composition first: the existing portal, Supabase Auth/domain store and background workers run under a dedicated Linux user; a separate loopback Web front door is reached through a dedicated Cloudflare Tunnel. Existing Supabase database and private Storage locations remain unchanged. The Mac's split API/Agent trial is not substituted for newer hosted production capabilities. A future split-executor migration has its own independent dispatch-log and task-recovery prerequisites.
 
 **References:** `AGENTS.md`, `_briefs/data-ownership.md`, `deploy/README.md`, `docs/hourly-publishing.md`, `docs/hourly-publishing-cutover.md`, `docs/ios-testflight-release.md`, and the adjacent verification record.

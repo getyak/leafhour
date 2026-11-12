@@ -35,7 +35,7 @@ The default production target after accepted cutover is this VPS, for both Web a
 
 For each subsequent update:
 
-1. Deliver the change through the usual PR/review/current-CI/merge gates. Freeze the full main commit and export only checked software plus exact Linux hosting inputs; build on the target architecture.
+1. Deliver the change through the authorized PR, review, validation and merge gates. Freeze the full main commit. Build and check browser artifacts on the Mac, then export only checked software plus exact Linux hosting inputs. Prepare architecture-compatible runtime dependencies separately; do not copy Mac native bindings to the VPS.
 2. Use one operator session and an exclusive `/opt/leafhour/state/publish.lock`. Inspect the durable deployment record before mutating services; unresolved `switching`/`failed` state requires reconciliation. Normal activations must be at least 3,600 seconds apart. This manual procedure does not enable another automatic publisher.
 3. Place and hash the complete new release before changing `current`; keep the previous complete release. Record the old/new source, CI proof, timestamps and `switching` phase before stopping the old runtime. Stop new work and drain/cancel using the existing domain contracts; retain uncertain dispatch receipts.
 4. Atomically replace the root-owned `current` symlink and matching release identity, restart only the Leafhour application and Web units, then read back loopback and external HTTPS source/health, login/library and affected capabilities. Record `active` only after actual verification. Do not clear user caches, sessions, drafts or private data.
