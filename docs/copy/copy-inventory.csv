@@ -2584,3 +2584,23 @@ share.linkCopied,catalogue,app/ui-catalogs/en.mjs,2553,unknown,unknown,unknown,u
 reader.immersion.short,catalogue,app/ui-catalogs/en.mjs,2554,unknown,unknown,unknown,unknown,unreviewed,Immerse,沉浸,沉浸,集中
 reader.immersion.enter,catalogue,app/ui-catalogs/en.mjs,2555,unknown,unknown,unknown,unknown,unreviewed,Immersive reading,沉浸阅读,沉浸閱讀,集中して読む
 reader.immersion.exit,catalogue,app/ui-catalogs/en.mjs,2556,unknown,unknown,unknown,unknown,unreviewed,Exit immersive reading,退出沉浸,退出沉浸,集中表示を終了
+audio.controls.listen,catalogue,app/ui-catalogs/en.mjs,2557,unknown,unknown,unknown,unknown,unreviewed,Listen,听书,聽書,聴く
+audio.controls.playing,catalogue,app/ui-catalogs/en.mjs,2558,unknown,unknown,unknown,unknown,unreviewed,Playing,正在播放,正在播放,再生中
+audio.controls.buffering,catalogue,app/ui-catalogs/en.mjs,2559,unknown,unknown,unknown,unknown,unreviewed,Buffering,正在接续,正在接續,読み込み中
+audio.controls.preparing,catalogue,app/ui-catalogs/en.mjs,2560,unknown,unknown,unknown,unknown,unreviewed,Preparing audio,准备声音,準備聲音,音声を準備中
+audio.controls.paused,catalogue,app/ui-catalogs/en.mjs,2561,unknown,unknown,unknown,unknown,unreviewed,Paused,已暂停,已暫停,一時停止中
+audio.controls.resume,catalogue,app/ui-catalogs/en.mjs,2562,unknown,unknown,unknown,unknown,unreviewed,Continue listening,继续听,繼續聽,続きを聴く
+audio.controls.failed,catalogue,app/ui-catalogs/en.mjs,2563,unknown,unknown,unknown,unknown,unreviewed,Unable to play,未能播放,未能播放,再生できません
+audio.controls.collapse,catalogue,app/ui-catalogs/en.mjs,2564,unknown,unknown,unknown,unknown,unreviewed,Collapse player,收起播放器,收起播放器,プレーヤーを閉じる
+audio.controls.more,catalogue,app/ui-catalogs/en.mjs,2565,unknown,unknown,unknown,unknown,unreviewed,More,更多,更多,その他
+audio.controls.end,catalogue,app/ui-catalogs/en.mjs,2566,unknown,unknown,unknown,unknown,unreviewed,End listening,结束听书,結束聽書,音声を終了
+audio.controls.return,catalogue,app/ui-catalogs/en.mjs,2567,unknown,unknown,unknown,unknown,unreviewed,Return to this passage,回到这一段,回到這一段,この箇所に戻る
+audio.controls.identity,catalogue,app/ui-catalogs/en.mjs,2568,unknown,unknown,unknown,unknown,unreviewed,{layer} · {state} · {voice},{layer} · {state} · {voice},{layer} · {state} · {voice},{layer} · {state} · {voice}
+audio.controls.currentVoice,catalogue,app/ui-catalogs/en.mjs,2569,unknown,unknown,unknown,unknown,unreviewed,Current voice: {voice},当前声音：{voice},目前聲音：{voice},現在の音声：{voice}
+audio.controls.nextVoice,catalogue,app/ui-catalogs/en.mjs,2570,unknown,unknown,unknown,unknown,unreviewed,Use this voice next time. Resuming keeps the current voice.,选择的声音用于下次开始听书。继续播放仍使用当前声音。,選擇的聲音用於下次開始聽書。繼續播放仍使用目前聲音。,選択した音声は次回の開始時に使います。再開時は現在の音声を使います。
+audio.controls.useNext,catalogue,app/ui-catalogs/en.mjs,2571,unknown,unknown,unknown,unknown,unreviewed,Use next time,下次使用,下次使用,次回から使う
+audio.controls.changeHere,catalogue,app/ui-catalogs/en.mjs,2572,unknown,unknown,unknown,unknown,unreviewed,Change voice here,从本段换声,從本段換聲,この箇所から音声を変更
+audio.controls.unknown,catalogue,app/ui-catalogs/en.mjs,2573,unknown,unknown,unknown,unknown,unreviewed,Awaiting confirmation,等待核对,等待核對,結果を確認中
+audio.controls.unknownHint,catalogue,app/ui-catalogs/en.mjs,2574,unknown,unknown,unknown,unknown,unreviewed,Check the earlier audio before starting again.,正在核对上次的声音，完成后可以重新开始听书。,正在核對上次的聲音，完成後可以重新開始聽書。,前の音声の結果を確認してから、新しい音声を開始してください。
+audio.controls.reconcile,catalogue,app/ui-catalogs/en.mjs,2575,unknown,unknown,unknown,unknown,unreviewed,Check audio,核对声音状态,核對聲音狀態,音声を確認
+audio.controls.checked,catalogue,app/ui-catalogs/en.mjs,2576,unknown,unknown,unknown,unknown,unreviewed,Audio checked. You can start listening again.,已核对声音状态，可以重新开始听书。,已核對聲音狀態，可以重新開始聽書。,確認できました。音声を開始できます。

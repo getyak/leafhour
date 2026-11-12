@@ -38,7 +38,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
  const retryDelay=window=>window.job?.status==='queued'&&Number.isSafeInteger(window.job.retryAt)?Math.max(0,window.job.retryAt-clock()):0;
  const clips=()=>{const seen=new Set();return windows.flatMap(window=>(window.job?.clips||[]).filter(clip=>!seen.has(clip.id)&&seen.add(clip.id)).map(clip=>({...clip,editionId:window.job.editionId})));};
  const active=()=>{const first=windows.find(window=>window.job)?.job,deferred=windows.find(window=>!window.cancelled&&retryDelay(window)>0);return first?{...first,id:'edition:'+first.editionId,mode:'book-edition',variant:input.variant,language:input.variant==='original'?'en':input.targetLanguage,targetLanguage:input.targetLanguage,clips:clips(),retryAt:deferred?.job.retryAt||null,status:deferred?'queued':windows.some(window=>window.inFlight||pending(window.job?.status))?'generating':windows.some(window=>window.failed)?'interrupted':first.status}:null;};
- const report=error=>{if(live())onError(error);};
+ const report=(error,window)=>{if(live())onError(Object.assign(error,window?{reconcile:()=>window.job?json('/jobs/'+encode(window.job.id)):json('/prepare',{...window.input,idempotencyKey:window.key})}:{}));};
  async function json(path,data,keepalive=false){
   const response=await fetchAudio(base+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),...(keepalive?{keepalive:true}:{})});
   const result=await response.json();if(!response.ok)throw Object.assign(failure(result.error||'Audio unavailable',result.code),{status:response.status});return result;
@@ -101,7 +101,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
   if(!live()||version!==generation||window.cancelled){void cancelId(job.id);return;}
   if(windows.some(row=>row.job&&row.job.editionId!==job.editionId))throw failure('Audio edition changed','stale_source');
   if(window.job)for(const previous of window.job.clips){const next=job.clips.find(clip=>clip.id===previous.id);if(!next||['text','start','end','sourceHash','passageId','chapterId','textRepresentation'].some(key=>next[key]!==previous[key]))throw failure('Audio source changed','stale_source');}
-  window.job=job;window.failed=job.status!=='ready'&&!pending(job.status);publish();schedule(window);downloadAhead();if(window.failed)report(failure('Audio preparation needs review',job.status==='unknown'?'provider_unknown':'preparation_failed'));else void pump();
+  window.job=job;window.failed=job.status!=='ready'&&!pending(job.status);publish();schedule(window);downloadAhead();if(window.failed)report(failure('Audio preparation needs review',job.status==='unknown'?'provider_unknown':'preparation_failed'),window);else void pump();
  }
  async function refresh(window){
   if(!live()||window.cancelled)return;
@@ -113,7 +113,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
  async function prepareWindow(window){
   window.resumePending=false;window.inFlight=true;const version=generation,operation=Symbol();window.inFlightOperation=operation;
   try{await accept(window,await json('/prepare',{...window.input,idempotencyKey:window.key}),version);}
-  catch(error){if(live()&&version===generation&&!window.cancelled&&window.inFlightOperation===operation){window.failed=true;report(error);}}
+  catch(error){if(live()&&version===generation&&!window.cancelled&&window.inFlightOperation===operation){window.failed=true;report(error,window);}}
   finally{if(window.inFlightOperation===operation){window.inFlight=false;window.inFlightOperation=null;if(live()&&version===generation&&!window.cancelled){publish();void pump();}}}
  }
  function append(from){
@@ -160,7 +160,7 @@ export function createBookAudioPlayback({bookId,input,fetch:fetchAudio,current=(
     if(window.cancelled){
      try{await window.cancellation;}catch(error){
       if(!live()||version!==generation)return false;
-      desired=false;onError(error);
+      desired=false;onError(Object.assign(error,{reconcile:()=>window.job?json('/jobs/'+encode(window.job.id)):json('/prepare',{...window.input,idempotencyKey:window.key})}));
       // Stop cloud work while keeping already downloaded audio usable.
       return !disposed&&current()&&version===generation;
      }

@@ -209,7 +209,7 @@ test('a pending clip download completed after pause stays silent and is reused o
  f.$('audio-toggle').click();await flush();assert.equal(f.counts.play,1);assert.equal(downloads,1);
 });
 
-for(const action of ['source-pause','close','dispose','newer-resume'])test('stale UI resume cannot play after '+action+' while cancellation is pending',async t=>{
+for(const action of ['pagehide','close','dispose','newer-resume'])test('stale UI resume cannot play after '+action+' while cancellation is pending',async t=>{
  const cancellation=deferred();t.after(()=>cancellation.resolve(Response.json({})));
  const {f}=await editionFixture(t,{request:(url,options)=>{
   if(url.startsWith(base+'/requests/')&&url.endsWith('/cancel'))return cancellation.promise;
@@ -218,7 +218,7 @@ for(const action of ['source-pause','close','dispose','newer-resume'])test('stal
  f.$('listen-chapter').click();await playing(f);await eventually(()=>[...f.timers.values()].some(timer=>timer.ms===750));
  const media=f.media;media.currentTime=12.5;await f.$('audio-toggle').onclick();
  assert.equal(media.paused,true);const resumes=[f.$('audio-toggle').onclick()];
- if(action==='source-pause')await f.$('audio-source').onclick();
+ if(action==='pagehide')f.event('pagehide',{persisted:true});
  else if(action==='close')await f.$('audio-close').onclick();
  else if(action==='dispose')f.close();
  else resumes.push(f.$('audio-toggle').onclick());
@@ -314,7 +314,7 @@ test('cached playback resumes while renewed upcoming narration is still pending'
 
 for(const newerState of ['pending','ready'])test('an old upcoming failure cannot replace a newer '+newerState+' resume',async t=>{
  const first=deferred(),old=deferred(),newer=deferred();
- const failed=()=>({ok:false,json:async()=>({error:'Synthetic upcoming failure'})});
+ const failed=()=>({ok:false,status:503,json:async()=>({error:'Synthetic upcoming failure'})});
  t.after(()=>{for(const gate of [first,old,newer])gate.resolve(failed());});
  let successors=0;const {f}=await editionFixture(t,{request:(url,options)=>{
   if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return [first,old,newer][successors++].promise;
@@ -354,7 +354,7 @@ test('a translation into English remains labeled as its translation layer',async
  const text='Existing English translation.';const {f}=await editionFixture(t,{continuation:null,clips:[clip('ct','p1',text)]});
  f.book.translationTargetLanguage='en';f.book.sections[0].paragraphs[0].translationsByLanguage={en:{literal:{text,targetLanguage:'en',sourceVersion:f.book.contentVersion}}};
  f.reader.getState=()=>({chapterId:'ch01',mode:'zh',variant:'literal',targetLanguage:'en'});
- f.$('listen-chapter').click();await playing(f);assert.equal(f.$('audio-now-title').textContent,locale.t('audio.reading',{layer:locale.t('audio.literalName')}));
+ f.$('listen-chapter').click();await playing(f);assert.equal(f.$('audio-now-title').textContent,'真实章名');assert.ok(f.$('audio-now-meta').textContent.startsWith(locale.t('audio.literalName')));
 });
 
 test('the book target language is sent even when the reader state has no language override',async t=>{
@@ -394,9 +394,9 @@ test('an unknown provider result stops lookahead and explicit recovery only chec
 
 test('starting a new short reading window resets the previous edition clip cursor',async t=>{
  let starts=0;const {f}=await editionFixture(t,{request:(url,options)=>url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch01'&&++starts===2?Response.json({id:'fresh',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'ready',clips:[clip('c1','p1','First paragraph.')],continuation:null}):undefined});
- f.$('listen-chapter').click();await playing(f);f.media.onended();await flush();f.media.onended();await flush();assert.equal(f.$('audio-now-meta').textContent,locale.t('audio.meta',{current:3,total:3,voice:locale.t('audio.listening')}));
+ f.$('listen-chapter').click();await playing(f);f.media.onended();await flush();f.media.onended();await flush();assert.equal(f.$('audio-quote').textContent,'Next chapter.');assert.doesNotMatch(f.$('audio-now-meta').textContent,/3 \/ 3/);
  f.$('audio-close').click();await flush();const prior=f.counts.play;f.$('listen-chapter').click();await flush();
- assert.equal(f.counts.play,prior+1);assert.equal(f.media.paused,false);assert.ok(f.$('audio-now-meta').textContent.includes('1 / 1'));
+ assert.equal(f.counts.play,prior+1);assert.equal(f.media.paused,false);assert.equal(f.$('audio-quote').textContent,'First paragraph.');
 });
 
 test('the standard voice setting has no preview action that starts continuous chapter preparation',async t=>{

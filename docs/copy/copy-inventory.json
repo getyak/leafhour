@@ -130,7 +130,7 @@
       },
       {
         "file": "app/book-audio-playback.mjs",
-        "sha256": "7e66cf72e89aae0a23325fcc77bdd14d4dde293776c1bf54a617ea1651143b47"
+        "sha256": "f6b03da04864198d2b046e8ddb9096a27f270d64609ab43d38ac6fb012022c16"
       },
       {
         "file": "app/book-binding.mjs",
@@ -386,7 +386,7 @@
       },
       {
         "file": "app/index.html",
-        "sha256": "a5e670ac2ad94dab96ce01a79290dc2f5b8cfa0595390efb54791ec16c72c6e9"
+        "sha256": "ecbb0a1fdddfcaa9c3d418c7d765e1f52f18547f260a3d26c2220af37d5a8498"
       },
       {
         "file": "app/interaction-craft.mjs",
@@ -721,12 +721,16 @@
         "sha256": "02b8927c774fa032b3665d7c7dc6d38afa3eaaaaf8b961460df4201d84041566"
       },
       {
+        "file": "app/reader-audio-controls.mjs",
+        "sha256": "0787d833d71710311f673e0e0b269f0c873e9679c832fe85fd460ca27a046475"
+      },
+      {
         "file": "app/reader-audio-metadata.mjs",
         "sha256": "6e25d8080ecd42d5f579575c6deee732de6004bde9dd02f7a5aa2b0bba5e2aec"
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "b6b9a7e0fa1ab079636196e3d5ce97f72ba6c0c66119ad05960ede32a5f77c6f"
+        "sha256": "b135437c5000e0f9f4ff19f0106b5b5edab245143548f4fbc154b7ae7497b65b"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -758,7 +762,7 @@
       },
       {
         "file": "app/reader-dock.mjs",
-        "sha256": "92d15a94d388417661abf19dfbd6266b436c95c4b87bae1c0eba393e038bc063"
+        "sha256": "d472a8d821157b31b54eb590b76470dfb75d148116b1ba1c135925ec62593e7b"
       },
       {
         "file": "app/reader-entry.mjs",
@@ -1090,19 +1094,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "17805b60e3631219c7fbf9c6a677e908a94ce2eee98180706dc8c17e56030a7f"
+        "sha256": "f7177dadd4975e8b3f382017a9dec3e82fe6bca5d3c4622c59019427dad60dc7"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "fdb1cf8fd21b3a55906aa436d3ee38205534f6fddced55fc11b66f7931b8b31d"
+        "sha256": "9da76280cef10d7a46e9e341511b5e9b96cceff8ddb7a98412233cdeb0d088c1"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "54ccf4d6eba4b37395e601b67ce66872376b2e700b05a56490e853cd685efeac"
+        "sha256": "61fa4e40848960b6237037d180803fb3bf544f0ddfcfbb8aafc245e4fb39344a"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "0bd1fd5753bcdea60b95a0230572ba80eae564da402955c3503de30f2e38c828"
+        "sha256": "0024c288bb8a24a09c55df93de535cbcab2d89b11c2dff296db0e046594b9014"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1578,7 +1582,7 @@
       },
       {
         "file": "server/portal.mjs",
-        "sha256": "6869a2cbe3f38b981363fb35764316e779d9d23c7e25293dea1995d4af167e2c"
+        "sha256": "65c38eaea685ddca193335f214053f79204339c9361276769984cd0af978f116"
       },
       {
         "file": "server/preference-memory.mjs",
@@ -1662,7 +1666,7 @@
       },
       {
         "file": "server/server.mjs",
-        "sha256": "3e376ea68919c9b88235a9688d6955637f2dd5df671debfc9c2f7546ec459555"
+        "sha256": "6e87c1af1deff73c597860529249d8f8b7171578dd7889387532b7c09c89c8fe"
       },
       {
         "file": "server/source-revisions.mjs",
@@ -1709,7 +1713,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "77232b3796c15e4477d0524f0628f53a488e1081efaefed150644029751b2e51"
+    "inputDigest": "57eb2702a359737a153f9154e94993ba04e75e954fd4fb43a199c27b026a6dd3"
   },
   "locales": [
     "en",
@@ -1723,25 +1727,25 @@
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",
       "missing": false,
-      "entries": 2541
+      "entries": 2561
     },
     {
       "locale": "zh-Hans",
       "file": "app/ui-catalogs/zh-Hans.mjs",
       "missing": false,
-      "entries": 2541
+      "entries": 2561
     },
     {
       "locale": "zh-Hant",
       "file": "app/ui-catalogs/zh-Hant.mjs",
       "missing": false,
-      "entries": 2541
+      "entries": 2561
     },
     {
       "locale": "ja",
       "file": "app/ui-catalogs/ja.mjs",
       "missing": false,
-      "entries": 2541
+      "entries": 2561
     }
   ],
   "items": [
@@ -20417,12 +20421,12 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 43,
+          "line": 44,
           "column": 505
         },
         {
           "file": "app/reader-audio.js",
-          "line": 45,
+          "line": 46,
           "column": 38
         },
         {
@@ -22909,7 +22913,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 313,
+          "line": 323,
           "column": 255
         },
         {
@@ -130486,7 +130490,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 308,
+          "line": 318,
           "column": 184
         }
       ],
@@ -150650,6 +150654,1026 @@
         {
           "kind": "key-namespace",
           "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.listen",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2557,
+          "column": 1,
+          "value": "Listen",
+          "sha256": "225d29f6201e1a635684a6dc0e7a65d164c7ffe48588a421fc27b067a55bb02e"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2556,
+          "column": 1,
+          "value": "听书",
+          "sha256": "50e6c34a9a5257c793e3e0fa51d3b6e4816425baf8ec30a80576575a0a9be5a4"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2556,
+          "column": 1,
+          "value": "聽書",
+          "sha256": "b0eb6f3af13f49ec3254e333acad607987fec25890af1948816448f467adef99"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2556,
+          "column": 1,
+          "value": "聴く",
+          "sha256": "856603f7faf76008df546be7e9858f6d8cf48d6194d6c6daf80841eca0b8bc73"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.playing",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2558,
+          "column": 1,
+          "value": "Playing",
+          "sha256": "deaf6f9d23bc24d464d85c146c94995db5f73929e1fe5462d1d136516b2ad1ec"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2557,
+          "column": 1,
+          "value": "正在播放",
+          "sha256": "e6666b2eb3327899a00d3a789e435dd56a5fa7923629bca608ee2e1f580263ce"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2557,
+          "column": 1,
+          "value": "正在播放",
+          "sha256": "e6666b2eb3327899a00d3a789e435dd56a5fa7923629bca608ee2e1f580263ce"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2557,
+          "column": 1,
+          "value": "再生中",
+          "sha256": "00d599dbc73b12ad69d8478f0f1835cab978560f2d19780c56ec14acd0afc52f"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.buffering",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2559,
+          "column": 1,
+          "value": "Buffering",
+          "sha256": "c08626d0a514a53b06a32ffa5f71ce51ce1b9525fc83da026ca8682b307e09a3"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2558,
+          "column": 1,
+          "value": "正在接续",
+          "sha256": "2f598db3477e534eb6fec69282b2f1173357c0feedf73480c59255027638987f"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2558,
+          "column": 1,
+          "value": "正在接續",
+          "sha256": "4055a76f604aac706eb21606cffddde9644a216ede9dee6d5c1d29fa9341944f"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2558,
+          "column": 1,
+          "value": "読み込み中",
+          "sha256": "f9508eca1a41e16ecf2dce3e0d710a3d5ed7af321704324780abde6f8003d57c"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.preparing",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2560,
+          "column": 1,
+          "value": "Preparing audio",
+          "sha256": "1ef943e86ccb95557cdeffd2f99c65b4e816e7855c6879a3b91c18e8fafaeb49"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2559,
+          "column": 1,
+          "value": "准备声音",
+          "sha256": "ad47e6d075ed3b482f6a64120c80ec3d5355e398866234edc0a33fbcb00d31da"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2559,
+          "column": 1,
+          "value": "準備聲音",
+          "sha256": "8d91e039a931dde2767bdb984f431a30820533fdad4c32c695bc4f0a5d41b1b1"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2559,
+          "column": 1,
+          "value": "音声を準備中",
+          "sha256": "9095e6296bd0d85dbcb9e14160a5c5c090955bd600ec1def455d5d81f4355fea"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.paused",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2561,
+          "column": 1,
+          "value": "Paused",
+          "sha256": "e159b06187d369a0615f66ce577582b5c983d4ea59b3a62b702049f61753f0bf"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2560,
+          "column": 1,
+          "value": "已暂停",
+          "sha256": "eb0c326b60ae897a19080c0b21565029be8da614a7dd6ecad97da24f4cb8fc90"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2560,
+          "column": 1,
+          "value": "已暫停",
+          "sha256": "30d72ffb86907c384babcc8d901ebe645fd985bc8028b732f0167c76e6f17513"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2560,
+          "column": 1,
+          "value": "一時停止中",
+          "sha256": "dcb721fdf7fb7ed955dcfe11c746a7907471d707c95151fbfba60728f66b18fb"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.resume",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2562,
+          "column": 1,
+          "value": "Continue listening",
+          "sha256": "7d9d585237196d10c0702c012579d76995efbd825ce44d0a6724810e377fc84f"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2561,
+          "column": 1,
+          "value": "继续听",
+          "sha256": "8d208152c90ea371d84b27a2aa566abe3a366a7585bcae7dec244cfc8c9ad8d1"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2561,
+          "column": 1,
+          "value": "繼續聽",
+          "sha256": "458f001bca6b25e8c2bfdf14e423ba6e6c5a739723682e55e6383a86e2fe81e6"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2561,
+          "column": 1,
+          "value": "続きを聴く",
+          "sha256": "3705929febba6e8f5c35c498d52290ea038796d9a06f53654f172acc15549e2e"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.failed",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2563,
+          "column": 1,
+          "value": "Unable to play",
+          "sha256": "d09d74d66768c28b1fac03414c782dda44af09ff2308ab77a1c05d4e71da9b4e"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2562,
+          "column": 1,
+          "value": "未能播放",
+          "sha256": "896653c5d064fdd8e9bea948ba4e403f3c887b571920861daa59db7fddeeb847"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2562,
+          "column": 1,
+          "value": "未能播放",
+          "sha256": "896653c5d064fdd8e9bea948ba4e403f3c887b571920861daa59db7fddeeb847"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2562,
+          "column": 1,
+          "value": "再生できません",
+          "sha256": "63e69d572b6670fe20c028bf359ce8df867ec3e885d9bd13270b367ba0d1ae8d"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.collapse",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2564,
+          "column": 1,
+          "value": "Collapse player",
+          "sha256": "b229034eb7c3d09603101c3505d9791c1b27e5b3de25eb4bd6e93b2e1b1cb6cf"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2563,
+          "column": 1,
+          "value": "收起播放器",
+          "sha256": "f14e40df6cb4e87c15e6899ab9de2176c446582af635889a27e67f27b01222eb"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2563,
+          "column": 1,
+          "value": "收起播放器",
+          "sha256": "f14e40df6cb4e87c15e6899ab9de2176c446582af635889a27e67f27b01222eb"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2563,
+          "column": 1,
+          "value": "プレーヤーを閉じる",
+          "sha256": "222b4158b4508dabbfd71330cc20c25aa4f83b240784a148974d416d0ff44220"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.more",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2565,
+          "column": 1,
+          "value": "More",
+          "sha256": "d47d7cb0e4f8fd2be5ee07826694c18917d83ca77d0a01698582d05f432db996"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2564,
+          "column": 1,
+          "value": "更多",
+          "sha256": "38844b135cf70dfce3b4fa55ee0f2b92ce963eaf72c8fd7d7120d8c224203d5b"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2564,
+          "column": 1,
+          "value": "更多",
+          "sha256": "38844b135cf70dfce3b4fa55ee0f2b92ce963eaf72c8fd7d7120d8c224203d5b"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2564,
+          "column": 1,
+          "value": "その他",
+          "sha256": "f13156650ea41e28155a9af4007f6337b859a653aa71a6c2b2808111af1c3e88"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.end",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2566,
+          "column": 1,
+          "value": "End listening",
+          "sha256": "3fb794e977df1768ed401261d373f975bf100d11af2b3fc0b44bbe345a9f598c"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2565,
+          "column": 1,
+          "value": "结束听书",
+          "sha256": "d4c4b254aee598f33a720fcc7ad3d87cf8d03955b85c6e6aea3d3ec6114aed95"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2565,
+          "column": 1,
+          "value": "結束聽書",
+          "sha256": "113e2c8abb8ce3dba7ef788bc66274905e5baa14de4e0e366f2a0f15e54e1adf"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2565,
+          "column": 1,
+          "value": "音声を終了",
+          "sha256": "a8f72ebe61d619ad7cad6b1763ef0801dcb5ca679c39823ab46621a1d611d5d0"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.return",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2567,
+          "column": 1,
+          "value": "Return to this passage",
+          "sha256": "9f9789e655dde8ccb7ab007ffd6105d1f6d84076aabd1a0658a02c243cf43c0a"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2566,
+          "column": 1,
+          "value": "回到这一段",
+          "sha256": "23dacc0e79eb056f7cee33b14dc82e458c6b2c5db9f889dfe5503206f63e10ad"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2566,
+          "column": 1,
+          "value": "回到這一段",
+          "sha256": "35415f81220eaf54f1ad1fc38a26843a54935ddbc0cf449321598f5a82acd73b"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2566,
+          "column": 1,
+          "value": "この箇所に戻る",
+          "sha256": "f42d835808b75552a9a12ff3ae6e45ba764716c87326106fea0442e8657bf942"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.identity",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "{layer} · {state} · {voice}",
+          "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2567,
+          "column": 1,
+          "value": "{layer} · {state} · {voice}",
+          "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2567,
+          "column": 1,
+          "value": "{layer} · {state} · {voice}",
+          "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2567,
+          "column": 1,
+          "value": "{layer} · {state} · {voice}",
+          "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.currentVoice",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2569,
+          "column": 1,
+          "value": "Current voice: {voice}",
+          "sha256": "fd0e5ea6cf48bf17883ee5a667d5d8af67f9e721c9edcfb8a2401b2ffb9879e0"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "当前声音：{voice}",
+          "sha256": "4660d33c77450eed6cac57b3187d29ae68debe1e4e8a277457a0815d990243b4"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "目前聲音：{voice}",
+          "sha256": "f61e3af69ceb28825dd9b8b3de2f2d2cf51209440fc46787d4bffeb0c98f15b6"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "現在の音声：{voice}",
+          "sha256": "c123984697bf28424841761095609e9c5c7afb16584c6c575bb8adac607faf22"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.nextVoice",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2570,
+          "column": 1,
+          "value": "Use this voice next time. Resuming keeps the current voice.",
+          "sha256": "d8edd71f1b7cc3b086d99b1ccf4c5857a2d0f14b4eb45e4ccae53f7608bd82c8"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2569,
+          "column": 1,
+          "value": "选择的声音用于下次开始听书。继续播放仍使用当前声音。",
+          "sha256": "13dfa10ac4c9f3159e9134761e09cb359268962be98a26851518516591adad25"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2569,
+          "column": 1,
+          "value": "選擇的聲音用於下次開始聽書。繼續播放仍使用目前聲音。",
+          "sha256": "f03f3f8a5bff02805b5215af6abbb582fc1b818fb39718da35d1274a22330795"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2569,
+          "column": 1,
+          "value": "選択した音声は次回の開始時に使います。再開時は現在の音声を使います。",
+          "sha256": "c20eb27d4638415fbfe5de96d148dcdae09f88dd43945f85a3a55ebf79de403f"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.useNext",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2571,
+          "column": 1,
+          "value": "Use next time",
+          "sha256": "28a3162311e2709caf61bf009d59f928914756962dda3a107a6e6da9f2dd6a73"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2570,
+          "column": 1,
+          "value": "下次使用",
+          "sha256": "750faa5a0696d3eb6e9151da14b61f578f02624b096097522fd657e79354d7ce"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2570,
+          "column": 1,
+          "value": "下次使用",
+          "sha256": "750faa5a0696d3eb6e9151da14b61f578f02624b096097522fd657e79354d7ce"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2570,
+          "column": 1,
+          "value": "次回から使う",
+          "sha256": "e89f834831b4d52b6754e29ec48e57dfb75ea87fd82981be7dc39adfe462ac3c"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.changeHere",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2572,
+          "column": 1,
+          "value": "Change voice here",
+          "sha256": "49bacdff3807cb37e70bfc0a6d79ed75b1af7eeef2bb72210aa82a5e67bb8b06"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2571,
+          "column": 1,
+          "value": "从本段换声",
+          "sha256": "2292776ddce9b46c11a55a6816d5ddf235cee9af32b30490ade4a81de17651c0"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2571,
+          "column": 1,
+          "value": "從本段換聲",
+          "sha256": "f0a79d0711b4786a62e3dc3f44e5ad0919a30b64190859cdadade1b44b9fc661"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2571,
+          "column": 1,
+          "value": "この箇所から音声を変更",
+          "sha256": "0c7214bc742dd77e209ceec122399e16f6713378091597afc4a051fe18ee076d"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.unknown",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2573,
+          "column": 1,
+          "value": "Awaiting confirmation",
+          "sha256": "d0ae0b38eac639b98f6a9b793a7add708bedbc6156963e3abc00453b235b2f3d"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2572,
+          "column": 1,
+          "value": "等待核对",
+          "sha256": "f273df0cc2a67058000fb804c660c36df9749308fc6944f102d76c7acf4f16eb"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2572,
+          "column": 1,
+          "value": "等待核對",
+          "sha256": "88f0b5c19d5f211c8b0f9da75148c3db6542fc056a1f1d2ea65a0b3a6152107d"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2572,
+          "column": 1,
+          "value": "結果を確認中",
+          "sha256": "18881b17d7e4a952d438f5d8ca2dc921ca62dea8a27552335253c4745c6cfed4"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.unknownHint",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2574,
+          "column": 1,
+          "value": "Check the earlier audio before starting again.",
+          "sha256": "a47de325b03f85c99e71559a9b392358b5bc03cd280891bb994142bb2e816e3d"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2573,
+          "column": 1,
+          "value": "正在核对上次的声音，完成后可以重新开始听书。",
+          "sha256": "efa7ba47a27d8acab3bfe0826fe74b225fe42a7685b4d3d2d097d01637e75887"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2573,
+          "column": 1,
+          "value": "正在核對上次的聲音，完成後可以重新開始聽書。",
+          "sha256": "f759fb20007c3e5774672634045bec77d4c164e44ac1b4756f372cd9ba1122ab"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2573,
+          "column": 1,
+          "value": "前の音声の結果を確認してから、新しい音声を開始してください。",
+          "sha256": "5d3547021a30b10bb326bc812fef1e6f2ce7b7cd4cd69f5cb2439da5be4c5078"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.reconcile",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2575,
+          "column": 1,
+          "value": "Check audio",
+          "sha256": "9b0963abae82d12371f13b4d05ca621c8c82c589171b6ac13d360963aaa11a93"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2574,
+          "column": 1,
+          "value": "核对声音状态",
+          "sha256": "1d3b239e188b6de78f23ee952cafca6496463c9f93ee3f8febf8580feef0f85f"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2574,
+          "column": 1,
+          "value": "核對聲音狀態",
+          "sha256": "4679efe53deb1d1c2f8279ce72aae3f4b9582047cb1a20606fe9cac0aad3b4d5"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2574,
+          "column": 1,
+          "value": "音声を確認",
+          "sha256": "770bb23d3c71ad56f5a3f34a2d056ab6ccc579cb5a656a101b5ca6339af474f3"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.checked",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2576,
+          "column": 1,
+          "value": "Audio checked. You can start listening again.",
+          "sha256": "f04bb31205ff07fdd7dad1e72f8de2a30c7b5410bc01912872aafedd022e2ced"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2575,
+          "column": 1,
+          "value": "已核对声音状态，可以重新开始听书。",
+          "sha256": "a05c1ed5bdd8f66b179fd49987314604afafa573623030889bb04ed936af4727"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2575,
+          "column": 1,
+          "value": "已核對聲音狀態，可以重新開始聽書。",
+          "sha256": "a9591731dd74db9be4997abf4458cd519227ccc47e07b37eb8f637652bf5086b"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2575,
+          "column": 1,
+          "value": "確認できました。音声を開始できます。",
+          "sha256": "6a89809e714571d01697860986b77d1dab3edd335a29c185033e9ab4fef1fe40"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
           "confidence": "low"
         }
       ],
@@ -235709,10 +236733,10 @@
       }
     },
     {
-      "id": "candidate:app/index.html:27:264",
+      "id": "candidate:app/index.html:27:322",
       "file": "app/index.html",
       "line": 27,
-      "column": 264,
+      "column": 322,
       "kind": "html-attribute",
       "property": "aria-label",
       "value": "Reading settings",
@@ -235735,10 +236759,36 @@
       }
     },
     {
-      "id": "candidate:app/index.html:27:599",
+      "id": "candidate:app/index.html:27:614",
       "file": "app/index.html",
       "line": 27,
-      "column": 599,
+      "column": 614,
+      "kind": "html-attribute",
+      "property": "aria-label",
+      "value": "Listen",
+      "sha256": "225d29f6201e1a635684a6dc0e7a65d164c7ffe48588a421fc27b067a55bb02e",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-property",
+          "evidence": "html-attribute:aria-label",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:27:1074",
+      "file": "app/index.html",
+      "line": 27,
+      "column": 1074,
       "kind": "html-attribute",
       "property": "aria-label",
       "value": "Immersive reading",
@@ -237789,10 +238839,10 @@
       }
     },
     {
-      "id": "candidate:app/index.html:27:349",
+      "id": "candidate:app/index.html:27:407",
       "file": "app/index.html",
       "line": 27,
-      "column": 349,
+      "column": 407,
       "kind": "html-text",
       "property": null,
       "value": "Aa",
@@ -237815,10 +238865,10 @@
       }
     },
     {
-      "id": "candidate:app/index.html:27:395",
+      "id": "candidate:app/index.html:27:453",
       "file": "app/index.html",
       "line": 27,
-      "column": 395,
+      "column": 453,
       "kind": "html-text",
       "property": null,
       "value": "Reading settings",
@@ -237841,10 +238891,36 @@
       }
     },
     {
-      "id": "candidate:app/index.html:27:858",
+      "id": "candidate:app/index.html:27:880",
       "file": "app/index.html",
       "line": 27,
-      "column": 858,
+      "column": 880,
+      "kind": "html-text",
+      "property": null,
+      "value": "Listen",
+      "sha256": "225d29f6201e1a635684a6dc0e7a65d164c7ffe48588a421fc27b067a55bb02e",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-text",
+          "evidence": "html-text-node",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:27:1333",
+      "file": "app/index.html",
+      "line": 27,
+      "column": 1333,
       "kind": "html-text",
       "property": null,
       "value": "Immerse",
@@ -267503,6 +268579,66 @@
       }
     },
     {
+      "id": "candidate:app/reader-audio-controls.mjs:9:132",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 9,
+      "column": 132,
+      "kind": "js-dom-literal",
+      "property": "textContent",
+      "value": "⌄",
+      "sha256": "641b9bedb453516b3b1dec06bdf0d2c97260b3301f2ad74bbd96019ce6a3e5e7",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/reader-audio-controls.mjs:10:140",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 10,
+      "column": 140,
+      "kind": "js-attribute",
+      "property": "role",
+      "value": "status",
+      "sha256": "073c1634c496cdb649d1afe0a312bbb4b7e1741b271542e4a436c3b8824b1761",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/reader-audio-controls.mjs:10:181",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 10,
+      "column": 181,
+      "kind": "js-attribute",
+      "property": "aria-live",
+      "value": "polite",
+      "sha256": "cad2a80df44e3abf27b7cc4c2a5f932891a32baaf2d49bc133b4013c42480a6a",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:app/reader-audio-metadata.mjs:32:17",
       "file": "app/reader-audio-metadata.mjs",
       "line": 32,
@@ -267663,9 +268799,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:43:107",
+      "id": "candidate:app/reader-audio.js:44:107",
       "file": "app/reader-audio.js",
-      "line": 43,
+      "line": 44,
       "column": 107,
       "kind": "js-attribute",
       "property": "aria-labelledby",
@@ -267683,9 +268819,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:43:146",
+      "id": "candidate:app/reader-audio.js:44:146",
       "file": "app/reader-audio.js",
-      "line": 43,
+      "line": 44,
       "column": 146,
       "kind": "js-dom-literal",
       "property": "innerHTML",
@@ -267703,9 +268839,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:44:143",
+      "id": "candidate:app/reader-audio.js:45:143",
       "file": "app/reader-audio.js",
-      "line": 44,
+      "line": 45,
       "column": 143,
       "kind": "js-dom-literal",
       "property": "innerHTML",
@@ -267723,9 +268859,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:77:181",
+      "id": "candidate:app/reader-audio.js:78:181",
       "file": "app/reader-audio.js",
-      "line": 77,
+      "line": 78,
       "column": 181,
       "kind": "js-attribute",
       "property": "role",
@@ -267743,9 +268879,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:77:218",
+      "id": "candidate:app/reader-audio.js:78:218",
       "file": "app/reader-audio.js",
-      "line": 77,
+      "line": 78,
       "column": 218,
       "kind": "js-attribute",
       "property": "aria-live",
@@ -267763,9 +268899,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:89:95",
+      "id": "candidate:app/reader-audio.js:90:95",
       "file": "app/reader-audio.js",
-      "line": 89,
+      "line": 90,
       "column": 95,
       "kind": "js-attribute",
       "property": "aria-current",
@@ -267783,10 +268919,10 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:128:88",
+      "id": "candidate:app/reader-audio.js:131:141",
       "file": "app/reader-audio.js",
-      "line": 128,
-      "column": 88,
+      "line": 131,
+      "column": 141,
       "kind": "js-attribute",
       "property": "aria-busy",
       "value": "true",
@@ -267803,9 +268939,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:129:681",
+      "id": "candidate:app/reader-audio.js:132:681",
       "file": "app/reader-audio.js",
-      "line": 129,
+      "line": 132,
       "column": 681,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -267823,9 +268959,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:185:225",
+      "id": "candidate:app/reader-audio.js:190:225",
       "file": "app/reader-audio.js",
-      "line": 185,
+      "line": 190,
       "column": 225,
       "kind": "js-attribute",
       "property": "aria-hidden",
@@ -267843,9 +268979,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:310:285",
+      "id": "candidate:app/reader-audio.js:320:285",
       "file": "app/reader-audio.js",
-      "line": 310,
+      "line": 320,
       "column": 285,
       "kind": "js-cjk-literal",
       "property": null,
@@ -319625,6 +320761,16 @@
     {
       "kind": "concatenation",
       "file": "app/book-audio-playback.mjs",
+      "line": 41,
+      "expression": "'/jobs/'+encode(window.job.id)",
+      "fragments": [
+        "/jobs/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/book-audio-playback.mjs",
       "line": 46,
       "expression": "'/jobs/'+encode(id)+'/cancel'",
       "fragments": [
@@ -319849,6 +320995,16 @@
       "line": 151,
       "expression": "at",
       "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/book-audio-playback.mjs",
+      "line": 163,
+      "expression": "'/jobs/'+encode(window.job.id)",
+      "fragments": [
+        "/jobs/"
+      ],
       "unresolved": true
     },
     {
@@ -336528,6 +337684,44 @@
     },
     {
       "kind": "concatenation",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 7,
+      "expression": "'controls.'+key",
+      "fragments": [
+        "controls."
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 24,
+      "expression": "snapshot.index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 29,
+      "expression": "'controls.'+key",
+      "fragments": [
+        "controls."
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 29,
+      "expression": "'controls.'+key",
+      "fragments": [
+        "controls."
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
       "file": "app/reader-audio-metadata.mjs",
       "line": 5,
       "expression": "'/api/audio/'+action",
@@ -336610,7 +337804,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 26,
+      "line": 27,
       "expression": "'audio.'+key",
       "fragments": [
         "audio."
@@ -336620,7 +337814,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 61,
+      "line": 62,
       "expression": "'/api/audio/'+action",
       "fragments": [
         "/api/audio/"
@@ -336630,7 +337824,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 66,
+      "line": 67,
       "expression": "'/api/audio/sessions/'+encodeURIComponent(session.id)+'/cancel'",
       "fragments": [
         "/api/audio/sessions/",
@@ -336641,7 +337835,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 66,
+      "line": 67,
       "expression": "'/api/audio/sessions/'+encodeURIComponent(session.id)",
       "fragments": [
         "/api/audio/sessions/"
@@ -336651,16 +337845,6 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 69,
-      "expression": "'request:'+key",
-      "fragments": [
-        "request:"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "concatenation",
-      "file": "app/reader-audio.js",
       "line": 70,
       "expression": "'request:'+key",
       "fragments": [
@@ -336671,7 +337855,17 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 70,
+      "line": 71,
+      "expression": "'request:'+key",
+      "fragments": [
+        "request:"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-audio.js",
+      "line": 71,
       "expression": "'/api/audio/requests/'+encodeURIComponent(key)+'/cancel'",
       "fragments": [
         "/api/audio/requests/",
@@ -336682,7 +337876,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 70,
+      "line": 71,
       "expression": "'/api/audio/requests/'+encodeURIComponent(key)",
       "fragments": [
         "/api/audio/requests/"
@@ -336692,7 +337886,17 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 80,
+      "line": 79,
+      "expression": "'audio.'+key",
+      "fragments": [
+        "audio."
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-audio.js",
+      "line": 81,
       "expression": "Math.ceil(window.innerHeight-player.getBoundingClientRect().top+12)+'px'",
       "fragments": [
         "px"
@@ -336702,15 +337906,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 85,
-      "expression": "index",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 87,
+      "line": 86,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336726,7 +337922,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 91,
+      "line": 89,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 92,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336734,7 +337938,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 92,
+      "line": 94,
       "expression": "'edition:'+saved.editionId",
       "fragments": [
         "edition:"
@@ -336744,7 +337948,7 @@
     {
       "kind": "template",
       "file": "app/reader-audio.js",
-      "line": 95,
+      "line": 97,
       "expression": "`${epoch}:${active.id}:${clip.id}:${clip.sha256||''}`",
       "fragments": [
         ":",
@@ -336756,7 +337960,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 98,
+      "line": 100,
       "expression": "index+1",
       "fragments": [],
       "unresolved": true
@@ -336764,7 +337968,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 101,
+      "line": 103,
       "expression": "'/api/audio/clips/'+clip.id",
       "fragments": [
         "/api/audio/clips/"
@@ -336774,7 +337978,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 114,
+      "line": 117,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336782,7 +337986,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 116,
+      "line": 119,
       "expression": "'/api/audio/clips/'+clip.id",
       "fragments": [
         "/api/audio/clips/"
@@ -336792,7 +337996,7 @@
     {
       "kind": "template",
       "file": "app/reader-audio.js",
-      "line": 122,
+      "line": 125,
       "expression": "`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`",
       "fragments": [
         ":"
@@ -336802,7 +338006,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 122,
+      "line": 125,
       "expression": "time(media.currentTime)+' / '",
       "fragments": [
         " / "
@@ -336812,7 +338016,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 125,
+      "line": 128,
       "expression": "'sessions/'+sessionId",
       "fragments": [
         "sessions/"
@@ -336822,7 +338026,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 125,
+      "line": 128,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336830,7 +338034,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 171,
+      "line": 176,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336838,7 +338042,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 172,
+      "line": 177,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336846,15 +338050,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 172,
-      "expression": "index",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 173,
+      "line": 177,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -336863,14 +338059,14 @@
       "kind": "computed-member",
       "file": "app/reader-audio.js",
       "line": 178,
-      "expression": "0",
+      "expression": "index",
       "fragments": [],
       "unresolved": true
     },
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 178,
+      "line": 183,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -336886,7 +338082,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 184,
+      "line": 188,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 189,
       "expression": "at",
       "fragments": [],
       "unresolved": true
@@ -336894,7 +338098,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 184,
+      "line": 189,
       "expression": "active.variant",
       "fragments": [],
       "unresolved": true
@@ -336902,7 +338106,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 184,
+      "line": 189,
       "expression": "at+1",
       "fragments": [],
       "unresolved": true
@@ -336910,7 +338114,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 184,
+      "line": 189,
       "expression": "at+1",
       "fragments": [],
       "unresolved": true
@@ -336918,7 +338122,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 187,
+      "line": 192,
       "expression": "'dialogues/'+lastGuideJob.dialogueId",
       "fragments": [
         "dialogues/"
@@ -336928,7 +338132,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 187,
+      "line": 192,
       "expression": "'sessions/'+job.sessionId",
       "fragments": [
         "sessions/"
@@ -336938,7 +338142,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 187,
+      "line": 192,
       "expression": "'sessions/'+s.id+'/cancel'",
       "fragments": [
         "sessions/",
@@ -336949,7 +338153,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 187,
+      "line": 192,
       "expression": "'sessions/'+s.id",
       "fragments": [
         "sessions/"
@@ -336959,19 +338163,11 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 200,
+      "line": 205,
       "expression": "'–'+time.max",
       "fragments": [
         "–"
       ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 206,
-      "expression": "index",
-      "fragments": [],
       "unresolved": true
     },
     {
@@ -336983,9 +338179,17 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 216,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 250,
+      "line": 255,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -336995,7 +338199,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 250,
+      "line": 255,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -337003,7 +338207,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 250,
+      "line": 255,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -337011,7 +338215,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 250,
+      "line": 255,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -337021,7 +338225,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 263,
+      "line": 268,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -337029,7 +338233,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 263,
+      "line": 268,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -337037,7 +338241,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 263,
+      "line": 268,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -337045,7 +338249,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 267,
+      "line": 272,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -337053,7 +338257,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 270,
+      "line": 275,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -337061,15 +338265,39 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 278,
+      "line": 283,
       "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 299,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 305,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 306,
+      "expression": "index",
       "fragments": [],
       "unresolved": true
     },
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 314,
+      "line": 324,
       "expression": "'sessions/'+id",
       "fragments": [
         "sessions/"
@@ -337079,7 +338307,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 314,
+      "line": 324,
       "expression": "s.position?.clipIndex||0",
       "fragments": [],
       "unresolved": true
@@ -337087,7 +338315,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 315,
+      "line": 325,
       "expression": "'guides/'+job.id",
       "fragments": [
         "guides/"
@@ -337097,7 +338325,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 315,
+      "line": 325,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -337107,7 +338335,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 333,
+      "line": 344,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -337115,7 +338343,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 338,
+      "line": 349,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -337123,7 +338351,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 338,
+      "line": 349,
       "expression": "'/api/audio/clips/'+active.clips[index].id",
       "fragments": [
         "/api/audio/clips/"
@@ -337133,7 +338361,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 338,
+      "line": 349,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -337141,7 +338369,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 338,
+      "line": 349,
       "expression": "'leafhour-'+(index+1)",
       "fragments": [
         "leafhour-"
@@ -337151,7 +338379,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 338,
+      "line": 349,
       "expression": "'dialogues/'+active.dialogueId",
       "fragments": [
         "dialogues/"
@@ -337159,9 +338387,35 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 360,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 365,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 361,
+      "line": 394,
+      "expression": "'sessions/'+saved.sessionId",
+      "fragments": [
+        "sessions/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-audio.js",
+      "line": 394,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -337464,7 +338718,17 @@
     {
       "kind": "concatenation",
       "file": "app/reader-dock.mjs",
-      "line": 77,
+      "line": 59,
+      "expression": "clearance+'px'",
+      "fragments": [
+        "px"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-dock.mjs",
+      "line": 79,
       "expression": "'#'+id",
       "fragments": [
         "#"
@@ -361439,22 +362703,22 @@
   },
   "counts": {
     "catalogueFiles": 4,
-    "catalogueKeys": 2541,
-    "localeValues": 10164,
-    "itemsComplete": 2541,
+    "catalogueKeys": 2561,
+    "localeValues": 10244,
+    "itemsComplete": 2561,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
     "reviewedItems": 20,
-    "unreviewedItems": 2521,
-    "candidates": 7888,
-    "candidatesUnreviewed": 7887,
+    "unreviewedItems": 2541,
+    "candidates": 7893,
+    "candidatesUnreviewed": 7892,
     "candidatesProtected": 147,
     "itemsProtected": 11,
-    "dynamicConsumers": 4769,
+    "dynamicConsumers": 4783,
     "consumerReferences": 2211,
-    "keysWithoutStaticConsumers": 1369,
+    "keysWithoutStaticConsumers": 1389,
     "reviewedLocaleValues": 135,
-    "unreviewedLocaleValues": 10029,
+    "unreviewedLocaleValues": 10109,
     "reviewedStaticItems": 1
   },
   "auditLedger": {

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leafhour · 阅读与听书控制设计</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="prototype.css">
+<script src="prototype.js" defer></script>
+<body>
+<div class="prototype-ribbon" aria-label="设计样机说明"><span>设计样机 · 无音频输出</span><select id="mobile-scene" aria-label="查看示例状态"><option value="idle">只阅读</option><option value="restored">继续听</option><option value="playing">播放中</option><option value="preparing">准备中</option><option value="buffering">接续中</option><option value="failure">播放失败</option><option value="uncertain">等待核对</option></select></div>
+<aside class="review-bench" aria-label="设计评审工具">
+ <a class="wordmark" href="../../../..">Leafhour<span>设计研究 / 02</span></a>
+ <h1>让控制留在页边。</h1>
+ <p class="bench-intro">把阅读工具与听书收进同一组控制。声音的身份保持稳定，状态按实际结果变化。</p>
+ <div class="prototype-tag">交互样机 · 未连接音频服务</div>
+ <fieldset class="state-list"><legend>查看不同状态</legend>
+  <button data-scene="idle">只阅读<span>没有听书卡片</span></button>
+  <button data-scene="restored">回来继续听<span>不加载声音，不显示两个零</span></button>
+  <button data-scene="playing">正在播放<span>只有实际输出才显示播放状态</span></button>
+  <button data-scene="preparing">准备声音<span>可以取消本次播放意图</span></button>
+  <button data-scene="buffering">接续等待<span>保持原位置，等待下一段</span></button>
+  <button data-scene="failure">播放失败<span>在原控制区提供恢复操作</span></button>
+  <button data-scene="uncertain">结果待核对<span>只核对，不重复提交制作</span></button>
+ </fieldset>
+ <div class="bench-bottom"><button id="review-night">切换纸面 / 夜色</button><button id="review-immersive">查看沉浸听</button></div>
+ <p class="bench-note">时间、声音与状态为设计示例。点击播放仅演示界面，不生成或播放音频。设置和倍速可以操作。</p>
+ <p id="review-feedback" role="status" class="review-feedback">先试着点开底部的「听书」。</p>
+</aside>
+
+<div class="reader-space">
+ <header class="book-header"><a href="#book-start" aria-label="返回书籍开头">←</a><span>爱丽丝梦游仙境</span><span class="author">刘易斯·卡罗尔</span></header>
+ <main class="book" id="book-start">
+  <div class="chapter-number">第一章</div><h1>掉进兔子洞</h1><p class="original-title">CHAPTER I. Down the Rabbit-Hole</p>
+  <p class="passage" id="passage-1">Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</p>
+  <p class="passage" id="passage-2">So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.</p>
+  <p class="passage" id="passage-3">There was nothing so <em>very</em> remarkable in that; nor did Alice think it so <em>very</em> much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!”</p>
+  <p class="passage" id="passage-4">In another moment down went Alice after it, never once considering how in the world she was to get out again.</p>
+ </main>
+</div>
+
+<div class="immersive-tools" hidden><button id="immersive-transport" class="icon-button" aria-label="暂停听书"></button><button id="exit-immersive">退出沉浸 <kbd>Esc</kbd></button></div>
+
+<section class="control-shell" aria-label="阅读控制">
+ <div class="detail-panel" id="audio-panel" hidden>
+  <div class="panel-heading"><span class="eyebrow">听书</span><div><button class="icon-button" id="more-audio" aria-label="更多听书操作" aria-expanded="false"></button><button class="icon-button collapse-panel" aria-label="收起听书控制"></button></div></div>
+  <div class="session-identity"><h2>掉进兔子洞</h2><span>第一章 <span aria-hidden="true">·</span> <span id="layer-name">原文</span><span id="expanded-state" aria-live="polite"></span></span></div>
+  <div class="excerpt"><p id="spoken-excerpt">So she was considering in her own mind…</p><button id="return-source">回到这一段 <span aria-hidden="true">↗</span></button></div>
+  <div class="status-detail" id="status-detail" role="status" hidden></div>
+  <div class="timeline" id="timeline" hidden><input id="seek" type="range" min="0" max="134" value="38" aria-label="本段音频播放位置"><div><span>本段音频</span><span class="time"><span id="elapsed">0:38</span> <span class="slash">/</span> 2:14</span></div></div>
+  <div class="transport"><button id="previous-clip" class="icon-button" aria-label="上一段音频"></button><button class="play-button large" id="detail-play" aria-label="继续播放"></button><button id="next-clip" class="icon-button" aria-label="下一段音频"></button></div>
+  <div class="audio-options"><button id="speed-button" aria-label="播放速度" aria-expanded="false">1.0×</button><button id="voice-button" aria-label="选择声音" aria-expanded="false">温暖 <span>⌄</span></button><button id="follow-button" aria-pressed="true">跟随原文</button></div>
+  <div id="option-tray" hidden></div>
+  <div class="audio-menu" id="audio-menu" hidden><button id="stop-listening">结束听书</button><span>保留听到的位置</span></div>
+ </div>
+
+ <div class="detail-panel" id="reading-panel" hidden>
+  <div class="panel-heading"><h2>阅读设置</h2><button class="icon-button collapse-panel" aria-label="收起阅读设置"></button></div>
+  <div class="setting-row"><label for="font-size">字号</label><div class="stepper"><button id="smaller-text" aria-label="减小字号">−</button><output id="font-size">22</output><button id="larger-text" aria-label="增大字号">＋</button></div></div>
+  <div class="setting-row"><span>字体</span><div class="segmented"><button data-font="serif" aria-pressed="true">衬线</button><button data-font="sans" aria-pressed="false">无衬线</button></div></div>
+  <div class="setting-row"><span>行距</span><div class="segmented"><button data-leading="1.75" aria-pressed="false">紧凑</button><button data-leading="1.95" aria-pressed="true">舒展</button></div></div>
+  <div class="setting-row"><span>纸面</span><div class="segmented"><button data-theme="paper" aria-pressed="true">纸白</button><button data-theme="night" aria-pressed="false">夜色</button></div></div>
+ </div>
+
+ <div class="detail-panel" id="ai-panel" hidden><div class="panel-heading"><h2>AI</h2><button class="icon-button collapse-panel" aria-label="收起 AI"></button></div><textarea placeholder="问问这一段" aria-label="给 AI 的问题"></textarea><button class="demo-send" aria-label="发送问题" disabled>↑</button></div>
+
+ <div class="mini-player" id="mini-player">
+  <button id="mini-play" class="play-button" aria-label="继续播放"></button>
+  <button id="expand-audio" class="mini-identity" aria-expanded="false" aria-controls="audio-panel"><span class="mini-title">掉进兔子洞</span><span class="mini-meta" id="mini-meta">原文 · 继续听</span></button>
+  <button id="mini-expand" class="icon-button" aria-label="展开听书控制" aria-expanded="false" aria-controls="audio-panel"></button>
+ </div>
+ <nav class="dock" aria-label="阅读工具">
+  <button id="open-reading" aria-controls="reading-panel" aria-expanded="false"><span class="type-icon">Aa</span><span>设置</span></button>
+  <button id="open-audio" aria-controls="audio-panel" aria-expanded="false"><span class="nav-icon" id="headphones-icon"></span><span>听书</span></button>
+  <button id="enter-immersive"><span class="nav-icon" id="immersive-icon"></span><span>沉浸</span></button>
+  <button id="open-ai" aria-controls="ai-panel" aria-expanded="false"><span class="nav-icon" id="chat-icon"></span><span>AI</span></button>
+ </nav>
+</section>
+</body></html>

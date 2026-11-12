@@ -221,7 +221,7 @@ export async function assertNoOpaqueModuleCalls(root,relative,source){assertStat
 // C design amendment: this controller has one actual intent/restore owner and
 // one finite manual retry. These permissions do not widen old lazy policies.
 export const AUDIO_PUBLIC_FILES=Object.freeze([
- 'app/reader-audio.js','app/book-audio-playback.mjs','app/reader-audio-metadata.mjs','app/audio-state.mjs','app/audio-errors.mjs',
+ 'app/reader-audio.js','app/reader-audio-controls.mjs','app/book-audio-playback.mjs','app/reader-audio-metadata.mjs','app/audio-state.mjs','app/audio-errors.mjs',
  'app/action-focus.mjs','app/listening-guide-state.mjs','app/reader-return.mjs',
  ...UI_LOCALE_RELEASE_ENTRIES
 ]);

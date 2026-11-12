@@ -49,22 +49,24 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  const reading=immersion?mountGlobalReading({document,immersion,beforeLayout,afterLayout,onReadingChange:onReadingChange||((active)=>{if(active){prepareReading();if(!document.getElementById('note-panel')?.hidden)closeNotes();}conversation?.setImmersive(active);}),translate}):null;
  const original=host?.parentElement,next=host?.nextSibling,listeners=[];
  let disposed=false,frame=null,position,moving=false,login=null,loginReady=null;
- if(trigger)root.append(host);root.hidden=false;document.body.classList.add('has-reader-dock');
+ const toolbar=document.getElementById('reader-dock-toolbar')||root;if(trigger)toolbar.append(host);root.hidden=false;document.body.classList.add('has-reader-dock');
  const listen=(node,type,fn,options)=>{node?.addEventListener(type,fn,options);listeners.push(()=>node?.removeEventListener(type,fn,options));};
  const obstacleIds=new Set(['book-page','audio-player','note-panel','reading-header','reading-tools-panel']);
  const obstacles=()=>[...obstacleIds].flatMap(id=>{
   const node=document.getElementById(id);if(!node||node.hidden||node.inert||id==='reading-header'&&node.getAttribute('aria-hidden')==='true'||id==='reading-tools-panel'&&node.getAttribute('aria-hidden')==='true')return [];
-  const box=node.getBoundingClientRect();return box.width>0&&box.height>0?[box]:[];
+  if(id==='book-page'||root.contains(node))return [];const box=node.getBoundingClientRect();return box.width>0&&box.height>0?[box]:[];
  });
- const layout=()=>{frame=null;if(!disposed){position?.layout();if(moving)frame=window.requestAnimationFrame(layout);}};
+ const syncAudio=()=>{const audio=document.getElementById('audio-player');if(audio&&audio.parentElement!==root)root.prepend(audio);root.dataset.audio=String(!!audio&&!audio.hidden);const clearance=document.body.dataset.readingImmersive==='true'?0:Math.ceil(window.innerHeight-root.getBoundingClientRect().top+12);document.body.style.setProperty('--reader-controls-clearance',clearance+'px');};
+ const layout=()=>{frame=null;if(!disposed){syncAudio();position?.layout();if(moving)frame=window.requestAnimationFrame(layout);}};
  const schedule=()=>{if(!disposed&&frame===null)frame=window.requestAnimationFrame(layout);};
  const readingBounds=bounds=>{
   const chat=document.getElementById('reader-conversation');
   if(!document.body.classList.contains('has-reader-chat')||!chat?.open)return bounds;
   return {...bounds,width:Math.min(bounds.width,Math.max(0,chat.getBoundingClientRect().left-12-bounds.left))};
  };
- position=mountPosition({launcher:root,handle:trigger||settings,window,storageKey:'marginalia:reader-dock-position:v1',labels:labels(),resolvePosition:point=>resolveUnobstructedPosition({...point,bounds:readingBounds(point.bounds),obstacles:obstacles()}),onLayout});
+ position=mountPosition({launcher:root,handle:trigger||settings,window,storageKey:'marginalia:reader-dock-position:v1',labels:labels(),resolvePosition:point=>resolveUnobstructedPosition({...point,bounds:readingBounds(point.bounds),obstacles:obstacles()}),onLayout:()=>{syncAudio();onLayout();}});
  listen(settings,'click',()=>{if(!disposed)onSettings();});
+ listen(document.getElementById('reader-dock-listen'),'click',()=>{if(disposed)return;const audio=document.getElementById('audio-player');document.getElementById(audio&&!audio.hidden?'audio-expand':'listen-options')?.click();});
  for(const type of ['reader:layout','reader:focus','reader:page','reader:chapter','reader:ready','reader:chat-layout','reader:tools-open'])listen(document,type,schedule);
  listen(window,'scroll',schedule,{passive:true});
  const page=document.getElementById('book-page');
@@ -81,5 +83,5 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  const Observer=window.MutationObserver,observer=Observer?new Observer(records=>{if(!records.some(affectsGeometry))return;const player=document.getElementById('audio-player');if(player)resize?.observe(player);schedule();}):null;
  observer?.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-hidden']});
  layout();
- return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();}},unmount(){if(disposed)return;disposed=true;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');}};
+ return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();}},unmount(){if(disposed)return;disposed=true;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();const audio=document.getElementById('audio-player');if(audio&&root.contains(audio))document.body.append(audio);document.body.style.setProperty('--reader-controls-clearance','0px');for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');}};
 }
