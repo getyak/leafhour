@@ -13,6 +13,10 @@ const reviewedPairs=new Map([
   // native/build/signing graph changes still trigger normal release checks.
   ['package.json',['4fbcbe486d1a14f4b7bede2eabb6c6a6f8f0156f','4c839e5f188de5fb624c706b311beb3d5e206367']],
   ['package-lock.json',['9e5bfde9d3a340f698cdb4b4eb72040bc6b48278','565661a8f076611325b63488d2c6c72d6b76dc9f']],
+  // The exact Web-only change adds reader-audio-controls to AUDIO_PUBLIC_FILES.
+  // Native archives neither invoke this builder nor bundle its Web output.
+  // Future edits to this shared tool still require a new finite proof.
+  ['tools/build-reader-web.mjs',['119de68cc6e651fa6ca61aee5145c572eb3ff81b','ce03d42d06bf07942cfd4b6829ea1f95bd915a39']],
 ]);
 const qaOnly=new Set([
   'apps/ios/Config/GET328Acceptance.xcconfig',

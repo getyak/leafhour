@@ -13,6 +13,7 @@ const pairs=[
   ['apps/ios/Leafhour/VideoAcceptanceFixture.swift','352f1e568158996348fdef37d69746b2e46a07fd','8299124e331c20d8cce23db6150bcff0b0086839'],
   ['package.json','4fbcbe486d1a14f4b7bede2eabb6c6a6f8f0156f','4c839e5f188de5fb624c706b311beb3d5e206367'],
   ['package-lock.json','9e5bfde9d3a340f698cdb4b4eb72040bc6b48278','565661a8f076611325b63488d2c6c72d6b76dc9f'],
+  ['tools/build-reader-web.mjs','119de68cc6e651fa6ca61aee5145c572eb3ff81b','ce03d42d06bf07942cfd4b6829ea1f95bd915a39'],
 ];
 const file=(filename,extra={})=>({filename,status:'modified',sha:otherSha,...extra});
 const comparison=files=>({status:'ahead',base_commit:{sha:baseSha},merge_base_commit:{sha:baseSha},files});
