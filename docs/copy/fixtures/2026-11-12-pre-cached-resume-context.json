@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "21abc33a0a7e726f37f43ea69c5aeb3e121ea2d5",
+  "contextSha256": "e478404e4967b13f0c884569a632f16eeaf8f669773d9410a83121507cbe9734",
+  "context": {
+    "sourceFiles": [
+      {
+        "file": "app/book-audio-playback.mjs",
+        "sha256": "af4edd54e340432d1068d1421c5b82de8184d8a71e364f19052d3322536647cf"
+      }
+    ],
+    "reopenedPairs": [
+      {
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "en",
+        "valueSha256": "0cff883b3a5490101471105f8973a2924bdb0f54e99d69ad252e3f48e343c38b",
+        "evidenceSha256": "ef2310e5cdb1f6ec64b1665096ae18118e1b87849c9f17c47ff0139b8effdf74"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "zh-Hans",
+        "valueSha256": "9ace80bab5f4e8a282e2ee451d77888028cfc9340f8f54f42b21662cdee625dd",
+        "evidenceSha256": "b6ce2ddab4e1ac169c05c597567783cea5d3a5e00d9760e2c07d72926fb12737"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "zh-Hant",
+        "valueSha256": "dcb643b8b904678b62241386ebc68f79fc5d74fb7e07b613cfa579ae79d22e85",
+        "evidenceSha256": "58e9ed8583022aefe8c65dd87097eeef16dfe110fcc650c1c3876b0122ca02be"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapter",
+        "locale": "ja",
+        "valueSha256": "91ac49be7647d0d6c2ef07d4f375e541345451177b080a7192bae58ce13aba2a",
+        "evidenceSha256": "1a2bbfa1f5fa74d9c364c6b7dc6ce0f4be00ac0b25c21df4355cdf3835570667"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "en",
+        "valueSha256": "ae2e37491733c8c13b00bdd9f87efb23a62d14842e41558163c6df2e30e62ddb",
+        "evidenceSha256": "fe36c4f36c6885d29516efeec86dbbdcdeb028c991ccc0ef11cd9ac4adcdfc1e"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "zh-Hans",
+        "valueSha256": "29362c5886ee96fe7c7c93533aaf97fec74fc1e07f70c89f903226eeb3918b30",
+        "evidenceSha256": "310aad096ee2bdc7b1b21312614e097c4d1ab4f7c781bc1187737fcc368285c0"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "zh-Hant",
+        "valueSha256": "5f2114af16e17f896c810237368055364f2befcc13c1cbf6ef9dcdbeb0bd0739",
+        "evidenceSha256": "5bda5c948a4efb007aec6b5bd6f0067f87077fc322e98d7e98956657049eca93"
+      },
+      {
+        "key": "audio.autoPrepareFirstChapterPolicy",
+        "locale": "ja",
+        "valueSha256": "bee3b692cf3f1c92d877c0b23f1dd1385b43e4989df229099dedac5f4b54d8a4",
+        "evidenceSha256": "33cc9411b39528fcf77176b96c64190be187a2559587264574d39cc79a54bab9"
+      },
+      {
+        "key": "audio.queued",
+        "locale": "en",
+        "valueSha256": "db46695ca9d88da8af321941428dd622bf56635487252522030da06c34541e77",
+        "evidenceSha256": "cb767c5998c72d009571b8b126e8a304ef275b48ae78423dbe78158d781550f6"
+      },
+      {
+        "key": "audio.queued",
+        "locale": "zh-Hans",
+        "valueSha256": "1d204cbfd88b6d94058e443d3e858bfe8cab79481a6646eb2d793211b6e0a6df",
+        "evidenceSha256": "6a36299dfa1202ec59ad75b70f06f05bb08646182c8c579f36a2ff8593fbca03"
+      },
+      {
+        "key": "audio.queued",
+        "locale": "zh-Hant",
+        "valueSha256": "6dddd63923248fd39d1545cc37f21e1c5527bcf2d2f95ad4fe8813fe949b1d31",
+        "evidenceSha256": "5419f6afb6222e0a8eb118287b8df993154b97b95ca176874f45fd9d26959ab7"
+      },
+      {
+        "key": "audio.queued",
+        "locale": "ja",
+        "valueSha256": "2ade64c48f8c4b2469f348ebe58b67f00ccd277e13cc2584d1ec765d3685630a",
+        "evidenceSha256": "039833b2fd92c04f95d38f097e1498fcbfb5d1ceab512528f39ee4c6332e96b7"
+      },
+      {
+        "key": "audio.nextPreparationFailed",
+        "locale": "en",
+        "valueSha256": "3b67da1cd16e7da388a5a8bb5e0ac1ec29739ff22169812aa0eb60595940c8a2",
+        "evidenceSha256": "d57fef60552ee23d63d73b50c9730a8736305612ec293faa61bed02a35559333"
+      },
+      {
+        "key": "audio.nextPreparationFailed",
+        "locale": "zh-Hans",
+        "valueSha256": "72bb2911e456c6a06c5cee7399c3a9ca85e81508bc2ca05e6d50d42bf7cb28dd",
+        "evidenceSha256": "ff14af8bcb58a5ceac85bb921a47cc27fe83fc62add5545156f0145b9ee2bd6b"
+      },
+      {
+        "key": "audio.nextPreparationFailed",
+        "locale": "zh-Hant",
+        "valueSha256": "e9532f60eb5b935e252e3f3124580d7c51939701835b07d1978fa5be9320a7e0",
+        "evidenceSha256": "668b30f425c257115cc6e357cc2c52c6b3bfc2e803c8c7c142150e1e85c21771"
+      },
+      {
+        "key": "audio.nextPreparationFailed",
+        "locale": "ja",
+        "valueSha256": "64e6a291768b2500c633f8127f825ef86ab5cc8fe90ae9c5f83602c3ddff2723",
+        "evidenceSha256": "2eb8f86c3966a59c88c886ebc5ee0473e3537eddacfac0eedf8d7178ebb71339"
+      }
+    ]
+  }
+}

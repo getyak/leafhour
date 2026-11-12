@@ -8,6 +8,7 @@ import {mediaConfiguration} from './media-config.mjs';
 const defaults={narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true};
 const identity=owner=>{if(!owner?.id)throw audioError('请先进入自己的书房。',401,'authentication_required');return owner.id;};
 const hidden=()=>audioError('找不到这次听读。',404,'not_found');
+const transportDiagnosticCodes=new Set(['provider_timeout','connect_timeout','dns_unavailable','connection_reset','tls_unavailable','invalid_provider_configuration','transport_unavailable']);
 export async function createAudioService({store,getBook,speechProvider,dialogueGenerator,schedule:background=()=>{},durable=store.durable===true,sliceDurationMs=80000,env=process.env}){
  if(!Number.isInteger(sliceDurationMs)||sliceDurationMs<1||sliceDurationMs>80000)throw audioError('声音任务时限无效。');
  let closed=false,running=0;const queue=[],controllers=new Map(),guards=new Map(),ownerActive=new Map(),dialogueActive=new Set();
@@ -71,7 +72,7 @@ export async function createAudioService({store,getBook,speechProvider,dialogueG
     if(controller.signal.aborted)return;const checksum=audioHash(result.bytes),sha256=createHash('sha256').update(result.bytes).digest('hex');await store.putClip(clip.cacheKey,result.bytes);
     await withCandidateDelivery(result,()=>mutate(owner,bookId,d=>{const target=d.sessions.find(s=>s.id===id);if(target.status==='generating'&&target.lease?.token===token&&!controller.signal.aborted){activeGuide(d,target.input);Object.assign(target.clips[i],{status:'ready',mimeType:result.mimeType,bytes:result.bytes.length,checksum,sha256,generationId:result.generationId||null,...(result.provider?{provider:result.provider,model:result.model,providerVoice:result.providerVoice}:{})});target.workerState='queued';return true;}return false;}),{accept:value=>value===true});submitted=false;processed++;
    }
-  }catch(error){if(closed)return;await mutate(owner,bookId,d=>{const s=d.sessions.find(s=>s.id===id);if(s?.status==='generating'&&s.lease?.token===token){s.status=controller.signal.aborted?'interrupted':'failed';s.lease=null;s.error={code:['insufficient_credits','rate_limited','stale_source','invalid_audio','provider_unavailable','quota_unavailable','already_submitted','interrupted'].includes(error?.code)?error.code:'generation_failed',message:error?.status?error.message:'声音未能准备好，文字已保留。'};}return null;}).catch(()=>{});
+  }catch(error){if(closed)return;await mutate(owner,bookId,d=>{const s=d.sessions.find(s=>s.id===id);if(s?.status==='generating'&&s.lease?.token===token){s.status=controller.signal.aborted?'interrupted':'failed';s.lease=null;s.error={code:['insufficient_credits','rate_limited','stale_source','invalid_audio','provider_unavailable','quota_unavailable','already_submitted','interrupted'].includes(error?.code)?error.code:'generation_failed',message:error?.status?error.message:'声音未能准备好，文字已保留。',...(error?.code==='provider_unavailable'&&transportDiagnosticCodes.has(error.diagnosticCode)?{diagnosticCode:error.diagnosticCode}:{})};}return null;}).catch(()=>{});
   }finally{controllers.delete(id);if(ownerActive.get(owner.id)===id)ownerActive.delete(owner.id);if(!continuing)guards.delete(id);}
  }
  async function createSession(owner,bookId,input,authority={}){

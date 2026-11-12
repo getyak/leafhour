@@ -68,3 +68,12 @@ test('a new encoding cache keeps old WAV sessions intact and reuses only the new
  assert.equal(calls,2);assert.equal(ready.clips[0].mimeType,'audio/mpeg');assert.deepEqual((await compact.getClip(owner,'audio-book',ready.clips[0].id)).bytes,mp3);assert.deepEqual((await compact.getClip(owner,'audio-book',oldReady.clips[0].id)).bytes,wav);
  const reused=await compact.createSession(owner,'audio-book',{...f.request,idempotencyKey:'reused-encoding'});assert.equal(reused.status,'ready');assert.equal(calls,2);assert.deepEqual((await compact.getClip(owner,'audio-book',reused.clips[0].id)).bytes,mp3);
 });
+
+for(const diagnosticCode of ['connect_timeout','private arbitrary error'])test('audio records retain only fixed transport diagnostics: '+(diagnosticCode==='connect_timeout'?'allowed':'discarded'),async t=>{
+ const {audio,request}=await fixture(t,{available:true,model:'synthetic',synthesize:async()=>{throw Object.assign(Error('A fixed public provider failure.'),{status:502,code:'provider_unavailable',diagnosticCode});}});
+ const session=await audio.createSession(owner,'audio-book',request),result=await settled(audio,session.id);
+ assert.equal(result.status,'failed');assert.equal(result.error.code,'provider_unavailable');
+ assert.equal(result.error.diagnosticCode,diagnosticCode==='connect_timeout'?'connect_timeout':undefined);
+ assert.equal(JSON.stringify(await audio.listRecords(other,'audio-book')).includes('connect_timeout'),false);
+ await assert.rejects(audio.getSession(other,'audio-book',session.id),{status:404});
+});

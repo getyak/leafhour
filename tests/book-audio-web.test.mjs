@@ -265,9 +265,9 @@ test('a lookahead failure while cached audio plays reports only upcoming audio a
  assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
  for(const language of ['ja','zh-Hant','zh-Hans','en']){await locale.requestUiRoute(language);assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));}
  assert.equal(successors,1,'a status update or locale change never retries preparation');
- f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,true);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
+ await f.$('audio-toggle').onclick();assert.equal(f.media.paused,true);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
  assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));
- f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);assert.equal(f.counts.play,2);
+ await f.$('audio-toggle').onclick();assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);assert.equal(f.counts.play,2);
  assert.equal(f.calls.filter(call=>call.url===base+'/e/clips/c1').length,1,'resume uses the existing cached clip');
  assert.equal(f.calls.some(call=>call.url.endsWith('/sessions')),false,'never changes the selected speech provider');
 });
@@ -285,9 +285,53 @@ test('resuming cached audio keeps a renewed successor failure visible while soun
   if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return ++successors===1?gate.promise:Response.json({error:'Still unavailable'},{status:503});
  }});
  f.$('listen-chapter').click();await playing(f);gate.resolve(Response.json({error:'Unavailable'},{status:503}));await flush();
- f.media.currentTime=17.6;const source=f.media.src;f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,true);
- f.$('audio-toggle').click();await flush();assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
- assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));assert.equal(successors,2);
+ f.media.currentTime=17.6;const source=f.media.src;await f.$('audio-toggle').onclick();assert.equal(f.media.paused,true);
+ await f.$('audio-toggle').onclick();assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));assert.equal(successors,2);
+});
+
+test('cached playback resumes while renewed upcoming narration is still pending',async t=>{
+ const initial=deferred(),pending=deferred();t.after(()=>{initial.resolve(Response.json({error:'Synthetic first work closed'},{status:503}));pending.resolve(Response.json({error:'Synthetic pending work closed'},{status:503}));});
+ let successors=0;const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return ++successors===1?initial.promise:pending.promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);await eventually(()=>successors===1);
+ initial.resolve(Response.json({error:'Temporary successor failure'},{status:503}));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ const source=f.media.src;f.media.currentTime=17.6;
+ await f.$('audio-toggle').onclick();assert.equal(f.media.paused,true);
+ const resumed=f.$('audio-toggle').onclick();
+ await eventually(()=>successors===2);
+ await playing(f);await resumed;
+ assert.equal(f.counts.play,2);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
+ assert.equal(f.calls.filter(call=>call.url===base+'/e/clips/c1').length,1,'cached resume does not download the current clip again');
+ assert.equal(f.calls.some(call=>call.url.endsWith('/sessions')),false,'the selected speech provider is preserved');
+ pending.resolve(Response.json({error:'Successor is still unavailable'},{status:503}));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ assert.equal(f.media.paused,false);assert.equal(f.counts.play,2);assert.equal(f.media.src,source);assert.equal(f.media.currentTime,17.6);
+ await f.$('audio-toggle').onclick();assert.equal(f.media.paused,true);
+});
+
+for(const newerState of ['pending','ready'])test('an old upcoming failure cannot replace a newer '+newerState+' resume',async t=>{
+ const first=deferred(),old=deferred(),newer=deferred();
+ const failed=()=>({ok:false,json:async()=>({error:'Synthetic upcoming failure'})});
+ t.after(()=>{for(const gate of [first,old,newer])gate.resolve(failed());});
+ let successors=0;const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return [first,old,newer][successors++].promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);await eventually(()=>successors===1);
+ first.resolve(failed());await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ await f.$('audio-toggle').onclick();await f.$('audio-toggle').onclick();await eventually(()=>successors===2);
+ await f.$('audio-toggle').onclick();await f.$('audio-toggle').onclick();await eventually(()=>successors===3);
+ const source=f.media.src;const ready=()=>({ok:true,json:async()=>({id:'newer-ready',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'ready',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02'})],continuation:null})});
+ if(newerState==='ready'){newer.resolve(ready());await eventually(()=>f.calls.some(call=>call.url===base+'/e/clips/c3'));}
+ old.resolve(failed());
+ // This rejection uses only settled JavaScript promises, without native digest or I/O.
+ await flushBoundary();
+ assert.equal(f.$('audio-player-status').textContent,'','a superseded failure must not be published');
+ assert.equal(f.media.paused,false);assert.equal(f.media.src,source);assert.equal(f.counts.play,3);
+ if(newerState==='pending'){newer.resolve(ready());await eventually(()=>f.calls.some(call=>call.url===base+'/e/clips/c3'));}
+ assert.equal(successors,3,'no duplicate retry was launched by stale completion');
 });
 
 test('canonical clip questions cite the real passage without treating plain text offsets as raw source offsets',async t=>{
