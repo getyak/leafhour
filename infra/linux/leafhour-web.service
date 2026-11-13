@@ -1,0 +1,31 @@
+[Unit]
+Description=Leafhour loopback Web front door
+After=network-online.target leafhour-hosted.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=leafhour-web
+Group=leafhour-web
+WorkingDirectory=/opt/leafhour/current
+Environment=HOME=/var/lib/leafhour-web
+Environment=LEAFHOUR_WEB_PORT=18330
+Environment=LEAFHOUR_WEB_ROOT=/opt/leafhour/current/build/modules/web/public
+Environment=LEAFHOUR_API_UPSTREAM=127.0.0.1:18331
+ExecStart=/opt/leafhour/runtime/node-v22.23.3-linux-x64/bin/caddy run --config apps/web/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+StateDirectory=leafhour-web
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/leafhour-web
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

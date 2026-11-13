@@ -13,6 +13,10 @@ const reviewedPairs=new Map([
   // native/build/signing graph changes still trigger normal release checks.
   ['package.json',['4fbcbe486d1a14f4b7bede2eabb6c6a6f8f0156f','4c839e5f188de5fb624c706b311beb3d5e206367']],
   ['package-lock.json',['9e5bfde9d3a340f698cdb4b4eb72040bc6b48278','565661a8f076611325b63488d2c6c72d6b76dc9f']],
+  // The exact Web-only change adds reader-audio-controls to AUDIO_PUBLIC_FILES.
+  // Native archives neither invoke this builder nor bundle its Web output.
+  // Future edits to this shared tool still require a new finite proof.
+  ['tools/build-reader-web.mjs',['119de68cc6e651fa6ca61aee5145c572eb3ff81b','ce03d42d06bf07942cfd4b6829ea1f95bd915a39']],
 ]);
 const qaOnly=new Set([
   'apps/ios/Config/GET328Acceptance.xcconfig',
@@ -30,7 +34,10 @@ const hostOnly=new Set(['scripts/copy-ledger.mjs','tools/copy-lint-debt.json','t
   'release-files.json','tools/preview-homepage.mjs','tools/check-public-build.mjs',
   // Standalone host HTTP dispatch fencing. No native archive/build/signing
   // input imports or invokes this module; neighboring tooling stays relevant.
-  'tools/production-request-once.mjs']);
+  'tools/production-request-once.mjs',
+  // Linux runtime entry and service units are never imported, executed or
+  // bundled by the iOS project, archive, signing or upload graph.
+  'apps/hosted/server.mjs','apps/web/Caddyfile','infra/linux/leafhour-hosted.service','infra/linux/leafhour-web.service','infra/linux/leafhour-tunnel.service','infra/linux/README.md']);
 const statuses=new Set(['added','modified','removed','renamed','copied','changed','unchanged']);
 const isSha=value=>typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
 const isPath=value=>typeof value==='string' && value.length>0 && !/[\\\0\r\n]/.test(value)
