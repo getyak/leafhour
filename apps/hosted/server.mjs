@@ -33,7 +33,9 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
  await mkdir(env.LEAFHOUR_DATA_DIR,{recursive:true,mode:0o700});
  const store=storeFactory({env}),auth=authFactory({store,env}),pending=new Set();let closing=false;
  const schedule=work=>{const running=Promise.resolve(work).catch(()=>{});pending.add(running);running.finally(()=>pending.delete(running));};
- const portal=await portalFactory({dataDir:env.LEAFHOUR_DATA_DIR,publicOrigin:publicOrigin.origin,additionalWebOrigins:additional,allowLocal:false,dataStore:store,authService:auth,hostedMcp:true,schedule,env,compiledWeb:true,webDir:env.LEAFHOUR_WEB_ROOT});
+ // This is also the persistent document-key prefix, not a filesystem cache
+ // directory. Keep the established Vercel namespace across execution hosts.
+ const portal=await portalFactory({dataDir:'hosted',publicOrigin:publicOrigin.origin,additionalWebOrigins:additional,allowLocal:false,dataStore:store,authService:auth,hostedMcp:true,schedule,env,compiledWeb:true,webDir:env.LEAFHOUR_WEB_ROOT});
  const entry=entryFactory({env,storeFactory:()=>store,authFactory:()=>auth,preferencesFactory:()=>portal.uiPreferences,readTemplate:surface=>readFile(path.join(env.LEAFHOUR_TEMPLATE_ROOT||'build/modules/web/templates',surface==='read'?'read.html':'home.html'),'utf8')});
  const version={module:'hosted',sourceCommit:env.LEAFHOUR_SOURCE_COMMIT,protocol:1};
  const server=http.createServer(async(req,res)=>{

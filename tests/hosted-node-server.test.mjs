@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,mkdir,chmod,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import {startHostedServer} from '../apps/hosted/server.mjs';
+import {createPortal} from '../server/portal.mjs';
+import {createHostedHandler} from '../api/[...path].js';
 
 const sha='a'.repeat(40);
 test('the loopback front door preserves existing public person-link routes',async()=>{
@@ -74,4 +77,42 @@ test('limiting errors preserve retry hints and shutdown closes the active audio 
  const app=await fixture(t,{portalFactory:async()=>({handle:async()=>{throw Object.assign(Error('Wait before retrying'),{status:429,retryAfter:90});},audio:{close:async()=>{closed++;}}})});
  const response=await request(app,'/api/limited');assert.equal(response.status,429);assert.equal(response.headers['retry-after'],'90');assert.equal(JSON.parse(response.text).retryAfter,90);
  await app.close();await app.close();assert.equal(closed,1);
+});
+test('the VPS reuses the Vercel book, records and account preference keys without moving data',async t=>{
+ const rows=new Map(),objects=new Map(),keys=[];
+ const store={read:async(key,fallback)=>{keys.push(key);return structuredClone(rows.has(key)?rows.get(key):fallback);},mutate:async(key,fallback,operation,{beforeCommit}={})=>{keys.push(key);const value=structuredClone(rows.has(key)?rows.get(key):fallback),result=await operation(value);await beforeCommit?.();rows.set(key,value);return structuredClone(result);},putBlob:async(key,bytes)=>{objects.set(key,Buffer.from(bytes));},blob:async key=>Buffer.from(objects.get(key))};
+ const env={READER_PUBLIC_ORIGIN:'https://leafhour.example',SUPABASE_SECRET_KEY:'synthetic-fixture-only'};
+ let previous;
+ const handler=createHostedHandler({env,storeFactory:()=>store,authFactory:()=>({}),observabilityFactory:()=>({}),background:()=>{},portalFactory:async options=>{previous=await createPortal({...options,catalogDir:null});return {handle:async()=>true};}});
+ await handler({url:'/api/library',headers:{},method:'GET'},{setHeader(){},end(){}});
+ t.after(async()=>{await previous.chat.close();await previous.audio?.close();await previous.ingestionRunner.close();});
+ const owner={id:'synthetic-host-migration-owner'},book=await previous.library.importDocument(owner,{filename:'fixture.txt',bytes:Buffer.from('A synthetic source retained across backend hosts.')});
+ await previous.library.addComment(owner,book.bookId,{id:'retained-note',passageId:book.sections[0].paragraphs[0].id,text:'A synthetic retained note.'});
+ await previous.library.saveProgress(owner,book.bookId,{chapterId:book.sections[0].chapterId,passageId:book.sections[0].paragraphs[0].id,offset:0,mode:'en',variant:'literal'});
+ await previous.uiPreferences.save(owner,{uiLocale:'ja',baseRevision:0});
+ await previous.profile.save(owner,{displayName:'Synthetic reader'});
+ await previous.chat.viewLibrary(owner);
+ const history=rows.get([...rows.keys()].find(key=>key.endsWith('/account-conversation.json')));
+ history.turns.push({id:'retained-question',text:'A synthetic retained question.',status:'failed',createdAt:new Date().toISOString()});
+ const ownerHash=createHash('sha256').update(owner.id).digest('hex');
+ assert.ok(rows.has('hosted/library/users/'+ownerHash+'/index.json'));
+ assert.ok(rows.has('hosted/library/users/'+ownerHash+'/chat/account-conversation.json'));
+ const workDir=await mkdtemp(path.join(os.tmpdir(),'leafhour-private-work-'));
+ const cwd=process.cwd(),sealed=path.join(workDir,'readonly-release');await mkdir(sealed);await chmod(sealed,0o555);process.chdir(sealed);
+ t.after(async()=>{process.chdir(cwd);await chmod(sealed,0o755);await rm(workDir,{recursive:true,force:true});});
+ const app=await fixture(t,{env:{...env,LEAFHOUR_DATA_DIR:workDir,LEAFHOUR_SOURCE_COMMIT:sha,LEAFHOUR_API_PORT:'0'},storeFactory:()=>store,portalFactory:options=>createPortal({...options,catalogDir:null})});
+ assert.deepEqual((await app.portal.library.list(owner)).map(row=>row.bookId),[book.bookId]);
+ assert.equal((await app.portal.library.records(owner,book.bookId)).comments[0].text,'A synthetic retained note.');
+ assert.equal((await app.portal.library.records(owner,book.bookId)).position.passageId,book.sections[0].paragraphs[0].id);
+ assert.equal((await app.portal.uiPreferences.get(owner)).uiLocale,'ja');
+ assert.equal((await app.portal.profile.get(owner)).displayName,'Synthetic reader');
+ assert.equal((await app.portal.chat.viewLibrary(owner)).turns[0].text,'A synthetic retained question.');
+ await app.portal.uiPreferences.save(owner,{uiLocale:'en',baseRevision:1});
+ assert.equal((await previous.uiPreferences.get(owner)).uiLocale,'en');
+ const other=await fixture(t,{env:{...env,LEAFHOUR_DATA_DIR:path.join(workDir,'another-state-root'),LEAFHOUR_SOURCE_COMMIT:sha,LEAFHOUR_API_PORT:'0'},storeFactory:()=>store,portalFactory:options=>createPortal({...options,catalogDir:null})});
+ assert.deepEqual((await other.portal.library.list(owner)).map(row=>row.bookId),[book.bookId]);
+ assert.equal((await other.portal.uiPreferences.get(owner)).uiLocale,'en');
+ assert.deepEqual(await readdir(sealed),[]);
+ assert.ok(keys.some(key=>key.startsWith('hosted/library/users/')));
+ assert.ok(!keys.some(key=>path.isAbsolute(key)));
 });
