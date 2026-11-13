@@ -785,6 +785,116 @@ final class ReaderPaginationTests: XCTestCase {
         handler.invalidate()
     }
 
+    func testDraggingFollowsTheFingerAndCancellationKeepsTheReadingAnchor() async throws {
+        let session = try await session()
+        session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = .slide
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+        let (view, coordinator) = await text(session, scene: scene)
+        coordinator.configurePageGesture(view)
+        let handler = try XCTUnwrap(coordinator.pageTurn)
+        _ = image(of: view)
+        let anchor = session.currentAnchor, offset = view.contentOffset
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 0))
+        handler.complete(state: .changed, translation: CGPoint(x: -156, y: 0))
+        let cover = try XCTUnwrap(view.superview?.subviews.first { $0.accessibilityIdentifier == "reader-page-transition-cover" })
+        let destination = try XCTUnwrap((cover.subviews.first as? UIImageView)?.image)
+        let pixels = try XCTUnwrap(destination.cgImage)
+        XCTAssertGreaterThan(try inkPixels(in: CGRect(x: 0, y: 0, width: pixels.width, height: pixels.height), image: destination), 200,
+            "An unmounted preview must contain the real adjacent text")
+        XCTAssertGreaterThan(try inkPixels(in: CGRect(x: 0, y: 80 * destination.scale, width: CGFloat(pixels.width), height: 120 * destination.scale), image: destination), 200,
+            "The next page must begin near the reading top, not drift to the bottom of a scroll-layer snapshot")
+        let source = try XCTUnwrap(cover.subviews.last)
+        XCTAssertEqual(source.transform.tx, -156, accuracy: 1)
+        let attachment = XCTAttachment(image: image(of: try XCTUnwrap(view.superview)))
+        attachment.name = "Interactive text page held at 40 percent"; attachment.lifetime = .keepAlways; add(attachment)
+        await drain(); await drain()
+        XCTAssertEqual(source.transform.tx, -156, accuracy: 1, "Holding the finger must hold the page, with no timer advancing it")
+        XCTAssertEqual(view.contentOffset, offset)
+        XCTAssertEqual(session.currentAnchor, anchor, "A preview must not become reading progress")
+        handler.complete(state: .cancelled, translation: CGPoint(x: -156, y: 0))
+        await settlePageTurn(view)
+        XCTAssertNil(cover.superview)
+        XCTAssertEqual(view.contentOffset, offset)
+        XCTAssertEqual(session.currentAnchor, anchor)
+        _ = await session.flush()
+    }
+
+    func testDraggingCommitsOnceAndReversingBeforeReleaseReturnsToTheSamePage() async throws {
+        let session = try await session(); session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = .slide
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+        let (view, coordinator) = await text(session, scene: scene)
+        coordinator.configurePageGesture(view)
+        let handler = try XCTUnwrap(coordinator.pageTurn)
+        _ = image(of: view)
+        let offset = view.contentOffset
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 0))
+        handler.complete(state: .changed, translation: CGPoint(x: -200, y: 0))
+        handler.complete(state: .ended, translation: CGPoint(x: -8, y: 0))
+        await settlePageTurn(view)
+        XCTAssertEqual(view.contentOffset, offset)
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 0))
+        handler.complete(state: .changed, translation: CGPoint(x: -230, y: 0))
+        handler.complete(state: .ended, translation: CGPoint(x: -230, y: 0))
+        await settlePageTurn(view)
+        XCTAssertGreaterThan(view.contentOffset.y, offset.y)
+        let committed = view.contentOffset
+        handler.complete(state: .ended, translation: CGPoint(x: -230, y: 0))
+        await settlePageTurn(view)
+        XCTAssertEqual(view.contentOffset, committed, "A completed drag cannot commit twice")
+        _ = await session.flush()
+    }
+
+    func testChapterPreviewCannotNavigateUntilTheDragIsCommitted() async throws {
+        let session = try await session(chapters: 2); session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = .slide
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+        let (view, coordinator) = await text(session, scene: scene)
+        let pages = ReaderTextPagination(textView: view, readingTop: 64, bottomInset: 24)
+        view.setContentOffset(CGPoint(x: 0, y: try XCTUnwrap(pages.origins.last)), animated: false)
+        coordinator.capture()
+        _ = image(of: view)
+        let anchor = session.currentAnchor, navigation = session.navigationID, chapter = session.chapterIndex
+        let handler = try XCTUnwrap(coordinator.pageTurn)
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 0))
+        handler.complete(state: .changed, translation: CGPoint(x: -195, y: 0))
+        XCTAssertEqual(session.currentAnchor, anchor); XCTAssertEqual(session.navigationID, navigation)
+        let cover = try XCTUnwrap(view.superview?.subviews.first { $0.accessibilityIdentifier == "reader-page-transition-cover" })
+        let destination = try XCTUnwrap((cover.subviews.first as? UIImageView)?.image)
+        let pixels = try XCTUnwrap(destination.cgImage)
+        XCTAssertGreaterThan(try inkPixels(in: CGRect(x: 0, y: 0, width: pixels.width, height: pixels.height), image: destination), 200)
+        let attachment = XCTAttachment(image: image(of: cover)); attachment.name = "Adjacent chapter preview"; attachment.lifetime = .keepAlways; add(attachment)
+        handler.complete(state: .cancelled, translation: CGPoint(x: -195, y: 0))
+        await settlePageTurn(view)
+        XCTAssertEqual(session.chapterIndex, chapter); XCTAssertEqual(session.currentAnchor, anchor)
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 0))
+        handler.complete(state: .ended, translation: CGPoint(x: -230, y: 0))
+        await settlePageTurn(view)
+        XCTAssertEqual(session.chapterIndex, chapter + 1)
+        XCTAssertNotEqual(session.navigationID, navigation)
+        _ = await session.flush()
+    }
+
+    func testChangingNavigationDuringAHeldDragDiscardsTheOldCommit() async throws {
+        for animation in [ReaderPageAnimation.slide, .none] {
+        let session = try await session(chapters: 2); session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = animation
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+        let (view, coordinator) = await text(session, scene: scene)
+        let handler = try XCTUnwrap(coordinator.pageTurn)
+        _ = image(of: view)
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 0))
+        handler.complete(state: .changed, translation: CGPoint(x: -195, y: 0))
+        session.go(to: 1); coordinator.updateContent(view); await settlePageTurn(view)
+        let anchor = session.currentAnchor, offset = view.contentOffset
+        handler.complete(state: .ended, translation: CGPoint(x: -230, y: 0))
+        await settlePageTurn(view)
+        XCTAssertEqual(session.currentAnchor, anchor); XCTAssertEqual(view.contentOffset, offset)
+        _ = await session.flush()
+        }
+    }
+
     func testPagePositionNotificationsAreAsyncAndOnlyEmittedWhenPositionChanges() async throws {
         let session = try await session(); session.state.preferences.navigationMode = .paged
         var positions: [ReaderPagePosition] = []
@@ -1092,7 +1202,7 @@ final class ReaderPaginationTests: XCTestCase {
         XCTAssertFalse(view.superview?.subviews.contains { $0.accessibilityIdentifier == "reader-page-transition-cover" } ?? true)
     }
 
-    func testFittedPDFHorizontalGestureUsesTheNativeCurlAndPersistsItsActualPage() async throws {
+    func testFittedPDFHorizontalDragPreviewsWithoutSeekingAndPersistsOnlyItsCommittedPage() async throws {
         let fixture = try await importedSession(pdf: true, source: "PDF curl gesture witness"), session = fixture.session
         var preferences = session.state.preferences; preferences.pageAnimation = .curl; session.changePreferences(preferences)
         let (view, coordinator) = try pdfHost(session)
@@ -1103,16 +1213,23 @@ final class ReaderPaginationTests: XCTestCase {
         let handler = try XCTUnwrap(coordinator.pageTurn)
         XCTAssertTrue(handler.isEnabled)
         let before = image(of: view) // Draw the real source before asking UIKit to snapshot it.
-        let attachment = XCTAttachment(image: before); attachment.name = "PDF before actual curl gesture"; attachment.lifetime = .keepAlways; add(attachment)
+        let attachment = XCTAttachment(image: before); attachment.name = "PDF before actual drag gesture"; attachment.lifetime = .keepAlways; add(attachment)
+        let anchor = session.currentAnchor
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 2))
+        handler.complete(state: .changed, translation: CGPoint(x: -150, y: 2))
+        XCTAssertEqual(view.document?.index(for: try XCTUnwrap(view.currentPage)), 0)
+        XCTAssertEqual(session.currentAnchor, anchor)
+        handler.complete(state: .cancelled, translation: CGPoint(x: -150, y: 2))
+        await settlePageTurn(view)
+        XCTAssertEqual(session.currentAnchor, anchor)
+        handler.complete(state: .began, translation: CGPoint(x: -20, y: 2))
+        handler.complete(state: .changed, translation: CGPoint(x: -150, y: 2))
         handler.complete(state: .ended, translation: CGPoint(x: -150, y: 2))
         await drain()
-        if !UIAccessibility.isReduceMotionEnabled {
-            let curls = view.window?.rootViewController?.children.compactMap { $0 as? UIPageViewController }.filter { $0.transitionStyle == .pageCurl } ?? []
-            XCTAssertEqual(curls.count, 1, "The real gesture must use the public native curl, not PDFKit's scroll transition")
-        }
         try await settlePDF(view, coordinator: coordinator, source: session.original, page: 1, mode: .paged)
         await settlePageTurn(view)
         XCTAssertEqual(session.currentAnchor?.chapterID, session.book.chapters[1].id)
+        handler.complete(state: .began, translation: CGPoint(x: 20, y: 2))
         handler.complete(state: .ended, translation: CGPoint(x: 150, y: 2))
         try await settlePDF(view, coordinator: coordinator, source: session.original, page: 0, mode: .paged)
         await settlePageTurn(view)
