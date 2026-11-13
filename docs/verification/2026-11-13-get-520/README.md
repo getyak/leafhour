@@ -128,3 +128,39 @@ consume it. A future return to that automatic path requires explicit baseline
 reconciliation. Merge, archive, upload, Apple processing and beta observations
 will be recorded separately in the PR and Linear delivery records. This native
 release does not establish VPS activation or physical-device acceptance.
+
+## Publication result
+
+PR #416 merged as `5f541f7816fc617fe1acee7f3d7301ff1de5cb04`. The later main
+commit `0c628dd1` changes only the separate VPS cutover documentation; native
+inputs remain identical to the frozen archive source. Local main was updated
+and unrelated worktrees, recovery material and untracked files were preserved.
+
+| Evidence | Actual result |
+| --- | --- |
+| Release identity | Leafhour 0.8.0 (169), app `6828101923`, bundle `com.cubxxw.reader` |
+| Build allocation | Release iOS run `43354563917`, counter 169 + offset 0; terminal/skipped, all jobs had no executed steps |
+| Local source gate | 89 native tests; Core 515 total / 2 skipped / no failures; 345 final release-contract checks; 104 post-sync checks; 0.8.0 main/widget Simulator build; pinned copy lint passed |
+| Archive/export | Passed using the existing exact main/widget profiles and distribution identity; exported IPA identity, icons, extension and deep signature verified |
+| IPA SHA-256 | `0bdc884cbb55bf5d4f81d872a86d9e9f11fbdf0bb1f48e545ac6c524a454634b` |
+| Transport | One altool submission; exit 0 at 2026-11-13 03:05:11 UTC |
+| Exact Apple upload/build ID | `2a246897-a5e4-416d-b319-fa6924fbbb94` |
+| Apple processing | COMPLETE / VALID, confirmed at approximately 2026-11-13 03:25 UTC |
+| Beta observations | Internal `IN_BETA_TESTING`; external `READY_FOR_BETA_SUBMISSION` |
+| Physical-device acceptance | Unverified; no installation or retained-data update is claimed |
+
+The first signing attempt failed before an IPA or upload existed because the
+existing signing keychain was absent from the user's search list. A controlled
+signing probe reproduced the failure and passed when that same existing
+keychain was temporarily included. The same frozen source/version/build was
+then archived successfully. The original search list was restored. No private
+key transfer, certificate/profile creation or ACL expansion occurred.
+
+The private, independently verified receipt is retained on the managed Mac mini
+and the operator Mac at
+`~/.local/state/leafhour-release/2026-11-13-get520/confirmed-local-release-receipt.json`.
+It records `evidenceType: local-macos-release`, the exact source/IPA identity,
+local gate, skipped allocation run and Apple observations. Original failed,
+skipped and intermediate processing records remain intact. No GitHub success
+status or legacy schema-2 receipt was manufactured, and no additional upload,
+external beta submission, tester invitation or audience change was performed.
