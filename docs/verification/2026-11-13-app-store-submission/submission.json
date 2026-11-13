@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-11-13T04:50:21.855187+00:00",
+  "version": "0.8.0",
+  "build": "169",
+  "appId": "6828101923",
+  "bundleId": "com.cubxxw.reader",
+  "source": "5f541f7816fc617fe1acee7f3d7301ff1de5cb04",
+  "storeVersionId": "f6e82e63-43ee-4786-8f18-7c034bcfbaad",
+  "reviewSubmissionId": "6ce51840-31cd-41eb-bda0-9ccfaed8e015",
+  "submittedAt": "2026-11-13T04:49:14.359Z",
+  "storeState": "WAITING_FOR_REVIEW",
+  "releaseType": "AFTER_APPROVAL",
+  "externalState": "WAITING_FOR_BETA_REVIEW",
+  "screenshotCount": 10,
+  "reviewAccountLoginVerified": true,
+  "temporarySessionRevoked": true,
+  "newBinaryUpload": false,
+  "priceOrTerritoryChanges": false,
+  "appPrivacyLabelChanges": false,
+  "physicalDeviceAcceptance": "unverified",
+  "publicStoreLink": "https://apps.apple.com/us/app/leafhour/id6828101923",
+  "publicBetaLink": "https://testflight.apple.com/join/b5vYwr4Z"
+}
