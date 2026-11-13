@@ -95,3 +95,36 @@ acceptance is claimed. The QA helper's initial open timed out during boot, then
 reported the device busy with the build; live-account UI acceptance remains
 unverified. Core, native fixtures, live login, CI, merge, release and physical
 device acceptance are separate results.
+
+## Direct publication requested on 2026-11-13
+
+After the budget-blocked result was reported, the owner requested direct remote
+publication and merge. This continuation uses actual local validation for this
+delivery and keeps the failed/skipped GitHub results unchanged. Main advanced
+through #415 and #417 to `b49f8a3f`; it was merged into the task branch without
+conflicts. The affected hosted/classifier/policy recheck passed 104 tests, and
+the 0.8.0 Simulator build passed. Native implementation files are unchanged
+from the previously verified 89-test run.
+
+Read-only Apple checks confirmed the exact Leafhour app and latest valid beta
+0.7.2 (163). The matching receipt ZIP digest, source, successful release/CI runs
+and live Apple build identity agree. The release declaration is 0.8.0/minor,
+including the Xcode project, project generator and notes. Existing main/widget
+profiles reference the exact configured certificate, whose private key already
+exists in the managed Mac mini's signing keychain. No signing resource was
+created and no private key was transferred.
+
+Publication uses explicit local Xcode/altool commands, not forged
+`GITHUB_ACTIONS` variables or the runner-only scripts. The actual main-triggered
+Release iOS run must be terminal and skipped, with no archive/upload job having
+executed, before its existing counter plus the audited offset is reserved for
+the local build. An exclusive local lock and durable intent bind source,
+version/build and verified IPA bytes. An uncertain upload is read-only
+reconciliation, never another submission.
+
+The resulting local receipt is independent evidence. It must not masquerade as
+a schema-2 successful Actions receipt: the old automatic baseline reader cannot
+consume it. A future return to that automatic path requires explicit baseline
+reconciliation. Merge, archive, upload, Apple processing and beta observations
+will be recorded separately in the PR and Linear delivery records. This native
+release does not establish VPS activation or physical-device acceptance.
