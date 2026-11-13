@@ -33,6 +33,12 @@ Activation changes the root-owned release environment to `LEAFHOUR_CANDIDATE_REA
 
 The default production target after accepted cutover is this VPS, for both Web and iOS requests to `https://leafhour.com`. A backend-only change at that same origin does not require an iOS archive. Any actual native update still uses the repository's semantic version, independent build reservation and Apple receipt rules.
 
+The cutover was accepted on 2026-11-13 at source `b49f8a3f530a3a422e07769127a62a0d76d1e168`; the three service units are enabled at boot. Its real Mac checks and independent review were the owner's explicitly approved gate, while budget-blocked GitHub receipts remain unsuccessful. Later documentation commits do not imply another runtime activation.
+
+The old Vercel project now retains static/SSR recovery pages while its API and mutation routes are denied by the dedicated Leafhour retirement rule, including the four OAuth/MCP rewrite aliases. Do not remove that rule casually: restoring the old executor first requires freezing/draining the VPS and reconciling uncertain receipts. Restore only the saved DNS records and exact owned retirement rule in a coordinated fallback; never roll back Supabase data. The earlier read-only candidate with the absolute data-key prefix must never be activated as a fallback.
+
+Cloudflare's canonical-host configuration exempts `/api`, `/api/*`, `/.well-known/*`, `/healthz`, `/version` and `/release.json` from Browser Integrity Check, so API clients need not impersonate a browser. Keep the expression scoped to `leafhour.com` and preserve application authentication, account isolation and site protections. DNS rollback is the saved root/www A record, `216.198.79.1`, DNS-only; mail records are outside this operation.
+
 For each subsequent update:
 
 1. Deliver the change through the authorized PR, review, validation and merge gates. Freeze the full main commit. Build and check browser artifacts on the Mac, then export only checked software plus exact Linux hosting inputs. Prepare architecture-compatible runtime dependencies separately; do not copy Mac native bindings to the VPS.
