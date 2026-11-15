@@ -30,6 +30,16 @@ Supabase's [egress documentation](https://supabase.com/docs/guides/platform/mana
 
 The current plan, actual usage totals, billing-cycle boundary, onset time, and source of the excess traffic were not obtained. Do not infer a specific bill, a Free/Pro plan, or blame a particular feature from the restriction message alone. Supabase MCP was unavailable, so no dashboard usage or organization configuration was read.
 
-The next action requires the owner to select a billing/allowance remedy in the existing Supabase organization. No plan, Spend Cap, DNS, service configuration, or runtime was changed, and no service was restarted. After the restriction is removed, recheck upstream Auth/Storage, the public session endpoint, the designated test account's actual library, and affected iOS/Web flows before declaring recovery. A separate follow-up can improve the misleading 400 error mapping and dependency health reporting.
+An immediate managed-service recovery would require the owner to select a billing/allowance remedy in the existing Supabase organization. This is not the only recovery path or a substitute for the data migration described below. No plan, Spend Cap, DNS, service configuration, or runtime was changed, and no service was restarted. After dependency access is restored, recheck Auth/Storage, the public session endpoint, the designated test account's actual library, and affected iOS/Web flows before declaring recovery. A separate follow-up can improve the misleading 400 error mapping and dependency health reporting.
+
+## Data migration gap
+
+The owner clarified that the Singapore deployment was intended to include the database and Supabase services. The actual prior delivery moved the Web/backend execution host while retaining managed Supabase Auth, PostgreSQL data, and private Storage. This boundary is explicitly recorded in `infra/linux/README.md` and `docs/verification/2026-11-12-singapore-migration/README.md`; it does not satisfy a complete data-layer migration.
+
+The deployed hosted entry constructs `createHostedStore` and `createHostedAuth`. Those adapters still call the configured Supabase REST, Auth, and Storage endpoints. Changing the Web/API hostname therefore did not eliminate the managed-service dependency.
+
+A read-only VPS inventory after the clarification found the PostgreSQL client executable, but no matching running systemd database/Supabase services, standard database/storage listener, or Docker executable. This bounded inventory is not proof about every possible custom process or remote database. No existing self-hosted Leafhour data service was verified.
+
+Completing the intended migration requires preserving and restoring the application database/schema/functions, Auth identities and password/provider linkage, and private Storage objects and metadata; then validating account ownership, representative book content, translations, notes, reading records, and affected Web/iOS access before switching production. Preserve the original managed project and rollback references. Export completeness and access under the current quota restriction remain to be established. No data migration or self-hosted restoration is claimed by this diagnosis.
 
 Linear issue creation through the preferred connector failed because its MCP server could not start. No issue, `need human` label, or status write is claimed. This report records the blocker and required owner action until tracking becomes available. The outage remains unresolved.
