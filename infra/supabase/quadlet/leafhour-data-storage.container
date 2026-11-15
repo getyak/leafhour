@@ -1,0 +1,25 @@
+[Unit]
+Description=Leafhour Singapore storage
+Wants=network-online.target
+After=network-online.target
+Requires=leafhour-data-db.service
+After=leafhour-data-db.service
+After=leafhour-data-rest.service
+
+[Container]
+Image=docker.io/supabase/storage-api:v1.89.12
+ContainerName=leafhour-data-storage
+Network=leafhour-data.network
+NetworkAlias=storage
+EnvironmentFile=/etc/leafhour-data/storage.env
+LogDriver=none
+PodmanArgs=--memory=384m --pids-limit=256
+Volume=/var/lib/leafhour-data/storage:/var/lib/storage
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

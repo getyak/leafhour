@@ -1,0 +1,11 @@
+{
+  "database": {
+    "image": "docker.io/supabase/postgres:17.11.0.019",
+    "digest": "sha256:eca9f664ced0c453ae499e75bb503283831c94f2eef69fc2e69bf86f70278ddc",
+    "reason": "Keep PostgreSQL 17.11 security patch level; upstream compose still pins 17.6."
+  },
+  "gateway": {
+    "template": "gateway/lds.template.yaml",
+    "reason": "Disable access logs containing OAuth codes and signed URL credentials."
+  }
+}

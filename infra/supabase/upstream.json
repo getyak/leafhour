@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/supabase/supabase",
+  "ref": "self-hosted/v0.8.4",
+  "commit": "189adda99d1b56da55fc5a6ee3f849354aaea92a",
+  "files": {
+    "volumes/api/envoy/envoy.yaml": "3697f23b0be9ec5b829f937c600eb9b878f1f778ab510b42ad5e4f14742447e9",
+    "volumes/api/envoy/cds.yaml": "9f2df9e1355cbeda3ecca809bffca9ed439bb18a66b82ca07caf97e27c34c291",
+    "volumes/api/envoy/lds.template.yaml": "51496623f48fe6178634fdd71efa72ec88ee46692a963cf8ec137ff667d9c52a",
+    "volumes/api/envoy/docker-entrypoint.sh": "8a0c9503764de32ba39e0d81e73629457b13ec42ef19897e30e4918c996d0508",
+    "volumes/db/roles.sql": "3ad717b225daa38aa982da26750f35641eb404e1eb5e69a763c22236ab96c1b2",
+    "volumes/db/jwt.sql": "c1d3f5c01e44646c2e533c5a1c111821cc49cb5a4c2534e08cddad61d8fb0339",
+    "volumes/db/webhooks.sql": "05a61316b899374253891cbba66ce073d9273f33983c3f47961eda3aa26c2823",
+    "volumes/db/_supabase.sql": "9dce462adc04137d6afabcf28efa60a6c355270a4b32d7af58891ac4eb964c5f"
+  },
+  "tagObject": "3f8e6c2e2bdca35bd6eacc8b7782aa73acb58ebc"
+}
