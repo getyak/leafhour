@@ -25,3 +25,49 @@ Disabling cron does not disable the pg_net background worker. Inventory the sour
 Quadlet's container `EnvironmentFile` is passed to Podman's `--env-file` parser. Use literal `KEY=value` lines, without shell quotes, and reject CR/LF in individual values. Shell-style quotes become part of the container value and can prevent Auth from starting. Managed Auth `*_CONTENT` email-template fields are not self-hosted GoTrue template URL settings; preserve their original input separately and configure the supported template URLs before accepting email flows.
 
 For already-restored Storage rows, ordinary API/S3 upserts create a new version and update ownership/metadata. Recovering a proven local byte-for-byte copy while retaining the restored row requires the pinned official file backend's tenant/bucket/key/version layout and metadata xattrs. Use an independently reviewed operator helper under an exclusive candidate lock, reject existing mismatched bytes, and verify the source hashes, API download hashes and full Storage row fingerprints. A generic filesystem copy into the storage root is insufficient. The current six-object recovery is partial and does not authorize activation.
+
+## Isolated HTTPS and acceptance
+
+Prepare the gateway on the Mac with `prepare-gateway.py --templates-dir <private-template-directory> --output <private-output-file>`. Install its credential-placeholder JSON at `config/gateway/lds.generated.template.json` and the 13 original HTML bodies in `config/mail-templates` before starting the reviewed Quadlet. Validate the full resulting listeners with the pinned Envoy binary and readable template mounts; static validation fixtures must contain fixture credentials only. Do not put instantiated email codes or real keys in a validation log.
+
+The exact `data.leafhour.com` vhost exposes reviewed Auth operations and only GET/HEAD redemption of signed downloads and PUT redemption of signed uploads in `reader-originals`. A signature query is required; the Storage service validates its expiry, purpose and exact object. Signature creation, unsigned object access, bucket/list/S3, REST and admin operations stay private. Storage browser origins are limited to the exact production, data and acceptance origins; native requests without Origin are allowed. Keep gateway/tunnel access logging disabled and pin the tunnel origin Host explicitly to `data.leafhour.com`; otherwise a forwarded Host could select the private wildcard vhost. Private template port 8001 has no published port or tunnel route.
+
+The independent application uses `LEAFHOUR_AUTH_ACCEPTANCE=1`, exact origin `https://acceptance.leafhour.com`, port 18341 and data-directory basename `leafhour-auth-acceptance`. Its Web front door can reuse the existing Caddy configuration on 18342. The app validates `SUPABASE_URL=https://data.leafhour.com` and `SUPABASE_INTERNAL_URL=http://127.0.0.1:18430` before constructing services. Only the fixed Auth/read-only account API list is admitted; no background ingestion/audio or generation service is started. Billing/observability are off and arbitrary production environment keys are removed. Keep candidate signup disabled and preserve source signup policy separately for the final activation decision.
+
+The native Debug-only `LEAFHOUR_AUTH_ACCEPTANCE_ORIGIN=https://acceptance.leafhour.com` selects a separate credential account and support directory. Release builds retain the production origin and credential namespace. This does not authorize an iOS release or replace physical-device acceptance.
+
+Set `SUPABASE_MIGRATED_AUTH_ISSUER` to the exact former HTTPS `/auth/v1` issuer when switching providers. It is only a refresh hint for persisted old-issuer access JWTs, including those with a nominally future expiry. It never authorizes decoded claims: the destination must validate the actual refresh credential and return the persisted UUID. The existing lease/revocation/owner checks remain in force. A previously revoked or expired provider session must not be revived. Verify a live designated-account session after the final frozen-source export; fresh password login alone does not establish old-session continuity.
+
+## Object recovery and cutover preflight
+
+Keep the full original row manifest, source project reference, object count and native snapshot digest in a private `recovery-manifest.json`, sorted by object ID. Pin the file's SHA-256 from the reviewed restore receipt. The current manifest contains 782 objects, all at most 8 MiB; the helper supports the actual originals, chunk keys and upload-reservation shapes. An unsupported future shape/size fails closed and needs review, not an unchecked path relaxation. Source credentials must come from a protected original-environment copy whose project matches the manifest, not the candidate's environment.
+
+The reviewed helpers run on the isolated runtime host, without compiling the app or running CI there:
+
+```sh
+python3 "$ROOT/recover-objects.py" \
+  --root "$ROOT" --manifest "$ROOT/recovery-manifest.json" \
+  --manifest-sha256 "$MANIFEST_SHA256" \
+  --source-env "$ROOT/source-storage-read.env" \
+  --helper "$ROOT/restore-object.cjs" --helper-sha256 "$HELPER_SHA256"
+
+python3 "$ROOT/preflight.py" \
+  --manifest "$ROOT/recovery-manifest.json" --manifest-sha256 "$MANIFEST_SHA256" \
+  --source-commit "$CANDIDATE_COMMIT" \
+  --acceptance-receipt "$ROOT/independent-acceptance.json" \
+  --final-delta-receipt "$ROOT/frozen-delta.json"
+```
+
+Recovery holds the shared exclusive candidate lock, rejects metadata drift, reads the source without redirects, and stops immediately on 402 (exit 20). It validates original size/MD5 and computes SHA-256 before publishing a private cache checkpoint and bytes. A checkpoint binds the complete original row, including version and metadata. A restart verifies and uses that cache before requesting the source. Existing backend bytes are never overwritten; restored bytes are read back through the API and all object rows must remain identical. Actual filesystem absence is checked independently: a restored row with missing bytes returns an upstream 500 in this pinned backend, and arbitrary API failures must not be treated as file absence.
+
+Preflight only reads actual backend/API bytes and metadata and validates trusted collector receipts. It does **not** prove a source write freeze merely because a JSON field says `true`, and never freezes, deploys or changes a service. A missing object, unavailable existing object, metadata drift, missing/stale receipt or failed independent acceptance returns nonzero and `activationAllowed: false`. The current real result is 6 verified, 776 missing, 0 unavailable; the real recovery source request still returns 402. There is no automatic date-based unlock, payment, recurring poll or activation.
+
+Before producing the final trusted receipts:
+
+1. Save immutable source/target deployment, environment, tunnel, provider, native snapshot and encryption-key recovery references. Keep originals and the disabled legacy publisher's state/witness. Preserve any target-side acceptance changes separately; they do not supersede source history.
+2. Freeze and drain all owned source writers/logins/executors; inspect cron, pg_net, refresh leases and uncertain provider jobs. Do not reset queues, re-create the old publisher, or replay uncertain paid work. Record actual observations and timestamps.
+3. Export and restore the final database/Auth/object delta, including refresh/session rotations since the first snapshot. Re-encrypt Vault under the retained target key and compare logical plaintext hashes. Compare normalized logical table manifests; document transient Auth/cron/log changes separately instead of demanding equality of re-encrypted ciphertext. Recheck the source for drift while the freeze remains active.
+4. Collect complete object-byte and real account/Web/native/provider/signed-file acceptance. The acceptance receipt must name the actual candidate source commit and keep failed/unobserved checks false. `frozen-delta.json` needs a capture within five minutes, the correct source project, observed frozen/drained conditions, zero pg_net/uncertain jobs, the exact Storage manifest hash and equal logical source/target table-manifest hashes. Independent acceptance must be within 24 hours and include all checks enumerated in `preflight.py`.
+5. Only after all gates pass, perform the separately recorded production environment/deployment change and same-origin HTTPS/book/account acceptance. Retain the old environment and source. Any rollback after new target writes must reconcile those writes first; switching back blindly can discard new reading history.
+
+Temporary export roles must again be retired and read back absent after the final export. The existing iPhone production origin can remain `https://leafhour.com`; server-only dependency changes do not require a new native package. No final freeze, complete-file activation or production acceptance has been performed yet.
