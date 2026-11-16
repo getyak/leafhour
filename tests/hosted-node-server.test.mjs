@@ -8,8 +8,50 @@ import http from 'node:http';
 import {startHostedServer} from '../apps/hosted/server.mjs';
 import {createPortal} from '../server/portal.mjs';
 import {createHostedHandler} from '../api/[...path].js';
+import {acceptanceEnvironment} from '../apps/hosted/auth-acceptance-policy.mjs';
 
 const sha='a'.repeat(40);
+const acceptanceEnv=dir=>({READER_PUBLIC_ORIGIN:'https://acceptance.leafhour.com',LEAFHOUR_DATA_DIR:path.join(dir,'leafhour-auth-acceptance'),LEAFHOUR_SOURCE_COMMIT:sha,LEAFHOUR_API_PORT:'0',LEAFHOUR_AUTH_ACCEPTANCE:'1',SUPABASE_URL:'https://data.leafhour.com',SUPABASE_INTERNAL_URL:'http://127.0.0.1:18430'});
+test('auth acceptance rejects production or shared resources before constructing a service',async()=>{
+ const env=acceptanceEnv('/var/lib');let constructed=false;
+ for(const override of [{READER_PUBLIC_ORIGIN:'https://leafhour.com'},{LEAFHOUR_CANDIDATE_READONLY:'1'},
+  {LEAFHOUR_DATA_DIR:'/var/lib/leafhour/data'},{LEAFHOUR_API_PORT:'18331'},
+  {READER_ADDITIONAL_WEB_ORIGINS:'https://leafhour.com'},{LEAFHOUR_AUTH_ACCEPTANCE:'true'},
+  {SUPABASE_URL:'https://source.example.supabase.co'},{SUPABASE_INTERNAL_URL:undefined}]){
+  await assert.rejects(startHostedServer({env:{...env,...override},storeFactory:()=>{constructed=true;return {};}}));
+ }
+ assert.equal(constructed,false);
+ const sanitized=acceptanceEnvironment({...env,ARK_API_KEY:'must-not-reach-portal',CREEM_API_KEY:'must-not-reach-billing',SENTRY_DSN:'must-not-send-telemetry'}, {publicOrigin:env.READER_PUBLIC_ORIGIN,candidateReadOnly:false,port:0});
+ assert.equal(sanitized.ARK_API_KEY,undefined);assert.equal(sanitized.CREEM_API_KEY,undefined);assert.equal(sanitized.SENTRY_DSN,undefined);
+ assert.equal(sanitized.READER_BILLING_ENABLED,'false');
+});
+
+test('auth acceptance blocks business, worker and future auth writes before portal dispatch',async t=>{
+ const dir=await mkdtemp(path.join(os.tmpdir(),'leafhour-auth-gate-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const app=await fixture(t,{env:acceptanceEnv(dir)});
+ assert.equal(app.composition.disableBackground,true);assert.equal(app.composition.catalogDir,null);assert.equal(app.composition.paddleProvider,null);
+ for(const url of ['/api/library','/api/library/books/alice','/api/people','/api/internal/ingestion/wake','/api/webhooks/creem',
+  '/api/auth/password/setup','/api/auth/new-future-operation','/mcp','/oauth/authorize','/.well-known/oauth-authorization-server','/read?book=alice']){
+  for(const method of ['GET','POST']){
+   const result=await new Promise((resolve,reject)=>{const r=http.request({host:'127.0.0.1',port:app.server.address().port,path:url,method},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});r.on('error',reject);r.end();});
+   assert.equal(result,503,method+' '+url);
+  }
+ }
+ assert.deepEqual(app.received,[]);
+ const health=await request(app,'/healthz');assert.equal(JSON.parse(health.text).authAcceptance,true);assert.match(health.headers['x-robots-tag'],/noindex/);
+ assert.equal((await request(app,'/api/auth/session')).status,404);assert.deepEqual(app.received,['/api/auth/session']);
+ assert.equal((await request(app,'/asset.css')).status,200);
+});
+
+test('disabled background composition creates neither audio workers nor an executable ingestion runner',async t=>{
+ const dir=await mkdtemp(path.join(os.tmpdir(),'leafhour-auth-background-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ let scheduled=0;
+ const portal=await createPortal({dataDir:dir,catalogDir:null,publicOrigin:'https://acceptance.leafhour.com',allowLocal:false,
+  authService:{userFor:async()=>null},disableBackground:true,env:{READER_BILLING_ENABLED:'false'},schedule:()=>{scheduled++;}});
+ t.after(async()=>{await portal.chat?.close?.();await portal.ingestionRunner.close();});
+ assert.equal(portal.audio,null);assert.equal(portal.ingestionRunner.authorized('Bearer anything'),false);
+ assert.throws(()=>portal.ingestionRunner.tick(),e=>e.status===503);assert.equal(scheduled,0);
+});
 test('the loopback front door preserves existing public person-link routes',async()=>{
  const legacy=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
  const proxy=await readFile(new URL('../apps/web/Caddyfile',import.meta.url),'utf8');

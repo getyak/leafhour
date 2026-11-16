@@ -16,7 +16,8 @@ PodmanArgs=--memory=192m --pids-limit=256
 PublishPort=127.0.0.1:18430:8000
 Volume=/opt/leafhour-data/config/upstream/volumes/api/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
 Volume=/opt/leafhour-data/config/upstream/volumes/api/envoy/cds.yaml:/etc/envoy/cds.yaml:ro
-Volume=/opt/leafhour-data/config/gateway/lds.template.yaml:/etc/envoy/lds.template.yaml:ro
+Volume=/opt/leafhour-data/config/gateway/lds.generated.template.json:/etc/envoy/lds.template.yaml:ro
+Volume=/opt/leafhour-data/config/mail-templates:/etc/leafhour-mail-templates:ro
 Volume=/opt/leafhour-data/config/upstream/volumes/api/envoy/docker-entrypoint.sh:/docker-entrypoint.sh:ro
 Entrypoint=["/bin/sh","/docker-entrypoint.sh"]
 Exec=--concurrency 1
