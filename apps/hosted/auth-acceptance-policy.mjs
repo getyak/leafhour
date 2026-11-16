@@ -12,7 +12,7 @@ export function acceptanceEnvironment(env, {publicOrigin, candidateReadOnly, por
  if(candidateReadOnly || publicOrigin !== AUTH_ACCEPTANCE_ORIGIN || env.READER_ADDITIONAL_WEB_ORIGINS ||
     env.SUPABASE_URL!=='https://data.leafhour.com'||env.SUPABASE_INTERNAL_URL!=='http://127.0.0.1:18430'||
     ![0,18341].includes(port) || path.basename(env.LEAFHOUR_DATA_DIR) !== 'leafhour-auth-acceptance')throw Error('Authentication acceptance requires isolated application and data origins, port and data directory');
- const allowed = new Set(['SUPABASE_URL','SUPABASE_INTERNAL_URL','SUPABASE_SECRET_KEY','SUPABASE_PUBLISHABLE_KEY',
+ const allowed = new Set(['SUPABASE_URL','SUPABASE_INTERNAL_URL','SUPABASE_SECRET_KEY','SUPABASE_PUBLISHABLE_KEY','SUPABASE_MIGRATED_AUTH_ISSUER',
   'READER_PUBLIC_ORIGIN','READER_EMAIL_ENABLED','LEAFHOUR_SOURCE_COMMIT','LEAFHOUR_DATA_DIR','LEAFHOUR_API_PORT',
   'LEAFHOUR_WEB_ROOT','LEAFHOUR_TEMPLATE_ROOT','LEAFHOUR_AUTH_ACCEPTANCE','NODE_ENV','PATH','HOME','TMPDIR']);
  return {...Object.fromEntries(Object.entries(env).filter(([key])=>allowed.has(key))),

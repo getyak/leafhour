@@ -70,6 +70,25 @@ def prepare(config):
         del protected['route']['prefix_rewrite']
         protected['route']['regex_rewrite'] = {'pattern': {'regex': '^/auth/v1/'}, 'substitution': '/'}
         routes.append(protected)
+    # Only redeem already-issued, object-bound Storage signatures. Signing,
+    # bucket/list/S3 and ordinary object CRUD remain on the private listener.
+    storage = next(r for r in internal['routes'] if r.get('match', {}).get('prefix') == '/storage/v1/')
+    for operation, methods in [('sign', 'GET|HEAD|OPTIONS'), ('upload/sign', 'PUT|OPTIONS')]:
+        for origin in [{'name': 'origin', 'present_match': False}, {
+            'name': 'origin', 'string_match': {'safe_regex': {
+                'regex': r'https://(acceptance\.|data\.)?leafhour\.com'
+            }},
+        }]:
+            signed = copy.deepcopy(storage)
+            signed['name'] = 'storage-signed-' + operation.replace('/', '-')
+            signed['match'] = {
+                'safe_regex': {'regex': '/storage/v1/object/' + operation + '/reader-originals/.+'},
+                'headers': [{'name': ':method', 'string_match': {'safe_regex': {'regex': methods}}}, origin],
+                'query_parameters': [{'name': 'token', 'string_match': {'safe_regex': {'regex': '[A-Za-z0-9_.-]+'}}}],
+            }
+            del signed['route']['prefix_rewrite']
+            signed['route']['regex_rewrite'] = {'pattern': {'regex': '^/storage/v1/'}, 'substitution': '/'}
+            routes.append(signed)
     routes.append({
         'name': 'auth-acceptance-callback', 'match': {'path': '/acceptance/callback', 'headers': [
             {'name': ':method', 'string_match': {'exact': 'GET'}}
@@ -91,7 +110,9 @@ def prepare(config):
         'cors': {'allow_origin_string_match': [{'exact': 'https://leafhour.com'},
                                                {'exact': 'https://acceptance.leafhour.com'},
                                                {'exact': 'https://data.leafhour.com'}],
-                 'allow_methods': 'GET,POST,PUT,DELETE,OPTIONS', 'allow_headers': 'authorization,apikey,content-type,x-client-info',
+                 'allow_methods': 'GET,HEAD,POST,PUT,DELETE,OPTIONS',
+                 'allow_headers': 'authorization,apikey,content-type,x-client-info,range,cache-control,x-upsert',
+                 'expose_headers': 'content-length,content-range,accept-ranges,etag',
                  'max_age': '600'},
         'routes': routes,
     }
