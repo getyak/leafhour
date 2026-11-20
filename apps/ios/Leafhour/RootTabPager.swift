@@ -21,6 +21,7 @@ struct RootTabPager: UIViewControllerRepresentable {
     let reduceMotion: Bool
     let interfaceLanguage: InterfaceLanguage
     var player: AnyView? = nil
+    var hidesPlayerForComposer = false
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
     func makeUIViewController(context: Context) -> RootTabContainerController {
@@ -37,11 +38,13 @@ struct RootTabPager: UIViewControllerRepresentable {
         pager.setViewControllers([context.coordinator.hosts[selection]], direction: .forward, animated: false)
         let container = RootTabContainerController(pager: pager, interfaceLanguage: interfaceLanguage)
         container.tabBar.delegate = context.coordinator
+        container.hidesPlayerForComposer = hidesPlayerForComposer
         container.setPlayer(player.map { AnyView($0.environment(\.locale, context.environment.locale)) })
         return container
     }
     func updateUIViewController(_ container: RootTabContainerController, context: Context) {
         let pager = container.pager
+        container.hidesPlayerForComposer = hidesPlayerForComposer
         container.setPlayer(player.map { AnyView($0.environment(\.locale, context.environment.locale)) })
         container.updateLocalizedTitles(language: interfaceLanguage)
         container.tabBar.selectedItem = container.tabBar.items?[selection]
@@ -115,11 +118,11 @@ final class RootTabContainerController: UIViewController {
     private var keyboardFrameInScreen: CGRect?
     private var keyboardObservers: [NSObjectProtocol] = []
     private var playerHost: UIHostingController<AnyView>?
-    private var playerContent: AnyView?
     private var playerHeight: NSLayoutConstraint?
-    private var playerBottom: NSLayoutConstraint?
-    private var playerKeyboardVisible = false
     var playerView: UIView? { playerHost?.view }
+    var hidesPlayerForComposer = false {
+        didSet { if hidesPlayerForComposer != oldValue { updateKeyboardLimit() } }
+    }
     private var interfaceLanguage: InterfaceLanguage
 
     init(pager: UIPageViewController, interfaceLanguage: InterfaceLanguage = .current()) {
@@ -201,30 +204,27 @@ final class RootTabContainerController: UIViewController {
     }
     func setPlayer(_ content: AnyView?) {
         loadViewIfNeeded()
-        playerContent = content
         guard let content else {
             playerHost?.willMove(toParent: nil); playerHost?.view.removeFromSuperview(); playerHost?.removeFromParent()
-            playerHost = nil; playerHeight = nil; playerBottom = nil
+            playerHost = nil; playerHeight = nil
             updateKeyboardLimit(); view.setNeedsLayout()
             return
         }
-        let root = content.environment(\.listeningKeyboardVisible, playerKeyboardVisible)
-        if let playerHost { playerHost.rootView = AnyView(root) }
+        if let playerHost { playerHost.rootView = content }
         else {
-            let host = UIHostingController(rootView: AnyView(root))
+            let host = UIHostingController(rootView: content)
             host.view.backgroundColor = .clear; host.safeAreaRegions = []
             host.sizingOptions = [.preferredContentSize]
             addChild(host); host.view.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(host.view)
             let height = host.view.heightAnchor.constraint(equalToConstant: 0)
-            let bottom = host.view.bottomAnchor.constraint(equalTo: view.topAnchor, constant: view.bounds.height)
             NSLayoutConstraint.activate([
                 host.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
                 host.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
-                height, bottom
+                height, host.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor)
             ])
             host.didMove(toParent: self)
-            playerHost = host; playerHeight = height; playerBottom = bottom
+            playerHost = host; playerHeight = height
         }
         view.setNeedsLayout()
     }
@@ -270,15 +270,15 @@ final class RootTabContainerController: UIViewController {
         }
         keyboardLimit.constant = Self.availablePageHeight(bounds: view.bounds, keyboardFrame: frame)
         let keyboardVisible = keyboardLimit.constant < view.bounds.height - 0.5
-        if playerKeyboardVisible != keyboardVisible {
-            playerKeyboardVisible = keyboardVisible
-            if let playerContent { playerHost?.rootView = AnyView(playerContent.environment(\.listeningKeyboardVisible, keyboardVisible)) }
-        }
+        let hidesPlayer = keyboardVisible || hidesPlayerForComposer
+        playerHost?.view.isHidden = hidesPlayer
+        playerHost?.view.accessibilityElementsHidden = hidesPlayer
         let width = max(0, view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right - 24)
-        let height = playerHost.map { ceil($0.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height) } ?? 0
+        let height = hidesPlayer ? 0 : playerHost.map {
+            ceil($0.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height)
+        } ?? 0
         if let playerHeight, abs(playerHeight.constant - height) > 0.5 { playerHeight.constant = height }
-        playerBottom?.constant = keyboardVisible ? keyboardLimit.constant : view.bounds.height - (barHeight?.constant ?? 0)
-        let reserved = height + (keyboardVisible ? 0 : max(0, (barHeight?.constant ?? 0) - view.safeAreaInsets.bottom))
+        let reserved = keyboardVisible ? 0 : height + max(0, (barHeight?.constant ?? 0) - view.safeAreaInsets.bottom)
         if abs(pager.additionalSafeAreaInsets.bottom - reserved) > 0.5 {
             pager.additionalSafeAreaInsets.bottom = reserved
         }

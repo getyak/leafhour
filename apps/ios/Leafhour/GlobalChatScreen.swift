@@ -5,6 +5,7 @@ struct GlobalChatScreen: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     @Binding var bookID: String?
+    @Binding var composerFocused: Bool
     @State private var choosing = false
     @State private var query = ""
     @State private var login = false
@@ -17,7 +18,7 @@ struct GlobalChatScreen: View {
                 if let book, let owner = model.account?.id, case let tools = model.conversationTools(bookID: book.id) {
                     ChatConversationView(tools: tools, cloud: model.cloud, title: book.title, bookTitle: book.title,
                         source: tools.chatContext?.selection?.text ?? tools.chatContext?.original ?? "", sourceLabel: tools.chatContext.map { [$0.chapterTitle, $0.sourceLabel].filter { !$0.isEmpty }.joined(separator: " · ") } ?? L("引用的原文"),
-                        load: {
+                        onComposerFocusChange: { composerFocused = $0 }, load: {
                             await tools.restoreConversationDraft(identity: CloudBookIdentity(ownerID: owner, bookID: book.id, contentVersion: book.contentVersion, sourceFormat: ""), library: model.library)
                             await tools.loadConversation(book: book, ownerID: owner, cloud: model.cloud)
                         }, send: { await tools.prepareConversation(cloud: model.cloud) })
@@ -26,7 +27,7 @@ struct GlobalChatScreen: View {
                     let tools = model.conversationTools(bookID: ReaderCloudTools.libraryChatID)
                     ChatConversationView(tools: tools, cloud: model.cloud, title: L("松鼠 AI"), bookTitle: "", source: "",
                         localOnly: model.account == nil, isLibraryConversation: true, onSignIn: { login = true },
-                        load: {
+                        onComposerFocusChange: { composerFocused = $0 }, load: {
                             guard let owner = model.account?.id else { return }
                             await tools.restoreConversationDraft(identity: ReaderCloudTools.libraryChatIdentity(ownerID: owner), library: model.library)
                             await tools.loadLibraryConversation(ownerID: owner, cloud: model.cloud)
@@ -82,16 +83,17 @@ struct LeafhourRootScreen: View {
     @State private var navigationDepth = [false, false, false]
     @State private var shelfReturnID = UUID()
     @State private var companionBookID: String?
+    @State private var chatComposerFocused = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let _ = interfaceLocale
         RootTabPager(selection: $tab, pages: [
             AnyView(LibraryScreen(model: model, rootReturnID: shelfReturnID).environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
-            AnyView(GlobalChatScreen(model: model, bookID: $companionBookID).id(model.importAccountContext)),
+            AnyView(GlobalChatScreen(model: model, bookID: $companionBookID, composerFocused: $chatComposerFocused).id(model.importAccountContext)),
             AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
         ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion,
                      interfaceLanguage: InterfaceLanguage.resolve(selection: "system", preferred: [interfaceLocale.identifier.replacingOccurrences(of: "_", with: "-")]),
-                     player: miniPlayer)
+                     player: miniPlayer, hidesPlayerForComposer: tab == 1 && chatComposerFocused)
         .ignoresSafeArea()
         .onChange(of: model.importAccountContext) { _, _ in companionBookID = nil }
         .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }
