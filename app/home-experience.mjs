@@ -29,7 +29,7 @@ export function mountDemoPlayback(stage,win){
  if(!doc||!button||!win?.setTimeout)return ()=>{};
  const root=stage.closest('#home-view'),media=win.matchMedia('(prefers-reduced-motion: reduce)'),cleanups=[];
  const answers=[...stage.querySelectorAll('[data-demo-answer]')].map(node=>({node,text:Array.from(node.textContent)}));
- let visible=!win.IntersectionObserver,hover=false,focused=false,manual=false,departed=false,explicitPlay=false,disposed=false;
+ let visible=!win.IntersectionObserver,playing=false,departed=false,disposed=false;
  let previousMode=null,replyProgress=1,scrollTargets=[];
  const scrollReply=()=>{for(const {node,overflow} of scrollTargets)node.scrollTop=overflow*Math.max(0,(replyProgress-.35)/.65);};
  const measureReply=()=>{if(disposed||stage.dataset.mode!=='ask')return;scrollTargets=[...stage.querySelectorAll('.showcase-messages')].map(node=>({node,overflow:Math.max(0,node.scrollHeight-node.clientHeight)}));scrollReply();};
@@ -45,19 +45,33 @@ export function mountDemoPlayback(stage,win){
  }});
  const update=()=>{
   if(disposed)return;
-  const running=visible&&((!hover&&!focused)||explicitPlay)&&!manual&&!departed&&!doc.hidden&&!root?.hidden&&(!root||root.contains(stage))&&!media.matches;
+  const running=visible&&playing&&!departed&&!doc.hidden&&!root?.hidden&&(!root||root.contains(stage))&&!media.matches;
   playback.setRunning(running);stage.dataset.playing=String(running);
-  button.hidden=media.matches;button.setAttribute('aria-label',manual||media.matches?button.dataset.resumeLabel:button.dataset.pauseLabel);
-  button.querySelector('[data-demo-playback-icon]').textContent=manual||media.matches?'▶':'Ⅱ';
+  button.hidden=media.matches;
+  const label=playing?button.dataset.pauseLabel:button.dataset.resumeLabel;
+  button.setAttribute('aria-label',label);
+  button.title=label;
+  button.querySelector('[data-demo-playback-icon]').textContent=playing?'Ⅱ':'▶';
  };
- for(const tab of stage.querySelectorAll('[data-demo-mode]'))listen(tab,'click',()=>{manual=true;explicitPlay=false;playback.select(tab.dataset.demoMode);update();});
- for(const back of stage.querySelectorAll('[data-demo-return]'))listen(back,'click',()=>{manual=true;playback.select('read');update();stage.querySelector('[data-demo-mode="read"]').focus({preventScroll:true});});
- listen(button,'click',()=>{manual=!manual;explicitPlay=!manual;update();});
- listen(stage,'pointerenter',event=>{if(event.pointerType&&event.pointerType!=='mouse')return;hover=true;explicitPlay=false;update();});
- listen(stage,'pointerleave',()=>{hover=false;update();});
- listen(stage,'focusin',()=>{focused=true;explicitPlay=false;update();});
- listen(stage,'focusout',()=>{queueMicrotask(()=>{focused=stage.contains(doc.activeElement);update();});});
- listen(doc,'visibilitychange',update);listen(media,'change',()=>{if(media.matches)playback.select(stage.dataset.mode);update();});
+ const select=mode=>{
+  playing=false;
+  playback.select(mode);
+  update();
+ };
+ const controls=stage.querySelector('.demo-mode-controls');
+ if(controls)controls.hidden=false;
+ for(const control of stage.querySelectorAll('[data-demo-mode]'))listen(control,'click',()=>select(control.dataset.demoMode));
+ for(const back of stage.querySelectorAll('[data-demo-return]'))listen(back,'click',()=>{
+  select('read');
+  stage.querySelector('[data-demo-mode="read"]').focus({preventScroll:true});
+ });
+ for(const link of root?.querySelectorAll('[data-demo-jump]')??[])listen(link,'click',()=>{
+  select(link.dataset.demoJump);
+  win.requestAnimationFrame(()=>stage.querySelector('[data-demo-mode="ask"]').focus({preventScroll:true}));
+ });
+ listen(button,'click',()=>{playing=!playing;update();});
+ listen(stage,'focusin',event=>{if(event.target!==button&&playing){playing=false;update();}});
+ listen(doc,'visibilitychange',update);listen(media,'change',()=>{if(media.matches){playing=false;playback.select(stage.dataset.mode);}update();});
  listen(win,'pagehide',()=>{departed=true;update();});listen(win,'pageshow',()=>{departed=false;update();});
  if(win.IntersectionObserver){const observer=new win.IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.15);update();},{threshold:[0,.15]});observer.observe(stage);cleanups.push(()=>observer.disconnect());}
  if(win.MutationObserver&&root){const observer=new win.MutationObserver(update);observer.observe(root,{attributes:true,attributeFilter:['hidden'],childList:true});cleanups.push(()=>observer.disconnect());}
@@ -102,7 +116,8 @@ export function mountListeningTranscript(root,win){
 export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  const stage=root?.querySelector('#product-stage'),doc=root?.ownerDocument;
  if(!root||root.hidden||!stage||!win)return ()=>{};
- const cleanups=[],demo=root.querySelector('.web-reader-demo'),preference=win.matchMedia('(prefers-reduced-motion: reduce)');
+ const cleanups=[],demo=root.querySelector('.web-reader-demo');
+ const preference=win.matchMedia('(prefers-reduced-motion: reduce)'),compact=win.matchMedia('(max-width: 700px)');
  let engaged=false;
  let disposed=false,visible=true,motion=null,scene=null,loading=false,generation=0;
  const listen=(target,type,fn,options)=>{target.addEventListener(type,fn,options);cleanups.push(()=>target.removeEventListener(type,fn,options));};
@@ -113,11 +128,11 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  const stopPreview=()=>audio?.pause();
  const stopEffects=()=>{generation++;motion?.revert();motion=null;scene?.dispose();scene=null;};
  async function startEffects(){
-  if(disposed||root.hidden||doc.hidden||!visible||preference.matches||win.navigator.connection?.saveData||loading||motion||!engaged)return;
+  if(disposed||root.hidden||doc.hidden||!visible||preference.matches||compact.matches||win.navigator.connection?.saveData||loading||motion||!engaged)return;
   loading=true;const version=++generation;
   try{
    const {gsap,ScrollTrigger}=await import('./vendor/gsap-scroll.mjs');
-   if(disposed||version!==generation||preference.matches||doc.hidden||root.hidden||!visible)return;
+   if(disposed||version!==generation||preference.matches||compact.matches||doc.hidden||root.hidden||!visible)return;
    gsap.registerPlugin(ScrollTrigger);
    motion=gsap.context(()=>{
     gsap.fromTo(demo,{rotateY:7,rotateX:5,rotateZ:-1.5},{rotateY:-2,rotateX:0,rotateZ:0,y:-22,ease:'none',scrollTrigger:{trigger:stage,start:'top 65%',end:'bottom top',scrub:.7}});
@@ -129,7 +144,7 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
    const canvas=stage.querySelector('canvas'),context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
    if(!context)return;
    const THREE=await import('./vendor/three-scene.mjs');
-   if(disposed||version!==generation||preference.matches||doc.hidden||root.hidden||!visible)return;
+   if(disposed||version!==generation||preference.matches||compact.matches||doc.hidden||root.hidden||!visible)return;
    scene=createPaperScene({THREE,canvas,context,win});
    motion.add(()=>gsap.to(scene.progress,{value:1,ease:'none',onUpdate:()=>scene?.render(),scrollTrigger:{trigger:stage,start:'top 85%',end:'bottom top',scrub:.6}}));
   }catch{
@@ -139,7 +154,7 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
  let observer=null;
  if(win.IntersectionObserver){observer=new win.IntersectionObserver(entries=>{visible=entries.some(row=>row.isIntersecting);if(visible)startEffects();},{rootMargin:'150px'});observer.observe(stage);cleanups.push(()=>observer.disconnect());}
  const update=()=>{stopEffects();if(!doc.hidden&&!root.hidden)startEffects();else stopPreview();};
- listen(preference,'change',update);listen(doc,'visibilitychange',update);listen(win,'pagehide',()=>{stopEffects();stopPreview();});listen(win,'pageshow',()=>startEffects());
+ listen(preference,'change',update);listen(compact,'change',update);listen(doc,'visibilitychange',update);listen(win,'pagehide',()=>{stopEffects();stopPreview();});listen(win,'pageshow',()=>startEffects());
  let mutation=null;
  if(win.MutationObserver){mutation=new win.MutationObserver(()=>{if(root.hidden||!root.contains(stage)){stopEffects();stopPreview();}else startEffects();});mutation.observe(root,{attributes:true,attributeFilter:['hidden'],childList:true});cleanups.push(()=>mutation.disconnect());}
  const engage=()=>{engaged=true;startEffects();};

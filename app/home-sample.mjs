@@ -34,10 +34,10 @@ const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
 export function homeSampleDocument(html,locale){
   const entry=sampleForLocale(locale),source=sampleSource(entry);
   return html
-    .replace(/(<div class="sample-heading">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(source.author)+'</span><span>'+escape(source.titles[locale]||source.titles.en)+'</span>'+after)
+    .replace(/(<div class="sample-heading">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(source.author)+'</span><span id="sample-source-title">'+escape(source.titles[locale]||source.titles.en)+'</span>'+after)
     .replace(/<p class="sample-original" lang="[^"]*">[\s\S]*?<\/p>/,'<p class="sample-original" lang="'+source.lang+'">'+escape(source.text)+'</p>')
     .replace(/(<div class="sample-translation">)<span>[\s\S]*?<\/p>/,(_,before)=>before+'<span>'+escape(sampleLabel(entry,locale))+'</span><p lang="'+entry.code+'">'+escape(entry.text)+'</p>')
-    .replace(/(<div class="sample-footer">[\s\S]*?<a href=")[^"]*(" aria-label=")[^"]*(")/,(_,before,middle,after)=>before+escape(sampleSourceUrl(entry))+middle+escape(source.titles[locale]||source.titles.en)+after);
+    .replace(/(<div class="sample-footer"><a href=")[^"]*(")/,(_,before,after)=>before+escape(sampleSourceUrl(entry))+after);
 }
 
 export const sampleLabel=(entry,uiLocale)=>{
@@ -53,9 +53,13 @@ export function mountHomeSample(root,win=root?.ownerDocument?.defaultView){
   if(root?.hidden||!label||!text||!card||!doc?.createElement||!win?.setTimeout||!block.prepend||!card.addEventListener)return ()=>{};
   const original={label:label.textContent,text:text.textContent,lang:text.getAttribute('lang')};
   const originalNode=card.querySelector('.sample-original'),heading=card.querySelector('.sample-heading'),link=card.querySelector('.sample-footer a');
-  const originalSource=originalNode?{text:originalNode.textContent,lang:originalNode.getAttribute('lang'),heading:heading?.innerHTML,href:link?.getAttribute('href'),aria:link?.getAttribute('aria-label')}:null;
+  const originalSource=originalNode?{text:originalNode.textContent,lang:originalNode.getAttribute('lang'),heading:heading?.innerHTML,href:link?.getAttribute('href')}:null;
   const group=doc.createElement('div'),content=doc.createElement('div');
-  const groupLabels={'zh-Hans':'译文语言',en:'Interpretation language','zh-Hant':'譯文語言',ja:'訳文の言語'};
+  const groupLabels={'zh-Hans':'双语阅读示例',en:'Bilingual reading example','zh-Hant':'雙語閱讀範例',ja:'読み比べの例'};
+  const bookNames={
+    en:['Alice','Tao Te Ching'],ja:['アリス','老子'],
+    'zh-Hans':['爱丽丝','道德经'],'zh-Hant':['愛麗絲','道德經']
+  };
   group.className='sample-languages';group.setAttribute('role','group');group.setAttribute('aria-label',groupLabels[homeLocale(doc)]||groupLabels.en);
   content.className='sample-interpretation';
   block.insertBefore(content,label);content.append(label,text);block.prepend(group);
@@ -74,7 +78,7 @@ export function mountHomeSample(root,win=root?.ownerDocument?.defaultView){
     const source=sampleSource(entry);
     if(originalNode){originalNode.textContent=source.text;originalNode.setAttribute('lang',source.lang);}
     if(heading){const spans=heading.querySelectorAll('span');if(spans[0])spans[0].textContent=source.author;if(spans[1])spans[1].textContent=source.titles[homeLocale(doc)]||source.titles.en;}
-    if(link){link.setAttribute('href',sampleSourceUrl(entry)+'&ui='+homeLocale(doc));link.setAttribute('aria-label',source.titles[homeLocale(doc)]||source.titles.en);}
+    if(link)link.setAttribute('href',sampleSourceUrl(entry)+'&ui='+homeLocale(doc));
     picker.value=entry.code;
     if(!animate||preference?.matches||!content.animate||!block.animate)return;
     const after=block.getBoundingClientRect?.().height;
@@ -101,7 +105,10 @@ export function mountHomeSample(root,win=root?.ownerDocument?.defaultView){
   const names={en:{'zh-Hans':'Chinese (Simplified)','zh-Hant':'Chinese (Traditional)',ja:'Japanese',es:'Spanish',en:'English'},ja:{'zh-Hans':'簡体字中国語','zh-Hant':'繁体字中国語',ja:'日本語',es:'スペイン語',en:'英語'}};
   picker.setAttribute('aria-label',groupLabels[locale]||groupLabels.en);
   for(const entry of sampleInterpretations){
-    const option=doc.createElement('option');option.value=entry.code;option.lang=names[locale]?locale:entry.code;option.textContent=names[locale]?.[entry.code]||entry.name;picker.append(option);
+    const option=doc.createElement('option');option.value=entry.code;option.lang=locale;
+    const book=bookNames[locale]?.[entry.source?1:0]||bookNames.en[entry.source?1:0];
+    option.textContent=book+' · '+(names[locale]?.[entry.code]||entry.name);
+    picker.append(option);
   }
   listen(picker,'change',()=>{const next=sampleInterpretations.findIndex(entry=>entry.code===picker.value);if(next>=0){manual=true;clearTimer();select(next);}});
   group.append(picker);
@@ -123,7 +130,7 @@ export function mountHomeSample(root,win=root?.ownerDocument?.defaultView){
     disposed=true;clearTimer();stopAnimation();observer?.disconnect();listeners.forEach(off=>off());
     group.remove();content.before(label,text);content.remove();
     label.textContent=original.label;text.textContent=original.text;
-    if(originalNode&&originalSource){originalNode.textContent=originalSource.text;if(originalSource.lang===null)originalNode.removeAttribute('lang');else originalNode.setAttribute('lang',originalSource.lang);if(heading&&originalSource.heading!==undefined)heading.innerHTML=originalSource.heading;if(link){if(originalSource.href===null)link.removeAttribute('href');else link.setAttribute('href',originalSource.href);if(originalSource.aria===null)link.removeAttribute('aria-label');else link.setAttribute('aria-label',originalSource.aria);}}
+    if(originalNode&&originalSource){originalNode.textContent=originalSource.text;if(originalSource.lang===null)originalNode.removeAttribute('lang');else originalNode.setAttribute('lang',originalSource.lang);if(heading&&originalSource.heading!==undefined)heading.innerHTML=originalSource.heading;if(link){if(originalSource.href===null)link.removeAttribute('href');else link.setAttribute('href',originalSource.href);}}
     if(original.lang===null)text.removeAttribute('lang');else text.setAttribute('lang',original.lang);
   };
 }
