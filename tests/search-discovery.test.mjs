@@ -53,7 +53,11 @@ test('every language discovery page exposes usable content and metadata before J
     const entry=home?'/read?book=gutenberg-alice':'/library';
     if(route==='/'){assert.ok(html.includes('href="'+entry+'"'),'automatic root preserves browser/account choice before JavaScript');assert.ok(!html.includes('href="'+entry+'&amp;ui=en"'),'root does not force its English fallback on early navigation');}
     else assert.ok(html.includes('href="'+entry+(home?'&amp;':'?')+'ui='+lang+'"'),route+' preserves its authored locale in canonical navigation');
-    assert.match(html,/href="https:\/\/github.com\/getyak\/leafhour/);
+    if(home){
+      assert.doesNotMatch(html,/https:\/\/github\.com\/getyak\/leafhour/);
+      assert.match(html,/href="#platforms">iPhone<\/a>/);
+      assert.match(html,/href="https:\/\/apps\.apple\.com\/us\/app\/leafhour\/id6828101923"/);
+    }
     assert.ok(schemas(html).some(s=>s['@type']==='WebPage'||s['@type']==='TechArticle'));
     assert.doesNotMatch(html,/aggregateRating|reviewCount|"offers"/);
   }
