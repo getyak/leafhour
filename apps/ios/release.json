@@ -1,5 +1,5 @@
 {
-  "marketingVersion": "0.8.0",
-  "previousMarketingVersion": "0.7.2",
-  "changeType": "minor"
+  "marketingVersion": "0.8.1",
+  "previousMarketingVersion": "0.8.0",
+  "changeType": "patch"
 }
