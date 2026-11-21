@@ -51,7 +51,7 @@ struct GlobalChatScreen: View {
                         else if model.cloudBooks.isEmpty {
                             ContentUnavailableView(L("书房里还没有书"), systemImage: "books.vertical", description: Text(L("可以直接和松鼠聊，之后再添加书籍。")))
                             if !model.syncStatus.isEmpty { Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary) }
-                            Button(L("重新读取书房")) { Task { await model.synchronize() } }.frame(minHeight: 44)
+                            Button(L("重新读取书房")) { Task { await model.synchronize(force: true) } }.frame(minHeight: 44)
                         }
                         if !model.cloudBooks.isEmpty && matchingBooks.isEmpty { ContentUnavailableView.search(text: query) }
                         ForEach(matchingBooks) { book in

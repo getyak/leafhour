@@ -81,7 +81,7 @@ struct BookDetailScreen: View {
                         Button(L("从云端位置继续")) { Task { await model.resolvePosition(book, useDevice: false) } }
                         Button(L("使用此设备的位置")) { Task { await model.resolvePosition(book, useDevice: true) } }
                     }
-                    Button(L("同步此账号"), systemImage: "arrow.triangle.2.circlepath") { Task { await model.synchronize() } }.disabled(model.syncing)
+                    Button(L("同步此账号"), systemImage: "arrow.triangle.2.circlepath") { Task { await model.synchronize(force: true) } }.disabled(model.syncing)
                     Link(L("在网页查看原件与完整书房"), destination: URL(string: "https://leafhour.com/library")!)
                     Text(L("原件格式 · ") + identity.sourceFormat.uppercased()).font(.footnote).foregroundStyle(.secondary)
                 }

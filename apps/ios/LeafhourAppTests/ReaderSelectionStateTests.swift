@@ -101,4 +101,32 @@ final class ReaderSelectionStateTests: XCTestCase {
         XCTAssertEqual((text as NSString).substring(with: range), "First line.\nContinued line.")
     }
 
+    func testNoteEditorChoosesTheDraftForTheExactSelectedLayerAndOffset() {
+        let anchor = ReadingAnchor(chapterID: "chapter", passageID: "paragraph")
+        let original = NoteDraft(anchor: anchor, quote: "Original sentence.", body: "Original draft")
+        let literal = NoteDraft(anchor: anchor, quote: "译文片段", body: "Literal draft",
+            quoteOrigin: "translation", quoteVariant: "literal", quoteOffset: 4)
+        let interpretive = NoteDraft(anchor: anchor, quote: "译文片段", body: "Interpretive draft",
+            quoteOrigin: "translation", quoteVariant: "interpretive", quoteOffset: 4)
+        let drafts = [original.id: original, literal.id: literal, interpretive.id: interpretive]
+
+        let originalSelection = SelectedQuote(anchor: anchor, text: "Original")
+        let originalEditor = ReaderScreen.noteEditorQuote(for: originalSelection, drafts: drafts)
+        XCTAssertEqual(originalEditor.text, original.quote)
+        XCTAssertEqual(drafts[originalEditor.id]?.body, original.body)
+
+        for draft in [literal, interpretive] {
+            let selection = SelectedQuote(anchor: anchor, text: draft.quote, sourceText: original.quote,
+                origin: "translation", variant: draft.quoteVariant, translationOffset: draft.quoteOffset)
+            let editor = ReaderScreen.noteEditorQuote(for: selection, drafts: drafts)
+            XCTAssertEqual(drafts[editor.id]?.body, draft.body)
+            XCTAssertEqual(editor.origin, draft.quoteOrigin)
+            XCTAssertEqual(editor.variant, draft.quoteVariant)
+            XCTAssertEqual(editor.translationOffset, draft.quoteOffset)
+        }
+
+        let newSelection = SelectedQuote(anchor: anchor, text: literal.quote, sourceText: original.quote,
+            origin: "translation", variant: "literal", translationOffset: 12)
+        XCTAssertEqual(ReaderScreen.noteEditorQuote(for: newSelection, drafts: drafts), newSelection)
+    }
 }

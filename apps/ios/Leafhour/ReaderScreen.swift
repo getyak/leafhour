@@ -903,9 +903,13 @@ struct ReaderScreen: View {
     private func showNote(_ quote: SelectedQuote) {
         session.protectOpeningPosition()
         autoPage.pause(.panel)
-        let draft = session.state.drafts[quote.anchor.key]
-        panel = .note(draft.map { SelectedQuote(anchor: $0.anchor, text: $0.quote) } ?? quote)
+        panel = .note(Self.noteEditorQuote(for: quote, drafts: session.state.drafts))
         chrome = .asleep
+    }
+    static func noteEditorQuote(for quote: SelectedQuote, drafts: [String: NoteDraft]) -> SelectedQuote {
+        guard let draft = drafts[quote.id] else { return quote }
+        return SelectedQuote(anchor: draft.anchor, text: draft.quote, origin: draft.quoteOrigin,
+            variant: draft.quoteVariant, translationOffset: draft.quoteOffset)
     }
     private var currentQuote: SelectedQuote? {
         if let selected = session.selection { return selected }

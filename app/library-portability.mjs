@@ -26,8 +26,10 @@ export function assertPortableContent(value,depth=0){
   assertPortableContent(child,depth+1);
  }
 }
-function validateBackup(backup){
- assertPortableContent(backup);validateLibraryBackup(backup);for(const entry of backup.books)if(entry.chat)portableChatTurns(entry.chat,entry.book,backup.books.map(e=>e.book));
+function validateBackup(backup,{recordedCitations=false}={}){
+ assertPortableContent(backup);validateLibraryBackup(backup);
+ const books=backup.books.map(({book})=>book);
+ for(const entry of backup.books)if(entry.chat)portableChatTurns(entry.chat,entry.book,books,{recordedCitations});
 }
 export async function createLibraryArchive(backup,{originals=[]}={}){
  validateBackup(backup);const files=Object.create(null),inventory=[],seen=new Set();let total=0;
@@ -57,8 +59,8 @@ export async function readLibraryArchive(bytes){
  const backup={kind:'marginalia-library',schemaVersion:1,books,includesOriginalFiles:manifest.includesOriginalFiles,...(manifest.exportedAt?{exportedAt:manifest.exportedAt}:{}),...(manifest.readingPreferences!==undefined?{readingPreferences:manifest.readingPreferences}:{})};validateBackup(backup);return {manifest,backup,originals};
 }
 
-export function personalExportItems(backup){
- validateBackup(backup);const items=[];
+export function personalExportItems(backup,{recordedCitations=false}={}){
+ validateBackup(backup,{recordedCitations});const items=[];
  for(const {book,records,chat,readerAnnotations}of backup.books){const anchor=passageId=>{const section=book.sections.find(s=>s.paragraphs.some(p=>p.id===passageId)),p=section?.paragraphs.find(p=>p.id===passageId);return {bookId:book.bookId,contentVersion:book.contentVersion,title:book.title.zh,...(p?{passageId,chapterId:section.chapterId,quote:p.original.slice(0,4000)}:{})};};
   for(const [key,category]of [['comments','comment'],['questions','question']])for(const row of records[key])items.push({key:JSON.stringify([book.bookId,category,row.id]),category,...anchor(row.passageId),...structuredClone(row)});
   for(const row of chat?.turns||[]){if(row.answer)items.push({key:JSON.stringify([book.bookId,'answer',row.id]),category:'answer',...anchor(row.passageId),id:row.id,text:row.answer.summary,origin:'ai',createdAt:row.createdAt,sourceRefs:structuredClone(row.answer.sourceRefs)});}

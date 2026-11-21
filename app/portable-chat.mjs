@@ -68,7 +68,7 @@ export function exportChatTurn(turn,book){
  return {...turn,answer:{kind:'conversation',origin:'ai',summary:a.summary,sourceRefs,recommendations:[]}};
 }
 export function valueEqual(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const ka=Object.keys(a),kb=Object.keys(b);return ka.length===kb.length&&ka.every(k=>Object.hasOwn(b,k)&&valueEqual(a[k],b[k]));}
-export function portableChatTurns(chat,book,books=[book]){
+export function portableChatTurns(chat,book,books=[book],{recordedCitations=false}={}){
  if(!plain(chat)||chat.kind!=='marginalia-reader-chat'||chat.schemaVersion!==1||chat.bookId!==book.bookId||!Array.isArray(chat.turns))fail('备份对话格式不正确');
  const sources=new Map(books.map(b=>[b.bookId,b])),ids=new Set(),passages=new Set(book.sections.flatMap(s=>s.paragraphs.map(p=>p.id)));
  const turns=chat.turns.map(t=>{
@@ -81,10 +81,16 @@ export function portableChatTurns(chat,book,books=[book]){
    const a=t.answer;if(!plain(a)||a.kind!==(companion?'companion':'conversation')||a.origin!=='ai'||!text(a.summary,companion?12000:Number.MAX_SAFE_INTEGER)||!Array.isArray(a.sourceRefs)||a.sourceRefs.length>100||!Array.isArray(a.recommendations)||a.recommendations.length>20)fail('备份 AI 回答不完整');
    const refs=a.sourceRefs.map(r=>{
     const source=sources.get(r?.bookId),section=source?.sections.find(s=>s.paragraphs.some(p=>p.id===r.passageId)),p=section?.paragraphs.find(p=>p.id===r.passageId),layer=r?.layer;
+    // A selected-record export includes the citation metadata saved with the answer.
+    // ZIP validation uses the source books to verify each reference.
+    if(!source&&recordedCitations){
+     if(!id(r?.bookId)||!id(r.chapterId)||!id(r.passageId)||!text(r.contentVersion,256)||!['original','literal','interpretive'].includes(layer)||!text(r.quote,12000))fail('已保存的对话引用不完整');
+     return {bookId:r.bookId,chapterId:r.chapterId,contentVersion:r.contentVersion,passageId:r.passageId,quote:r.quote,layer};
+    }
     if(!source||source.contentVersion!==(r.contentVersion??(companion?t.contentVersion:null))||!section||section.chapterId!==(r.chapterId??(companion?section?.chapterId:null))||!['original','literal','interpretive'].includes(layer)||!text(r.quote,12000)||!(layer==='original'?p.original:p.translations?.[layer]?.text||'').includes(r.quote))fail('备份对话引用无法对应来源原文');
     return {bookId:r.bookId,chapterId:section.chapterId,...(r.chapterTitle!==undefined?{chapterTitle:structuredClone(r.chapterTitle)}:{}),contentVersion:source.contentVersion,passageId:r.passageId,quote:r.quote,layer,url:(()=>{const base='/read?book='+encodeURIComponent(r.bookId)+'&passage='+encodeURIComponent(r.passageId),typed=base+'&contentVersion='+encodeURIComponent(source.contentVersion)+'&layer='+layer;return r.url===typed?typed:base;})(),...(layer!=='original'?{translationStatus:p.translations[layer].status}:{})};
    });
-   if(companion&&new TextEncoder().encode(JSON.stringify(a)).length>96000)fail('备份 AI 回答超过容量限制');answer={kind:a.kind,summary:a.summary,origin:'ai',sourceRefs:refs,recommendations:recommendations(a.recommendations,sources),...(a.personSources!==undefined?{personSources:personCitations(a.personSources)}:{}),...(a.images!==undefined?{images:imageReceipts(a.images)}:{})};
+   if(companion&&new TextEncoder().encode(JSON.stringify(a)).length>96000)fail('备份 AI 回答超过容量限制');answer={kind:a.kind,summary:a.summary,origin:'ai',sourceRefs:refs,recommendations:recordedCitations?[]:recommendations(a.recommendations,sources),...(a.personSources!==undefined?{personSources:personCitations(a.personSources)}:{}),...(a.images!==undefined?{images:imageReceipts(a.images)}:{})};
   }else if(t.answer!==null&&t.answer!==undefined)fail('未完成对话不能携带回答');
   return {...(t.reactions!==undefined?{reactions:normalizeResolvedChatReactions(t.reactions),reactionTargets:normalizeChatReactionTargets(t.reactionTargets)}:{}),id:t.id,...(t.images!==undefined?{images:imageReceipts(t.images)}:{}),passageId:t.passageId,contentVersion:t.contentVersion,...(t.scopeRevision!==undefined?{scopeRevision:t.scopeRevision}:{}),text:companion?null:t.text,...(guideContext?{guideContext}:{}),...(t.voice!==undefined?{voice:normalizeChatVoiceReceipt(t.voice)}:{}),...(quote?{quote}:{}),...(t.replyTo!==undefined?{replyTo:normalizeChatReplyReference(t.replyTo)}:{}),origin:companion?'ai':'user',...(companion?{kind:'companion'}:{}),createdAt:t.createdAt,status:t.status==='running'?'failed':t.status,answer,activity:[],...(t.evidenceIncomplete===true||Array.isArray(t.activity)&&t.activity.some(item=>item?.status==='failed'||item?.partialFailure===true)?{evidenceIncomplete:true}:{}),...(t.status==='running'?{error:'导入前的回答已中断，未恢复生成。'}:t.error?{error:String(t.error).slice(0,2000)}:{})};
  });

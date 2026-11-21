@@ -18,10 +18,19 @@ test('password login preserves the existing identity and stores only provider cr
   assert.equal(JSON.stringify([...f.rows]).includes(' secret '),false);
   await auth.logout(result.token);assert.equal(await auth.userFor(result.token),null);
 });
-test('incorrect passwords return a useful generic error without minting a session',async()=>{
-  const f=authFixture({onProvider:({url})=>url.searchParams.get('grant_type')==='password'?Response.json({error_code:'invalid_credentials'},{status:400}):undefined});
+for(const status of [400,401])test(`incorrect passwords with provider HTTP ${status} return a credential error without minting a session`,async()=>{
+  const f=authFixture({onProvider:({url})=>url.searchParams.get('grant_type')==='password'?Response.json({error_code:'invalid_credentials'},{status}):undefined});
   await assert.rejects(make(f).signInPassword('reader@example.com','incorrect'),e=>e.status===401&&e.message.includes('邮箱或密码'));
   assert.equal(sessionRows(f).length,0);
+});
+test('a password login blocked by a provider payment restriction remains retryable',async()=>{
+  let restricted=true;
+  const f=authFixture({onProvider:({url})=>restricted&&url.searchParams.get('grant_type')==='password'?Response.json({error_code:'exceed_egress_quota'},{status:402}):undefined});
+  const auth=make(f);
+  await assert.rejects(auth.signInPassword('reader@example.com','fixture-password'),{status:503,messageId:'auth.error.unavailable'});
+  assert.equal(sessionRows(f).length,0);
+  restricted=false;
+  assert.equal((await auth.signInPassword('reader@example.com','fixture-password')).user.id,'user-a');
 });
 test('password transport failures remain retryable service errors',async()=>{
   const f=authFixture({onProvider:({url})=>url.searchParams.get('grant_type')==='password'?Promise.reject(Error('offline')):undefined});

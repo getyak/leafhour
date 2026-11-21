@@ -651,7 +651,10 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     const restoreOperation=p.match(/^\/api\/library\/restore\/([a-f0-9-]{36})\/(part|commit|cancel)$/);
     if(restoreOperation&&req.method==='POST'){const [,id,action]=restoreOperation;send(200,await portability[action](user,id,body));return true;}
     if(p==='/api/library/export'&&req.method==='GET'){res.setHeader('Content-Disposition','attachment; filename="leafhour-library.json"');await sendChat(200,await portability.exportLibrary(user,{includeAudio:url.searchParams.get('audio')==='1'}));return true;}
-    if(p==='/api/library/export/manifest'&&req.method==='GET'){send(200,await library.exportManifest(user));return true;}
+    if(p==='/api/library/export/manifest'&&req.method==='GET'){
+      res.setHeader('Cache-Control','private, no-store');
+      send(200,await library.exportManifest(user,{selection:url.searchParams.get('view')==='selection'}));return true;
+    }
     if(p==='/api/library/import'&&req.method==='POST'){send(200,await portability.restoreLibrary(user,body));return true;}
     if(p==='/api/library/validate'&&req.method==='POST'){send(200,await portability.validateRestore(user,body));return true;}
     if(p==='/api/library/grants'){if(req.method==='GET')send(200,{grants:await library.grants(user)});else send(201,await library.createGrant(user,body));return true;}
