@@ -56,7 +56,7 @@ final class LiveMarkdownEvidenceUITests: XCTestCase {
         if !sent.exists {
             guard ProcessInfo.processInfo.environment["LEAFHOUR_LIVE_GET385_SEND_EXTRA"] == "1" else { XCTFail("No exact prior supplement; submission is disabled"); return }
             let wake = app.buttons["chat-wake-composer"]; XCTAssertTrue(wake.waitForExistence(timeout: 20)); wake.tap()
-            let field = app.textFields["reader-question"]; XCTAssertTrue(field.waitForExistence(timeout: 10)); field.tap(); field.typeText(question)
+            let field = app.descendants(matching: .any)["reader-question"]; XCTAssertTrue(field.waitForExistence(timeout: 10)); field.tap(); field.typeText(question)
             XCTAssertTrue((field.value as? String) == question); app.buttons["reader-question-send"].tap()
             sent = app.textViews.matching(NSPredicate(format: "label == %@", question)).firstMatch
             XCTAssertTrue(sent.waitForExistence(timeout: 30))
@@ -109,7 +109,7 @@ final class LiveMarkdownEvidenceUITests: XCTestCase {
         var sent = app.textViews.matching(NSPredicate(format: "label == %@", question)).firstMatch
         if !sent.exists {
             guard ProcessInfo.processInfo.environment["LEAFHOUR_LIVE_GET385_SEND_BOOK"] == "1" else { XCTFail("No prior exact reading case; model submission is not enabled"); return }
-            let field = app.textFields["reader-question"]; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(question)
+            let field = app.descendants(matching: .any)["reader-question"]; XCTAssertTrue(field.waitForExistence(timeout: 15)); field.tap(); field.typeText(question)
             XCTAssertTrue((field.value as? String) == question)
             app.buttons["reader-question-send"].tap()
             sent = app.textViews.matching(NSPredicate(format: "label == %@", question)).firstMatch
@@ -126,7 +126,7 @@ final class LiveMarkdownEvidenceUITests: XCTestCase {
         capture("GET385-book-real-marginal-note")
         let wake = app.buttons["chat-wake-composer"]
         if wake.exists { wake.tap() }
-        let field = app.textFields["reader-question"]; XCTAssertTrue(field.waitForExistence(timeout: 10)); field.tap()
+        let field = app.descendants(matching: .any)["reader-question"]; XCTAssertTrue(field.waitForExistence(timeout: 10)); field.tap()
         let draft = "这段还想接着想，先把问题留在这里。"
         if (field.value as? String) != draft {
             let value = field.value as? String ?? ""

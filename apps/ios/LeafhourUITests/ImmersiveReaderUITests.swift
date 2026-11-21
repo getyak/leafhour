@@ -329,7 +329,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         select(); app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
         let quote = app.descendants(matching: .any)["chat-source-context"].firstMatch; require(quote)
         quote.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).tap()
-        let question = app.textFields["reader-question"]; require(question); question.tap(); question.typeText("为什么")
+        let question = app.descendants(matching: .any)["reader-question"]; require(question); question.tap(); question.typeText("为什么")
         XCTAssertTrue(question.isHittable)
         let remove = app.buttons["chat-remove-source"]; require(remove); XCTAssertTrue(remove.isHittable)
         capture("expanded-quote-keyboard-accessibility")
@@ -345,7 +345,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         let rotated = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [rotated], timeout: 10), .completed, "The interface itself must be landscape before this counts as landscape acceptance")
-        let question = app.textFields["reader-question"], send = app.buttons["reader-question-send"]
+        let question = app.descendants(matching: .any)["reader-question"], send = app.buttons["reader-question-send"]
         require(question)
         XCTAssertGreaterThan(question.frame.width, app.frame.width * 0.5, "Short-height chat should use the available landscape width")
         question.tap(); question.typeText("横屏合成问题")
@@ -384,9 +384,17 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         let rotated = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [rotated], timeout: 10), .completed)
-        let question = app.textFields["reader-question"], send = app.buttons["reader-question-send"]
+        let question = app.descendants(matching: .any)["reader-question"], send = app.buttons["reader-question-send"]
         let draft = (1...8).map { "横屏合成草稿第 \($0) 行，文字必须完整保留。" }.joined(separator: "\n")
-        require(question); question.tap(); question.typeText(draft)
+        let pasteboard = UIPasteboard.general
+        pasteboard.string = draft
+        let pasteboardChange = pasteboard.changeCount
+        defer { if pasteboard.changeCount == pasteboardChange { pasteboard.items = [] } }
+        require(question); question.tap()
+        question.typeText("x" + XCUIKeyboardKey.delete.rawValue)
+        question.press(forDuration: 1.1)
+        let paste = app.menuItems.matching(NSPredicate(format: "label == %@ OR label == %@", "粘贴", "Paste")).firstMatch
+        require(paste); paste.tap()
         let keyboard = app.keyboards.firstMatch; require(keyboard)
         XCTAssertEqual(question.value as? String, draft)
         XCTAssertTrue(send.isHittable)
@@ -722,9 +730,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.navigationBars["旁注"])
         XCTAssertGreaterThan(app.navigationBars["旁注"].frame.minY, app.frame.height * 0.35, "The resting note must leave the book visible above it")
         require(app.descendants(matching: .any)["chat-source-context"].firstMatch)
-        require(app.textFields["reader-question"])
+        require(app.descendants(matching: .any)["reader-question"])
         capture("selected-chat")
-        let question = app.textFields["reader-question"]; question.tap(); question.typeText("这句话是什么意思")
+        let question = app.descendants(matching: .any)["reader-question"]; question.tap(); question.typeText("这句话是什么意思")
         app.buttons["reader-question-send"].tap()
         require(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成陪读回答")).firstMatch)
         require(app.buttons["chat-wake-composer"])
