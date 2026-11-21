@@ -1,25 +1,16 @@
 import SwiftUI
 import LeafhourCore
 
-private struct ListeningKeyboardKey: EnvironmentKey { static let defaultValue = false }
-extension EnvironmentValues {
-    var listeningKeyboardVisible: Bool {
-        get { self[ListeningKeyboardKey.self] }
-        set { self[ListeningKeyboardKey.self] = newValue }
-    }
-}
-
 struct ListeningMiniPlayer: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var playback: ListeningPlayback
     let open: () -> Void
     let contents: () -> Void
     let toggle: () -> Void
-    @Environment(\.listeningKeyboardVisible) private var keyboardVisible
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var compact: Bool { playback.collapsed || keyboardVisible }
+    private var compact: Bool { playback.collapsed }
     var body: some View {
         let _ = interfaceLocale
         if let session = playback.session, let speech = playback.speech {
@@ -51,14 +42,12 @@ struct ListeningMiniPlayer: View {
                         Image(systemName: "list.bullet").frame(width: 44, height: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityLabel(L("听书目录")).accessibilityIdentifier("listening-mini-contents")
                 }
-                if !keyboardVisible {
-                    Button { playback.collapsed.toggle() } label: {
-                        Image(systemName: compact ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
-                            .font(.system(size: 13)).frame(width: 44, height: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
-                        .accessibilityLabel(compact ? L("展开播放条") : L("收成小胶囊"))
-                        .accessibilityIdentifier("listening-mini-collapse")
-                }
+                Button { playback.collapsed.toggle() } label: {
+                    Image(systemName: compact ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
+                        .font(.system(size: 13)).frame(width: 44, height: 44).contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                    .accessibilityLabel(compact ? L("展开播放条") : L("收成小胶囊"))
+                    .accessibilityIdentifier("listening-mini-collapse")
             }
             .padding(.trailing, 6)
             .foregroundStyle(Color.primary)
