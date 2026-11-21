@@ -7,6 +7,30 @@ import {createReaderServer} from '../server/server.mjs';
 import {exportLibraryInParts} from '../app/library-export.mjs';
 import {createLibraryArchive,portableHash,PART_BYTES} from '../app/library-portability.mjs';
 
+test('large shelves expose active and archived books to the export picker without widening the legacy ZIP bound',async t=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'large-export-picker-'));
+ const server=await createReaderServer({bookPath:path.join(dir,'absent.json'),recordsPath:path.join(dir,'records.json'),sendCode:null,translator:null,chatGenerator:null,companionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,env:{}});
+ t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port,session=await server.portal.auth.localSession();
+ const headers={Cookie:'marginalia_session='+session.token,'X-Reader-Owner':session.user.id};
+ const library=server.portal.library,imported=[];
+ for(let i=1;i<=58;i++)imported.push(await library.importDocument(session.user,{filename:`Fixture ${i}.txt`,bytes:Buffer.from(`This is export fixture ${i}.`)}));
+ for(const [i,book]of imported.slice(0,21).entries())await library.archiveBook(session.user,book.bookId,{baseRevision:i});
+ const endpoint='/api/library/export/manifest';
+ assert.equal((await fetch(base+endpoint,{headers})).status,413);
+ const selection=await fetch(base+endpoint+'?view=selection',{headers});
+ assert.equal(selection.status,200);
+ const manifest=await selection.json();
+ assert.equal(manifest.books.length,122);
+ assert.equal(manifest.books.filter(row=>row.archived).length,21);
+ assert.equal(new Set(manifest.books.map(row=>row.bookId)).size,122);
+ const oldest=imported[0];
+ assert.deepEqual(manifest.books.find(row=>row.bookId===oldest.bookId),{bookId:oldest.bookId,contentVersion:oldest.contentVersion,title:oldest.title,visibility:'private',archived:true});
+ assert.equal((await fetch(base+endpoint+'?view=selection')).status,401);
+ assert.equal((await fetch(base+endpoint+'?view=selection',{headers:{...headers,'X-Reader-Owner':'other'}})).status,409);
+});
+
 test('real authenticated HTTP preserves bounded backups/originals and restores them on a clean server',async t=>{
  const dir=await mkdtemp(path.join(tmpdir(),'portable-http-')),servers=[];
  const create=async name=>{const server=await createReaderServer({bookPath:path.join(dir,'absent.json'),recordsPath:path.join(dir,name,'records.json'),sendCode:null,translator:null,chatGenerator:null,companionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,env:{}});servers.push(server);await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,session=await server.portal.auth.localSession(),headers={Cookie:'marginalia_session='+session.token,'X-Reader-Owner':session.user.id,Origin:base,'Content-Type':'application/json'};return {server,base,session,headers,call:async(url,body)=>{const response=await fetch(base+url,{headers,...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})}),data=await response.json();if(!response.ok)throw Object.assign(Error(data.error),{status:response.status});return data;}};};

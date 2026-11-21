@@ -340,7 +340,7 @@ struct LibraryScreen: View {
             if model.account == nil {
                 Button(L("登录并同步自己的书房"), systemImage: "person.crop.circle") { info = true }
             } else {
-                Button(L("同步书房"), systemImage: "arrow.triangle.2.circlepath") { Task { await model.synchronize() } }.disabled(model.syncing)
+                Button(L("同步书房"), systemImage: "arrow.triangle.2.circlepath") { Task { await model.synchronize(force: true) } }.disabled(model.syncing)
                 if !model.syncStatus.isEmpty { Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center) }
             }
         }

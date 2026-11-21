@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 import {mountLibraryData} from '../app/library-data.mjs';
 import {requestUiRoute,t as uiText} from '../app/ui-locale.mjs';
-import {createLibraryArchive,portableHash,MAX_ARCHIVE_BYTES} from '../app/library-portability.mjs';
+import {createLibraryArchive,readLibraryArchive,portableHash,MAX_ARCHIVE_BYTES} from '../app/library-portability.mjs';
 import {strToU8} from 'fflate';
 import {readingBook,readingRecords,focusSession} from './reading-fixtures.mjs';
 test.beforeEach(()=>requestUiRoute('zh-Hans'));
@@ -16,15 +16,133 @@ class Element extends EventTarget{
  setAttribute(k,v){this.attrs[k]=String(v);}getAttribute(k){return this.attrs[k];}hasAttribute(k){return k in this.attrs;}removeAttribute(k){delete this.attrs[k];}focus(){this.doc.activeElement=this;}click(){if(!this.disabled)this.dispatchEvent(new Event('click'));}
  get options(){return this.children;}
 }
+class ChoiceElement extends Element{
+ after(node){const parent=this.parentElement;node.parentElement=parent;parent.children.splice(parent.children.indexOf(this)+1,0,node);}
+ remove(){const siblings=this.parentElement?.children,index=siblings?.indexOf(this);if(index>=0)siblings.splice(index,1);}
+}
 const all=root=>[root,...root.children.flatMap(all)];
 // Export awaits WebCrypto; event-loop turns do not imply its worker finished.
 const waitFor=async(predicate,description)=>{const deadline=Date.now()+5000;while(!predicate()){assert.ok(Date.now()<deadline,'Timed out waiting for '+description);await delay(5);}};
 const idle=s=>waitFor(()=>s.root.getAttribute('aria-busy')==='false','the data-panel operation to finish');
-function fixture(t,handler){const before=globalThis.document,doc={};doc.createElement=tag=>new Element(tag,doc);doc.createTextNode=text=>Object.assign(new Element('#text',doc),{textContent:text});doc.body=doc.createElement('body');doc.activeElement=doc.body;globalThis.document=doc;t.after(()=>{globalThis.document=before;});const root=doc.createElement('section');doc.body.append(root);let owner='alice';const calls=[],blobs=[],originalUrl=URL.createObjectURL,originalRevoke=URL.revokeObjectURL;URL.createObjectURL=blob=>{blobs.push(blob);return 'blob:synthetic';};URL.revokeObjectURL=()=>{};t.after(()=>{URL.createObjectURL=originalUrl;URL.revokeObjectURL=originalRevoke;});
+function fixture(t,handler,{enhanced=false}={}){const before=globalThis.document,doc={},Tag=enhanced?ChoiceElement:Element;doc.createElement=tag=>new Tag(tag,doc);doc.createTextNode=text=>Object.assign(new Tag('#text',doc),{textContent:text});doc.body=doc.createElement('body');doc.activeElement=doc.body;globalThis.document=doc;t.after(()=>{globalThis.document=before;});const root=doc.createElement('section');doc.body.append(root);let owner='alice';const calls=[],blobs=[],originalUrl=URL.createObjectURL,originalRevoke=URL.revokeObjectURL;URL.createObjectURL=blob=>{blobs.push(blob);return 'blob:synthetic';};URL.revokeObjectURL=()=>{};t.after(()=>{URL.createObjectURL=originalUrl;URL.revokeObjectURL=originalRevoke;});
  const records=readingRecords();records.comments.push({id:'note',passageId:'p1',contentVersion:readingBook.contentVersion,text:'Selected comment',origin:'user',createdAt:'2026-10-14T12:00:00Z'});records.questions.push({id:'private',passageId:'p2',contentVersion:readingBook.contentVersion,text:'PRIVATE HIDDEN QUESTION',origin:'user',createdAt:'2026-10-14T12:00:00Z'});const entry={book:structuredClone(readingBook),records},backup={kind:'marginalia-library',schemaVersion:1,books:[entry],includesOriginalFiles:false};
- const api=async(url,body)=>{calls.push({url,body});if(handler)return handler(url,body);if(url.endsWith('/manifest'))return {kind:'marginalia-export-manifest',schemaVersion:1,exportedAt:'2026-10-17T00:00:00Z',books:[{bookId:entry.book.bookId,contentVersion:entry.book.contentVersion}]};const bytes=new TextEncoder().encode(JSON.stringify(entry));return {kind:'marginalia-book-export-part',schemaVersion:1,bookId:entry.book.bookId,contentVersion:entry.book.contentVersion,offset:0,totalBytes:bytes.length,nextOffset:null,snapshot:await portableHash(bytes),data:Buffer.from(bytes).toString('base64')};};
+ const api=async(url,body)=>{calls.push({url,body});if(handler)return handler(url,body);if(url.startsWith('/api/library/export/manifest'))return {kind:'marginalia-export-manifest',schemaVersion:1,exportedAt:'2026-10-17T00:00:00Z',books:[{bookId:entry.book.bookId,contentVersion:entry.book.contentVersion,title:entry.book.title,visibility:entry.book.visibility,archived:false}]};const bytes=new TextEncoder().encode(JSON.stringify(entry));return {kind:'marginalia-book-export-part',schemaVersion:1,bookId:entry.book.bookId,contentVersion:entry.book.contentVersion,offset:0,totalBytes:bytes.length,nextOffset:null,snapshot:await portableHash(bytes),data:Buffer.from(bytes).toString('base64')};};
  const panel=mountLibraryData({root,api,getSession:()=>owner?{user:{id:owner}}:{user:null},getOwner:()=>owner});t.after(()=>panel.dispose());return {panel,root,doc,calls,blobs,backup,button:text=>all(root).find(n=>n.tagName==='button'&&n.textContent===text),label:name=>all(root).find(n=>n.attrs['aria-label']===name),status:()=>all(root).find(n=>n.attrs.role==='status').textContent,checks:()=>all(root).filter(n=>n.dataset.recordKey),setOwner:(value,{update=true}={})=>{owner=value;if(update)panel.update();},confirmAction:()=>all(root).find(n=>n.id==='data-confirm-action'),zoneState:()=>all(root).find(n=>String(n.className).includes('settings-dropzone-state'))};
 }
+
+function largeShelf(t,options){
+ const entries=Array.from({length:122},(_,index)=>{
+  const book=structuredClone(readingBook),records=readingRecords(),number=index+1;
+  book.bookId=records.bookId=`fixture-book-${number}`;
+  book.title={zh:`Fixture ${number}`};book.visibility='private';
+  records.comments.push({id:'note',passageId:'p1',text:`Note for book ${number}`,origin:'user',createdAt:'2026-10-14T12:00:00Z'});
+  return {book,records,...(number>101?{shelf:{archivedAt:'2026-10-14T12:00:00Z'}}:{})};
+ });
+ const manifest={kind:'marginalia-export-manifest',schemaVersion:1,exportedAt:'2026-10-17T00:00:00Z',books:entries.map(({book,shelf})=>({bookId:book.bookId,contentVersion:book.contentVersion,title:book.title,visibility:book.visibility,archived:!!shelf}))};
+ const s=fixture(t,async url=>{
+  if(url==='/api/library/export/manifest?view=selection')return manifest;
+  if(url==='/api/library/export/manifest')throw Object.assign(Error('Legacy manifest limit'),{status:413});
+  const match=/^\/api\/library\/books\/(fixture-book-(\d+))\/portability-part\?offset=0$/.exec(url);
+  assert.ok(match,url);const entry=entries[Number(match[2])-1],bytes=new TextEncoder().encode(JSON.stringify(entry));
+  return {kind:'marginalia-book-export-part',schemaVersion:1,bookId:entry.book.bookId,contentVersion:entry.book.contentVersion,offset:0,totalBytes:bytes.length,nextOffset:null,snapshot:await portableHash(bytes),data:Buffer.from(bytes).toString('base64')};
+ },options);
+ return {...s,entries};
+}
+
+function storedComparison(book,source){
+ const section=source.sections[0],passage=section.paragraphs[0];
+ return {kind:'marginalia-reader-chat',schemaVersion:1,bookId:book.bookId,turns:[{
+  id:'read-related',passageId:'p1',contentVersion:book.contentVersion,origin:'user',text:'Compare two books',createdAt:'2026-10-14T12:00:00Z',status:'completed',answer:{kind:'conversation',origin:'ai',summary:'Related reading',recommendations:[],sourceRefs:[{bookId:source.bookId,chapterId:section.chapterId,passageId:passage.id,contentVersion:source.contentVersion,layer:'original',quote:passage.original}]}
+ }]};
+}
+
+test('a 122-book shelf downloads independently restorable parts only on explicit actions',async t=>{
+ const s=largeShelf(t);
+ s.button(uiText('data.backup')).click();await idle(s);
+ assert.deepEqual(s.calls.map(call=>call.url),['/api/library/export/manifest?view=selection']);
+ assert.equal(s.blobs.length,0);
+ const parts=s.label(uiText('data.batch'));
+ assert.equal(parts.options.length,2);
+ s.button(uiText('data.downloadPart')).click();await idle(s);
+ assert.equal(s.blobs.length,1);
+ parts.value='1';parts.dispatchEvent(new Event('change'));
+ s.button(uiText('data.downloadPart')).click();await idle(s);
+ assert.equal(s.blobs.length,2);
+ const books=[];
+ for(const [i,blob]of s.blobs.entries()){
+  const {backup}=await readLibraryArchive(new Uint8Array(await blob.arrayBuffer()));
+  assert.equal(backup.books.length,i===0?100:22);
+  books.push(...backup.books);
+ }
+ assert.deepEqual(books,s.entries);
+});
+
+test('large-shelf record export reads only the selected archived book and clears it on account change',async t=>{
+ const s=largeShelf(t);
+ s.button(uiText('data.load')).click();await idle(s);
+ assert.deepEqual(s.calls.map(call=>call.url),['/api/library/export/manifest?view=selection']);
+ const book=s.label(uiText('data.book'));
+ assert.ok(book.options.some(option=>option.value==='fixture-book-122'));
+ book.value='fixture-book-122';book.dispatchEvent(new Event('change'));
+ s.button(uiText('data.loadBook')).click();await idle(s);
+ assert.deepEqual(s.calls.map(call=>call.url),['/api/library/export/manifest?view=selection','/api/library/books/fixture-book-122/portability-part?offset=0']);
+ assert.equal(s.checks().length,1);
+ s.checks()[0].checked=true;s.checks()[0].dispatchEvent(new Event('change'));
+ s.button(uiText('data.preview')).click();
+ assert.equal(JSON.parse(s.label(uiText('data.output')).value).items[0].text,'Note for book 122');
+ s.setOwner('bob');
+ assert.equal(book.options.length,0);
+ assert.equal(s.checks().length,0);
+ assert.equal(s.blobs.length,0);
+});
+
+for(const missing of [false,true])test(`record export preserves the chosen book’s saved answers and notes with ${missing?'a missing':'an available'} citation source`,async t=>{
+ const s=largeShelf(t),entry=s.entries[121];
+ entry.chat=storedComparison(entry.book,s.entries[0].book);
+ if(missing)entry.chat.turns[0].answer.sourceRefs.push({...entry.chat.turns[0].answer.sourceRefs[0],bookId:'missing-citation'});
+ s.button(uiText('data.load')).click();await idle(s);
+ const choice=s.label(uiText('data.book'));choice.value=entry.book.bookId;choice.dispatchEvent(new Event('change'));
+ s.button(uiText('data.loadBook')).click();await idle(s);
+ assert.deepEqual(s.calls.map(({url})=>url),['/api/library/export/manifest?view=selection','/api/library/books/fixture-book-122/portability-part?offset=0']);
+ assert.equal(s.checks().length,2);
+ for(const checkbox of s.checks()){checkbox.checked=true;checkbox.dispatchEvent(new Event('change'));}
+ s.button(uiText('data.preview')).click();
+ const {items}=JSON.parse(s.label(uiText('data.output')).value);
+ assert.equal(items[0].text,'Note for book 122');assert.equal(items[1].text,'Related reading');
+ assert.deepEqual(items[1].sourceRefs.map(({bookId})=>bookId),missing?['fixture-book-1','missing-citation']:['fixture-book-1']);
+ assert.ok(items[1].sourceRefs.every(ref=>!Object.hasOwn(ref,'quote')),'the existing quote opt-in remains in force');
+ await assert.rejects(createLibraryArchive({...s.backup,books:[entry]}),/备份对话引用无法对应来源原文/);
+});
+
+test('the enhanced batch control shows the same range the download uses after size changes',async t=>{
+ const s=largeShelf(t,{enhanced:true});
+ s.button(uiText('data.backup')).click();await idle(s);
+ const choice=id=>all(s.root).find(node=>node.attrs.role==='group'&&node.attrs['aria-label']===uiText(id));
+ const size=choice('data.batchSize'),part=choice('data.batch');
+ assert.ok(size&&part,'both enhanced controls must be mounted');
+ assert.equal(part.children[1].textContent,uiText('data.batchOption',{part:2,parts:2,first:101,last:122,total:122}));
+ size.children.find(button=>button.dataset.value==='50').click();
+ assert.equal(part.children.length,3);
+ assert.equal(part.children[1].textContent,uiText('data.batchOption',{part:2,parts:3,first:51,last:100,total:122}));
+ part.children[1].click();s.button(uiText('data.downloadPart')).click();await idle(s);
+ const {backup}=await readLibraryArchive(new Uint8Array(await s.blobs[0].arrayBuffer()));
+ assert.deepEqual(backup.books,s.entries.slice(50,100));
+});
+
+test('a backup part includes its cited books so the standard restore validator can verify the exact sources',async t=>{
+ const s=largeShelf(t),entry=s.entries[0];
+ entry.chat=storedComparison(entry.book,s.entries[121].book);
+ s.button(uiText('data.backup')).click();await idle(s);
+ s.button(uiText('data.downloadPart')).click();await idle(s);
+ assert.equal(s.blobs.length,0,'the selected 100 books leave no space for the citation');
+ assert.equal(s.status(),uiText('data.relatedTooMany'));
+ const size=s.label(uiText('data.batchSize'));
+ size.value='1';size.dispatchEvent(new Event('change'));
+ s.button(uiText('data.downloadPart')).click();await idle(s);
+ assert.equal(s.blobs.length,1);
+ const {backup}=await readLibraryArchive(new Uint8Array(await s.blobs[0].arrayBuffer()));
+ assert.deepEqual(backup.books,[entry,s.entries[121]]);
+});
 test('native-like selection downloads exactly the preview; changes and owner switches invalidate private output',async t=>{
  const s=fixture(t);s.button('读取可选记录').click();await idle(s);assert.equal(s.checks().length,2);assert.ok(s.checks().every(i=>!i.checked));const mode=s.label('导出范围');mode.value='share';mode.dispatchEvent(new Event('change'));const first=s.checks()[0];first.checked=true;first.dispatchEvent(new Event('change'));s.button('预览所选内容').click();const preview=s.label('将要下载的完整内容预览').value;assert.ok(!preview.includes('PRIVATE HIDDEN QUESTION'));assert.ok(!preview.includes('Read this first.'));s.button('下载预览内容').click();assert.equal(await s.blobs[0].text(),preview);
  s.label('导出格式').value='markdown';s.label('导出格式').dispatchEvent(new Event('change'));assert.equal(s.button('下载预览内容').disabled,true);assert.equal(s.label('将要下载的完整内容预览').value,'');s.button('预览所选内容').click();const consents=all(s.root).filter(n=>n.type==='checkbox'&&!n.dataset.recordKey);consents.forEach(n=>n.checked=true);s.setOwner('bob');assert.equal(s.label('将要下载的完整内容预览').value,'');assert.equal(s.checks().length,0);assert.equal(s.button('下载预览内容').disabled,true);assert.ok(consents.every(n=>!n.checked));assert.equal(s.label('导出范围').value,'personal');
