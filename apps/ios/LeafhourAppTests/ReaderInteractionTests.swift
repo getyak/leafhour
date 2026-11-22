@@ -1083,5 +1083,6 @@ private final class StandardMarkdownAudioProtocol: URLProtocol {
         self.sessionID = sessionID; self.state = state; updates += 1
     }
     func end(sessionID: String) { if self.sessionID == sessionID { self.sessionID = nil; state = nil } }
+    func reconcile() {}
     func flush() async { }
 }
