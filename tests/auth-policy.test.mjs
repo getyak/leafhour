@@ -47,6 +47,39 @@ test('a temporarily unavailable auth provider remains a retryable service error'
   const f=authFixture({onProvider:({url})=>url.pathname.endsWith('/verify')?Response.json({error_code:'unexpected_failure'},{status:503}):undefined});
   const auth=createHostedAuth({...f,store:f.store()});await assert.rejects(auth.verifyCode('reader@example.com','123456'),e=>e.status===503);
 });
+test('a provider payment restriction leaves the same session eligible for a successful refresh',async()=>{
+  let now=100000,restricted=true;
+  const f=authFixture({onProvider:({url,providerSession})=>{
+    if(url.searchParams.get('grant_type')==='refresh_token')return restricted
+      ?Response.json({error_code:'exceed_egress_quota'},{status:402})
+      :Response.json({...providerSession(),access_token:'rotated-access',refresh_token:'rotated-refresh'});
+  }});
+  const auth=createHostedAuth({...f,store:f.store(),clock:()=>now});
+  const session=await auth.verifyCode('reader@example.com','123456');now+=3600000;
+  const saved=()=>[...f.rows.values()].find(row=>row.value.user).value;
+  const originalRefresh=saved().refresh;
+  await assert.rejects(auth.userFor(session.token),{status:503,messageId:'auth.error.unavailable'});
+  assert.equal(saved().revoked,undefined);
+  assert.equal(saved().refresh,originalRefresh);
+  assert.equal(saved().refreshLease,undefined);
+  restricted=false;
+  assert.equal((await auth.userFor(session.token)).id,session.user.id);
+  assert.equal(saved().refresh,'rotated-refresh');
+  assert.equal(f.calls.filter(call=>call.url.searchParams.get('grant_type')==='refresh_token').length,2);
+});
+test('an explicitly invalid refresh still revokes the local session',async()=>{
+  let now=100000;
+  const f=authFixture({onProvider:({url})=>url.searchParams.get('grant_type')==='refresh_token'?Response.json({error_code:'refresh_token_not_found'},{status:401}):undefined});
+  const auth=createHostedAuth({...f,store:f.store(),clock:()=>now});
+  const session=await auth.verifyCode('reader@example.com','123456');now+=3600000;
+  assert.equal(await auth.userFor(session.token),null);
+  const {value}= [...f.rows.values()].find(row=>row.value.user);
+  assert.equal(value.revoked,true);
+  assert.equal(value.access,undefined);
+  assert.equal(value.refresh,undefined);
+  assert.equal(await auth.userFor(session.token),null);
+  assert.equal(f.calls.filter(call=>call.url.searchParams.get('grant_type')==='refresh_token').length,1);
+});
 test('parallel instances share one token refresh instead of rotating the same credential twice',async()=>{
   let now=100000,release;const gate=new Promise(resolve=>{release=resolve;});
   const f=authFixture({onProvider:async({url,providerSession})=>{if(url.searchParams.get('grant_type')==='refresh_token'){await gate;return Response.json({...providerSession(),access_token:'new-access',refresh_token:'new-refresh'});}}});
@@ -61,8 +94,8 @@ test('logout wins against a refresh that is already in flight',async()=>{
   const make=()=>createHostedAuth({...f,store:f.store(),clock:()=>now}),session=await make().verifyCode('reader@example.com','123456');now+=3600000;
   const pending=make().userFor(session.token);await ready;await make().logout(session.token);release();assert.equal(await pending,null);assert.equal(await make().userFor(session.token),null);
 });
-test('provider transport failures do not masquerade as a permanently signed-out user',async()=>{
-  let unavailable=false;const f=authFixture({onProvider:({url})=>unavailable&&url.pathname.endsWith('/user')?Response.json({error_code:'unexpected_failure'},{status:503}):undefined});
+for(const status of [402,503])test(`provider HTTP ${status} on identity lookup keeps a retryable session`,async()=>{
+  let unavailable=false;const f=authFixture({onProvider:({url})=>unavailable&&url.pathname.endsWith('/user')?Response.json({error_code:'unexpected_failure'},{status}):undefined});
   const auth=createHostedAuth({...f,store:f.store()}),session=await auth.verifyCode('reader@example.com','123456');unavailable=true;
   await assert.rejects(auth.userFor(session.token),e=>e.status===503);unavailable=false;assert.equal((await auth.userFor(session.token)).id,'user-a');
 });

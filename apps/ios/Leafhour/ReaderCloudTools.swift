@@ -27,6 +27,7 @@ struct ReaderConversationTurn: Identifiable, Codable {
     var generatedImages: [ChatGeneratedImage]? = nil
     var followUps: [ChatFollowUp]? = nil
     var guideContext: ChatGuideContext? = nil
+    var isUnsent: Bool { status == "unsent" }
     var followUpSuggestions: [ChatFollowUp] {
         guard status == "completed", let answer, !answer.isEmpty else { return [] }
         return ChatFollowUps.make(parentID: id, answer: answer, question: question, supplied: followUps ?? [])
@@ -159,7 +160,7 @@ final class ReaderCloudTools {
     var reactionRevision = 0
     func messageReaction(turnID: String, role: String) -> String? { messageReactions[turnID + ":" + role] ?? (likedMessages.contains(turnID + ":" + role) ? "👍" : nil) }
     func setMessageReaction(turnID: String, role: String, emoji: String?) {
-        guard let turn = turns.first(where: { $0.id == turnID }), role == "user" || (role == "assistant" && turn.status == "completed"),
+        guard let turn = turns.first(where: { $0.id == turnID }), !turn.isUnsent, role == "user" || (role == "assistant" && turn.status == "completed"),
               emoji == nil || Self.reactionChoices.contains(emoji!) else { return }
         let key = turnID + ":" + role
         let previous = messageReaction(turnID: turnID, role: role)
@@ -169,12 +170,12 @@ final class ReaderCloudTools {
     }
     func messageReactionTargets(contentVersion: String) -> [[String: String]] {
         turns.flatMap { turn in ["user", "assistant"].compactMap { role -> [String: String]? in
-            guard turn.contentVersion == contentVersion, (role == "user" || turn.status == "completed"), let emoji = messageReaction(turnID: turn.id, role: role) else { return nil }
+            guard !turn.isUnsent, turn.contentVersion == contentVersion, (role == "user" || turn.status == "completed"), let emoji = messageReaction(turnID: turn.id, role: role) else { return nil }
             return ["turnId": turn.id, "role": role, "emoji": emoji]
         } }
     }
     func referenceMessage(_ turn: ReaderConversationTurn, role: String) {
-        guard role == "user" || (role == "assistant" && turn.status == "completed") else { return }
+        guard !turn.isUnsent, role == "user" || (role == "assistant" && turn.status == "completed") else { return }
         let text = role == "user" ? turn.question : (turn.answer ?? "")
         guard !text.isEmpty else { return }
         pendingMessageReference = ReaderMessageReference(turnId: turn.id, role: role, text: text)
@@ -186,6 +187,7 @@ final class ReaderCloudTools {
     var question = "" { didSet { queueDraftSave() } }
     var pendingVoice: ChatVoiceReceipt? { didSet { if pendingVoice == nil { pendingVoiceTranscription = nil }; queueDraftSave() } }
     private(set) var pendingVoiceTranscription: ChatVoiceTranscription? { didSet { queueDraftSave() } }
+    private var composerHasDraft: Bool { !question.isEmpty || pendingVoice != nil || pendingMessageReference != nil }
     var canSubmitVoice: Bool { pendingVoice == nil || pendingVoiceTranscription?.canSend != false }
     var scope = "book"
     var scopeRevision = 0
@@ -364,13 +366,18 @@ final class ReaderCloudTools {
                   (value["scope"] as? [String: Any])?["mode"] as? String == "library" else {
                 throw LibraryError.invalid(L("对话暂时无法核对，请重新读取。"))
             }
+            let unsent = turns.filter(\.isUnsent)
             readConversation(value)
+            if !unsent.isEmpty {
+                let remoteIDs = Set(turns.map(\.id))
+                turns.append(contentsOf: unsent.filter { !remoteIDs.contains($0.id) })
+            }
         } catch is CancellationError { }
         catch { if generation == stamp { self.error = error.localizedDescription } }
     }
-    func prepareLibraryConversation(ownerID: String, cloud: CloudLibraryClient) async {
+    func prepareLibraryConversation(ownerID: String, cloud: CloudLibraryClient, resuming: ReaderGenerationConsent? = nil) async {
         await prepareRequest("conversation", identity: Self.libraryChatIdentity(ownerID: ownerID),
-                             passageID: Self.libraryChatPassage, original: "", cloud: cloud)
+                             passageID: Self.libraryChatPassage, original: "", cloud: cloud, resuming: resuming)
     }
     func prepareConversation(cloud: CloudLibraryClient) async {
         guard let context = chatContext else { error = L("请先重新读取本次引用的原文。"); return }
@@ -961,8 +968,18 @@ final class ReaderCloudTools {
                     "chapterId": quote.anchor.chapterID, "parts": [["passageId": passageID, "layer": "original", "start": start, "end": start + quotedSource.utf16.count, "text": quotedSource]]]
             }
         }
-        let submittedReference = action == "conversation" ? (keepsComposer ? frozenReference : pendingMessageReference) : nil
-        let submittedVoice = action == "conversation" ? frozenVoice ?? (!keepsComposer ? pendingVoice : nil) : nil
+        let submittedReference: ReaderMessageReference?
+        let submittedVoice: ChatVoiceReceipt?
+        if action != "conversation" {
+            submittedReference = nil
+            submittedVoice = nil
+        } else if resuming != nil {
+            submittedReference = turns.first(where: { $0.id == requestID })?.replyTo ?? Self.readMessageReference(body["replyTo"])
+            submittedVoice = Self.voiceReceipt(body["voice"])
+        } else {
+            submittedReference = keepsComposer ? frozenReference : pendingMessageReference
+            submittedVoice = frozenVoice ?? (keepsComposer ? nil : pendingVoice)
+        }
         if action == "conversation" {
             if let book = localConversationBook, identity.bookID == book.id {
                 body.removeValue(forKey: "scopeRevision")
@@ -986,7 +1003,7 @@ final class ReaderCloudTools {
                     body: frozen, action: action, passageID: passageID, preparing: true, preserveComposer: keepsComposer)
                 if !turns.contains(where: { $0.id == requestID }) {
                     let savedQuote = Self.readTurnQuote(body["quote"])
-                    turns.append(ReaderConversationTurn(id: requestID, question: body["text"] as? String ?? "", answer: nil, status: "running", voice: submittedVoice, quote: savedQuote, replyTo: resuming == nil ? submittedReference : Self.readMessageReference(body["replyTo"]), contentVersion: identity.contentVersion))
+                    turns.append(ReaderConversationTurn(id: requestID, question: body["text"] as? String ?? "", answer: nil, status: "running", voice: submittedVoice, quote: savedQuote, replyTo: submittedReference, contentVersion: identity.contentVersion))
                 } else if let index = turns.firstIndex(where: { $0.id == requestID }) { turns[index].status = "running" }
                 if resuming == nil && !keepsComposer { question = ""; pendingVoice = nil; pendingMessageReference = nil }
                 if !keepsComposer { chatQuoteRemoved = true; contextPinned = true }
@@ -1055,6 +1072,10 @@ final class ReaderCloudTools {
                     // An explicit suggestion click owns its own immutable intent;
                     // an offline/auth rejection must not erase it or the composer.
                     if let index = turns.firstIndex(where: { $0.id == requestID }) { turns[index].status = "failed" }
+                } else if identity.bookID == Self.libraryChatID, resuming != nil, composerHasDraft {
+                    // Both messages must remain available when preflight rejects the older one.
+                    if let index = turns.firstIndex(where: { $0.id == requestID }) { turns[index].status = "unsent" }
+                    retry = nil
                 } else {
                     if question.isEmpty { question = body["text"] as? String ?? "" }
                     if pendingVoice == nil { pendingVoice = submittedVoice ?? Self.voiceReceipt(body["voice"]) }
@@ -1098,6 +1119,12 @@ final class ReaderCloudTools {
     func perform(_ intent: ReaderGenerationConsent, cloud: CloudLibraryClient?) async {
         guard !generating, let cloud else { return }
         if intent.preparing == true {
+            if intent.path == conversationPath(Self.libraryChatID), intent.action == "conversation",
+               intent.passageID == Self.libraryChatPassage {
+                guard retry?.id == intent.id, retry?.preparing == true else { return }
+                await prepareLibraryConversation(ownerID: intent.ownerID, cloud: cloud, resuming: intent)
+                return
+            }
             guard let context = chatContext else { error = L("请重新打开本次引用的书籍。"); return }
             await prepareRequest("conversation", identity: context.identity, passageID: intent.passageID, original: context.original, cloud: cloud, resuming: intent)
             return
@@ -1184,10 +1211,15 @@ final class ReaderCloudTools {
             }
             if let rejection = error as? CloudRequestError, Self.definitivelyRejected(rejection) {
                 retry = nil
-                if intent.action == "conversation", intent.preserveComposer != true, question.isEmpty,
-                   let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any] { question = submitted["text"] as? String ?? "" }
-                if intent.action == "conversation", intent.preserveComposer != true, pendingMessageReference == nil {
-                    pendingMessageReference = turns.first { $0.id == intent.id }?.replyTo
+                if intent.action == "conversation", intent.preserveComposer != true {
+                    if intent.path == conversationPath(Self.libraryChatID), composerHasDraft {
+                        if let index = turns.firstIndex(where: { $0.id == intent.id }) { turns[index].status = "unsent" }
+                    } else {
+                        if question.isEmpty, let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any] {
+                            question = submitted["text"] as? String ?? ""
+                        }
+                        if pendingMessageReference == nil { pendingMessageReference = turns.first { $0.id == intent.id }?.replyTo }
+                    }
                 }
                 self.error = error.localizedDescription + L("\n请更新当前段落或查阅范围后重新准备，你的问题仍保留。")
             } else { self.error = error.localizedDescription + L("\n可重试查看本次结果，不会另建同一请求。") }

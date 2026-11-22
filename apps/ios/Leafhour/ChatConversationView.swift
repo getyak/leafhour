@@ -245,6 +245,7 @@ struct ChatConversationView: View {
     var onTargetDisplayed: ((String) -> Void)? = nil
     var onGuideFollowUp: ((ChatFollowUp) async -> Void)? = nil
     var onSignIn: (() -> Void)? = nil
+    var onComposerFocusChange: ((Bool) -> Void)? = nil
     var autoLoad = true
     let load: () async -> Void
     let send: () async -> Void
@@ -335,6 +336,7 @@ struct ChatConversationView: View {
                     } else if scrollPosition.followsLatest { scroll(proxy, animated: false) }
                 }
                 .onChange(of: focused) { _, value in
+                    onComposerFocusChange?(value)
                     if value && shortHeight { sourceExpanded = false; referenceExpanded = false }
                     if value && scrollPosition.followsLatest { scroll(proxy) }
                 }
@@ -378,7 +380,10 @@ struct ChatConversationView: View {
             .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange)) { _ in
                 if speech.needsCaptureRecovery { Task { await captureVoice(sendAfter: false) } }
             }
-            .onDisappear { if speech.isActive { tools.question = speech.cancel() } }
+            .onDisappear {
+                onComposerFocusChange?(false)
+                if speech.isActive { tools.question = speech.cancel() }
+            }
     }
     private func conversationTurn(_ turn: ReaderConversationTurn) -> some View {
         ChatTurnView(turn: turn, isQuickTarget: turn.id == targetTurnID,
@@ -627,7 +632,7 @@ struct ChatConversationView: View {
                 if tools.retry == nil { Button(L("重试")) { Task { await reload() } }.font(.subheadline).frame(minHeight: 44).disabled(tools.loading) }
             }.accessibilityIdentifier("reader-conversation-error")
         }
-        if tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.queuedVoiceMessages.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
+        if !isLibraryConversation && tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.queuedVoiceMessages.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
             Button(L("重试"), systemImage: "arrow.clockwise") { retryRequest() }
                 .font(.subheadline).frame(minHeight: 44).disabled(tools.loading)
         }
@@ -727,6 +732,11 @@ struct ChatConversationView: View {
     }
     private var expandedComposer: some View {
         VStack(alignment: .leading, spacing: shortHeight ? 2 : 6) {
+            if isLibraryConversation && !localOnly && !tools.loading && !tools.generating && !speech.isActive, let retry = tools.retry {
+                Button(retry.preparing == true ? L("重试") : L("重试查看本次结果"), systemImage: "arrow.clockwise") { retryRequest() }
+                    .font(.subheadline).frame(minHeight: 44).disabled(sendingVoice)
+                    .accessibilityIdentifier("chat-retry-pending-send")
+            }
             if hasComposerAttachments && !(shortHeight && focused) {
                 attachmentLayout {
                     if hasSourceContext { context.frame(maxWidth: .infinity, alignment: .leading) }
@@ -919,7 +929,7 @@ private struct ChatTurnView: View {
                     }.font(.caption).foregroundStyle(Color.primary.opacity(0.64)).accessibilityIdentifier("chat-generating")
                 } else if turn.status != "completed" {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(error ?? (turn.status == "cancelled" ? L("已停止回答") : L("回答未完成")))
+                        Text(turn.isUnsent ? L("未发送") : error ?? (turn.status == "cancelled" ? L("已停止回答") : L("回答未完成")))
                             .font(.caption).foregroundStyle(Color.primary.opacity(0.64)).textSelection(.enabled)
                         if let retry {
                             Button(L("重试"), systemImage: "arrow.clockwise", action: retry)
@@ -953,9 +963,13 @@ private struct ChatTurnView: View {
         }
     }
     @ViewBuilder private func messageActions(role: String, text: String) -> some View {
-        Button(L("引用"), systemImage: "arrowshape.turn.up.left") { onReference(role) }.disabled(role == "assistant" && turn.status != "completed")
+        if !turn.isUnsent {
+            Button(L("引用"), systemImage: "arrowshape.turn.up.left") { onReference(role) }.disabled(role == "assistant" && turn.status != "completed")
+        }
         Button(L("复制"), systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
-        Menu(L("表情")) { ForEach(ReaderCloudTools.reactionChoices, id: \.self) { emoji in Button(emoji) { onReact(role, emoji) } } }
+        if !turn.isUnsent {
+            Menu(L("表情")) { ForEach(ReaderCloudTools.reactionChoices, id: \.self) { emoji in Button(emoji) { onReact(role, emoji) } } }
+        }
         Button(L("多选"), systemImage: "checkmark.circle") { onSelect(role) }
         Button(L("分享 / 转发"), systemImage: "square.and.arrow.up") { onShare(role) }
     }

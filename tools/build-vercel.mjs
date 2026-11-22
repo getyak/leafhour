@@ -1,4 +1,3 @@
-import {publicHomeDocument} from '../app/home-public-document.mjs';
 import {buildHomeAssets} from './build-home-assets.mjs';
 import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -7,10 +6,11 @@ import {buildPortalWeb} from './build-portal-web.mjs';
 import {buildReaderWeb} from './build-reader-web.mjs';
 import {buildOfflineReading} from './build-offline-reading.mjs';
 import {portalDocument} from '../server/portal-document.mjs';
-import {homeDocument,homeLocales} from '../app/home-locale.mjs';
+import {homeLocales} from '../app/home-locale.mjs';
 import {releaseCommit} from './release-policy.mjs';
 import {commercePage} from '../app/commerce-pages.mjs';
 import {betaPage} from '../app/beta-page.mjs';
+import {readingGuidePage,readingGuideRoutes,sitemapWithReadingGuides} from '../server/reading-guides.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export async function buildBetaPages({outputDir}){
@@ -34,6 +34,15 @@ export async function buildSupportPages({appDir,outputDir}){
     await writeFile(path.join(outputDir,directory,kind+'.html'),html);
     if(directory==='en')await writeFile(path.join(outputDir,kind+'.html'),html);
   }
+}
+export async function buildReadingGuides({appDir,outputDir}){
+  for (const {pathname} of readingGuideRoutes) {
+    const file=path.join(outputDir,pathname.slice(1)+'.html');
+    await mkdir(path.dirname(file),{recursive:true});
+    await writeFile(file,readingGuidePage(pathname));
+  }
+  const sitemap=sitemapWithReadingGuides(await readFile(path.join(appDir,'sitemap.xml'),'utf8'));
+  await writeFile(path.join(outputDir,'sitemap.xml'),sitemap);
 }
 export async function buildCommercePages({appDir,outputDir}){
   for(const [locale,directory]of [['en','en'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['ja','ja']]){
@@ -71,19 +80,20 @@ await rm(path.join(outputDir,'index.html'),{force:true});
 const home = await readFile(path.join(appDir, 'home.html'), 'utf8');
 const portalWeb=await buildPortalWeb({root,outputDir,html:home,additionalEntries:['library-shell.mjs','book-cover-ui.mjs']});
 console.log('Built portal entry: '+portalWeb.inputs.length+' bundled modules, '+portalWeb.bytes+' bytes; shared and lazy modules retain public URLs.');
-// The root is a safe automatic entry; authored language pages have stable URLs.
+// The English root is canonical; every authored language has a stable URL.
 // Canonical /, /library and /read are served by the localized HTML function.
 // Public flat files here would win filesystem routing and shadow its rewrites.
 await rm(path.join(outputDir,'library.html'),{force:true});
 await rm(path.join(outputDir,'read.html'),{force:true});
 for (const locale of homeLocales) {
   const directory = locale.route === '/' ? 'en' : locale.route.slice(1);
-  const rendered = publicHomeDocument(homeDocument(home, locale.code));
+  const rendered = portalDocument(home, locale.route === '/' ? '/en' : locale.route);
   await mkdir(path.join(outputDir, directory), { recursive: true });
   await writeFile(path.join(outputDir, directory, 'index.html'), rendered);
   // Static hosts may resolve either the flat file or the directory index.
   await writeFile(path.join(outputDir, directory + '.html'), rendered);
 }
+await buildReadingGuides({appDir,outputDir});
 await buildSupportPages({appDir,outputDir});
 await buildCommercePages({appDir,outputDir});
 await buildBetaPages({outputDir});

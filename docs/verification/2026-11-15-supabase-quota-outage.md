@@ -43,3 +43,9 @@ A read-only VPS inventory after the clarification found the PostgreSQL client ex
 Completing the intended migration requires preserving and restoring the application database/schema/functions, Auth identities and password/provider linkage, and private Storage objects and metadata; then validating account ownership, representative book content, translations, notes, reading records, and affected Web/iOS access before switching production. Preserve the original managed project and rollback references. Export completeness and access under the current quota restriction remain to be established. No data migration or self-hosted restoration is claimed by this diagnosis.
 
 Linear issue creation through the preferred connector failed because its MCP server could not start. No issue, `need human` label, or status write is claimed. This report records the blocker and required owner action until tracking becomes available. The outage remains unresolved.
+
+## November 22 follow-up
+
+The active production release was `eeb90229`. Two read-only calls from the Singapore VPS to the managed project returned HTTP 200 for Auth health and the Storage bucket index. The November 15 restriction is historical evidence. The new probes do not verify object downloads, a user's library, or completion of the data migration.
+
+The remaining migration and acceptance are tracked in [GET-574](https://linear.app/getyak/issue/GET-574/move-leafhour-database-authentication-and-storage-to-singapore) and [PR #422](https://github.com/getyak/leafhour/pull/422).
