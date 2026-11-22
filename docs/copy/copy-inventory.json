@@ -1649,12 +1649,16 @@
         "sha256": "14a87e08a3e2597a838219f6fac77ca49f58bfb63014763e379b344577bd5a36"
       },
       {
+        "file": "server/reading-guide-routes.mjs",
+        "sha256": "978067512e1500be2453480679bbc15b6c62416bf296b939fedcbec4911364a0"
+      },
+      {
         "file": "server/reading-guide.mjs",
         "sha256": "5ef4662db142a88ee679fcdb2a5590b2176f60109a4df50b818832de38f932c3"
       },
       {
         "file": "server/reading-guides.mjs",
-        "sha256": "3de2fb86ffd1ea18057435745ffb9b1d0cd05303f6c344d5da4624743945cbd6"
+        "sha256": "3c184b8bbef6936553803d4b86b40de588663e726723776b3038d523a229fcb1"
       },
       {
         "file": "server/reading-summary.mjs",
@@ -1721,7 +1725,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "72955268fa6b657dd5fe588a1cf4816472369b8a70600bb58c680b36aa77dec8"
+    "inputDigest": "227a453c098b148ba023772bf5da9a9ac7fb9230ffb094cb1c9fb6543a6b65ef"
   },
   "locales": [
     "en",
@@ -317614,6 +317618,26 @@
       }
     },
     {
+      "id": "candidate:server/reading-guide-routes.mjs:5:48",
+      "file": "server/reading-guide-routes.mjs",
+      "line": 5,
+      "column": 48,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "简体中文",
+      "sha256": "9937e365aaf3a0854053a3179584ad9cd82e1164ea8535b50c1e6ae7102b373c",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:server/reading-guide.mjs:23:64",
       "file": "server/reading-guide.mjs",
       "line": 23,
@@ -317994,29 +318018,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:7:48",
+      "id": "candidate:server/reading-guides.mjs:28:54",
       "file": "server/reading-guides.mjs",
-      "line": 7,
-      "column": 48,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "简体中文",
-      "sha256": "9937e365aaf3a0854053a3179584ad9cd82e1164ea8535b50c1e6ae7102b373c",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/reading-guides.mjs:33:54",
-      "file": "server/reading-guides.mjs",
-      "line": 33,
+      "line": 28,
       "column": 54,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318034,9 +318038,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:33:73",
+      "id": "candidate:server/reading-guides.mjs:28:73",
       "file": "server/reading-guides.mjs",
-      "line": 33,
+      "line": 28,
       "column": 73,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318054,9 +318058,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:33:85",
+      "id": "candidate:server/reading-guides.mjs:28:85",
       "file": "server/reading-guides.mjs",
-      "line": 33,
+      "line": 28,
       "column": 85,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318074,9 +318078,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:36:36",
+      "id": "candidate:server/reading-guides.mjs:31:36",
       "file": "server/reading-guides.mjs",
-      "line": 36,
+      "line": 31,
       "column": 36,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318094,9 +318098,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:36:56",
+      "id": "candidate:server/reading-guides.mjs:31:56",
       "file": "server/reading-guides.mjs",
-      "line": 36,
+      "line": 31,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318114,9 +318118,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:69:56",
+      "id": "candidate:server/reading-guides.mjs:64:56",
       "file": "server/reading-guides.mjs",
-      "line": 69,
+      "line": 64,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318134,9 +318138,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:70:21",
+      "id": "candidate:server/reading-guides.mjs:65:21",
       "file": "server/reading-guides.mjs",
-      "line": 70,
+      "line": 65,
       "column": 21,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318154,9 +318158,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:71:45",
+      "id": "candidate:server/reading-guides.mjs:66:45",
       "file": "server/reading-guides.mjs",
-      "line": 71,
+      "line": 66,
       "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318174,9 +318178,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:71:109",
+      "id": "candidate:server/reading-guides.mjs:66:109",
       "file": "server/reading-guides.mjs",
-      "line": 71,
+      "line": 66,
       "column": 109,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318194,9 +318198,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:95:200",
+      "id": "candidate:server/reading-guides.mjs:90:200",
       "file": "server/reading-guides.mjs",
-      "line": 95,
+      "line": 90,
       "column": 200,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318214,9 +318218,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:97:62",
+      "id": "candidate:server/reading-guides.mjs:92:62",
       "file": "server/reading-guides.mjs",
-      "line": 97,
+      "line": 92,
       "column": 62,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318234,9 +318238,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:104:104",
+      "id": "candidate:server/reading-guides.mjs:99:104",
       "file": "server/reading-guides.mjs",
-      "line": 104,
+      "line": 99,
       "column": 104,
       "kind": "js-cjk-literal",
       "property": null,
@@ -362194,6 +362198,16 @@
     },
     {
       "kind": "concatenation",
+      "file": "server/reading-guide-routes.mjs",
+      "line": 7,
+      "expression": "prefix + '/guides/'",
+      "fragments": [
+        "/guides/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
       "file": "server/reading-guide.mjs",
       "line": 70,
       "expression": "'guide-'+digest(location+'|'+nonce).slice(0,32)",
@@ -362215,25 +362229,15 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 11,
+      "line": 10,
       "expression": "character",
       "fragments": [],
       "unresolved": true
     },
     {
-      "kind": "concatenation",
-      "file": "server/reading-guides.mjs",
-      "line": 14,
-      "expression": "prefix + '/guides/'",
-      "fragments": [
-        "/guides/"
-      ],
-      "unresolved": true
-    },
-    {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 28,
+      "line": 23,
       "expression": "`<li><a href=\"${href(slug, prefix)}\" lang=\"${lang}\">${escape(copy[lang].title)} <span aria-hidden=\"true\">→</span></a></li>`",
       "fragments": [
         "<li><a href=\"",
@@ -362246,7 +362250,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 28,
+      "line": 23,
       "expression": "lang",
       "fragments": [],
       "unresolved": true
@@ -362254,7 +362258,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 34,
+      "line": 29,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362262,7 +362266,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 34,
+      "line": 29,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362270,7 +362274,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 35,
+      "line": 30,
       "expression": "lang",
       "fragments": [],
       "unresolved": true
@@ -362278,7 +362282,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 36,
+      "line": 31,
       "expression": "lang",
       "fragments": [],
       "unresolved": true
@@ -362286,7 +362290,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 37,
+      "line": 32,
       "expression": "`<section class=\"home-section home-guides\" id=\"reading-guides\"><h2>${heading}</h2>${ languageNote ? `<p>${languageNote}</p>` : '' }<ul>${guideList(locale)}</ul>",
       "fragments": [
         "<section class=\"home-section home-guides\" id=\"reading-guides\"><h2>",
@@ -362299,7 +362303,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 38,
+      "line": 33,
       "expression": "`<p>${languageNote}</p>`",
       "fragments": [
         "<p>",
@@ -362310,7 +362314,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 46,
+      "line": 41,
       "expression": "lang",
       "fragments": [],
       "unresolved": true
@@ -362318,7 +362322,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 46,
+      "line": 41,
       "expression": "slug",
       "fragments": [],
       "unresolved": true
@@ -362326,7 +362330,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 50,
+      "line": 45,
       "expression": "site + '/brand-assets/leafhour-social.png'",
       "fragments": [
         "/brand-assets/leafhour-social.png"
@@ -362336,7 +362340,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 58,
+      "line": 53,
       "expression": "site + '/'",
       "fragments": [
         "/"
@@ -362346,7 +362350,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 59,
+      "line": 54,
       "expression": "site + '/#organization'",
       "fragments": [
         "/#organization"
@@ -362356,7 +362360,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 63,
+      "line": 58,
       "expression": "`<a href=\"${href(slug, locale.prefix)}\" lang=\"${locale.lang}\" hreflang=\"${locale.lang}\"${current}>${locale.label}</a>`",
       "fragments": [
         "<a href=\"",
@@ -362371,7 +362375,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 65,
+      "line": 60,
       "expression": "'/read?book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original&amp;ui=' + lang",
       "fragments": [
         "/read?book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original&amp;ui="
@@ -362381,7 +362385,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 66,
+      "line": 61,
       "expression": "'/library?upload=1&amp;ui=' + lang",
       "fragments": [
         "/library?upload=1&amp;ui="
@@ -362391,7 +362395,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 73,
+      "line": 68,
       "expression": "`<!doctype html> <html lang=\"${lang}\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <title>${escape(title)",
       "fragments": [
         "<!doctype html>\n<html lang=\"",
@@ -362425,7 +362429,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 81,
+      "line": 76,
       "expression": "`<link rel=\"alternate\" hreflang=\"${locale}\" href=\"${url}\">`",
       "fragments": [
         "<link rel=\"alternate\" hreflang=\"",
@@ -362437,7 +362441,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 101,
+      "line": 96,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362445,7 +362449,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 101,
+      "line": 96,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362453,7 +362457,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 101,
+      "line": 96,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362461,7 +362465,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 101,
+      "line": 96,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362469,7 +362473,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 113,
+      "line": 108,
       "expression": "`<url><loc>${site + pathname}</loc>${alternates(slug).map(([lang, url]) => `<xhtml:link rel=\"alternate\" hreflang=\"${lang}\" href=\"${url}\"/>`, ).join('')}</url>`",
       "fragments": [
         "<url><loc>",
@@ -362481,7 +362485,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 114,
+      "line": 109,
       "expression": "`<xhtml:link rel=\"alternate\" hreflang=\"${lang}\" href=\"${url}\"/>`",
       "fragments": [
         "<xhtml:link rel=\"alternate\" hreflang=\"",
@@ -362493,7 +362497,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 117,
+      "line": 112,
       "expression": "entries.map(entry => ' ' + entry + '\\n').join('') + '</urlset>'",
       "fragments": [
         "</urlset>"
@@ -362503,7 +362507,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 117,
+      "line": 112,
       "expression": "' ' + entry + '\\n'",
       "fragments": [
         "  ",
@@ -362514,7 +362518,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 117,
+      "line": 112,
       "expression": "' ' + entry",
       "fragments": [
         "  "

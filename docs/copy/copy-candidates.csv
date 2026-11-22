@@ -7957,6 +7957,7 @@ candidate:server/reading-guide-copy.mjs:150:13,js-cjk-literal,server/reading-gui
 ## 还没装 iPhone 版？
 
 可以先查看内测页的当前安装方式。想马上看看阅读器，可以用 Safari 直接打开《爱丽丝梦游仙境》的样章，也可以登录网页版书房，导入自己的文件。"
+candidate:server/reading-guide-routes.mjs:5:48,js-cjk-literal,server/reading-guide-routes.mjs,5,,unknown,reviewable,,简体中文
 candidate:server/reading-guide.mjs:23:64,js-cjk-literal,server/reading-guide.mjs,23,,unknown,reviewable,,未命名书籍
 candidate:server/reading-guide.mjs:30:68,js-cjk-literal,server/reading-guide.mjs,30,,unknown,reviewable,,阅读前导正在保存，请稍后重试
 candidate:server/reading-guide.mjs:32:67,js-cjk-literal,server/reading-guide.mjs,32,,unknown,reviewable,,登录后可以准备阅读前导，原书仍可阅读
@@ -7976,19 +7977,18 @@ candidate:server/reading-guide.mjs:77:93,js-cjk-literal,server/reading-guide.mjs
 candidate:server/reading-guide.mjs:86:112,js-cjk-literal,server/reading-guide.mjs,86,,unknown,reviewable,,阅读前导不属于当前书籍来源或版本
 candidate:server/reading-guide.mjs:87:108,js-cjk-literal,server/reading-guide.mjs,87,,unknown,reviewable,,阅读前导的原文版本已变化
 candidate:server/reading-guide.mjs:89:174,js-cjk-literal,server/reading-guide.mjs,89,,unknown,reviewable,,找不到当前账号已保存的阅读前导，请重新准备
-candidate:server/reading-guides.mjs:7:48,js-cjk-literal,server/reading-guides.mjs,7,,unknown,reviewable,,简体中文
-candidate:server/reading-guides.mjs:33:54,js-cjk-literal,server/reading-guides.mjs,33,,unknown,reviewable,,阅读指南
-candidate:server/reading-guides.mjs:33:73,js-cjk-literal,server/reading-guides.mjs,33,,unknown,reviewable,,閱讀指南
-candidate:server/reading-guides.mjs:33:85,js-cjk-literal,server/reading-guides.mjs,33,,unknown,reviewable,,読書ガイド
-candidate:server/reading-guides.mjs:36:36,js-cjk-literal,server/reading-guides.mjs,36,,unknown,reviewable,,以下指南以簡體中文提供。
-candidate:server/reading-guides.mjs:36:56,js-cjk-literal,server/reading-guides.mjs,36,,unknown,reviewable,,ガイドは英語で読めます。
-candidate:server/reading-guides.mjs:69:56,js-cjk-literal,server/reading-guides.mjs,69,,unknown,reviewable,,查看 iPhone 内测
-candidate:server/reading-guides.mjs:70:21,js-cjk-literal,server/reading-guides.mjs,70,,unknown,reviewable,,试读《爱丽丝梦游仙境》
-candidate:server/reading-guides.mjs:71:45,js-cjk-literal,server/reading-guides.mjs,71,,unknown,reviewable,,在 Safari 试读
-candidate:server/reading-guides.mjs:71:109,js-cjk-literal,server/reading-guides.mjs,71,,unknown,reviewable,,导入自己的书
-candidate:server/reading-guides.mjs:95:200,js-cjk-literal,server/reading-guides.mjs,95,,unknown,reviewable,,指南语言
-candidate:server/reading-guides.mjs:97:62,js-cjk-literal,server/reading-guides.mjs,97,,unknown,reviewable,,← 阅读指南
-candidate:server/reading-guides.mjs:104:104,js-cjk-literal,server/reading-guides.mjs,104,,unknown,reviewable,,接着读
+candidate:server/reading-guides.mjs:28:54,js-cjk-literal,server/reading-guides.mjs,28,,unknown,reviewable,,阅读指南
+candidate:server/reading-guides.mjs:28:73,js-cjk-literal,server/reading-guides.mjs,28,,unknown,reviewable,,閱讀指南
+candidate:server/reading-guides.mjs:28:85,js-cjk-literal,server/reading-guides.mjs,28,,unknown,reviewable,,読書ガイド
+candidate:server/reading-guides.mjs:31:36,js-cjk-literal,server/reading-guides.mjs,31,,unknown,reviewable,,以下指南以簡體中文提供。
+candidate:server/reading-guides.mjs:31:56,js-cjk-literal,server/reading-guides.mjs,31,,unknown,reviewable,,ガイドは英語で読めます。
+candidate:server/reading-guides.mjs:64:56,js-cjk-literal,server/reading-guides.mjs,64,,unknown,reviewable,,查看 iPhone 内测
+candidate:server/reading-guides.mjs:65:21,js-cjk-literal,server/reading-guides.mjs,65,,unknown,reviewable,,试读《爱丽丝梦游仙境》
+candidate:server/reading-guides.mjs:66:45,js-cjk-literal,server/reading-guides.mjs,66,,unknown,reviewable,,在 Safari 试读
+candidate:server/reading-guides.mjs:66:109,js-cjk-literal,server/reading-guides.mjs,66,,unknown,reviewable,,导入自己的书
+candidate:server/reading-guides.mjs:90:200,js-cjk-literal,server/reading-guides.mjs,90,,unknown,reviewable,,指南语言
+candidate:server/reading-guides.mjs:92:62,js-cjk-literal,server/reading-guides.mjs,92,,unknown,reviewable,,← 阅读指南
+candidate:server/reading-guides.mjs:99:104,js-cjk-literal,server/reading-guides.mjs,99,,unknown,reviewable,,接着读
 candidate:server/reading-view.mjs:13:53,js-cjk-literal,server/reading-view.mjs,13,,unknown,reviewable,,书籍版本已更新，请重新打开这本书
 candidate:server/reading-view.mjs:14:57,js-cjk-literal,server/reading-view.mjs,14,,unknown,reviewable,,找不到这一章
 candidate:server/scoped-agent-reading.mjs:12:66,js-cjk-literal,server/scoped-agent-reading.mjs,12,,unknown,reviewable,,资料元数据超过读取上限，请在书房中核对来源
