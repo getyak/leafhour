@@ -22,37 +22,18 @@ struct ReaderBackgroundSurface<Content: View>: View, Equatable {
     }
 }
 
-private enum ReaderChromeRegion: Hashable { case top, bottom }
-private struct ReaderChromeLayout: Equatable {
-    let width: Int
-    let height: Int
-    let typeSize: DynamicTypeSize
-    let bookID: String
-    var compact: Bool { height < 440 }
-}
-private struct ReaderChromeMeasurement: Equatable {
-    let layout: ReaderChromeLayout
-    let region: ReaderChromeRegion
-    let height: CGFloat
-}
-private struct ReaderChromeMetrics: Equatable {
-    let layout: ReaderChromeLayout
-    let top: CGFloat
-    let bottom: CGFloat
-}
-/// Keep the real chrome's layout while sleeping, and give its visible branch
-/// a fresh native/AX lifecycle when controls return above the reader.
+/// Keep the controls' layout and give the visible branch a fresh native and
+/// accessibility lifecycle. The opacity transition stays inside the overlay.
 private struct ReaderChromeVisibility: ViewModifier {
     let isVisible: Bool
-    @ViewBuilder func body(content: Content) -> some View {
-        if isVisible { content }
-        else { content.hidden() }
-    }
-}
-private struct ReaderChromeHeightKey: PreferenceKey {
-    static var defaultValue: [ReaderChromeMeasurement] = []
-    static func reduce(value: inout [ReaderChromeMeasurement], nextValue: () -> [ReaderChromeMeasurement]) {
-        value.append(contentsOf: nextValue())
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        Group {
+            if isVisible { content.transition(.opacity) }
+            else { content.hidden().transition(.identity) }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isVisible)
     }
 }
 enum ReaderPanel: Identifiable {
@@ -138,7 +119,7 @@ struct ReaderScreen: View {
     @State private var recoveryExportError: String?
     @State private var selectionDismissalID = UUID()
     @State private var hasNativeTextSelection = false
-    @State private var chromeMetrics: ReaderChromeMetrics?
+    @State private var headerHeight: CGFloat = 44
     private enum ChromeFocus: Hashable { case back, bookInformation, tools }
     @FocusState private var focusedControl: ChromeFocus?
     init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
@@ -157,12 +138,11 @@ struct ReaderScreen: View {
     private var hasPDFText: Bool { session.chapter.passages.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
     private var needsPDFSourceFallback: Bool { session.book.kind == .pdf && session.state.preferences.viewMode != .source && !hasPDFText }
     private var paper: Color { Color(uiColor: session.state.preferences.paperColor) }
-    // System safe areas bound the reader. Awake controls reserve their measured
-    // space; the native renderer restores its source anchor when that space changes.
-    private func readingInsets(for layout: ReaderChromeLayout) -> UIEdgeInsets {
-        UIEdgeInsets(top: chrome == .top || chrome == .tools ? (chromeMetrics?.top ?? 44) + 4 : 4, left: 22,
-            bottom: max(session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8,
-                chrome == .progress || chrome == .tools ? (chromeMetrics?.bottom ?? 150) + 8 : 8), right: 22)
+    // These are page margins. Transient tools overlay the native viewport so
+    // showing them keeps TextKit pagination and PDFKit page fitting intact.
+    private var readingInsets: UIEdgeInsets {
+        UIEdgeInsets(top: 4, left: 22,
+                     bottom: session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8, right: 22)
     }
     private var presentedReader: some View {
         ReaderBackgroundSurface(isCovered: returningToLibrary || panel != nil || surfaceMode == .listening || fullScreenAI || scenePhase != .active) { readingSurface }.equatable()
@@ -196,96 +176,113 @@ struct ReaderScreen: View {
     }
     private var readingSurface: some View {
         GeometryReader { geometry in
-            let layout = ReaderChromeLayout(width: Int(geometry.size.width.rounded()), height: Int(geometry.size.height.rounded()),
-                                            typeSize: dynamicTypeSize, bookID: session.book.id)
-            let pageInsets = readingInsets(for: layout)
+            let compact = geometry.size.height.rounded() < 440
             let showingTop = chrome == .top || chrome == .tools
             let showingBottom = chrome == .progress || chrome == .tools
-            ZStack(alignment: .top) {
-                paper.ignoresSafeArea()
-                bookSurface(pageInsets: pageInsets)
+            bookSurface(pageInsets: readingInsets)
                 .offset(y: reduceMotion ? 0 : bookmarkPull.displacement)
-                if surfaceMode == .reading {
-                    if chrome == .asleep, activeBookmark != nil {
-                        VStack { HStack { Spacer(); bookmarkButton }.padding(.trailing, 4); Spacer() }
-                    }
-                    if bookmarkPull.feedback != .idle || bookmarkMessage != nil {
-                        ReaderBookmarkFeedbackView(pull: bookmarkPull, message: bookmarkMessage, canEdit: bookmarkSavedID != nil) {
-                            bookmarkConfigurationID = bookmarkSavedID; present(.bookmarks)
-                        }
-                        .padding(.top, showingTop ? (chromeMetrics?.top ?? 44) + 6 : 6).padding(.horizontal, 16).zIndex(2)
-                    }
-                    VStack(spacing: 0) {
-                        // Measure all awake controls together, including progress and AI,
-                        // so the body clears the complete toolbar.
-                        navigationHeader(compact: layout.compact).padding(.horizontal, 10)
-                            .background { LinearGradient(colors: [paper.opacity(0.94), paper.opacity(0.76), paper.opacity(0)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false) }
-                            .background { GeometryReader { geometry in Color.clear.preference(key: ReaderChromeHeightKey.self, value: [ReaderChromeMeasurement(layout: layout, region: .top, height: geometry.size.height)]) } }
-                            .modifier(ReaderChromeVisibility(isVisible: showingTop)).allowsHitTesting(showingTop).disabled(!showingTop).accessibilityHidden(!showingTop)
-                            .overlay {
-                                if !showingTop {
-                                    Button { wake(.top) } label: { Color.clear.frame(maxWidth: .infinity).frame(height: 44) }.allowsHitTesting(false)
-                                        .accessibilityLabel(L("显示书名、返回与阅读设置"))
-                                }
-                            }
-                        Spacer()
-                        ZStack(alignment: .bottom) {
-                            ReaderGlassGroup {
-                                VStack(spacing: layout.compact ? 0 : 4) {
-                                    if let quote = session.selection {
-                                        ReaderSelectionDock(quote: quote, paper: paper, onAI: { showCompanion(quote) },
-                                            onNote: { showNote(quote) }, onTranslate: { viewedTranslations.insert(quote.anchor.passageID); present(.passageTranslation(quote)) }, onShare: { present(.share(quote)) },
-                                            onClear: { session.selection = nil; hasNativeTextSelection = false; selectionDismissalID = UUID() }, showsTranslation: session.state.preferences.viewMode != .translation, quickAI: AnyView(quickAIControl))
-                                    } else {
-                                        HStack {
-                                            Text(progressCaption).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                                                .accessibilityLabel(progressDescription).accessibilityIdentifier("reader-progress-caption")
-                                            Spacer()
-                                            quickAIControl
-                                        }.padding(.horizontal, 6).padding(.bottom, 4)
-                                        ReaderReadingTransport(canPreviousChapter: session.chapterIndex > 0,
-                                            canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
-                                            onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
-                                            onTranslatePage: { present(.pageTranslation) }, translationPreparing: reading.loading || reading.running)
-                                        ReaderBottomBar(
-                                            paper: paper, mode: .reading,
-                                            chapterAccessibilityValue: progressDescription,
-                                            listeningAccessibilityHint: speech.playing ? L("正在朗读，打开听书控制") : speech.paused ? L("听书已暂停，打开后可继续") : L("打开听书控制，点击播放后才开始"),
-                                            onContents: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.contents"); present(.contents) },
-                                            onRead: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.read"); autoPage.pause(.interaction); speech.pause(); progressVisible = false; chrome = .asleep },
-                                            onListen: { present(.listening) },
-                                            onAppearance: { present(.appearance) },
-                                            onTypography: { present(.preferences) },
-                                            onInteraction: { autoPage.pause(.interaction); clockID = UUID() },
-                                            onFocusChange: { bottomBarFocused = $0; clockID = UUID() },
-                                            controlsVisible: showingBottom
-                                        )
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 12).padding(.bottom, layout.compact ? 4 : 6)
-                            .background {
-                                // Paper fades in before the floating controls so source
-                                // ink never competes through the spaces between pills.
-                                LinearGradient(stops: [.init(color: paper.opacity(0), location: 0),
-                                                       .init(color: paper, location: 0.35),
-                                                       .init(color: paper, location: 1)],
-                                               startPoint: .top, endPoint: .bottom)
-                                    .padding(.top, -8).ignoresSafeArea(edges: .bottom)
-                                    .allowsHitTesting(false).accessibilityHidden(true)
-                            }
-                            .background { GeometryReader { geometry in Color.clear.preference(key: ReaderChromeHeightKey.self, value: session.selection == nil ? [ReaderChromeMeasurement(layout: layout, region: .bottom, height: geometry.size.height)] : []) } }
-                            .modifier(ReaderChromeVisibility(isVisible: showingBottom || session.selection != nil)).allowsHitTesting(showingBottom || session.selection != nil).disabled(!showingBottom && session.selection == nil)
-                            if !showingBottom && session.selection == nil { quietReadingControl }
-                        }
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .background { paper.ignoresSafeArea() }
+                .overlay(alignment: .top) {
+                    if surfaceMode == .reading {
+                        readingControls(compact: compact, showingTop: showingTop, showingBottom: showingBottom)
                     }
                 }
-            }
-            .overlay(alignment: .bottomTrailing) { if surfaceMode == .reading && !showingBottom { floatingProgress(showingBottom: false) } }
-            .onChange(of: geometry.size) { _, _ in cancelAIPullPreview() }
-            .onPreferenceChange(ReaderChromeHeightKey.self) { recordChrome($0, for: layout) }
+                .overlay(alignment: .bottomTrailing) {
+                    if surfaceMode == .reading && !showingBottom { floatingProgress }
+                }
+                .onChange(of: geometry.size) { _, _ in
+                    autoPage.pause(.layout)
+                    cancelAIPullPreview()
+                }
+                .onChange(of: dynamicTypeSize) { _, _ in autoPage.pause(.layout) }
         }
     }
+
+    private func readingControls(compact: Bool, showingTop: Bool, showingBottom: Bool) -> some View {
+        ZStack(alignment: .top) {
+            if chrome == .asleep, activeBookmark != nil {
+                VStack { HStack { Spacer(); bookmarkButton }.padding(.trailing, 4); Spacer() }
+            }
+            if bookmarkPull.feedback != .idle || bookmarkMessage != nil {
+                ReaderBookmarkFeedbackView(pull: bookmarkPull, message: bookmarkMessage, canEdit: bookmarkSavedID != nil) {
+                    bookmarkConfigurationID = bookmarkSavedID; present(.bookmarks)
+                }
+                .padding(.top, showingTop ? headerHeight + 6 : 6).padding(.horizontal, 16).zIndex(2)
+            }
+            VStack(spacing: 0) {
+                navigationHeader(compact: compact).padding(.horizontal, 10)
+                    .background { LinearGradient(colors: [paper.opacity(0.94), paper.opacity(0.76), paper.opacity(0)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false) }
+                    .background { chromeTapTarget }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                    .modifier(ReaderChromeVisibility(isVisible: showingTop)).allowsHitTesting(showingTop).disabled(!showingTop).accessibilityHidden(!showingTop)
+                    .overlay {
+                        if !showingTop {
+                            Button { wake(.top) } label: { Color.clear.frame(maxWidth: .infinity).frame(height: 44) }.allowsHitTesting(false)
+                                .accessibilityLabel(L("显示书名、返回与阅读设置"))
+                        }
+                    }
+                Spacer()
+                ZStack(alignment: .bottom) {
+                    ReaderGlassGroup {
+                        VStack(spacing: compact ? 0 : 4) {
+                            if let quote = session.selection {
+                                ReaderSelectionDock(quote: quote, paper: paper, onAI: { showCompanion(quote) },
+                                    onNote: { showNote(quote) }, onTranslate: { viewedTranslations.insert(quote.anchor.passageID); present(.passageTranslation(quote)) }, onShare: { present(.share(quote)) },
+                                    onClear: { session.selection = nil; hasNativeTextSelection = false; selectionDismissalID = UUID() }, showsTranslation: session.state.preferences.viewMode != .translation, quickAI: AnyView(quickAIControl))
+                            } else {
+                                HStack {
+                                    Text(progressCaption).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                                        .accessibilityLabel(progressDescription).accessibilityIdentifier("reader-progress-caption")
+                                    Spacer()
+                                    quickAIControl
+                                }.padding(.horizontal, 6).padding(.bottom, 4)
+                                ReaderReadingTransport(canPreviousChapter: session.chapterIndex > 0,
+                                    canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
+                                    onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
+                                    onTranslatePage: { present(.pageTranslation) }, translationPreparing: reading.loading || reading.running)
+                                ReaderBottomBar(
+                                    paper: paper, mode: .reading,
+                                    chapterAccessibilityValue: progressDescription,
+                                    listeningAccessibilityHint: speech.playing ? L("正在朗读，打开听书控制") : speech.paused ? L("听书已暂停，打开后可继续") : L("打开听书控制，点击播放后才开始"),
+                                    onContents: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.contents"); present(.contents) },
+                                    onRead: { VideoAcceptanceFixture.traceReaderNavigation("reading-bar.read"); autoPage.pause(.interaction); speech.pause(); progressVisible = false; chrome = .asleep },
+                                    onListen: { present(.listening) },
+                                    onAppearance: { present(.appearance) },
+                                    onTypography: { present(.preferences) },
+                                    onInteraction: { autoPage.pause(.interaction); clockID = UUID() },
+                                    onFocusChange: { bottomBarFocused = $0; clockID = UUID() },
+                                    controlsVisible: showingBottom
+                                )
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 12).padding(.bottom, compact ? 4 : 6)
+                    .background {
+                        // Paper fades in before the floating controls so source
+                        // ink never competes through the spaces between pills.
+                        LinearGradient(stops: [.init(color: paper.opacity(0), location: 0),
+                                               .init(color: paper, location: 0.35),
+                                               .init(color: paper, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .padding(.top, -8).ignoresSafeArea(edges: .bottom)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                    .background { chromeTapTarget }
+                    .modifier(ReaderChromeVisibility(isVisible: showingBottom || session.selection != nil)).allowsHitTesting(showingBottom || session.selection != nil).disabled(!showingBottom && session.selection == nil)
+                    if !showingBottom && session.selection == nil { quietReadingControl }
+                }
+            }
+        }
+    }
+
+    private var chromeTapTarget: some View {
+        // Gaps inside a visible toolbar must not turn the page underneath it.
+        Color.clear.contentShape(Rectangle())
+            .onTapGesture { clockID = UUID() }
+            .accessibilityHidden(true)
+    }
+
     @ViewBuilder private func bookSurface(pageInsets: UIEdgeInsets) -> some View {
         if session.book.kind == .pdf && (session.state.preferences.viewMode == .source || needsPDFSourceFallback) {
             PDFReadingView(session: session, pageInsets: pageInsets, selectionDismissalID: selectionDismissalID, onSelection: { quote in
@@ -323,13 +320,13 @@ struct ReaderScreen: View {
                 onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
         }
     }
-    @ViewBuilder private func floatingProgress(showingBottom: Bool) -> some View {
-        if panel == nil && session.selection == nil && !hasNativeTextSelection && (progressVisible || showingBottom || session.state.preferences.alwaysShowReadingProgress) {
+    @ViewBuilder private var floatingProgress: some View {
+        if panel == nil && session.selection == nil && !hasNativeTextSelection && (progressVisible || session.state.preferences.alwaysShowReadingProgress) {
             Text(progressCaption).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(paper.opacity(0.96), in: Capsule())
                 .padding(.trailing, 18)
-                .padding(.bottom, showingBottom ? (chromeMetrics?.bottom ?? 180) + 8 : 8)
+                .padding(.bottom, 8)
                 .allowsHitTesting(false).accessibilityLabel(progressDescription)
                 .accessibilityIdentifier("reader-progress-caption")
         }
@@ -650,20 +647,6 @@ struct ReaderScreen: View {
         session.go(to: index, anchor: ReadingAnchor(chapterID: highlight.location.chapterID, passageID: highlight.location.passageID, characterOffset: offset))
         speechNavigationID = session.navigationID
     }
-    private func recordChrome(_ values: [ReaderChromeMeasurement], for layout: ReaderChromeLayout) {
-        if let previous = chromeMetrics?.layout, previous != layout { autoPage.pause(.layout) }
-        let current = values.filter { $0.layout == layout }
-        guard let top = current.last(where: { $0.region == .top })?.height, top > 0,
-              let bottom = current.last(where: { $0.region == .bottom })?.height, bottom > 0 else { return }
-        let previous = chromeMetrics?.layout == layout ? chromeMetrics : nil
-        // Retain space only inside the same width/height/type/book context.
-        // A true resize or OS text change must release the previous tall dock.
-        let updated = ReaderChromeMetrics(layout: layout, top: max(previous?.top ?? 0, top),
-                                          bottom: max(previous?.bottom ?? 0, bottom))
-        if chromeMetrics?.layout != layout || abs((chromeMetrics?.top ?? 0) - updated.top) > 0.5 || abs((chromeMetrics?.bottom ?? 0) - updated.bottom) > 0.5 {
-            chromeMetrics = updated
-        }
-    }
     @ViewBuilder private var quietReadingControl: some View {
         HStack(spacing: 8) {
         if reading.loading || reading.refreshing || reading.running {
@@ -824,7 +807,7 @@ struct ReaderScreen: View {
     }
     private func sleepChrome() {
         guard chrome != .asleep, !bottomBarFocused, focusedControl == nil, panel == nil, session.selection == nil, !hasNativeTextSelection, !UIAccessibility.isVoiceOverRunning else { return }
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { chrome = .asleep }
+        chrome = .asleep
     }
     private var speechArtworkKey: String {
         "\(InterfaceLanguage.current().rawValue):\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? "device"):\(session.state.preferences.theme):\(session.state.preferences.fontStyle.rawValue):\(session.state.preferences.latinFont.rawValue):\(systemColorScheme == .dark):\(returningToLibrary)"
@@ -847,10 +830,13 @@ struct ReaderScreen: View {
     }
     private func revealProgress() { progressVisible = true; progressPulse = UUID() }
     private func readingDidScroll() { guard !returningToLibrary else { return }; reading.suspendForUserNavigation(); readingNavigationID = UUID(); revealProgress(); autoPage.pause(.interaction); session.recordReadingInteraction(); speech.userNavigated(); hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); sleepChrome() }
-    private func wake(_: ReaderChrome) { session.recordReadingInteraction(); withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { chrome = chrome == .tools ? .asleep : .tools } }
+    private func wake(_: ReaderChrome) {
+        session.recordReadingInteraction()
+        chrome = chrome == .tools ? .asleep : .tools
+    }
     private func revealTools() {
         autoPage.pause(.interaction)
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { chrome = .tools }
+        chrome = .tools
         clockID = UUID()
     }
     private func present(_ value: ReaderPanel) {

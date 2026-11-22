@@ -324,6 +324,61 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertFalse(progress.label.contains("屏"), progress.label)
 
     }
+
+    func testPagedTextStaysStillWhenReadingToolsOpenAndClose() throws {
+        open(extra: ["--get341-unique-source", "--get417-unique-reader"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: false, vertical: false)
+        let firstPage = try settledBody()
+        reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
+        XCTAssertNotEqual(try settledBody(), firstPage, "Start the comparison after a real page turn")
+        try verifyReadingToolsPreservePage()
+    }
+
+    func testPDFStaysStillWhenReadingToolsOpenAndClose() throws {
+        open(title: "GET317 合成验收 · PDF")
+        try verifyReadingToolsPreservePage()
+    }
+
+    func testScrollingTextStaysStillWhenReadingToolsOpenAndClose() throws {
+        open(extra: ["--get341-unique-source", "--get417-unique-reader"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: false, vertical: true)
+        let firstScreen = try settledBody()
+        reader.swipeUp()
+        XCTAssertNotEqual(try settledBody(), firstScreen, "Start the comparison after scrolling the text")
+        try verifyReadingToolsPreservePage()
+    }
+
+    private func verifyReadingToolsPreservePage() throws {
+        let before = try settledBody()
+        let frame = reader.frame
+        let center = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let contents = app.buttons["reader-contents"]
+
+        for closeWithButton in [false, true] {
+            center.tap()
+            require(contents)
+            XCTAssertTrue(contents.isHittable)
+            XCTAssertEqual(reader.frame, frame, "The visible tools must not resize the native reader")
+            XCTAssertEqual(try settledBody(), before, "Opening the toolbar must preserve the rendered reading position")
+
+            reader.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 6, dy: 12)).tap()
+            app.staticTexts["reader-progress-caption"].tap()
+            XCTAssertTrue(contents.isHittable, "A tap inside the toolbar must stay in the toolbar")
+            XCTAssertEqual(try settledBody(), before)
+
+            if closeWithButton { app.buttons["reader-read"].tap() }
+            else { center.tap() }
+            XCTAssertTrue(contents.waitForNonExistence(timeout: 3))
+            XCTAssertEqual(reader.frame, frame)
+            XCTAssertEqual(try settledBody(), before, "Closing the toolbar must reveal the same page")
+        }
+
+        center.tap(); require(contents); contents.tap()
+        let close = app.buttons["reader-contents-close"]; require(close); close.tap()
+        require(contents)
+        XCTAssertEqual(try settledBody(), before, "Visiting the contents without selecting an entry must preserve the page")
+    }
+
     func testExpandedQuoteKeepsComposerVisibleAndRemovalShowsTheCapturedParagraph() {
         open(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         select(); app.buttons["reader-ai"].tap(); require(app.navigationBars["旁注"])
