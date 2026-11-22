@@ -373,9 +373,14 @@ final class ImmersiveReaderUITests: XCTestCase {
             XCTAssertEqual(try settledBody(), before, "Closing the toolbar must reveal the same page")
         }
 
-        center.tap(); require(contents); contents.tap()
+        let caption = app.staticTexts["reader-progress-caption"]
+        center.tap(); require(contents)
+        let readingProgress = caption.label
+        contents.tap()
         let close = app.buttons["reader-contents-close"]; require(close); close.tap()
         require(contents)
+        XCTAssertEqual(caption.label, readingProgress)
+        XCTAssertEqual(reader.frame, frame)
         XCTAssertEqual(try settledBody(), before, "Visiting the contents without selecting an entry must preserve the page")
     }
 
