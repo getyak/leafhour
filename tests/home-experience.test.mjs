@@ -19,6 +19,7 @@ test('all public locales offer keyboard-native demo controls and honest iOS acce
   assert.doesNotMatch(html,/https:\/\/testflight\.apple\.com/);
   assert.match(html,/class="phone-demo showcase-phone" aria-hidden="true" inert/);
   assert.match(html,/data-demo-panel="ask" hidden/);
+  assert.match(html,/data-demo-jump="ask" hidden/);
  }
 });
 

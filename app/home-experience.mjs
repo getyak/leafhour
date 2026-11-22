@@ -65,10 +65,14 @@ export function mountDemoPlayback(stage,win){
   select('read');
   stage.querySelector('[data-demo-mode="read"]').focus({preventScroll:true});
  });
- for(const link of root?.querySelectorAll('[data-demo-jump]')??[])listen(link,'click',()=>{
-  select(link.dataset.demoJump);
-  win.requestAnimationFrame(()=>stage.querySelector('[data-demo-mode="ask"]').focus({preventScroll:true}));
- });
+ for(const link of root?.querySelectorAll('[data-demo-jump]')??[]){
+  listen(link,'click',()=>{
+   select(link.dataset.demoJump);
+   win.requestAnimationFrame(()=>stage.querySelector('[data-demo-mode="ask"]').focus({preventScroll:true}));
+  });
+  link.hidden=false;
+  cleanups.push(()=>{link.hidden=true;});
+ }
  listen(button,'click',()=>{playing=!playing;update();});
  listen(stage,'focusin',event=>{if(event.target!==button&&playing){playing=false;update();}});
  listen(doc,'visibilitychange',update);listen(media,'change',()=>{if(media.matches){playing=false;playback.select(stage.dataset.mode);}update();});

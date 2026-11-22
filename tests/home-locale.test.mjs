@@ -75,9 +75,9 @@ test('the language switcher appears on the home page with the current language m
     assert.equal(switchers.length,1,'language choices have one place in the compact menu');
     for(const [whole,inner]of switchers){
       assert.match(whole,/aria-label="/);
-      for(const row of homeLocales)assert.match(inner,new RegExp('href="'+(row.code==='en'?'/en':row.route).replace(/\//g,'\\/')+'" lang="'+row.htmlLang+'"'));
+      for(const row of homeLocales)assert.match(inner,new RegExp('href="'+row.route.replace(/\//g,'\\/')+'" lang="'+row.htmlLang+'"'));
       assert.equal((inner.match(/aria-current="true"/g)||[]).length,1);
-      assert.match(inner,new RegExp('aria-current="true" href="'+(locale.code==='en'?'/en':locale.route).replace(/\//g,'\\/')+'"'));
+      assert.match(inner,new RegExp('aria-current="true" href="'+locale.route.replace(/\//g,'\\/')+'"'));
     }
   }
 });
@@ -193,7 +193,7 @@ test('home footer keeps reader policies and real project destinations localized 
   assert.ok(footer,code+' footer exists on first paint');
   const [reader,help,appearance,...policies]=copy[code],prefix=code==='en'?'/en':route;
   const links=[...footer.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match=>match[1]);
-  const required=[prefix,...['privacy','terms','refunds'].map(page=>prefix+'/'+page),'#platforms','#questions',prefix+'/mcp',prefix+'/beta#ios','mailto:support@leafhour.com','https://cubxxw.com/'];
+  const required=[route,...['privacy','terms','refunds'].map(page=>prefix+'/'+page),'#platforms','#questions',prefix+'/mcp',prefix+'/beta#ios','mailto:support@leafhour.com','https://cubxxw.com/'];
   for(const href of required)assert.ok(links.includes(href),code+' loses real footer destination '+href);
   for(const href of links.filter(href=>href.startsWith('/read?')||href.startsWith('/library?')))assert.equal(new URL(href.replaceAll('&amp;','&'),'https://leafhour.com').searchParams.get('ui'),code);
   assert.match(footer,/© 2026 Leafhour/);

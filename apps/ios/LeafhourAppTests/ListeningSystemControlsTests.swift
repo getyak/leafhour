@@ -3,6 +3,15 @@ import MediaPlayer
 @testable import Leafhour
 
 @MainActor final class ListeningSystemControlsTests: XCTestCase {
+    func testForegroundReconciliationReachesPublisherWithoutClaimingMediaOwnership() {
+        let sink = SystemControlMetadataProbe(), activities = SystemActivityProbe()
+        let center = ReaderNowPlayingCenter(sink: sink, commands: SystemControlCommandsProbe(), activities: activities)
+        center.reconcileActivities()
+        XCTAssertEqual(activities.reconciliations, 1)
+        XCTAssertNil(activities.sessionID)
+        XCTAssertNil(sink.nowPlayingInfo)
+    }
+
     func testIntentCommandsRejectForeignTokensAndLateUnbindCannotRemoveReplacement() {
         let router = ListeningPlaybackCommandCenter()
         var calls: [String] = []
@@ -106,15 +115,18 @@ import MediaPlayer
     var continuation: CheckedContinuation<Void, Never>?
     func publish(sessionID: String, state: ListeningActivityAttributes.ContentState) { self.sessionID = sessionID }
     func end(sessionID: String) { self.sessionID = nil; queued?() }
+    func reconcile() {}
     func flush() async { await withCheckedContinuation { continuation = $0 } }
     func complete() { continuation?.resume(); continuation = nil }
 }
 
 @MainActor private final class SystemActivityProbe: ReaderListeningActivityPublishing {
+    var reconciliations = 0
     var sessionID: String?
     var state: ListeningActivityAttributes.ContentState?
     func publish(sessionID: String, state: ListeningActivityAttributes.ContentState) { self.sessionID = sessionID; self.state = state }
     func end(sessionID: String) { if self.sessionID == sessionID { self.sessionID = nil; state = nil } }
+    func reconcile() { reconciliations += 1 }
     func flush() async {}
 }
 

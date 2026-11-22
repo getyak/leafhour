@@ -208,15 +208,18 @@ const prettyValue=(key,value)=>['letterSpacing','wordSpacing'].includes(key)?val
 function applyAppearance(){
   const night=['night','dusk'].includes(state.theme)||(state.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
   document.documentElement.dataset.theme=state.theme==='dusk'?'night':state.theme==='system'?(night?'night':'paper'):state.theme;document.documentElement.dataset.paper=state.theme;
-  const page=$('book-page');page.dataset.fontFamily=state.fontFamily;page.style.setProperty('--size',state.font+'px');page.style.setProperty('--book',fonts[state.fontFamily]);page.style.setProperty('--english',state.fontFamily==='sans'?'var(--interface)':'var(--font-latin)');
+  const page=$('book-page'),fontSize=state.font+'px',fontFamily=fonts[state.fontFamily];
+  page.dataset.fontFamily=state.fontFamily;page.style.setProperty('--size',fontSize);page.style.setProperty('--book',fontFamily);page.style.setProperty('--english',state.fontFamily==='sans'?fontFamily:'var(--font-latin)');
   for(const [key,property,unit] of [['lineHeight','--reading-line',''],['paragraphGap','--paragraph-gap','px'],['letterSpacing','--reading-tracking','em'],['wordSpacing','--word-spacing','em'],['fontWeight','--reading-weight','']])page.style.setProperty(property,state[key]+unit);
   page.style.setProperty('--reading-indent',state.indent?'2em':'0');document.body.dataset.mode=state.mode;
   $('reading-purpose').value=state.readingPurpose;$('preferred-language').value=state.preferredLanguage;
-  $('view-mode').value=state.mode;$('translation-variant').value=state.variant;$('translation-variant').disabled=state.mode==='en';$('font-size').value=state.font;$('font-size-label').value=String(state.font);
+  const variantSelect=$('translation-variant');
+  $('view-mode').value=state.mode;variantSelect.value=state.variant;variantSelect.disabled=state.mode==='en';$('font-size').value=state.font;$('font-size-label').value=String(state.font);
   for(const b of document.querySelectorAll('[data-theme-choice]')){const active=b.dataset.themeChoice===state.theme;b.setAttribute('aria-pressed',String(active));if(active)label($('theme-label'),b.getAttribute('data-ui-aria-label'));}
   for(const b of document.querySelectorAll('[data-font-family]'))b.setAttribute('aria-pressed',String(b.dataset.fontFamily===state.fontFamily));
   for(const [key] of typographyFields){$('setting-'+key).value=prettyValue(key,state[key]);$('range-'+key).value=state[key];}
-  const preview=$('typography-preview');preview.style.fontFamily=fonts[state.fontFamily];preview.style.fontSize=state.font+'px';preview.style.fontWeight=state.fontWeight;preview.style.lineHeight=state.lineHeight;
+  const preview=$('typography-preview').style;
+  preview.fontFamily=fontFamily;preview.fontSize=fontSize;preview.fontWeight=state.fontWeight;preview.lineHeight=state.lineHeight;
   $('first-line-indent').checked=state.indent;
   applyParallelAppearance(document,state);
   pagination.update(state);settingsUI.update(state);settingsUI.sync();
@@ -224,7 +227,7 @@ function applyAppearance(){
 let fontLayoutSequence=0;
 for(const event of ['pointerdown','wheel','touchstart','keydown','reader:jump','reader:chapter','reader:page','reader:session-changed'])listen(document,event,()=>{fontLayoutSequence++;},{capture:true,passive:true});
 function adjustAppearance(patch){
-  const a=anchor();Object.assign(state,normalizeAppearance({...state,...patch}));dispatchReaderEvent('reader:jump');applyAppearance();restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();persist();dispatchReaderEvent('reader:layout');
+  const a=anchor();Object.assign(state,normalizeAppearance({...state,...patch}));dispatchReaderEvent('reader:jump',{reason:'appearance'});applyAppearance();restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();persist();dispatchReaderEvent('reader:layout');
   if(patch.fontFamily==='kai'&&document.fonts?.load){
     const sequence=++fontLayoutSequence,generation=loadGeneration,chapter=state.chapterId;
     document.fonts.load('22px "Leafhour WenKai"','永').then(()=>document.fonts.ready).then(()=>requestAnimationFrame(()=>{

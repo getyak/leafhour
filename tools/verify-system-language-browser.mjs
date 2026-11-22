@@ -103,7 +103,8 @@ try{
   await check('history root full-document and billing links never pin system',async()=>{
    await page.goto(base+'/library?settings=appearance&ui=en');await settle(page,'system','en');await choose(page,'system');await settle(page,'system','ja');
    await page.evaluate(()=>{history.pushState(null,'','/library?settings=appearance&ui=zh-Hant');dispatchEvent(new PopStateEvent('popstate'));});await settle(page,'system','zh-Hant');await page.goBack();await settle(page,'system','ja');
-   await page.goto(base+'/');await page.waitForURL('**/ja');await settle(page,'system','ja');
+   await page.goto(base+'/');assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(page.url(),base+'/');
+   await page.locator('#home-menu-trigger').click();await page.locator('#home-menu a[hreflang="ja"]').click();await page.waitForURL(base+'/ja');
    await page.goto(base+'/billing');await page.locator('#billing-back').waitFor();await settle(page,'system','ja');assert.equal(await page.locator('#billing-back').getAttribute('href'),'/library');
    await page.locator('#billing-back').click();await settle(page,'system','ja');
    await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await settle(page,'system','ja');
