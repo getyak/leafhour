@@ -174,34 +174,34 @@ test('first-paint owned home anchors carry the authored language even with denie
 });
 
 
-test('public home navigation exposes localized Agent and pricing links plus a named GitHub mark before JavaScript',async()=>{
+test('public home navigation includes the iPhone section alongside localized Agent and pricing links',async()=>{
  const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
  for(const locale of homeLocales){
   const html=homeDocument(source,locale.code),header=html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0];
   const slug=locale.code==='en'?'en':locale.route.slice(1);
   assert.ok(header.includes('href="/'+slug+'/mcp"'));
   assert.ok(header.includes('href="/'+slug+'/pricing"'));
-  assert.match(header,/<a[^>]*aria-label="GitHub"[^>]*>[\s\S]*?<svg/);
-  assert.match(header,/https:\/\/github.com\/getyak\/leafhour/);
+  assert.match(header,/href="#platforms">iPhone<\/a>/);
+  assert.doesNotMatch(header,/github\.com/);
  }
 });
 
 test('home footer keeps reader policies and real project destinations localized before JavaScript',()=>{
- const copy={en:['Reader information','Open source','Appearance','Privacy','Terms','Refunds'],'zh-Hans':['阅读保障','开放项目','页面外观','隐私说明','服务条款','退款政策'],'zh-Hant':['閱讀保障','開放專案','頁面外觀','隱私說明','服務條款','退款政策'],ja:['ご利用について','オープンソース','外観','プライバシー','利用規約','返金ポリシー']};
+ const copy={en:['Reader information','Help','Appearance','Privacy','Terms','Refunds'],'zh-Hans':['阅读保障','使用帮助','页面外观','隐私说明','服务条款','退款政策'],'zh-Hant':['閱讀保障','使用說明','頁面外觀','隱私說明','服務條款','退款政策'],ja:['ご利用について','ヘルプ','外観','プライバシー','利用規約','返金ポリシー']};
  for(const {code,route}of homeLocales){
   const html=homeDocument(source,code),footer=html.match(/<footer class="site-footer home-footer">[\s\S]*?<\/footer>/)?.[0];
   assert.ok(footer,code+' footer exists on first paint');
-  const [reader,open,appearance,...policies]=copy[code],prefix=code==='en'?'/en':route;
+  const [reader,help,appearance,...policies]=copy[code],prefix=code==='en'?'/en':route;
   const links=[...footer.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match=>match[1]);
-  const required=[route,...['privacy','terms','refunds'].map(page=>prefix+'/'+page),'https://github.com/getyak/leafhour','https://github.com/getyak/leafhour#readme','https://github.com/getyak/leafhour/issues',prefix+'/beta#ios','mailto:support@leafhour.com','https://github.com/getyak/leafhour/blob/main/LICENSE','https://cubxxw.com/'];
+  const required=[route,...['privacy','terms','refunds'].map(page=>prefix+'/'+page),'#platforms','#questions',prefix+'/mcp',prefix+'/beta#ios','mailto:support@leafhour.com','https://cubxxw.com/'];
   for(const href of required)assert.ok(links.includes(href),code+' loses real footer destination '+href);
   for(const href of links.filter(href=>href.startsWith('/read?')||href.startsWith('/library?')))assert.equal(new URL(href.replaceAll('&amp;','&'),'https://leafhour.com').searchParams.get('ui'),code);
   assert.match(footer,/© 2026 Leafhour/);
   assert.doesNotMatch(footer,/apps\.apple\.com|testflight\.apple\.com/);
   for(const [index,kind]of ['privacy','terms','refunds'].entries())assert.ok(footer.includes('href="'+prefix+'/'+kind+'">'+policies[index]+'</a>'));
-  for(const label of [reader,open])assert.ok(footer.includes('<nav aria-label="'+label+'">'));
+  for(const label of [reader,help])assert.ok(footer.includes('<nav aria-label="'+label+'">'));
   assert.ok(footer.includes('<span>'+appearance+'</span>'));
   assert.equal((footer.match(/id="site-theme"/g)||[]).length,1);
-  assert.doesNotMatch(footer,/MCP|\/mcp|\/pricing|home-commerce-links/);
+  assert.doesNotMatch(footer,/github\.com|\/pricing|home-commerce-links/);
  }
 });

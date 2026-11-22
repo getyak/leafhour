@@ -23,9 +23,10 @@ function showcase(locale){
   mode==='ask'?(phone?conversation(locale,{phone}):'<div class="showcase-ask-layout">'+example(locale,{originalOnly:true})+conversation(locale)+'</div>'):
   example(locale,{originalOnly:mode==='read',compact:phone,interactive:!phone}))+'</div>').join('');
  return '<div class="web-reader-demo" data-mode="read"><div class="demo-chrome"><span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>leafhour.com</span><span class="demo-platform">Web</span></div>'+
-  '<div class="demo-capture-toolbar"><span class="demo-brand">Leafhour</span><div class="demo-mode-controls" role="group" aria-label="'+escape(labels.demo)+'">'+modes.map((mode,index)=>'<button type="button" data-demo-mode="'+mode+'" aria-pressed="'+(index===0)+'" aria-controls="demo-'+mode+' demo-phone-'+mode+'"><span class="demo-mode-number" aria-hidden="true">0'+(index+1)+'</span>'+escape(labels[['read','compare','ask'][index]])+'</button>').join('')+'</div></div><div class="demo-panels demo-real-captures">'+panels(false)+'</div></div>'+
-  '<div class="phone-demo showcase-phone" aria-label="'+escape(labels.phone)+'"><div class="showcase-phone-status" aria-hidden="true"><span>9:41</span><i></i><span>▰</span></div><div class="showcase-phone-nav" aria-hidden="true"><span>‹</span><span>Leafhour</span><span>···</span></div><div class="showcase-phone-panels">'+panels(true)+'</div><span class="phone-home" aria-hidden="true"></span></div>'+
-  '<button type="button" class="demo-playback" data-demo-playback data-pause-label="'+escape(labels.pause)+'" data-resume-label="'+escape(labels.resume)+'" aria-label="'+escape(labels.pause)+'" hidden><span data-demo-playback-icon aria-hidden="true">Ⅱ</span></button>';
+  '<div class="demo-capture-toolbar"><span class="demo-brand">Leafhour</span><div class="demo-mode-controls" role="group" aria-label="'+escape(labels.demo)+'" hidden>'+modes.map((mode,index)=>'<button type="button" data-demo-mode="'+mode+'" aria-pressed="'+(index===0)+'" aria-controls="demo-'+mode+'">'+escape(labels[['read','compare','ask'][index]])+'</button>').join('')+'</div>'+
+  '<button type="button" class="demo-playback" data-demo-playback data-pause-label="'+escape(labels.pause)+'" data-resume-label="'+escape(labels.resume)+'" aria-label="'+escape(labels.resume)+'" title="'+escape(labels.resume)+'" hidden><span data-demo-playback-icon aria-hidden="true">▶</span></button></div>'+
+  '<div class="demo-panels demo-real-captures">'+panels(false)+'</div></div>'+
+  '<div class="phone-demo showcase-phone" aria-hidden="true" inert><div class="showcase-phone-status"><span>9:41</span><i></i><span>▰</span></div><div class="showcase-phone-nav"><span>‹</span><span>Leafhour</span><span>···</span></div><div class="showcase-phone-panels">'+panels(true)+'</div><span class="phone-home"></span></div>';
 }
 
 function example(locale,{originalOnly=false,compact=false,interactive=true}={}){
@@ -50,7 +51,7 @@ export function homeReadingExamples(html,locale){
    const decorative=figureStart>=0&&figureEnd>offset&&/aria-hidden="true"/.test(images.slice(figureStart,images.indexOf('>',figureStart)));
    return example(locale,{originalOnly:kind==='web-reader',compact:kind.startsWith('ios-'),interactive:!decorative});
  })
-   .replace(/(<div class="stage-caption">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(labels.web)+'</span><span>'+escape(labels.phone)+'</span>'+after);
+   .replace(/(<div class="stage-caption">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(labels.web)+'</span><span class="stage-caption-phone">'+escape(labels.phone)+'</span>'+after);
  if(locale==='en'){
    const books=[['gutenberg-tao-te-ching-zh','tao-te-ching-zh','Tao Te Ching','Laozi (traditional attribution)'],['gutenberg-analects-zh','analects-zh','The Analects','Confucius and disciples'],['gutenberg-zhuangzi-zh','zhuangzi-zh','Zhuangzi','Zhuang Zhou and his school (traditional attribution)']];
    const cards=books.map(([id,cover,title,author])=>'<a class="book-card public-sample-book" href="/read?book='+id+'"><div class="book-art '+cover+'"><img src="/book-covers/'+cover+'-320.webp" alt="" width="160" height="240" loading="lazy" decoding="async"></div><h3 lang="en">'+title+'</h3><p>'+author+'</p><span class="book-audio-note">Chinese original</span></a>').join('');

@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-import {readingGuideRoutes} from '../server/reading-guides.mjs';
+import {readingGuideRoutes} from '../server/reading-guide-routes.mjs';
 import {assertDeploymentNotRejected} from './production-status.mjs';
 const base=process.env.READER_URL||'https://leafhour.com',expected=process.env.EXPECTED_SOURCE_COMMIT;
 const deadline=Date.now()+Number(process.env.RELEASE_WAIT_SECONDS||600)*1000;

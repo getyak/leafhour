@@ -1,25 +1,20 @@
 import {HtmlRenderer, Parser} from 'commonmark';
 import {readingGuideCopy} from './reading-guide-copy.mjs';
+import {readingGuideHref as href, readingGuideLocales as locales, readingGuideRoutes} from './reading-guide-routes.mjs';
+
+export {readingGuideRoutes};
 
 const site = 'https://leafhour.com';
-const locales = [
-  {lang: 'en', prefix: '', label: 'English'},
-  {lang: 'zh-Hans', prefix: '/zh-hans', label: '简体中文'},
-];
 const parser = new Parser();
 const renderer = new HtmlRenderer({safe: true});
 const escape = value => value.replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
-const href = (slug, prefix) => prefix + '/guides/' + slug;
 const alternates = slug => [
   ...locales.map(({lang, prefix}) => [lang, site + href(slug, prefix)]),
   ['x-default', site + href(slug, '')],
 ];
 
-export const readingGuideRoutes = Object.keys(readingGuideCopy).flatMap(slug =>
-  locales.map(locale => ({...locale, slug, pathname: href(slug, locale.prefix)})),
-);
 const guideByPath = new Map(readingGuideRoutes.map(guide => [guide.pathname, guide]));
 
 function guideList({lang, prefix}, omit) {
