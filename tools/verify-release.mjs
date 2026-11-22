@@ -2,7 +2,7 @@ import {readFile,readdir,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {releaseFiles} from './release-policy.mjs';
-import {readingGuideRoutes} from '../server/reading-guides.mjs';
+import {readingGuideRoutes} from '../server/reading-guide-routes.mjs';
 
 const root=process.cwd(),app=path.join(root,'app'),dist=path.join(root,'dist');
 async function list(dir,prefix=''){

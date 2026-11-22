@@ -15,8 +15,11 @@ test('all public locales offer keyboard-native demo controls and honest iOS acce
   assert.match(html,/id="product-stage"/);
   assert.equal([...html.matchAll(/data-demo-mode="(?:read|translate|ask)"/g)].length,3);
   assert.ok(html.includes('href="/'+({en:'en','zh-Hans':'zh-hans','zh-Hant':'zh-hant',ja:'ja'}[locale])+'/beta#ios"'));
-  assert.doesNotMatch(html,/https:\/\/(?:apps\.apple\.com|testflight\.apple\.com)/);
+  assert.match(html,/href="https:\/\/apps\.apple\.com\/us\/app\/leafhour\/id6828101923"/);
+  assert.doesNotMatch(html,/https:\/\/testflight\.apple\.com/);
+  assert.match(html,/class="phone-demo showcase-phone" aria-hidden="true" inert/);
   assert.match(html,/data-demo-panel="ask" hidden/);
+  assert.match(html,/data-demo-jump="ask" hidden/);
  }
 });
 

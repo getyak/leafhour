@@ -23,6 +23,14 @@ test('excerpt actions preserve the exact source passage and decorative examples 
  for(const locale of ['en','ja','zh-Hans','zh-Hant']){
   const entry=sampleForLocale(locale),url=new URL(sampleSourceUrl(entry),'http://localhost');
   assert.equal(url.searchParams.get('passage'),sampleSource(entry).passageId);
+  const html=homeDocument(source,locale);
+  const sample=html.match(/<section class="story-reading" id="how">([\s\S]*?)<\/section>/)[1];
+  const citations=[...sample.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
+  assert.equal(citations.length,1);
+  const citation=new URL(citations[0][1].replaceAll('&amp;','&'),'http://localhost');
+  assert.equal(citation.searchParams.get('book'),sampleSource(entry).bookId);
+  assert.equal(citation.searchParams.get('passage'),sampleSource(entry).passageId);
+  assert.equal(citation.searchParams.get('ui'),locale);
  }
  const html=homeDocument(source,'en'),figure=html.match(/<figure class="platform-illustration" aria-hidden="true">([\s\S]*?)<\/figure>/)?.[1];
  assert.ok(figure);assert.doesNotMatch(figure,/<a\b|<button\b/);

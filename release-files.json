@@ -894,6 +894,7 @@
   "server/reading-agent-search.mjs",
   "server/reading-agent-tools.mjs",
   "server/reading-guide-copy.mjs",
+  "server/reading-guide-routes.mjs",
   "server/reading-guide.mjs",
   "server/reading-guides.mjs",
   "server/reading-view.mjs",
