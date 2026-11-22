@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import LeafhourCore
 import AVFoundation
 import Observation
@@ -267,17 +268,18 @@ struct ChatConversationView: View {
     @State private var selectedMessages = Set<String>()
     @State private var shareSelection: ChatShareSelection?
     @State private var messageNotice: String?
-    @FocusState private var focused: Bool
+    @State private var focused = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     private var shortHeight: Bool { verticalSizeClass == .compact }
-    private var composerLines: ClosedRange<Int> {
-        guard shortHeight else { return 1...6 }
-        return 1...(focused || sourceExpanded || referenceExpanded ? 1 : 3)
+    private var composerPrompt: String { isLibraryConversation ? L("和松鼠聊聊…") : L("写下此刻的问题") }
+    private var composerLineLimit: Int {
+        guard shortHeight else { return 6 }
+        return focused || sourceExpanded || referenceExpanded ? 1 : 3
     }
     private var canAsk: Bool {
-        !localOnly && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !localOnly && !sendingVoice && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     var body: some View {
         let _ = interfaceLocale
@@ -381,6 +383,7 @@ struct ChatConversationView: View {
                 if speech.needsCaptureRecovery { Task { await captureVoice(sendAfter: false) } }
             }
             .onDisappear {
+                focused = false
                 onComposerFocusChange?(false)
                 if speech.isActive { tools.question = speech.cancel() }
             }
@@ -469,6 +472,7 @@ struct ChatConversationView: View {
         !composerAwake && !focused && !tools.turns.isEmpty && tools.question.isEmpty && tools.pendingVoice == nil && tools.pendingMessageReference == nil && !speech.isActive && speech.error == nil && (tools.retry == nil || tools.generating || (tools.loading && tools.turns.last?.status == "running")) && tools.error == nil && tools.draftError == nil && !sendingVoice
     }
     private func submit() async {
+        guard canAsk else { return }
         scrollPosition.resumeFollowing()
         focused = false; composerAwake = false
         await send()
@@ -794,11 +798,21 @@ struct ChatConversationView: View {
                     } else if shortHeight && showsLatest {
                         latestButton(compact: true)
                     }
-                    TextField(isLibraryConversation ? L("和松鼠聊聊…") : L("写下此刻的问题"), text: $tools.question, axis: .vertical)
-                        .lineLimit(composerLines).focused($focused).padding(.vertical, shortHeight ? 0 : 12)
-                        .disabled(sendingVoice)
+                    ChatComposerInput(
+                        text: $tools.question, focused: $focused,
+                        prompt: composerPrompt,
+                        lineLimit: composerLineLimit
+                    ) { Task { await submit() } }
                         .accessibilityAction(named: Text(L("收起键盘"))) { focused = false }
-                        .accessibilityIdentifier("reader-question").layoutPriority(1)
+                        .overlay(alignment: .topLeading) {
+                            if tools.question.isEmpty {
+                                Text(composerPrompt).font(.body).foregroundStyle(Color(uiColor: .placeholderText))
+                                    .allowsHitTesting(false).accessibilityHidden(true)
+                            }
+                        }
+                        .padding(.vertical, shortHeight ? 0 : 12)
+                        .disabled(sendingVoice)
+                        .layoutPriority(1)
                     Button { Task { if tools.generating { await tools.cancelConversation(cloud: cloud) } else { await submit() } } } label: {
                         Group { if sendingVoice { ProgressView() } else { Image(systemName: tools.generating ? "stop.fill" : "arrow.up").font(.system(size: tools.generating ? 14 : 17, weight: .semibold)) } }
                             .frame(width: 44, height: 44)
@@ -827,6 +841,96 @@ struct ChatConversationView: View {
             else if sendAfter { await tools.retainUnrecognizedVoice() }
         } catch is CancellationError { }
         catch { speech.error = error.localizedDescription }
+    }
+}
+
+private struct ChatComposerInput: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var focused: Bool
+    let prompt: String
+    let lineLimit: Int
+    let onSubmit: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> InputView {
+        let input = InputView()
+        input.delegate = context.coordinator
+        input.backgroundColor = .clear
+        input.textColor = .label
+        input.textContainerInset = .zero
+        input.textContainer.lineFragmentPadding = 0
+        input.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        input.returnKeyType = .send
+        input.accessibilityIdentifier = "reader-question"
+        return input
+    }
+
+    func updateUIView(_ input: InputView, context: Context) {
+        context.coordinator.editor = self
+        input.onSubmit = onSubmit
+        input.accessibilityLabel = prompt
+        input.isEditable = context.environment.isEnabled
+        if input.font != font { input.font = font }
+        if input.text != text, input.markedTextRange == nil { input.text = text }
+
+        if focused != input.isFirstResponder {
+            Task { @MainActor [weak input, weak coordinator = context.coordinator] in
+                guard let input, let coordinator, input.window != nil else { return }
+                if coordinator.editor.focused && input.isEditable {
+                    input.becomeFirstResponder()
+                } else {
+                    input.resignFirstResponder()
+                }
+            }
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView input: InputView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width > 0 else { return nil }
+        let fullHeight = input.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        let lineHeight = ceil(font.lineHeight)
+        return CGSize(width: width, height: min(max(fullHeight, lineHeight), lineHeight * CGFloat(lineLimit)))
+    }
+
+    private var font: UIFont {
+        let traits = UITraitCollection(preferredContentSizeCategory: ReaderTypography.category(for: dynamicTypeSize))
+        return UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+    }
+
+    final class InputView: UITextView {
+        var onSubmit: (() -> Void)?
+
+        override func insertText(_ text: String) {
+            guard text == "\n" else {
+                super.insertText(text)
+                return
+            }
+            if markedTextRange != nil {
+                unmarkText()
+            } else {
+                onSubmit?()
+            }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var editor: ChatComposerInput
+
+        init(_ editor: ChatComposerInput) { self.editor = editor }
+
+        func textViewDidBeginEditing(_ input: UITextView) {
+            if !editor.focused { editor.focused = true }
+        }
+
+        func textViewDidEndEditing(_ input: UITextView) {
+            if editor.focused { editor.focused = false }
+        }
+
+        func textViewDidChange(_ input: UITextView) {
+            if editor.text != input.text { editor.text = input.text }
+        }
     }
 }
 
