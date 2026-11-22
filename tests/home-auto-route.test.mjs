@@ -8,7 +8,7 @@ import ja from '../app/ui-catalogs/ja.mjs';
 import {portalDocument} from '../server/portal-document.mjs';
 const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
 const links=html=>[...html.matchAll(/<a\b[^>]*\bhref="([^"\n]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')).filter(href=>/^\/(?:library|read)(?:[?#]|$)/.test(href));
-test('the root is automatic while the English homepage remains an explicit destination',()=>{
+test('the English URL remains compatible with explicit locale navigation',()=>{
  assert.deepEqual(classifyUiRoute('/'),{kind:'canonical',code:null});
  assert.deepEqual(classifyUiRoute('/en'),{kind:'home',code:'en'});
  assert.equal(uiAuthoredPath('/','en'),'/en');
@@ -24,5 +24,5 @@ test('automatic first-paint links defer language to the next canonical page; exp
  assert.ok(links(automatic).length>=3);assert.ok(links(explicit).length>=3);
  for(const href of links(automatic))assert.equal(new URL(href,'https://leafhour.test').searchParams.has('ui'),false,href);
  for(const href of links(explicit))assert.equal(new URL(href,'https://leafhour.test').searchParams.get('ui'),'en',href);
- assert.match(automatic,/<html lang="en">/);assert.match(explicit,/href="\/en" lang="en"/);
+ assert.match(automatic,/<html lang="en">/);assert.match(explicit,/href="\/" lang="en"/);
 });

@@ -1,8 +1,9 @@
 // Public marketing delivery must not boot the private-library application.
 // The source template remains shared; /library retains its original assets.
-export function publicHomeDocument(source){
+export function publicHomeDocument(source,{automatic=false}={}){
  if(!source.includes('id="product-stage"'))return source;
- const keep=new Set(['/home-entry-bootstrap.mjs','/home-sample.mjs','/home-experience.mjs']);
+ const keep=new Set(['/home-sample.mjs','/home-experience.mjs']);
+ if(automatic)keep.add('/home-entry-bootstrap.mjs');
  return source
   .replace(/<div id="library-view" hidden>[\s\S]*?<\/main>/,'</main>')
   .replace(/<dialog\b[^>]*\bid="(?:auth|upload)-dialog"[\s\S]*?<\/dialog>/g,'')

@@ -11,6 +11,7 @@ const personalExportItems=(...args)=>archiveTools.personalExportItems(...args);
 const selectedRecordExport=(...args)=>archiveTools.selectedRecordExport(...args);
 const exportLibraryInParts=async(...args)=>{const [module]=await Promise.all([import('./library-export.mjs'),loadArchive()]);return module.exportLibraryInParts(...args);};
 const readExportResource=async(...args)=>(await import('./library-export.mjs')).readExportResource(...args);
+const readLibraryExportSelection=async(...args)=>(await import('./library-export.mjs')).readLibraryExportSelection(...args);
 import {mountChoiceControl} from './choice-control.mjs';
 import {settingGroup,switchRow,mountDropzone,mountConfirm} from './settings-controls.mjs';
 const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
@@ -26,16 +27,23 @@ export function mountLibraryData({root,api,getSession,getOwner=()=>getSession()?
  const aria=(el,id)=>{attributes.set(el,id);el.setAttribute('aria-label',t(id));};
  root.classList.add('library-data');let generation=0,owner=getOwner(),busy=false,items=[],selected=new Set(),preview='',page=0,restoreId=null,mode='personal',pending=null,committing=false;
  const title=uiNode('h3','data.title'),intro=uiNode('p','data.settings.intro');intro.className='settings-description';
+ let backupManifest=null,recordManifest=null;
+ const loadedRecordBooks=new Set();
  const status=node('p');status.className='settings-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  // Guests see why every control is read-only and how to unlock it.
  const guestHelp=uiNode('p','data.guest');guestHelp.className='settings-description';guestHelp.id='data-guest';guestHelp.hidden=true;
- // One quiet backup group: the include-original switch, one primary action.
  const backupGroup=settingGroup({document,title:'',description:''});
  label(backupGroup.title,'data.backupTitle');
  const originalCheck=node('input');originalCheck.type='checkbox';
  const originalSwitch=switchRow({document,input:originalCheck,label:t('data.originals'),description:''});label(originalSwitch.label,'data.originals');
  const backup=uiButton('data.backup'),backupHelp=uiNode('p','data.settings.backupHelp');backupHelp.className='settings-description';
- backupGroup.body.append(originalSwitch.root,backupHelp,backup);
+ const batchControls=node('div');batchControls.className='data-export-controls';batchControls.hidden=true;
+ const batchSize=node('select'),batch=node('select');aria(batchSize,'data.batchSize');aria(batch,'data.batch');
+ for(const size of [100,50,25,10,1]){const option=label(node('option'),'data.batchSizeOption',{count:size});option.value=String(size);batchSize.append(option);}
+ const batchHelp=uiNode('p','data.batchHelp');batchHelp.className='settings-description';
+ const downloadPart=uiButton('data.downloadPart');
+ batchControls.append(batchHelp,batchSize,batch,downloadPart);
+ backupGroup.body.append(originalSwitch.root,backupHelp,backup,batchControls);
  // Restore group: a selectable dropzone stages the archive, and only the
  // explicit confirm action ever starts a restore.
  const restoreGroup=settingGroup({document,title:'',description:''});
@@ -53,13 +61,15 @@ export function mountLibraryData({root,api,getSession,getOwner=()=>getSession()?
  const modeSelect=node('select');aria(modeSelect,'data.scope');for(const value of ['personal','share']){const o=uiNode('option','data.'+value);o.value=value;modeSelect.append(o);}
  const format=node('select');aria(format,'data.format');for(const [value,labelText]of [['json','JSON'],['markdown','Markdown'],['pdf','PDF']]){const o=node('option',labelText);o.value=value;format.append(o);}
  const bookSelect=node('select');aria(bookSelect,'data.book');
+ const loadBook=uiButton('data.loadBook'),recordActions=node('div');recordActions.className='data-export-controls';recordActions.hidden=true;
  const quotes=node('input');quotes.type='checkbox';
  const quoteSwitch=switchRow({document,input:quotes,label:t('data.quotes'),description:''});label(quoteSwitch.label,'data.quotes');
  const rangeHelp=uiNode('p','data.rangeHelp');rangeHelp.className='settings-description';
  const list=node('fieldset'),legend=uiNode('legend','data.legend');list.append(legend);const rows=node('div');list.append(rows);
  const pager=node('div'),previous=uiButton('data.previous'),next=uiButton('data.next'),count=node('span');pager.className='data-pager';pager.append(previous,count,next);
  const previewButton=uiButton('data.preview'),save=uiButton('data.download'),output=node('textarea');output.readOnly=true;output.rows=10;aria(output,'data.output');save.disabled=true;
- controls.append(modeSelect,format,bookSelect,quoteSwitch.root,rangeHelp,list,pager,previewButton,output,save);controls.hidden=true;
+ recordActions.append(modeSelect,format,quoteSwitch.root,rangeHelp,list,pager,previewButton,output,save);
+ controls.append(bookSelect,loadBook,recordActions);controls.hidden=true;
  exportGroup.body.append(load,controls);
  // Technical limits, formats, merge behavior and exclusions stay out of the
  // three short groups and never promise behavior the merge service lacks.
@@ -71,14 +81,15 @@ export function mountLibraryData({root,api,getSession,getOwner=()=>getSession()?
  const technicalNotes=['data.intro','data.backupHelp','data.restoreHelp'].map(id=>{const p=uiNode('p',id);p.className='settings-description';return p;});
  advanced.append(advancedSummary,...technicalNotes,advancedLimits,advancedMerge,advancedExclusions);
  root.append(title,intro,guestHelp,backupGroup.root,restoreGroup.root,exportGroup.root,advanced,status);
- const allButtons=[backup,restore,load,previewButton,save];
+ const allButtons=[backup,downloadPart,restore,load,loadBook,previewButton,save];
  const statusMessage=createUiMessage((text,error)=>{status.textContent=text;status.classList.toggle('error',!!error);});
  const say=(id,params=null,error=false)=>{if(id)statusMessage.set(id,params,error);else{statusMessage.clear();status.textContent='';status.classList.toggle('error',false);}};
  const problem=id=>Object.assign(Error(id),{messageId:id});
- const report=error=>error.code==='PDF_GLYPH_UNAVAILABLE'?say('export.glyphError',null,true):say(['data.chooseFile','data.tooLarge','data.chooseRecords'].includes(error.messageId)?error.messageId:'data.error',null,true);
+ const report=error=>error.code==='PDF_GLYPH_UNAVAILABLE'?say('export.glyphError',null,true):say(['data.chooseFile','data.tooLarge','data.chooseRecords','data.partTooLarge','data.relatedTooMany','data.relatedMissing'].includes(error.messageId)?error.messageId:'data.error',null,true);
  function updateCount(){label(count,'data.count',{page:page+1,pages,count:selected.size});}
  function invalidate(){preview='';output.value='';save.disabled=true;}
  function render(){
+  recordActions.hidden=!loadedRecordBooks.has(bookSelect.value);
   const visible=items.filter(i=>i.bookId===bookSelect.value&&(mode!=='share'||i.category!=='time'));pages=Math.max(1,Math.ceil(visible.length/100));page=Math.min(page,pages-1);recordLabels.clear();rows.replaceChildren();
   for(const item of visible.slice(page*100,(page+1)*100)){
    const wrap=node('label'),input=node('input');input.type='checkbox';input.checked=selected.has(item.key);input.dataset.recordKey=item.key;
@@ -124,7 +135,7 @@ export function mountLibraryData({root,api,getSession,getOwner=()=>getSession()?
 file.addEventListener('change',()=>{void validateSelection();});
  function updateBusy(){
   const blocked=busy||!getSession()?.user;
-  for(const b of allButtons)b.disabled=blocked||b===restore&&!selectionValidated()||b===save&&!preview;
+  for(const b of allButtons)b.disabled=blocked||b===restore&&!selectionValidated()||b===save&&!preview||b===loadBook&&!bookSelect.value||b===downloadPart&&!backupManifest;
   // One consistent read-only story: the file field, both switches and the
   // export selects share the same blocked state, and the enhanced chrome is
   // re-synced after every disabled/value/options change.
@@ -135,14 +146,85 @@ file.addEventListener('change',()=>{void validateSelection();});
  }
  async function run(work){if(disposed||busy)return;const current=++generation,own=getOwner(),opener=document.activeElement;busy=true;say('data.busy');updateBusy();const assert=()=>{if(disposed||current!==generation||own!==getOwner())throw Error('操作已取消或账户已切换，请重新操作。');};const call=async(url,payload)=>{assert();const request=Promise.resolve().then(()=>{assert();return api(url,payload);});const operation={request,url};pending=operation;let result;try{result=await request;}finally{if(pending===operation)pending=null;}assert();if(url==='/api/library/restore/start')restoreId=result.id;assert();return result;};try{await work({assert,call});}catch(error){if(!disposed&&current===generation&&own===getOwner())report(error);}finally{if(!disposed&&current===generation){busy=false;committing=false;updateBusy();if(opener?.isConnected&&document.activeElement===document.body)opener.focus({preventScroll:true});}}}
  const readResource=(call,assert,url)=>readExportResource({api:call,assertCurrent:assert,url});
- async function readBackup(call,assert){return exportLibraryInParts({api:call,assertCurrent:assert,partAction:'portability-part',onProgress:p=>say('data.progress',{index:p.bookIndex,count:p.bookCount,bytes:p.receivedBytes})});}
- backup.addEventListener('click',()=>run(async({call,assert})=>{
-  const includeOriginals=originalCheck.checked,snapshot=await readBackup(call,assert),originals=[];let total=new TextEncoder().encode(JSON.stringify(snapshot)).length;
-  if(includeOriginals)for(const entry of snapshot.books.filter(e=>e.book.visibility==='private')){const id=encodeURIComponent(entry.book.bookId),info=await readResource(call,assert,'/api/library/books/'+id+'/original/info');if(!info.available)throw Error(entry.book.title.zh+'：'+info.reason);total+=info.bytes;if(total>MAX_ARCHIVE_BYTES)throw Error('含原文件的备份超过 512 MiB，请在本机分批整理');const bytes=new Uint8Array(info.bytes);for(let offset=0;offset<info.bytes;){const part=await readResource(call,assert,'/api/library/books/'+id+'/portability-original?offset='+offset+'&sha256='+info.sha256),raw=decode(part.data),expected=Math.min(PART_BYTES,info.bytes-offset);if(part.offset!==offset||part.totalBytes!==info.bytes||part.sha256!==info.sha256||raw.length!==expected||part.nextOffset!==(offset+expected<info.bytes?offset+expected:null))throw Error('原文件分段校验失败');bytes.set(raw,offset);offset+=expected;say('data.originalProgress',{title:entry.book.title.zh,bytes:offset,total:info.bytes});}originals.push({bookId:entry.book.bookId,bytes});}
-  const bytes=await createLibraryArchive(snapshot,{originals});assert();download(bytes,'leafhour-reading-library.zip','application/zip');say('data.backupReady');
+ const readSelection=(call,assert)=>readLibraryExportSelection({api:call,assertCurrent:assert});
+ async function readBooks(call,assert,manifest,bookIds,{includeRelated=false}={}){
+  return exportLibraryInParts({api:call,assertCurrent:assert,partAction:'portability-part',manifest,bookIds,includeRelated,onProgress:p=>say('data.progress',{index:p.bookIndex,count:p.bookCount,bytes:p.receivedBytes})});
+ }
+ function showBatches(){
+  for(const option of batch.options)labels.delete(option);
+  batch.replaceChildren();
+  const size=Number(batchSize.value),total=backupManifest?.books.length??0,parts=Math.ceil(total/size);
+  for(let i=0;i<parts;i++){
+   const option=label(node('option'),'data.batchOption',{part:i+1,parts,first:i*size+1,last:Math.min((i+1)*size,total),total});
+   option.value=String(i);batch.append(option);
+  }
+  batch.value='0';
+  batchChoice?.sync();
+ }
+ async function downloadBatch({call,assert}){
+  const includeOriginals=originalCheck.checked,size=Number(batchSize.value),index=Number(batch.value),parts=Math.max(1,Math.ceil(backupManifest.books.length/size));
+  const ids=backupManifest.books.slice(size*index,size*(index+1)).map(book=>book.bookId);
+  const originals=[];
+  try{
+   const snapshot=await readBooks(call,assert,backupManifest,ids,{includeRelated:true});
+   let total=new TextEncoder().encode(JSON.stringify(snapshot)).length;
+   if(includeOriginals)for(const entry of snapshot.books.filter(e=>e.book.visibility==='private')){
+    const id=encodeURIComponent(entry.book.bookId),base='/api/library/books/'+id;
+    const info=await readResource(call,assert,base+'/original/info');
+    if(!info.available)throw Error(info.reason);
+    total+=info.bytes;if(total>MAX_ARCHIVE_BYTES)throw problem('data.partTooLarge');
+    const bytes=new Uint8Array(info.bytes);
+    for(let offset=0;offset<info.bytes;){
+     const part=await readResource(call,assert,base+'/portability-original?offset='+offset+'&sha256='+info.sha256),raw=decode(part.data),expected=Math.min(PART_BYTES,info.bytes-offset);
+     if(part.offset!==offset||part.totalBytes!==info.bytes||part.sha256!==info.sha256||raw.length!==expected||part.nextOffset!==(offset+expected<info.bytes?offset+expected:null))throw Error('原文件分段校验失败');
+     bytes.set(raw,offset);offset+=expected;say('data.originalProgress',{title:entry.book.title.zh,bytes:offset,total:info.bytes});
+    }
+    originals.push({bookId:entry.book.bookId,bytes});
+   }
+   const bytes=await createLibraryArchive(snapshot,{originals});assert();
+   const name=parts===1?'leafhour-reading-library.zip':`leafhour-reading-library-part-${index+1}-of-${parts}.zip`;
+   download(bytes,name,'application/zip');
+   if(parts===1)say('data.backupReady');
+   else say('data.partReady',{part:index+1,parts,books:ids.length,related:snapshot.books.length-ids.length});
+  }catch(error){if(error.status===413)throw problem('data.partTooLarge');throw error;}
+ }
+ backup.addEventListener('click',()=>run(async context=>{
+  backupManifest=await readSelection(context.call,context.assert);context.assert();
+  batchSize.value='100';batchControls.hidden=backupManifest.books.length<2;showBatches();
+  if(backupManifest.books.length>100){say('data.backupChoose',{count:backupManifest.books.length});return;}
+  await downloadBatch(context);
  }));
- load.addEventListener('click',()=>run(async({call,assert})=>{const snapshot=await readBackup(call,assert);items=personalExportItems(snapshot);selected.clear();invalidate();bookOptions.clear();bookSelect.replaceChildren();for(const book of snapshot.books.filter(e=>items.some(i=>i.bookId===e.book.bookId))){const o=node('option',bookCoverLabel(book.book,getUiLocale()).title);bookOptions.set(o,book.book);o.value=book.book.bookId;bookSelect.append(o);}if(bookSelect.options.length)bookSelect.value=bookSelect.options[0].value;page=0;controls.hidden=false;render();say(items.length?'data.loaded':'data.empty');}));
- modeSelect.addEventListener('change',()=>{mode=modeSelect.value;selected.clear();page=0;invalidate();render();});format.addEventListener('change',invalidate);quotes.addEventListener('change',invalidate);bookSelect.addEventListener('change',()=>{page=0;render();});previous.addEventListener('click',()=>{page--;render();});next.addEventListener('click',()=>{page++;render();});
+ batchSize.addEventListener('change',()=>{if(!busy)showBatches();});
+ downloadPart.addEventListener('click',()=>{if(backupManifest)void run(downloadBatch);});
+
+ function optionTitle(book){
+  const title=bookCoverLabel(book,getUiLocale()).title||book.bookId;
+  return book.archived?t('data.archivedBook',{title}):title;
+ }
+ function resetRecordSelection(){
+  items=[];selected.clear();loadedRecordBooks.clear();bookOptions.clear();bookSelect.replaceChildren();page=0;invalidate();render();
+ }
+ async function loadSelectedBook({call,assert}){
+  const id=bookSelect.value;if(!recordManifest||!id)return;
+  const snapshot=await readBooks(call,assert,recordManifest,[id]);
+  const records=personalExportItems(snapshot,{recordedCitations:true});
+  for(const item of items)if(item.bookId===id)selected.delete(item.key);
+  items=[...items.filter(item=>item.bookId!==id),...records];
+  loadedRecordBooks.add(id);invalidate();page=0;render();say(records.length?'data.loaded':'data.emptyBook');
+ }
+ load.addEventListener('click',()=>run(async context=>{
+  recordManifest=await readSelection(context.call,context.assert);context.assert();
+  resetRecordSelection();
+  for(const book of recordManifest.books){const option=node('option',optionTitle(book));bookOptions.set(option,book);option.value=book.bookId;bookSelect.append(option);}
+  const [first]=recordManifest.books;
+  controls.hidden=!first;loadBook.hidden=recordManifest.books.length<2;
+  if(!first){say('data.empty');return;}
+  bookSelect.value=first.bookId;
+  if(recordManifest.books.length===1)await loadSelectedBook(context);
+  else say('data.selectBook');
+ }));
+ loadBook.addEventListener('click',()=>void run(loadSelectedBook));
+ modeSelect.addEventListener('change',()=>{mode=modeSelect.value;selected.clear();page=0;invalidate();render();});format.addEventListener('change',invalidate);quotes.addEventListener('change',invalidate);bookSelect.addEventListener('change',()=>{page=0;invalidate();render();updateBusy();});previous.addEventListener('click',()=>{page--;render();});next.addEventListener('click',()=>{page++;render();});
  previewButton.addEventListener('click',()=>{if(disposed)return;try{if(!selected.size)throw problem('data.chooseRecords');preview=selectedRecordExport(items.filter(i=>selected.has(i.key)),{format:format.value==='pdf'?'markdown':format.value,sharing:mode==='share',includeQuotes:quotes.checked,labels:Object.fromEntries(['share','personal','type','origin','user','id','version','anchor','created','updated','timeSource','seconds','quote','aiQuote'].map(id=>[id,t('data.md.'+id)]))});output.value=preview;save.disabled=false;say('data.previewReady');}catch(error){invalidate();report(error);}});
  save.addEventListener('click',()=>{if(disposed||!preview||busy||getOwner()!==owner)return;if(format.value==='pdf'){const content=preview;void run(async({assert})=>{const valid=()=>{assert();if(preview!==content||format.value!=='pdf')throw Error('Export changed');};const [{documentPdf},{textExportDocument,documentFilename,downloadDocument}]=await Promise.all([import('./document-pdf.mjs'),import('./document-export.mjs')]);valid();const title=t(mode==='share'?'data.md.share':'data.md.personal'),bytes=await documentPdf(textExportDocument(content,title),{assertCurrent:valid});valid();downloadDocument(bytes,documentFilename(title,'pdf'),'application/pdf');say('export.downloadRequested');});return;}download(preview,mode==='share'?'leafhour-selected-share.'+(format.value==='json'?'json':'md'):'leafhour-personal-records.'+(format.value==='json'?'json':'md'),format.value==='json'?'application/json':'text/markdown;charset=utf-8');say('data.downloadReady');});
  // Heavy actions run only behind one explicit confirmation that names the
@@ -152,7 +234,8 @@ file.addEventListener('change',()=>{void validateSelection();});
  // Selects gain the shared choice presentation when the environment supports
  // it; the native selects stay the value owners otherwise.
  const enhance=(select,key)=>{try{return mountChoiceControl({document,select,label:t(key)})||null;}catch{return null;}};
- const choices=[[modeSelect,'data.scope',enhance(modeSelect,'data.scope')],[format,'data.format',enhance(format,'data.format')],[bookSelect,'data.book',enhance(bookSelect,'data.book')]];
+ const batchChoice=enhance(batch,'data.batch');
+ const choices=[[modeSelect,'data.scope',enhance(modeSelect,'data.scope')],[format,'data.format',enhance(format,'data.format')],[bookSelect,'data.book',enhance(bookSelect,'data.book')],[batchSize,'data.batchSize',enhance(batchSize,'data.batchSize')],[batch,'data.batch',batchChoice]];
  let confirmKind=null;
  const confirmLabels=()=>({title:t(confirmKind==='cancel'?'data.confirm.cancelTitle':'data.confirm.restoreTitle'),consequence:t(confirmKind==='cancel'?'data.confirm.cancelConsequence':'data.confirm.restoreConsequence'),confirmLabel:t(confirmKind==='cancel'?'data.confirm.cancelAction':'data.confirm.restoreAction'),cancelLabel:t('data.confirm.cancel')});
  const staleConfirm=()=>{confirm.close();say('data.confirmStale',null,true);};
@@ -193,9 +276,9 @@ file.addEventListener('change',()=>{void validateSelection();});
    void doCancel({operation:openedPending,openingRestoreId:openedRestoreId});
   }});
  });
- function clear(){generation++;validationToken++;validatedSelection=null;confirm.close();busy=false;committing=false;restoreId=null;items=[];selected.clear();preview='';originalCheck.checked=false;quotes.checked=false;mode='personal';modeSelect.value=mode;page=0;controls.hidden=true;recordLabels.clear();rows.replaceChildren();bookOptions.clear();bookSelect.replaceChildren();output.value='';file.value='';dropzone.setState({state:'empty'});say('');updateBusy();}
+ function clear(){generation++;validationToken++;validatedSelection=null;confirm.close();busy=false;committing=false;restoreId=null;backupManifest=null;recordManifest=null;batchControls.hidden=true;showBatches();resetRecordSelection();originalCheck.checked=false;quotes.checked=false;mode='personal';modeSelect.value=mode;controls.hidden=true;file.value='';dropzone.setState({state:'empty'});say('');updateBusy();}
  function update(){if(disposed)return;if(owner!==getOwner()){owner=getOwner();clear();}updateBusy();}
- function updateLabels(){if(disposed)return;root.setAttribute('lang',getUiLocale());for(const [el,{id,params}]of labels)el.textContent=t(id,params);for(const [el,{format}]of recordLabels)el.textContent=format();for(const [option,book]of bookOptions)option.textContent=bookCoverLabel(book,getUiLocale()).title;for(const [el,id]of attributes)el.setAttribute('aria-label',t(id));for(const [select,key,control]of choices)control?.updateLabels({label:t(key)});dropzone.updateLabels({title:t('data.drop.title'),action:t('data.drop.action'),hint:t('data.drop.hint')});confirm.updateLabels(confirmLabels());statusMessage.refresh();}
+ function updateLabels(){if(disposed)return;root.setAttribute('lang',getUiLocale());for(const [el,{id,params}]of labels)el.textContent=t(id,params);for(const [el,{format}]of recordLabels)el.textContent=format();for(const [option,book]of bookOptions)option.textContent=optionTitle(book);for(const [el,id]of attributes)el.setAttribute('aria-label',t(id));for(const [select,key,control]of choices)control?.updateLabels({label:t(key)});dropzone.updateLabels({title:t('data.drop.title'),action:t('data.drop.action'),hint:t('data.drop.hint')});confirm.updateLabels(confirmLabels());statusMessage.refresh();}
  const offLocale=onUiLocaleChange(updateLabels);void uiReady.then(updateLabels);updateLabels();update();
  return {update,clear,updateLabels,closeTransient(){confirm.close({focus:false});},dispose(){if(disposed)return;disposed=true;generation++;offLocale();labels.clear();recordLabels.clear();attributes.clear();bookOptions.clear();statusMessage.clear();confirm.destroy();dropzone.destroy();for(const [,,control]of choices)control?.destroy?.();}};
 }

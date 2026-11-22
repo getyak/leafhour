@@ -72,6 +72,31 @@ import LeafhourCore
         XCTAssertNil(model.message)
     }
 
+    func testForegroundReconciliationEndsPreviousProcessActivitiesWithoutStartingPlayback() async {
+        let backend = ActivityBackendProbe(), publisher = ReaderListeningActivityPublisher(backend: backend)
+        backend.active = ["previous-process", "another-orphan"]
+        publisher.reconcile()
+        await publisher.flush()
+        XCTAssertTrue(backend.active.isEmpty)
+        XCTAssertEqual(Set(backend.ends), ["previous-process", "another-orphan"])
+        XCTAssertTrue(backend.starts.isEmpty)
+        XCTAssertTrue(backend.updates.isEmpty)
+    }
+
+    func testForegroundReconciliationKeepsCurrentPlaybackAndDoesNotRepublishIt() async {
+        let backend = ActivityBackendProbe(), publisher = ReaderListeningActivityPublisher(backend: backend)
+        publisher.publish(sessionID: "current", state: .init(title: "Book", phase: .playing, speed: 1))
+        await publisher.flush()
+        backend.active.insert("orphan")
+        publisher.reconcile()
+        publisher.reconcile()
+        await publisher.flush()
+        XCTAssertEqual(backend.active, ["current"])
+        XCTAssertEqual(backend.starts, ["current"])
+        XCTAssertEqual(backend.ends, ["orphan"])
+        XCTAssertTrue(backend.updates.isEmpty)
+    }
+
     func testOnlyChangedPresentationUpdatesAndDismissedSessionDoesNotRestart() async {
         let backend = ActivityBackendProbe(), publisher = ReaderListeningActivityPublisher(backend: backend)
         let state = ListeningActivityAttributes.ContentState(title: "Synthetic", chapter: "One", phase: .playing, speed: 1)
