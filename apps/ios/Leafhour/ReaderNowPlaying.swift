@@ -61,6 +61,8 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
         self.activities = activities; self.intentCommands = intentCommands
     }
 
+    func reconcileActivities() { activities?.reconcile() }
+
     fileprivate func isOwner(_ candidate: UUID) -> Bool { owner == candidate }
 
     fileprivate func claim(_ candidate: UUID, revoke: @escaping () -> Void) {
