@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {createHostedStore} from '../deploy/hosted-store.mjs';
 import {createHostedAuth} from '../deploy/hosted-auth.mjs';
 import {createAccountUiPreferences} from '../server/account-ui-preferences.mjs';
-import {portalDocument} from '../server/portal-document.mjs';
+import {isCanonicalHome,portalDocument} from '../server/portal-document.mjs';
 import {canonicalUiEntryPath} from '../app/ui-first-paint-codec.mjs';
 import {contentSecurityPolicy} from '../server/content-security.mjs';
 import {selectInitialUiLanguage,fallbackInitialUiLanguage,readerDocument,initialRetryDocument,needsUiSessionHandoff,sessionUiHandoffDocument} from '../server/ui-first-paint.mjs';
@@ -29,6 +29,11 @@ export function createUiEntryHandler({env=process.env,storeFactory=createHostedS
   try{
    target=uiEntryTarget(req,origin);if(target.surface!=='home'||target.internal)res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');res.setHeader('Content-Security-Policy',contentSecurityPolicy(target.url.pathname,env));
    if(!['GET','HEAD'].includes(req.method)){res.setHeader('Allow','GET, HEAD');return send(405,initialRetryDocument(target.url,fallbackInitialUiLanguage({url:target?.url,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language']})));}
+   if(isCanonicalHome(target.url,target.internal)){
+    const html=portalDocument(await readTemplate('home'),'/');
+    res.setHeader('Cache-Control','public, max-age=300');res.removeHeader('Vary');
+    return send(200,html);
+   }
    if(!target.internal&&needsUiSessionHandoff({url:target.url,cookie:req.headers.cookie,secFetchSite:req.headers['sec-fetch-site']})){res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');return send(200,sessionUiHandoffDocument(target.url,fallbackInitialUiLanguage({url:target.url,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language']})));}
    const decision=await selectInitialUiLanguage({url:target.url,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language'],getUser:token=>current().auth.userFor(token),getAccountPreference:user=>current().preferences.get(user),timeoutMs});
    const source=await readTemplate(target.surface);return send(200,target.surface==='read'?readerDocument(source,decision):portalDocument(source,target.url.pathname,decision));

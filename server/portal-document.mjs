@@ -2,8 +2,9 @@ import {publicHomeDocument} from '../app/home-public-document.mjs';
 // Serve the correct public shell on the first paint, even before modules load.
 import {homeDocument,homeLocales} from '../app/home-locale.mjs';
 import {publicDocumentHeader,publicNavigationMenu} from '../app/public-navigation.mjs';
-import {withoutUiParam} from '../app/ui-locale-codec.mjs';
+import {readUiParam,withoutUiParam} from '../app/ui-locale-codec.mjs';
 import {firstPaintCatalogue,localizeOwnedUiHtml,stampInitialUiDocument} from './ui-first-paint.mjs';
+import {homeGuideLinks} from './reading-guides.mjs';
 import {paperCompanionHtml} from '../app/paper-companion.mjs';
 import {libraryArrivalPresentation} from '../app/arrival-excerpt.mjs';
 const escapeArrival=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -12,6 +13,15 @@ function arrivalShell(context,locale){
  return `<div data-reading-arrival="${context}" class="reading-arrival arrival-library" lang="${locale}">${paperCompanionHtml()}<p class="arrival-greeting" data-ui="${greeting}">${escapeArrival(c[greeting])}</p><p class="arrival-context" data-ui="arrival.context.library">${escapeArrival(c['arrival.context.library'])}</p><blockquote class="arrival-quote" lang="${copy.lang}">${escapeArrival(copy.text)}</blockquote><p class="arrival-original" lang="en"${copy.original?'':' hidden'}>${escapeArrival(copy.original)}</p><p class="arrival-source" lang="${copy.lang}">${escapeArrival(copy.source)}<span class="arrival-provenance" data-ui="${copy.provenanceId}">${escapeArrival(c[copy.provenanceId])}</span></p><p class="arrival-status" role="status" data-ui="arrival.status.${context}">${escapeArrival(c['arrival.status.'+context])}</p></div>`;
 }
 const homeRoutes=new Map(homeLocales.map(row=>[row.route,row.code]));
+
+export function isCanonicalHome(url,internal){
+  return url.pathname==='/'&&!internal&&readUiParam(url).status!=='valid';
+}
+
+function publicHome(source,locale,automatic=false){
+  return publicHomeDocument(homeDocument(source,locale),{automatic})
+    .replace('<!-- reading-guides -->',homeGuideLinks(locale));
+}
 export function portalDocument(source,pathname,decision){
   const support=pathname.match(/^\/(?:(en|zh-hans|zh-hant|ja)\/)?(privacy|mcp)$/);
   if(support){
@@ -24,10 +34,10 @@ export function portalDocument(source,pathname,decision){
       .replace('<!-- public-menu -->',publicNavigationMenu({locale,languages}));
   }
   if(pathname==='/library')return libraryDocument(source,decision);
-  if(pathname==='/'){if(decision)return stampInitialUiDocument(initialNativeLinks(publicHomeDocument(homeDocument(source,decision.locale)),decision),decision);return publicHomeDocument(homeDocument(source,'en')).replace(/(<a\b[^>]*\bhref=")(\/(?:library|read)(?:[?#][^"]*)?)(")/g,(_,before,href,after)=>before+href.replace(/(?:\?|&amp;)ui=en(?=#|$)/,'')+after);}
-  if(pathname==='/en')return publicHomeDocument(homeDocument(source,'en'));
+  if(pathname==='/'){if(decision)return stampInitialUiDocument(initialNativeLinks(publicHome(source,decision.locale,true),decision),decision);return publicHome(source,'en').replace(/(<a\b[^>]*\bhref=")(\/(?:library|read)(?:[?#][^"]*)?)(")/g,(_,before,href,after)=>before+href.replace(/(?:\?|&amp;)ui=en(?=#|$)/,'')+after);}
+  if(pathname==='/en')return publicHome(source,'en');
   const locale=homeRoutes.get(pathname);
-  return locale?publicHomeDocument(homeDocument(source,locale)):source;
+  return locale?publicHome(source,locale):source;
 }
 // The selected language owns the initial shell before modules run. The same
 // renderer serves hosted/self-hosted HTML, with private metadata removed.
