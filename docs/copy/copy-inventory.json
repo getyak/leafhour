@@ -1094,19 +1094,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "bb71fa57ecf49956e18db09ea838579d28b9d73751423e93ec2cb7d2ef5538e7"
+        "sha256": "b3070c7bc5b3c69828a022e7e00ad3e56436492b597228c197ef255d715e5e2b"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "b513fc27fb203ff95931375d0c7866e6b6bd3d955c7185ed25963d72a97c26f6"
+        "sha256": "fd221d21966c5177d4b416c24be9b9775687ed0929ee6264bed25472bc34bcf7"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "9ff8d0f68392863fb92f727bb5a1a072182f38bfbb5fab1bfb6101bff6ff7bd1"
+        "sha256": "ece9d206589c2e1d6315c99f3999e21fdca115439dc2be27f6553c0f7cc83bde"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "2b423bb0b65ccc1d3fa1dfa63fabc09cc2cd2ea279dd145f890886539a2977f7"
+        "sha256": "f0677c93b66e578ddcaab542170567d302391069a3c1d734764902786ba574ec"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1721,7 +1721,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "2c09e72afb1e9f480da8e986ecfa89f6938fb986a6067944e3c175dec97a6be5"
+    "inputDigest": "2f445bc0922d7dbfce659ccea9d74f888a70b24bb5f82f2c9d3203732fc4df2c"
   },
   "locales": [
     "en",
@@ -151758,29 +151758,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 2578,
           "column": 3,
-          "value": "Download and restore each ZIP separately. Each file can hold up to 100 books and 512 MiB. A ZIP may also include books cited in its conversations.",
-          "sha256": "9aac24f89c070703e4e1ca4878dfea71ae1c0993abc2aaa5b31f160d6ae8dea1"
+          "value": "Download and restore each ZIP separately. Each file can hold up to 100 books and has a size limit of about 537 MB. A ZIP may also include books cited in its conversations.",
+          "sha256": "17d287a4a11714a7138530d61dc404bda7860d42155d5baccc16fde23269e56b"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 2577,
           "column": 3,
-          "value": "每份 ZIP 单独下载和恢复，每份最多 100 本书、512 MiB。ZIP 也可能包含对话引用的书。",
-          "sha256": "11c5f2bff341b4452d4426c479e54b3450dfd11aeffdcfebec4ab764f518ad4c"
+          "value": "每份 ZIP 单独下载和恢复。每份最多 100 本书，大小上限约为 537 MB。ZIP 也可能包含对话引用的书。",
+          "sha256": "a11ec3f9b11ad500f6ec80e1aede72f12e5c92e75214ccedc772e58d957c25db"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 2577,
           "column": 3,
-          "value": "每份 ZIP 分別下載和還原，每份最多 100 本書、512 MiB。ZIP 也可能包含對話引用的書。",
-          "sha256": "682d17a6c04b120163450635f6d75d796426394bbfd43e3dc6d7ddad08a769af"
+          "value": "每份 ZIP 分別下載和還原。每份最多 100 本書，大小上限約為 537 MB。ZIP 也可能包含對話引用的書。",
+          "sha256": "ee8c5101cfb27b4dab2ff28976b7b80f8cb86913c71c0fba75204fd1246b38a6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 2577,
           "column": 3,
-          "value": "ZIP は一つずつ保存・復元します。各ファイルは 100 冊、512 MiB までです。会話で引用した本が同じ ZIP に含まれる場合があります。",
-          "sha256": "db8ebd99d7fd64dc9c76189a6315d243ebb2013b6547503a2fedba337d55f098"
+          "value": "ZIP は一つずつ保存・復元します。各ファイルは 100 冊までで、サイズの上限は約 537 MB です。会話で引用した本が同じ ZIP に含まれる場合があります。",
+          "sha256": "6b7bc7c4640f0b988600bba3ebc4b3f6d77ec63c50d25614e011f181c7bc75c4"
         }
       },
       "missingLocales": [],
@@ -152177,29 +152177,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 2585,
           "column": 3,
-          "value": "This ZIP exceeds 512 MiB. Select fewer books per part or turn off source files, then try again.",
-          "sha256": "bcbc125034c84f73dd86b770ba16f23d6e7f956891c327d35e24eddaff31b95b"
+          "value": "This ZIP is too large. Select fewer books per part or turn off source files, then try again.",
+          "sha256": "e3a14681c25522090ce59159ee9f51dbcd46764bea71a7e41cfa6df660be6155"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 2584,
           "column": 3,
-          "value": "这份 ZIP 超过 512 MiB。请减少每份书籍数量，或关闭包含原文件后重试。",
-          "sha256": "721d34ea9417c3dd30493da4d869b0b46a4868a838073eae110102a458765029"
+          "value": "这份 ZIP 太大了。减少每份的书籍数量，或取消包含原文件，然后重试。",
+          "sha256": "0fa801ca462f125567e8088da0b4511edac84cc2c3223056db4ae78155e1106c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 2584,
           "column": 3,
-          "value": "這份 ZIP 超過 512 MiB。請減少每份書籍數量，或關閉包含原始檔案後重試。",
-          "sha256": "43de62313df540d7864c7c287bacda3ac76e06e15edb5431f4c9ab86437af766"
+          "value": "這份 ZIP 太大了。減少每份的書籍數量，或取消包含原始檔案，再試一次。",
+          "sha256": "2beec6e08695144ad5cbe3fb41d1136be74b0d337ae8cd2f2dbd0de1142adfce"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 2584,
           "column": 3,
-          "value": "この ZIP は 512 MiB を超えます。冊数を減らすか、元ファイルを含める設定をオフにして再試行してください。",
-          "sha256": "e05bb76a5330dab90dbb955c00f49ad04b305249886882ab44e9c4a9ecefa0ce"
+          "value": "この ZIP はサイズの上限を超えています。冊数を減らすか、元ファイルを含める設定をオフにして再試行してください。",
+          "sha256": "f894f83cd21dccc07dd02876b551b1019f02e6a83ad2e767446fb62020ba9c35"
         }
       },
       "missingLocales": [],
@@ -152489,15 +152489,15 @@
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 2589,
           "column": 3,
-          "value": "这本书还没有已同步的个人记录。",
-          "sha256": "40c3368d086da2e9170cfc4fd4ef1ea62ecb1df43cd66702a01fd4b2a79b0381"
+          "value": "还没有找到这本书的个人记录。",
+          "sha256": "9b22cb35bcba64f30cfb46b75c1b007e72d76aa545d3ae0fb9d72d92435d61c8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 2589,
           "column": 3,
-          "value": "這本書還沒有已同步的個人記錄。",
-          "sha256": "2abea0a5b437ae0839dc56f30f65135e0db81c3d4a675913c03dbc3f6455b352"
+          "value": "還沒有找到這本書的個人記錄。",
+          "sha256": "791c7a27d2000e59b5d313efc56962630b596df79dd6b1b852065d1cbdd9a96e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
