@@ -152,6 +152,45 @@ test('bounded original ranges cross storage parts without fetching complete blob
  for(const [offset,length]of [[-1,1],[0,1048577],[7,2]])await assert.rejects(store.blobRange('range-source',{offset,length,sha256:sum(source)}));await assert.rejects(store.blobRange('range-source',{offset:0,length:1,sha256:sum('other')}),e=>e.status===409);corrupt=true;await assert.rejects(store.blobRange('range-source',{offset:2,length:2,sha256:sum(source)}),e=>e.status===409);
 });
 
+test('concurrent ranges share a cold layout by source and digest and retry a failed lookup',async()=>{
+ const fixture=database(),source=Buffer.from('abcdefgh'),sha256=createHash('sha256').update(source).digest('hex');
+ const gate=Promise.withResolvers(),entered=Promise.withResolvers();
+ let heads=0,manifestGets=0,rangeGets=0,gateFirst=true,failNext=false;
+ const store=createHostedStore({env,fetcher:async(url,options)=>{
+   if(options.method==='HEAD'){
+     heads++;
+     if(gateFirst){entered.resolve();await gate.promise;}
+     if(failNext)return new Response(null,{status:503});
+   }else if(options.headers?.Range)rangeGets++;
+   else if(options.method!=='POST')manifestGets++;
+   return fixture.fetcher(url,options);
+ }});
+ await store.putBlob('source-part',source);
+ await store.adoptBlob('owner/source',[{target:'source-part',size:source.length,sha256}],{size:source.length,sha256});
+ const wrongDigest='0'.repeat(64),range=(offset,hash=sha256)=>store.blobRange('owner/source',{offset,length:1,sha256:hash});
+ const coldWave=Array.from({length:8},(_,offset)=>range(offset));
+ const wrong=assert.rejects(range(0,wrongDigest),{status:409});
+ await entered.promise;
+ gateFirst=false;
+ gate.resolve();
+ assert.equal((await Promise.all(coldWave)).map(part=>part.bytes.toString()).join(''),'abcdefgh');
+ await wrong;
+ assert.equal(heads,2);
+ assert.equal(manifestGets,2);
+ assert.equal(rangeGets,8);
+ assert.equal((await range(1)).bytes.toString(),'b');
+ assert.equal(heads,2);
+
+ const another=(file)=>store.blobRange(file,{offset:0,length:1,sha256});
+ await store.adoptBlob('another-owner/source',[{target:'source-part',size:source.length,sha256}],{size:source.length,sha256});
+ failNext=true;
+ await Promise.all([assert.rejects(another('another-owner/source'),{status:503}),assert.rejects(another('another-owner/source'),{status:503})]);
+ assert.equal(heads,3);
+ failNext=false;
+ assert.equal((await another('another-owner/source')).bytes.toString(),'a');
+ assert.equal(heads,4);
+});
+
 test('hosted signed-upload reservation accepts EPUB with the same bounded owner staging as text',async()=>{const f=database(),store=createHostedStore({env,fetcher:f.fetcher}),user={id:'epub-owner'};const target=await store.beginUpload(user,{filename:'reading.epub',bytes:512});assert.match(target.id,/^[a-f0-9-]{36}$/);assert.equal(new URL(target.url).origin,env.SUPABASE_URL);await assert.rejects(store.beginUpload(user,{filename:'too-large.epub',bytes:20*1024*1024+1}),{status:400});await assert.rejects(store.beginUpload(null,{filename:'reading.epub',bytes:512}),{status:401});});
 
 // GET-198: exercise the deployed catch-all entry, not just the local server.

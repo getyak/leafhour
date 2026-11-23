@@ -1,4 +1,6 @@
-# Vercel + Supabase 托管
+# 独立托管兼容配置
+
+Leafhour 正式站由新加坡 VPS 提供 Web、API、PostgreSQL、Auth 和对象存储。生产部署和恢复命令见 [Linux VPS 部署](../infra/linux/README.md) 与 [VPS 数据服务](../infra/supabase/README.md)。本页其余 Vercel 说明供独立实例参考。
 
 本机新增听读服务；当前托管配置不运行进程内语音队列，也不把音频写入函数临时目录。听读能力接口明确返回暂不可用，书籍和原有功能继续运行。启用前需要私人音频对象存储、数据库任务状态及持久 worker，另外验收取消与授权撤回。本轮不部署此功能。
 
@@ -20,7 +22,7 @@ Resend 先验证自己的发件域名。按控制台返回的真实类型和内�
 
 将 `deploy/auth-recovery-email.html` 用于 Reset Password 邮件模板，标题可设为“Leafhour · Reset your password / 重设密码验证码”。模板必须包含 `{{ .Token }}`，默认重设链接无法填入本站的验证码表单。设置密码需要当前会话与本次验证返回的独立凭据同时匹配，十分钟内有效；普通登录会话不能调用改密入口。凭据在首次派发改密前消费，响应不确定时需重新验证，避免重复修改。
 
-Google 与 Apple 从 Supabase 公共能力配置读取实际启用状态，未配置的入口显示“准备中”。Google 使用网站 OAuth 客户端，授权来源为本站正式 HTTPS 来源，授权回调为 `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`，只申请登录所需的身份资料。Supabase 的 Site URL 设为本站正式来源，额外跳转白名单加入精确的 `https://YOUR_READER/api/auth/callback`；浏览器不保存供应商令牌。本站用一次性事务、浏览器 Cookie 和 PKCE 交换授权码，成功后继续使用随机会话 Cookie。
+Google 与 Apple 从 Supabase 公共能力配置读取实际启用状态，未配置的入口显示“准备中”。Google 使用网站 OAuth 客户端，授权来源为本站正式 HTTPS 来源，授权回调为 `https://YOUR_DATA_ORIGIN/auth/v1/callback`，只申请登录所需的身份资料。Supabase 的 Site URL 设为本站正式来源，额外跳转白名单加入精确的 `https://YOUR_READER/api/auth/callback`；浏览器不保存供应商令牌。本站用一次性事务、浏览器 Cookie 和 PKCE 交换授权码，成功后继续使用随机会话 Cookie。
 
 Apple 使用网站 Services ID，与启用 Sign in with Apple 的主 App ID 关联，登记 Supabase 域名及上述供应商回调。网站登录需要专用签名密钥、Team ID 与六个月内有效的客户端密钥；iOS 分发密钥不能直接当作网站凭据。记录到期时间并在到期前更新 Supabase 配置，再做一次真实授权返回。使用隐藏邮箱时保留 Apple 给出的身份，不能按猜测的真实邮箱合并书房；如要向隐藏邮箱发信，先登记合法发信来源。
 
@@ -40,7 +42,7 @@ Vercel 的 JSON 请求和响应仍受平台限制（当前 4.5 MB）；网页整
 
 ## Leafhour production domain
 
-The managed service uses `https://leafhour.com`. Set `READER_PUBLIC_ORIGIN` to that exact origin and allow `https://leafhour.com/api/auth/callback` in Supabase. Keep the provider callback at the existing Supabase project; update Google web origin and Apple web domain/Private Email Relay sources separately. The user's self-hosted installation must use its own origin and provider configuration.
+Web and iOS use `https://leafhour.com`. Production sets `READER_PUBLIC_ORIGIN=https://leafhour.com`, and the VPS Auth service allowlists `https://leafhour.com/api/auth/callback`. The provider callback is `https://data.leafhour.com/auth/v1/callback`. Review Google web origins, Apple web domains and Private Email Relay sender configuration in their respective provider consoles. Separate installations use their own origins and provider configuration.
 
 Before selecting `Leafhour <hello@leafhour.com>` as SMTP sender, verify its Resend domain with the provider's exact DKIM and SPF records, retain the existing SMTP credential, and apply both source templates. Confirmation and magic-link subjects: `Leafhour · Your verification code / 邮箱验证码`; recovery: `Leafhour · Reset your password / 重设密码`. Keep six-digit, ten-minute codes and the existing rate limits. A successful send response does not prove inbox delivery.
 
