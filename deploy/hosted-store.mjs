@@ -104,12 +104,32 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
   async function blobDownloads(file,expected={}){const layout=await downloadLayout(file,expected);
     return boundedMap(layout.parts,async part=>{const signed=await json('/storage/v1/object/sign/reader-originals/'+part.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});const target=new URL(signed.signedURL.startsWith('/object/')?'/storage/v1'+signed.signedURL:signed.signedURL,publicBase+'/storage/v1/');if(target.origin!==new URL(publicBase).origin||!target.pathname.startsWith('/storage/v1/object/sign/'))throw fail('原文件地址无效',503);return {url:target.href,sha256:part.sha256||null,size:part.size};});
   }
-  const rangeLayouts=new Map();
+  const rangeLayoutLimit=64,rangeLayoutTtlMs=300_000;
+  const rangeLayouts=new Map(),pendingRangeLayouts=new Map();
+  async function rangeLayout(file,sha256){
+    const key=JSON.stringify([keyOf(file),sha256===undefined,sha256]);
+    const cached=rangeLayouts.get(key);
+    if(cached?.until>Date.now())return cached.layout;
+    rangeLayouts.delete(key);
+    const pending=pendingRangeLayouts.get(key);
+    if(pending)return pending;
+    if(pendingRangeLayouts.size>=rangeLayoutLimit)return downloadLayout(file,{sha256});
+
+    const lookup=downloadLayout(file,{sha256});
+    pendingRangeLayouts.set(key,lookup);
+    try{
+      const layout=await lookup;
+      if(rangeLayouts.size>=rangeLayoutLimit)rangeLayouts.delete(rangeLayouts.keys().next().value);
+      rangeLayouts.set(key,{layout,until:Date.now()+rangeLayoutTtlMs});
+      return layout;
+    }finally{
+      pendingRangeLayouts.delete(key);
+    }
+  }
   async function blobRange(file,{offset,length,sha256}){
     if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>1048576)throw fail('原文件分段位置无效');
-    const key=file+'|'+sha256;let cached=rangeLayouts.get(key);
-    if(!cached||cached.until<Date.now()){const layout=await downloadLayout(file,{sha256});cached={layout,until:Date.now()+300000};if(rangeLayouts.size>=64)rangeLayouts.delete(rangeLayouts.keys().next().value);rangeLayouts.set(key,cached);}
-    const {size,parts}=cached.layout;if(offset>=size||offset+length>size)throw fail('原文件分段超出范围');
+    const {size,parts}=await rangeLayout(file,sha256);
+    if(offset>=size||offset+length>size)throw fail('原文件分段超出范围');
     const chunks=[];let base=0;
     for(const part of parts){const start=Math.max(0,offset-base),end=Math.min(part.size,offset+length-base);base+=part.size;if(start>=end)continue;
       const response=await request(objectRoute(part.key),{headers:{Range:'bytes='+start+'-'+(end-1)}}),expected=end-start;
