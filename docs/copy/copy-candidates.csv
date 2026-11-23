@@ -7531,6 +7531,8 @@ candidate:server/portal.mjs:99:509,js-cjk-literal,server/portal.mjs,99,,unknown,
 candidate:server/portal.mjs:102:54,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,额外网页来源配置无效
 candidate:server/portal.mjs:104:116,js-cjk-literal,server/portal.mjs,104,,unknown,reviewable,,额外网页来源配置无效
 candidate:server/portal.mjs:105:91,js-cjk-literal,server/portal.mjs,105,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:140:73,js-cjk-literal,server/portal.mjs,140,,unknown,reviewable,,服务正在准备切换，请稍后重试
+candidate:server/portal.mjs:140:118,js-cjk-literal,server/portal.mjs,140,,unknown,reviewable,,服务正在准备切换，请稍后重试
 candidate:server/portal.mjs:153:16,js-cjk-literal,server/portal.mjs,153,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
 candidate:server/portal.mjs:208:65,js-cjk-literal,server/portal.mjs,208,,unknown,reviewable,,不支持这个请求
 candidate:server/portal.mjs:210:69,js-cjk-literal,server/portal.mjs,210,,unknown,reviewable,,不支持这个请求

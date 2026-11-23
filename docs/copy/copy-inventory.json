@@ -1582,7 +1582,7 @@
       },
       {
         "file": "server/portal.mjs",
-        "sha256": "035ad40576e922d601b31637b037cd0cdbe5a1735545f375aa487b043f3f6db6"
+        "sha256": "8707ef5ce637889e9c21eb27ef3a7d5c711e0ee1f8de7276a8bfbf9450902aac"
       },
       {
         "file": "server/preference-memory.mjs",
@@ -1725,7 +1725,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "227a453c098b148ba023772bf5da9a9ac7fb9230ffb094cb1c9fb6543a6b65ef"
+    "inputDigest": "220787a005e50f0011e5e946021b312cf6f7071bdfd10c9a5ea930a245967e5e"
   },
   "locales": [
     "en",
@@ -310458,6 +310458,46 @@
       }
     },
     {
+      "id": "candidate:server/portal.mjs:140:73",
+      "file": "server/portal.mjs",
+      "line": 140,
+      "column": 73,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "服务正在准备切换，请稍后重试",
+      "sha256": "20d105129e11be83ae6978005db2971c299fc0b7e414771dfc0fc6391915f5af",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:140:118",
+      "file": "server/portal.mjs",
+      "line": 140,
+      "column": 118,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "服务正在准备切换，请稍后重试",
+      "sha256": "20d105129e11be83ae6978005db2971c299fc0b7e414771dfc0fc6391915f5af",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:server/portal.mjs:153:16",
       "file": "server/portal.mjs",
       "line": 153,
@@ -365126,8 +365166,8 @@
     "duplicateKeys": 0,
     "reviewedItems": 20,
     "unreviewedItems": 2556,
-    "candidates": 7956,
-    "candidatesUnreviewed": 7955,
+    "candidates": 7958,
+    "candidatesUnreviewed": 7957,
     "candidatesProtected": 151,
     "itemsProtected": 11,
     "dynamicConsumers": 4812,
