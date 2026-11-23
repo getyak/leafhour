@@ -1,6 +1,6 @@
 # Leafhour VPS acceptance and load plan
 
-Web and iOS use `https://leafhour.com`. The Singapore VPS serves the application, PostgreSQL, Auth, and object storage. The application reaches the data gateway over loopback. Signed uploads and downloads use `https://data.leafhour.com`. Google and Apple return to its `/auth/v1/callback`. The former issuer value is compared locally to decide when to refresh migrated sessions against VPS Auth.
+Web and iOS use `https://leafhour.com`. The Singapore VPS serves the application, PostgreSQL, Auth, and object storage. Server-side PostgREST and Storage calls use the loopback gateway. Auth and signed file transfers use `https://data.leafhour.com`. Google and Apple return to its `/auth/v1/callback`. The former issuer value is compared locally to decide when to refresh migrated sessions against VPS Auth.
 
 ## Release acceptance
 
@@ -19,7 +19,11 @@ On November 24, 2026, production reported source `5411cca6f15842230843997675fe39
 
 The upload took 3.44 s from reservation through finalization. The browser observed 5.35 s from navigation to shelf and 6.12 s from navigation to visible private text on the successful rerun. Three concurrent pairs of authorized range requests returned correct bytes in 342–1,470 ms. This was a small production smoke on the pre-optimization release.
 
-The focused hosted, native reading-copy, library, upload and progress test selection passed 92 tests. Wider staging profiles, large-file recovery timing, and saturation limits still need isolated deployment measurements.
+Two independent sessions following the Web and iOS request protocols observed the same existing browser note. Both submitted a new note concurrently, and each session then read both new notes exactly once. The temporary sessions were revoked. Google and Apple authorization initiation returned their expected providers and the VPS callback. Both probe flows were cancelled before authorization.
+
+After the old Supabase Cloud project was paused, a second Chromium run passed password sign-in, private shelf and source rendering, existing note readback, signed original SHA-256 validation, and logout. Six original ranges completed in 293–477 ms during that smoke. The cloud dashboard confirmed the project was paused.
+
+The focused hosted, native reading-copy, library, upload and progress selection passed 92 tests. Eighteen CI and release-contract tests also passed. GitHub Actions was prevented from starting by its budget. Native UI, wider isolated deployment profiles, large-file recovery timing, and saturation capacity require separate evidence.
 
 ## Load profiles and first targets
 
@@ -71,6 +75,6 @@ Both revisions completed 372 cold and warm requests with zero errors. Each warm 
 
 ## Old hosting retirement
 
-Check that Web, iOS, OAuth redirects and signed objects resolve through the VPS. The old issuer compatibility setting is a local comparison. Keep an independent database and Storage restore set with verified object versions before removing the old Supabase project. Supabase's database backup contains Storage metadata. Save and test the corresponding bytes separately. [Supabase project deletion and recovery guidance](https://supabase.com/docs/guides/platform/delete-project)
+Check that Web, iOS, OAuth redirects and signed objects resolve through the VPS. The old issuer compatibility setting is a local comparison. The retired Supabase Cloud project has been paused. Preserve its rollback availability until permanent retirement is approved. The separate VPS recovery copy preserves 786 frozen object versions with byte and extended-attribute verification, paired with the existing verified database snapshot. Supabase's database backup contains Storage metadata. Save and test the corresponding bytes separately. [Supabase project deletion and recovery guidance](https://supabase.com/docs/guides/platform/delete-project)
 
 The previous Vercel runtime serves legacy recovery pages at the old browser origin. Its API is fenced. Browser-local drafts are scoped to that origin. Preserve same-origin export access until those drafts can still be recovered after old-host removal, then retire the old delivery configuration. Publishing a static copy at a different hostname cannot read the original browser storage.
