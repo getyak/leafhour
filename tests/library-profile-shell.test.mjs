@@ -5,6 +5,7 @@ class Element extends EventTarget{
   constructor(tag,id){super();this.tagName=tag;this.id=id;this.isConnected=true;this.children=[];this.attributes={};this.dataset={};this.value='';this.textContent='';this.className='';this.classList={toggle(){},add(){},remove(){}};}
   append(...nodes){for(const node of nodes){if(node.parentElement)node.parentElement.children=node.parentElement.children.filter(child=>child!==node);node.parentElement=this;this.children.push(node);}}
   replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  get options(){return this.children.filter(child=>child.tagName==='option');}
   insertBefore(node,before){this.append(node);this.children=this.children.filter(child=>child!==node);this.children.splice(this.children.indexOf(before),0,node);}
   insertAdjacentElement(position,node){assert.equal(position,'afterend');const siblings=this.parentElement.children;node.parentElement=this.parentElement;siblings.splice(siblings.indexOf(this)+1,0,node);}
   setAttribute(key,value){this.attributes[key]=String(value);}getAttribute(key){return this.attributes[key];}hasAttribute(key){return key in this.attributes;}

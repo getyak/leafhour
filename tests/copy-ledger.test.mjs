@@ -32,13 +32,14 @@ const webConsentAudioRenewalKeys=['audio.autoPrepareFirstChapter','audio.autoPre
 const webConsentImportKeys=['reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed'];
 const webConsentCompanionKeys=['companion.enable','companion.disable','companion.bubble','companion.unread','companion.continue','companion.enableFailed','companion.settingsFailed'];
 const enJaContextKeys=['portal.upload.choose','portal.upload.explanation','portal.upload.intro','portal.upload.retry','portal.upload.storing','reader.b1.importUnconfirmed','reader.b1.importRefreshFailed','reader.b1.imported','reader.b1.importFailed','audio.autoPrepareFirstChapter','audio.autoPrepareFirstChapterPolicy','prefs.help','prefs.typeface.kai','reader.settings.details','prefs.saveFailed','reader.defaults.failed','translation.savedNotice','translation.backgroundSaved','reader.shell.backupPending','reader.session.markFailed'];
-// Historical supplement proofs use their fixed pre-sidebar source context.
+// Historical supplement proofs use their fixed predecessor contexts.
 // Production export and the current-source test below never use these hashes.
 const historicalContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-sidebar-context.json',import.meta.url),'utf8'));
 const evidenceContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-11-pre-evidence-consumers.json',import.meta.url),'utf8'));
 const readerControlsContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-12-pre-reader-controls.json',import.meta.url),'utf8'));
 const globalReadingContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-12-pre-global-reading.json',import.meta.url),'utf8'));
 const cachedResumeContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-12-pre-cached-resume-context.json',import.meta.url),'utf8'));
+const readingAuditContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-20-pre-reading-audit-context.json',import.meta.url),'utf8'));
 test('reader-controls history pins the actual predecessor without renewing current approvals',()=>{
  assert.equal(readerControlsContext.sourceCommit,'843dacdd2b80ad50b6e6e761cc6bf04a91ba6e7a');
  assert.equal(readerControlsContext.contextSha256,'de6157dcc7dc9d899d00037b6d81c5ad93867dfb77d3fc44157de68875abce50');
@@ -50,16 +51,16 @@ async function historicalReviewInventory(root){
   const inventory=await collectCopy({root});
   for(const item of globalReadingContext.context.missingItems)inventory.items.push(structuredClone(item));
   for(const [key,values]of Object.entries(globalReadingContext.context.values))inventory.items.find(row=>row.id===key).values=structuredClone(values);
-  for(const frozen of [...readerControlsContext.context.sourceFiles,...globalReadingContext.context.sourceFiles,...cachedResumeContext.context.sourceFiles,...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
+  for(const frozen of [...readingAuditContext.context.sourceFiles,...readerControlsContext.context.sourceFiles,...globalReadingContext.context.sourceFiles,...cachedResumeContext.context.sourceFiles,...evidenceContext.context.sourceFiles,...historicalContext.context.sourceFiles]){
     const input=inventory.source.inputs.find(row=>row.file===frozen.file);assert.ok(input);input.sha256=frozen.sha256;
   }
-  for(const [key,consumers] of Object.entries({...readerControlsContext.context.consumers,...globalReadingContext.context.consumers,...evidenceContext.context.consumers,...historicalContext.context.consumers})){
+  for(const [key,consumers] of Object.entries({...readingAuditContext.context.consumers,...readerControlsContext.context.consumers,...globalReadingContext.context.consumers,...evidenceContext.context.consumers,...historicalContext.context.consumers})){
     const item=inventory.items.find(row=>row.id===key);assert.ok(item);item.consumers=structuredClone(consumers);
   }
   return inventory;
 }
 async function historicalSourceHash(root,file){
-  return readerControlsContext.context.sourceFiles.find(row=>row.file===file)?.sha256||historicalContext.context.sourceFiles.find(row=>row.file===file)?.sha256||cachedResumeContext.context.sourceFiles.find(row=>row.file===file)?.sha256||globalReadingContext.context.sourceFiles.find(row=>row.file===file)?.sha256||hash(await readFile(path.join(root,file)));
+  return readerControlsContext.context.sourceFiles.find(row=>row.file===file)?.sha256||historicalContext.context.sourceFiles.find(row=>row.file===file)?.sha256||cachedResumeContext.context.sourceFiles.find(row=>row.file===file)?.sha256||globalReadingContext.context.sourceFiles.find(row=>row.file===file)?.sha256||readingAuditContext.context.sourceFiles.find(row=>row.file===file)?.sha256||hash(await readFile(path.join(root,file)));
 }
 test('global reading historical fixture pins its actual predecessor without renewing current approvals',()=>{
  assert.equal(globalReadingContext.sourceCommit,'21abc33a0a7e726f37f43ea69c5aeb3e121ea2d5');
@@ -91,6 +92,9 @@ test('current sidebar sources reopen exact context bindings without renewing his
   assert.equal(hash(JSON.stringify(context)),historicalContext.contextSha256);
   assert.equal(context.reopenedPairs.length,41);assert.equal(context.originalUnknownPairs.length,60);
   const prior=new Set(context.originalUnknownPairs.map(pair)),reopened=inventory.auditLedger.reopened;
+  assert.equal(readingAuditContext.sourceCommit,'481eb2e188daa03a6795afd382e7a3831e11fc2c');
+  assert.equal(readingAuditContext.contextSha256,'20a371597064b7142029ceca5129995ced094376be8c42b0d979a7b89f37b389');
+  assert.equal(hash(JSON.stringify(readingAuditContext.context)),readingAuditContext.contextSha256);
   assert.deepEqual(reopened.filter(row=>prior.has(pair(row))).map(({key,locale,reasons})=>({key,locale,reasons})),context.originalUnknownPairs);
   const fresh=reopened.filter(row=>!prior.has(pair(row)));
   assert.deepEqual(fresh.map(pair).sort(),[...new Set([...globalReadingContext.context.reopenedPairs,...cachedResumeContext.context.reopenedPairs].filter(row=>!prior.has(pair(row))).map(pair))].sort());
@@ -102,7 +106,7 @@ test('current sidebar sources reopen exact context bindings without renewing his
     const record=[...ledger.catalogueReviews,...ledger.catalogueRevisions].filter(row=>pair(row)===pair(expected)).at(-1);
     assert.equal(record.evidence.recordSha256,expected.evidenceSha256,'context drift must not silently replace review evidence');
   }
-  for(const frozen of [...context.sourceFiles,...cachedResumeContext.context.sourceFiles])assert.notEqual(inventory.source.inputs.find(row=>row.file===frozen.file).sha256,frozen.sha256,'current approval uses physical source bytes, never the historical fixture');
+  for(const frozen of [...context.sourceFiles,...cachedResumeContext.context.sourceFiles,...readingAuditContext.context.sourceFiles])assert.notEqual(inventory.source.inputs.find(row=>row.file===frozen.file).sha256,frozen.sha256,'current approval uses physical source bytes, never the historical fixture');
 });
 function fixture(){
   const evidence=locales.map(locale=>({file:'app/ui-catalogs/'+locale+'.mjs',key:'a',locale,after:'Same',surface:'reader',trigger:'open details',handling:'rewrite',rationale:'Preserve the original and review boundaries.'}));

@@ -1658,7 +1658,7 @@
       },
       {
         "file": "server/reading-guides.mjs",
-        "sha256": "3c184b8bbef6936553803d4b86b40de588663e726723776b3038d523a229fcb1"
+        "sha256": "67ce8f8a8bb1cbf3fae1b2eaf9b0ea59a82435f600c16b789e30840048cc9ae3"
       },
       {
         "file": "server/reading-summary.mjs",
@@ -1725,7 +1725,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "220787a005e50f0011e5e946021b312cf6f7071bdfd10c9a5ea930a245967e5e"
+    "inputDigest": "3a4c6db2d970b66d846afcd57af8b03ced126ec7226cdae0ef5ffd6c7d7a9c62"
   },
   "locales": [
     "en",
@@ -318238,9 +318238,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:90:200",
+      "id": "candidate:server/reading-guides.mjs:91:200",
       "file": "server/reading-guides.mjs",
-      "line": 90,
+      "line": 91,
       "column": 200,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318258,9 +318258,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:92:62",
+      "id": "candidate:server/reading-guides.mjs:93:62",
       "file": "server/reading-guides.mjs",
-      "line": 92,
+      "line": 93,
       "column": 62,
       "kind": "js-cjk-literal",
       "property": null,
@@ -318278,9 +318278,9 @@
       }
     },
     {
-      "id": "candidate:server/reading-guides.mjs:99:104",
+      "id": "candidate:server/reading-guides.mjs:100:104",
       "file": "server/reading-guides.mjs",
-      "line": 99,
+      "line": 100,
       "column": 104,
       "kind": "js-cjk-literal",
       "property": null,
@@ -362447,7 +362447,7 @@
         "\">\n<meta property=\"og:description\" content=\"",
         "\">\n<meta property=\"og:url\" content=\"",
         "\">\n<meta property=\"og:image\" content=\"",
-        "\">\n<meta property=\"og:image:alt\" content=\"Leafhour\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<link rel=\"icon\" href=\"/brand-assets/leafhour-mark.svg\" type=\"image/svg+xml\">\n<link rel=\"stylesheet\" href=\"/reading-guide.css\">\n<script type=\"application/ld+json\">",
+        "\">\n<meta property=\"og:image:alt\" content=\"Leafhour\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<link rel=\"icon\" href=\"/brand-assets/leafhour-mark.svg\" type=\"image/svg+xml\">\n<link rel=\"stylesheet\" href=\"/interface-tokens.css\">\n<link rel=\"stylesheet\" href=\"/reading-guide.css\">\n<script type=\"application/ld+json\">",
         "</script>\n</head>\n<body class=\"reading-guide\">\n<header class=\"guide-header\"><a class=\"guide-brand\" href=\"",
         "\"><img src=\"/brand-assets/leafhour-mark.svg\" width=\"28\" height=\"28\" alt=\"\"><span lang=\"en\">Leafhour</span></a><nav aria-label=\"",
         "\">",
@@ -362481,7 +362481,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 96,
+      "line": 97,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362489,7 +362489,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 96,
+      "line": 97,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362497,7 +362497,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 96,
+      "line": 97,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362505,7 +362505,7 @@
     {
       "kind": "computed-member",
       "file": "server/reading-guides.mjs",
-      "line": 96,
+      "line": 97,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362513,7 +362513,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 108,
+      "line": 109,
       "expression": "`<url><loc>${site + pathname}</loc>${alternates(slug).map(([lang, url]) => `<xhtml:link rel=\"alternate\" hreflang=\"${lang}\" href=\"${url}\"/>`, ).join('')}</url>`",
       "fragments": [
         "<url><loc>",
@@ -362525,7 +362525,7 @@
     {
       "kind": "template",
       "file": "server/reading-guides.mjs",
-      "line": 109,
+      "line": 110,
       "expression": "`<xhtml:link rel=\"alternate\" hreflang=\"${lang}\" href=\"${url}\"/>`",
       "fragments": [
         "<xhtml:link rel=\"alternate\" hreflang=\"",
@@ -362537,7 +362537,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 112,
+      "line": 113,
       "expression": "entries.map(entry => ' ' + entry + '\\n').join('') + '</urlset>'",
       "fragments": [
         "</urlset>"
@@ -362547,7 +362547,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 112,
+      "line": 113,
       "expression": "' ' + entry + '\\n'",
       "fragments": [
         "  ",
@@ -362558,7 +362558,7 @@
     {
       "kind": "concatenation",
       "file": "server/reading-guides.mjs",
-      "line": 112,
+      "line": 113,
       "expression": "' ' + entry",
       "fragments": [
         "  "
