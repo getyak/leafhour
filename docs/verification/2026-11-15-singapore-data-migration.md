@@ -17,6 +17,11 @@ The owner explicitly requested the full data-layer migration after the earlier e
 - The final frozen export and logical table comparison, live old-session refresh and production acceptance remain pending. The baseline preflight denied activation. Production continued serving from the original managed Supabase project.
 - After syncing the migration branch with current main, 91 affected Node host tests and the Python storage-resume test passed. These are scoped checks for the migration adapters and recovery tools.
 
+### Google login and Linux release packaging
+
+- A new Google OAuth flow returned to the isolated Leafhour library. The Supabase audit and application session both recorded the login. The candidate's Google subject and user UUID matched the same identity in the restored source archive, and the account count stayed unchanged.
+- The Linux hosted entry and its Auth acceptance policy are now included in the release allowlist. The release test first reproduced the missing entry and now verifies the hosted entry and its local imports.
+
 ## Independent work completed on 16 November
 
 The isolated API runs source `07d1ac6c72a5add96fd43e584322e0c67f4cec19`. The original production API/Web processes and dependency environment remain unchanged. The acceptance API uses port 18341 and a separate data directory; its Caddy front door uses 18342 and the unchanged, previously built Web artifact/dependencies. Compilation, native builds and automated source tests stayed on the Mac. The VPS ran existing prebuilt services, configuration validation and operational acceptance requests.

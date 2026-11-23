@@ -54,6 +54,7 @@ test('release import coverage checks query-backed files and static template impo
 });
 test('the release snapshot contains local module imports and reader page assets',async()=>{
   const root=fileURLToPath(new URL('..',import.meta.url)),files=await releaseFiles(root),allowed=new Set(files);
+  assert.ok(allowed.has('apps/hosted/server.mjs'),'Linux hosted entry is missing from the release snapshot');
   assert.deepEqual(files.filter(file=>file.split('/').some(part=>part.startsWith('.env'))),['.env.example']);
   for(const file of files){
     if(!/\.(?:mjs|js|html)$/.test(file))continue;
