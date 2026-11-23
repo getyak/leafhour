@@ -34,6 +34,21 @@ async function seed(library,user,id='reading-test'){
   await library.restoreLibrary(user,{kind:'marginalia-library',schemaVersion:1,books:[{book,records:{...readingRecords(),bookId:id}}]});return book;
 }
 
+test('draft recovery reads only owned book anchors with an exact account fence',async t=>{
+  const {get,portal,a,b}=await setup(t),book=await seed(portal.library,sender,'legacy-draft-recovery');
+  const route='/api/library/books/'+book.bookId+'/draft-anchors';
+  assert.equal((await get(route)).status,401);
+  assert.equal((await get(route,b)).status,404);
+  assert.equal((await get(route,a,{'X-Reader-Owner':b.user.id})).status,409);
+  const response=await get(route,a);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'private, no-store');
+  assert.deepEqual(await response.json(),{
+    bookId:book.bookId,contentVersion:book.contentVersion,
+    sections:book.sections.map(section=>({paragraphs:section.paragraphs.map(({id})=>({id}))})),
+  });
+});
+
 test('HTTP highlights save through the account store and refuse guests, stale owners and other accounts',async t=>{
   const {post,get,portal,a,b}=await setup(t),book=await seed(portal.library,sender),route='/api/library/books/'+book.bookId+'/highlights';
   const input={id:'highlight-1',bookId:book.bookId,contentVersion:book.contentVersion,chapterId:'ch01',parts:[{passageId:'p1',language:'en',variant:'interpretive',start:5,end:9,text:'this'}]};

@@ -9,6 +9,36 @@ http://:{$LEAFHOUR_WEB_PORT:18330} {
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy same-origin
 	route {
+		@legacy host reader.cubxxw.com
+		handle @legacy {
+			header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+			header Referrer-Policy "no-referrer"
+			header Cache-Control "no-store"
+			header X-Robots-Tag "noindex, nofollow"
+			@recoveryPage {
+				method GET HEAD
+				path / /library /library.html /read /read.html /legacy-recovery /browser-drafts/recover.html /en /zh-hans /zh-hant /ja /*/library /*/read
+			}
+			handle @recoveryPage {
+				rewrite * /browser-drafts/recover.html
+				file_server
+			}
+			@recoveryFiles {
+				method GET HEAD
+				path /browser-drafts/recover.mjs /browser-drafts/format.mjs /browser-drafts/recovery.css /reading-draft-store.mjs /note-drafts.mjs /browser-record-export.mjs
+			}
+			handle @recoveryFiles {
+				file_server
+			}
+			respond 404
+		}
+		@restorePage path /browser-drafts/restore.html
+		header @restorePage {
+			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+			Referrer-Policy "no-referrer"
+			Cache-Control "no-store"
+			X-Robots-Tag "noindex, nofollow"
+		}
 		@wwwRead {
 			host www.leafhour.com
 			method GET HEAD
@@ -20,7 +50,10 @@ http://:{$LEAFHOUR_WEB_PORT:18330} {
 		respond @private 404
 		@dynamic path / /library /read /_ui/* /api/* /mcp /mcp/* /.well-known/* /oauth/* /healthz /version /gift /gift/* /gift-preview /people /people/* /p/* /billing /admin/billing
 		reverse_proxy @dynamic {$LEAFHOUR_API_UPSTREAM:127.0.0.1:18331}
-		@html path *.html /en /zh-hans /zh-hant /ja
+		@html {
+			path *.html /en /zh-hans /zh-hant /ja
+			not path /browser-drafts/restore.html
+		}
 		header @html Cache-Control "no-cache"
 		try_files {path} {path}.html {path}/index.html =404
 		file_server
