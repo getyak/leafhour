@@ -71,9 +71,27 @@ test('hosted HTML handler keeps current URL query, uses exact templates and reje
  const bad=await fetch(base+'/api/ui-entry?__leafhour_surface=library&__leafhour_surface=read&ui=ja');assert.equal(bad.status,400);assert.equal(calls,1);
 });
 
+test('hosted canonical home is English and does not depend on session handoff or account data',async t=>{
+ const {createUiEntryHandler}=await import('../api/ui-entry.js');
+ const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
+ const handler=createUiEntryHandler({env:{},readTemplate:async()=>source,storeFactory:()=>{throw Error('public home must not initialize hosted auth');}});
+ const server=createServer((req,res)=>handler(req,res));await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const base='http://127.0.0.1:'+server.address().port;
+ const headers={'Accept-Language':'ja','Sec-Fetch-Site':'cross-site',Cookie:cookie('ja','ja')};
+ const response=await fetch(base+'/?utm_source=search',{headers});
+ assert.equal(response.status,200);assert.equal(response.headers.get('x-robots-tag'),null);assert.equal(response.headers.get('vary'),null);
+ assert.match(response.headers.get('cache-control'),/^public/);
+ const html=await response.text();
+ assert.match(html,/<html lang="en">/);assert.match(html,/<link rel="canonical" href="https:\/\/leafhour.com\/"/);
+ assert.doesNotMatch(html,/data-ui-handoff|home-entry-bootstrap/);
+ const localized=await fetch(base+'/?ui=ja',{headers});
+ assert.equal(localized.status,200);assert.match(localized.headers.get('cache-control'),/^private/);assert.match(await localized.text(),/<html lang="ja"/);
+});
+
 test('root entry is localized without private indexing metadata and authored paths remain authoritative',async()=>{
  const {portalDocument}=await import('../server/portal-document.mjs'),source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
- const root=portalDocument(source,'/',{locale:'ja',source:'browser',preference:null,deviceHint:''});assert.match(root,/<html[^>]*lang="ja"/);assert.ok(root.includes('一冊の本に、<br>もう少し時間を。'));assert.match(root,/data-ui-first-paint/);assert.ok(root.includes('application/ld+json'));assert.ok(!root.includes('noindex,nofollow'));
+ const root=portalDocument(source,'/',{locale:'ja',source:'browser',preference:null,deviceHint:''});assert.match(root,/<html[^>]*lang="ja"/);assert.ok(root.includes('AI 時代に、<br>一冊の本を深く読む。'));assert.match(root,/data-ui-first-paint/);assert.ok(root.includes('application/ld+json'));assert.ok(!root.includes('noindex,nofollow'));
  const authored=portalDocument(source,'/en',{locale:'ja',source:'page',preference:'ja'});assert.match(authored,/<html lang="en">/);assert.ok(!authored.includes('data-ui-first-paint'));
 });
 test('route normalization preserves literal business query bytes and rejects conflicting framework fields',async()=>{

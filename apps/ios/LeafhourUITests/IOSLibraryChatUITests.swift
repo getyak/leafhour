@@ -90,12 +90,40 @@ final class IOSLibraryChatUITests: XCTestCase {
         capture("Chat · native Markdown direct answer")
     }
 
+    func testGlobalChatReturnSendsTheCurrentDraft() {
+        launch(["--ios-library-chat-markdown"])
+        app.buttons["library-companion"].tap()
+        let input = app.descendants(matching: .any)["reader-question"]
+        let keyboard = app.keyboards.firstMatch
+        let sendKey = keyboard.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label ==[c] %@ OR label == %@", "Send", "send", "发送"
+        )).firstMatch
+        let send = app.buttons["reader-question-send"]
+        require(input)
+        input.tap()
+        input.typeText("   ")
+        require(sendKey)
+        XCTAssertFalse(send.isEnabled)
+        if sendKey.isEnabled {
+            sendKey.tap()
+            XCTAssertEqual(input.value as? String, "   ")
+        }
+
+        let draft = "我当前看过哪些书？"
+        input.typeText(draft)
+        XCTAssertTrue(send.isEnabled)
+        sendKey.tap()
+        require(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", draft)).firstMatch)
+        require(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成 Markdown 回答")).firstMatch)
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+    }
+
     func testBottomAITabKeepsDraftWhenSwitchingTabs() {
         launch()
         XCTAssertEqual(app.tabBars.buttons.count, 3)
         XCTAssertTrue(app.tabBars.buttons["松鼠 AI"].exists)
         app.buttons["library-companion"].tap()
-        let input = app.textFields["reader-question"]
+        let input = app.descendants(matching: .any)["reader-question"]
         require(input)
         XCTAssertLessThan(app.navigationBars["松鼠 AI"].frame.minY, app.frame.height * 0.15)
         input.tap(); input.typeText("回到这句话再想一想")
@@ -111,7 +139,7 @@ final class IOSLibraryChatUITests: XCTestCase {
 
     func testShortChatStopsAtTheSameBoundaryAfterRepeatedSwipes() {
         launch(); app.tabBars.buttons["松鼠 AI"].tap()
-        let input = app.textFields["reader-question"]
+        let input = app.descendants(matching: .any)["reader-question"]
         require(input); input.tap(); input.typeText("检查短对话底部")
         app.buttons["reader-question-send"].tap()
         let answer = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成陪读回答")).firstMatch
@@ -129,7 +157,7 @@ final class IOSLibraryChatUITests: XCTestCase {
     func testLongQuestionCanFoldExpandAndCopyItsCompleteSource() {
         launch()
         app.buttons["library-companion"].tap()
-        let input = app.textFields["reader-question"]
+        let input = app.descendants(matching: .any)["reader-question"]
         require(input); input.tap()
         let original = "GET385 长问题。" + String(repeating: "想慢一点把眼前的问题辨认清楚，不急着给出答案。", count: 20) + "GET385-QUESTION-END"
         input.typeText(original); app.buttons["reader-question-send"].tap()
@@ -159,7 +187,7 @@ final class IOSLibraryChatUITests: XCTestCase {
     func testMessageLongPressQuotesLikesAndWakesTheQuietComposer() {
         launch()
         app.buttons["library-companion"].tap()
-        let input = app.textFields["reader-question"]
+        let input = app.descendants(matching: .any)["reader-question"]
         require(input); input.tap()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 2) { input.tap() }
         require(app.keyboards.firstMatch); input.typeText("第一句问题")
@@ -190,7 +218,7 @@ final class IOSLibraryChatUITests: XCTestCase {
     func testMessageReactionMultiselectAndArtisticSharePreview() {
         launch()
         app.buttons["library-companion"].tap()
-        let input = app.textFields["reader-question"]
+        let input = app.descendants(matching: .any)["reader-question"]
         require(input); input.tap(); input.typeText("把这段想法留下来")
         app.buttons["reader-question-send"].tap()
         let answer = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成陪读回答")).firstMatch
@@ -242,7 +270,7 @@ final class IOSLibraryChatUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         let rotated = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [rotated], timeout: 10), .completed)
-        let input = app.textFields["reader-question"], send = app.buttons["reader-question-send"]
+        let input = app.descendants(matching: .any)["reader-question"], send = app.buttons["reader-question-send"]
         require(input); input.tap(); input.typeText("第一句合成问题"); send.tap()
         require(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成回答末尾")).firstMatch)
         let history = app.scrollViews["reader-conversation-history"], latest = app.buttons["chat-latest"]
@@ -270,7 +298,7 @@ final class IOSLibraryChatUITests: XCTestCase {
     private func verifyLatestNavigation(extra: [String] = []) {
         launch(["--reading-craft-history"] + extra)
         app.buttons["library-companion"].tap()
-        let input = app.textFields["reader-question"]
+        let input = app.descendants(matching: .any)["reader-question"]
         require(input); input.tap(); input.typeText("第一句合成问题")
         app.buttons["reader-question-send"].tap()
         let wake = app.buttons["chat-wake-composer"], latest = app.buttons["chat-latest"]

@@ -35,3 +35,5 @@
 }
 #home-view .sample-languages select{max-width:100%;min-height:40px;padding:6px 32px 6px 12px;border:1px solid var(--line-control,var(--line));border-radius:8px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);cursor:pointer}
 @media(pointer:coarse){#home-view .sample-languages select{min-height:44px}}
+
+#home-view .sample-footer a { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; }

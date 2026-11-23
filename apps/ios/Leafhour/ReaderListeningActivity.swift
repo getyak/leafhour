@@ -5,6 +5,7 @@ import UIKit
 @MainActor protocol ReaderListeningActivityPublishing: AnyObject {
     func publish(sessionID: String, state: ListeningActivityAttributes.ContentState)
     func end(sessionID: String)
+    func reconcile()
     func flush() async
 }
 
@@ -36,6 +37,11 @@ import UIKit
         let next = Presentation(sessionID: sessionID, state: state)
         guard desired != next else { return }
         desired = next
+        reconcile()
+    }
+    /// ActivityKit outlives the process. Reconcile even without a new player,
+    /// and serialize cleanup with publication so a resumed session keeps its card.
+    func reconcile() {
         let previous = pending
         pending = Task { [self] in await previous?.value; await synchronize() }
     }
@@ -51,8 +57,9 @@ import UIKit
     func flush() async { await pending?.value }
 
     private func synchronize() async {
-        guard let target = desired else { return }
-        for id in backend.existingSessionIDs() where id != target.sessionID { await backend.end(sessionID: id) }
+        let target = desired
+        for id in backend.existingSessionIDs() where id != target?.sessionID { await backend.end(sessionID: id) }
+        guard let target else { return }
         guard desired?.sessionID == target.sessionID else { return }
         if backend.isActive(sessionID: target.sessionID) {
             guard sent != target else { return }

@@ -49,7 +49,7 @@ import LeafhourCore
         return nil
     }
 
-    func testPlayerReservesMeasuredSpaceAboveTabsAndKeyboardAndReleasesIt() throws {
+    func testPlayerReservesSpaceAboveTabsAndHidesWhenKeyboardAppears() throws {
         let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal)
         pager.setViewControllers([UIViewController()], direction: .forward, animated: false)
         let container = RootTabContainerController(pager: pager)
@@ -61,13 +61,30 @@ import LeafhourCore
         let player = try XCTUnwrap(container.playerView)
         XCTAssertLessThanOrEqual(player.frame.maxY, container.tabBar.frame.minY + 0.5)
         XCTAssertGreaterThanOrEqual(pager.view.safeAreaInsets.bottom, container.tabBar.frame.height + 72 - 0.5)
+        let playerAndBarInset = pager.additionalSafeAreaInsets.bottom
+        container.hidesPlayerForComposer = true
+        container.view.layoutIfNeeded()
+        XCTAssertTrue(player.isHidden)
+        XCTAssertTrue(player.accessibilityElementsHidden)
+        XCTAssertEqual(pager.additionalSafeAreaInsets.bottom, playerAndBarInset - 72, accuracy: 0.5)
+        XCTAssertEqual(pager.view.frame.maxY, container.view.bounds.maxY, accuracy: 0.5)
+        container.hidesPlayerForComposer = false
+        XCTAssertFalse(player.isHidden)
         container.updateKeyboardOcclusion(CGRect(x: 0, y: 539, width: 402, height: 335))
         container.view.layoutIfNeeded(); container.view.layoutIfNeeded()
-        XCTAssertEqual(player.frame.maxY, 539, accuracy: 0.5)
-        XCTAssertGreaterThanOrEqual(pager.view.safeAreaInsets.bottom, 72 - 0.5)
-        container.setPlayer(nil)
+        XCTAssertTrue(player.isHidden)
+        XCTAssertEqual(pager.view.frame.maxY, 539, accuracy: 0.5)
+        XCTAssertEqual(pager.additionalSafeAreaInsets.bottom, 0, accuracy: 0.5)
+        container.setPlayer(AnyView(Color.blue.frame(height: 72)))
+        container.view.layoutIfNeeded()
+        XCTAssertTrue(player.isHidden, "Updating playback must not reveal it while typing")
         container.updateKeyboardOcclusion(nil)
         container.view.layoutIfNeeded(); container.view.layoutIfNeeded()
+        XCTAssertTrue(container.playerView === player)
+        XCTAssertFalse(player.isHidden)
+        XCTAssertGreaterThanOrEqual(pager.view.safeAreaInsets.bottom, container.tabBar.frame.height + 72 - 0.5)
+        container.setPlayer(nil)
+        container.view.layoutIfNeeded()
         XCTAssertNil(container.playerView)
         XCTAssertLessThan(pager.additionalSafeAreaInsets.bottom, 72)
         window.isHidden = true

@@ -1,4 +1,5 @@
 import {readFile} from 'node:fs/promises';
+import {readingGuideRoutes} from '../server/reading-guide-routes.mjs';
 import {assertDeploymentNotRejected} from './production-status.mjs';
 const base=process.env.READER_URL||'https://leafhour.com',expected=process.env.EXPECTED_SOURCE_COMMIT;
 const deadline=Date.now()+Number(process.env.RELEASE_WAIT_SECONDS||600)*1000;
@@ -43,6 +44,7 @@ for(const route of ['/','/library','/gift/'+giftProbe,'/gift-preview','/book-gif
 // Verify the actual hosted static routes as well as the local HTTP contracts.
 // English is the default language; /en and /en/mcp stay as aliases of the defaults.
 const publicPages=[['/','https://leafhour.com/'],['/en','https://leafhour.com/'],['/zh-hans','https://leafhour.com/zh-hans'],['/zh-hant','https://leafhour.com/zh-hant'],['/ja','https://leafhour.com/ja'],['/mcp','https://leafhour.com/mcp'],['/en/mcp','https://leafhour.com/mcp'],['/zh-hans/mcp','https://leafhour.com/zh-hans/mcp'],['/zh-hant/mcp','https://leafhour.com/zh-hant/mcp'],['/ja/mcp','https://leafhour.com/ja/mcp'],['/privacy','https://leafhour.com/privacy'],['/zh-hans/privacy','https://leafhour.com/zh-hans/privacy'],['/zh-hant/privacy','https://leafhour.com/zh-hant/privacy'],['/ja/privacy','https://leafhour.com/ja/privacy']];
+for(const {pathname} of readingGuideRoutes)publicPages.push([pathname,new URL(pathname,'https://leafhour.com').href]);
 for(const [route,canonical] of publicPages){
   const response=await get(route),html=await response.text();
   if(response.headers.get('x-robots-tag')?.includes('noindex')||/<meta name="robots" content="noindex/.test(html))throw Error('Public discovery page is excluded: '+route);
@@ -52,6 +54,9 @@ for(const [route,canonical] of publicPages){
 const robots=await get('/robots.txt');if(!robots.headers.get('content-type')?.startsWith('text/plain')||!(await robots.text()).includes('Sitemap: https://leafhour.com/sitemap.xml'))throw Error('Missing public crawler discovery');
 const sitemap=await get('/sitemap.xml'),xml=await sitemap.text();
 if(!sitemap.headers.get('content-type')?.includes('xml')||!xml.includes('<loc>https://leafhour.com/ja/mcp</loc>')||!xml.includes('<loc>https://leafhour.com/zh-hant/privacy</loc>')||/<loc>[^<]*(?:\/library|\/read|\/api\/|\/gift|\?)/.test(xml))throw Error('Invalid public sitemap');
+for(const {pathname} of readingGuideRoutes)if(!xml.includes('<loc>https://leafhour.com'+pathname+'</loc>'))throw Error('Missing guide in sitemap: '+pathname);
+const englishRoot=await fetch(new URL('/',base),{headers:{'Accept-Language':'ja;q=1,en;q=0.5'},signal:AbortSignal.timeout(requestTimeout)});
+if(!englishRoot.ok||!(await englishRoot.text()).includes('<html lang="en">'))throw Error('Canonical homepage is language-adaptive');
 for(const route of ['/library?login=1','/read?book=gutenberg-alice','/gift-preview','/gift/'+giftProbe,'/evals','/api/auth/session']){
   const response=await get(route);if(!response.headers.get('x-robots-tag')?.includes('noindex'))throw Error('Missing private search exclusion: '+route);
 }

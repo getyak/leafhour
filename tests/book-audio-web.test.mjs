@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import {parse} from 'acorn';
 import {createBookAudioPlayback} from '../app/book-audio-playback.mjs';
 import {audioBoundaryFixture,flush as flushBoundary,deferred,locale} from './audio-boundary-fixture.mjs';
 
@@ -379,6 +382,27 @@ test('manual navigation cancels lookahead even immediately after an automatic fo
  assert.ok(f.calls.some(c=>c.url===base+'/jobs/late/cancel'));
 });
 
+test('changing reader appearance preserves standard playback and pending lookahead',async t=>{
+ const preparation=deferred();let prepares=0;
+ const {f}=await editionFixture(t,{request:url=>url===base+'/prepare'&&++prepares===2?preparation.promise:undefined});
+ f.$('listen-chapter').click();await playing(f);await eventually(()=>prepares===2);
+ const mediaSource=f.media.src;f.media.currentTime=17.5;
+ const readerSource=await readFile(new URL('../app/reader.js',import.meta.url),'utf8');
+ const appearance=parse(readerSource,{ecmaVersion:'latest',sourceType:'module'}).body.find(node=>node.id?.name==='adjustAppearance');
+ const anchor=f.reader.getAnchor();
+ runInNewContext(readerSource.slice(appearance.start,appearance.end)+'\nadjustAppearance({font:22})',{
+  anchor:()=>anchor,state:{font:18},normalizeAppearance:state=>state,
+  dispatchReaderEvent:(name,detail)=>f.document.dispatchEvent(new CustomEvent(name,{detail})),
+  applyAppearance(){},restoreAnchor(value){assert.equal(value,anchor);},$:f.$,positionTools(){},persist(){}
+ });
+ await flush();
+ assert.equal(f.media.paused,false);assert.equal(f.media.src,mediaSource);assert.equal(f.media.currentTime,17.5);
+ assert.equal(f.$('audio-player').hidden,false);
+ assert.equal(f.calls.some(call=>call.url.endsWith('/cancel')),false);
+ preparation.resolve(Response.json({id:'next',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'ready',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02'})],continuation:null}));
+ await eventually(()=>f.calls.some(call=>call.url===base+'/e/clips/c3'));
+});
+
 test('the independent saved-book provider remains selectable when legacy realtime speech is unavailable',async t=>{
  const {f}=await editionFixture(t,{request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:false,bookAudio:{available:true,model:'eleven_v4',voice:'standard'},voices:[]}):undefined});
  f.$('open-voice-settings').click();await flush();const narrator=f.$('audio-dialog').querySelector('select');
@@ -390,6 +414,133 @@ test('an unknown provider result stops lookahead and explicit recovery only chec
  const {f}=await editionFixture(t,{status:'unknown',clips:[clip('c1','p1','First paragraph.',{status:'unknown'})]});
  f.$('listen-chapter').click();await flush();assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,1);assert.equal(f.counts.play,0);
  f.$('audio-toggle').click();await flush();assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,1);assert.ok(f.calls.some(c=>c.url===base+'/jobs/j1'));
+});
+
+test('an unknown successor preserves remaining ready clips and fences generation at the gap',async t=>{
+ const successor=deferred();let unknown;
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/jobs/unknown-next')return Response.json(unknown);
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return successor.promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);
+ await eventually(()=>f.calls.some(call=>call.url===base+'/e/clips/c2'));
+ unknown={id:'unknown-next',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'unknown',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02',status:'unknown'})],continuation:null};
+ successor.resolve(Response.json(unknown));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ f.media.onended();await flush();
+ assert.equal(f.counts.play,2);assert.equal(f.$('audio-quote').textContent,'Second paragraph.');
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.nextPreparationFailed'));
+ f.media.ended=true;f.media.pause();f.media.onended();await flush();
+ assert.equal(f.counts.play,2);assert.equal(f.calls.some(call=>call.url===base+'/e/clips/c3'),false);
+ assert.equal(f.$('audio-player-status').textContent,locale.t('audio.controls.unknown'));
+ f.$('audio-toggle').click();await flush();
+ assert.ok(f.calls.some(call=>call.url===base+'/jobs/unknown-next'&&!call.options.method));
+ assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,2);
+});
+
+test('confirming a recovered successor waits for Play and continues from that verified clip',async t=>{
+ const successor=deferred();let recovered;
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/jobs/recovered-next')return Response.json(recovered);
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return successor.promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);
+ const next=clip('c3','p3','Next chapter.',{chapterId:'ch02'});
+ recovered={id:'recovered-next',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'ready',clips:[next],continuation:null};
+ successor.resolve(Response.json({...recovered,status:'unknown',clips:[{...next,status:'unknown'}]}));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ f.media.onended();await eventually(()=>f.counts.play===2);
+ f.media.ended=true;f.media.pause();f.media.onended();
+ await f.$('audio-toggle').onclick();await flush();
+ assert.equal(f.counts.play,2);assert.equal(f.media.paused,true);
+ assert.ok(f.calls.some(call=>call.url===base+'/jobs/recovered-next'&&!call.options.method));
+ await f.$('audio-toggle').onclick();await eventually(()=>f.counts.play===3);
+ assert.equal(f.$('audio-quote').textContent,'Next chapter.');
+ assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,2);
+});
+
+test('Pause stops a delayed ready clip from starting while a future job is unknown',async t=>{
+ const media=deferred(),successor=deferred();
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/e/clips/c2')return media.promise;
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return successor.promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);
+ successor.resolve(Response.json({id:'unknown-after-delay',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'unknown',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02',status:'unknown'})],continuation:null}));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ f.media.onended();await eventually(()=>f.$('audio-toggle').getAttribute('aria-label')===locale.t('audio.pause'));
+ await f.$('audio-toggle').onclick();
+ media.resolve(new Response(new Blob(['unit media'],{type:'audio/mpeg'})));await flush();
+ assert.equal(f.counts.play,1);assert.equal(f.media.paused,true);
+ assert.equal(f.calls.some(call=>call.url===base+'/jobs/unknown-after-delay'),false);
+ await f.$('audio-toggle').onclick();await eventually(()=>f.counts.play===2);
+ assert.equal(f.$('audio-quote').textContent,'Second paragraph.');
+ assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,2);
+});
+
+test('an earlier unknown window prevents new preparation after a later in-flight window returns',async t=>{
+ const later=deferred(),timers=new Map(),prepares=[],errors=[];let sequence=0;
+ const second=clip('c2','p2','Second paragraph.',{status:'pending'});
+ const first={id:'earlier',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'generating',clips:[clip('c1','p1','First paragraph.'),second],continuation:{chapterId:'ch02',passageId:'p3',start:0}};
+ const player=createBookAudioPlayback({bookId:'synthetic-book',input:{variant:'original',chapterId:'ch01',from:{passageId:'p1',start:0}},
+  setTimer:fn=>{const id=++sequence;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id),onError:error=>errors.push(error),
+  fetch:async(url,options)=>{
+   if(url===base+'/prepare'){
+    prepares.push(JSON.parse(options.body).chapterId);
+    if(prepares.length===1)return Response.json(first);
+    if(prepares.length===2)return later.promise;
+    return Response.json({...first,id:'unexpected',status:'ready',clips:[],continuation:null});
+   }
+   if(url===base+'/jobs/earlier')return Response.json({...first,status:'unknown',clips:[first.clips[0],{...second,status:'unknown'}]});
+   return new Response(new Blob(['unit media'],{type:'audio/mpeg'}));
+  }
+ });
+ t.after(()=>player.dispose());
+ await player.start();await eventually(()=>prepares.length===2);
+ await [...timers.values()][0]();
+ assert.equal(errors.at(-1)?.code,'provider_unknown');
+ later.resolve(Response.json({...first,id:'later',status:'ready',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02'})],continuation:{chapterId:'ch03',passageId:'p4',start:0}}));
+ await flush();
+ assert.deepEqual(prepares,['ch01','ch02']);
+});
+
+test('two unknown windows are checked in playback order without new preparation',async t=>{
+ const successor=deferred(),checks=[];const ready=clip('c2','p2','Second paragraph.');
+ let earlier,later;
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/prepare')return JSON.parse(options.body).chapterId==='ch01'?Response.json(earlier):successor.promise;
+  if(url===base+'/jobs/earlier'){
+   checks.push('earlier');
+   return checks.length===1?Response.json({...earlier,status:'unknown',clips:[earlier.clips[0],{...ready,status:'unknown'}]}):Response.json({...earlier,status:'ready',clips:[earlier.clips[0],ready]});
+  }
+  if(url===base+'/jobs/later'){checks.push('later');return Response.json(later);}
+ }});
+ earlier={id:'earlier',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'generating',clips:[clip('c1','p1','First paragraph.'),{...ready,status:'pending'}],continuation:{chapterId:'ch02',passageId:'p3',start:0}};
+ const tail=clip('c3','p3','Next chapter.',{chapterId:'ch02'});
+ later={...earlier,id:'later',status:'ready',clips:[tail],continuation:null};
+ f.$('listen-chapter').click();await playing(f);await eventually(()=>f.calls.filter(call=>call.url===base+'/prepare').length===2);
+ await [...f.timers.values()].find(timer=>timer.ms===750).fn();
+ successor.resolve(Response.json({...later,status:'unknown',clips:[{...tail,status:'unknown'}]}));await flush();
+ f.media.ended=true;f.media.pause();f.media.onended();
+ await f.$('audio-toggle').onclick();await flush();
+ assert.deepEqual(checks,['earlier','earlier']);assert.equal(f.counts.play,1);
+ await f.$('audio-toggle').onclick();await flush();
+ assert.deepEqual(checks,['earlier','earlier','later']);assert.equal(f.counts.play,1);
+ await f.$('audio-toggle').onclick();await eventually(()=>f.counts.play===2);
+ assert.equal(f.$('audio-quote').textContent,'Second paragraph.');
+ assert.equal(f.calls.filter(call=>call.url===base+'/prepare').length,2);
+});
+
+test('the compact Pause control pauses ready output while a future job is unknown',async t=>{
+ const successor=deferred();const {f}=await editionFixture(t,{request:(url,options)=>url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02'?successor.promise:undefined});
+ f.$('listen-chapter').click();await playing(f);
+ successor.resolve(Response.json({id:'unknown-compact',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'unknown',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02',status:'unknown'})],continuation:null}));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.nextPreparationFailed'));
+ f.win.innerWidth=390;const chat=f.$('reader-conversation'),header=f.document.createElement('header');
+ header.className='library-chat-header';chat.append(header);chat.showModal();f.document.dispatchEvent(new Event('reader:chat-layout'));
+ const compact=f.$('audio-immersive-toggle');assert.ok(compact.parentElement===header);assert.equal(compact.getAttribute('aria-label'),locale.t('audio.pause'));
+ compact.click();assert.equal(f.media.paused,true);assert.equal(f.$('audio-player').dataset.expanded,'false');
+ compact.click();assert.equal(f.$('audio-player').dataset.expanded,'true');assert.equal(f.media.paused,true);
 });
 
 test('starting a new short reading window resets the previous edition clip cursor',async t=>{

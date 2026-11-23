@@ -43,11 +43,11 @@ test('the library response presents a complete safe English shell before JavaScr
 });
 test('the default homepage renders in English and every language keeps its own URL',async()=>{
   const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8'),english=portalDocument(source,'/');
-  assert.match(english,/<html lang="en"(?:\s[^>]*)?>/);assert.match(english,/<link rel="canonical" href="https:\/\/leafhour.com\/">/);assert.match(english,/Stay with a book\.<br>A little longer\./);
+  assert.match(english,/<html lang="en"(?:\s[^>]*)?>/);assert.match(english,/<link rel="canonical" href="https:\/\/leafhour.com\/">/);assert.match(english,/Read a whole book,<br>deeply\./);
   const alias=portalDocument(source,'/en');assert.match(alias,/<link rel="canonical" href="https:\/\/leafhour.com\/">/);
   const simplified=portalDocument(source,'/zh-hans');
-  assert.match(simplified,/<html lang="zh-Hans">/);assert.match(simplified,/<link rel="canonical" href="https:\/\/leafhour.com\/zh-hans">/);assert.match(simplified,/给一本书，<br>多一点时间。/);
-  for(const [route,lang,label]of [['/zh-hant','zh-Hant','給一本書，<br>多一點時間。'],['/ja','ja','一冊の本に、<br>もう少し時間を。']]){
+  assert.match(simplified,/<html lang="zh-Hans">/);assert.match(simplified,/<link rel="canonical" href="https:\/\/leafhour.com\/zh-hans">/);assert.match(simplified,/AI 时代，<br>深度读完一本书。/);
+  for(const [route,lang,label]of [['/zh-hant','zh-Hant','AI 時代，<br>深度讀完一本書。'],['/ja','ja','AI 時代に、<br>一冊の本を深く読む。']]){
     const html=portalDocument(source,route);assert.match(html,new RegExp('<html lang="'+lang+'">'));assert.match(html,new RegExp('<link rel="canonical" href="https://leafhour\\.com'+route+'">'));assert.ok(html.includes(label));
   }
 });

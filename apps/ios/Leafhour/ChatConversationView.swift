@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import LeafhourCore
 import AVFoundation
 import Observation
@@ -245,6 +246,7 @@ struct ChatConversationView: View {
     var onTargetDisplayed: ((String) -> Void)? = nil
     var onGuideFollowUp: ((ChatFollowUp) async -> Void)? = nil
     var onSignIn: (() -> Void)? = nil
+    var onComposerFocusChange: ((Bool) -> Void)? = nil
     var autoLoad = true
     let load: () async -> Void
     let send: () async -> Void
@@ -266,17 +268,18 @@ struct ChatConversationView: View {
     @State private var selectedMessages = Set<String>()
     @State private var shareSelection: ChatShareSelection?
     @State private var messageNotice: String?
-    @FocusState private var focused: Bool
+    @State private var focused = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     private var shortHeight: Bool { verticalSizeClass == .compact }
-    private var composerLines: ClosedRange<Int> {
-        guard shortHeight else { return 1...6 }
-        return 1...(focused || sourceExpanded || referenceExpanded ? 1 : 3)
+    private var composerPrompt: String { isLibraryConversation ? L("和松鼠聊聊…") : L("写下此刻的问题") }
+    private var composerLineLimit: Int {
+        guard shortHeight else { return 6 }
+        return focused || sourceExpanded || referenceExpanded ? 1 : 3
     }
     private var canAsk: Bool {
-        !localOnly && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !localOnly && !sendingVoice && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     var body: some View {
         let _ = interfaceLocale
@@ -335,6 +338,7 @@ struct ChatConversationView: View {
                     } else if scrollPosition.followsLatest { scroll(proxy, animated: false) }
                 }
                 .onChange(of: focused) { _, value in
+                    onComposerFocusChange?(value)
                     if value && shortHeight { sourceExpanded = false; referenceExpanded = false }
                     if value && scrollPosition.followsLatest { scroll(proxy) }
                 }
@@ -378,7 +382,11 @@ struct ChatConversationView: View {
             .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange)) { _ in
                 if speech.needsCaptureRecovery { Task { await captureVoice(sendAfter: false) } }
             }
-            .onDisappear { if speech.isActive { tools.question = speech.cancel() } }
+            .onDisappear {
+                focused = false
+                onComposerFocusChange?(false)
+                if speech.isActive { tools.question = speech.cancel() }
+            }
     }
     private func conversationTurn(_ turn: ReaderConversationTurn) -> some View {
         ChatTurnView(turn: turn, isQuickTarget: turn.id == targetTurnID,
@@ -464,6 +472,7 @@ struct ChatConversationView: View {
         !composerAwake && !focused && !tools.turns.isEmpty && tools.question.isEmpty && tools.pendingVoice == nil && tools.pendingMessageReference == nil && !speech.isActive && speech.error == nil && (tools.retry == nil || tools.generating || (tools.loading && tools.turns.last?.status == "running")) && tools.error == nil && tools.draftError == nil && !sendingVoice
     }
     private func submit() async {
+        guard canAsk else { return }
         scrollPosition.resumeFollowing()
         focused = false; composerAwake = false
         await send()
@@ -627,7 +636,7 @@ struct ChatConversationView: View {
                 if tools.retry == nil { Button(L("重试")) { Task { await reload() } }.font(.subheadline).frame(minHeight: 44).disabled(tools.loading) }
             }.accessibilityIdentifier("reader-conversation-error")
         }
-        if tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.queuedVoiceMessages.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
+        if !isLibraryConversation && tools.retry != nil && !tools.turns.contains(where: { $0.id == tools.retry?.id }) && !tools.queuedVoiceMessages.contains(where: { $0.id == tools.retry?.id }) && !tools.generating {
             Button(L("重试"), systemImage: "arrow.clockwise") { retryRequest() }
                 .font(.subheadline).frame(minHeight: 44).disabled(tools.loading)
         }
@@ -727,6 +736,11 @@ struct ChatConversationView: View {
     }
     private var expandedComposer: some View {
         VStack(alignment: .leading, spacing: shortHeight ? 2 : 6) {
+            if isLibraryConversation && !localOnly && !tools.loading && !tools.generating && !speech.isActive, let retry = tools.retry {
+                Button(retry.preparing == true ? L("重试") : L("重试查看本次结果"), systemImage: "arrow.clockwise") { retryRequest() }
+                    .font(.subheadline).frame(minHeight: 44).disabled(sendingVoice)
+                    .accessibilityIdentifier("chat-retry-pending-send")
+            }
             if hasComposerAttachments && !(shortHeight && focused) {
                 attachmentLayout {
                     if hasSourceContext { context.frame(maxWidth: .infinity, alignment: .leading) }
@@ -784,11 +798,21 @@ struct ChatConversationView: View {
                     } else if shortHeight && showsLatest {
                         latestButton(compact: true)
                     }
-                    TextField(isLibraryConversation ? L("和松鼠聊聊…") : L("写下此刻的问题"), text: $tools.question, axis: .vertical)
-                        .lineLimit(composerLines).focused($focused).padding(.vertical, shortHeight ? 0 : 12)
-                        .disabled(sendingVoice)
+                    ChatComposerInput(
+                        text: $tools.question, focused: $focused,
+                        prompt: composerPrompt,
+                        lineLimit: composerLineLimit
+                    ) { Task { await submit() } }
                         .accessibilityAction(named: Text(L("收起键盘"))) { focused = false }
-                        .accessibilityIdentifier("reader-question").layoutPriority(1)
+                        .overlay(alignment: .topLeading) {
+                            if tools.question.isEmpty {
+                                Text(composerPrompt).font(.body).foregroundStyle(Color(uiColor: .placeholderText))
+                                    .allowsHitTesting(false).accessibilityHidden(true)
+                            }
+                        }
+                        .padding(.vertical, shortHeight ? 0 : 12)
+                        .disabled(sendingVoice)
+                        .layoutPriority(1)
                     Button { Task { if tools.generating { await tools.cancelConversation(cloud: cloud) } else { await submit() } } } label: {
                         Group { if sendingVoice { ProgressView() } else { Image(systemName: tools.generating ? "stop.fill" : "arrow.up").font(.system(size: tools.generating ? 14 : 17, weight: .semibold)) } }
                             .frame(width: 44, height: 44)
@@ -817,6 +841,96 @@ struct ChatConversationView: View {
             else if sendAfter { await tools.retainUnrecognizedVoice() }
         } catch is CancellationError { }
         catch { speech.error = error.localizedDescription }
+    }
+}
+
+private struct ChatComposerInput: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var focused: Bool
+    let prompt: String
+    let lineLimit: Int
+    let onSubmit: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> InputView {
+        let input = InputView()
+        input.delegate = context.coordinator
+        input.backgroundColor = .clear
+        input.textColor = .label
+        input.textContainerInset = .zero
+        input.textContainer.lineFragmentPadding = 0
+        input.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        input.returnKeyType = .send
+        input.accessibilityIdentifier = "reader-question"
+        return input
+    }
+
+    func updateUIView(_ input: InputView, context: Context) {
+        context.coordinator.editor = self
+        input.onSubmit = onSubmit
+        input.accessibilityLabel = prompt
+        input.isEditable = context.environment.isEnabled
+        if input.font != font { input.font = font }
+        if input.text != text, input.markedTextRange == nil { input.text = text }
+
+        if focused != input.isFirstResponder {
+            Task { @MainActor [weak input, weak coordinator = context.coordinator] in
+                guard let input, let coordinator, input.window != nil else { return }
+                if coordinator.editor.focused && input.isEditable {
+                    input.becomeFirstResponder()
+                } else {
+                    input.resignFirstResponder()
+                }
+            }
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView input: InputView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width > 0 else { return nil }
+        let fullHeight = input.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        let lineHeight = ceil(font.lineHeight)
+        return CGSize(width: width, height: min(max(fullHeight, lineHeight), lineHeight * CGFloat(lineLimit)))
+    }
+
+    private var font: UIFont {
+        let traits = UITraitCollection(preferredContentSizeCategory: ReaderTypography.category(for: dynamicTypeSize))
+        return UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+    }
+
+    final class InputView: UITextView {
+        var onSubmit: (() -> Void)?
+
+        override func insertText(_ text: String) {
+            guard text == "\n" else {
+                super.insertText(text)
+                return
+            }
+            if markedTextRange != nil {
+                unmarkText()
+            } else {
+                onSubmit?()
+            }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var editor: ChatComposerInput
+
+        init(_ editor: ChatComposerInput) { self.editor = editor }
+
+        func textViewDidBeginEditing(_ input: UITextView) {
+            if !editor.focused { editor.focused = true }
+        }
+
+        func textViewDidEndEditing(_ input: UITextView) {
+            if editor.focused { editor.focused = false }
+        }
+
+        func textViewDidChange(_ input: UITextView) {
+            if editor.text != input.text { editor.text = input.text }
+        }
     }
 }
 
@@ -919,7 +1033,7 @@ private struct ChatTurnView: View {
                     }.font(.caption).foregroundStyle(Color.primary.opacity(0.64)).accessibilityIdentifier("chat-generating")
                 } else if turn.status != "completed" {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(error ?? (turn.status == "cancelled" ? L("已停止回答") : L("回答未完成")))
+                        Text(turn.isUnsent ? L("未发送") : error ?? (turn.status == "cancelled" ? L("已停止回答") : L("回答未完成")))
                             .font(.caption).foregroundStyle(Color.primary.opacity(0.64)).textSelection(.enabled)
                         if let retry {
                             Button(L("重试"), systemImage: "arrow.clockwise", action: retry)
@@ -953,9 +1067,13 @@ private struct ChatTurnView: View {
         }
     }
     @ViewBuilder private func messageActions(role: String, text: String) -> some View {
-        Button(L("引用"), systemImage: "arrowshape.turn.up.left") { onReference(role) }.disabled(role == "assistant" && turn.status != "completed")
+        if !turn.isUnsent {
+            Button(L("引用"), systemImage: "arrowshape.turn.up.left") { onReference(role) }.disabled(role == "assistant" && turn.status != "completed")
+        }
         Button(L("复制"), systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
-        Menu(L("表情")) { ForEach(ReaderCloudTools.reactionChoices, id: \.self) { emoji in Button(emoji) { onReact(role, emoji) } } }
+        if !turn.isUnsent {
+            Menu(L("表情")) { ForEach(ReaderCloudTools.reactionChoices, id: \.self) { emoji in Button(emoji) { onReact(role, emoji) } } }
+        }
         Button(L("多选"), systemImage: "checkmark.circle") { onSelect(role) }
         Button(L("分享 / 转发"), systemImage: "square.and.arrow.up") { onShare(role) }
     }

@@ -31,8 +31,9 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
   player.dataset.output=key;
   // A silent restore must not introduce a playback command in immersion.
   immersive.hidden=player.hidden||!engaged;
-  immersive.textContent=$('audio-toggle').textContent;show(immersive,M($('audio-toggle').textContent==='Ⅱ'?'pause':'play'),'aria-label');
-  immersive.dataset.recover=String(!!snapshot.uncertain||!!error&&!media.getAttribute('src'));
+  const pauses=$('audio-toggle').textContent==='Ⅱ';
+  immersive.textContent=$('audio-toggle').textContent;show(immersive,M(pauses?'pause':'play'),'aria-label');
+  immersive.dataset.recover=String(!pauses&&(!!snapshot.uncertain||!!error&&!media.getAttribute('src')));
   $('audio-previous').disabled=!!busy||snapshot.blocked||snapshot.index<=0;
   $('audio-next').disabled=!!busy||snapshot.blocked||!active||snapshot.index>=active.clips.length-1;
   expand(player.dataset.expanded==='true');

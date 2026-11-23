@@ -62,15 +62,29 @@ final class GlobalListeningUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["书房"].isSelected)
         XCTAssertEqual(app.buttons["listening-mini-collapse"].label, "收成小胶囊", "A cold launch defaults to the full player")
         capture("silent-relaunch-continue-listening")
+        mini.tap()
+        let playing = NSPredicate(format: "label == %@", "暂停听书")
+        expectation(for: playing, evaluatedWith: mini)
+        waitForExpectations(timeout: 5)
         app.tabBars.buttons["松鼠 AI"].tap()
         let wakeComposer = app.buttons["chat-wake-composer"]
         if wakeComposer.exists && wakeComposer.isHittable { wakeComposer.tap() }
         let question = app.textViews["reader-question"].exists ? app.textViews["reader-question"] : app.textFields["reader-question"]
         XCTAssertTrue(question.waitForExistence(timeout: 10)); question.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-        XCTAssertLessThanOrEqual(mini.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
-        XCTAssertLessThanOrEqual(question.frame.maxY, mini.frame.minY + 1, "The player cannot cover the composer")
-        capture("keyboard-keeps-player-and-composer-visible")
+        let dismiss = app.buttons["chat-dismiss-keyboard"]
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+        question.typeText("Check playback while typing")
+        XCTAssertEqual(question.value as? String, "Check playback while typing")
+        XCTAssertTrue(mini.waitForNonExistence(timeout: 5), "The player is hidden while the composer has focus")
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists && !keyboard.frame.isEmpty {
+            XCTAssertLessThanOrEqual(question.frame.maxY, keyboard.frame.minY + 1)
+        }
+        capture("typing-hides-player-and-keeps-composer-visible")
+        dismiss.tap()
+        XCTAssertTrue(mini.waitForExistence(timeout: 5))
+        XCTAssertEqual(mini.label, "暂停听书", "Hiding the player keeps audio playing")
+        mini.tap()
         app.terminate(); app.launch()
         XCTAssertTrue(mini.waitForExistence(timeout: 30)); XCTAssertEqual(mini.label, "继续听")
         app.buttons["listening-mini-open"].tap()

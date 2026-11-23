@@ -18,6 +18,7 @@ struct LeafhourApp: App {
                 }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     model.setSessionActivityForeground(phase == .active)
+                    if phase == .active { ReaderNowPlayingCenter.shared.reconcileActivities() }
                 }
                 .simultaneousGesture(TapGesture().onEnded { model.recordSessionActivity() })
                 .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { _ in model.recordSessionActivity() })

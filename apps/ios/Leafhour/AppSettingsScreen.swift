@@ -46,7 +46,7 @@ struct AppSettingsScreen: View {
                 }
                 Section(L("书房与数据")) {
                     if model.account != nil {
-                        Button { Task { await model.synchronize() } } label: {
+                        Button { Task { await model.synchronize(force: true) } } label: {
                             HStack { Label(model.syncing ? L("正在同步") : L("同步书房"), systemImage: "arrow.triangle.2.circlepath"); Spacer(); if model.syncing { ProgressView() } }.frame(minHeight: 44)
                         }.disabled(model.syncing)
                         if !model.syncStatus.isEmpty && !model.syncing { Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary) }

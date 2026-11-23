@@ -36,7 +36,8 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
     }catch{throw authFailure((route==='otp'?"auth.error.mailUncertain":"auth.error.connection"),route==='otp'?'邮件发送暂未确认，请稍后查看邮箱再重试':'登录服务暂时无法连接，请稍后重试',503);}
     if(response.ok)return data;
     if(response.status===429){const error=authFailure("auth.error.rateLimited",'请求较频繁，请稍后再试',429);error.retryAfter=Math.max(60,Math.min(3600,Number(response.headers.get('retry-after'))||60));throw error;}
-    if(response.status>=500)throw authFailure("auth.error.unavailable",'登录服务暂时不可用，请稍后重试',503);
+    // A provider payment restriction can clear while the account's credentials remain valid.
+    if(response.status===402||response.status>=500)throw authFailure("auth.error.unavailable",'登录服务暂时不可用，请稍后重试',503);
     const code=data?.error_code||data?.code;
     if(code==='manual_linking_disabled')throw nativeOAuthFailure('linking_disabled',503);
     if(code==='identity_already_exists')throw nativeOAuthFailure('conflict',409);

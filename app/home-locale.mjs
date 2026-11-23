@@ -16,8 +16,8 @@ const strings=[
   ["出版时间：由早到晚", "Publication: oldest first", "出版時間：由早到晚", "出版年の古い順"],
   ["出版时间：由晚到早", "Publication: newest first", "出版時間：由晚到早", "出版年の新しい順"],
   ["手动排列", "Manual order", "手動排列", "手動の並び順"],
-  ["给一本书，<br>多一点时间。", "Stay with a book.<br>A little longer.", "給一本書，<br>多一點時間。", "一冊の本に、<br>もう少し時間を。"],
-  ["读原文，对照译文，<br>把想法留在原句旁。", "Read the words. Compare a translation.<br>Keep your thoughts beside the passage.", "讀原文，對照譯文，<br>把想法留在原句旁。", "原文を読み、訳文と見比べる。<br>考えたことは、その一節のそばに。"],
+  ["AI 时代，<br>深度读完一本书。", "Read a whole book,<br>deeply.", "AI 時代，<br>深度讀完一本書。", "AI 時代に、<br>一冊の本を深く読む。"],
+  ["带一本想读的书来。对照原文与译文，<br>卡住时问 AI，把自己的想法留在书页旁。", "Bring the book you want to read. Compare the original with a translation, ask AI about a difficult passage, and keep your own notes beside the text.", "帶一本想讀的書來。對照原文與譯文，<br>卡住時問 AI，把自己的想法留在書頁旁。", "読みたい本を持ち込む。原文と訳文を見比べ、<br>つまずいた一節は AI に聞き、自分の考えを残す。"],
   ["看看怎么读", "See how it reads", "看看怎麼讀", "読み方を見る"],
   ["《爱丽丝梦游仙境》", "Alice’s Adventures in Wonderland", "《愛麗絲夢遊仙境》", "『不思議の国のアリス』"],
   ["读到难句，<br>也不用离开书页。", "Stay with the sentence.<br>Find your way through.", "讀到難句，<br>也不用離開書頁。", "難しい文に出会っても、<br>本を離れなくていい。"],
@@ -27,9 +27,21 @@ const strings=[
   ['我的笔记','My notes','我的筆記','マイノート'],
   ['界面语言设置','Interface language settings','介面語言設定','表示言語の設定'],
   // Document metadata and navigation
-  ['Leafhour — AI 辅助的私人阅读书房','Leafhour — Your personal AI reading room','Leafhour — AI 輔助的私人閱讀書房','Leafhour — AI と読む、自分だけの読書室'],
-  ['Leafhour 是开源的 AI 辅助私人阅读书房。导入 PDF、Markdown 或文本，按段对照原文与译文，保存高亮、笔记和阅读时间，并按书授权自己的 AI Agent。','Leafhour is an open-source AI reading room for PDF, Markdown and text books, with bilingual passages, personal notes, reading time and book-scoped MCP access.','Leafhour 是開源的 AI 輔助私人閱讀書房。匯入 PDF、Markdown 或文字檔，按段對照原文與譯文，保存高亮、筆記和閱讀時間，並按書授權自己的 AI Agent。','Leafhour はオープンソースの AI 読書室です。PDF・Markdown・テキストを取り込み、原文と訳文を段落ごとに見比べ、ハイライト・メモ・読書時間を保存し、本ごとに自分の AI Agent へ権限を渡せます。'],
-  ['开源的 AI 辅助私人阅读书房，支持 PDF、Markdown 与文本导入、原文与译文对照、笔记和按书授权的 MCP 接入。','An open-source AI reading room for PDF, Markdown and text, with bilingual passages, notes and book-scoped MCP access.','開源的 AI 輔助私人閱讀書房，支援 PDF、Markdown 與文字匯入、原文與譯文對照、筆記和按書授權的 MCP 接入。','PDF・Markdown・テキストを取り込めるオープンソースの AI 読書室。原文と訳文の対照、メモ、本ごとの MCP 接続に対応します。'],
+  ['带一本想读的书来。遇到难句就对照译文，也可以请 AI 帮你看原文。','Bring a book you want to finish. Compare translations and ask AI about the passages that make you pause.','帶一本想讀的書來。遇到難句就對照譯文，也可以請 AI 幫你看原文。','読みたい本を持ち込む。難しい一節では訳文を開き、AI と一緒に原文を読み解けます。'],
+  ['AI 时代，深度读完一本书 | Leafhour','Deep Reading in the AI Era | Leafhour','AI 時代，深度讀完一本書 | Leafhour','AI 時代に一冊の本を深く読む | Leafhour'],
+  ['带自己的 EPUB、PDF、Markdown 或文本来深读。按段对照原文和译文，读到难句时向 AI 提问，把笔记留在原句旁。也可以先试读公版样章。','Read a whole book with Leafhour. Import an EPUB, PDF, Markdown or text file, compare translations, ask AI about a passage and keep notes beside the original.','帶自己的 EPUB、PDF、Markdown 或文字檔來深讀。按段對照原文和譯文，讀到難句時向 AI 提問，把筆記留在原句旁。也可以先試讀公版樣章。','EPUB・PDF・Markdown・テキストを取り込んで、一冊をじっくり読む。原文と訳文を段落ごとに見比べ、難しい一節を AI に聞き、自分のメモを原文のそばに残せます。'],
+  ['试读公版书，听原文，按段对照译文。','Try public-domain books, listen to the original, and compare translations.','試讀公版書，聽原文，逐段對照譯文。','著作権が切れた本の試し読みや朗読、訳文との読み比べを楽しめます。'],
+  ['无需登录即可试读或试听。','Try a book or listen without signing in.','無需登入即可試讀或試聽。','ログインせずに試し読み・試聴できます。'],
+  ['浏览公版书','Browse public-domain books','瀏覽公版書','公開作品を見る'],
+  ['看对话示例','See an example conversation','看對話範例','対話の例を見る'],
+  ['在 App Store 下载','Download on the App Store','在 App Store 下載','App Store でダウンロード'],
+  ['App Store 下载取决于 Apple 账户所在地区。也可以在浏览器中阅读。','App Store availability depends on your Apple Account region. You can also read in your browser.','App Store 下載取決於 Apple 帳號所在地區。也可以在瀏覽器中閱讀。','App Store での配信は Apple Account の国や地域によって異なります。ブラウザでも読めます。'],
+  ['参加 TestFlight 测试','Join the TestFlight beta','參加 TestFlight 測試','TestFlight のベータ版に参加'],
+  ['可以导出书籍与阅读记录，也可以从备份恢复书房。','Export your books and reading records, or restore your reading room from a backup.','可以匯出書籍與閱讀記錄，也可以從備份還原書房。','本や読書記録を書き出し、バックアップから読書室を復元できます。'],
+  ['把原文、译文和自己的思考留在一起。','Keep the original, translations and your own thoughts together.','把原文、譯文和自己的思考留在一起。','原文と訳文、考えたことを一緒に残せます。'],
+  ['使用帮助','Help','使用說明','ヘルプ'],
+  ['常见问题','Frequently asked questions','常見問題','よくある質問'],
+  ['Agent 接入','Agent access','Agent 接入','Agent 接続'],
   ['跳到正文','Skip to content','跳到主要內容','本文へスキップ'],
   ['Leafhour 首页','Leafhour home','Leafhour 首頁','Leafhour ホーム'],
   ['主导航','Main navigation','主導覽','メインナビゲーション'],
@@ -356,11 +368,9 @@ export function homeLocaleMeta(locale){
 }
 export function homeDocument(source,locale){
   const meta=homeLocaleMeta(locale);
-  const choiceRoute=meta.code==='en'?'/en':meta.route;
+  const pagePrefix=meta.code==='en'?'/en':meta.route;
   return homeReadingExamples(homeSampleDocument(homeText(source,locale),locale),locale)
     .replace(/<nav class="home-navigation"[^>]*>[\s\S]*?<\/nav>/,publicNavigation({locale:meta.code}))
-    // The root is automatic; an explicit English language choice uses /en.
-    .replaceAll('href="/" lang="en"','href="/en" lang="en"')
     // Only trusted, authored navigation anchors are owned here. Include the
     // first paint so denied storage or an early click cannot lose the route's
     // language; source prose, external links and resource URLs stay literal.
@@ -368,10 +378,10 @@ export function homeDocument(source,locale){
     .replace('<html lang="zh-Hans">','<html lang="'+meta.htmlLang+'">')
     .replace('<link rel="canonical" href="https://leafhour.com/">','<link rel="canonical" href="'+meta.canonical+'">')
     .replace('<meta property="og:url" content="https://leafhour.com/">','<meta property="og:url" content="'+meta.canonical+'">')
-    .replaceAll('class="brand" href="/"','class="brand" href="'+choiceRoute+'"')
-    .replace(/href="\/beta(#[^"]*)?"/g,(_,fragment)=>'href="'+choiceRoute+'/beta'+(fragment||'')+'"')
-    .replace(/href="\/(mcp|privacy|terms|refunds|beta)"/g,(_,page)=>'href="'+choiceRoute+'/'+page+'"')
-    .replaceAll('href="'+choiceRoute+'" lang="'+meta.htmlLang+'"','aria-current="true" href="'+choiceRoute+'" lang="'+meta.htmlLang+'"')
+    .replaceAll('class="brand" href="/"','class="brand" href="'+meta.route+'"')
+    .replace(/href="\/beta(#[^"]*)?"/g,(_,fragment)=>'href="'+pagePrefix+'/beta'+(fragment||'')+'"')
+    .replace(/href="\/(mcp|privacy|terms|refunds|beta)"/g,(_,page)=>'href="'+pagePrefix+'/'+page+'"')
+    .replaceAll('href="'+meta.route+'" lang="'+meta.htmlLang+'"','aria-current="true" href="'+meta.route+'" lang="'+meta.htmlLang+'"')
     .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(_,json)=>{
       const data=JSON.parse(json);
       for(const node of data['@graph']||[])if(node['@type']==='WebPage'){node['@id']=meta.url+'#page';node.url=meta.url;node.inLanguage=meta.htmlLang;}

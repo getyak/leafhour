@@ -46,7 +46,8 @@ import {createNaturalSpeechProvider} from './natural-speech-provider.mjs';
 import {createDialogueGenerator} from './dialogue-generator.mjs';
 import {createGuideGenerator} from './listening-guide-generator.mjs';
 import {createAudioRoutes} from './audio-routes.mjs';
-import {portalDocument} from './portal-document.mjs';
+import {isCanonicalHome,portalDocument} from './portal-document.mjs';
+import {readingGuidePage,sitemapWithReadingGuides} from './reading-guides.mjs';
 import {selectInitialUiLanguage,fallbackInitialUiLanguage,initialRetryDocument,needsUiSessionHandoff,sessionUiHandoffDocument} from './ui-first-paint.mjs';
 import {canonicalUiEntryPath} from '../app/ui-first-paint-codec.mjs';
 import {roomExcerpt,latestRoomQuestion} from '../app/library-workspace.mjs';
@@ -208,6 +209,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     const commerce=p.match(/^\/(?:(en|zh-hans|zh-hant|ja)\/)?(pricing|terms|refunds)$/);
     if(commerce){if(!['GET','HEAD'].includes(req.method))throw fail('不支持这个请求',405);send(200,commercePage({kind:commerce[2],locale:({'zh-hans':'zh-Hans','zh-hant':'zh-Hant'})[commerce[1]]||commerce[1]||'en',billingEnabled:billing.enabled&&!statisticsOnly,usagePolicy:statisticsOnly?'beta':'metered'}),'text/html');return true;}
     if(p==='/api/internal/ingestion/wake'){if(req.method!=='POST'||!ingestionRunner.authorized(req.headers.authorization))throw fail('找不到这个操作',404);ingestionRunner.tick();send(202,{accepted:true});return true;}
+    const guide=readingGuidePage(p);
+    if(guide||p==='/sitemap.xml'){
+      if(!['GET','HEAD'].includes(req.method))throw fail('不支持这个请求',405);
+      if(guide)send(200,guide,'text/html');
+      else send(200,sitemapWithReadingGuides(await readFile(path.join(root,'app/sitemap.xml'),'utf8')),'application/xml');
+      return true;
+    }
     const isAPI=p.startsWith('/api/public-excerpts/')||p==='/api/people'||p.startsWith('/api/people/')||p.startsWith('/api/billing/')||p==='/api/admin/billing/summary'||p.startsWith('/api/auth/')||p.startsWith('/api/library')||p.startsWith('/api/agent/')||p.startsWith('/api/account/')||p.startsWith('/api/book-gifts/');
     const files={'/account-reading-drain.mjs':'account-reading-drain.mjs','/account-shelf-sync.mjs':'account-shelf-sync.mjs','/reading-activity-checkpoint.mjs':'reading-activity-checkpoint.mjs','/reading-recency.mjs':'reading-recency.mjs','/reader-progress-refresh.mjs':'reader-progress-refresh.mjs','/atmosphere-motion.mjs':'atmosphere-motion.mjs','/':'home.html','/library':'home.html','/en':'home.html','/zh-hans':'home.html','/zh-hant':'home.html','/ja':'home.html','/privacy':'en/privacy.html','/en/privacy':'en/privacy.html','/zh-hans/privacy':'zh-hans/privacy.html','/zh-hant/privacy':'zh-hant/privacy.html','/ja/privacy':'ja/privacy.html','/mcp':'en/mcp.html','/en/mcp':'en/mcp.html','/zh-hans/mcp':'zh-hans/mcp.html','/zh-hant/mcp':'zh-hant/mcp.html','/ja/mcp':'ja/mcp.html','/auth.css':'auth.css','/auth-dialog.mjs':'auth-dialog.mjs','/auth-flow.mjs':'auth-flow.mjs','/auth-errors.mjs':'auth-errors.mjs','/audio-errors.mjs':'audio-errors.mjs','/auth-return.mjs':'auth-return.mjs','/auth-assets/google.png':'auth-assets/google.png','/auth-assets/apple.svg':'auth-assets/apple.svg','/portal.css':'portal.css','/portal.js':'portal.js','/owner-scope.mjs':'owner-scope.mjs','/paragraph-anchor.mjs':'paragraph-anchor.mjs','/source-language.mjs':'source-language.mjs','/upload-state.mjs':'upload-state.mjs','/library-backup.mjs':'library-backup.mjs','/reader-api.mjs':'reader-api.mjs','/reading-progress.mjs':'reading-progress.mjs','/progress-sync.mjs':'progress-sync.mjs','/reader-translation.js':'reader-translation.js','/translation-first-use.mjs':'translation-first-use.mjs','/translation-first-use.css':'translation-first-use.css'};
     if(p==='/people'||/^\/(?:people|p)\/[A-Za-z0-9_-]{1,128}$/.test(p))files[p]='people.html';
@@ -266,7 +274,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     for(const file of ['library-profile.mjs','library-book-actions.mjs','reading-schedule.mjs','shelf-order.mjs','library-personal.css','book-gift.css','book-gift.mjs','gift-native-link.mjs','gift-preview.mjs','gift-ritual.mjs','gift-compose.mjs','gift-compose.css','gift-identity.mjs','gift-compose-state.mjs','gift-quote.mjs','gift-waves.mjs','reader-return.mjs'])files['/'+file]=file;
     files['/gift-preview']='book-gift.html';for(const file of ['brand-assets/letter-edge.svg','brand-assets/envelope-edge.svg'])files['/'+file]=file;
     if(safeGiftReturn(p)){files[p]='book-gift.html';res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','private, no-store');}
-    Object.assign(files,{'/mcp-guide.css':'mcp-guide.css','/home-locale.mjs':'home-locale.mjs','/home-entry.mjs':'home-entry.mjs','/home-entry-bootstrap.mjs':'home-entry-bootstrap.mjs','/account-ui-preferences-transport.mjs':'account-ui-preferences-transport.mjs','/account-ui-preferences-browser.mjs':'account-ui-preferences-browser.mjs','/account-ui-preferences.mjs':'account-ui-preferences.mjs','/authored-ui-choice.mjs':'authored-ui-choice.mjs','/discovery.css':'discovery.css','/robots.txt':'robots.txt','/sitemap.xml':'sitemap.xml'});
+    Object.assign(files,{'/mcp-guide.css':'mcp-guide.css','/home-locale.mjs':'home-locale.mjs','/home-entry.mjs':'home-entry.mjs','/home-entry-bootstrap.mjs':'home-entry-bootstrap.mjs','/account-ui-preferences-transport.mjs':'account-ui-preferences-transport.mjs','/account-ui-preferences-browser.mjs':'account-ui-preferences-browser.mjs','/account-ui-preferences.mjs':'account-ui-preferences.mjs','/authored-ui-choice.mjs':'authored-ui-choice.mjs','/discovery.css':'discovery.css','/robots.txt':'robots.txt','/reading-guide.css':'reading-guide.css'});
     // GET-167 typography foundation: shared tokens plus the self-hosted
     // Newsreader faces (OFL-1.1); the hosted build also ships its public manifest.
     for(const file of ['typography.css','fonts/lxgw-wenkai/font-faces.css','fonts/lxgw-wenkai/wenkai-00.woff2','fonts/lxgw-wenkai/wenkai-01.woff2','fonts/lxgw-wenkai/wenkai-02.woff2','fonts/lxgw-wenkai/wenkai-03.woff2','fonts/lxgw-wenkai/wenkai-04.woff2','fonts/lxgw-wenkai/wenkai-05.woff2','fonts/lxgw-wenkai/wenkai-06.woff2','fonts/lxgw-wenkai/OFL.txt','fonts/newsreader/newsreader-var.woff2','fonts/newsreader/newsreader-italic-var.woff2','fonts/newsreader/OFL.txt'])files['/'+file]=file;
@@ -299,13 +307,19 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     if(isAPI||p==='/billing'||p==='/admin/billing'||p==='/source-review'||p==='/library'||p==='/gift-preview'||safeGiftReturn(p))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
     if(!isAPI&&(p==='/'||p==='/library')){
       if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);
+      if(isCanonicalHome(documentUrl,internalEntry)){
+        const html=portalDocument(await readFile(path.join(root,'app/home.html'),'utf8'),'/');
+        res.setHeader('Cache-Control','public, max-age=300');
+        send(200,html,'text/html');
+        return true;
+      }
       res.setHeader('Cache-Control','private, no-store');res.setHeader('Vary','Cookie, Accept-Language, Sec-Fetch-Site');
       if(!internalEntry&&needsUiSessionHandoff({url,cookie:req.headers.cookie,secFetchSite:req.headers['sec-fetch-site']})){res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');send(200,sessionUiHandoffDocument(documentUrl,fallbackInitialUiLanguage({url:documentUrl,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language']})),'text/html');return true;}
       try{const decision=await selectInitialUiLanguage({url:documentUrl,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language'],getUser:token=>auth.userFor(token),getAccountPreference:user=>uiPreferences.get(user)}),source=await readFile(path.join(root,'app/home.html'),'utf8');send(200,portalDocument(source,p,{...decision,workspace:['calendar','notes'].includes(documentUrl.searchParams.get('workspace'))?documentUrl.searchParams.get('workspace'):null}),'text/html');}
       catch{res.setHeader('Retry-After','5');send(503,initialRetryDocument(documentUrl,fallbackInitialUiLanguage({url:documentUrl,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language']})),'text/html');}
       return true;
     }
-    if(!isAPI){if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);const type=p==="/robots.txt"?"text/plain":p==="/sitemap.xml"?"application/xml":p.endsWith('.ttf')?'font/ttf':p.endsWith('.mp3')?'audio/mpeg':p.endsWith('.json')?'application/json':p.endsWith('.woff2')?'font/woff2':p.endsWith('.txt')?'text/plain':p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.jpg')||p.endsWith('.jpeg')?'image/jpeg':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.css')?'text/css':p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':'text/html';const file=await readFile(path.join(compiledWeb?webDir:path.join(root,'app'),files[p])).catch(error=>{if(error.code!=='ENOENT'||!compiledWeb)throw error;return readFile(path.join(root,'app',files[p]));});if(type.startsWith('audio/')){sendStaticAudio(req,res,file);return true;}if(type.startsWith('font/')||type==='application/json'){res.writeHead(200,{'Content-Type':type,'Content-Length':file.length});res.end(req.method==='HEAD'?undefined:file);return true;}send(200,type==='text/html'?portalDocument(file.toString('utf8'),p):file,type);return true;}
+    if(!isAPI){if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);const type=p==="/robots.txt"?"text/plain":p.endsWith('.ttf')?'font/ttf':p.endsWith('.mp3')?'audio/mpeg':p.endsWith('.json')?'application/json':p.endsWith('.woff2')?'font/woff2':p.endsWith('.txt')?'text/plain':p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.jpg')||p.endsWith('.jpeg')?'image/jpeg':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.css')?'text/css':p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':'text/html';const file=await readFile(path.join(compiledWeb?webDir:path.join(root,'app'),files[p])).catch(error=>{if(error.code!=='ENOENT'||!compiledWeb)throw error;return readFile(path.join(root,'app',files[p]));});if(type.startsWith('audio/')){sendStaticAudio(req,res,file);return true;}if(type.startsWith('font/')||type==='application/json'){res.writeHead(200,{'Content-Type':type,'Content-Length':file.length});res.end(req.method==='HEAD'?undefined:file);return true;}send(200,type==='text/html'?portalDocument(file.toString('utf8'),p):file,type);return true;}
     if(req.method!=='GET'&&req.method!=='POST')throw fail('不支持这个请求',405);
     // Hosted clients must be configured explicitly; Host only describes a local HTTP instance.
     const originAllowed=webOrigins.has(req.headers.origin)||!publicOrigin&&req.headers.origin==='http://'+req.headers.host;
@@ -651,7 +665,10 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     const restoreOperation=p.match(/^\/api\/library\/restore\/([a-f0-9-]{36})\/(part|commit|cancel)$/);
     if(restoreOperation&&req.method==='POST'){const [,id,action]=restoreOperation;send(200,await portability[action](user,id,body));return true;}
     if(p==='/api/library/export'&&req.method==='GET'){res.setHeader('Content-Disposition','attachment; filename="leafhour-library.json"');await sendChat(200,await portability.exportLibrary(user,{includeAudio:url.searchParams.get('audio')==='1'}));return true;}
-    if(p==='/api/library/export/manifest'&&req.method==='GET'){send(200,await library.exportManifest(user));return true;}
+    if(p==='/api/library/export/manifest'&&req.method==='GET'){
+      res.setHeader('Cache-Control','private, no-store');
+      send(200,await library.exportManifest(user,{selection:url.searchParams.get('view')==='selection'}));return true;
+    }
     if(p==='/api/library/import'&&req.method==='POST'){send(200,await portability.restoreLibrary(user,body));return true;}
     if(p==='/api/library/validate'&&req.method==='POST'){send(200,await portability.validateRestore(user,body));return true;}
     if(p==='/api/library/grants'){if(req.method==='GET')send(200,{grants:await library.grants(user)});else send(201,await library.createGrant(user,body));return true;}

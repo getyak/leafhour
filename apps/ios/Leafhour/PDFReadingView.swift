@@ -117,6 +117,7 @@ struct PDFReadingView: UIViewRepresentable {
         private var originalIndicatorInsets = UIEdgeInsets.zero
         private var delayed: DispatchWorkItem?
         private var loadedSource: URL?
+        private var needsInitialPagedFit = false
         private var renderedMode: ReaderNavigationMode?
         private var renderedSize = CGSize.zero
         private var restorationGeneration = 0
@@ -213,7 +214,12 @@ struct PDFReadingView: UIViewRepresentable {
             // this point. Its old-mode geometry is no longer a source snapshot.
             let anchor = session.currentAnchor
             if needsRestore { invalidateVisiblePage(); restoring = true; restorationGeneration += 1; cancelPendingScroll(); userScrolled = false }
-            if sourceChanged { view.alpha = 0; loadedSource = session.original; view.document = PDFDocument(url: session.original) }
+            if sourceChanged {
+                view.alpha = 0
+                loadedSource = session.original
+                needsInitialPagedFit = mode == .paged
+                view.document = PDFDocument(url: session.original)
+            }
             if modeChanged {
                 // singlePage and continuous can share a native scroll view.
                 // Remove only our old chrome insets before changing its layout.
@@ -250,6 +256,15 @@ struct PDFReadingView: UIViewRepresentable {
                           ObjectIdentifier(self.parent.session) == owner,
                           self.renderedMode == self.parent.session.state.preferences.navigationMode else { return }
                     view.layoutDocumentView(); view.layoutIfNeeded()
+                    if self.needsInitialPagedFit && mode == .paged && !view.bounds.isEmpty {
+                        // The first PDF destination can be laid out before PDFKit
+                        // has its final SwiftUI viewport. Fit the opened page
+                        // against settled geometry before the reader is exposed.
+                        self.needsInitialPagedFit = false
+                        view.autoScales = false
+                        view.autoScales = true
+                        view.layoutDocumentView(); view.layoutIfNeeded()
+                    }
                     self.observeScroll(in: view)
                     if self.renderedMode == .scroll {
                         let sourceY: CGFloat
