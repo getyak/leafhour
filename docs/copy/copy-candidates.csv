@@ -7531,6 +7531,8 @@ candidate:server/portal.mjs:99:509,js-cjk-literal,server/portal.mjs,99,,unknown,
 candidate:server/portal.mjs:102:54,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,额外网页来源配置无效
 candidate:server/portal.mjs:104:116,js-cjk-literal,server/portal.mjs,104,,unknown,reviewable,,额外网页来源配置无效
 candidate:server/portal.mjs:105:91,js-cjk-literal,server/portal.mjs,105,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:140:73,js-cjk-literal,server/portal.mjs,140,,unknown,reviewable,,服务正在准备切换，请稍后重试
+candidate:server/portal.mjs:140:118,js-cjk-literal,server/portal.mjs,140,,unknown,reviewable,,服务正在准备切换，请稍后重试
 candidate:server/portal.mjs:153:16,js-cjk-literal,server/portal.mjs,153,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
 candidate:server/portal.mjs:208:65,js-cjk-literal,server/portal.mjs,208,,unknown,reviewable,,不支持这个请求
 candidate:server/portal.mjs:210:69,js-cjk-literal,server/portal.mjs,210,,unknown,reviewable,,不支持这个请求
@@ -7986,9 +7988,9 @@ candidate:server/reading-guides.mjs:64:56,js-cjk-literal,server/reading-guides.m
 candidate:server/reading-guides.mjs:65:21,js-cjk-literal,server/reading-guides.mjs,65,,unknown,reviewable,,试读《爱丽丝梦游仙境》
 candidate:server/reading-guides.mjs:66:45,js-cjk-literal,server/reading-guides.mjs,66,,unknown,reviewable,,在 Safari 试读
 candidate:server/reading-guides.mjs:66:109,js-cjk-literal,server/reading-guides.mjs,66,,unknown,reviewable,,导入自己的书
-candidate:server/reading-guides.mjs:90:200,js-cjk-literal,server/reading-guides.mjs,90,,unknown,reviewable,,指南语言
-candidate:server/reading-guides.mjs:92:62,js-cjk-literal,server/reading-guides.mjs,92,,unknown,reviewable,,← 阅读指南
-candidate:server/reading-guides.mjs:99:104,js-cjk-literal,server/reading-guides.mjs,99,,unknown,reviewable,,接着读
+candidate:server/reading-guides.mjs:91:200,js-cjk-literal,server/reading-guides.mjs,91,,unknown,reviewable,,指南语言
+candidate:server/reading-guides.mjs:93:62,js-cjk-literal,server/reading-guides.mjs,93,,unknown,reviewable,,← 阅读指南
+candidate:server/reading-guides.mjs:100:104,js-cjk-literal,server/reading-guides.mjs,100,,unknown,reviewable,,接着读
 candidate:server/reading-view.mjs:13:53,js-cjk-literal,server/reading-view.mjs,13,,unknown,reviewable,,书籍版本已更新，请重新打开这本书
 candidate:server/reading-view.mjs:14:57,js-cjk-literal,server/reading-view.mjs,14,,unknown,reviewable,,找不到这一章
 candidate:server/scoped-agent-reading.mjs:12:66,js-cjk-literal,server/scoped-agent-reading.mjs,12,,unknown,reviewable,,资料元数据超过读取上限，请在书房中核对来源

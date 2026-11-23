@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "481eb2e188daa03a6795afd382e7a3831e11fc2c",
+  "contextSha256": "20a371597064b7142029ceca5129995ced094376be8c42b0d979a7b89f37b389",
+  "context": {
+    "sourceFiles": [
+      {
+        "file": "server/library-service.mjs",
+        "sha256": "32ce9a58bfefa414f71067e1059e4449f28913f912e40e8e50bf9b1e00d77c1c"
+      }
+    ],
+    "consumers": {
+      "translation.backgroundSaved": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 417
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 36,
+          "column": 156
+        }
+      ],
+      "translation.savedNotice": [
+        {
+          "file": "app/reader.js",
+          "line": 704,
+          "column": 391
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 10,
+          "column": 3
+        },
+        {
+          "file": "app/translation-state.mjs",
+          "line": 48,
+          "column": 76
+        }
+      ]
+    }
+  }
+}

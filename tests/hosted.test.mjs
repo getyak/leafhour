@@ -252,3 +252,21 @@ test('hosted public excerpts reach the public catalogue without a legacy book bi
  const result=await invoke('public-book');assert.equal(result.status,200);assert.equal(result.body.passageId,'paragraph-1');assert.equal(result.body.chapterId,'chapter-1');assert.match(result.body.readUrl,/layer=original/);assert.match(result.headers['Cache-Control'],/no-store/);
  const privateResult=await invoke('private-book');assert.equal(privateResult.status,404);assert.deepEqual(forwarded,['/api/public-excerpts/public-book/paragraph-1','/api/public-excerpts/private-book/paragraph-1']);
 });
+test('self-hosted private transport accepts only the owned loopback origin and forbids credential redirects',async()=>{
+ const env={SUPABASE_URL:'https://data.leafhour.com',SUPABASE_SECRET_KEY:'fixture-service-key'};
+ for(const internal of ['http://attacker.example:18430','http://127.0.0.1:18430/','http://user:pass@127.0.0.1:18430','http://127.0.0.1:18430?x=1','https://attacker.example']){
+  assert.throws(()=>createHostedStore({env:{...env,SUPABASE_INTERNAL_URL:internal}}),e=>e.status===503);
+ }
+ let called=0;
+ const store=createHostedStore({env:{...env,SUPABASE_INTERNAL_URL:'http://127.0.0.1:18430'},fetcher:async(url,options)=>{
+  called++;assert.equal(new URL(url).origin,'http://127.0.0.1:18430');assert.equal(options.redirect,'error');
+  assert.equal(options.headers.apikey,'fixture-service-key');return Response.json([]);
+ }});
+ assert.deepEqual(await store.read('auth/sessions/fixture',{missing:true}),{missing:true});assert.equal(called,1);
+ const signing=createHostedStore({env:{...env,SUPABASE_INTERNAL_URL:'http://127.0.0.1:18430'},fetcher:async(url,options)=>{
+  assert.equal(new URL(url).origin,'http://127.0.0.1:18430');assert.equal(options.redirect,'error');
+  return Response.json({signedURL:'/object/sign/reader-originals/fixture?token=fixture',url:'/object/upload/sign/reader-originals/'+new URL(url).pathname.split('/reader-originals/')[1]+'?token=fixture'});
+ }});
+ assert.equal(new URL(await signing.signedBlob('fixture')).origin,'https://data.leafhour.com');
+ assert.equal(new URL((await signing.signedUpload('fixture')).url).origin,'https://data.leafhour.com');
+});

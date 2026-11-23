@@ -1563,6 +1563,8 @@
   "apps/api/execution-gateway.mjs",
   "apps/api/remote-providers.mjs",
   "apps/api/server.mjs",
+  "apps/hosted/auth-acceptance-policy.mjs",
+  "apps/hosted/server.mjs",
   "apps/web/Caddyfile",
   "packages/adapters/dispatch-ledger.mjs",
   "packages/adapters/internal-client.mjs",

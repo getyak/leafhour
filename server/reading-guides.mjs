@@ -83,6 +83,7 @@ ${alternates(slug).map(([locale, url]) => `<link rel="alternate" hreflang="${loc
 <meta property="og:image:alt" content="Leafhour">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/interface-tokens.css">
 <link rel="stylesheet" href="/reading-guide.css">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
 </head>

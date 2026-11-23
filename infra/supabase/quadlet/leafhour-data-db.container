@@ -1,0 +1,30 @@
+[Unit]
+Description=Leafhour Singapore db
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=docker.io/supabase/postgres:17.11.0.019@sha256:eca9f664ced0c453ae499e75bb503283831c94f2eef69fc2e69bf86f70278ddc
+ContainerName=leafhour-data-db
+Network=leafhour-data.network
+NetworkAlias=db
+EnvironmentFile=/etc/leafhour-data/db.env
+PodmanArgs=--memory=1536m --pids-limit=256 --log-opt=max-size=5mb
+PublishPort=127.0.0.1:18432:5432
+Volume=/var/lib/leafhour-data/postgres:/var/lib/postgresql/data
+Volume=/var/lib/leafhour-data/db-config:/etc/postgresql-custom
+Volume=/opt/leafhour-data/config/upstream/volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+Volume=/opt/leafhour-data/config/upstream/volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+Volume=/opt/leafhour-data/config/upstream/volumes/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+Volume=/opt/leafhour-data/config/upstream/volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+Exec=postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_buffers=128MB -c max_connections=80 -c cron.launch_active_jobs=off -c log_min_messages=fatal -c log_statement=none
+HealthCmd=pg_isready -U postgres -h localhost
+HealthInterval=10s
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

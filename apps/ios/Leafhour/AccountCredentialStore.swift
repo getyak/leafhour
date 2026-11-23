@@ -6,13 +6,13 @@ import LeafhourCore
 enum AccountCredentialStore {
     private static let service = "org.leafhour.native-session"
     static func read() -> CloudCredential? {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "leafhour.com", kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: NativeBackendConfiguration.keychainAccount, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
         var item: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data else { return nil }
         return try? JSONDecoder().decode(CloudCredential.self, from: data)
     }
     static func write(_ credential: CloudCredential?) throws {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "leafhour.com"]
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: NativeBackendConfiguration.keychainAccount]
         guard let credential else {
             let status = SecItemDelete(query as CFDictionary)
             guard status == errSecSuccess || status == errSecItemNotFound else { throw LibraryError.invalid(L("无法清除本机登录凭据，请重试退出。")) }

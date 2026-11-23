@@ -1,0 +1,23 @@
+[Unit]
+Description=Leafhour Singapore auth
+Wants=network-online.target
+After=network-online.target
+Requires=leafhour-data-db.service
+After=leafhour-data-db.service
+
+[Container]
+Image=docker.io/supabase/gotrue:v2.197.0
+ContainerName=leafhour-data-auth
+Network=leafhour-data.network
+NetworkAlias=auth
+EnvironmentFile=/etc/leafhour-data/auth.env
+LogDriver=none
+PodmanArgs=--memory=192m --pids-limit=256
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

@@ -9,11 +9,13 @@ const BLOB_MAGIC=Buffer.from('\0LEAFHOUR_CHUNKS_V1\n');
 async function boundedMap(rows,fn){const result=[];for(let n=0;n<rows.length;n+=6)result.push(...await Promise.all(rows.slice(n,n+6).map(fn)));return result;}
 
 export function createHostedStore({env=process.env,fetcher=fetch}={}){
-  const base=env.SUPABASE_URL?.replace(/\/$/,''),secret=env.SUPABASE_SECRET_KEY;
-  if(!base?.startsWith('https://')||!secret)throw fail('云端书房尚未配置',503);
+  const publicBase=env.SUPABASE_URL?.replace(/\/$/,''),secret=env.SUPABASE_SECRET_KEY;
+  if(!publicBase?.startsWith('https://')||!secret)throw fail('云端书房尚未配置',503);
+  if(env.SUPABASE_INTERNAL_URL!==undefined&&env.SUPABASE_INTERNAL_URL!=='http://127.0.0.1:18430')throw fail('内部数据服务地址无效',503);
+  const base=env.SUPABASE_INTERNAL_URL||publicBase;
   const headers={apikey:secret,...(secret.startsWith('eyJ')?{Authorization:'Bearer '+secret}:{})};
   async function request(route,options={}){
-    const response=await fetcher(base+route,{...options,headers:{...headers,...options.headers},signal:AbortSignal.timeout(45000)});
+    const response=await fetcher(base+route,{...options,...(env.SUPABASE_INTERNAL_URL?{redirect:'error'}:{}),headers:{...headers,...options.headers},signal:AbortSignal.timeout(45000)});
     if(!response.ok){
       await response.arrayBuffer();
       const error=fail('云端书房暂时无法完成操作，请重试',response.status===404?404:503);
@@ -100,7 +102,7 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
   }
   async function blobReferences(file,expected={}){const {parts}=await downloadLayout(file,expected);return parts.map(p=>{const sha256=p.sha256??expected.sha256;if(typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256))throw fail('原文件引用无法核验',409);return {...p,sha256};});}
   async function blobDownloads(file,expected={}){const layout=await downloadLayout(file,expected);
-    return boundedMap(layout.parts,async part=>{const signed=await json('/storage/v1/object/sign/reader-originals/'+part.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});const target=new URL(signed.signedURL.startsWith('/object/')?'/storage/v1'+signed.signedURL:signed.signedURL,base+'/storage/v1/');if(target.origin!==new URL(base).origin||!target.pathname.startsWith('/storage/v1/object/sign/'))throw fail('原文件地址无效',503);return {url:target.href,sha256:part.sha256||null,size:part.size};});
+    return boundedMap(layout.parts,async part=>{const signed=await json('/storage/v1/object/sign/reader-originals/'+part.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});const target=new URL(signed.signedURL.startsWith('/object/')?'/storage/v1'+signed.signedURL:signed.signedURL,publicBase+'/storage/v1/');if(target.origin!==new URL(publicBase).origin||!target.pathname.startsWith('/storage/v1/object/sign/'))throw fail('原文件地址无效',503);return {url:target.href,sha256:part.sha256||null,size:part.size};});
   }
   const rangeLayouts=new Map();
   async function blobRange(file,{offset,length,sha256}){
@@ -122,8 +124,8 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
     if(!Number.isInteger(expiresIn)||expiresIn<60||expiresIn>3600)throw fail('下载链接有效期无效',400);
     const signed=await json('/storage/v1/object/sign/reader-originals/'+objectPath(file),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn})});
     if(typeof signed.signedURL!=='string')throw fail('原文件下载地址未准备好',503);
-    const target=new URL(signed.signedURL.startsWith('/object/')?'/storage/v1'+signed.signedURL:signed.signedURL,base+'/storage/v1/');
-    if(target.origin!==new URL(base).origin||!target.pathname.startsWith('/storage/v1/object/sign/'))throw fail('原文件下载地址无效',503);
+    const target=new URL(signed.signedURL.startsWith('/object/')?'/storage/v1'+signed.signedURL:signed.signedURL,publicBase+'/storage/v1/');
+    if(target.origin!==new URL(publicBase).origin||!target.pathname.startsWith('/storage/v1/object/sign/'))throw fail('原文件下载地址无效',503);
     return target.href;
   }
   const uploadedBlob=file=>readObject(objectPath(file));
@@ -131,8 +133,8 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
   async function signedUpload(file){
     const key=objectPath(file),signed=await json('/storage/v1/object/upload/sign/reader-originals/'+key,{method:'POST',headers:{'Content-Type':'application/json','x-upsert':'false'},body:'{}'});
     if(typeof signed.url!=='string')throw fail('上传地址未准备好',503);
-    const target=new URL(signed.url.startsWith('/object/')?'/storage/v1'+signed.url:signed.url,base+'/storage/v1/');
-    if(target.origin!==new URL(base).origin||target.pathname!=='/storage/v1/object/upload/sign/reader-originals/'+key)throw fail('上传地址无效',503);
+    const target=new URL(signed.url.startsWith('/object/')?'/storage/v1'+signed.url:signed.url,publicBase+'/storage/v1/');
+    if(target.origin!==new URL(publicBase).origin||target.pathname!=='/storage/v1/object/upload/sign/reader-originals/'+key)throw fail('上传地址无效',503);
     return {url:target.href,method:'PUT',headers:{'Content-Type':'application/octet-stream','x-upsert':'false'}};
   }
   async function beginUpload(user,input){
@@ -143,8 +145,8 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
     await mutate(document,{},data=>Object.assign(data,{key,filename:input.filename,bytes:input.bytes,expiresAt:Date.now()+3600000}));
     const signed=await json('/storage/v1/object/upload/sign/reader-originals/'+key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     if(typeof signed.url!=='string')throw fail('上传地址未准备好',503);
-    const target=new URL(signed.url.startsWith('/object/')?'/storage/v1'+signed.url:signed.url,base+'/storage/v1/');
-    if(target.origin!==new URL(base).origin||!target.pathname.startsWith('/storage/v1/object/upload/sign/'))throw fail('上传地址无效',503);
+    const target=new URL(signed.url.startsWith('/object/')?'/storage/v1'+signed.url:signed.url,publicBase+'/storage/v1/');
+    if(target.origin!==new URL(publicBase).origin||!target.pathname.startsWith('/storage/v1/object/upload/sign/'))throw fail('上传地址无效',503);
     return {id,url:target.href};
   }
   async function completeUpload(user,id,library,{ingestion,duplicatePolicy,operationId}={}){

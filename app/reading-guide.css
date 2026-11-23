@@ -11,6 +11,7 @@
   --soft-ink: #4f5e55;
   --rule: #dce3da;
   --link: #365b47;
+  --accent: var(--link);
   --on-link: #fff;
   --serif: Newsreader, 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
   color-scheme: light dark;
@@ -31,7 +32,6 @@
   }
 }
 .reading-guide a { color: var(--link); text-underline-offset: .22em; }
-.reading-guide a:focus-visible { outline: 2px solid currentColor; outline-offset: .24rem; }
 .guide-header {
   max-width: 70rem;
   margin: auto;
@@ -78,6 +78,5 @@
   border-radius: .3rem;
   text-decoration: none;
 }
-.guide-actions .guide-primary:focus-visible { outline-color: var(--link); }
 .guide-related { margin-top: 2.7rem; border-top: 1px solid var(--rule); }
 .guide-related ul { list-style: none; padding: 0; }

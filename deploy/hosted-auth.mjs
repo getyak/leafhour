@@ -12,6 +12,19 @@ const REFRESH_LEASE_MS=180000,REFRESH_DISPATCH_BUDGET_MS=110000;
 export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date.now}={}){
   const base=env.SUPABASE_URL?.replace(/\/$/,''),key=env.SUPABASE_PUBLISHABLE_KEY;
   if(!base?.startsWith('https://')||!key)throw authFailure("auth.error.generic",'登录服务尚未配置',503);
+  const migratedIssuer=env.SUPABASE_MIGRATED_AUTH_ISSUER;
+  if(migratedIssuer!==undefined){
+    let issuer;try{issuer=new URL(migratedIssuer);}catch{}
+    if(!issuer||issuer.protocol!=='https:'||issuer.username||issuer.password||issuer.pathname!=='/auth/v1'||issuer.search||issuer.hash||issuer.href!==migratedIssuer||migratedIssuer===base+'/auth/v1')throw authFailure("auth.error.generic",'迁移登录来源配置无效',503);
+  }
+  function accessFresh(row){
+    if(!(row.accessExpiresAt>clock()+60000))return false;
+    if(!migratedIssuer)return true;
+    // Unverified issuer is only a refresh hint. The destination provider must
+    // validate the refresh credential and return the same persisted user UUID.
+    try{return JSON.parse(Buffer.from(row.access.split('.')[1],'base64url').toString()).iss!==migratedIssuer;}
+    catch{return true;}
+  }
   const sessionKey=token=>'auth/sessions/'+digest(token);
   const visible=user=>({id:user.id,email:user.email||null,kind:['google','apple'].includes(user.app_metadata?.provider)?user.app_metadata.provider:'email',...providerProfile(user)});
   let settingsPromise,settingsExpire=0;
@@ -131,11 +144,11 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
     const leaseId=randomBytes(16).toString('hex'),deadline=Date.now()+18000;
     while(Date.now()<deadline){
       const row=await store.read(path,null);if(!row||row.revoked||row.expiresAt<=clock())return null;
-      if(row.accessExpiresAt>clock()+60000)return row;
+      if(accessFresh(row))return row;
       if(row.refreshLease?.expiresAt>clock()){await wait(50);continue;}
       const claim=await store.mutate(path,{},saved=>{
         if(saved.revoked||saved.expiresAt<=clock()||!saved.refresh)return {kind:'revoked'};
-        if(saved.accessExpiresAt>clock()+60000)return {kind:'fresh',row:saved};
+        if(accessFresh(saved))return {kind:'fresh',row:saved};
         if(saved.refreshLease?.expiresAt>clock())return {kind:'wait'};
         saved.refreshLease={id:leaseId,expiresAt:clock()+REFRESH_LEASE_MS};return {kind:'claimed',refresh:saved.refresh,userId:saved.user.id};
       });
@@ -144,7 +157,7 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
       if(claim.kind==='wait'){await wait(50);continue;}
       const lease=await store.read(path,null);
       if(!lease||lease.revoked||lease.expiresAt<=clock())return null;
-      if(lease.accessExpiresAt>clock()+60000||lease.refreshLease?.id!==leaseId)continue;
+      if(accessFresh(lease)||lease.refreshLease?.id!==leaseId)continue;
       if(lease.refreshLease.expiresAt<=clock()+REFRESH_DISPATCH_BUDGET_MS){
         await store.mutate(path,{},saved=>{if(saved.refreshLease?.id===leaseId)delete saved.refreshLease;});
         throw authFailure("auth.error.generic",'登录更新暂时较慢，请稍后重试',503);
