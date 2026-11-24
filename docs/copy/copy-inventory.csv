@@ -2640,3 +2640,5 @@ translation.run.unavailable,catalogue,app/ui-catalogs/en.mjs,2609,unknown,unknow
 translation.run.view,catalogue,app/ui-catalogs/en.mjs,2610,unknown,unknown,unknown,unknown,unreviewed,Translation,译文,譯文,訳文
 translation.run.style,catalogue,app/ui-catalogs/en.mjs,2611,unknown,unknown,unknown,unknown,unreviewed,Translation style,译文风格,譯文風格,翻訳スタイル
 translation.run.login,catalogue,app/ui-catalogs/en.mjs,2612,unknown,unknown,unknown,unknown,unreviewed,Sign in to translate,登录后翻译,登入後翻譯,ログインして翻訳
+translation.run.showingOriginal,catalogue,app/ui-catalogs/en.mjs,2613,unknown,unknown,unknown,unknown,unreviewed,No translation for this view is saved in this chapter. You’re seeing the original.,本章在当前视图没有已保存的译文，正文暂时显示原文。,本章在目前的檢視中沒有已儲存的譯文，內文暫時顯示原文。,この章の現在の表示に対応する訳文がまだ保存されていないため、原文を表示しています。
+translation.run.awaitingTranslation,catalogue,app/ui-catalogs/en.mjs,2614,unknown,unknown,unknown,unknown,unreviewed,Translation is running. The original stays visible until this chapter’s translation is ready.,翻译进行中。本章译文生成前，正文继续显示原文。,翻譯進行中。本章譯文完成前，內文繼續顯示原文。,翻訳中です。この章の訳文ができるまで原文を表示します。

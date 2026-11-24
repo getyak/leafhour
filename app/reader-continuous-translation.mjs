@@ -1,3 +1,17 @@
+export function translationViewNotice({book,chapterId,mode,variant,targetLanguage,job}){
+ if(!book||!['zh','parallel'].includes(mode))return null;
+ const passages=book.sections.filter(section=>section.chapterId===chapterId)
+  .flatMap(section=>section.paragraphs).filter(passage=>passage.kind!=='source_heading'&&passage.original?.trim());
+ if(!passages.length||passages.some(passage=>{
+  const pair=targetLanguage==='zh'?passage.translations:passage.translationsByLanguage?.[targetLanguage];
+  return pair?.[variant]?.text?.trim();
+ }))return null;
+ const start=book.chapters.findIndex(chapter=>chapter.id===job?.chapterId);
+ const current=book.chapters.findIndex(chapter=>chapter.id===chapterId);
+ return job?.state==='running'&&job.targetLanguage===targetLanguage&&start>=0&&current>=start
+  ?'awaitingTranslation':'showingOriginal';
+}
+
 function mergePairs(book,index,targetLanguage,pairs){
  const byId=new Map(pairs.map(pair=>[pair.id,pair.translations]));
  let changed=false;
@@ -17,6 +31,7 @@ function mergePairs(book,index,targetLanguage,pairs){
 export function mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,onUiLocaleChange,login}){
  const section=document.getElementById('continuous-translation');
  if(!section||!readerSession?.continuousTranslationAvailable)return;
+ const viewNotice=document.getElementById('translation-view-notice');
  const target=document.getElementById('continuous-target'),status=document.getElementById('continuous-translation-status');
  const buttons=Object.fromEntries([...section.querySelectorAll('button')].map(button=>[button.value,button]));
  const teardown=new AbortController(),{signal}=teardown,base='/api/translation-run';
@@ -27,6 +42,14 @@ export function mountContinuousTranslation({document,window,readerSession,select
  function paint(){
   if(signal.aborted)return;
   const source=context(),reader=window.marginaliaReader,chapter=reader?.getBook()?.chapters.find(row=>row.id===source?.chapterId);
+  if(viewNotice){
+   const reading=reader?.getState();
+   const messageId=translationViewNotice({book:reader?.getBook(),chapterId:source?.chapterId,
+    mode:reading?.mode,variant:reading?.variant,targetLanguage:reading?.translationTarget,job});
+   const viewMessage=messageId?label(messageId):'';
+   if(viewNotice.textContent!==viewMessage)viewNotice.textContent=viewMessage;
+   viewNotice.hidden=!viewMessage;
+  }
   const active=['running','paused'].includes(job?.state);
   section.hidden=!source||(!job&&(!chapter||chapter.kind&&chapter.kind!=='body'));
   target.disabled=active||busy;
@@ -103,6 +126,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
  document.addEventListener('reader:translation',event=>{if(event.detail.reveal!==false){followJobTarget=false;if(!target.disabled)target.value='zh';}},{signal});
  for(const button of Object.values(buttons))button.addEventListener('click',act,{signal});
  for(const name of ['reader:ready','reader:chapter','visibilitychange'])document.addEventListener(name,()=>{paint();schedule(0);},{signal});
+ document.addEventListener('reader:layout',()=>{if(document.getElementById('settings-dialog')?.open)paint();},{signal});
  document.addEventListener('reader:session-changed',dispose,{signal,once:true});
  const offLocale=onUiLocaleChange(paint);
  function dispose(){teardown.abort();clearTimeout(timer);offLocale();}
