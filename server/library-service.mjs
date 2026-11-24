@@ -687,9 +687,9 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     // This domain fence also covers unmetered/self-hosted calls: disabling
     // billing must never turn a passage request into an unbounded book payload.
     let sourceScalars=0;for(const _ of passages[i].original){if(++sourceScalars>4000)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);}
-    const translationContext=passages.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original}));
+    const translationContext=passages.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original,...(p.source?.lineBreaks?.length?{lineBreaks:p.source.lineBreaks}:{})}));
     if(translationContext.some(p=>Buffer.byteLength(p.original)>24576)||Buffer.byteLength(JSON.stringify(translationContext))>24576)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);
-    const localKey=!dataStore?path.resolve(dataDir)+'|'+user.id+'|'+id:null,key=user.id+'|'+id+'|'+passageId;if(localKey&&localTranslationsRunning.has(localKey))throw fail('这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。',409);if(translationsRunning.has(key))throw fail('这一段正在翻译，请稍后查看',409);if(translationsRunning.size>=2)throw fail('翻译服务正在处理其他段落，请稍后再试',429);
+    const localKey=!dataStore?path.resolve(dataDir)+'|'+user.id+'|'+id:null,key=user.id+'|'+id+'|'+passageId;if(localKey&&localTranslationsRunning.has(localKey))throw Object.assign(fail('这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。',409),{code:'translation_busy'});if(translationsRunning.has(key))throw Object.assign(fail('这一段正在翻译，请稍后查看',409),{code:'translation_busy'});if(translationsRunning.size>=2)throw fail('翻译服务正在处理其他段落，请稍后再试',429);
     translationsRunning.add(key);if(localKey)localTranslationsRunning.add(localKey);let ticket,stopWaiting,commitAttempted=false;
     // Versions saved before this generation may only be replaced when they are
     // unchanged drafts; reviewed and concurrent versions survive untouched.

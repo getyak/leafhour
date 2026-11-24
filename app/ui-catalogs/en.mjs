@@ -2,6 +2,28 @@
 // data, also the safe default for server/static English shells. Complete
 // default data: every other catalogue carries the same keys.
 export default Object.freeze({
+  "translation.run.target": "Translate to",
+  "translation.run.start": "Translate from this chapter",
+  "translation.run.pause": "Pause",
+  "translation.run.resume": "Resume",
+  "translation.run.stop": "Stop",
+  "translation.run.hint": "Continues to the end of the book, even if you close the page.",
+  "translation.run.confirm": "Continue through the end of this book for up to {points} reading points?",
+  "translation.run.running": "Translating · {finished}/{total} passages processed",
+  "translation.run.paused": "Paused · {finished}/{total} passages processed",
+  "translation.run.stopped": "Stopped · {finished}/{total} passages processed",
+  "translation.run.done": "Finished · {finished}/{total} passages processed",
+  "translation.run.skipped": "{skipped} passages need individual review.",
+  "translation.run.credit_required": "Add reading points, then resume.",
+  "translation.run.permission_required": "Review AI permissions, then resume.",
+  "translation.run.provider_unavailable": "The translation service is temporarily unavailable. You can resume.",
+  "translation.run.source_changed": "The source changed. Reload the book before starting again.",
+  "translation.run.outcome_unknown": "The last result could not be verified. Saved translations are still available.",
+  "translation.run.unavailable": "Translation is temporarily unavailable.",
+  "translation.run.view": "Translation",
+  "translation.run.style": "Translation style",
+  "translation.run.login": "Sign in to translate",
+
 "guide.title":"Reading guide",
 "guide.more":"Reading approach",
 "guide.attribution":"AI · opening sample draft",

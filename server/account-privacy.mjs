@@ -52,7 +52,7 @@ export function aiRequestScopes(method,path,body){
  if(/^\/api\/people\/[^/]+\/generate$/.test(path))return ['readingAI'];
  const match=path.match(/^\/api\/library\/books\/[^/]+\/(.+)$/);if(!match)return [];
  const action=match[1];
- if(['chat','translate','annotations/explain','companion/messages','introduction','gift-quote','audio/dialogues','audio/guides'].includes(action))return ['readingAI'];
+ if(['chat','translate','translation-run','translation-run/resume','annotations/explain','companion/messages','introduction','gift-quote','audio/dialogues','audio/guides'].includes(action))return ['readingAI'];
  if(['audio/sessions','audio/editions/prepare'].includes(action)||/^audio\/editions\/jobs\/[^/]+\/retry-unknown$/.test(action))return ['speech'];
  return [];
 }

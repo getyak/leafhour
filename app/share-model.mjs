@@ -66,6 +66,7 @@ export function captureDOMSelection(selection,paragraphMap,book){
   if(node.contains(range.endContainer)){const prefix=range.cloneRange();prefix.selectNodeContents(node);prefix.setEnd(range.endContainer,range.endOffset);end=prefix.toString().length;}
   const value=node.textContent.slice(start,end);if(!value.trim())continue;
   start+=value.length-value.trimStart().length;end-=value.length-value.trimEnd().length;
+  if(node.dataset.alternateTranslation)return null;
   const p=paragraphMap.get(node.closest('.passage').dataset.id);if(!p)return null;
   parts.push({passageId:p.id,language:node.dataset.readingLayer==='original'?'en':node.lang==='en'?'en':'zh',variant:node.dataset.variant||'interpretive',start,end,text:node.textContent.slice(start,end)});
  }

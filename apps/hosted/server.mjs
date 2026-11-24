@@ -63,7 +63,7 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
   }catch(error){const retryAfter=Number.isInteger(error.retryAfter)&&error.retryAfter>0?Math.min(3600,error.retryAfter):null;if(retryAfter)res.setHeader('Retry-After',String(retryAfter));send(error.status||500,{error:error.status?error.message:'服务暂时无法完成操作，请重试',...billingErrorDetails(error),...privacyErrorDetails(error),...(retryAfter?{retryAfter}:{}),...(error.status&&authMessageId(error.messageId)?{messageId:error.messageId}:{}),...(audioFailureCode(error.status,error.code)?{code:error.code}:{})});}
  });
  let shutdown;
- const close=()=>shutdown??=(async()=>{closing=true;const stopped=new Promise(resolve=>server.close(resolve));await Promise.allSettled([portal.chat?.close?.(),portal.audio?.close?.(),portal.ingestionRunner?.close?.()]);await stopped;await Promise.allSettled([...pending]);})();
+ const close=()=>shutdown??=(async()=>{closing=true;const stopped=new Promise(resolve=>server.close(resolve));await Promise.allSettled([portal.chat?.close?.(),portal.audio?.close?.(),portal.ingestionRunner?.close?.(),portal.continuousTranslation?.close()]);await stopped;await Promise.allSettled([...pending]);})();
  try{await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});}
  catch(error){await close();throw error;}
  return {server,portal,close};
