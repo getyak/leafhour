@@ -156,6 +156,11 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
 await uiReady;
 if(selectedBookId&&globalThis.document){
  const translation=mountReaderTranslation({bookId:selectedBookId,session:readerSession});
- const pagehide=event=>{if(event.persisted)return;globalThis.removeEventListener?.('pagehide',pagehide);translation?.dispose();};
+ let continuousTranslation,disposed=false;
+ if(readerSession?.continuousTranslationAvailable)void import('./reader-continuous-translation.mjs').then(({mountContinuousTranslation})=>{
+  if(!disposed)continuousTranslation=mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,onUiLocaleChange,
+   login:()=>location.assign(readerLoginUrl({bookId:selectedBookId,ui:getUiLinkLocale()}))});
+ }).catch(()=>{});
+ const pagehide=event=>{if(event.persisted)return;disposed=true;globalThis.removeEventListener?.('pagehide',pagehide);translation?.dispose();continuousTranslation?.dispose();};
  globalThis.addEventListener?.('pagehide',pagehide);
 }

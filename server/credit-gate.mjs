@@ -183,5 +183,6 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
   }
   return recovery;
  }
- return {quote,run,cancel,recover,enabled};
+ const operationFor=(user,action,bookId,requestId)=>billing.operation({ownerId:user.id,operationId:operationId(user,action,bookId,requestId),consistent:true});
+ return {quote,run,cancel,recover,enabled,operationFor};
 }

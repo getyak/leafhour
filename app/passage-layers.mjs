@@ -1,5 +1,5 @@
 const variantLabel=variant=>variant==='literal'?'直译':'意译';
-const translatedText=(passage,variant)=>{const text=passage.translations?.[variant]?.text;return typeof text==='string'&&text.trim()?text:null;};
+const translatedText=(passage,variant,target='zh')=>{const pair=target==='zh'?passage.translations:passage.translationsByLanguage?.[target],text=pair?.[variant]?.text;return typeof text==='string'&&text.trim()?text:null;};
 import {sourceEmphasisRanges,sliceEmphasisRanges,emphasisSourceRuns,emphasisDisplayRuns,sourceEmphasisEligible} from './source-emphasis.mjs';
 
 // Missing versions never borrow another translation or relabel the original.
@@ -7,12 +7,12 @@ export function visibleQuoteLanguage(passage,{mode,variant='interpretive',transl
   if(selectedLayer==='en'||selectedLayer==='zh')return selectedLayer;
   return mode==='en'||translationHidden||!translatedText(passage,variant)?'en':'zh';
 }
-export function passagePresentation(passage,{mode='zh',variant='interpretive',sourceLanguage='en',sourceEmphasis=false}={}){
+export function passagePresentation(passage,{mode='zh',variant='interpretive',sourceLanguage='en',sourceEmphasis=false,targetLanguage='zh'}={}){
   const original={kind:'original',text:passage.original,lang:sourceLanguage==='zh'?'zh-Hans':sourceLanguage||'und',label:'原文',...(passage.source?.presentation==='preformatted'?{preformatted:true}:{}),...(Array.isArray(passage.source?.lineBreaks)?{lineBreaks:passage.source.lineBreaks}:{}),...(sourceEmphasis?{emphasis:sourceEmphasisRanges(passage.original)}:{})};
   if(mode==='en'||passage.kind==='source_heading')return {layers:[original],notice:null};
-  const text=translatedText(passage,variant),label=variantLabel(variant);
+  const text=translatedText(passage,variant,targetLanguage),label=variantLabel(variant);
   if(!text)return {layers:[mode==='parallel'||sourceLanguage==='zh'?original:{...original,fallback:true}],notice:null};
-  const translation={kind:'translation',text,lang:'zh-Hans',label};
+  const translation={kind:'translation',text,lang:targetLanguage==='zh'?'zh-Hans':targetLanguage,label,preformatted:text.includes('\n')};
   return {layers:mode==='parallel'?[original,translation]:[translation],notice:null};
 }
 

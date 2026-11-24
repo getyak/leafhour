@@ -142,3 +142,5 @@ body.is-focused .passage{scroll-margin-top:28px}
 /* Task feedback follows the viewport dock; routine passage facts stay at the action. */
 .paragraph-tools:has(.translation-notice:not([hidden])){flex-wrap:wrap}.paragraph-tools>.translation-notice{flex-basis:100%;margin:0;padding:3px 8px;max-width:34em}.reading-session:has(>.translation-notice:not([hidden])){display:flex;width:min(340px,calc(100vw - 32px));flex-wrap:wrap;justify-content:flex-end;row-gap:12px;pointer-events:none}.reading-session:has(>.translation-notice:not([hidden]))>*{pointer-events:auto}#reading-session>.translation-notice{order:-1;flex-basis:100%;margin:0;padding:10px 12px;border:1px solid var(--line-hairline);border-radius:var(--radius-control,6px);color:var(--ink);background:var(--panel);box-shadow:var(--shadow-popover);text-align:left}.reading-session:has(>.translation-notice:not([hidden])) .reading-tools-panel{bottom:calc(100% + 12px);max-height:max(44px,calc(100dvh - var(--audio-player-clearance,0px) - 260px));overflow-y:auto}
 #reading-session>.translation-notice a{margin-inline-start:8px}
+
+.translation-lineated{white-space:pre-line}

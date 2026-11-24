@@ -258,3 +258,33 @@ test('HTTP translation accepts explicit languages and chapter reads project only
  const selected=await fetch(chapter+'&targetLanguage=en',{headers});assert.equal(selected.status,200);assert.equal((await selected.json()).sections[0].paragraphs[0].translations.literal.text,'en literal');
  const legacy=await fetch(chapter,{headers});assert.equal(legacy.status,200);assert.deepEqual((await legacy.json()).sections[0].paragraphs[0].translations,{});
 });
+
+test('continuous HTTP translation survives browser departure and returns the saved Vietnamese translation privately',async t=>{
+  const {base,account,server,calls}=await start(t);
+  const session=await account('continuous-reader@example.test'),other=await account('other-continuous-reader@example.test');
+  const book=await importBook(server,session.user,['Trăm năm trong cõi người ta.','Những điều trông thấy mà đau đớn lòng.']);
+  const endpoint=base+'/api/library/books/'+book.bookId+'/translation-run';
+  const headers={origin:base,'content-type':'application/json',cookie:'marginalia_session='+session.token,'x-reader-owner':session.user.id};
+  const input={chapterId:book.chapters[0].id,contentVersion:book.contentVersion,targetLanguage:'ja'};
+  const preview=await fetch(endpoint+'/preview?'+new URLSearchParams(input),{headers});
+  assert.equal(preview.status,200);
+  assert.equal((await preview.json()).total,2);
+  assert.deepEqual(calls,[]);
+  const request=await fetch(endpoint,{headers,method:'POST',body:JSON.stringify({...input,maxUnits:0})});
+  assert.equal(request.status,202);
+  await request.json();
+  // There are no more reader requests until the background worker has completed.
+  const deadline=Date.now()+8000;
+  while(calls.length<2&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,50));
+  await server.portal.continuousTranslation.tick();
+  const guest=await fetch(endpoint);
+  assert.equal(guest.status,401);
+  const isolated=await fetch(endpoint,{headers:{cookie:'marginalia_session='+other.token}});
+  assert.equal(await isolated.json(),null);
+  const response=await fetch(endpoint+'?chapterId='+input.chapterId,{headers});
+  assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+  const status=await response.json();
+  assert.equal(status.state,'done');
+  assert.equal(status.pairs.length,2);
+  assert.equal(status.pairs[0].translations.interpretive.text,'合成意译 '+calls[0]);
+});
