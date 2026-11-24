@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createBookAudioProvider,bookAudioDuration} from '../server/book-audio-provider.mjs';
 import {pcmWav} from './audio-fixture.mjs';
 import {withProviderMeter} from '../server/provider-metering.mjs';
+import {withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 
 function mp3(){const frame=Buffer.alloc(417);frame.set([0xff,0xfb,0x90,0x00]);return Buffer.concat([frame,frame]);}
 test('standard narration uses independently configured v4 HTTP TTS and returns measured duration',async()=>{
@@ -57,4 +58,56 @@ test('reconciliation requires complete pagination before accepting a unique matc
 
 test('a known provider request header survives a broken response body for later reconciliation',async()=>{
  const provider=createBookAudioProvider({env:{ELEVENLABS_API_KEY:'secret-key'},fetcher:async()=>new Response('broken audio',{headers:{'content-type':'audio/mpeg','request-id':'known-header'}})});await assert.rejects(provider.synthesize({text:'Read this.'}),e=>e.submissionState==='unknown'&&e.providerRequestId==='known-header');
+});
+
+test('Google WaveNet sends the exact text with a configured Vietnamese voice and measured MP3',async()=>{
+ const env={READER_BOOK_AUDIO_PROVIDER:'google-wavenet',READER_GOOGLE_TTS_PROJECT:'sample-project',READER_GOOGLE_WAVENET_VOICES:'{"vi":"vi-VN-Wavenet-C"}'};
+ const rows=[], requests=[];
+ const provider=createBookAudioProvider({env,getGoogleAccessToken:async()=> 'fixture-token',fetcher:async(url,options)=>{
+  assert.equal(rows[0].status,'unknown');
+  requests.push({url,options});
+  return Response.json({audioContent:mp3().toString('base64')});
+ }});
+ const config=provider.configurationForLanguage('vi-VN');
+ assert.equal(config.voice,'vi-VN-Wavenet-C');
+ assert.equal(provider.configurationForLanguage('ja').voice,'ja-JP-Wavenet-A');
+ assert.equal(provider.configurationForLanguage('xx'),null);
+ const text='Trăm năm trong cõi người ta,\nChữ tài chữ mệnh khéo là ghét nhau.';
+ const value=await withProviderMeter({ownerId:'owner',feature:'book-audio',funding:'sponsored',record:async row=>rows.push(row)},
+  ()=>provider.synthesize({text,language:'vi-VN',configFingerprint:config.configFingerprint,requestId:'google-stable'}));
+ assert.equal(requests[0].url,'https://texttospeech.googleapis.com/v1/text:synthesize');
+ assert.equal(requests[0].options.headers.Authorization,'Bearer fixture-token');
+ assert.equal(requests[0].options.headers['x-goog-user-project'],'sample-project');
+ assert.deepEqual(JSON.parse(requests[0].options.body),{input:{text},voice:{languageCode:'vi-VN',name:'vi-VN-Wavenet-C'},audioConfig:{audioEncoding:'MP3'}});
+ assert.deepEqual(value.bytes,mp3());
+ assert.equal(value.configFingerprint,config.configFingerprint);
+ assert.equal(value.providerVoice,config.voice);
+ assert.deepEqual(rows.map(row=>row.status),['unknown','completed']);
+});
+
+test('WaveNet rejects mismatched language, stale voice configuration and missing ADC before dispatch',async()=>{
+ let syntheses=0,tokens=0;
+ const env={READER_BOOK_AUDIO_PROVIDER:'google-wavenet',READER_GOOGLE_TTS_PROJECT:'sample-project'};
+ const provider=createBookAudioProvider({env,getGoogleAccessToken:async()=>{tokens++;throw Error('secret details');},fetcher:async()=>{syntheses++;}});
+ await assert.rejects(provider.synthesize({text:'test',language:'xx'}),e=>e.code==='unsupported_audio_language'&&e.submissionState==='rejected');
+ await assert.rejects(provider.synthesize({text:'test',language:'vi',configFingerprint:'old'}),e=>e.code==='configuration_changed'&&e.submissionState==='rejected');
+ await assert.rejects(provider.synthesize({text:'test',language:'vi'}),e=>e.code==='invalid_credentials'&&!e.message.includes('secret'));
+ assert.equal(tokens,1);assert.equal(syntheses,0);
+ assert.throws(()=>createBookAudioProvider({env:{...env,READER_GOOGLE_WAVENET_VOICES:'{"vi":"en-US-Wavenet-F"}'}}),/invalid language/);
+});
+
+test('WaveNet checks consent again when an ADC refresh finishes',async()=>{
+ let grant=true,requests=0,finishToken,tokenStarted;
+ const started=new Promise(resolve=>{tokenStarted=resolve;});
+ const provider=createBookAudioProvider({
+  env:{READER_BOOK_AUDIO_PROVIDER:'google-wavenet',READER_GOOGLE_TTS_PROJECT:'sample-project'},
+  getGoogleAccessToken:()=>new Promise(resolve=>{finishToken=resolve;tokenStarted();}),
+  fetcher:async()=>{requests++;return Response.json({audioContent:mp3().toString('base64')});}
+ });
+ const result=withExecutionAuthority({ownerId:'owner',authorize:async()=>grant},
+  ()=>provider.synthesize({text:'Private reading text.',language:'en'}));
+ await started;
+ grant=false;finishToken('fixture-token');
+ await assert.rejects(result,{code:'authority_revoked',submissionState:'rejected'});
+ assert.equal(requests,0);
 });
