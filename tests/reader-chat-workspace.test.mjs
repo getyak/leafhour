@@ -4,7 +4,7 @@ import {mountReaderChatWorkspace} from '../app/reader-chat-workspace.mjs';
 import {mountReaderConversation} from '../app/reader-conversation.mjs';
 
 class Element extends EventTarget{
- constructor(doc){super();this.doc=doc;this.children=[];this.attrs=new Map();this.values=new Map();this.inert=false;this.hidden=false;this.isConnected=true;this.style={setProperty:(k,v)=>this.values.set(k,v),getPropertyValue:k=>this.values.get(k)||'',removeProperty:k=>this.values.delete(k)};const classes=new Set();this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)};}
+ constructor(doc){super();this.doc=doc;this.children=[];this.dataset={};this.attrs=new Map();this.values=new Map();this.inert=false;this.hidden=false;this.isConnected=true;this.style={setProperty:(k,v)=>this.values.set(k,v),getPropertyValue:k=>this.values.get(k)||'',removeProperty:k=>this.values.delete(k)};const classes=new Set();this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)};}
  append(...nodes){for(const n of nodes){n.parentElement=this;this.children.push(n);}}
  prepend(n){n.parentElement=this;this.children.unshift(n);}
  remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);}
@@ -27,7 +27,7 @@ function fixture(width=1440,stored){
  const notify=records=>{for(const observer of observers)if(observer.active)observer.callback(records);};
  return {workspace,root,book,header,document,window,reader,storage,writes,restored,flush,key,notify,observers,changeBook:()=>{currentBook={bookId:'two',contentVersion:'v1'};}};
 }
-test('restoring AI after immersion recreates narrow-screen Back history without changing the expansion choice',()=>{
+test('restoring AI after immersion recreates narrow-screen Back history',()=>{
  const f=fixture(),previousDocument=globalThis.document,previousStorage=globalThis.localStorage;f.workspace.dispose();globalThis.document=f.document;
  const source={bookId:'one',contentVersion:'v1',sections:[{paragraphs:[{id:'p12'}]}]};f.reader.getBook=()=>source;
  const writes=[];globalThis.localStorage={getItem:()=> 'false',setItem:(...args)=>writes.push(args)};
@@ -41,12 +41,16 @@ test('restoring AI after immersion recreates narrow-screen Back history without 
  }finally{chat?.dispose();globalThis.document=previousDocument;globalThis.localStorage=previousStorage;}
 });
 test('desktop keeps the reader interactive while narrow screens contain the drawer',()=>{
- for(const width of [320,390,1100,1440]){const f=fixture(width),desktop=width>=1100;f.workspace.setOpen(true);assert.equal(f.root.getAttribute('aria-modal'),String(!desktop));assert.equal(f.root.classList.contains('is-reader-margin-note'),true);assert.equal(f.book.inert,!desktop);assert.equal(f.header.inert,true);assert.equal(f.document.body.style.getPropertyValue('overflow'),desktop?'':'hidden');assert.equal(f.document.body.classList.contains('has-reader-chat'),desktop);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104}]);assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();}
+ for(const width of [320,390,1100,1440]){const f=fixture(width),desktop=width>=1100;f.workspace.setOpen(true);assert.equal(f.root.getAttribute('aria-modal'),String(!desktop));assert.equal(f.root.classList.contains('is-reader-margin-note'),true);assert.equal(f.book.inert,!desktop);assert.equal(f.header.inert,true);assert.equal(f.document.body.style.getPropertyValue('overflow'),desktop?'':'hidden');assert.equal(f.document.body.classList.contains('has-reader-chat'),desktop);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,desktop?[]:[{passageId:'p12',offset:104}]);assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);f.workspace.dispose();}
 });
-test('desktop reflow preserves the current reading anchor on both open and close',()=>{
- const f=fixture();let position={passageId:'p12',offset:104};f.reader.getAnchor=()=>position;
- f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[position]);
- position={passageId:'p18',offset:28};f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p12',offset:104},position]);f.workspace.dispose();
+test('opening and closing a desktop sidebar do not restore or realign the reading anchor',()=>{
+ const f=fixture();f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[]);
+ f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[]);f.workspace.dispose();
+});
+test('desktop page spreads use the drawer so the current spread is never recomposed',()=>{
+ const f=fixture();f.document.body.dataset.paginated='true';f.workspace.setOpen(true);
+ assert.equal(f.root.getAttribute('aria-modal'),'true');assert.equal(f.document.body.classList.contains('has-reader-chat'),false);
+ f.workspace.setOpen(false);f.workspace.dispose();
 });
 test('crossing the drawer breakpoint releases and reacquires only its own isolation',()=>{
  const f=fixture(390);f.workspace.setOpen(true);assert.equal(f.book.inert,true);
@@ -67,7 +71,7 @@ test('browser Back closes the destination once and preserves the surrounding his
  workspace.setOpen(true);workspace.setOpen(false);assert.equal(backs,2);assert.equal(closes,1);workspace.dispose();
 });
 test('reopening before the return frame prevents an obsolete anchor restore',()=>{
- const f=fixture();f.workspace.setOpen(true);f.workspace.setOpen(false);f.reader.getAnchor=()=>({passageId:'p19',offset:7});f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[{passageId:'p19',offset:7}]);f.workspace.dispose();f.flush();assert.equal(f.restored.length,1);
+ const f=fixture(390);f.workspace.setOpen(true);f.workspace.setOpen(false);f.reader.getAnchor=()=>({passageId:'p19',offset:7});f.workspace.setOpen(true);f.flush();assert.deepEqual(f.restored,[]);f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[{passageId:'p19',offset:7}]);f.workspace.dispose();
 });
 test('only the narrow drawer traps keyboard focus',()=>{
  for(const width of [390,1440]){const f=fixture(width),first=new Element(f.document),last=new Element(f.document);f.root.append(first,last);for(const n of [first,last]){n.getClientRects=()=>[{}];n.closest=()=>null;}f.root.querySelectorAll=()=>[first,last];f.workspace.setOpen(true);last.focus();assert.equal(f.key(f.root,'Tab').defaultPrevented,width<1100);assert.equal(f.document.activeElement,width<1100?first:last);first.focus();assert.equal(f.key(f.root,'Tab',true).defaultPrevented,width<1100);assert.equal(f.document.activeElement,width<1100?last:first);f.workspace.dispose();}
@@ -133,7 +137,7 @@ test('an older release timer cannot release a later close before its own history
 
 test('closing desktop notes preserves a later chapter navigation instead of the opening position',()=>{
  const f=fixture();f.workspace.setOpen(true);f.flush();f.document.dispatchEvent(new Event('reader:chapter'));
- f.reader.getAnchor=()=>({passageId:'chapter2-p1',offset:37});f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored.at(-1),{passageId:'chapter2-p1',offset:37});f.workspace.dispose();
+ f.reader.getAnchor=()=>({passageId:'chapter2-p1',offset:37});f.workspace.setOpen(false);f.flush();assert.deepEqual(f.restored,[]);f.workspace.dispose();
 });
 test('automatic expansion does not insert a browser Back destination',()=>{
  const f=fixture();let pushes=0;f.window.history={state:{reader:true},pushState(){pushes++;}};f.workspace.setOpen(true,{history:false});assert.equal(pushes,0);f.workspace.setOpen(false);f.workspace.dispose();

@@ -42,6 +42,18 @@ function setup(t,{handler,billing=false,accountDefault=false,navigate,onViewChan
 }
 function type(el,text){el.value=text;el.dispatchEvent(new Event('input'));}
 
+test('the reader shows one loading status above a usable draft and reveals retry only on failure',async t=>{
+ let fail;
+ const loading=new Promise((_,reject)=>{fail=reject;});
+ const s=setup(t,{handler:()=>loading});
+ s.root.classList.add('reader-chat-workspace');s.chat.open();await flush();
+ const status=s.find('library-chat-status-row'),messages=s.find('library-chat-messages'),scope=s.find('library-chat-scope-indicator');
+ assert.equal(status.hidden,false);assert.equal(status.children[1].hidden,true);assert.equal(messages.children.length,0);assert.equal(scope.hidden,true);
+ type(s.input(),'A draft while history loads');
+ fail(Error('Offline'));await flush();
+ assert.equal(status.children[1].hidden,false);assert.equal(s.input().value,'A draft while history loads');
+});
+
 test('public book identities and confirmed editorial context relabel without replacing chat state or composing input',async t=>{
  await requestUiRoute('en');t.after(()=>requestUiRoute('en'));
  const chapter={id:'c1',number:1,kind:'body',titleAttribution:'editorial_navigation',title:{zh:'第一章 · 兔子洞',en:'Down the Rabbit-Hole'}},books=[
