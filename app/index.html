@@ -135,11 +135,11 @@
         </section>
         <section id="continuous-translation" class="settings-section" hidden>
           <div class="setting-row"><label for="continuous-target" data-ui="translation.run.target">Translate to</label><select id="continuous-target"><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select></div>
-          <div class="continuous-translation-actions">
-            <button type="button" value="start" data-ui="translation.run.start">Translate from this chapter</button>
-            <button type="button" value="pause" data-ui="translation.run.pause" hidden>Pause</button>
-            <button type="button" value="resume" data-ui="translation.run.resume" hidden>Resume</button>
-            <button type="button" value="stop" data-ui="translation.run.stop" hidden>Stop</button>
+          <div class="setting-row">
+            <button type="button" class="choice-option" value="start" data-ui="translation.run.start">Translate from this chapter</button>
+            <button type="button" class="choice-option" value="pause" data-ui="translation.run.pause" hidden>Pause</button>
+            <button type="button" class="choice-option" value="resume" data-ui="translation.run.resume" hidden>Resume</button>
+            <button type="button" class="choice-option" value="stop" data-ui="translation.run.stop" hidden>Stop</button>
           </div>
           <p class="setting-hint" data-ui="translation.run.hint">Continues to the end of the book, even if you close the page.</p>
           <p id="continuous-translation-status" class="setting-hint" role="status" hidden></p>

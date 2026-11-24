@@ -4397,10 +4397,10 @@ candidate:app/index.html:137:266,html-text,app/index.html,137,,unknown,reviewabl
 candidate:app/index.html:137:297,html-text,app/index.html,137,,unknown,reviewable,,Français
 candidate:app/index.html:137:333,html-text,app/index.html,137,,unknown,reviewable,,Deutsch
 candidate:app/index.html:137:368,html-text,app/index.html,137,,unknown,reviewable,,Español
-candidate:app/index.html:139:81,html-text,app/index.html,139,,unknown,reviewable,,Translate from this chapter
-candidate:app/index.html:140:88,html-text,app/index.html,140,,unknown,reviewable,,Pause
-candidate:app/index.html:141:90,html-text,app/index.html,141,,unknown,reviewable,,Resume
-candidate:app/index.html:142:86,html-text,app/index.html,142,,unknown,reviewable,,Stop
+candidate:app/index.html:139:103,html-text,app/index.html,139,,unknown,reviewable,,Translate from this chapter
+candidate:app/index.html:140:110,html-text,app/index.html,140,,unknown,reviewable,,Pause
+candidate:app/index.html:141:112,html-text,app/index.html,141,,unknown,reviewable,,Resume
+candidate:app/index.html:142:108,html-text,app/index.html,142,,unknown,reviewable,,Stop
 candidate:app/index.html:144:66,html-text,app/index.html,144,,unknown,reviewable,,"Continues to the end of the book, even if you close the page."
 candidate:app/index.html:147:166,html-text,app/index.html,147,,unknown,reviewable,,Parallel reading
 candidate:app/index.html:148:95,html-text,app/index.html,148,,unknown,reviewable,,Arrangement

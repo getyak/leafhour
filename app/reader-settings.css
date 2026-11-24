@@ -68,8 +68,3 @@
 .settings-secondary{border-top:1px solid var(--line-hairline);margin:0}.settings-secondary>div{padding-top:0}.settings-secondary .settings-section{padding-block:16px}
 .settings-dialog .dialog-heading button{min-height:44px;min-width:44px;margin-top:-4px}
 .settings-slider-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.settings-slider-heading label{white-space:normal;color:var(--ink);font-size:13px}
-
-.continuous-translation-actions{display:flex;flex-wrap:wrap;gap:8px}
-.continuous-translation-actions button{min-height:44px;padding:8px 14px;border:1px solid var(--line-hairline);border-radius:var(--radius-pill,99px);color:var(--accent);font:13px var(--interface)}
-.continuous-translation-actions button[value=start]{background:var(--accent);color:var(--paper)}
-.continuous-translation-actions button:disabled{opacity:.6}

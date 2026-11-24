@@ -491,6 +491,7 @@
   "app/reader-style-ready.mjs",
   "app/reader-tools.mjs",
   "app/reader-translation.js",
+  "app/reader-continuous-translation.mjs",
   "app/reader.js",
   "app/reading-arrival.css",
   "app/reading-arrival.mjs",
