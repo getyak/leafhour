@@ -197,6 +197,13 @@ jobs:
           --mount type=bind,source="$PWD",target=/workspace,readonly
           public.ecr.aws/lambda/nodejs:24@sha256:9a096eb2cb6fa96419b5742e1b4a64b6bf7d3aa954beb92461a2a3e072061497
           /workspace/tools/check-pdf-package.mjs /workspace
+      - name: Verify copy diagnostics before local collection
+        if: success() && env.GETYAK_LOCAL_EVIDENCE == '1'
+        run: |
+          for report in build/copy/lint-report.json build/copy/manifest.json .reader-runtime/manifest.json \
+                        docs/copy/copy-inventory.csv docs/copy/copy-candidates.csv; do
+            test -f "$report" && test -s "$report" && test "$(realpath "$report")" = "$PWD/$report" || exit 1
+          done
       - name: Preserve copy warnings, existing debt and source mappings
         if: always() && env.GETYAK_LOCAL_EVIDENCE != '1'
         uses: actions/upload-artifact@v4
@@ -304,6 +311,7 @@ jobs:
             /server/
             /catalog/*.json
             /docs/releases/ios/
+            /docs/design/2026-10-27-ios-polish/
             /scripts/
             /tests/
             /tools/
