@@ -120,11 +120,20 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
       (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
       format('getyak-linux-{0}-{1}-test', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    timeout-minutes: >-
+      ${{ fromJSON(vars.GETYAK_LINUX_CI != '' &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha) &&
+      '35' || '15') }}
     env:
       LEAFHOUR_VALE_BIN: ${{ github.workspace }}/.copy-tools/vale
       LEAFHOUR_TEXTLINT_BIN: ${{ github.workspace }}/tools/copy-tooling/node_modules/.bin/textlint
     steps:
+      - name: Select local transfer for copy diagnostics when provided
+        if: runner.environment == 'self-hosted'
+        run: |
+          if [[ "${GETYAK_LOCAL_EVIDENCE:-}" == 1 ]]; then
+            printf 'GETYAK_LOCAL_EVIDENCE=1\n' >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -189,7 +198,7 @@ jobs:
           public.ecr.aws/lambda/nodejs:24@sha256:9a096eb2cb6fa96419b5742e1b4a64b6bf7d3aa954beb92461a2a3e072061497
           /workspace/tools/check-pdf-package.mjs /workspace
       - name: Preserve copy warnings, existing debt and source mappings
-        if: always()
+        if: always() && env.GETYAK_LOCAL_EVIDENCE != '1'
         uses: actions/upload-artifact@v4
         with:
           name: copy-guardrails-evidence
@@ -280,9 +289,26 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
       (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
       format('getyak-linux-{0}-{1}-ios-release-contracts', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
-    timeout-minutes: 10
+    timeout-minutes: >-
+      ${{ fromJSON(vars.GETYAK_LINUX_CI != '' &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha) &&
+      '15' || '10') }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /app/
+            /apps/ios/
+            /server/
+            /catalog/*.json
+            /docs/releases/ios/
+            /scripts/
+            /tests/
+            /tools/
+            /*.json
+            /*.md
       - uses: actions/setup-node@v4
         with:
           node-version: 22
