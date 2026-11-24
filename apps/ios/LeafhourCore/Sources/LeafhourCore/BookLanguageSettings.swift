@@ -2,11 +2,12 @@ import Foundation
 import NaturalLanguage
 
 public enum ReadingLanguage: String, Codable, CaseIterable, Sendable {
-    case zh, en, ja, ko, fr, de, es
+    case zh, en, ja, ko, fr, de, es, vi
+    public static let translationTargets: [Self] = [.zh, .en, .ja, .ko, .fr, .de, .es]
     public var title: String {
         switch self {
         case .zh: "中文"; case .en: "English"; case .ja: "日本語"; case .ko: "한국어"
-        case .fr: "Français"; case .de: "Deutsch"; case .es: "Español"
+        case .fr: "Français"; case .de: "Deutsch"; case .es: "Español"; case .vi: "Tiếng Việt"
         }
     }
     public static func detect(in book: LocalBook) -> Self? {
@@ -38,13 +39,13 @@ public struct BookTranslationSettings: Codable, Equatable, Sendable {
     public func forReading(detected: ReadingLanguage?, preferredLanguageCodes: [String] = Locale.preferredLanguages) -> Self {
         guard let source = resolvedSource(detected: detected), source == targetLanguage else { return self }
         let preferred = preferredLanguageCodes.compactMap { ReadingLanguage(rawValue: $0.split(separator: "-").first.map(String.init) ?? "") }
-        let target = (preferred + [.en, .zh]).first { $0 != source } ?? .en
+        let target = (preferred + [.en, .zh]).first { $0 != source && ReadingLanguage.translationTargets.contains($0) } ?? .en
         return Self(sourceLanguage: sourceLanguage, targetLanguage: target)
     }
     public func resolvedSource(detected: ReadingLanguage?) -> ReadingLanguage? { sourceLanguage ?? detected }
     public func isValid(detected: ReadingLanguage?) -> Bool {
         guard let source = resolvedSource(detected: detected) else { return false }
-        return source != targetLanguage
+        return source != targetLanguage && ReadingLanguage.translationTargets.contains(targetLanguage)
     }
 }
 

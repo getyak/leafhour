@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
+import {createGoogleWaveNetBookAudio,googleWaveNetConfig,googleWaveNetProvider,googleWaveNetVoiceConfiguration} from './google-wavenet-book-audio.mjs';
 import {recordProviderCall,recordProviderDispatch} from './provider-metering.mjs';
 
 const invalid=()=>Object.assign(Error('声音文件格式或时长无效。'),{status:502,code:'invalid_audio'});
@@ -39,12 +40,19 @@ export function bookAudioDuration({bytes,mimeType}){
 // Long-form book narration is deliberately independent of the real-time voice.
 // Official HTTP contract: https://elevenlabs.io/docs/api-reference/text-to-speech/convert
 export function bookAudioConfiguration(env=process.env){
+ const provider=env.READER_BOOK_AUDIO_PROVIDER||'elevenlabs';
+ if(provider===googleWaveNetProvider)return {...googleWaveNetConfig,configurationForLanguage:googleWaveNetVoiceConfiguration(env)};
+ if(provider!=='elevenlabs')throw Error('READER_BOOK_AUDIO_PROVIDER must be elevenlabs or google-wavenet');
  const model=env.READER_BOOK_AUDIO_MODEL||'eleven_v4',voice=env.READER_BOOK_AUDIO_VOICE||env.READER_NATURAL_ELEVENLABS_VOICE||'JBFqnCBsd6RMkjVDRZzb',outputFormat='mp3_44100_128';
  const configFingerprint=createHash('sha256').update(JSON.stringify(['book-audio-http-v1','elevenlabs',model,voice,outputFormat,'provider-default-settings'])).digest('hex');
  return {provider:'elevenlabs',model,voice,outputFormat,configFingerprint};
 }
-export function createBookAudioProvider({env=process.env,fetcher=globalThis.fetch}={}){
- const key=env.ELEVENLABS_API_KEY,{model,voice,outputFormat,configFingerprint}=bookAudioConfiguration(env);
+export function createBookAudioProvider({env=process.env,fetcher=globalThis.fetch,getGoogleAccessToken}={}){
+ const config=bookAudioConfiguration(env);
+ if(config.provider===googleWaveNetProvider)return createGoogleWaveNetBookAudio({
+  env,fetcher,getAccessToken:getGoogleAccessToken,readResponseBytes:responseBytes,measureDuration:bookAudioDuration
+ });
+ const key=env.ELEVENLABS_API_KEY,{model,voice,outputFormat,configFingerprint}=config;
  const failure=(code,status,submissionState)=>Object.assign(Error(code==='insufficient_credits'?'朗读制作额度不足。':code==='invalid_credentials'?'朗读服务凭据无法使用。':'这次声音制作未能确认，请稍后核对。'),{code,status,submissionState});
  const receipt=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,256}$/.test(value)&&!value.includes(key)?value:null;
  async function reconcile({text,submittedAt,providerRequestId,signal}){
@@ -71,7 +79,8 @@ export function createBookAudioProvider({env=process.env,fetcher=globalThis.fetc
   if(!response.ok)throw failure('reconciliation_unavailable',502,'unknown');const bytes=await responseBytes(response),mimeType=response.headers.get('content-type')?.split(';')[0];if(mimeType!=='audio/mpeg')throw invalid();const durationSeconds=bookAudioDuration({bytes,mimeType});
   return {bytes,mimeType,durationSeconds,generationId:receipt(match.request_id)||match.history_item_id,historyItemId:match.history_item_id,provider:'elevenlabs',model,providerVoice:voice,configFingerprint};
  }
- return {available:!!key,provider:'elevenlabs',model,voice,outputFormat,configFingerprint,reconcile,async synthesize({text,requestId,signal}){
+ return {available:!!key,provider:'elevenlabs',model,voice,outputFormat,configFingerprint,reconcile,async synthesize({text,requestId,signal,configFingerprint:expectedFingerprint}){
+  if(expectedFingerprint&&expectedFingerprint!==configFingerprint)throw failure('configuration_changed',409,'rejected');
   if(!key)throw failure('provider_not_configured',503,'rejected');
   if(typeof text!=='string'||!text.trim()||text.length>1200||typeof voice!=='string'||!voice||voice.length>256||typeof model!=='string'||!model||model.length>256)throw Object.assign(Error('朗读文字或声音配置无效。'),{status:400,code:'invalid_audio_request',submissionState:'rejected'});
   signal?.throwIfAborted();const combined=signal?AbortSignal.any([signal,AbortSignal.timeout(60000)]):AbortSignal.timeout(60000);

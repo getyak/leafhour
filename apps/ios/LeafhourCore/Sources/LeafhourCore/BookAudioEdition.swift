@@ -149,9 +149,14 @@ extension CloudLibraryClient {
           guard ["pending", "queued", "generating"].contains(value["status"].string ?? ""),
             Date().timeIntervalSince(lastProgress) < 120
           else {
-            throw CloudRequestError(
-              status: 503,
-              message: value["error"]["message"].string ?? InterfaceCopy.text("已听到当前准备的位置。声音仍保留，可稍后重试或继续阅读。"))
+            let blocked = rows.first { $0["status"].string != "ready" }
+            if blocked?["error"]["code"].string == "insufficient_credits" {
+              throw CloudRequestError(status: 402, message: "朗读制作额度不足。")
+            }
+            let fallback = delivered.isEmpty
+              ? InterfaceCopy.text("这次声音制作未能确认，请稍后核对。")
+              : InterfaceCopy.text("已听到当前准备的位置。声音仍保留，可稍后重试或继续阅读。")
+            throw CloudRequestError(status: 503, message: value["error"]["message"].string ?? fallback)
           }
           try await Task.sleep(for: .milliseconds(350))
           value = try CloudJSON.decode(await data(path: path + "jobs/" + job, ownerID: owner))

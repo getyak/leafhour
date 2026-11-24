@@ -277,7 +277,7 @@ export const RETAINED_BACKUP_PUBLIC_FILES=Object.freeze([
  'app/paragraph-anchor.mjs','app/personal-records.mjs','app/portable-chat.mjs','app/chat-guide-context.mjs','app/chat-reactions.mjs',
  'app/reader-annotation-records.mjs','app/reading-chat-quote.mjs','app/reading-draft-store.mjs',
  'app/reading-mark-store.mjs','app/reading-preferences.mjs','app/reading-queue-store.mjs',
- 'app/reading-retained-backup.mjs','app/reading-session-record.mjs','app/reading-time-policy.mjs','app/source-revisions.mjs'
+ 'app/reading-retained-backup.mjs','app/reading-session-record.mjs','app/reading-time-policy.mjs','app/source-language.mjs','app/source-revisions.mjs'
 ]);
 const retainedTarget=file=>/^app\/reading-retained-backup(?:\.mjs|\.js)?$/.test(file);
 export function assertRetainedBackupBoundaryEdges({edges,release,sources=[]}){
@@ -422,6 +422,8 @@ export async function buildReaderWeb({root,outputDir,html}){
   // Pure canvas layout waits for Share, preserving the fixed reader budget.
   'share-model.mjs':{kind:'dynamic-import',importer:'share.js'},
   'original-download.mjs':{kind:'dynamic-import',importer:'reader-translation.js'},
+  'reader-continuous-translation.mjs':{kind:'dynamic-import',importer:'reader-translation.js'},
+  'translation-state.mjs':{kind:'import-statement',importer:'reader-translation.js'},
   'translation-first-use.mjs':{kind:'dynamic-import',importer:'reader-translation.js'},
   'credit-client.mjs':{kind:'dynamic-import',importer:'reader-api.mjs'},
   // One raw offline boundary keeps durable storage outside the fixed reader budget.
@@ -519,7 +521,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];

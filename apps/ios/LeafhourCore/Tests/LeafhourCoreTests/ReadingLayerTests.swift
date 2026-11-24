@@ -20,12 +20,12 @@ final class ReadingLayerTests: XCTestCase {
         XCTAssertEqual(segments.map(\.isTranslation), [false, true])
         XCTAssertEqual(segments.last?.status, "reviewed")
     }
-    func testMissingOrStaleTranslationWaitsForExplicitSourceReveal() {
+    func testMissingOrStaleTranslationRetainsTheOriginal() {
         let source = Passage(id: "p", text: "Untouched source")
         var p = ReaderPreferences(); p.viewMode = .translation
         for translation in [nil, ReadingTranslation(original: "Other edition", literal: "错误") ] as [ReadingTranslation?] {
             let segments = ReadingLayers.segments(passage: source, preferences: p, translation: translation)
-            XCTAssertEqual(segments.map(\.text), [""]); XCTAssertFalse(segments[0].isTranslation)
+            XCTAssertEqual(segments.map(\.text), [source.text]); XCTAssertFalse(segments[0].isTranslation)
             XCTAssertTrue(segments[0].translationMissing)
         }
     }

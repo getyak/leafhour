@@ -525,6 +525,59 @@ final class ReaderInteractionTests: XCTestCase {
         speech.stop()
     }
 
+    func testSystemVoiceActionResumesVietnameseFromTheRequestedSentenceAfterCloudFailure() async throws {
+        let verse = "Trăm năm trong cõi người ta, Chữ tài chữ mệnh khéo là ghét nhau. Trải qua một cuộc bể dâu."
+        let imported = try await session(source: verse)
+        let owner = "00000000-0000-4000-8000-000000000683"
+        var book = imported.book
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "kieu-test", contentVersion: "v1", sourceFormat: "txt")
+        let session = ReaderSession(book: book, state: imported.state, original: imported.original, directory: imported.directory, library: SpeechStateStoreProbe())
+        let engine = SpeechSynthesizerProbe()
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
+        XCTAssertEqual(speech.narrationLanguage(for: session), "vi")
+        try XCTSkipIf(speech.systemVoices(for: session).isEmpty, "This simulator does not have a Vietnamese system voice")
+
+        let passage = try XCTUnwrap(session.chapter.passages.first)
+        let offset = (passage.text as NSString).range(of: "Trải qua").location
+        let sourceHash = SHA256.hash(data: Data(passage.text.utf8)).map { String(format: "%02x", $0) }.joined()
+        let chapterID = session.chapter.id
+        StandardMarkdownAudioProtocol.handler = { request in
+            let path = request.url!.path
+            if path.hasSuffix("/capabilities") { return Data(#"{"speechAvailable":false,"bookAudio":{"available":true,"model":"fixture","voice":"fixture"}}"#.utf8) }
+            if path.hasSuffix("book-audio-preferences") { return Data(#"{"autoPrepareFirstChapter":false}"#.utf8) }
+            if path.hasSuffix("/cancel") { return try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!]) }
+            XCTAssertTrue(path.hasSuffix("/prepare"))
+            let input = try JSONSerialization.jsonObject(with: StandardMarkdownAudioProtocol.body(request)) as! [String: Any]
+            XCTAssertEqual((input["from"] as? [String: Any])?["start"] as? Int, offset)
+            let clip: [String: Any] = ["id": "clip", "chapterId": chapterID, "passageId": passage.id, "start": 0, "end": passage.text.utf16.count,
+                "text": passage.text, "sourceHash": sourceHash, "textRepresentation": "native-plain-v1",
+                "status": "failed", "error": ["code": "insufficient_credits"]]
+            return try JSONSerialization.data(withJSONObject: ["id": "job", "idempotencyKey": input["idempotencyKey"]!, "editionId": "edition",
+                "bookId": "kieu-test", "contentVersion": "v1", "variant": "original", "model": "fixture", "voice": "fixture",
+                "status": "failed", "clips": [clip]])
+        }
+        defer { StandardMarkdownAudioProtocol.handler = nil }
+        let configuration = URLSessionConfiguration.ephemeral; configuration.protocolClasses = [StandardMarkdownAudioProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://standard-markdown.test")!,
+            credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-listening-fixture"), configuration: configuration,
+            naturalNarrationJournalDirectory: imported.directory.appendingPathComponent("narration-test"))
+        await speech.prepareNaturalVoices(session, cloud: cloud)
+        speech.updateVisible(ReaderSpeechLocation(chapterID: chapterID, passageID: passage.id, layer: "original", snapshot: passage.text, utf16Offset: offset))
+        speech.start(session)
+        defer { speech.stop() }
+        for _ in 0..<100 where !speech.paused { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(speech.paused)
+        XCTAssertTrue(engine.spoken.isEmpty)
+        XCTAssertEqual(session.state.listeningPosition?.utf16Offset, offset)
+
+        speech.continueWithSystemVoice()
+        XCTAssertTrue(speech.playing)
+        XCTAssertEqual(speech.position, 0)
+        XCTAssertEqual(engine.spoken.count, 1)
+        XCTAssertEqual(engine.spoken.first?.voice?.language, "vi-VN")
+        XCTAssertTrue(engine.spoken.first?.speechString.hasPrefix("Trải qua") == true)
+    }
+
     func testChoosingACompatibleVoiceReplacesTheCurrentUtteranceOnce() async throws {
         let session = try await session(), engine = SpeechSynthesizerProbe()
         let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())

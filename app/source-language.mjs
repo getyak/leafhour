@@ -1,3 +1,4 @@
+export const isTranslationSourceHint=value=>typeof value==='string'&&value.length<=63&&(value==='auto'||/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(value));
 // A small Japanese/Chinese/Latin heuristic, not a claim that multilingual books have one language.
 export function inferSourceLanguage(text){
   // Kana distinguishes Japanese from shared Han characters. Script (rather than

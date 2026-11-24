@@ -83,6 +83,33 @@ final class BookAudioEditionTests: XCTestCase {
         return try JSONSerialization.data(withJSONObject: ["id": "job-1", "editionId": "edition-1", "bookId": "book", "contentVersion": version, "status": "ready", "clips": [clip], "continuation": NSNull(), "idempotencyKey": input["idempotencyKey"]!, "variant": variant ?? input["variant"] as? String ?? "original", "targetLanguage": input["targetLanguage"] ?? NSNull()])
     }
     private static func hash(_ bytes: Data) -> String { SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined() }
+    func testFailedFirstBlockReportsQuotaInsteadOfPreparedAudioEnding() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { EditionProtocol.handler = nil; try? FileManager.default.removeItem(at: folder) }
+        EditionProtocol.handler = { request in
+            if request.url!.path.hasSuffix("/cancel") {
+                return (200, try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!]))
+            }
+            XCTAssertTrue(request.url!.path.hasSuffix("/prepare"))
+            var job = try JSONSerialization.jsonObject(with: self.receipt(request)) as! [String: Any]
+            var clips = job["clips"] as! [[String: Any]]
+            clips[0]["status"] = "failed"
+            clips[0]["error"] = ["code": "insufficient_credits", "message": "朗读制作额度不足。"]
+            job["status"] = "failed"
+            job["clips"] = clips
+            return (202, try JSONSerialization.data(withJSONObject: job))
+        }
+        do {
+            try await client(directory: folder).streamNaturalNarration(selection(), voiceID: "natural-auto", requestID: UUID()) { _ in
+                XCTFail("No audio was prepared")
+            }
+            XCTFail("Quota exhaustion should be reported")
+        } catch let error as CloudRequestError {
+            XCTAssertEqual(error.status, 402)
+            XCTAssertEqual(error.message, "朗读制作额度不足。")
+        }
+    }
+
     func testStableBlockSnapUsesActualRangeAndPersistsAcrossClientRestart() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { EditionProtocol.handler = nil; try? FileManager.default.removeItem(at: folder) }

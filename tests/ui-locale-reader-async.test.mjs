@@ -154,7 +154,12 @@ test('routine translation furniture is removed while action scope and task feedb
  assert.equal(hint.hidden,true);assert.equal(hint.textContent,'');
  assert.equal(f.all().some(n=>n.className?.includes('translation-guidance')),false);
  const scope=f.doc.getElementById('translation-action-scope');assert.equal(scope.hidden,true);assert.equal(f.doc.getElementById('translate-passage').getAttribute('aria-describedby'),null);
- f.select('p1');assert.equal(hint.parentElement.id,'paragraph-tools');assert.equal(scope.hidden,true);assert.equal(scope.textContent,'');assert.equal(f.doc.getElementById('translate-passage').getAttribute('aria-describedby'),null);
+ f.select('p1');
+ assert.equal(hint.parentElement.id,'paragraph-tools');
+ assert.equal(hint.hidden,true);
+ assert.equal(hint.textContent,'');
+ assert.equal(f.doc.getElementById('translate-passage').textContent,'Translate passage');
+ assert.equal(scope.hidden,true);assert.equal(scope.textContent,'');assert.equal(f.doc.getElementById('translate-passage').getAttribute('aria-describedby'),null);
  f.doc.getElementById('translate-passage').click();await flush();assert.equal(hint.parentElement.id,'reading-session');assert.match(hint.textContent,/could not be confirmed/);
  f.select(null);assert.equal(hint.parentElement.id,'reading-session','background failure must remain in the viewport dock');assert.equal(f.doc.getElementById('translate-passage').getAttribute('aria-describedby'),null);
 });

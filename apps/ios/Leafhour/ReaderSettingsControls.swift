@@ -13,7 +13,7 @@ struct ReaderBookLanguageChoices: View {
                 var settings = session.translationSettings; settings.targetLanguage = language
                 session.changeTranslationSettings(settings)
             })) {
-                ForEach(ReadingLanguage.allCases.filter { $0 != source }, id: \.self) { language in
+                ForEach(ReadingLanguage.translationTargets.filter { $0 != source }, id: \.self) { language in
                     Text(language.title).tag(language)
                 }
             }.accessibilityIdentifier("reader-target-language")

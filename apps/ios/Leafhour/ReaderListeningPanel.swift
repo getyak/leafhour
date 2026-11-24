@@ -421,8 +421,8 @@ struct ReaderListeningPanel: View {
             if let message = speech.displayMessage {
                 VStack(spacing: 4) {
                     Text(message).font(.caption).foregroundStyle(.secondary)
-                    if NaturalNarrationVoice.isNatural(speech.voiceID) {
-                        Button(L("改用系统声音")) { speech.chooseVoice("") }
+                    if speech.paused, NaturalNarrationVoice.isNatural(speech.voiceID) {
+                        Button(L("改用系统声音")) { speech.continueWithSystemVoice() }
                             .font(.caption).frame(minHeight: 44).accessibilityIdentifier("reader-natural-use-system")
                     }
                 }

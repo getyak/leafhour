@@ -48,9 +48,7 @@ public enum ReadingLayers {
         let source = ReadingLayerSegment(text: passage.text, isTranslation: false, status: nil, translationMissing: false)
         guard preferences.viewMode != .source, !passage.heading, passage.resourcePath == nil else { return [source] }
         guard let translation, translation.original == passage.text, let text = translation.text(preferences.translationVariant) else {
-            if preferences.viewMode == .parallel { return [ReadingLayerSegment(text: passage.text, isTranslation: false, status: nil, translationMissing: true)] }
-            let missing = ReadingLayerSegment(text: "", isTranslation: false, status: nil, translationMissing: true)
-            return showingSource ? [missing, source] : [missing]
+            return [ReadingLayerSegment(text: passage.text, isTranslation: false, status: nil, translationMissing: true)]
         }
         let translated = ReadingLayerSegment(text: text, isTranslation: true, status: translation.status(preferences.translationVariant), translationMissing: false)
         guard preferences.viewMode == .parallel else { return showingSource ? [translated, source] : [translated] }

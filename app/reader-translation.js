@@ -38,7 +38,7 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
       // Routine book facts belong in explicit details. Only passage decisions
       // and actual task outcomes enter the live region; hidden means no text,
       // accessible-name duplicate, margin, or collapsed guidance shell.
-      const notices=gate?[{id:'translation.untranslated'}]:cachedView.notice.filter(value=>!/^translation\.(savedNotice|chineseNotice)$/.test(value?.id));
+      const notices=gate?[]:cachedView.notice.filter(value=>!/^translation\.(savedNotice|chineseNotice|untranslated)$/.test(value?.id));
       const focused=doc.activeElement===billingLink,destination=notices.some(value=>/\.(background|translatingNotice|originalRemains)/.test(value?.id))?doc.getElementById('reading-session'):tools;
       if(hint.parentElement!==destination)destination.append(hint);
       hint.textContent=notices.map(message).join(' ');hint.hidden=!hint.textContent;
@@ -156,6 +156,11 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
 await uiReady;
 if(selectedBookId&&globalThis.document){
  const translation=mountReaderTranslation({bookId:selectedBookId,session:readerSession});
- const pagehide=event=>{if(event.persisted)return;globalThis.removeEventListener?.('pagehide',pagehide);translation?.dispose();};
+ let continuousTranslation,disposed=false;
+ if(readerSession?.continuousTranslationAvailable)void import('./reader-continuous-translation.mjs').then(({mountContinuousTranslation})=>{
+  if(!disposed)continuousTranslation=mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,onUiLocaleChange,
+   login:()=>location.assign(readerLoginUrl({bookId:selectedBookId,ui:getUiLinkLocale()}))});
+ }).catch(()=>{});
+ const pagehide=event=>{if(event.persisted)return;disposed=true;globalThis.removeEventListener?.('pagehide',pagehide);translation?.dispose();continuousTranslation?.dispose();};
  globalThis.addEventListener?.('pagehide',pagehide);
 }

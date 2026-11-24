@@ -18,6 +18,7 @@ struct TextReadingView: UIViewRepresentable {
     let onWake: (ReaderChrome) -> Void
     let onReadingScroll: () -> Void
     var onTranslate: ((SelectedQuote) -> Void)? = nil
+    var onTranslatePage: (() -> Void)? = nil
     var onDiscuss: ((SelectedQuote) -> Void)? = nil
     var onShare: ((SelectedQuote) -> Void)? = nil
     var onSelectionChange: ((SelectedQuote?, Bool) -> Void)? = nil
@@ -110,7 +111,7 @@ struct TextReadingView: UIViewRepresentable {
         (view as? ReflowTextView)?.onSizeChange = nil
         coordinator.invalidate(); view.delegate = nil
     }
-    struct Span { var passage: Passage; var range: NSRange; var sourceOffsets: SourceTextOffsets; var sourceRange: NSRange? = nil; var isTranslation = false; var isPlaceholder = false; var sourceUTF16Start = 0; var sourceUTF16End: Int? = nil; var bookmarkPresentation: ReaderBookmarkPresentation? = nil; var presentationTextLength: Int? = nil }
+    struct Span { var passage: Passage; var range: NSRange; var sourceOffsets: SourceTextOffsets; var sourceRange: NSRange? = nil; var isTranslation = false; var sourceUTF16Start = 0; var sourceUTF16End: Int? = nil; var bookmarkPresentation: ReaderBookmarkPresentation? = nil; var presentationTextLength: Int? = nil }
     @MainActor final class Coordinator: NSObject, UITextViewDelegate {
         private func layout(for view: UITextView) -> (contentWidth: CGFloat, insets: UIEdgeInsets) {
             let viewport = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
@@ -244,6 +245,7 @@ struct TextReadingView: UIViewRepresentable {
                     }
                 } else {
                 coordinator.markdown = nil; coordinator.markdownChapterID = nil
+                var showingMissingRun = false
                 for (passageIndex, passage) in displayedChapter.passages.enumerated() {
                     let slice = window.slices[passageIndex]
                     let start = result.length
@@ -276,23 +278,9 @@ struct TextReadingView: UIViewRepresentable {
                         let sourceStart = wholeLayer ? 0 : slice.sourceRange.location
                         let sourceEnd = wholeLayer ? slice.offsets.utf16Count : NSMaxRange(slice.sourceRange)
                         let layers = ReadingLayers.segments(passage: layerPassage, preferences: preferences, translation: saved, showingSource: revealedSources.contains(passage.id))
+                        let missing = layers.contains(where: \.translationMissing)
                         for (layerIndex, layer) in layers.enumerated() {
-                            if layer.translationMissing {
-                                let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 14), compatibleWith: view.traitCollection)
-                                let placeholderStart = result.length
-                                let label = layer.text.isEmpty ? L("译文未准备　显示原文　重试\n") : L("译文未准备　重试\n")
-                                let status = NSMutableAttributedString(string: label, attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style])
-                                for (title, action) in [(L("显示原文"), "source"), (L("重试"), "translation")] {
-                                    let range = (label as NSString).range(of: title)
-                                    if range.location != NSNotFound, let url = readerURL(action, passageID: passage.id) { status.addAttribute(.link, value: url, range: range) }
-                                }
-                                result.append(status)
-                                if layer.text.isEmpty {
-                                    coordinator.spans.append(Span(passage: slice.original, range: NSRange(location: placeholderStart, length: result.length - placeholderStart), sourceOffsets: sourceOffsets(for: passage, at: passageIndex), isPlaceholder: true, sourceUTF16Start: slice.sourceRange.location, sourceUTF16End: NSMaxRange(slice.sourceRange)))
-                                    continue
-                                }
-                            }
-                            let revealedSource = preferences.viewMode == .translation && !layer.isTranslation && !passage.heading && revealedSources.contains(passage.id)
+                            let revealedSource = preferences.viewMode == .translation && !layer.isTranslation && !layer.translationMissing && !passage.heading && revealedSources.contains(passage.id)
                             if revealedSource {
                                 let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12), compatibleWith: view.traitCollection)
                                 let heading = NSMutableAttributedString(string: L("原文　收起\n"), attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel])
@@ -315,6 +303,19 @@ struct TextReadingView: UIViewRepresentable {
                             let presentation = layer.isTranslation ? ReaderBookmarkPresentation(layer: preferences.translationVariant, targetLanguage: session.translationSettings.targetLanguage, text: layer.text, utf16Offset: 0, viewMode: preferences.viewMode) : nil
                             coordinator.spans.append(Span(passage: slice.original, range: NSRange(location: layerStart, length: result.length - layerStart), sourceOffsets: sourceOffsets(for: passage, at: passageIndex), isTranslation: layer.isTranslation, sourceUTF16Start: sourceStart + prefix, sourceUTF16End: sourceEnd, bookmarkPresentation: presentation, presentationTextLength: layer.isTranslation ? layer.text.utf16.count : nil))
                         }
+                        if missing && !showingMissingRun {
+                            let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 14), compatibleWith: view.traitCollection)
+                            let label = L("译文未准备") + " · "
+                            let action = L("当前页翻译")
+                            let status = NSMutableAttributedString(string: label + action + "\n",
+                                attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style])
+                            if let url = readerURL("translate-page", passageID: passage.id) {
+                                status.addAttribute(.link, value: url, range: NSRange(location: label.utf16.count, length: action.utf16.count))
+                            }
+                            // UI status has no source span, keeping quotes and bookmarks on the real text.
+                            result.append(status)
+                        }
+                        showingMissingRun = missing
                     }
                     if passage.resourcePath != nil {
                         coordinator.spans.append(Span(passage: passage, range: NSRange(location: start, length: result.length - start), sourceOffsets: sourceOffsets(for: passage, at: passageIndex)))
@@ -645,7 +646,7 @@ struct TextReadingView: UIViewRepresentable {
             return true
         }
         private func reportReadingPosition(span: Span, displayedIndex: Int) {
-            guard !isInvalidated, !span.isPlaceholder, span.passage.resourcePath == nil else { return }
+            guard !isInvalidated, span.passage.resourcePath == nil else { return }
             let layer = span.isTranslation ? parent.session.state.preferences.translationVariant.rawValue : "original"
             let text = span.isTranslation ? parent.session.translations[span.passage.id]?.text(parent.session.state.preferences.translationVariant) : span.passage.text
             guard let text else { return }
@@ -664,7 +665,7 @@ struct TextReadingView: UIViewRepresentable {
             var target: ReaderSpeechTextTarget?
             if view.selectedRange.length == 0, let highlight = parent.speechHighlight,
                highlight.location.chapterID == parent.session.chapter.id,
-               let span = spans.first(where: { !$0.isPlaceholder && $0.passage.id == highlight.location.passageID && ($0.isTranslation == (highlight.location.layer != "original")) }) {
+               let span = spans.first(where: { $0.passage.id == highlight.location.passageID && ($0.isTranslation == (highlight.location.layer != "original")) }) {
                 let snapshot = span.isTranslation ? parent.session.translations[span.passage.id]?.text(parent.session.state.preferences.translationVariant) : span.passage.text
                 let layerMatches = !span.isTranslation || parent.session.state.preferences.translationVariant.rawValue == highlight.location.layer
                 func displayed(_ range: NSRange) -> NSRange? {
@@ -698,7 +699,6 @@ struct TextReadingView: UIViewRepresentable {
         }
         private func sourceOffset(in span: Span, displayedIndex: Int) -> Int {
             if span.isTranslation { return 0 }
-            if span.isPlaceholder { return span.sourceUTF16Start }
             if let source = span.sourceRange, let markdown {
                 return min(max(span.sourceUTF16Start, span.sourceUTF16Start + markdown.document.sourceUTF16Offset(at: max(0, displayedIndex - markdownDisplayPrefix)) - source.location), span.sourceUTF16End ?? span.sourceOffsets.utf16Count)
             }
@@ -834,7 +834,6 @@ struct TextReadingView: UIViewRepresentable {
             let point = CGPoint(x: 1, y: max(0, view.contentOffset.y + max(0, parent.pageInsets.top) + 1 - view.textContainerInset.top))
             let index = view.layoutManager.characterIndex(for: point, in: view.textContainer, fractionOfDistanceBetweenInsertionPoints: nil)
             guard let span = spans.first(where: { NSMaxRange($0.range) > index }) ?? spans.last else { return nil }
-            guard !span.isPlaceholder else { return nil }
             if var presentation = span.bookmarkPresentation, let length = span.presentationTextLength {
                 presentation.utf16Offset = min(max(0, index - span.range.location), max(0, length - 1))
                 let anchor = ReadingAnchor(chapterID: parent.session.chapter.id, passageID: span.passage.id)
@@ -853,7 +852,7 @@ struct TextReadingView: UIViewRepresentable {
             let glyphs = manager.glyphRange(forBoundingRect: reading, in: view.textContainer)
             let characters = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
             var ranges: [ReaderBookmarkVisibleRange] = []
-            for span in spans where span.range.length > 0 && !span.isPlaceholder {
+            for span in spans where span.range.length > 0 {
                 let overlap = NSIntersectionRange(span.range, characters)
                 guard overlap.length > 0 else { continue }
                 var start = ReadingAnchor(chapterID: parent.session.chapter.id, passageID: span.passage.id,
@@ -1149,6 +1148,7 @@ struct TextReadingView: UIViewRepresentable {
                   let passage = parent.session.chapter.passages.first(where: { $0.id == String(url.path.dropFirst()) }) else { return false }
             if url.host == "source" { toggleSource(passageID: passage.id) }
             else if url.host == "translation" { openTranslation(for: passage) }
+            else if url.host == "translate-page" { clearSelection(); parent.onTranslatePage?() }
             return false
         }
         func updateTranslationMarkers() {
@@ -1156,7 +1156,7 @@ struct TextReadingView: UIViewRepresentable {
             var visible = Set<String>()
             if parent.session.state.preferences.viewMode == .source, !restoring {
                 let body = (view as? ReflowTextView)?.visibleReadingRect ?? view.bounds.inset(by: parent.pageInsets)
-                for span in spans where viewedTranslations.contains(span.passage.id) && !span.isTranslation && !span.isPlaceholder && span.range.length > 0 {
+                for span in spans where viewedTranslations.contains(span.passage.id) && !span.isTranslation && span.range.length > 0 {
                     guard parent.session.translations[span.passage.id]?.text(parent.session.state.preferences.translationVariant) != nil else { continue }
                     let glyph = view.layoutManager.glyphRange(forCharacterRange: NSRange(location: span.range.location, length: 1), actualCharacterRange: nil)
                     let line = view.layoutManager.boundingRect(forGlyphRange: glyph, in: view.textContainer).offsetBy(dx: view.textContainerInset.left, dy: view.textContainerInset.top)
@@ -1247,7 +1247,7 @@ struct TextReadingView: UIViewRepresentable {
             guard let proposed, parent.session.state.preferences.viewMode != .source,
                   let edge = direction == .next ? window.slices.last : window.slices.first,
                   proposed.passageID == edge.original.id,
-                  (parent.session.state.preferences.viewMode == .translation && !revealedSources.contains(edge.original.id)) || spans.contains(where: { $0.passage.id == edge.original.id && $0.isTranslation }) else { return proposed }
+                  spans.contains(where: { $0.passage.id == edge.original.id && $0.isTranslation }) else { return proposed }
             // The displayed translated paragraph is already complete. Advancing a
             // source-only sub-window would repeat that same complete translation.
             let index = edge.index + (direction == .next ? 1 : -1)
@@ -1467,7 +1467,7 @@ struct TextReadingView: UIViewRepresentable {
         func selectedQuote(in textView: UITextView, range: NSRange) -> SelectedQuote? {
             guard range.location >= 0, range.length > 0, NSMaxRange(range) <= (textView.text as NSString).length,
                   let span = spans.first(where: { $0.range.location <= range.location && NSMaxRange(range) <= NSMaxRange($0.range) }),
-                  span.passage.resourcePath == nil, !span.isPlaceholder, !span.passage.text.isEmpty else { return nil }
+                  span.passage.resourcePath == nil, !span.passage.text.isEmpty else { return nil }
             if span.isTranslation {
                 return SelectedQuote(anchor: ReadingAnchor(chapterID: parent.session.chapter.id, passageID: span.passage.id),
                     text: (textView.text as NSString).substring(with: range), sourceText: span.passage.text,
@@ -1515,8 +1515,9 @@ struct TextReadingView: UIViewRepresentable {
                 self.parent.onNote(value)
             }
             let source = UIAction(title: L("核对原文"), image: UIImage(systemName: "text.quote")) { [weak self] _ in if let value = quote() { self?.parent.onSource(value) } }
+            let selected = selectedQuote(in: textView, range: range)
             var actions: [UIMenuElement] = [note]
-            if parent.session.state.preferences.viewMode == .translation, let selected = selectedQuote(in: textView, range: range) {
+            if parent.session.state.preferences.viewMode == .translation, let selected, selected.origin == "translation" || spans.contains(where: { $0.passage.id == selected.anchor.passageID && $0.isTranslation }) {
                 let id = selected.anchor.passageID
                 actions.append(UIAction(title: revealedSources.contains(id) ? L("收起原文") : L("显示原文"), image: UIImage(systemName: "text.quote")) { [weak self] _ in self?.toggleSource(passageID: id) })
             } else if parent.session.state.preferences.viewMode == .parallel { actions.append(source) }
@@ -1533,7 +1534,7 @@ struct TextReadingView: UIViewRepresentable {
                     self.parent.onExplain?(value)
                 }, at: 0)
             }
-            if parent.onTranslate != nil, parent.session.state.preferences.viewMode != .translation {
+            if parent.onTranslate != nil, let selected, selected.origin == nil || parent.session.state.preferences.viewMode != .translation {
                 actions.append(UIAction(title: L("翻译此段"), image: UIImage(systemName: "character.bubble")) { [weak self] _ in
                     guard let self, let value = quote(), let passage = self.parent.session.chapter.passages.first(where: { $0.id == value.anchor.passageID }) else { return }
                     self.openTranslation(for: passage)
