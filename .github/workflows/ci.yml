@@ -310,6 +310,7 @@ jobs:
             /apps/ios/
             /server/
             /catalog/*.json
+            /ci/fixtures/get328/
             /docs/releases/ios/
             /docs/design/2026-10-27-ios-polish/
             /scripts/
