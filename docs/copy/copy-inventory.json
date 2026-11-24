@@ -878,7 +878,7 @@
       },
       {
         "file": "app/reader-translation.js",
-        "sha256": "0668f6e985da3747ed818b13feb2cdbb173b0f2d1107e85ee548793481bad7c1"
+        "sha256": "be808cbad0040d00edaefc732685eac00b524f015c225e8385352080cc00be89"
       },
       {
         "file": "app/reader.js",
@@ -1757,7 +1757,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "19e6660867cd767b5d56fc0b68102517640bd63b3fcaf7c09d1263fdb63e6cd2"
+    "inputDigest": "ff22c9a9fde2f7943eecb91fafd1cbdcb10eefeafc85f182f6a275f7c2dfa358"
   },
   "locales": [
     "en",
@@ -59803,11 +59803,6 @@
       "missingLocales": [],
       "duplicates": [],
       "consumers": [
-        {
-          "file": "app/reader-translation.js",
-          "line": 41,
-          "column": 31
-        },
         {
           "file": "app/translation-state.mjs",
           "line": 24,
@@ -367536,7 +367531,7 @@
     "candidatesProtected": 151,
     "itemsProtected": 11,
     "dynamicConsumers": 4841,
-    "consumerReferences": 2244,
+    "consumerReferences": 2243,
     "keysWithoutStaticConsumers": 1408,
     "reviewedLocaleValues": 115,
     "unreviewedLocaleValues": 10273,
