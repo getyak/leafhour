@@ -383,5 +383,11 @@ export const bookCoverArtwork = {
     "srcSet": "/book-covers/world-will-idea-3-320.webp?v=b69bd6459a83 320w, /book-covers/world-will-idea-3-640.webp?v=f8e064fdb51c 640w",
     "ink": "#493e31",
     "paper": "#e7dec9"
+  },
+  "wikisource-truyen-kieu": {
+    "src": "/book-covers/truyen-kieu-640.webp?v=f770fde31f9f",
+    "srcSet": "/book-covers/truyen-kieu-320.webp?v=3b5fbf7d1679 320w, /book-covers/truyen-kieu-640.webp?v=f770fde31f9f 640w",
+    "ink": "#392f24",
+    "paper": "#eee8d8"
   }
 };

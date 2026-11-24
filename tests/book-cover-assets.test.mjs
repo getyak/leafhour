@@ -11,9 +11,9 @@ test('every current public edition has one distinct checked-in cover and both re
  const catalog=JSON.parse(await fs.readFile(new URL('catalog/manifest.json',root),'utf8'));
  const manifest=JSON.parse(await fs.readFile(new URL('catalog/book-cover-artwork.json',root),'utf8'));
  assert.equal(manifest.complete,true,'Development-only partial exports cannot pass release coverage');
- assert.equal(manifest.expected,64);
+ assert.equal(manifest.expected,65);
  const ids=catalog.map(b=>b.id).sort();
- assert.equal(ids.length,64);
+ assert.equal(ids.length,65);
  assert.deepEqual(Object.keys(bookCoverArtwork).sort(),ids);
  assert.deepEqual(manifest.entries.map(b=>b.id).sort(),ids);
  const originals=new Set();
@@ -41,7 +41,7 @@ test('every current public edition has one distinct checked-in cover and both re
    if(asset.width===640)assert.equal(map.src,asset.url);
   }
  }
- assert.equal(originals.size,64,'Each edition receives distinct source artwork, including companion volumes');
+ assert.equal(originals.size,65,'Each edition receives distinct source artwork, including companion volumes');
 });
 test('cover metadata contains no account-specific paths and release includes every cover dependency',async()=>{
  const release=new Set(JSON.parse(await fs.readFile(new URL('release-files.json',root),'utf8')));

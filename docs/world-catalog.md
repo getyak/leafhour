@@ -1,6 +1,6 @@
-# Sixty-four shared reading volumes and editions
+# Shared reading volumes and editions
 
-The default library contains 64 readable volumes and editions: the previous 32 plus 24 new works and a Chinese Tao Te Ching edition, represented by 32 additional reading volumes/editions (8 Chinese, 24 English originals or historical English translations). This is the shared public catalog consumed by the website and MCP domain service. It is versioned with the application, not inserted into an account’s private `reader_documents` or the retired single-book `reader_books` archive. Personal progress, translations, annotations and reading history continue to use account storage.
+The default library contains 65 readable volumes and editions. The first 64 include English and Chinese texts and historical translations. The 65th is Nguyễn Du’s Truyện Kiều in Vietnamese. This is the shared public catalog consumed by the website and MCP domain service. It is versioned with the application, not inserted into an account’s private `reader_documents` or the retired single-book `reader_books` archive. Personal progress, translations, annotations and reading history continue to use account storage.
 
 `catalog/manifest.json` identifies each edition, language, translator, subjects, chapter count and source boundary samples. `catalog/world/*.json` stores the selected reading text in source chapter order, with download URLs, SHA-256 checksums and separate license/credit notices. The per-book `scopeNote`, visible in About this book, identifies omissions: some editions exclude author or translator prefaces, glossaries or editorial material as well as publisher preliminaries and illustrations. This is a reading selection, not a claim that every source volume is reproduced cover to cover.
 
@@ -27,7 +27,7 @@ Underlying texts and translations have source-specific public-domain assessments
 
 ## Reproduce and verify
 
-The import is offline and deterministic. Cache the exact `downloadUrl` for each artifact as `PG_ID.html`, `room.html`, or `ivan.xml`. Install development-only Python packages with `python3 -m pip install -r tools/catalog-requirements.txt`, then run:
+The import is offline and deterministic. Cache the exact `downloadUrl` for each artifact as `PG_ID.html`, `room.html`, `ivan.xml`, or `206607.html`. Install development-only Python packages with `python3 -m pip install -r tools/catalog-requirements.txt`, then run:
 
 ```
 python3 tools/import-world-catalog.py /path/to/source-cache
@@ -60,3 +60,11 @@ Ten original illustrations are self-hosted under [app/book-assets/](../app/book-
 For the Prince source, the matching official Gutenberg license footer is recorded as an explicit pinned notice supplement. Its text is kept outside author prose. Run the scoped importer/auditor with `--only` and the added manifest IDs when only the new source cache is available. Python source tests run separately in CI; the application runtime does not require Python.
 
 The Darwin index is segmented on its original blank lines, with exact concatenation preserved in the artifact provenance. Decoded public-source documents are interned by source digest with a bounded encoded-byte cache; mutable book objects and account overlays are constructed separately. Table/figure CSS loads only for books that need it.
+
+## Truyện Kiều
+
+Nguyễn Du’s verse narrative is available in Vietnamese from [Vietnamese Wikisource, revision 206607](https://vi.wikisource.org/w/index.php?oldid=206607). This edition preserves all 3,254 lines of its quốc ngữ transcription. Leafhour adds eight navigation ranges by line number and groups consecutive couplets for reading. The source page’s introduction, illustration and numerical markers are outside the body. The underlying poem is public domain and the Wikisource contributions carry CC BY-SA 4.0 attribution in the artifact.
+
+Cache the pinned page as `206607.html` and pass `--only wikisource-truyen-kieu` to the three catalog Python commands above to reproduce this edition separately.
+
+The shelf art uses a [public-domain scan of a chữ Nôm edition](https://commons.wikimedia.org/w/index.php?oldid=1179737674) from the Vietnamese Nôm Preservation Foundation, via Wikimedia Commons. The art and the reading transcription have separate source records. To regenerate the cover alongside the rest of the catalog, place the pinned scan in the cover originals directory as `truyen-kieu.jpg` and run `node tools/export-book-covers.mjs --originals /path/to/originals`.
