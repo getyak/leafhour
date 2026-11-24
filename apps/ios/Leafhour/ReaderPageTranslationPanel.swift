@@ -10,17 +10,46 @@ struct ReaderPageTranslationPanel: View {
     let page: ReaderVisiblePage?
     var userNavigationID: UUID? = nil
     @Environment(\.dismiss) private var dismiss
+    @State private var pagePreparationID: UUID?
     var body: some View {
         let _ = interfaceLocale
         Form {
             ReaderBookLanguageChoices(session: session)
             TranslationDisplayChoices(session: session, onModeSelected: selectMode)
+            if session.state.preferences.viewMode != .source, !reading.isFollowing {
+                Section {
+                    if let run = reading.proposed {
+                        Text(ReaderTranslationConfirmation.text(run, session: session)).font(.footnote)
+                        Button(L("确认提交")) {
+                            reading.confirm(run, session: session, cloud: cloud, library: library)
+                            if reading.running { dismiss() }
+                        }
+                    } else {
+                        Button(L("当前页翻译"), systemImage: "character.bubble") {
+                            pagePreparationID = UUID()
+                        }
+                        .disabled(page?.isCurrent(session) != true || pagePreparationID != nil || reading.loading || reading.running || cloud == nil || library == nil)
+                        .accessibilityIdentifier("reader-prepare-current-page")
+                        if page?.isCurrent(session) != true {
+                            Text(L("书页已变化，请从当前页重新准备译文。")).font(.footnote).foregroundStyle(.secondary)
+                        } else if let status = reading.status {
+                            Text(status).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
             if let error = reading.error {
                 Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                     .accessibilityIdentifier("reader-page-translation-error")
             }
         }.navigationTitle(L("阅读翻译"))
             .onAppear { reading.offerFirstPassage = false }
+            .task(id: pagePreparationID) {
+                guard let id = pagePreparationID else { return }
+                await reading.prepare(session, cloud: cloud, library: library, scope: .page, page: page)
+                if pagePreparationID == id { pagePreparationID = nil }
+            }
+            .interactiveDismissDisabled(pagePreparationID != nil || reading.proposed != nil)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { reading.stopFollowing(); dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }

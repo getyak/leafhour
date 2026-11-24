@@ -4,6 +4,31 @@ import CoreText
 @testable import LeafhourCore
 
 final class BookLanguageSettingsTests: XCTestCase {
+    func testVietnameseVerseCanPrepareEnglishTranslation() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let file = root.appendingPathComponent("kieu.txt")
+        try """
+        Trăm năm trong cõi người ta,
+        Chữ tài chữ mệnh khéo là ghét nhau.
+        Trải qua một cuộc bể dâu,
+        Những điều trông thấy mà đau đớn lòng.
+        """.write(to: file, atomically: true, encoding: .utf8)
+        let library = try OfflineLibrary(root: root.appendingPathComponent("library"), scope: .device)
+        var book = try await library.importFile(file)
+        book.cloud = CloudBookIdentity(ownerID: "test-owner", bookID: "kieu", contentVersion: "v1", sourceFormat: "txt")
+        let detected = ReadingLanguage.detect(in: book)
+        let languages = BookTranslationSettings(targetLanguage: .en)
+        XCTAssertEqual(detected?.rawValue, "vi")
+        XCTAssertTrue(languages.isValid(detected: detected))
+        let plan = try ReadingTranslationPlan.make(book: book, chapterIndex: 0, translations: [:], scope: .passage,
+            passageID: book.chapters[0].passages[0].id, languages: languages)
+        XCTAssertEqual(plan.sourceLanguage?.rawValue, "vi")
+        XCTAssertEqual(plan.targetLanguage, .en)
+        XCTAssertEqual(plan.passageIDs.count, 1)
+    }
+
     func testReadingTargetAvoidsSourceAndPreservesValidSavedChoices() {
         let english = BookTranslationSettings(targetLanguage: .en)
         XCTAssertEqual(english.forReading(detected: .en, preferredLanguageCodes: ["zh-Hans-CN"]).targetLanguage, .zh)

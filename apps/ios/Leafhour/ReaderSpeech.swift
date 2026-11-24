@@ -88,6 +88,12 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         voiceID = id; restartVoice()
     }
 
+    func continueWithSystemVoice() {
+        guard let session, paused, content != nil else { return }
+        chooseVoice("")
+        toggle(session)
+    }
+
     func prepareNaturalVoices(_ session: ReaderSession, cloud: CloudLibraryClient?) async {
         let marker = UUID(); naturalConfiguration = marker
         bookAudioPreferenceAvailable = false; bookAudioPreferenceSaving = false
@@ -253,6 +259,12 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     static func voiceLanguage(_ voice: String, matches language: String?) -> Bool {
         guard let language, !language.isEmpty else { return false }
         return voice.lowercased().split(separator: "-").first == language.lowercased().split(separator: "-").first
+    }
+    private func matchingSystemVoice(for language: String?) -> AVSpeechSynthesisVoice? {
+        guard let language else { return nil }
+        if let voice = AVSpeechSynthesisVoice(language: language),
+           Self.voiceLanguage(voice.language, matches: language) { return voice }
+        return voices.first { Self.voiceLanguage($0.language, matches: language) }
     }
     static func defaultVoiceID(language: String?, voices: [NaturalNarrationVoice]) -> String {
         if voiceLanguage("zh", matches: language), voices.contains(where: { $0.id == "natural-minimax" }) { return "natural-minimax" }
@@ -619,7 +631,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         // Standard editions return stable canonical ranges. The utterance is
         // the unchanged full passage, so a containing-block snap has real offsets.
         utteranceStart = usesBookAudioEdition ? 0 : requestedStart
-        spokenOffset = utteranceStart
+        spokenOffset = requestedStart
         utteranceEnd = cloudPlaybackActive && !usesBookAudioEdition ? Self.naturalWindowEnd(text, start: utteranceStart, maxLength: continuing ? 1000 : 120) : text.utf16.count
         activeSentence = (text as NSString).substring(with: sentence)
         highlight = nil; spokenWordRange = nil
@@ -647,9 +659,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         outputSynthesizer.playbackRate = Float(speed)
         if !cloudPlaybackActive {
             let language = session.map { narrationLanguage(for: $0, current: content) } ?? Self.detectedLanguage(value.speechString)
-            let voice = voiceID.isEmpty ? language.flatMap { AVSpeechSynthesisVoice(language: $0) } : AVSpeechSynthesisVoice(identifier: voiceID)
+            let voice = voiceID.isEmpty ? matchingSystemVoice(for: language) : AVSpeechSynthesisVoice(identifier: voiceID)
             guard let voice, Self.voiceLanguage(voice.language, matches: language) else {
-                message = L("请选择与当前正文语言匹配的声音。")
+                message = voiceID.isEmpty ? L("此设备没有与正文语言匹配的系统声音。")
+                    : L("请选择与当前正文语言匹配的声音。")
                 playing = false; paused = true; voiceChangePending = true; refreshNowPlaying(); deactivateAudioSession(); return
             }
             value.voice = voice
@@ -881,7 +894,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         guard self.utterance === utterance, playing, !paused, let content,
               range.location >= 0, range.length > 0, range.location <= utterance.speechString.utf16.count - range.length else { return }
         let word = NSRange(location: utteranceStart + range.location, length: range.length)
-        guard word.location >= spokenOffset, let sentence = content.sentence(at: word.location) else { return }
+        // A standard edition can begin at the start of the canonical block
+        // containing the requested offset. Accept that snap only on first output.
+        guard word.location >= spokenOffset || (usesBookAudioEdition && highlight == nil),
+              let sentence = content.sentence(at: word.location) else { return }
         spokenOffset = word.location
         activeSentence = (content.text as NSString).substring(with: sentence)
         if usesParagraphSpeechHighlight {

@@ -1117,8 +1117,7 @@
 "译文已变化或尚未就绪 · 待核对" = "Translation changed or unavailable · check needed";
 "译文引用" = "Translation quote";
 "译文无法对应这份原文，尚未显示。" = "The translation does not match this source and has not been displayed.";
-"译文未准备　显示原文　重试\n" = "Translation not ready · Show original · Retry\n";
-"译文未准备　重试\n" = "Translation not ready · Retry\n";
+"译文未准备" = "Translation not ready";
 "译文的来源暂时无法核对，尚未显示。" = "Translation source unverified. It has not been displayed.";
 "译文结果无法对应原文，已保留请求供核对。" = "The result does not match the source. The request is kept for checking.";
 "译文预览" = "Translation preview";
@@ -1166,6 +1165,7 @@
 "请连接原账号后重试识别，原录音已保留。" = "Reconnect the original account and retry transcription. Original audio is kept.";
 "请选择 EPUB、PDF、TXT 或 Markdown 文件。" = "Choose an EPUB, PDF, TXT or Markdown file.";
 "请选择与当前正文语言匹配的声音。" = "Choose a voice that matches the text language.";
+"此设备没有与正文语言匹配的系统声音。" = "No system voice is available for this text language on this device.";
 "请重新打开本次引用的书籍。" = "Reopen the quoted book.";
 "请重试读取已有内容。读取失败不代表这本书没有导读。" = "Retry loading saved content. A loading failure does not mean the book has no guide.";
 "读取 AI 注解" = "Read AI annotations";
