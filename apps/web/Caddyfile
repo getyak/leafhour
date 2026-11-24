@@ -17,7 +17,7 @@ http://:{$LEAFHOUR_WEB_PORT:18330} {
 			header X-Robots-Tag "noindex, nofollow"
 			@recoveryPage {
 				method GET HEAD
-				path / /library /library.html /read /read.html /legacy-recovery /browser-drafts/recover.html /en /zh-hans /zh-hant /ja /*/library /*/read
+				path / /library /library.html /read /read.html /legacy-recovery /browser-drafts/recover.html /en /zh-hans /zh-hant /ja /en/library /en/read /zh-hans/library /zh-hans/read /zh-hant/library /zh-hant/read /ja/library /ja/read
 			}
 			handle @recoveryPage {
 				rewrite * /browser-drafts/recover.html
