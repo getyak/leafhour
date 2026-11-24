@@ -3,6 +3,7 @@ import {audioError} from './audio-content.mjs';
 import {nativeAudioText} from './native-audio-text.mjs';
 import {translationPair,validateTranslationLanguage} from './translation-languages.mjs';
 import {bookAudioDuration} from './book-audio-provider.mjs';
+import {googleWaveNetProvider} from './google-wavenet-book-audio.mjs';
 import {withBackendExecutionAuthority,withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
 import {withProviderMeter} from './provider-metering.mjs';
@@ -45,20 +46,34 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
  if(!Number.isInteger(windowClips)||windowClips<1||windowClips>12||!Number.isInteger(maxClipsPerTick)||maxClipsPerTick<1||maxClipsPerTick>12||!Number.isFinite(leaseMs)||leaseMs<1)throw audioError('书籍声音任务配置无效。');
  const running=new Map();
  const mutate=async(key,fallback,fn)=>structuredClone(await store.mutate(key,fallback,fn));
- const config=()=>({provider:provider?.provider||'configured',model:provider?.model||'unconfigured',voice:provider?.voice||'unconfigured',outputFormat:provider?.outputFormat||'provider-defined',configFingerprint:provider?.configFingerprint||hash([provider?.provider||'configured',provider?.model,provider?.voice])});
- const capabilities=()=>({available:provider?.available===true,generationAvailable:provider?.available===true,model:config().model,voice:config().voice});
+ const config=language=>provider?.configurationForLanguage ? provider.configurationForLanguage(language) : ({provider:provider?.provider||'configured',model:provider?.model||'unconfigured',voice:provider?.voice||'unconfigured',outputFormat:provider?.outputFormat||'provider-defined',configFingerprint:provider?.configFingerprint||hash([provider?.provider||'configured',provider?.model,provider?.voice])});
+ const capabilities=()=>({available:provider?.available===true,generationAvailable:provider?.available===true,
+  provider:provider?.provider||'configured',model:provider?.model||'unconfigured',...(provider?.voice?{voice:provider.voice}:{})});
  const rows=book=>(book.sections||[]).flatMap(s=>(s.paragraphs||[]).map(p=>({...p,chapterId:s.chapterId})));
+ const vietnameseOriginal=rows=>{
+  const sample=rows.slice(0,32).map(row=>String(row.original||'').slice(0,250)).join(' ').normalize('NFC');
+  // Imports historically label unrecognized Latin scripts as en. Recognize
+  // marked Vietnamese vowels without overriding a declared non-English language.
+  return (sample.match(/[ơư\u1ea4-\u1eb7\u1ebf-\u1ec7\u1ed0-\u1ee3\u1ee8-\u1ef1]/giu)||[]).length>=3;
+ };
+ const originalLanguage=(book,providerName)=>{
+  const declared=book.sourceLanguage||'en';
+  return providerName===googleWaveNetProvider&&declared==='en'&&vietnameseOriginal(rows(book))?'vi':declared;
+ };
  const sourceIdentity=book=>[book.bookId,book.contentVersion,book.source?.sha256||null,String(book.source?.format||'').toLowerCase(),rows(book).map(p=>[p.chapterId,p.id,p.original])];
 
  const editionConfiguration=identity=>Object.fromEntries(['provider','model','voice','outputFormat','configFingerprint'].map(k=>[k,identity[k]]));
- async function describe(owner,bookId,request,configuration=config(),trustedBook=null,forcePrivate=false){
+ async function describe(owner,bookId,request,configuration=null,trustedBook=null,forcePrivate=false){
   account(owner);const book=trustedBook||await getBook(owner,bookId);if(!book||book.bookId!==bookId||request.contentVersion!==book.contentVersion)throw stale();
   const variant=request.variant||'original';if(!['original','literal','interpretive'].includes(variant))throw audioError('请选择原文或一种译法。');
   const targetLanguage=variant==='original'?null:validateTranslationLanguage(request.targetLanguage||book.targetLanguage||'zh');
   let catalog=null;if(variant==='original'&&book.visibility==='public'){try{catalog=await getCatalogBook(owner,bookId);}catch(error){if(error?.status!==404)throw error;}}
   const shared=!forcePrivate&&!!catalog&&catalog.visibility==='public'&&catalog.audioSharing?.permitted===true&&catalog.bookId===bookId&&hash(sourceIdentity(catalog))===hash(sourceIdentity(book));
   const purge=shared?null:await portability.purgeState(owner,bookId);if(purge?.status==='purging')throw audioError('正在清除这本书的私人声音。',409,'audio_purged');
-  const source=shared?catalog:book,sourceRows=rows(source),language=variant==='original'?(source.sourceLanguage||'en'):targetLanguage,scope=shared?'catalog:'+bookId:'account:'+hash(account(owner))+':'+bookId+(purge.epoch?':audio-generation:'+purge.epoch:'');
+  const source=shared?catalog:book,sourceRows=rows(source),scope=shared?'catalog:'+bookId:'account:'+hash(account(owner))+':'+bookId+(purge.epoch?':audio-generation:'+purge.epoch:'');
+  const language=variant==='original'?originalLanguage(source,configuration?.provider||provider?.provider):targetLanguage;
+  configuration??=config(language);
+  if(!configuration)throw audioError('当前正文语言尚未配置朗读声音。',409,'unsupported_audio_language');
   const markdown=['md','markdown','text/markdown'].includes(String(source.source?.format||'').toLowerCase());
   const passages=sourceRows.map(p=>{
    const translation=variant==='original'?null:translationPair(p,targetLanguage)[variant],raw=variant==='original'?p.original:translation?.text;
@@ -144,7 +159,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
   const request=structuredClone({...input,variant:input.variant||'original'}),requestHash=hash(request),prior=data.jobs.find(j=>j.idempotencyKey===input.idempotencyKey);
   if(prior){if(prior.requestHash!==requestHash)throw audioError('这个请求标识已经用于其他朗读范围。',409,'idempotency_conflict');return getJob(owner,bookId,prior.id);}
   let descriptor=await describe(owner,bookId,request);
-  if(descriptor.shared&&(data.restoredEditionIds||data.editionIds||[]).length){const restored=await describe(owner,bookId,request,config(),null,true);if((data.restoredEditionIds||data.editionIds||[]).includes(restored.editionId))descriptor=restored;}
+  if(descriptor.shared&&(data.restoredEditionIds||data.editionIds||[]).length){const restored=await describe(owner,bookId,request,editionConfiguration(descriptor.identity),null,true);if((data.restoredEditionIds||data.editionIds||[]).includes(restored.editionId))descriptor=restored;}
   let selection=select(descriptor,request),generationUnavailable=false;if(selection.clips.length>1000||selection.clips.reduce((n,c)=>n+c.text.length,0)>250000)throw audioError('这次朗读范围较大，请选择较短章节。',413,'scope_too_large');
   const publication=descriptor.shared?null:await portability.beginPublication(owner,bookId,descriptor.purgeGeneration,{editionIds:[descriptor.editionId],clipIds:selection.clips.map(c=>c.id)});
   try{
@@ -179,7 +194,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
   if(['cancelled','stale'].includes(job.status))throw audioError('这次声音准备已经取消或失效。',409,'job_not_retryable');
   if(!job.clipIds.includes(input.clipId))throw hidden();
   const edition=await store.read(editionKey(job.editionId),null);
-  if(config().configFingerprint!==edition.identity.configFingerprint)throw audioError('这份声音的制作配置已经变化。',409,'configuration_changed');
+  if(config(edition.identity.language)?.configFingerprint!==edition.identity.configFingerprint)throw audioError('这份声音的制作配置已经变化。',409,'configuration_changed');
   // Bind the complete confirmation before admitting any asset. The asset CAS
   // then records the old uncertainty and prevents a second paid attempt.
   await mutate(accountKey(owner,bookId),{jobs:[],cancelledRequests:[]},data=>{
@@ -236,11 +251,16 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
  }
  async function getManifest(owner,bookId,id){const edition=await authorizedEdition(owner,bookId,id);return {id:edition.id,editionId:edition.id,bookId,contentVersion:edition.identity.contentVersion,variant:edition.identity.variant,targetLanguage:edition.identity.targetLanguage,language:edition.identity.language,provider:edition.identity.provider,model:edition.identity.model,voice:edition.identity.voice,sharing:edition.sharing,status:edition.clips.some(c=>c.status==='unknown')?'unknown':edition.clips.every(c=>c.status==='ready')?'ready':edition.clips.some(c=>c.status==='failed')?'failed':'generating',clips:edition.clips.map(publicClip)};}
  async function playbackCapabilities(owner,bookId){
-  const available=capabilities();if(available.available||!owner?.id)return available;
-  account(owner);const book=await getBook(owner,bookId),current=await describe(owner,bookId,{contentVersion:book.contentVersion,variant:'original'}),data=await store.read(accountKey(owner,bookId),{jobs:[]});
-  const candidates=new Set([current.editionId,...(data.editionIds||[]),...data.jobs.map(j=>j.editionId)]);
+  const available=capabilities();if(!owner?.id||available.available&&!provider.configurationForLanguage)return available;
+  account(owner);const book=await getBook(owner,bookId);
+  const supported=config(originalLanguage(book,provider?.provider));
+  if(provider?.configurationForLanguage&&!supported)return {...available,available:false,generationAvailable:false};
+  if(available.available)return available;
+  const data=await store.read(accountKey(owner,bookId),{jobs:[]});
+  const current=supported?await describe(owner,bookId,{contentVersion:book.contentVersion,variant:'original'}):null;
+  const candidates=new Set([current?.editionId,...(data.editionIds||[]),...data.jobs.map(j=>j.editionId)]);
   for(const id of candidates){
-   const edition=await store.read(editionKey(id),null);if(!edition)continue;
+   if(!id)continue;const edition=await store.read(editionKey(id),null);if(!edition)continue;
    try{
     const descriptor=await describe(owner,bookId,{contentVersion:edition.identity.contentVersion,variant:edition.identity.variant,targetLanguage:edition.identity.targetLanguage},editionConfiguration(edition.identity),null,edition.sharing==='private');if(descriptor.editionId!==id)continue;
     for(let at=0;at<edition.clips.length;at+=16){const states=await Promise.all(edition.clips.slice(at,at+16).map(c=>readAsset(c.id)));if(states.some(c=>c.status==='ready'))return {...available,available:true};}
@@ -330,6 +350,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
      };
      const authorizeExecution=async scope=>{
       if(scope&&(scope.type&&scope.type!=='book-speech'||scope.bookId&&scope.bookId!==bookId||scope.contentVersion&&scope.contentVersion!==job.request.contentVersion))return false;
+      await authorizeGeneration(owner);
       try{return await authorize();}catch(error){
        if(!['cancelled','stale_source','not_found'].includes(error?.code)&&![401,403,404,409].includes(error?.status))throw error;
        // The same immutable catalog block may have another authorized listener.
@@ -346,7 +367,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
       }
      };
      await authorize();
-     if(config().configFingerprint!==edition.identity.configFingerprint)throw Object.assign(audioError('这份声音的制作配置已经变化。',409,'configuration_changed'),{submissionState:'rejected'});
+     if(config(edition.identity.language)?.configFingerprint!==edition.identity.configFingerprint)throw Object.assign(audioError('这份声音的制作配置已经变化。',409,'configuration_changed'),{submissionState:'rejected'});
      if(reserveGeneration)await reserveGeneration(account(owner),claim.requestId,{catalogPreparation:edition.sharing==='catalog'});
      await authorize();
      // Persist the uncertainty fence before crossing the paid boundary.
@@ -360,7 +381,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
       if(publication)await portability.addPublicationTargets(owner,bookId,job.privateGeneration||0,publication,{documentKeys:[key]});
       await mutate(key,{},receipt=>{Object.assign(receipt,{kind:'book-audio-local-dispatch',ownerHash:hash(account(owner)),bookHash:hash(bookId),assetId:clipId,requestId:claim.requestId,provider:edition.identity.provider,model:edition.identity.model,configFingerprint:edition.identity.configFingerprint,textHash:metadata.textHash,sharing:edition.sharing,submittedAt:claim.submittedAt||new Date(clock()).toISOString()});return null;});
       if(publication){await portability.endPublication(owner,bookId,publication);publication=null;}
-      await authorize();dispatched=true;return provider.synthesize({text:claim.text,requestId:claim.requestId,bookId,contentVersion:job.request.contentVersion,editionId:job.editionId,clipId});
+      await authorize();dispatched=true;return provider.synthesize({text:claim.text,language:edition.identity.language,configFingerprint:edition.identity.configFingerprint,requestId:claim.requestId,bookId,contentVersion:job.request.contentVersion,editionId:job.editionId,clipId});
      });
      // The immutable asset is the exact originally authorized block. Retain a
      // known completed result even if another paragraph/version changed while
@@ -454,7 +475,7 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
   const ownerId=account(owner),record=recordWorkerCall||((facts)=>mutate('book-audio/receipts/v1/'+hash(ownerId)+'/'+hash(facts.id),{},receipt=>{Object.assign(receipt,facts);return null;}));
   return withExecutionAuthority({ownerId,bookId,contentVersion:job.request.contentVersion,bookAudioJobId:id},()=>withProviderMeter({ownerId,feature:'book-audio',funding:'sponsored',record},async()=>{
    const edition=await recover(job.editionId,job.clipIds);let recovered=0;
-   if(config().configFingerprint!==edition.identity.configFingerprint)throw audioError('这份声音的制作配置已经变化，尚未核对旧请求。',409,'configuration_changed');
+   if(config(edition.identity.language)?.configFingerprint!==edition.identity.configFingerprint)throw audioError('这份声音的制作配置已经变化，尚未核对旧请求。',409,'configuration_changed');
    for(const clip of edition.clips){
     // A private upload cannot borrow another account's same-text provider
     // history. Only a captured request receipt proves its original submission.

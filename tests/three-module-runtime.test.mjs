@@ -84,3 +84,27 @@ test('a late heartbeat failure from a completed lease cannot abort the next task
  assert.equal(secondSignal.aborted,false);finishSecond.resolve();await secondCompleted.promise;
  assert.equal(worker.status().lastError,null);
 });
+
+test('split book-speech keeps proven WaveNet rejections distinct from ambiguous submissions',async t=>{
+ const {store,dir}=await setup(t);
+ const socketPath=path.join(dir,'tts.sock'),token='synthetic-shared-wave-token';
+ const gateway=await createExecutionGateway({store,socketPath,token,appendDispatch:async()=>{},pollMs:5});
+ const {createBookAudioProvider}=await import('../server/book-audio-provider.mjs');
+ let requests=0;
+ const provider=createBookAudioProvider({
+  env:{READER_BOOK_AUDIO_PROVIDER:'google-wavenet',READER_GOOGLE_TTS_PROJECT:'sample-project'},
+  getGoogleAccessToken:async()=> 'fixture-token',
+  fetcher:async()=>{requests++;if(requests===1)return new Response('',{status:429});throw Error('synthetic lost reply');}
+ });
+ const worker=createAgentWorker({client:createInternalClient({socketPath,token}),pollMs:5,handlers:{'book-speech':provider.synthesize}});
+ worker.start();t.after(async()=>{await worker.close();await gateway.close();});
+ const dispatch=(requestId,configFingerprint)=>withExecutionAuthority({ownerId:input.ownerId,authorize:async()=>true},
+  ()=>gateway.generator('book-speech')({text:'Trăm năm trong cõi người ta.',language:'vi',requestId,configFingerprint}));
+ await assert.rejects(dispatch('drifted','old-config'),{code:'configuration_changed',submissionState:'rejected'});
+ assert.equal(requests,0);
+ const {configFingerprint}=provider.configurationForLanguage('vi');
+ await assert.rejects(dispatch('rate-limited',configFingerprint),{code:'rate_limited',status:429,submissionState:'rejected'});
+ await assert.rejects(dispatch('unknown',configFingerprint),{code:'provider_outcome_unknown'});
+ assert.equal(requests,2);
+ assert.equal((await gateway.control()).needsReconciliation,1);
+});
