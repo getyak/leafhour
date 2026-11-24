@@ -719,6 +719,11 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         else throw fail('不支持这个请求',405);
         return true;
       }
+      if(action==='draft-anchors'&&req.method==='GET'){
+        if(!user)throw fail('请先进入自己的书房',401);
+        if(req.headers['x-reader-owner']!==user.id)throw fail('账户已切换，请重新进入书房。',409);
+        res.setHeader('Cache-Control','private, no-store');send(200,await library.draftAnchors(user,id));return true;
+      }
       if(action==='source-review'&&req.method==='GET'){send(200,await library.sourceReview(user,id));return true;}
       if(action==='source-evidence'&&req.method==='GET'){send(200,await library.sourceEvidence(user,id,{passageId:url.searchParams.get('passageId'),...(url.searchParams.has('page')?{page:Number(url.searchParams.get('page'))}:{})}));return true;}
       if(action==='source-revisions'&&req.method==='POST'){const result=await library.createSourceRevision(user,id,body);send(201,{...result,book:{bookId:result.book.bookId,contentVersion:result.book.contentVersion,title:result.book.title}});return true;}

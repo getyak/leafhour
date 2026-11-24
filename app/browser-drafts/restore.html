@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Restore reading drafts · Leafhour</title>
+  <link rel="stylesheet" href="/browser-drafts/recovery.css">
+  <script type="module" src="/browser-drafts/restore.mjs"></script>
+</head>
+<body>
+  <main>
+    <a href="/library">Leafhour</a>
+    <h1>Restore reading drafts</h1>
+    <p><a href="/library?login=1" target="_blank" rel="noopener">Sign in to Leafhour</a> with the account that owns the drafts.</p>
+    <section id="authorization" hidden>
+      <p>Confirm your signed-in account to export its drafts from reader.cubxxw.com.</p>
+      <button id="confirm" type="button">Confirm and download draft backup</button>
+    </section>
+    <form id="restore">
+      <label for="backup">Reading draft backup</label>
+      <input id="backup" type="file" accept=".json,application/json" required>
+      <button type="submit">Restore to this browser</button>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

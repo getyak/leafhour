@@ -151,11 +151,21 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   const bookFile=(user,id)=>path.join(userDir(user),'books',digest(id)+'.json');
   const recordFile=(user,id)=>path.join(userDir(user),'records',digest(id)+'.json');
-  async function getBook(user,id){
+  async function readBookSource(user,id){
     if(typeof id!=='string'||id.length>128)throw fail('找不到这本书',404);
     let book=publicBooks.get(id);
     if(!book){if(!user)throw fail('找不到这本书',404);book=await read(bookFile(user,id),null);}
     if(!book)throw fail('找不到这本书',404);
+    return book;
+  }
+  async function draftAnchors(user,id){
+    requireUser(user);
+    const book=await readBookSource(user,id);
+    return {bookId:book.bookId,contentVersion:book.contentVersion,
+      sections:book.sections.map(section=>({paragraphs:section.paragraphs.map(({id})=>({id}))}))};
+  }
+  async function getBook(user,id){
+    let book=await readBookSource(user,id);
     if(user&&book.visibility==='private')await repairBookAudioIntent(user,id,book.contentVersion);
     book=structuredClone(book);
     delete book._giftReceive;
@@ -909,5 +919,5 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     await chapterReads.manifest(user,incoming.bookId);
     return {bookId:incoming.bookId,alreadyOwned:!claim.created};
   }
-  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,authorize,authorizeDaily,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationAvailable:!!translator};
+  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,authorize,authorizeDaily,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationAvailable:!!translator};
 }
