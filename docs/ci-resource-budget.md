@@ -32,6 +32,12 @@ PR 先做受影响检查和审阅，再集中推送一个可交付批次。保�
 
 worker 使用 Linux x64。Web job 在同一架构上安装 npm 依赖、构建原生插件并验证 AWS Lambda x64 包，同时需要本机 PostgreSQL 工具和自己的 Docker daemon。切换涵盖 `changes`、`catalog-sources`、`test`、`ios-release-contracts` 和 `gate`，路径分类及所有 job 的校验标准照常执行。自托管任务跳过 GitHub 的 npm 与 pip 缓存，仍上传验收证据。清空变量后，新创建的 CI run 会选回托管 Linux。
 
+## 日常原生 runner 切换
+
+`GETYAK_MAC_CI` 可填单个经审阅的同仓库私有 PR head SHA，也可设为 `enabled` 以接受 `main` push。变量为空时使用托管 Intel Mac。控制器只为已核对的工作流和提交注册当次标签 `getyak-mac-<run-id>-<attempt>-native-ios`，注册到注销都放在现有的 Mac 重任务队列里。
+
+自托管任务通过 `dev-ios-session` 借用 Primary iPhone，使用本次运行独占的 DEBUG 应用标识、离线账户模型和登记过的外置结果目录。完成后仅卸载本次测试应用。原生包测试、无签名编译、分享卡片、朗读和重排回归都在同一设备会话内运行，并保留原有日志及 xcresult 上传。
+
 ## 每小时集中发布的启用条件
 
 **小时入口尚未启用。** 两阶段先正常合并经审阅且CI通过的production-only策略PR，关闭main自动部署，原健康版继续服务，普通main合并继续积累；旧请求与unknown全收敛后，分别固定main M与健康legacy L/D，先init再持久seed，切换原项目Branch Tracking并启用唯一入口。详见[两阶段切换清单](hourly-publishing-cutover.md)。本轮只做源码、离线检查和Draft准备，尚未执行真实切换；PR Preview保持关闭。Vercel 的 Ignored Build Step 发生在部署创建后，取消的构建仍计入部署额度，因此不能用它模拟配额控制。[官方 Git 配置](https://vercel.com/docs/project-configuration/git-configuration)、[Ignored Build Step](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)。

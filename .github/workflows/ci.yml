@@ -171,9 +171,13 @@ jobs:
     defaults:
       run:
         shell: bash
-    # Explicit Intel pool avoids the documented arm64 capacity abandonment.
-    # Match the Simulator host architecture so the test step reuses this build.
-    runs-on: macos-15-intel
+    # Leave the hosted Intel path available when the local route is not selected.
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GETYAK_MAC_CI == 'enabled') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.GETYAK_MAC_CI != '' && vars.GETYAK_MAC_CI != 'enabled' && vars.GETYAK_MAC_CI == github.event.pull_request.head.sha)) &&
+      format('getyak-mac-{0}-{1}-native-ios', github.run_id, github.run_attempt) || 'macos-15-intel' }}
     # Keep the existing bound; build and tests share one architecture.
     timeout-minutes: 45
     steps:
@@ -183,15 +187,23 @@ jobs:
           node-version: 22
       - name: Verify the pinned native archive dependency without network
         run: node tools/verify-ios-vendor.mjs
+      - name: Run native checks on the managed Primary iPhone
+        if: runner.environment == 'self-hosted'
+        env:
+          LEAFHOUR_MAC_CI_ROUTE: ${{ vars.GETYAK_MAC_CI }}
+        run: python3 scripts/ios/run-native-ci.py
       - name: Test complete book import, offline integrity and recovery on the host
+        if: runner.environment != 'self-hosted'
         env:
           LEAFHOUR_TEST_ROOT: ${{ runner.temp }}/leafhour-native-fixtures
         run: |
           swift test --package-path apps/ios/LeafhourCore --scratch-path "$RUNNER_TEMP/leafhour-swift" --jobs 2 2>&1 | tee "$RUNNER_TEMP/leafhour-core.log"
       - name: Build native iOS app without Apple account or signing
+        if: runner.environment != 'self-hosted'
         run: |
           xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme Leafhour -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -jobs 2 ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/leafhour-ios.log"
       - name: Verify selected-content cards on an isolated simulator
+        if: runner.environment != 'self-hosted'
         run: |
           export LEAFHOUR_CI_IOS_SDK_VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
           SIMULATOR_RUNTIME=$(xcrun simctl list runtimes --json | node --input-type=module -e '

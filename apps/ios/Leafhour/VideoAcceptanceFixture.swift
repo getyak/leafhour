@@ -34,6 +34,14 @@ enum VideoAcceptanceFixture {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         let bundleIdentifier = Bundle.main.bundleIdentifier ?? ""
+        // Each managed CI attempt has a separate DEBUG app identity. Even a
+        // prelaunch before XCTest attaches must avoid real account storage.
+        if bundleIdentifier.range(of: #"^org\.leafhour\.ci\.native\.r[1-9][0-9]*\.a[1-9][0-9]*$"#, options: .regularExpression) != nil {
+            do {
+                let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                return closedVoiceHost(root: support.appendingPathComponent("NativeCIFixture", isDirectory: true))
+            } catch { preconditionFailure("Isolated native CI storage unavailable") }
+        }
         let hostedUnitTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
             || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil
         if bundleIdentifier == "org.leafhour.reader.voice.testing" {
