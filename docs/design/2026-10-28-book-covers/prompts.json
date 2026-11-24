@@ -642,6 +642,20 @@
       "ink": "#493e31",
       "approvedSample": null,
       "prompt": "Use case: illustration-story.\nAsset type: one original literary book-cover artwork for the Leafhour reading library; a flat full-bleed picture, not a mockup.\nStyle: sophisticated quiet small-press editorial printmaking, original wood-engraving / drypoint / hand-cut ink planes, tactile fine paper grain, restricted two-or-three ink palette, bold simple silhouette with precise fine details. Maintain a coherent series with the approved Walden, Flatland, A Room of One's Own and Meditations sample artworks. No imitation of any named artist, publisher or existing cover.\nPortrait 2:3 composition. The entire TOP 35 PERCENT must be an almost uniform, very light matte warm paper field, free of objects or marks, reserved for separately typeset title/author. All pictorial subject matter belongs primarily in the LOWER 65 PERCENT. Give the subject one strong readable silhouette at 128px thumbnail width. Use generous breathing room and quiet asymmetry. Light warm paper is mandatory at the top so dark live typography is legible. Each book has its own composition.\nNo text at all: no letters, words, numerals, pseudo-writing, calligraphy, logo, signature, watermark or generated typography. No border, spine, simulated physical book, embossed lettering, glossy render, stock icon, neon, fantasy spectacle or postcard.\nBook: 作为意志和表象的世界（英译第3册）. Subject: A plain draped stone block and a narrow opening toward a pale distant sea, with a small living plant breaking the block's long shadow. Same ink blue and pale ochre family as volumes1-2, distinct third composition, no sculpture portrait, cosmic glow, symbols or text.\nSuggested palette: warm light limestone paper, dry ochre stone and deep tobacco-brown ink. Subject-specific palette notes can adjust the inks but keep the top field pale and warm."
+    },
+    {
+      "id": "wikisource-truyen-kieu",
+      "slug": "truyen-kieu",
+      "paper": "#eee8d8",
+      "ink": "#392f24",
+      "sourceUrl": "https://commons.wikimedia.org/w/index.php?oldid=1179737674",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Kim_V%C3%A2n_Ki%E1%BB%81u_t%C3%A2n_truy%E1%BB%87n.jpg",
+      "sha256": "96ba2fcd182c22d78362c89e860bb9b84591a8fe3b248a025b623b75d4c43d6b",
+      "credit": "Vietnamese Nôm Preservation Foundation, via Wikimedia Commons",
+      "license": "Public Domain Mark 1.0",
+      "title": "金云翘传",
+      "englishTitle": "Truyện Kiều",
+      "approvedSample": null
     }
   ]
 }

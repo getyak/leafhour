@@ -76,7 +76,8 @@ const baseline={
 "gutenberg-essays-montaigne-3":[1237,0,0,"91d4396ca9b1eb97bdbc1469e0ad8ad545ebe5fc39eeb57c1920014f2fcadc5b"],
 "gutenberg-world-will-idea-1":[597,0,0,"32ce8fd995f5d30522abe198585cf7fcd310585647c4746673b466afa0506b64"],
 "gutenberg-world-will-idea-2":[636,0,0,"a2135df631a0b6b63e4ebcb8ad358557bfa68fa69df26eab04165c78d36a9802"],
-"gutenberg-world-will-idea-3":[2285,0,0,"31e7dd0ccfad7721c331e0236ce96fd021b66d72bc9d043cc89dda26f88d58da"]
+"gutenberg-world-will-idea-3":[2285,0,0,"31e7dd0ccfad7721c331e0236ce96fd021b66d72bc9d043cc89dda26f88d58da"],
+"wikisource-truyen-kieu":[814,0,0,"b5cead38d23adad012ace94e5e9624a7d0ceb097fa20df3031cf07d713586104"]
 };
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 
@@ -97,7 +98,7 @@ test('all shared catalog books keep identical original text, IDs, contentVersion
     assert.equal(book.contentVersion,digest(file),entry.id+' contentVersion');
     paragraphs+=rows.length;pairs+=count;
   }
-  assert.equal(paragraphs,61371);
+  assert.equal(paragraphs,62185);
   assert.equal(pairs,528,'218 Alice + 31 Meditations + 279 Walden conservative pairs');
 });
 

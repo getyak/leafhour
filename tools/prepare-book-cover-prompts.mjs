@@ -79,11 +79,20 @@ const palettes=[
  {paper:'#e7dec9',ink:'#493e31',prompt:'warm light limestone paper, dry ochre stone and deep tobacco-brown ink'}
 ];
 const approvedPrompts=JSON.parse(await fs.readFile(path.join(root,'docs/design/2026-10-28-book-covers/approved-prompts.json'),'utf8'));
+const historicalCover={
+ id:'wikisource-truyen-kieu',slug:'truyen-kieu',paper:'#eee8d8',ink:'#392f24',
+ sourceUrl:'https://commons.wikimedia.org/w/index.php?oldid=1179737674',
+ downloadUrl:'https://upload.wikimedia.org/wikipedia/commons/b/b1/Kim_V%C3%A2n_Ki%E1%BB%81u_t%C3%A2n_truy%E1%BB%87n.jpg',
+ sha256:'96ba2fcd182c22d78362c89e860bb9b84591a8fe3b248a025b623b75d4c43d6b',
+ credit:'Vietnamese Nôm Preservation Foundation, via Wikimedia Commons',
+ license:'Public Domain Mark 1.0',
+};
 const rows=catalog.map((b,index)=>{
+ if(b.id===historicalCover.id)return {...historicalCover,title:b.title,englishTitle:b.originalTitle,approvedSample:null};
  const id=b.id;const key=id==='ccel-ivan-ilych'?id:id.replace(/^gutenberg-/,'');const palette=palettes[index%4];
  if(!approved[id]&&!subjects[key])throw Error('Missing subject '+id);
  return {id,title:b.title,englishTitle:b.originalTitle||b.titleEn||b.englishTitle,slug:id.replace(/^(?:gutenberg-|ccel-)/,''),paper:approved[id]?({walden:'#eee8d8',flatland:'#e5d3b4',room:'#e9e2d8',meditations:'#e7dec9'}[approved[id]]):palette.paper,ink:approved[id]?({walden:'#1f4337',flatland:'#243648',room:'#5d4359',meditations:'#493e31'}[approved[id]]):palette.ink,approvedSample:approved[id]||null,prompt:approved[id]?approvedPrompts[approved[id]]:common+'\nBook: '+b.title+'. Subject: '+subjects[key]+'\nSuggested palette: '+palette.prompt+'. Subject-specific palette notes can adjust the inks but keep the top field pale and warm.'};
 });
 await fs.mkdir(path.join(root,'docs/design/2026-10-28-book-covers'),{recursive:true});
 await fs.writeFile(path.join(root,'docs/design/2026-10-28-book-covers/prompts.json'),JSON.stringify({createdAt:'2026-10-28',mode:'built-in-image_gen',approvedByUser:true,entries:rows},null,2)+'\n');
-console.log(JSON.stringify({books:rows.length,newArtworks:rows.filter(r=>!r.approvedSample).length,approved:rows.filter(r=>r.approvedSample).map(r=>r.id)}));
+console.log(JSON.stringify({books:rows.length,newArtworks:rows.filter(r=>!r.approvedSample&&!r.sourceUrl).length,approved:rows.filter(r=>r.approvedSample).map(r=>r.id)}));

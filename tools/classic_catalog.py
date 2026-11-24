@@ -6,8 +6,9 @@ from classic_chinese import extract as chinese,source_scope as chinese_scope
 from classic_philosophy import extract as philosophy,source_scope as philosophy_scope
 from classic_world import extract as world,source_scope as world_scope
 from classic_nineteenth import extract as nineteenth,source_scope as nineteenth_scope
+from classic_vietnamese import extract as vietnamese,source_scope as vietnamese_scope
 
-FAMILIES={'chinese':(chinese,chinese_scope),'philosophy':(philosophy,philosophy_scope),'world':(world,world_scope),'nineteenth':(nineteenth,nineteenth_scope)}
+FAMILIES={'chinese':(chinese,chinese_scope),'philosophy':(philosophy,philosophy_scope),'world':(world,world_scope),'nineteenth':(nineteenth,nineteenth_scope),'vietnamese':(vietnamese,vietnamese_scope)}
 def recipe(document):
  r=document.get('extraction')
  if not isinstance(r,dict) or r.get('family') not in FAMILIES or type(r.get('sourceId')) is not int or r.get('part') is not None and type(r['part']) is not int:raise ValueError('Invalid classic extraction recipe')

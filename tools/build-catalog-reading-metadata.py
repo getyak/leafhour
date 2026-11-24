@@ -23,6 +23,8 @@ for book in books:
  if args.only and book['bookId'] not in args.only:continue
  source=book['source'];entry={'contentVersion':book['contentVersion'],'passages':{}}
  url=source.get('downloadUrl') or source['url'];match=re.search(r'(?:/epub/|/ebooks/|/files/)(\d+)',url);key=match[1] if match else 'room' if 'gutenberg.net.au' in url else 'ivan'
+ if url.startswith('https://vi.wikisource.org/w/index.php?oldid='):
+  key=url.rsplit('=',1)[1]
  raw=(cache/(key+('.xml' if key=='ivan' else '.html'))).read_bytes()
  if source.get('downloadSha256') and hashlib.sha256(raw).hexdigest()!=source['downloadSha256']:raise ValueError('Changed source '+book['bookId'])
  entry['layoutSourceUrl']=source.get('downloadUrl') or f'https://www.gutenberg.org/cache/epub/{key}/pg{key}-images.html'

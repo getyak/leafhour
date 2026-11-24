@@ -77,7 +77,8 @@ const BASELINE=[
 ["gutenberg-essays-montaigne-3","world/essays-montaigne-3.json","789c3c7908e601064f1c30d6807ef669f95bd8a89c993dfa722e23be77c7999c","fr",["philosophy","literature"],false,1237,"789c3c7908e60106-p00001","789c3c7908e60106-p01237","en"],
 ["gutenberg-world-will-idea-1","world/world-will-idea-1.json","e29c85e30dbc1893f9d955ae478f762bf6bea4ae6f90ca8911ad9a5d19ca6284","de",["philosophy"],false,597,"e29c85e30dbc1893-p00001","e29c85e30dbc1893-p00597","en"],
 ["gutenberg-world-will-idea-2","world/world-will-idea-2.json","53778d8c71179281ac6f8766905fd3edff9f8d6de079782c89881eb9c23255fc","de",["philosophy"],false,636,"53778d8c71179281-p00001","53778d8c71179281-p00636","en"],
-["gutenberg-world-will-idea-3","world/world-will-idea-3.json","95165d8afe7c919249ac4eccb1c9229df448f50a9e23153bd3a50622e21ca369","de",["philosophy"],false,2285,"95165d8afe7c9192-p00001","95165d8afe7c9192-p02285","en"]
+["gutenberg-world-will-idea-3","world/world-will-idea-3.json","95165d8afe7c919249ac4eccb1c9229df448f50a9e23153bd3a50622e21ca369","de",["philosophy"],false,2285,"95165d8afe7c9192-p00001","95165d8afe7c9192-p02285","en"],
+["wikisource-truyen-kieu","world/truyen-kieu-vi.json","0cba7758cf0fb0f3fc238ac555c53312a0e53bd7a647bdb10e52211d920a89ce","vi",["literature"],false,814,"0cba7758cf0fb0f3-p00001","0cba7758cf0fb0f3-p00814","vi"]
 ];
 
 test('the whole shipped catalog keeps its ids, source bytes, content versions and stable paragraph ids',async t=>{

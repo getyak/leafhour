@@ -2096,5 +2096,11 @@
     "passages": {},
     "layoutSourceUrl": "https://www.gutenberg.org/cache/epub/40868/pg40868-images.html",
     "layoutSourceSha256": "e1e73666eae73aea3fe00d63047064b5c62226ba19ecd923215ed0effdb5ae41"
+  },
+  "wikisource-truyen-kieu": {
+    "contentVersion": "0cba7758cf0fb0f3fc238ac555c53312a0e53bd7a647bdb10e52211d920a89ce",
+    "passages": {},
+    "layoutSourceUrl": "https://vi.wikisource.org/w/index.php?oldid=206607",
+    "layoutSourceSha256": "497c6c3de424cdd4c1faa515c8622e3883078b27bc076e84f265a3869d6c8a0c"
   }
 }
