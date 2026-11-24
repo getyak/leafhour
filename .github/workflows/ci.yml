@@ -15,7 +15,12 @@ concurrency:
 jobs:
   changes:
     name: Plan CI and check workflow contracts
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GETYAK_LINUX_CI == 'enabled') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
+      format('getyak-linux-{0}-{1}-changes', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       web: ${{ steps.plan.outputs.web }}
@@ -36,20 +41,31 @@ jobs:
       - name: Select required areas from this event's exact commit range
         id: plan
         run: node tools/ci-resource-plan.mjs
+      - name: Prepare Go for the pinned workflow lint
+        if: runner.environment == 'self-hosted'
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.25.x'
+          cache: false
       - name: Lint all workflow contracts with the pinned official actionlint module
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= -pyflakes= .github/workflows/*.yml
 
   catalog-sources:
     needs: changes
     if: needs.changes.outputs.catalog == 'true'
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GETYAK_LINUX_CI == 'enabled') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
+      format('getyak-linux-{0}-{1}-catalog-sources', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
+          cache: ${{ runner.environment != 'self-hosted' && 'pip' || '' }}
           cache-dependency-path: tools/catalog-requirements.txt
       - name: Install the pinned offline catalog parser dependencies
         run: python -m pip install -r tools/catalog-requirements.txt
@@ -61,7 +77,12 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GETYAK_LINUX_CI == 'enabled') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
+      format('getyak-linux-{0}-{1}-test', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     timeout-minutes: 15
     env:
       LEAFHOUR_VALE_BIN: ${{ github.workspace }}/.copy-tools/vale
@@ -71,7 +92,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ runner.environment != 'self-hosted' && 'npm' || '' }}
+      - name: Require x64 Node for the deployment package
+        run: test "$(node -p process.arch)" = x64
       - run: npm ci --no-audit --no-fund
       - name: Install the pinned copy lint toolchain without lifecycle scripts
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/copy-tooling
@@ -202,7 +225,12 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ios_release == 'true'
     name: Validate dormant TestFlight automation
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GETYAK_LINUX_CI == 'enabled') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
+      format('getyak-linux-{0}-{1}-ios-release-contracts', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -218,7 +246,12 @@ jobs:
     name: CI gate
     if: always()
     needs: [changes, catalog-sources, test, native-ios, ios-release-contracts]
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GETYAK_LINUX_CI == 'enabled') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
+      format('getyak-linux-{0}-{1}-gate', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@v4
