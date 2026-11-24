@@ -8,6 +8,7 @@ import {createIngestionStorage} from '../server/ingestion-storage.mjs';
 import {createBookAudioStorage} from '../server/book-audio-storage.mjs';
 import {createLibraryService} from '../server/library-service.mjs';
 import {createBookAudioService} from '../server/book-audio-service.mjs';
+import {createBookAudioProvider} from '../server/book-audio-provider.mjs';
 import {pcmWav} from './audio-fixture.mjs';
 import {executionAuthority,withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {providerMeterContext,withProviderMeter} from '../server/provider-metering.mjs';
@@ -208,3 +209,53 @@ test('existing GET retry performs one read-only unknown reconciliation with a du
  let now=1800000000000,lookups=0,generated=0;const f=await setup(t,{options:{clock:()=>now},provider:{available:true,model:'test',voice:'test',async synthesize(){generated++;throw Error('unknown response');},async reconcile(){lookups++;return null;}}}),job=await f.service.prepare(alice,'sample',input());await f.drain();assert.equal((await f.service.getJob(alice,'sample',job.id)).status,'unknown');assert.equal(lookups,1);await f.service.getJob(alice,'sample',job.id);const restarted=createBookAudioService(f.args);await restarted.getJob(alice,'sample',job.id);assert.equal(lookups,1);now+=60001;await restarted.getJob(alice,'sample',job.id);assert.equal(lookups,2);assert.equal(generated,1);
 });
 test('privacy preflight rejects before paid reservations and late rejection remains safely retryable',async t=>{let allowed=false,reservations=0,providerCalls=0,late=true;const reject=()=>Object.assign(Error('consent required'),{status:428,code:'ai_consent_required',privacyRejected:true,submissionState:'rejected'});const f=await setup(t,{options:{authorizeGeneration:async()=>{if(!allowed)throw reject();},reserveGeneration:async()=>{reservations++;}},provider:{available:true,provider:'fixture',model:'fixture-model',voice:'fixture-voice',configFingerprint:'fixture-v1',async synthesize(){providerCalls++;if(late)throw reject();return {bytes:pcmWav(),mimeType:'audio/wav'};}}});await assert.rejects(f.service.prepare(alice,'sample',input()),e=>e.code==='ai_consent_required');assert.equal(reservations,0);assert.equal(providerCalls,0);allowed=true;const first=await f.service.prepare(alice,'sample',input());await f.drain();const denied=await f.service.getJob(alice,'sample',first.id);assert.equal(denied.status,'failed');assert.equal(denied.clips[0].status,'failed');const asset=await f.store.read('book-audio/assets/v1/'+denied.clips[0].id,null);assert.equal(asset.retryable,true);assert.equal(asset.submittedAt,undefined);late=false;const second=await f.service.prepare(alice,'sample',input({idempotencyKey:'after-grant'}));await f.drain();assert.equal((await f.service.getJob(alice,'sample',second.id)).status,'ready');});
+
+test('WaveNet routes original and translated audio by language and preserves prior edition downloads',async t=>{
+ const catalog=book();catalog.sourceLanguage='vi';
+ catalog.sections[0].paragraphs[0].original='Trăm năm trong cõi người ta,\nChữ tài chữ mệnh khéo là ghét nhau.';
+ const f=await setup(t,{catalog});
+ const old=await f.service.prepare(alice,'sample',input());await f.drain();
+ const calls=[];
+ const provider=createBookAudioProvider({
+  env:{READER_BOOK_AUDIO_PROVIDER:'google-wavenet',READER_GOOGLE_TTS_PROJECT:'sample-project'},
+  getGoogleAccessToken:async()=> 'fixture-token',
+  fetcher:async(_url,options)=>{
+   calls.push(JSON.parse(options.body));
+   const frame=Buffer.alloc(417);frame.set([0xff,0xfb,0x90,0x00]);
+   return Response.json({audioContent:frame.toString('base64')});
+  }
+ });
+ const service=createBookAudioService({...f.args,provider});
+ const original=await service.prepare(alice,'sample',input({idempotencyKey:'new-original'}));
+ const translated=await service.prepare(alice,'sample',input({idempotencyKey:'new-ja',variant:'literal',targetLanguage:'ja',scope:'window'}));
+ await Promise.all(f.work.splice(0));await service.tick();await Promise.all(f.work.splice(0));
+ assert.notEqual(original.editionId,old.editionId);
+ assert.equal((await service.getJob(alice,'sample',original.id)).status,'ready');
+ assert.equal((await service.getJob(alice,'sample',translated.id)).status,'ready');
+ assert.equal(original.voice,'vi-VN-Wavenet-A');assert.equal(translated.voice,'ja-JP-Wavenet-A');
+ assert.ok(calls.some(call=>call.voice.languageCode==='vi-VN'));
+ assert.ok(calls.some(call=>call.voice.languageCode==='ja-JP'));
+ assert.deepEqual((await service.getClip(alice,'sample',old.editionId,old.clips[0].id)).bytes,pcmWav());
+ const repeat=await service.prepare(bob,'sample',input({idempotencyKey:'new-bob'}));
+ assert.equal(repeat.status,'ready');assert.equal(repeat.editionId,original.editionId);
+ assert.equal(calls.length,3);
+});
+
+test('WaveNet recognizes marked Vietnamese in older private imports labeled English',async t=>{
+ const local={...book(),visibility:'private',sourceLanguage:'en'};
+ local.sections[0].paragraphs[0].original='Trăm năm trong cõi người ta, Chữ tài chữ mệnh khéo là ghét nhau.';
+ const f=await setup(t,{books:{alice:local}});
+ const old=await f.service.prepare(alice,'sample',input());await f.drain();
+ const provider=createBookAudioProvider({env:{READER_BOOK_AUDIO_PROVIDER:'google-wavenet',READER_GOOGLE_TTS_PROJECT:'sample-project'},getGoogleAccessToken:async()=> 'token',
+  fetcher:async(_url,options)=>{
+   assert.equal(JSON.parse(options.body).voice.languageCode,'vi-VN');
+   const frame=Buffer.alloc(417);frame.set([0xff,0xfb,0x90,0x00]);
+   return Response.json({audioContent:frame.toString('base64')});
+  }});
+ const service=createBookAudioService({...f.args,provider});
+ const job=await service.prepare(alice,'sample',input({idempotencyKey:'new-vi'}));await Promise.all(f.work.splice(0));
+ assert.equal(job.voice,'vi-VN-Wavenet-A');
+ assert.equal((await service.getJob(alice,'sample',job.id)).status,'ready');
+ assert.equal((await service.getManifest(alice,'sample',old.editionId)).language,'en');
+ await assert.rejects(service.getManifest(bob,'sample',old.editionId),{status:404});
+});

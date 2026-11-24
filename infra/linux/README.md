@@ -19,6 +19,44 @@ The Singapore target is reached through the owner's existing `macbook` → `smil
 
 Web and tunnel users must not read application credentials. The application cannot write its executable, unit files, release identity, production environment or active-release pointer. The unit files suppress raw application output; inspect health/status and explicitly bounded diagnostics instead of turning on request/body/credential logging. No public path serves a source checkout or `/etc`/`/var/lib`.
 
+## Configure Google WaveNet book audio
+
+Set these values in the private hosted process environment. Apply them to the API
+and Agent environments as well when using the separate executor topology. Only
+the process that synthesizes needs access to the credential file.
+
+```dotenv
+READER_BOOK_AUDIO_PROVIDER=google-wavenet
+READER_GOOGLE_TTS_PROJECT=your-google-cloud-project
+GOOGLE_APPLICATION_CREDENTIALS=/etc/leafhour/google-tts-credentials.json
+READER_GOOGLE_WAVENET_VOICES='{"vi":"vi-VN-Wavenet-A","en-GB":"en-GB-Wavenet-F"}'
+```
+
+Enable Cloud Text-to-Speech on the billing project and configure Application
+Default Credentials with permission to use it. The file value is optional where
+the runtime already has ADC. With systemd, keep any credential file outside the
+release tree and readable only by the service identity and administrators.
+Check the project and identity with a read-only Google voice-list request before
+cutover. After activation, request a short bounded Vietnamese passage using the
+designated test account. Verify the saved manifest reports `google-wavenet`,
+`wavenet`, and the expected Vietnamese voice. Replaying the same request
+must reuse the existing audio and make no new synthesis call.
+
+The optional JSON map overrides a locale or language. Locale keys are matched
+first. Defaults cover Vietnamese, English, Mandarin, Japanese, Korean, French,
+German and Spanish. Use exact WaveNet voice names from Google's voice list.
+Changing a voice creates a distinct server audio edition for that language.
+Previously saved editions remain readable by their existing manifest and clip
+IDs while their source remains valid. New preparation uses the current settings.
+An ambiguous provider submission remains on its original receipt. Operators
+can use the existing explicit, single-clip retry flow after checking the risk of
+a duplicate charge.
+
+Use `READER_BOOK_AUDIO_PROVIDER=elevenlabs` to select the previous standard
+generator with its existing model and voice settings. The same choice is the
+default for environments that omit the variable. This setting applies to the
+standard book edition pipeline. Other voice choices use their existing settings.
+
 ## Candidate and cutover
 
 Build and validate on the owner's Mac, then upload checked source and browser artifacts. The VPS only runs the backend and Web front door; it is not a CI/build host. Use `LEAFHOUR_SOURCE_COMMIT=<full-commit>` and require the export's `release-source.json` and module manifest to agree with that verified source. Keep native runtime dependencies compatible with Linux x64: never upload Darwin native bindings. This migration keeps the unchanged dependency lock and reuses the already verified Linux dependency tree from the read-only candidate. A later dependency change needs a separately prepared and validated Linux runtime package. Verify the authorized source-delivery gate before activation. The hosted entry and service definitions are exact committed inputs; do not deploy an arbitrary dirty checkout.

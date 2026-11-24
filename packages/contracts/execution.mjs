@@ -1,6 +1,12 @@
 import {createHash} from 'node:crypto';
 export const EXECUTION_PROTOCOL=1;
 export const EXECUTION_TYPES=Object.freeze(['document-extract','document-metadata','pdf-structure','pdf-split','pdf-inspect','web-search','chat','annotation','companion','introduction','reading-guide','notebook','person','translation','gift-quote','speech','book-speech','dialogue','listening-guide','cover','ocr-submit','ocr-recover','ocr-status','ocr-result']);
+const bookSpeechRejectionStatuses=Object.freeze({
+ configuration_changed:409,unsupported_audio_language:409,invalid_audio_request:400,
+ provider_not_configured:503,invalid_credentials:503,provider_meter_unavailable:503,
+ insufficient_credits:402,rate_limited:429,provider_error:502
+});
+export const bookSpeechRejectionStatus=code=>Object.hasOwn(bookSpeechRejectionStatuses,code)?bookSpeechRejectionStatuses[code]:null;
 export const executionError=(code,status=409)=>Object.assign(Error(code),{code,status});
 export function exactObject(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!keys.includes(key)))throw executionError('invalid_execution_message',400);return value;}
 export function identifier(value){if(typeof value!=='string'||!value||value.length>512||/[\u0000-\u001f]/u.test(value))throw executionError('invalid_execution_identifier',400);return value;}

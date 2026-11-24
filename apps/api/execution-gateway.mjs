@@ -7,7 +7,7 @@ import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {attachExecutionCandidate} from '../../packages/domain/execution-delivery.mjs';
 import {createExecutionQueue} from '../../packages/domain/execution-queue.mjs';
-import {EXECUTION_PROTOCOL,executionError as fail,exactObject,encodeData,decodeData,digest,validToolArguments} from '../../packages/contracts/execution.mjs';
+import {EXECUTION_PROTOCOL,executionError as fail,exactObject,encodeData,decodeData,digest,validToolArguments,bookSpeechRejectionStatus} from '../../packages/contracts/execution.mjs';
 import {providerMeterContext,withProviderMeter,recordProviderCall} from '../../server/provider-metering.mjs';
 export async function createExecutionGateway({store,socketPath,token,appendDispatch,pollMs=100,leaseMs=30000}={}){
  if(!token||!socketPath)throw Error('Execution gateway identity and socket required');
@@ -57,7 +57,11 @@ export async function createExecutionGateway({store,socketPath,token,appendDispa
       // a lost API response. This is local merging, never model regeneration.
       if(tools?.definitions?.some(d=>d.name==='reader_cite'))for(const ref of result.sourceRefs||[])await tools.execute('reader_cite',{bookId:ref.bookId||scope.bookId,passageId:ref.passageId,quote:ref.quote,layer:ref.layer});
       return attachExecutionCandidate(result,{jobId:row.id,receiptId:row.commitReceiptId,ownerId:authority.ownerId,resultDigest:digest(row.result),validate:async()=>{if(signal?.aborted||!await authority.authorize(scope))throw fail('authority_revoked',403);const current=await queue.view(row.id,authority.ownerId);if(!['candidate_ready','succeeded'].includes(current.status)||current.commitReceiptId!==row.commitReceiptId)throw fail('candidate_revoked');}});
-     }if(['failed','cancelled','needs_reconciliation'].includes(row.status))throw fail(row.status==='needs_reconciliation'?'provider_outcome_unknown':row.error||row.status,503);await delay(pollMs);}throw fail('api_draining',503);}finally{signal?.removeEventListener('abort',cancel);bindings.delete(queued.id);}
+     }if(['failed','cancelled','needs_reconciliation'].includes(row.status)){
+      const rejected=type==='book-speech'&&row.status==='failed'&&bookSpeechRejectionStatus(row.error);
+      if(rejected)throw Object.assign(fail(row.error,rejected),{submissionState:'rejected'});
+      throw fail(row.status==='needs_reconciliation'?'provider_outcome_unknown':row.error||row.status,503);
+     }await delay(pollMs);}throw fail('api_draining',503);}finally{signal?.removeEventListener('abort',cancel);bindings.delete(queued.id);}
  };
  return {queue,generator,control,server,async close(){closed=true;await new Promise(resolve=>server.close(resolve));await unlink(socketPath).catch(error=>{if(error.code!=='ENOENT')throw error;});}};
 }
