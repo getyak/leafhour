@@ -232,9 +232,9 @@ struct NativeShareCardPage {
 
     /// Only existing content links are encoded; unknown parameters (including account tokens) are rejected.
     /// https://developer.apple.com/documentation/coreimage/cifilter-swift.class/qrcodegenerator()
-    private static func shareQRCode(_ url: URL?, excerpt: Bool) throws -> UIImage? {
+    static func shareQRCode(_ url: URL?, excerpt: Bool, origin: URL = URL(string: "https://leafhour.com")!) throws -> UIImage? {
         guard let url, url.scheme == "https", url.user == nil, url.password == nil, url.fragment == nil,
-              let link = try? NativeBookLink(url) else { return nil }
+              let link = try? NativeBookLink(url, origin: origin) else { return nil }
         if excerpt {
             guard case .read(_, let passage, _) = link, passage != nil else { return nil }
         }
@@ -287,9 +287,15 @@ struct NativeActivityItems: Identifiable {
         let label = quote.map { NativeShareContent.attribution(quote: $0, cached: cached) } ?? L("书籍信息")
         return NativeShareContent(title: session.book.title, author: session.book.author, text: quote?.text ?? "", attribution: quote == nil ? L("书籍信息") : label, location: chapter?.title ?? "", url: nil)
     }
+    private var cover: BookCoverResource? {
+        guard quote == nil, let cloud, let book = session.book.cloud else { return nil }
+        let path = "/api/library/books/" + CloudJSON.component(book.bookID) + "/cover?v=" + CloudJSON.component(book.contentVersion)
+        return BookCoverResource(key: book.ownerID + ":" + path, book: nil, path: path,
+                                 ownerID: book.ownerID, cloud: cloud, library: nil)
+    }
     var body: some View {
         let _ = interfaceLocale
-        NativeBookSharePanel(initial: content, cloud: cloud, cloudBookID: session.book.cloud?.bookID, passageID: quote?.anchor.passageID, contentVersion: session.book.cloud?.contentVersion, chapterID: quote?.anchor.chapterID, allowsGift: quote == nil, embedded: true, closingBlocked: session.saving || session.saveError != nil)
+        NativeBookSharePanel(initial: content, cloud: cloud, cloudBookID: session.book.cloud?.bookID, passageID: quote?.anchor.passageID, contentVersion: session.book.cloud?.contentVersion, chapterID: quote?.anchor.chapterID, allowsGift: quote == nil, giftCover: cover, embedded: true, closingBlocked: session.saving || session.saveError != nil)
     }
 }
 
@@ -302,6 +308,7 @@ struct NativeActivityItems: Identifiable {
     var contentVersion: String? = nil
     var chapterID: String? = nil
     var allowsGift = true
+    var giftCover: BookCoverResource? = nil
     var files: [URL] = []
     var fileNotice: String? = nil
     var retryFiles: (() -> Void)? = nil
@@ -318,13 +325,23 @@ struct NativeActivityItems: Identifiable {
     @State private var renderedKey: String?
     @State private var renderFailure: String?
     @State private var choseInitialTheme = false
-    @State private var activity: NativeActivityItems?
+    private enum ShareSheet: Identifiable {
+        case gift(bookID: String, ownerID: String, session: UUID)
+        case activity(NativeActivityItems)
+
+        var id: String {
+            switch self {
+            case .gift: "gift"
+            case .activity(let selection): selection.id.uuidString
+            }
+        }
+    }
+
+    @State private var shareSheet: ShareSheet?
     @State private var status: String?
     @State private var rendering = false
-    @State private var creating = false
-    @State private var includeTranslations = false
-    @State private var sharingRights = false
-    @State private var gift: BookGift?
+    @State private var giftSession: UUID?
+    @State private var giftDraft = BookGiftDraft()
     @State private var ownerID: String?
     @State private var scopeReady = false
     @State private var includeCitation = false
@@ -339,7 +356,7 @@ struct NativeActivityItems: Identifiable {
     private var canExportImage: Bool { !rendering && renderedKey == renderKey && !pages.isEmpty && (cloud == nil || scopeReady) }
     private var effectiveOptions: NativeShareCardOptions {
         var result = options
-        result.includeQRCode = options.includeQRCode && (publicVerified || initial.text.isEmpty && gift != nil)
+        result.includeQRCode = options.includeQRCode && publicVerified
         return result
     }
     @ViewBuilder var body: some View {
@@ -350,6 +367,24 @@ struct NativeActivityItems: Identifiable {
     private var shareContent: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    if allowsGift, let cloudBookID, let cloud {
+                        Button {
+                            Task {
+                                guard let ownerID, let session = try? await cloud.bookGiftSession(ownerID: ownerID) else { return }
+                                if giftSession != session { giftDraft = BookGiftDraft() }
+                                giftSession = session
+                                shareSheet = .gift(bookID: cloudBookID, ownerID: ownerID, session: session)
+                            }
+                        } label: {
+                            GiftLetterPaper {
+                                Label(L("送出这本书"), systemImage: "envelope")
+                                    .font(.headline).foregroundStyle(Color.accentColor)
+                                Text(L("写下赠言，送出一封可以收进书房的信。"))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain).disabled(ownerID == nil)
+                            .accessibilityIdentifier("book-share-open-gift")
+                    }
                     if rendering { ProgressView(L("正在排版…")).frame(maxWidth: .infinity, minHeight: 180) }
                     else if let image = pages.first?.image {
                         Image(uiImage: image).resizable().scaledToFit()
@@ -388,8 +423,8 @@ struct NativeActivityItems: Identifiable {
                                 ForEach(NativeShareTypeface.allCases) { Text($0.title(script: NativeShareTextScript.dominant(in: current.text.isEmpty ? current.title : current.text))).tag($0) }
                             }
                             Toggle(L("Leafhour 标记"), isOn: $options.includeBrand)
-                            if publicVerified || gift != nil {
-                                Toggle(publicVerified ? L("原文二维码") : L("赠书二维码"), isOn: $options.includeQRCode)
+                            if publicVerified {
+                                Toggle(L("原文二维码"), isOn: $options.includeQRCode)
                             }
                         }.font(.subheadline).padding(.top, 12)
                     }
@@ -416,9 +451,7 @@ struct NativeActivityItems: Identifiable {
                         }
                     }
                     Text(L("卡片与文字只包含上方预览的内容，不包含私人笔记、草稿或阅读记录。系统会显示此设备可用的分享 App。")).font(.footnote).foregroundStyle(.secondary)
-                    if allowsGift, cloudBookID != nil, cloud != nil {
-                        giftControls
-                    } else if allowsGift, cloudBookID == nil {
+                    if allowsGift, cloudBookID == nil {
                         Text(L("此书只在这台设备上，还没有可供他人导入的链接。可分享书籍信息，或在书籍详情中导出文件。")).font(.footnote).foregroundStyle(.secondary)
                     }
                     if !files.isEmpty {
@@ -450,11 +483,11 @@ struct NativeActivityItems: Identifiable {
                         Button(L("完成")) {
                             if embedded { readerContinueReading?() }
                             else { dismiss() }
-                        }.disabled(creating || embedded && readerContinueReading == nil)
+                        }.disabled(embedded && readerContinueReading == nil)
                             .accessibilityIdentifier("book-share-complete")
                     }
                 }
-                .interactiveDismissDisabled(creating || closingBlocked)
+                .interactiveDismissDisabled(closingBlocked)
                 .task(id: renderKey) {
                     do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
                     guard !Task.isCancelled, renderedKey != renderKey else { return }; render()
@@ -467,33 +500,20 @@ struct NativeActivityItems: Identifiable {
                     }
                     await loadPublicLink()
                 }
-                .sheet(item: $activity) { selection in
-                    NativeActivitySheet(selection: selection) { completed, error in
-                        status = error == nil ? (completed ? L("已交给所选 App。") : nil) : L("分享暂未完成，可重试或分享完整文字。")
+                .sheet(item: $shareSheet) { sheet in
+                    switch sheet {
+                    case .gift(let bookID, let ownerID, let session):
+                        if let cloud {
+                            BookGiftComposer(title: initial.title, author: initial.author, bookID: bookID,
+                                             contentVersion: contentVersion, ownerID: ownerID, session: session,
+                                             cloud: cloud, draft: $giftDraft, cover: giftCover)
+                        }
+                    case .activity(let selection):
+                        NativeActivitySheet(selection: selection) { completed, error in
+                            status = error == nil ? (completed ? L("已交给所选 App。") : nil) : L("分享暂未完成，可重试或分享完整文字。")
+                        }
                     }
                 }
-    }
-    @ViewBuilder private var giftControls: some View {
-        if let gift {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(L("赠书二维码已创建")).font(.headline)
-                Text(L("获得链接的人可以查看和导入这份书籍副本。已导入的副本不受链接收回影响。")).font(.footnote).foregroundStyle(.secondary)
-                Button(L("收回赠书链接"), role: .destructive) { Task { await revoke(gift) } }.disabled(creating)
-            }
-        } else {
-            DisclosureGroup(L("创建可导入的赠书链接")) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(L("分享范围：整本书已提取的原文，以及可分享的编辑注解与术语。原始文件、私人笔记、草稿、对话和阅读记录不包含在内。链接可被转发，获得链接的人可以下载和导入这份副本。")).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    Toggle(L("包含已有译文"), isOn: $includeTranslations)
-                    Text(L("不会生成新译文；既有译文保留原来的版本与草稿状态。")).font(.footnote).foregroundStyle(.secondary)
-                    Toggle(L("我可以分享这份书籍内容"), isOn: $sharingRights)
-                    Button { Task { await createGift() } } label: {
-                        HStack { Text(creating ? L("正在创建赠书链接…") : L("按此范围创建链接")); if creating { ProgressView() } }
-                    }.buttonStyle(.bordered).disabled(creating || !sharingRights || ownerID == nil).accessibilityIdentifier("book-share-create-gift")
-                    if ownerID == nil { Text(L("连接自己的书房后可创建链接。")).font(.footnote).foregroundStyle(.secondary) }
-                }.padding(.top, 12).disabled(creating)
-            }
-        }
     }
     private func render() {
         rendering = true
@@ -528,7 +548,7 @@ struct NativeActivityItems: Identifiable {
     }
     private func presentShare(images: Bool) async {
         guard await validateShareScope(), !images || canExportImage else { return }
-        activity = NativeActivityItems(values: images ? imageItems : textItems)
+        shareSheet = .activity(NativeActivityItems(values: images ? imageItems : textItems))
     }
     private func loadPublicLink() async {
         guard let cloud else { scopeReady = true; return }
@@ -548,26 +568,9 @@ struct NativeActivityItems: Identifiable {
         do {
             let remote = try await cloud.readableBook(bookID: id, ownerID: owner)
             guard !Task.isCancelled, await cloud.activeAccount()?.id == owner else { return }
-            if gift == nil, let url = remote.publicReadingURL(origin: cloud.baseURL, passageID: passageID) {
+            if let url = remote.publicReadingURL(origin: cloud.baseURL, passageID: passageID) {
                 var next = initial; next.url = url; content = next; render()
             }
         } catch { /* Offline cards and complete text remain available. */ }
-    }
-    private func createGift() async {
-        guard !creating, sharingRights, let cloud, let id = cloudBookID, let owner = ownerID, await cloud.activeAccount()?.id == owner else { return }
-        creating = true; status = nil
-        defer { creating = false }
-        do {
-            let created = try await cloud.createBookGift(bookID: id, ownerID: owner, includeTranslations: includeTranslations)
-            guard await cloud.activeAccount()?.id == owner else { return }
-            gift = created; var next = current; next.url = created.url(origin: cloud.baseURL); content = next; options.includeQRCode = true
-            status = L("赠书二维码已放入卡片，可预览并分享长图。"); render()
-        } catch { status = error.localizedDescription }
-    }
-    private func revoke(_ published: BookGift) async {
-        guard let cloud, let owner = ownerID, !creating else { return }
-        creating = true; defer { creating = false }
-        do { try await cloud.revokeBookGift(token: published.token, ownerID: owner); gift = nil; var next = current; next.url = nil; content = next; status = L("赠书链接已收回。"); render() }
-        catch { status = error.localizedDescription }
     }
 }

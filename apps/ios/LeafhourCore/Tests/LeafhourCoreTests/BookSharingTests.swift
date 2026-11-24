@@ -105,6 +105,51 @@ final class BookSharingTests: XCTestCase {
         XCTAssertEqual(paths, ["/api/library/books/book/gifts", "/api/book-gifts/" + token + "/accept", "/api/book-gifts/" + token + "/revoke"])
     }
 
+    func testGiftComposerUsesTheWebQuoteAndHistoryContracts() async throws {
+        let cloud = client()
+        let receipt = String(repeating: "q", count: 32)
+        let quote: [String: Any] = ["receipt": receipt, "text": "The original text.", "chapterTitle": "One", "passageId": "p1", "selection": "original-excerpt"]
+        BookSharingTransport.handler = { [self] transport, request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), owner)
+            var gift = giftJSON()
+            gift["recipient"] = "Lin"
+            gift["message"] = "For a quiet evening."
+            var publicQuote = quote
+            publicQuote.removeValue(forKey: "receipt")
+            gift["quote"] = publicQuote
+            if request.url?.path.hasSuffix("/gift-quote") == true {
+                XCTAssertEqual(request.httpMethod, "POST")
+                transport.reply(["kind": "marginalia-gift-quote", "schemaVersion": 1, "bookId": "book", "contentVersion": "v1", "quote": quote])
+            } else if request.httpMethod == "POST" {
+                do {
+                    let body = try BookSharingTransport.body(request)
+                    XCTAssertEqual(body["recipient"] as? String, "Lin")
+                    XCTAssertEqual(body["message"] as? String, "For a quiet evening.")
+                    XCTAssertEqual(body["quoteReceipt"] as? String, receipt)
+                    XCTAssertNil(body["quote"])
+                    transport.reply(gift)
+                } catch { transport.fail(error) }
+            } else {
+                gift["revoked"] = false
+                transport.reply(["gifts": [gift]])
+            }
+        }
+        let prepared = try await cloud.prepareBookGiftQuote(bookID: "book", ownerID: owner, contentVersion: "v1")
+        XCTAssertEqual(prepared?.text, "The original text.")
+        let gift = try await cloud.createBookGift(bookID: "book", ownerID: owner, includeTranslations: false,
+            message: " For a quiet evening. ", recipient: " Lin ", quote: prepared)
+        XCTAssertEqual(gift.recipient, "Lin")
+        XCTAssertEqual(gift.quote?.chapterTitle, "One")
+        let history = try await cloud.sentBookGifts(bookID: "book", ownerID: owner)
+        XCTAssertEqual(history.map(\.token), [gift.token])
+    }
+
+    func testGiftDraftMatchesTheWebUTF16Limits() {
+        XCTAssertTrue(BookGift.validDraft(recipient: String(repeating: "🍃", count: 40), message: "First line\nSecond line"))
+        XCTAssertFalse(BookGift.validDraft(recipient: String(repeating: "🍃", count: 41), message: ""))
+        XCTAssertFalse(BookGift.validDraft(recipient: "", message: String(repeating: "a", count: 501)))
+    }
+
     func testAnArchivedBookIsAuthorizedByItsManifestWithoutRestoringOrListingTheShelf() async throws {
         let cloud = client()
         BookSharingTransport.handler = { transport, request in

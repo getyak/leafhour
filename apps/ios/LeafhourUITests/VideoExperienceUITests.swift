@@ -2987,7 +2987,7 @@ final class VideoExperienceUITests: XCTestCase {
         let image = app.buttons["book-share-image"]
         scrollTo(image, in: app.scrollViews.firstMatch, direction: .up); require(image)
         XCTAssertTrue(app.navigationBars["分享摘录"].exists)
-        XCTAssertFalse(app.buttons["book-share-create-gift"].exists, "Sharing a quote cannot silently publish the whole private book")
+        XCTAssertFalse(app.buttons["book-share-open-gift"].exists, "Sharing a quote cannot silently publish the whole private book")
         capture("GET352-selected-text-card-preview")
         let visibleBars = app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable && !$0.frame.isEmpty }
         let navigationEvidence = app.navigationBars.allElementsBoundByIndex.map { "\($0.identifier) | \($0.label) | \($0.frame) | hittable=\($0.isHittable)" }.joined(separator: "\n")
@@ -3019,6 +3019,11 @@ final class VideoExperienceUITests: XCTestCase {
     func test104GiftLinkOpensTheAppForExplicitPreviewThenDownloadsTheReadingCopy() {
         launch(["--get352-gift"])
         app.open(URL(string: "leafhour://gift/" + String(repeating: "a", count: 43))!)
+        let openLetter = app.buttons["shared-book-open-letter"]
+        require(openLetter, timeout: 15)
+        XCTAssertFalse(app.buttons["shared-book-import-confirm"].exists)
+        capture("GET599-native-gift-envelope")
+        openLetter.tap()
         let confirm = app.buttons["shared-book-import-confirm"]
         require(confirm, timeout: 15)
         require(app.staticTexts["GET352 合成赠书"])
@@ -3031,6 +3036,41 @@ final class VideoExperienceUITests: XCTestCase {
         capture("GET352-gift-imported-readable-copy")
         coldRelaunch(); resumeReaderIfOffered(); require(reader, timeout: 20)
         capture("GET352-gift-copy-cold-resume")
+    }
+
+    func testGiftComposerWritesPreviewsSealsAndShowsSentHistory() {
+        launch(["--get599-gift-composer"])
+        searchShelf(cloudTitle)
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", cloudTitle)).firstMatch
+        require(book)
+        book.press(forDuration: 1)
+        app.buttons["选择多本"].tap()
+        app.buttons["分享"].tap()
+        let openGift = app.buttons["book-share-open-gift"]
+        require(openGift)
+        openGift.tap()
+
+        let recipient = app.textFields["gift-recipient"]
+        require(recipient)
+        recipient.tap()
+        recipient.typeText("Lin\n")
+        let preview = app.buttons["gift-primary-action"]
+        require(preview)
+        capture("GET599-write-gift")
+        preview.tap()
+        require(app.staticTexts["致 Lin"])
+        capture("GET599-preview-gift")
+        XCTAssertFalse(preview.isEnabled)
+        let rights = app.switches["gift-rights"]
+        if !rights.isHittable { app.swipeUp() }
+        require(rights)
+        rights.tap()
+        preview.tap()
+        require(app.buttons["gift-copy-link"], timeout: 15)
+        capture("GET599-sealed-gift")
+        app.buttons["gift-history"].tap()
+        require(app.staticTexts["Lin"])
+        capture("GET599-sent-gifts")
     }
 
     func test105AReadingLinkKeepsItsPreviewWhenLeavingAnAlreadyOpenBook() {
