@@ -149,6 +149,11 @@ enum VideoAcceptanceFixture {
                                 anchor: ReadingAnchor(chapterID: "c1", passageID: "c1-p1"), name: "开篇的书签")]
                         }
                         try await library.saveState(bilingualState, bookID: bilingual.id)
+                        if bundleIdentifier == "org.leafhour.reader.voice.testing", arguments.contains("--get628-voice-recovery"),
+                           let identity = bilingual.cloud {
+                            let sent = try await ReaderVoiceAcceptanceFixture.seedRecovery(in: library, identity: identity, source: sources.appendingPathComponent("synthetic-recovery.caf"))
+                            try GET317Transport.seedVoiceReply(sent, bookID: identity.bookID)
+                        }
                         try Data("Synthetic acceptance seeded through OfflineLibrary v1".utf8).write(to: marker, options: .atomic)
                     }
                     await model.reload()
@@ -639,6 +644,15 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             return row
         }
         return ["bookId": bookID, "contentVersion": "get317-v1", "chapterId": id, "sections": [["id": "\(id)-section", "chapterId": id, "paragraphs": paragraphs]]]
+    }
+    static func seedVoiceReply(_ voice: ChatVoiceReceipt, bookID: String) throws {
+        let encodedVoice = try JSONSerialization.jsonObject(with: JSONEncoder().encode(voice))
+        let turn: [String: Any] = ["id": voice.id, "text": "这里为什么用了 send in？", "status": "completed",
+                                   "answer": ["summary": "这里指派人进去。读下一段时，可以再留意人物的位置。"], "voice": encodedVoice]
+        lock.lock(); defer { lock.unlock() }
+        var records = record(bookID)
+        records["syntheticTurns"] = [turn]
+        persist(records, bookID: bookID)
     }
     private static func stateURL(_ bookID: String) -> URL { root!.appendingPathComponent("network-" + bookID + ".json") }
     private static func journalMonth(_ request: URLRequest) -> [String: Any] {

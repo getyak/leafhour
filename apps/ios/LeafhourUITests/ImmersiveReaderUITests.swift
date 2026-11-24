@@ -938,6 +938,30 @@ final class ImmersiveReaderUITests: XCTestCase {
         origin.press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 0, dy: -distance)),
                      withVelocity: .slow, thenHoldForDuration: 0.1)
     }
+    func testMarginNotesKeepUnsentVoicePlayersCollapsedUntilRequested() {
+        open(extra: ["--get628-voice-recovery"], title: "GET317 合成验收 · 双译")
+        wake()
+        let ai = app.buttons["reader-ai"]; require(ai); ai.tap()
+        require(app.navigationBars["旁注"])
+        let recovery = app.buttons["chat-unsent-voice"]
+        require(recovery, timeout: 5)
+        XCTAssertTrue(recovery.label.contains("3"))
+        XCTAssertGreaterThanOrEqual(recovery.frame.height, 44)
+        let recordings = app.buttons.matching(NSPredicate(format: "label == %@", "播放语音"))
+        XCTAssertEqual(recordings.count, 1, "Only the sent voice has a player in the collapsed conversation")
+        capture("GET628-voice-collapsed")
+
+        recovery.tap()
+        XCTAssertEqual(recordings.count, 4, "All three retained originals are available after user expansion")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label == %@", "未识别到内容，未发送")).firstMatch.exists)
+        capture("GET628-voice-expanded")
+
+        let history = app.scrollViews["reader-conversation-history"]
+        if !recovery.isHittable { history.swipeDown() }
+        XCTAssertTrue(recovery.isHittable)
+        recovery.tap()
+        XCTAssertEqual(recordings.count, 1)
+    }
     func testPullVoiceContinuesAfterReleaseAndExplicitSendCreatesOneMessage() {
         open(extra: ["--reader-voice-ui"], title: "GET317 合成验收 · 双译")
         configureUnifiedReader(translated: false, vertical: false)
