@@ -310,6 +310,7 @@ struct ReaderScreen: View {
         } else {
             TextReadingView(session: session, pageInsets: pageInsets, selectionDismissalID: selectionDismissalID, onNote: { showNote($0) }, onSource: { present(.source($0)) }, onExplain: { showCompanion($0) }, onWake: wake, onReadingScroll: readingDidScroll,
                 onTranslate: { viewedTranslations.insert($0.anchor.passageID); present(.passageTranslation($0)) },
+                onTranslatePage: { present(.pageTranslation) },
                 onShare: { present(.share($0)) },
                 onSelectionChange: { quote, active in session.selection = quote; hasNativeTextSelection = active; if active { session.protectOpeningPosition(); speech.userNavigated() } },
                 onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,

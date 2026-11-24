@@ -177,7 +177,7 @@ import LeafhourCore
         XCTAssertTrue(session.message?.contains("待核对") == true)
     }
 
-    func testMissingMarkdownTranslationKeepsParagraphStatusesOutsideSourceQuoteMapping() async throws {
+    func testMissingMarkdownTranslationKeepsOneStatusOutsideSourceQuoteMapping() async throws {
         // Keep this behavior regression's Chinese UI oracle independent of the host locale.
         let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
         defer {
@@ -194,13 +194,12 @@ import LeafhourCore
         text.isSelectable = true; text.isEditable = false
         coordinator.view = text; host(text); coordinator.updateContent(text); await settle()
         defer { coordinator.invalidate() }
-        let rendered = try XCTUnwrap(text.text), status = "译文未准备　重试\n"
-        XCTAssertEqual(rendered.components(separatedBy: status).count - 1, 2, "Each untranslated body paragraph keeps its own missing-translation status")
+        let rendered = try XCTUnwrap(text.text), status = "译文未准备 · 当前页翻译\n"
+        XCTAssertEqual(rendered.components(separatedBy: status).count - 1, 1)
+        let statusRange = NSRange(try XCTUnwrap(rendered.range(of: status)), in: rendered)
+        XCTAssertNil(coordinator.selectedQuote(in: text, range: statusRange), "Status must not become an author-source quote")
         for source in ["A **bold** source 😀 remains selectable.", "Another source paragraph."] {
-            let combined = NSRange(try XCTUnwrap(rendered.range(of: status + source)), in: rendered)
-            let statusRange = NSRange(location: combined.location, length: status.utf16.count)
-            XCTAssertNil(coordinator.selectedQuote(in: text, range: statusRange), "A real paragraph status must not become an author-source quote")
-            let sourceRange = NSRange(location: NSMaxRange(statusRange), length: source.utf16.count)
+            let sourceRange = NSRange(try XCTUnwrap(rendered.range(of: source)), in: rendered)
             let sourceQuote = try XCTUnwrap(coordinator.selectedQuote(in: text, range: sourceRange))
             let passage = try XCTUnwrap(session.chapter.passages.first { $0.text.hasPrefix(source) })
             XCTAssertEqual(sourceQuote.text, source); XCTAssertEqual(sourceQuote.sourceText, source)
