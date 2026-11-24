@@ -122,3 +122,19 @@ test('an uncertain metered attempt never sends a replacement before ledger recon
  assert.equal(attempts,2);
  assert.deepEqual(f.calls,['p1']);
 });
+
+test('a translated reading view explains when its current chapter still shows the original',async()=>{
+ const {translationViewNotice}=await import('../app/reader-continuous-translation.mjs');
+ const source={chapters:[{id:'one'},{id:'two'}],sections:[
+  {chapterId:'one',paragraphs:[{original:'Trăm năm.',translationsByLanguage:{en:{literal:{text:'One hundred years.'}}}}]},
+  {chapterId:'two',paragraphs:[{original:'Taiwan.',translations:{interpretive:{text:'台湾。'}}}]},
+ ]};
+ const view={book:source,chapterId:'one',mode:'zh',variant:'interpretive',targetLanguage:'zh'};
+ assert.equal(translationViewNotice(view),'showingOriginal');
+ assert.equal(translationViewNotice({...view,mode:'parallel',job:{state:'running',chapterId:'one',targetLanguage:'zh'}}),'awaitingTranslation');
+ assert.equal(translationViewNotice({...view,job:{state:'running',chapterId:'two',targetLanguage:'zh'}}),'showingOriginal');
+ assert.equal(translationViewNotice({...view,job:{state:'running',chapterId:'one',targetLanguage:'en'}}),'showingOriginal');
+ assert.equal(translationViewNotice({...view,variant:'literal',targetLanguage:'en'}),null);
+ assert.equal(translationViewNotice({...view,chapterId:'two'}),null);
+ assert.equal(translationViewNotice({...view,mode:'en'}),null);
+});

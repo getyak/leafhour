@@ -2610,4 +2610,6 @@ export default Object.freeze({
   "translation.run.view": "Translation",
   "translation.run.style": "Translation style",
   "translation.run.login": "Sign in to translate",
+  "translation.run.showingOriginal": "No translation for this view is saved in this chapter. You’re seeing the original.",
+  "translation.run.awaitingTranslation": "Translation is running. The original stays visible until this chapter’s translation is ready.",
 });
