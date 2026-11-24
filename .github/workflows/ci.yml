@@ -282,8 +282,17 @@ jobs:
           xcrun simctl bootstatus "$SIMULATOR_ID" -b
           xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme LeafhourShareCards -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -resultBundlePath "$RUNNER_TEMP/leafhour-share.xcresult" -jobs 2 ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:LeafhourShareCardTests/BookShareCardTests test 2>&1 | tee "$RUNNER_TEMP/leafhour-share.log"
           xcodebuild -project apps/ios/Leafhour.xcodeproj -scheme Leafhour -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/leafhour-ios" -resultBundlePath "$RUNNER_TEMP/leafhour-narration.xcresult" -jobs 2 ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:LeafhourAppTests/NaturalSpeechContinuityTests -only-testing:LeafhourAppTests/NaturalSpeechWindowTests -only-testing:LeafhourAppTests/NaturalSpeechPreparationTests -only-testing:LeafhourAppTests/ReaderPaginationTests/testChapterTailKeepsItsSourceLineWhenReaderControlsChangeHeight -only-testing:LeafhourAppTests/ReaderPaginationTests/testSavedPagedScalarAnchorRemainsVisibleAcrossFontWidthAndModeReflow test 2>&1 | tee "$RUNNER_TEMP/leafhour-narration.log"
+      - name: Verify evidence for the managed native runner to preserve
+        if: runner.environment == 'self-hosted'
+        run: |
+          for check in core ios share narration; do
+            test -s "$RUNNER_TEMP/leafhour-$check.log"
+          done
+          for check in share narration; do
+            test -s "$RUNNER_TEMP/leafhour-$check.xcresult/Info.plist"
+          done
       - name: Preserve native validation evidence
-        if: always()
+        if: always() && runner.environment != 'self-hosted'
         uses: actions/upload-artifact@v4
         with:
           name: native-ios-evidence
@@ -347,9 +356,16 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
       (vars.GETYAK_LINUX_CI == 'enabled' || (vars.GETYAK_LINUX_CI != '' && vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha)))) &&
       format('getyak-linux-{0}-{1}-gate', github.run_id, github.run_attempt) || 'ubuntu-latest' }}
-    timeout-minutes: 2
+    timeout-minutes: ${{ fromJSON(vars.GETYAK_LINUX_CI != '' && (vars.GETYAK_LINUX_CI == 'enabled' || vars.GETYAK_LINUX_CI == github.event.pull_request.head.sha) && '10' || '2') }}
     steps:
       - uses: actions/checkout@v4
+        if: runner.environment != 'self-hosted'
+      - uses: actions/checkout@v4
+        if: runner.environment == 'self-hosted'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/ci-resource-gate.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22
