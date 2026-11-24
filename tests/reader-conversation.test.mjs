@@ -300,6 +300,12 @@ test('reader conversation preserves a terminal billing receipt instead of treati
  f.instance.dispose();
 });
 
+function openGuide(f){
+ const guide=f.all(f.dialog).find(node=>node.className.split(' ').includes('reader-chat-guide'));
+ assert.ok(guide,'the chat menu contains a reading guide disclosure');
+ guide.open=true;guide.dispatchEvent(new Event('toggle'));
+}
+
 test('real guide appears in the existing companion without touching draft, selection or reading anchor',async t=>{
  const {mountReaderGuide}=await import('../app/reader-reading-guide.mjs');
  const f=realFixture(t),actions=[];let selected=true;
@@ -311,8 +317,9 @@ test('real guide appears in the existing companion without touching draft, selec
   if(url==='/api/library/reading-guide'){actions.push(JSON.parse(options.body).action);return Response.json({state:'ready',guide});}
   return Response.json({bookId:book.bookId,available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:'p1',original:'Source.'},turns:[]});
  }});f.onCleanup(()=>chat.dispose());
- await flush();assert.equal(f.dialog.open,false);assert.equal(selected,true);assert.deepEqual(actions,['view']);
+ await flush();assert.equal(f.dialog.open,false);assert.equal(selected,true);assert.deepEqual(actions,[]);
  chat.open();await flush();const input=f.doc.getElementById('library-chat-input');input.value='Keep this draft';input.dispatchEvent(new Event('input'));
+ assert.deepEqual(actions,[]);openGuide(f);await new Promise(setImmediate);assert.deepEqual(actions,['view']);
  const host=f.all(f.dialog).find(n=>n.className==='reader-reading-guide');assert.ok(host);assert.equal(host.hidden,false);assert.ok(f.all(host).some(n=>n.textContent===guide.opening));
  assert.equal(input.value,'Keep this draft');assert.deepEqual(reader.getAnchor(),{passageId:'p1'});assert.equal(f.all(f.doc.body).filter(n=>n.tagName==='DIALOG').length,1);
 });
@@ -328,31 +335,25 @@ test('guide consent refusal remains in the companion while settings and the read
   if(url==='/api/library/reading-guide'){const action=JSON.parse(options.body).action;actions.push({action,promptConsent:options.promptConsent});if(action==='view')return Response.json({state:'missing'});if(!granted)return Response.json({code:'ai_consent_required',scope:'readingAI',revision:'2026-11-10'},{status:428});return Response.json({state:'missing'});}
   return Response.json({bookId:book.bookId,available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:'p1',original:'Source.'},turns:[]});
  }});f.onCleanup(()=>chat.dispose());await new Promise(setImmediate);
- assert.deepEqual(actions,[{action:'view',promptConsent:false},{action:'ensure',promptConsent:false}]);
+ assert.deepEqual(actions,[]);
  assert.equal(f.doc.activeElement,setting);assert.equal(settings.open,true);assert.equal(f.dialog.open,false);assert.deepEqual(reader.getAnchor(),{passageId:'p1'});
- settings.close();chat.open();await new Promise(setImmediate);const input=f.doc.getElementById('library-chat-input');input.value='Keep this reading question';input.dispatchEvent(new Event('input'));input.focus();
+ settings.close();chat.open();openGuide(f);await new Promise(setImmediate);const input=f.doc.getElementById('library-chat-input');input.value='Keep this reading question';input.dispatchEvent(new Event('input'));input.focus();
  const host=f.all(f.dialog).find(node=>node.className==='reader-reading-guide'),message=f.all(host).find(node=>node.getAttribute('role')==='status'),action=f.all(host).find(node=>node.tagName==='BUTTON');
  assert.match(message.textContent,/AI|授权|允许/);assert.equal(action.textContent,'允许 AI 并准备前导');assert.equal(input.value,'Keep this reading question');assert.equal(f.doc.activeElement,input);
  granted=true;action.click();await new Promise(setImmediate);assert.equal(actions.at(-1).promptConsent,true,'only the explicit preparation action may request consent');assert.equal(input.value,'Keep this reading question');assert.equal(f.doc.activeElement,input);
 });
 
-test('wide signed-in readers expand once without requesting focus; collapsed and narrow readers stay quiet',t=>{
+test('the reader opens quietly even when an old desktop expansion preference exists',t=>{
  const previous=globalThis.localStorage;t.after(()=>{globalThis.localStorage=previous;});
- for(const [width,preference,signedIn,expected]of [[1440,null,true,1],[1440,'false',true,0],[1440,'true',true,1],[390,null,true,0],[1440,null,false,0]]){
-  globalThis.localStorage={getItem:()=>preference,setItem(){}};
-  const opened=[];
-  const f=mount({window:{innerWidth:width},session:{user:signedIn?{id:'reader-one'}:null},mountChat:()=>({update(){},open:value=>opened.push(value)})});
-  f.events.dispatchEvent(new Event('reader:ready'));assert.equal(opened.length,expected);
-  if(expected)assert.deepEqual(opened[0],{bookId:'book-one',focus:false});f.instance.dispose();
+ for(const [width,preference] of [[1440,null],[1440,'true'],[390,'true']]){
+  const writes=[],opened=[];
+  globalThis.localStorage={getItem:()=>preference,setItem:(...values)=>writes.push(values)};
+  let hooks;
+  const f=mount({window:{innerWidth:width},mountChat:options=>{hooks=options;return {update(){},open:value=>opened.push(value)};}});
+  f.events.dispatchEvent(new Event('reader:ready'));assert.deepEqual(opened,[]);
+  hooks.onViewChange(true);hooks.onViewChange(false);assert.deepEqual(writes,[]);
+  f.instance.dispose();
  }
-});
-
-test('explicit desktop collapse is remembered, while disposal does not change that choice',t=>{
- const previous=globalThis.localStorage;t.after(()=>{globalThis.localStorage=previous;});
- const writes=[];globalThis.localStorage={getItem:()=>null,setItem:(...values)=>writes.push(values)};
- let hooks;const f=mount({window:{innerWidth:1440},mountChat:value=>{hooks=value;return {update(){},open(){}};}});
- assert.deepEqual(writes,[]);hooks.onViewChange(false);assert.deepEqual(writes,[['leafhour:reader-chat-expanded:1','false']]);
- f.instance.dispose();hooks.onViewChange(false);assert.equal(writes.length,1);
 });
 
 test('global reading suspends the real conversation view without changing its draft or saved expansion choice',t=>{

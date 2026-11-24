@@ -159,8 +159,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   function emptyState(headingId,bodyId){const empty=node('section','library-chat-empty');empty.append(node('span','library-chat-empty-rule'),ui('h3','',headingId));if(bodyId)empty.append(ui('p','',bodyId));return empty;}
   const turnNodes=new Map(),latestTurns=new WeakMap();
   const paintFor=(row,fn)=>{let paints=rowPaints.get(row);if(!paints)rowPaints.set(row,paints=[]);paints.push(fn);fn();};
-  let leadingContent=null,preferLeading=false;
-  function showEmpty(element){turnNodes.clear();rowPaints.clear();messages.replaceChildren(...(leadingContent?[leadingContent]:[]),...(element?[element]:[]));}
+  function showEmpty(element){turnNodes.clear();rowPaints.clear();messages.replaceChildren(...(element?[element]:[]));}
   const renderActivity=(parent,turn,completed,ownerRow=parent)=>decorations.renderActivity({parent,turn,completed,ownerRow,node,ui,t,paintFor,createUiMessage});
   function pendingText(turn,view){
     if(turn.status==='failed'){const kind=({not_submitted:'notSubmitted',request_rejected:'rejected',generation_failed:'generation',pricing_unavailable:'pricing',save_failed:'save',result_invalid:'validation',context_changed:'context'})[turn.failureCode];return t(kind?'chat.failure.'+kind:turn.failureCode==='interrupted'?'cs.noAnswerContinue':'cs.noAnswer');}
@@ -190,13 +189,16 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       const empty=emptyState('prompt','h.sign');const login=ui('button','library-chat-send','sts');live(login,'click',()=>handoffAuth());empty.append(login);showEmpty(empty);return;
     }
     if(!selectedBook){const empty=emptyState(uploadEnabled?'portal.empty.bringFirst':'pickBook',uploadEnabled?'portal.empty.uploadHelp':'h.nb');empty.append(routeBack());showEmpty(empty);return;}
-    if(view.phase==='loading'&&!view.data){const empty=emptyState('turningTo','s.load');empty.classList.add('is-loading');showEmpty(empty);return;}
+    if(view.phase==='loading'&&!view.data){
+      if(isMarginalNote()){showEmpty();return;}
+      const empty=emptyState('turningTo','s.load');empty.classList.add('is-loading');showEmpty(empty);return;
+    }
     if(view.phase==='error'&&!view.data){showEmpty(emptyState('pageNotOpen','r.h'));return;}
     const displayTurns=[...view.turns];if(view.retry?.uncertain&&!displayTurns.some(turn=>turn.id===view.retry.payload.id))displayTurns.push({...view.retry.payload,origin:'user',status:'running',answer:null});
     if(!displayTurns.length){
+      if(isMarginalNote()){showEmpty();return;}
       const wide=confirmedScope(view)?.mode==='library',empty=emptyState(accountChat()?'chat.greeting':wide?'h.bk':'ex.fu',accountChat()?'chat.greetingBody':wide?'h.ch':null);
       if(accountChat()){const identity=node('span','library-chat-identity');identity.setAttribute('aria-hidden','true');empty.insertBefore(identity,empty.children[0]);showEmpty(empty);return;}
-      if(isMarginalNote()&&leadingContent){showEmpty();return;}
       const suggestions=node('div','library-chat-suggestions');
       for(const id of ['ex.f','ex.c',wide?'ex.r':'ex.a']){
         // A new explicit click writes the CURRENT localized suggestion text;
@@ -207,7 +209,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       }
       empty.append(suggestions);showEmpty(empty);return;
     }
-    const desired=leadingContent?[leadingContent]:[],nextNodes=new Map();let completedAnswer=null;
+    const desired=[],nextNodes=new Map();let completedAnswer=null;
     for(const turn of displayTurns){
       const key=JSON.stringify([owner,selectedBook,turn.id]),rowSignature=JSON.stringify([turn,turn.status==='running'?view.pending?.status:null,turn.status==='running'&&view.retry?.payload.id===turn.id?view.retry:null]);
       const cached=turnNodes.get(key);if(cached?.signature===rowSignature){const retry=[...cached.node.children].find(n=>n.className.split(' ').includes('library-chat-retry'));if(retry)retry.disabled=!!view.pending||!!view.retry?.uncertain;desired.push(cached.node);nextNodes.set(key,cached);continue;}
@@ -239,11 +241,11 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     if(nearBottom&&completedAnswer&&root.open){
       // Align inside the log; scrollIntoView would also move the reader page.
       messages.scrollTop+=completedAnswer.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;
-    }else messages.scrollTop=leadingContent&&preferLeading?0:nearBottom?messages.scrollHeight:scrollTop;
+    }else messages.scrollTop=nearBottom?messages.scrollHeight:scrollTop;
     updateLatest();
   }
   function updateLatest(){latestButton.hidden=!root.open||messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;}
-  for(const event of ['wheel','touchmove','keydown'])listen(messages,event,e=>{preferLeading=false;if(event!=='keydown'||['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))restComposer();});
+  for(const event of ['wheel','touchmove','keydown'])listen(messages,event,e=>{if(event!=='keydown'||['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))restComposer();});
   listen(messages,'pointerdown',event=>{if(!event.target.closest?.('button,a,summary,input,textarea,select'))restComposer();});listen(messages,'scroll',updateLatest);listen(latestButton,'click',()=>{messages.scrollTop=messages.scrollHeight;updateLatest();});
   listen(scopeIndicator,'click',()=>{menu.open=true;settings.open=true;scopeChoice.focus();});
   if(uploadAttach)listen(uploadAttach,'click',()=>{menu.open=false;});
@@ -276,8 +278,11 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     const retrying=chatRetryMatchesDraft(view);sendButton.textContent=retrying?'↻':'↑';uiAttr(sendButton,'aria-label',view.retry?.uncertain?'cont':retrying?'ta':'sd');
     if(launcher){launcher.classList.toggle('is-waiting',!!view.pending);uiAttr(launcher,'aria-label',root.open?'close':view.pending?'op':'open');}
     stopButton.hidden=!view.pending;stopButton.disabled=view.pending?.status==='stopping';
-    refreshButton.hidden=!signedIn()||!selectedBook||(!view.loadError&&!view.retry?.uncertain&&!view.pending&&!view.scopeUnconfirmed&&!!confirmedScope(view)&&view.data?.available!==false);refreshButton.disabled=!!loadInFlight||view.pending?.status==='stopping';refreshButton.setAttribute('data-ui',view.pending||view.retry?.uncertain?'a.prog':'a.rel');refreshButton.textContent=t(refreshButton.getAttribute('data-ui'));exportButton.hidden=!view.turns.length;contextHint.setAttribute('data-ui',context.open?'x.cl':'x.op');contextHint.textContent=t(contextHint.getAttribute('data-ui'));
-    const scope=confirmedScope(view);uiAttr(input,'placeholder',accountChat()?'chat.askAnything':scope?.mode==='library'?'h.bk':'h.cmp');scopeChoice.value=view.scopePending?.mode||scope?.mode||'book';scopeChoice.disabled=accountChat()||!scope||view.phase!=='ready'||!!view.scopePending||view.scopeUnconfirmed||!!view.pending||!!view.retry?.uncertain;scopeRow.hidden=accountChat();scopeIndicator.hidden=accountChat();
+    const readerLoading=isMarginalNote()&&view.phase==='loading';
+    const passiveLoad=readerLoading&&!view.loadError&&!view.pending&&!view.retry?.uncertain;
+    statusBar.classList.toggle('is-loading',passiveLoad);
+    refreshButton.hidden=passiveLoad||!signedIn()||!selectedBook||(!view.loadError&&!view.retry?.uncertain&&!view.pending&&!view.scopeUnconfirmed&&!!confirmedScope(view)&&view.data?.available!==false);refreshButton.disabled=!!loadInFlight||view.pending?.status==='stopping';refreshButton.setAttribute('data-ui',view.pending||view.retry?.uncertain?'a.prog':'a.rel');refreshButton.textContent=t(refreshButton.getAttribute('data-ui'));exportButton.hidden=!view.turns.length;contextHint.setAttribute('data-ui',context.open?'x.cl':'x.op');contextHint.textContent=t(contextHint.getAttribute('data-ui'));
+    const scope=confirmedScope(view);uiAttr(input,'placeholder',accountChat()?'chat.askAnything':scope?.mode==='library'?'h.bk':'h.cmp');scopeChoice.value=view.scopePending?.mode||scope?.mode||'book';scopeChoice.disabled=accountChat()||!scope||view.phase!=='ready'||!!view.scopePending||view.scopeUnconfirmed||!!view.pending||!!view.retry?.uncertain;scopeRow.hidden=accountChat();scopeIndicator.hidden=accountChat()||readerLoading&&!scope;
     const scopeId=view.scopeUnconfirmed||!scope?'s.scope':scope.mode==='library'?'scope.library':'scope.currentBook';scopeIndicator.setAttribute('data-ui',scopeId);scopeIndicator.textContent=t(scopeId);scopeIndicator.disabled=scopeChoice.disabled;
     paintHint();
     if(!signedIn()||!selectedBook)statusMsg.clear();
@@ -288,7 +293,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     else if(view.phase==='loading')statusMsg.set('s.load');
     else if(!confirmedScope(view))statusMsg.set('s.scope');
     else statusMsg.clear();
-    if(focusComposer&&root.open&&!input.disabled){focusComposer=false;restingComposer?.wake();input.focus();}
+    if(focusComposer&&root.open&&!input.disabled){focusComposer=false;restingComposer?.wake();input.focus({preventScroll:true});}
   }
   function schedulePoll(){
     clearPoll();if(disposed||!state.view().pending||!root.open)return;if(!pollStarted)pollStarted=Date.now();if(Date.now()-pollStarted>=90000)return;
@@ -305,7 +310,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   }
   let sending=null;
   async function send(){
-    if(disposed||syncOwner()||!confirmedScope(state.view())){render();return;}const request=state.beginSend({preferenceWrites:preferenceCheckbox.checked,peopleWrites:peopleCheckbox.checked});if(!request)return;restingComposer?.rest();preferenceCheckbox.checked=false;peopleCheckbox.checked=false;preferLeading=false;root.dispatchEvent(new Event('reading-chat-send'));clearPoll();pollCount=0;pollStarted=Date.now();const captured=owner,bookId=selectedBook;render();messages.scrollTop=messages.scrollHeight;void load({poll:true});
+    if(disposed||syncOwner()||!confirmedScope(state.view())){render();return;}const request=state.beginSend({preferenceWrites:preferenceCheckbox.checked,peopleWrites:peopleCheckbox.checked});if(!request)return;restingComposer?.rest();preferenceCheckbox.checked=false;peopleCheckbox.checked=false;root.dispatchEvent(new Event('reading-chat-send'));clearPoll();pollCount=0;pollStarted=Date.now();const captured=owner,bookId=selectedBook;render();messages.scrollTop=messages.scrollHeight;void load({poll:true});
     const entry={id:request.payload.id,payload:request.payload,controller:new AbortController(),dispatched:getSession()?.billing?.enabled!==true};sending=entry;
     try{const turn=await api(chatEndpoint(bookId),request.payload,{signal:entry.controller.signal,onDispatch:()=>{entry.dispatched=true;},onProgress:value=>{if(isCurrent(captured)&&state.resolveProgress(request.ticket,value))render();}});if(isCurrent(captured)&&state.resolveSend(request.ticket,turn)){render();schedulePoll();if(turn.status!=='running')root.dispatchEvent(new Event('reading-preferences-changed'));}}
     catch(error){if(!isCurrent(captured))return;const uncertain=chatFailureUncertain(error);if(state.rejectSend(request.ticket,error,{uncertain})){render();if(uncertain||error.status===412)await load();}}
@@ -388,7 +393,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       const currentPassage=valid===LIBRARY_CHAT_ID?null:canFollow?(passageId||getCurrentPassage()||null):requestedPassage;
       if(!view.pending&&!view.retry?.uncertain&&(selectedBook!==valid||canFollow&&currentPassage!==requestedPassage))choose(valid,currentPassage);
       if(typeof draft==='string'&&draft.length<=2000&&!state.view().draft&&!state.view().pending&&!state.view().retry?.uncertain)state.setDraft(draft);
-      if(!root.open){viewOpen=true;opener=document.activeElement;root.show();onViewChange(true);if(focus)closeButton.focus();else(opener===document.body?document.getElementById('book-page')||opener:opener)?.focus?.({preventScroll:true});}(launcher||trigger)?.setAttribute('aria-expanded','true');focusComposer=!!messageId;render();pollCount=0;load();
+      if(!root.open){viewOpen=true;opener=document.activeElement;root.show();onViewChange(true);if(focus)closeButton.focus({preventScroll:true});else(opener===document.body?document.getElementById('book-page')||opener:opener)?.focus?.({preventScroll:true});}(launcher||trigger)?.setAttribute('aria-expanded','true');focusComposer=!!messageId;render();pollCount=0;load();
     },
     quote(value,{draft}={}){
       if(disposed||syncOwner()||!signedIn()||value?.bookId!==selectedBook||!state.setQuote(value))return false;
@@ -404,7 +409,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       focusComposer=false;followedQuote={owner,bookId:selectedBook,quote,signature};render();return true;
     },
     upload:addUpload,
-    surface:()=>({launcher,trigger,header,root,onboardingHost,setLeadingContent:content=>{leadingContent=content;preferLeading=!!content;historySignature=null;render();},focusLeadingContent:()=>{preferLeading=!!leadingContent;messages.scrollTop=0;},preferenceHost:menuItems,companionPreferenceHost:companionHost,motion:null,position:characterPosition}),
+    surface:()=>({launcher,trigger,header,root,onboardingHost,preferenceHost:menuItems,companionPreferenceHost:companionHost,motion:null,position:characterPosition}),
     refresh:()=>root.open?load():Promise.resolve(),
     close,
     reset(){if(disposed)return;forgetFollowedQuote();clearPoll();loadInFlight=null;pollCount=0;pollStarted=0;owner=null;selectedBook=null;requestedPassage=null;historySignature='';state.reset();input.value='';context.open=false;render();},
