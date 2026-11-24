@@ -3708,9 +3708,9 @@ candidate:app/home-navigation.mjs:211:38,js-attribute,app/home-navigation.mjs,21
 candidate:app/home-navigation.mjs:262:40,js-attribute,app/home-navigation.mjs,262,aria-haspopup,unknown,reviewable,,dialog
 candidate:app/home-navigation.mjs:263:40,js-attribute,app/home-navigation.mjs,263,aria-controls,unknown,protected,identifier,home-menu
 candidate:app/home-navigation.mjs:264:40,js-attribute,app/home-navigation.mjs,264,aria-expanded,unknown,reviewable,,false
-candidate:app/home-public.mjs:4:70,js-attribute,app/home-public.mjs,4,aria-expanded,unknown,reviewable,,false
-candidate:app/home-public.mjs:8:124,js-attribute,app/home-public.mjs,8,aria-expanded,unknown,reviewable,,true
-candidate:app/home-public.mjs:10:74,js-attribute,app/home-public.mjs,10,aria-expanded,unknown,reviewable,,false
+candidate:app/home-public.mjs:6:70,js-attribute,app/home-public.mjs,6,aria-expanded,unknown,reviewable,,false
+candidate:app/home-public.mjs:21:124,js-attribute,app/home-public.mjs,21,aria-expanded,unknown,reviewable,,true
+candidate:app/home-public.mjs:23:74,js-attribute,app/home-public.mjs,23,aria-expanded,unknown,reviewable,,false
 candidate:app/home-reading-example.mjs:5:15,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,英語原文
 candidate:app/home-reading-example.mjs:5:34,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,日本語の意訳 · AI の下書き
 candidate:app/home-reading-example.mjs:5:59,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,表示例
@@ -4718,14 +4718,14 @@ candidate:app/library-chat.mjs:75:162,js-attribute,app/library-chat.mjs,75,aria-
 candidate:app/library-chat.mjs:75:210,js-attribute,app/library-chat.mjs,75,aria-relevant,unknown,reviewable,,additions text
 candidate:app/library-chat.mjs:76:155,js-attribute,app/library-chat.mjs,76,role,unknown,reviewable,,status
 candidate:app/library-chat.mjs:79:266,js-attribute,app/library-chat.mjs,79,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
-candidate:app/library-chat.mjs:183:374,js-attribute,app/library-chat.mjs,183,aria-busy,unknown,reviewable,,true
-candidate:app/library-chat.mjs:183:414,js-attribute,app/library-chat.mjs,183,aria-live,unknown,reviewable,,off
-candidate:app/library-chat.mjs:198:113,js-attribute,app/library-chat.mjs,198,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:327:234,js-attribute,app/library-chat.mjs,327,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:327:294,js-attribute,app/library-chat.mjs,327,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:333:159,js-cjk-literal,app/library-chat.mjs,333,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:364:263,js-attribute,app/library-chat.mjs,364,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:391:289,js-attribute,app/library-chat.mjs,391,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:182:374,js-attribute,app/library-chat.mjs,182,aria-busy,unknown,reviewable,,true
+candidate:app/library-chat.mjs:182:414,js-attribute,app/library-chat.mjs,182,aria-live,unknown,reviewable,,off
+candidate:app/library-chat.mjs:201:113,js-attribute,app/library-chat.mjs,201,aria-hidden,unknown,reviewable,,true
+candidate:app/library-chat.mjs:332:234,js-attribute,app/library-chat.mjs,332,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:332:294,js-attribute,app/library-chat.mjs,332,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:338:159,js-cjk-literal,app/library-chat.mjs,338,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:369:263,js-attribute,app/library-chat.mjs,369,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:396:309,js-attribute,app/library-chat.mjs,396,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
@@ -5635,11 +5635,11 @@ candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-action
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
 candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actions.mjs,131,role,unknown,reviewable,,status
-candidate:app/reader-chat-workspace.mjs:90:67,js-attribute,app/reader-chat-workspace.mjs,90,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:91:54,js-attribute,app/reader-chat-workspace.mjs,91,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:91:69,js-attribute,app/reader-chat-workspace.mjs,91,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:92:54,js-attribute,app/reader-chat-workspace.mjs,92,aria-modal,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
-candidate:app/reader-conversation.mjs:50:60,js-cjk-literal,app/reader-conversation.mjs,50,,unknown,reviewable,,对话暂时无法载入，请重试。
+candidate:app/reader-conversation.mjs:49:60,js-cjk-literal,app/reader-conversation.mjs,49,,unknown,reviewable,,对话暂时无法载入，请重试。
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "
 candidate:app/reader-navigation.mjs:17:191,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"第 "
 candidate:app/reader-navigation.mjs:17:211,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,," 章"
@@ -5658,7 +5658,7 @@ candidate:app/reader-navigation.mjs:151:68,js-attribute,app/reader-navigation.mj
 candidate:app/reader-navigation.mjs:162:586,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
 candidate:app/reader-page-surface.mjs:50:128,js-attribute,app/reader-page-surface.mjs,50,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-page-surface.mjs:87:118,js-attribute,app/reader-page-surface.mjs,87,aria-controls,unknown,protected,identifier,chapter-text
-candidate:app/reader-reading-guide.mjs:60:196,js-attribute,app/reader-reading-guide.mjs,60,role,unknown,reviewable,,status
+candidate:app/reader-reading-guide.mjs:64:196,js-attribute,app/reader-reading-guide.mjs,64,role,unknown,reviewable,,status
 candidate:app/reader-return.mjs:44:124,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用参数重复，请从 Agent 重新打开引用。
 candidate:app/reader-return.mjs:44:257,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的来源版本与当前书籍不同，请让 Agent 重新读取当前目录后打开引用。
 candidate:app/reader-return.mjs:44:359,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的文本层无效，请从 Agent 重新打开引用。
