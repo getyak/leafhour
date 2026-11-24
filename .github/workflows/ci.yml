@@ -59,14 +59,33 @@ jobs:
       - name: Select required areas from this event's exact commit range
         id: plan
         run: node tools/ci-resource-plan.mjs
+      - name: Prepare the verified actionlint release when available
+        id: actionlint
+        if: runner.environment == 'self-hosted' && runner.arch == 'X64'
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TOOL_CACHE/actionlint_1.7.12_linux_amd64.tar.gz"
+          if [[ -r "$archive" ]]; then
+            echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check --strict
+            tool_dir=$(mktemp -d "$RUNNER_TEMP/actionlint.XXXXXX")
+            tar -xzf "$archive" -C "$tool_dir" actionlint
+            printf 'binary=%s\n' "$tool_dir/actionlint" >> "$GITHUB_OUTPUT"
+          fi
       - name: Prepare Go for the pinned workflow lint
-        if: runner.environment == 'self-hosted'
+        if: runner.environment == 'self-hosted' && steps.actionlint.outputs.binary == ''
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: '1.25.x'
           cache: false
-      - name: Lint all workflow contracts with the pinned official actionlint module
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= -pyflakes= .github/workflows/*.yml
+      - name: Lint all workflow contracts with the pinned official actionlint release
+        env:
+          ACTIONLINT_BIN: ${{ steps.actionlint.outputs.binary }}
+        run: |
+          if [[ -n "$ACTIONLINT_BIN" ]]; then
+            "$ACTIONLINT_BIN" -shellcheck= -pyflakes= .github/workflows/*.yml
+          else
+            go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= -pyflakes= .github/workflows/*.yml
+          fi
 
   catalog-sources:
     needs: changes
