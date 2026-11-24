@@ -114,7 +114,7 @@
       },
       {
         "file": "app/beta-page.mjs",
-        "sha256": "4e0171265641297c3275b170f270d8dba4fa1dc49cb9314c161c74fea6345b96"
+        "sha256": "4b16d5056e703ac556c999c0d4b0dbb37faa9e02666428847902798ee3bde8b9"
       },
       {
         "file": "app/beta-usage.mjs",
@@ -382,7 +382,7 @@
       },
       {
         "file": "app/home-public-document.mjs",
-        "sha256": "3c0466698548405baa1bc600b534db20e5f0b19247e08eda5ec94088bea8d141"
+        "sha256": "39a2f90fc6977989e0c1b5e09f32af044cc04f866845faef40b06f2a4ff87002"
       },
       {
         "file": "app/home-public.mjs",
@@ -1749,7 +1749,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "921987cc4f6da72a73e0a4392328e8fd997260f7bf6d926a08c0401127655c08"
+    "inputDigest": "2ef5cc4e396b6467a47634cd64c369ea0c212a29d1a9fa5b093b3a107cc9bb93"
   },
   "locales": [
     "en",
@@ -21103,22 +21103,22 @@
         },
         {
           "file": "app/beta-page.mjs",
-          "line": 8,
+          "line": 9,
           "column": 5
         },
         {
           "file": "app/beta-page.mjs",
-          "line": 59,
+          "line": 60,
           "column": 5
         },
         {
           "file": "app/beta-page.mjs",
-          "line": 110,
+          "line": 111,
           "column": 5
         },
         {
           "file": "app/beta-page.mjs",
-          "line": 161,
+          "line": 162,
           "column": 5
         },
         {
@@ -161744,9 +161744,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:5:45",
+      "id": "candidate:app/beta-page.mjs:6:45",
       "file": "app/beta-page.mjs",
-      "line": 5,
+      "line": 6,
       "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161764,9 +161764,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:5:62",
+      "id": "candidate:app/beta-page.mjs:6:62",
       "file": "app/beta-page.mjs",
-      "line": 5,
+      "line": 6,
       "column": 62,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161784,9 +161784,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:5:72",
+      "id": "candidate:app/beta-page.mjs:6:72",
       "file": "app/beta-page.mjs",
-      "line": 5,
+      "line": 6,
       "column": 72,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161804,9 +161804,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:59:14",
+      "id": "candidate:app/beta-page.mjs:60:14",
       "file": "app/beta-page.mjs",
-      "line": 59,
+      "line": 60,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161824,9 +161824,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:60:20",
+      "id": "candidate:app/beta-page.mjs:61:20",
       "file": "app/beta-page.mjs",
-      "line": 60,
+      "line": 61,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161844,9 +161844,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:61:16",
+      "id": "candidate:app/beta-page.mjs:62:16",
       "file": "app/beta-page.mjs",
-      "line": 61,
+      "line": 62,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161864,9 +161864,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:62:14",
+      "id": "candidate:app/beta-page.mjs:63:14",
       "file": "app/beta-page.mjs",
-      "line": 62,
+      "line": 63,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161884,34 +161884,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:63:12",
+      "id": "candidate:app/beta-page.mjs:64:12",
       "file": "app/beta-page.mjs",
-      "line": 63,
+      "line": 64,
       "column": 12,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "把书房带到 iPhone",
       "sha256": "b8c73bea2909b185e19911ddecbff74995b1de647685e653236ce90d679bc1ac",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:64:16",
-      "file": "app/beta-page.mjs",
-      "line": 64,
-      "column": 16,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "读原文，逐句听读，对照译文。遇到难句，就在原页问下去。",
-      "sha256": "1918a21d05d55b0aaaaed994f9d4ef4c1a5a29dcd9afe867984d50251b4c2889",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -161930,6 +161910,26 @@
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "读原文，逐句听读，对照译文。遇到难句，就在原页问下去。",
+      "sha256": "1918a21d05d55b0aaaaed994f9d4ef4c1a5a29dcd9afe867984d50251b4c2889",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:66:16",
+      "file": "app/beta-page.mjs",
+      "line": 66,
+      "column": 16,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "通过 TestFlight 安装",
       "sha256": "03cc81b0713a21cc426ee8a05681c48386b09d7f3524f370efda1b7a9e82d718",
       "protected": false,
@@ -161944,9 +161944,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:66:20",
+      "id": "candidate:app/beta-page.mjs:67:20",
       "file": "app/beta-page.mjs",
-      "line": 66,
+      "line": 67,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161964,9 +161964,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:67:24",
+      "id": "candidate:app/beta-page.mjs:68:24",
       "file": "app/beta-page.mjs",
-      "line": 67,
+      "line": 68,
       "column": 24,
       "kind": "js-cjk-literal",
       "property": null,
@@ -161984,34 +161984,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:68:20",
+      "id": "candidate:app/beta-page.mjs:69:20",
       "file": "app/beta-page.mjs",
-      "line": 68,
+      "line": 69,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "需要 iOS 17 或更高版本 · 内测版",
       "sha256": "0d066ef6a97963319c02e5cf0ec86998827e91594bb189a4c844ffc5631dbd4b",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:70:7",
-      "file": "app/beta-page.mjs",
-      "line": 70,
-      "column": 7,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "先安装 Apple 的 TestFlight。",
-      "sha256": "7cb802129b86d5b39f2cb10a21a242e2c278f957346630a0c7558933278f24ba",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162030,8 +162010,8 @@
       "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "打开 Leafhour 邀请，选择「接受」。",
-      "sha256": "dd962728da6e7a1ae75ee3bf9a2547b5c8dbdb83c2c3dc5e40e316188fe6f640",
+      "value": "先安装 Apple 的 TestFlight。",
+      "sha256": "7cb802129b86d5b39f2cb10a21a242e2c278f957346630a0c7558933278f24ba",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162050,8 +162030,8 @@
       "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "安装 Leafhour，打开第一本书。",
-      "sha256": "fb4881cb28d6562e7f123b4ffd538f9fe0e207cbb11038d860138055c8ca9fab",
+      "value": "打开 Leafhour 邀请，选择「接受」。",
+      "sha256": "dd962728da6e7a1ae75ee3bf9a2547b5c8dbdb83c2c3dc5e40e316188fe6f640",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162064,14 +162044,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:74:19",
+      "id": "candidate:app/beta-page.mjs:73:7",
       "file": "app/beta-page.mjs",
-      "line": 74,
-      "column": 19,
+      "line": 73,
+      "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "获取 TestFlight",
-      "sha256": "86394523ff4e37d155a55482a6d37f06dadb9f7493c321865d7c0712c74b9c51",
+      "value": "安装 Leafhour，打开第一本书。",
+      "sha256": "fb4881cb28d6562e7f123b4ffd538f9fe0e207cbb11038d860138055c8ca9fab",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162090,6 +162070,26 @@
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "获取 TestFlight",
+      "sha256": "86394523ff4e37d155a55482a6d37f06dadb9f7493c321865d7c0712c74b9c51",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:76:19",
+      "file": "app/beta-page.mjs",
+      "line": 76,
+      "column": 19,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "iPhone 真实阅读界面 · 公版样书",
       "sha256": "b0e3627d56f2df7ae68f98623665c22a85b542763b588b5663248986899c6eca",
       "protected": false,
@@ -162104,9 +162104,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:76:17",
+      "id": "candidate:app/beta-page.mjs:77:17",
       "file": "app/beta-page.mjs",
-      "line": 76,
+      "line": 77,
       "column": 17,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162124,9 +162124,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:77:16",
+      "id": "candidate:app/beta-page.mjs:78:16",
       "file": "app/beta-page.mjs",
-      "line": 77,
+      "line": 78,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162144,9 +162144,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:78:14",
+      "id": "candidate:app/beta-page.mjs:79:14",
       "file": "app/beta-page.mjs",
-      "line": 78,
+      "line": 79,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162164,9 +162164,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:79:13",
+      "id": "candidate:app/beta-page.mjs:80:13",
       "file": "app/beta-page.mjs",
-      "line": 79,
+      "line": 80,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162184,9 +162184,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:80:16",
+      "id": "candidate:app/beta-page.mjs:81:16",
       "file": "app/beta-page.mjs",
-      "line": 80,
+      "line": 81,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162204,9 +162204,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:81:19",
+      "id": "candidate:app/beta-page.mjs:82:19",
       "file": "app/beta-page.mjs",
-      "line": 81,
+      "line": 82,
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162224,34 +162224,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:82:20",
+      "id": "candidate:app/beta-page.mjs:83:20",
       "file": "app/beta-page.mjs",
-      "line": 82,
+      "line": 83,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "开始之前",
       "sha256": "35fa2caa4fd0258d4f21299bd0148d4df7f7284ff1da57e45465ebbb4155afc6",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:85:9",
-      "file": "app/beta-page.mjs",
-      "line": 85,
-      "column": 9,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "还在不断打磨",
-      "sha256": "c69a94698e93ea0e29de40fadb05bc7e0967b6d2fa580539b8eba2f7e8232151",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162270,8 +162250,8 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "部分交互会继续调整，也可能遇到不够顺手的地方。具体的使用反馈能帮助我们确定下一步。",
-      "sha256": "b91c99e67047a6fbee25959e7be7436fbb36fb32ebfcaf647cbd764ddd1848c5",
+      "value": "还在不断打磨",
+      "sha256": "c69a94698e93ea0e29de40fadb05bc7e0967b6d2fa580539b8eba2f7e8232151",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162284,14 +162264,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:89:9",
+      "id": "candidate:app/beta-page.mjs:87:9",
       "file": "app/beta-page.mjs",
-      "line": 89,
+      "line": 87,
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "阅读保持免费",
-      "sha256": "5651ba895bbf6405de8b6aef9d062c19e6dc0a334e9d96cd2758f4b97c446263",
+      "value": "部分交互会继续调整，也可能遇到不够顺手的地方。具体的使用反馈能帮助我们确定下一步。",
+      "sha256": "b91c99e67047a6fbee25959e7be7436fbb36fb32ebfcaf647cbd764ddd1848c5",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162310,8 +162290,8 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "内测期间免费使用，不限制使用额度，也不扣阅读点。我们只统计用量，用于改进服务。",
-      "sha256": "568c6ce5f91fe32d9cb77f19671d7399145d725041e5398753812dcaedf22d80",
+      "value": "阅读保持免费",
+      "sha256": "5651ba895bbf6405de8b6aef9d062c19e6dc0a334e9d96cd2758f4b97c446263",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162324,14 +162304,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:93:9",
+      "id": "candidate:app/beta-page.mjs:91:9",
       "file": "app/beta-page.mjs",
-      "line": 93,
+      "line": 91,
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "同一个私人书房",
-      "sha256": "a0ff704e7c2e5d214f8b6819d015531f54f7df1f7fbf0a110155410d1aac6f68",
+      "value": "内测期间免费使用，不限制使用额度，也不扣阅读点。我们只统计用量，用于改进服务。",
+      "sha256": "568c6ce5f91fe32d9cb77f19671d7399145d725041e5398753812dcaedf22d80",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162350,6 +162330,26 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "同一个私人书房",
+      "sha256": "a0ff704e7c2e5d214f8b6819d015531f54f7df1f7fbf0a110155410d1aac6f68",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:95:9",
+      "file": "app/beta-page.mjs",
+      "line": 95,
+      "column": 9,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "Web 与 iPhone 可以使用同一 Leafhour 账号。本机书籍留在设备上，上传由你主动选择。",
       "sha256": "018130434e0e3174327282c0d26043aa3897226e5754215fcd3bac2c3f205241",
       "protected": false,
@@ -162364,34 +162364,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:97:16",
+      "id": "candidate:app/beta-page.mjs:98:16",
       "file": "app/beta-page.mjs",
-      "line": 97,
+      "line": 98,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "查看阅读点说明",
       "sha256": "ff2aa336bfef1dcac651267e4311cec657ac5b55f394ed2c2d8e459250d9e756",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:98:22",
-      "file": "app/beta-page.mjs",
-      "line": 98,
-      "column": 22,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "读起来如何，\n想听听你的感受。",
-      "sha256": "b447e7274e6646db097dc5a8ed5c2a7cceef44af33c956bcc0fbcf9570fe7a23",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162410,6 +162390,26 @@
       "column": 22,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "读起来如何，\n想听听你的感受。",
+      "sha256": "b447e7274e6646db097dc5a8ed5c2a7cceef44af33c956bcc0fbcf9570fe7a23",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:100:22",
+      "file": "app/beta-page.mjs",
+      "line": 100,
+      "column": 22,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "哪里读得不顺手，或有新的想法，都可以直接写信给我们。",
       "sha256": "ece99b536c947e2bea2d6d9ebe832566faa94f0472a1e1e75993420b2036e4eb",
       "protected": false,
@@ -162424,9 +162424,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:100:20",
+      "id": "candidate:app/beta-page.mjs:101:20",
       "file": "app/beta-page.mjs",
-      "line": 100,
+      "line": 101,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162444,9 +162444,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:101:18",
+      "id": "candidate:app/beta-page.mjs:102:18",
       "file": "app/beta-page.mjs",
-      "line": 101,
+      "line": 102,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162464,9 +162464,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:102:13",
+      "id": "candidate:app/beta-page.mjs:103:13",
       "file": "app/beta-page.mjs",
-      "line": 102,
+      "line": 103,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162484,9 +162484,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:103:20",
+      "id": "candidate:app/beta-page.mjs:104:20",
       "file": "app/beta-page.mjs",
-      "line": 103,
+      "line": 104,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162504,9 +162504,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:104:14",
+      "id": "candidate:app/beta-page.mjs:105:14",
       "file": "app/beta-page.mjs",
-      "line": 104,
+      "line": 105,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162524,9 +162524,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:105:19",
+      "id": "candidate:app/beta-page.mjs:106:19",
       "file": "app/beta-page.mjs",
-      "line": 105,
+      "line": 106,
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162544,9 +162544,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:106:18",
+      "id": "candidate:app/beta-page.mjs:107:18",
       "file": "app/beta-page.mjs",
-      "line": 106,
+      "line": 107,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162564,9 +162564,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:107:13",
+      "id": "candidate:app/beta-page.mjs:108:13",
       "file": "app/beta-page.mjs",
-      "line": 107,
+      "line": 108,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162584,9 +162584,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:110:14",
+      "id": "candidate:app/beta-page.mjs:111:14",
       "file": "app/beta-page.mjs",
-      "line": 110,
+      "line": 111,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162604,9 +162604,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:111:20",
+      "id": "candidate:app/beta-page.mjs:112:20",
       "file": "app/beta-page.mjs",
-      "line": 111,
+      "line": 112,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162624,9 +162624,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:112:16",
+      "id": "candidate:app/beta-page.mjs:113:16",
       "file": "app/beta-page.mjs",
-      "line": 112,
+      "line": 113,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162644,9 +162644,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:113:14",
+      "id": "candidate:app/beta-page.mjs:114:14",
       "file": "app/beta-page.mjs",
-      "line": 113,
+      "line": 114,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162664,34 +162664,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:114:12",
+      "id": "candidate:app/beta-page.mjs:115:12",
       "file": "app/beta-page.mjs",
-      "line": 114,
+      "line": 115,
       "column": 12,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "把書房帶到 iPhone",
       "sha256": "e0c4e38daec0fe243b4e32d00240a315c0abe85c3d5e6c79926ff552db8760de",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:115:16",
-      "file": "app/beta-page.mjs",
-      "line": 115,
-      "column": 16,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "讀原文，逐句聽讀，對照譯文。遇到難句，就在原頁問下去。",
-      "sha256": "8a23683f18f97f9e8894d34afc45235d99fc36e3aec9a2a619bca6035c3b85e6",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162710,6 +162690,26 @@
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "讀原文，逐句聽讀，對照譯文。遇到難句，就在原頁問下去。",
+      "sha256": "8a23683f18f97f9e8894d34afc45235d99fc36e3aec9a2a619bca6035c3b85e6",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:117:16",
+      "file": "app/beta-page.mjs",
+      "line": 117,
+      "column": 16,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "透過 TestFlight 安裝",
       "sha256": "3f9a4c5a0d76e3e8222064a546fa5116e40cca866b2abae8ff4d099458bc5eeb",
       "protected": false,
@@ -162724,9 +162724,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:117:20",
+      "id": "candidate:app/beta-page.mjs:118:20",
       "file": "app/beta-page.mjs",
-      "line": 117,
+      "line": 118,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162744,9 +162744,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:118:24",
+      "id": "candidate:app/beta-page.mjs:119:24",
       "file": "app/beta-page.mjs",
-      "line": 118,
+      "line": 119,
       "column": 24,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162764,34 +162764,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:119:20",
+      "id": "candidate:app/beta-page.mjs:120:20",
       "file": "app/beta-page.mjs",
-      "line": 119,
+      "line": 120,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "需要 iOS 17 或以上版本 · 內測版",
       "sha256": "808200202da638ba28ed09f971f4292151485a2edfde3f0ea09ed75e9e8302e2",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:121:7",
-      "file": "app/beta-page.mjs",
-      "line": 121,
-      "column": 7,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "先安裝 Apple 的 TestFlight。",
-      "sha256": "60ed30a5f2e022d347e7ab7d929c2c65b0aec92201d96e1c9a7ee27dcb27cb32",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162810,8 +162790,8 @@
       "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "打開 Leafhour 邀請，選擇「接受」。",
-      "sha256": "b07562efcd28a928f1215423aa9e8caa997b257bf8b085162a55de12a8d3dbaa",
+      "value": "先安裝 Apple 的 TestFlight。",
+      "sha256": "60ed30a5f2e022d347e7ab7d929c2c65b0aec92201d96e1c9a7ee27dcb27cb32",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162830,8 +162810,8 @@
       "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "安裝 Leafhour，打開第一本書。",
-      "sha256": "cc9f6985e4bb6d5ccca535af694a5ec7ea1f4aead3b3c3dfaee2867d9f3b1a8b",
+      "value": "打開 Leafhour 邀請，選擇「接受」。",
+      "sha256": "b07562efcd28a928f1215423aa9e8caa997b257bf8b085162a55de12a8d3dbaa",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162844,14 +162824,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:125:19",
+      "id": "candidate:app/beta-page.mjs:124:7",
       "file": "app/beta-page.mjs",
-      "line": 125,
-      "column": 19,
+      "line": 124,
+      "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "取得 TestFlight",
-      "sha256": "0c304294963896906f474d9668bd0bf8e540b76f81068c46db05e97e2662338f",
+      "value": "安裝 Leafhour，打開第一本書。",
+      "sha256": "cc9f6985e4bb6d5ccca535af694a5ec7ea1f4aead3b3c3dfaee2867d9f3b1a8b",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -162870,6 +162850,26 @@
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "取得 TestFlight",
+      "sha256": "0c304294963896906f474d9668bd0bf8e540b76f81068c46db05e97e2662338f",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:127:19",
+      "file": "app/beta-page.mjs",
+      "line": 127,
+      "column": 19,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "iPhone 真實閱讀介面 · 公版範例書",
       "sha256": "d16e76b95c9437f6d808ed2ae18b7f03bf6d1b09d447a29d936f1f330cab3adc",
       "protected": false,
@@ -162884,9 +162884,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:127:17",
+      "id": "candidate:app/beta-page.mjs:128:17",
       "file": "app/beta-page.mjs",
-      "line": 127,
+      "line": 128,
       "column": 17,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162904,9 +162904,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:128:16",
+      "id": "candidate:app/beta-page.mjs:129:16",
       "file": "app/beta-page.mjs",
-      "line": 128,
+      "line": 129,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162924,9 +162924,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:129:14",
+      "id": "candidate:app/beta-page.mjs:130:14",
       "file": "app/beta-page.mjs",
-      "line": 129,
+      "line": 130,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162944,9 +162944,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:130:13",
+      "id": "candidate:app/beta-page.mjs:131:13",
       "file": "app/beta-page.mjs",
-      "line": 130,
+      "line": 131,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162964,9 +162964,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:131:16",
+      "id": "candidate:app/beta-page.mjs:132:16",
       "file": "app/beta-page.mjs",
-      "line": 131,
+      "line": 132,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -162984,9 +162984,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:132:19",
+      "id": "candidate:app/beta-page.mjs:133:19",
       "file": "app/beta-page.mjs",
-      "line": 132,
+      "line": 133,
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163004,34 +163004,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:133:20",
+      "id": "candidate:app/beta-page.mjs:134:20",
       "file": "app/beta-page.mjs",
-      "line": 133,
+      "line": 134,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "開始之前",
       "sha256": "65f0f57d7b60c1f152f71cf5d470d3f0a561fe9b05830197f7b09b38d73d6edf",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:136:9",
-      "file": "app/beta-page.mjs",
-      "line": 136,
-      "column": 9,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "還在持續打磨",
-      "sha256": "3f76d89a0f7ceef404090217679f517f79f259db29de519eaf46fc3b9f8bd60d",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163050,8 +163030,8 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "部分互動會繼續調整，也可能遇到不夠順手的地方。具體的使用回饋能幫助我們決定下一步。",
-      "sha256": "fec2441e2ba87f295164638e8220c33251526ae5d25b7b9179d3a84994ebf705",
+      "value": "還在持續打磨",
+      "sha256": "3f76d89a0f7ceef404090217679f517f79f259db29de519eaf46fc3b9f8bd60d",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163064,14 +163044,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:140:9",
+      "id": "candidate:app/beta-page.mjs:138:9",
       "file": "app/beta-page.mjs",
-      "line": 140,
+      "line": 138,
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "閱讀保持免費",
-      "sha256": "644d95e841566a085cd9fcb85b8f33c2acca6924adf9ea8a33d646be9395d610",
+      "value": "部分互動會繼續調整，也可能遇到不夠順手的地方。具體的使用回饋能幫助我們決定下一步。",
+      "sha256": "fec2441e2ba87f295164638e8220c33251526ae5d25b7b9179d3a84994ebf705",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163090,8 +163070,8 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "內測期間免費使用，不限制使用額度，也不扣閱讀點。我們只統計用量，用於改善服務。",
-      "sha256": "e1491e07e831ca821c5bb0a40153ade0242dfff1128e79cff83b66ecaccd1bcc",
+      "value": "閱讀保持免費",
+      "sha256": "644d95e841566a085cd9fcb85b8f33c2acca6924adf9ea8a33d646be9395d610",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163104,14 +163084,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:144:9",
+      "id": "candidate:app/beta-page.mjs:142:9",
       "file": "app/beta-page.mjs",
-      "line": 144,
+      "line": 142,
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "同一個私人書房",
-      "sha256": "8d69900deef73f344b464f6c9f068d7bad82b035fd84ed673589adced6589123",
+      "value": "內測期間免費使用，不限制使用額度，也不扣閱讀點。我們只統計用量，用於改善服務。",
+      "sha256": "e1491e07e831ca821c5bb0a40153ade0242dfff1128e79cff83b66ecaccd1bcc",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163130,6 +163110,26 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "同一個私人書房",
+      "sha256": "8d69900deef73f344b464f6c9f068d7bad82b035fd84ed673589adced6589123",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:146:9",
+      "file": "app/beta-page.mjs",
+      "line": 146,
+      "column": 9,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "Web 與 iPhone 可以使用同一 Leafhour 帳號。本機書籍留在裝置上，上傳由你主動選擇。",
       "sha256": "a7a6680b9fc2ccc249e896ceb71abe5e6bc1d722e46487f8da6d006aee4f498a",
       "protected": false,
@@ -163144,34 +163144,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:148:16",
+      "id": "candidate:app/beta-page.mjs:149:16",
       "file": "app/beta-page.mjs",
-      "line": 148,
+      "line": 149,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "查看閱讀點說明",
       "sha256": "da7d2a71c5d14b4d1029d1dd3cb9eaf661ca0f2ad9c852001bef4a7afd5a534a",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:149:22",
-      "file": "app/beta-page.mjs",
-      "line": 149,
-      "column": 22,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "讀起來如何，\n想聽聽你的感受。",
-      "sha256": "11c4920d4248f46710ba0e8959c93411a24608b1e76346eb5b4a97b7993b934c",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163190,6 +163170,26 @@
       "column": 22,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "讀起來如何，\n想聽聽你的感受。",
+      "sha256": "11c4920d4248f46710ba0e8959c93411a24608b1e76346eb5b4a97b7993b934c",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:151:22",
+      "file": "app/beta-page.mjs",
+      "line": 151,
+      "column": 22,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "哪裡讀得不順手，或有新的想法，都可以直接寫信給我們。",
       "sha256": "ece3c95e3288b70cccba5c55a6376ba197f397503cb186797f91b9b301c08233",
       "protected": false,
@@ -163204,9 +163204,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:151:20",
+      "id": "candidate:app/beta-page.mjs:152:20",
       "file": "app/beta-page.mjs",
-      "line": 151,
+      "line": 152,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163224,9 +163224,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:152:18",
+      "id": "candidate:app/beta-page.mjs:153:18",
       "file": "app/beta-page.mjs",
-      "line": 152,
+      "line": 153,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163244,9 +163244,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:153:13",
+      "id": "candidate:app/beta-page.mjs:154:13",
       "file": "app/beta-page.mjs",
-      "line": 153,
+      "line": 154,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163264,9 +163264,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:154:20",
+      "id": "candidate:app/beta-page.mjs:155:20",
       "file": "app/beta-page.mjs",
-      "line": 154,
+      "line": 155,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163284,9 +163284,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:155:14",
+      "id": "candidate:app/beta-page.mjs:156:14",
       "file": "app/beta-page.mjs",
-      "line": 155,
+      "line": 156,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163304,9 +163304,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:156:19",
+      "id": "candidate:app/beta-page.mjs:157:19",
       "file": "app/beta-page.mjs",
-      "line": 156,
+      "line": 157,
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163324,9 +163324,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:157:18",
+      "id": "candidate:app/beta-page.mjs:158:18",
       "file": "app/beta-page.mjs",
-      "line": 157,
+      "line": 158,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163344,9 +163344,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:158:13",
+      "id": "candidate:app/beta-page.mjs:159:13",
       "file": "app/beta-page.mjs",
-      "line": 158,
+      "line": 159,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163364,9 +163364,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:161:14",
+      "id": "candidate:app/beta-page.mjs:162:14",
       "file": "app/beta-page.mjs",
-      "line": 161,
+      "line": 162,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163384,9 +163384,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:162:20",
+      "id": "candidate:app/beta-page.mjs:163:20",
       "file": "app/beta-page.mjs",
-      "line": 162,
+      "line": 163,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163404,9 +163404,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:163:16",
+      "id": "candidate:app/beta-page.mjs:164:16",
       "file": "app/beta-page.mjs",
-      "line": 163,
+      "line": 164,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163424,9 +163424,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:164:14",
+      "id": "candidate:app/beta-page.mjs:165:14",
       "file": "app/beta-page.mjs",
-      "line": 164,
+      "line": 165,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163444,34 +163444,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:165:12",
+      "id": "candidate:app/beta-page.mjs:166:12",
       "file": "app/beta-page.mjs",
-      "line": 165,
+      "line": 166,
       "column": 12,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "書斎をiPhoneに",
       "sha256": "6a22467a95e2a93156bf2445f5b9e29086bb5af284607d33c1061f2a2fe73233",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:166:16",
-      "file": "app/beta-page.mjs",
-      "line": 166,
-      "column": 16,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "原文を読み、一文ずつ聴き、訳文と見比べる。難しい箇所は、そのページで質問できます。",
-      "sha256": "1bf38eb16c7dc5038d0a80ef18078e486340388d111c91f22f761120bf57e941",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163490,6 +163470,26 @@
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "原文を読み、一文ずつ聴き、訳文と見比べる。難しい箇所は、そのページで質問できます。",
+      "sha256": "1bf38eb16c7dc5038d0a80ef18078e486340388d111c91f22f761120bf57e941",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:168:16",
+      "file": "app/beta-page.mjs",
+      "line": 168,
+      "column": 16,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "TestFlightでインストール",
       "sha256": "67cfa214438c4687e7f78ca7f560a151764153c2d542466bf4694314a8c98770",
       "protected": false,
@@ -163504,9 +163504,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:168:20",
+      "id": "candidate:app/beta-page.mjs:169:20",
       "file": "app/beta-page.mjs",
-      "line": 168,
+      "line": 169,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163524,9 +163524,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:169:24",
+      "id": "candidate:app/beta-page.mjs:170:24",
       "file": "app/beta-page.mjs",
-      "line": 169,
+      "line": 170,
       "column": 24,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163544,34 +163544,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:170:20",
+      "id": "candidate:app/beta-page.mjs:171:20",
       "file": "app/beta-page.mjs",
-      "line": 170,
+      "line": 171,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "iOS 17以降 · ベータ版",
       "sha256": "ad7f75615fe452875856674732cde589e793d11f2c8c0afdf060a2df64abb0c4",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:172:7",
-      "file": "app/beta-page.mjs",
-      "line": 172,
-      "column": 7,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "AppleのTestFlightをインストールします。",
-      "sha256": "cfa5368bc7b4855960c5526d2700b239098a8a601fecd8ac23fc8c01ca405f49",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163590,8 +163570,8 @@
       "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "Leafhourの招待を開き、「承諾」を選びます。",
-      "sha256": "f4f3c87fe53d709d79b45e46f6700b0810ef7eab6e14ab54def74371a05b3242",
+      "value": "AppleのTestFlightをインストールします。",
+      "sha256": "cfa5368bc7b4855960c5526d2700b239098a8a601fecd8ac23fc8c01ca405f49",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163610,8 +163590,8 @@
       "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "Leafhourをインストールして、本を開きます。",
-      "sha256": "8b9affd414b526ccef8c3c8a147e17dc9aa90bd35b92f623a21df944c428ae83",
+      "value": "Leafhourの招待を開き、「承諾」を選びます。",
+      "sha256": "f4f3c87fe53d709d79b45e46f6700b0810ef7eab6e14ab54def74371a05b3242",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163624,14 +163604,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:176:19",
+      "id": "candidate:app/beta-page.mjs:175:7",
       "file": "app/beta-page.mjs",
-      "line": 176,
-      "column": 19,
+      "line": 175,
+      "column": 7,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "TestFlightを入手",
-      "sha256": "695d1ad18edca9e7316b21e262796eb5df1cc58075b8a8c6635a10f951f8ef61",
+      "value": "Leafhourをインストールして、本を開きます。",
+      "sha256": "8b9affd414b526ccef8c3c8a147e17dc9aa90bd35b92f623a21df944c428ae83",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163650,6 +163630,26 @@
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "TestFlightを入手",
+      "sha256": "695d1ad18edca9e7316b21e262796eb5df1cc58075b8a8c6635a10f951f8ef61",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:178:19",
+      "file": "app/beta-page.mjs",
+      "line": 178,
+      "column": 19,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "実際のiPhone画面 · パブリックドメインのサンプル",
       "sha256": "75455736f90f3ba507921a7002c47143f28fb7d565519c9c16dc844ece81c059",
       "protected": false,
@@ -163664,9 +163664,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:178:17",
+      "id": "candidate:app/beta-page.mjs:179:17",
       "file": "app/beta-page.mjs",
-      "line": 178,
+      "line": 179,
       "column": 17,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163684,9 +163684,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:179:16",
+      "id": "candidate:app/beta-page.mjs:180:16",
       "file": "app/beta-page.mjs",
-      "line": 179,
+      "line": 180,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163704,9 +163704,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:180:14",
+      "id": "candidate:app/beta-page.mjs:181:14",
       "file": "app/beta-page.mjs",
-      "line": 180,
+      "line": 181,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163724,9 +163724,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:181:13",
+      "id": "candidate:app/beta-page.mjs:182:13",
       "file": "app/beta-page.mjs",
-      "line": 181,
+      "line": 182,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163744,9 +163744,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:182:16",
+      "id": "candidate:app/beta-page.mjs:183:16",
       "file": "app/beta-page.mjs",
-      "line": 182,
+      "line": 183,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163764,9 +163764,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:183:19",
+      "id": "candidate:app/beta-page.mjs:184:19",
       "file": "app/beta-page.mjs",
-      "line": 183,
+      "line": 184,
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
@@ -163784,34 +163784,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:184:20",
+      "id": "candidate:app/beta-page.mjs:185:20",
       "file": "app/beta-page.mjs",
-      "line": 184,
+      "line": 185,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "始める前に",
       "sha256": "7c74999c279d88bb6ffe75952df16f902f7114b76d0ca17cd72c16884a6d1821",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:187:9",
-      "file": "app/beta-page.mjs",
-      "line": 187,
-      "column": 9,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "改善を続けています",
-      "sha256": "e56616f3ead777128db783ae5496d29be7ee6271c0c9bbdc3f92bd290df540a2",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163830,8 +163810,8 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "操作が変わったり、使いづらい点が見つかったりすることがあります。具体的なご感想が改善の手がかりになります。",
-      "sha256": "95e65dd40bd2bda109668455d605bab7d6fb7e5dfd81547e8b40cfd658ed4a47",
+      "value": "改善を続けています",
+      "sha256": "e56616f3ead777128db783ae5496d29be7ee6271c0c9bbdc3f92bd290df540a2",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163844,14 +163824,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:191:9",
+      "id": "candidate:app/beta-page.mjs:189:9",
       "file": "app/beta-page.mjs",
-      "line": 191,
+      "line": 189,
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "読書は無料です",
-      "sha256": "a63cff416ba572f68bf7467b9c3f1636221d2552d4157cc63e30c0a5eec62f1d",
+      "value": "操作が変わったり、使いづらい点が見つかったりすることがあります。具体的なご感想が改善の手がかりになります。",
+      "sha256": "95e65dd40bd2bda109668455d605bab7d6fb7e5dfd81547e8b40cfd658ed4a47",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163870,8 +163850,8 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "ベータ期間中はAI機能も無料で、利用枠による制限やポイント消費はありません。改善のために利用量のみを記録します。",
-      "sha256": "ed897cdb153c136bcf018552d2240e4c77884a6f7900ce47db1456711210a764",
+      "value": "読書は無料です",
+      "sha256": "a63cff416ba572f68bf7467b9c3f1636221d2552d4157cc63e30c0a5eec62f1d",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163884,14 +163864,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:195:9",
+      "id": "candidate:app/beta-page.mjs:193:9",
       "file": "app/beta-page.mjs",
-      "line": 195,
+      "line": 193,
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "同じ自分の書斎",
-      "sha256": "98a2a77198d0b399a181dd416f8570cd2ed1c92ddf6de6ab888f288b5394fd6f",
+      "value": "ベータ期間中はAI機能も無料で、利用枠による制限やポイント消費はありません。改善のために利用量のみを記録します。",
+      "sha256": "ed897cdb153c136bcf018552d2240e4c77884a6f7900ce47db1456711210a764",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163910,6 +163890,26 @@
       "column": 9,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "同じ自分の書斎",
+      "sha256": "98a2a77198d0b399a181dd416f8570cd2ed1c92ddf6de6ab888f288b5394fd6f",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:197:9",
+      "file": "app/beta-page.mjs",
+      "line": 197,
+      "column": 9,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "WebとiPhoneで同じLeafhourアカウントを使えます。端末内の本は、アップロードを選ぶまで端末に残ります。",
       "sha256": "0396c046951b7fb36dc86333566f16995fe086f41c7cb06d8aa157c34ed16820",
       "protected": false,
@@ -163924,34 +163924,14 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:199:16",
+      "id": "candidate:app/beta-page.mjs:200:16",
       "file": "app/beta-page.mjs",
-      "line": 199,
+      "line": 200,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "ポイントについて",
       "sha256": "d074f0ffb619eb9d31fba1721839f6ca657f22f1a3648c7cf38dbd43d8d49181",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:app/beta-page.mjs:200:22",
-      "file": "app/beta-page.mjs",
-      "line": 200,
-      "column": 22,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "読んでみて、\nいかがでしたか。",
-      "sha256": "2f3d9331f757c66b5d676c0529a13ee092086eb2a46799905605e616a711999d",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -163970,6 +163950,26 @@
       "column": 22,
       "kind": "js-cjk-literal",
       "property": null,
+      "value": "読んでみて、\nいかがでしたか。",
+      "sha256": "2f3d9331f757c66b5d676c0529a13ee092086eb2a46799905605e616a711999d",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/beta-page.mjs:202:22",
+      "file": "app/beta-page.mjs",
+      "line": 202,
+      "column": 22,
+      "kind": "js-cjk-literal",
+      "property": null,
       "value": "読みにくかったところや、あったらうれしいこと。メールでお聞かせください。",
       "sha256": "4ed87b94374880cc76e641abfe8e504bfa9c48cd00e93c5322e8cc6b4d39aeb8",
       "protected": false,
@@ -163984,9 +163984,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:202:20",
+      "id": "candidate:app/beta-page.mjs:203:20",
       "file": "app/beta-page.mjs",
-      "line": 202,
+      "line": 203,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164004,9 +164004,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:203:18",
+      "id": "candidate:app/beta-page.mjs:204:18",
       "file": "app/beta-page.mjs",
-      "line": 203,
+      "line": 204,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164024,9 +164024,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:204:13",
+      "id": "candidate:app/beta-page.mjs:205:13",
       "file": "app/beta-page.mjs",
-      "line": 204,
+      "line": 205,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164044,9 +164044,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:205:20",
+      "id": "candidate:app/beta-page.mjs:206:20",
       "file": "app/beta-page.mjs",
-      "line": 205,
+      "line": 206,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164064,9 +164064,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:206:14",
+      "id": "candidate:app/beta-page.mjs:207:14",
       "file": "app/beta-page.mjs",
-      "line": 206,
+      "line": 207,
       "column": 14,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164084,9 +164084,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:207:19",
+      "id": "candidate:app/beta-page.mjs:208:19",
       "file": "app/beta-page.mjs",
-      "line": 207,
+      "line": 208,
       "column": 19,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164104,9 +164104,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:208:18",
+      "id": "candidate:app/beta-page.mjs:209:18",
       "file": "app/beta-page.mjs",
-      "line": 208,
+      "line": 209,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -164124,9 +164124,9 @@
       }
     },
     {
-      "id": "candidate:app/beta-page.mjs:209:13",
+      "id": "candidate:app/beta-page.mjs:210:13",
       "file": "app/beta-page.mjs",
-      "line": 209,
+      "line": 210,
       "column": 13,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322553,7 +322553,7 @@
     {
       "kind": "computed-member",
       "file": "app/beta-page.mjs",
-      "line": 212,
+      "line": 213,
       "expression": "locale",
       "fragments": [],
       "unresolved": true
@@ -322561,7 +322561,7 @@
     {
       "kind": "computed-member",
       "file": "app/beta-page.mjs",
-      "line": 213,
+      "line": 214,
       "expression": "char",
       "fragments": [],
       "unresolved": true
@@ -322569,7 +322569,7 @@
     {
       "kind": "computed-member",
       "file": "app/beta-page.mjs",
-      "line": 216,
+      "line": 217,
       "expression": "locale",
       "fragments": [],
       "unresolved": true
@@ -322577,7 +322577,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 216,
+      "line": 217,
       "expression": "`https://leafhour.com/${slug}/beta`",
       "fragments": [
         "https://leafhour.com/",
@@ -322588,7 +322588,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 217,
+      "line": 218,
       "expression": "`<a href=\"/${s}/beta\" lang=\"${lang}\" hreflang=\"${lang}\"${lang===locale?' aria-current=\"true\"':''}>${languageNames[lang]}</a>`",
       "fragments": [
         "<a href=\"/",
@@ -322603,7 +322603,7 @@
     {
       "kind": "computed-member",
       "file": "app/beta-page.mjs",
-      "line": 217,
+      "line": 218,
       "expression": "lang",
       "fragments": [],
       "unresolved": true
@@ -322611,7 +322611,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 218,
+      "line": 219,
       "expression": "`<p id=\"beta-install-state\" class=\"beta-note\">${c.unavailableBody}</p>`",
       "fragments": [
         "<p id=\"beta-install-state\" class=\"beta-note\">",
@@ -322622,7 +322622,7 @@
     {
       "kind": "concatenation",
       "file": "app/beta-page.mjs",
-      "line": 219,
+      "line": 220,
       "expression": "canonical+'#page'",
       "fragments": [
         "#page"
@@ -322632,7 +322632,7 @@
     {
       "kind": "concatenation",
       "file": "app/beta-page.mjs",
-      "line": 219,
+      "line": 220,
       "expression": "c.title+' · Leafhour'",
       "fragments": [
         " · Leafhour"
@@ -322642,7 +322642,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 220,
+      "line": 221,
       "expression": "`<a class=\"primary beta-install\" data-beta-install href=\"${escape(install)}\" rel=\"noopener noreferrer\">${c.install}<span aria-hidden=\"true\">↗</span></a>`",
       "fragments": [
         "<a class=\"primary beta-install\" data-beta-install href=\"",
@@ -322654,7 +322654,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 220,
+      "line": 221,
       "expression": "`<button class=\"primary beta-install\" disabled data-beta-unavailable aria-describedby=\"beta-install-state\">${c.unavailable}</button>`",
       "fragments": [
         "<button class=\"primary beta-install\" disabled data-beta-unavailable aria-describedby=\"beta-install-state\">",
@@ -322665,7 +322665,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 221,
+      "line": 222,
       "expression": "`<!doctype html><html lang=\"${locale}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" ",
       "fragments": [
         "<!doctype html><html lang=\"",
@@ -322677,7 +322677,8 @@
         " · Leafhour\"><meta property=\"og:description\" content=\"",
         "\"><meta property=\"og:url\" content=\"",
         "\"><meta property=\"og:image\" content=\"https://leafhour.com/brand-assets/leafhour-social.png\"><meta name=\"twitter:card\" content=\"summary_large_image\"><script type=\"application/ld+json\">",
-        "</script><link rel=\"icon\" href=\"/brand-assets/leafhour-mark.svg\" type=\"image/svg+xml\"><link rel=\"preload\" href=\"/fonts/newsreader/newsreader-home.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"stylesheet\" href=\"/home-public.css\"><link rel=\"stylesheet\" href=\"/beta.css\"><script type=\"module\" src=\"/home-public.mjs\"></script></head>\n<body class=\"beta-page\"><a class=\"skip\" href=\"#main\">",
+        "</script><link rel=\"icon\" href=\"/brand-assets/leafhour-mark.svg\" type=\"image/svg+xml\"><link rel=\"preload\" href=\"/fonts/newsreader/newsreader-home.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"stylesheet\" href=\"",
+        "\"><link rel=\"stylesheet\" href=\"/beta.css\"><script type=\"module\" src=\"/home-public.mjs\"></script></head>\n<body class=\"beta-page\"><a class=\"skip\" href=\"#main\">",
         "</a>",
         "\n<main id=\"main\" tabindex=\"-1\">\n <section class=\"beta-hero\" aria-labelledby=\"beta-title\"><div class=\"beta-intro\"><p class=\"beta-page-label\">",
         "</p><h1 id=\"beta-title\">",
@@ -322730,7 +322731,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 221,
+      "line": 222,
       "expression": "`<link rel=\"alternate\" hreflang=\"${lang}\" href=\"https://leafhour.com/${s}/beta\">`",
       "fragments": [
         "<link rel=\"alternate\" hreflang=\"",
@@ -322742,7 +322743,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 225,
+      "line": 226,
       "expression": "`<li>${escape(step)}</li>`",
       "fragments": [
         "<li>",
@@ -322753,7 +322754,7 @@
     {
       "kind": "template",
       "file": "app/beta-page.mjs",
-      "line": 228,
+      "line": 229,
       "expression": "`<article><h3>${escape(title)}</h3><p>${escape(body)}</p></article>`",
       "fragments": [
         "<article><h3>",
@@ -330481,6 +330482,27 @@
       "line": 248,
       "expression": "0",
       "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/home-public-document.mjs",
+      "line": 16,
+      "expression": "'<link rel=\"stylesheet\" href=\"'+homePublicStylesheet+'\"><script type=\"module\" src=\"/home-public.mjs\"></script></head>'",
+      "fragments": [
+        "<link rel=\"stylesheet\" href=\"",
+        "\"><script type=\"module\" src=\"/home-public.mjs\"></script></head>"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/home-public-document.mjs",
+      "line": 16,
+      "expression": "'<link rel=\"stylesheet\" href=\"'+homePublicStylesheet",
+      "fragments": [
+        "<link rel=\"stylesheet\" href=\""
+      ],
       "unresolved": true
     },
     {
@@ -366163,7 +366185,7 @@
     "candidatesUnreviewed": 7993,
     "candidatesProtected": 151,
     "itemsProtected": 11,
-    "dynamicConsumers": 4826,
+    "dynamicConsumers": 4828,
     "consumerReferences": 2239,
     "keysWithoutStaticConsumers": 1389,
     "reviewedLocaleValues": 135,

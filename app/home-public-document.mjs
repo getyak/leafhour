@@ -1,5 +1,7 @@
 // Public marketing delivery must not boot the private-library application.
 // The source template remains shared; /library retains its original assets.
+// The version moves browsers off the previous long-lived URL. Hosted responses revalidate it.
+export const homePublicStylesheet = "/home-public.css?v=eeccddca5e0a";
 export function publicHomeDocument(source,{automatic=false}={}){
  if(!source.includes('id="product-stage"'))return source;
  const keep=new Set(['/home-sample.mjs','/home-experience.mjs']);
@@ -11,5 +13,5 @@ export function publicHomeDocument(source,{automatic=false}={}){
   .replace('href="/fonts/newsreader/newsreader-var.woff2"','href="/fonts/newsreader/newsreader-home.woff2"')
   .replace(/<link\s+rel="stylesheet"\s+href="[^"]+"[^>]*>/g,'')
   .replace(/<script\s+type="module"\s+src="([^"]+)"\s*><\/script>/g,(tag,url)=>keep.has(url)?tag:'')
-  .replace('</head>','<link rel="stylesheet" href="/home-public.css"><script type="module" src="/home-public.mjs"></script></head>');
+  .replace('</head>','<link rel="stylesheet" href="'+homePublicStylesheet+'"><script type="module" src="/home-public.mjs"></script></head>');
 }
