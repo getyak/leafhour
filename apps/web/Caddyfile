@@ -55,6 +55,8 @@ http://:{$LEAFHOUR_WEB_PORT:18330} {
 			not path /browser-drafts/restore.html
 		}
 		header @html Cache-Control "no-cache"
+		@homeStyles path /home-public.css
+		header @homeStyles Cache-Control "no-cache"
 		try_files {path} {path}.html {path}/index.html =404
 		file_server
 	}
