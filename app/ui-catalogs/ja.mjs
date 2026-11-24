@@ -2609,4 +2609,6 @@ export default Object.freeze({
   "translation.run.view": "訳文",
   "translation.run.style": "翻訳スタイル",
   "translation.run.login": "ログインして翻訳",
+  "translation.run.showingOriginal": "この章の現在の表示に対応する訳文がまだ保存されていないため、原文を表示しています。",
+  "translation.run.awaitingTranslation": "翻訳中です。この章の訳文ができるまで原文を表示します。",
 });

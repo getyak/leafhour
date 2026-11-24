@@ -2609,4 +2609,6 @@ export default Object.freeze({
   "translation.run.view": "译文",
   "translation.run.style": "译文风格",
   "translation.run.login": "登录后翻译",
+  "translation.run.showingOriginal": "本章在当前视图没有已保存的译文，正文暂时显示原文。",
+  "translation.run.awaitingTranslation": "翻译进行中。本章译文生成前，正文继续显示原文。",
 });
