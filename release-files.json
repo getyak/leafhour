@@ -1719,5 +1719,9 @@
   "tests/japanese-typography-browser.test.mjs",
   "tests/catalog-presentation-http.test.mjs",
   "tests/platform-desktop-startup.test.mjs",
-  "docs/copy/fixtures/2026-11-12-pre-cached-resume-context.json"
+  "docs/copy/fixtures/2026-11-12-pre-cached-resume-context.json",
+  "catalog/world/truyen-kieu-vi.json",
+  "tools/classic_vietnamese.py",
+  "app/book-covers/truyen-kieu-320.webp",
+  "app/book-covers/truyen-kieu-640.webp"
 ]

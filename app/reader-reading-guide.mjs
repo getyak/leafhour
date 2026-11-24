@@ -39,15 +39,19 @@ export function createReaderGuideController({api,getTarget,onChange=()=>{},stora
 }
 
 export function mountReaderGuide({surface,api,getTarget,storage=null,verifyOwner=async()=>true,document=globalThis.document}){
- if(!surface?.setLeadingContent)return null;
+ if(!surface?.preferenceHost)return null;
  if(!document.getElementById?.('reader-guide-style')){const style=document.createElement('link');style.id='reader-guide-style';style.rel='stylesheet';style.href='/reader-reading-guide.css';document.head?.append(style);}
+ const disclosure=document.createElement('details');disclosure.className='library-chat-settings reader-chat-guide';
+ const summary=document.createElement('summary');disclosure.append(summary);
  const host=document.createElement('section');host.className='reader-reading-guide';host.setAttribute('aria-label',t('guide.title'));host.hidden=true;
  let state={state:'missing',guide:null},moreOpen=false;
  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
  function paint(){
-  host.replaceChildren();host.hidden=!getTarget();if(host.hidden)return;
+  summary.textContent=t('guide.title');
+  disclosure.hidden=!getTarget();
+  if(!disclosure.open||disclosure.hidden)return;
+  host.replaceChildren();host.hidden=false;
   host.setAttribute('aria-label',t('guide.title'));host.setAttribute('aria-busy',String(state.state==='preparing'));
-  host.append(node('h3',t('guide.title')));
   if(state.guide){
    const attribution=node('p',t('guide.attribution'));attribution.className='reader-guide-attribution';
    const opening=node('p',state.guide.opening);opening.className='reader-guide-opening';
@@ -61,9 +65,15 @@ export function mountReaderGuide({surface,api,getTarget,storage=null,verifyOwner
    if(state.state!=='preparing'){const retry=node('button',t(state.state==='consent-required'?'guide.allowAndPrepare':['failed','missing'].includes(state.state)?'guide.retry':'guide.check'));retry.type='button';retry.className='library-chat-text-button';retry.addEventListener('click',()=>void controller.retry());host.append(retry);}
   }
  }
- const controller=createReaderGuideController({api,getTarget,storage,verifyOwner,onChange:value=>{state=value;paint();}}),unsubscribe=onUiLocaleChange(()=>{paint();void controller.prepare();});
- surface.setLeadingContent(host);paint();
- return {...controller,open(){surface.focusLeadingContent?.();void controller.prepare();},dispose(){unsubscribe();controller.dispose();surface.setLeadingContent(null);host.remove();}};
+ const controller=createReaderGuideController({api,getTarget,storage,verifyOwner,onChange:value=>{state=value;paint();}});
+ const prepareOpen=()=>{paint();if(disclosure.open&&!disclosure.hidden)void controller.prepare();};
+ const offLocale=onUiLocaleChange(prepareOpen);
+ const menu=surface.preferenceHost.parentElement;
+ const closeWithMenu=()=>{if(!menu?.open)disclosure.open=false;};
+ menu?.addEventListener('toggle',closeWithMenu);
+ disclosure.addEventListener('toggle',prepareOpen);
+ disclosure.append(host);surface.preferenceHost.prepend(disclosure);paint();
+ return {update:paint,dispose(){offLocale();menu?.removeEventListener('toggle',closeWithMenu);controller.dispose();disclosure.remove();}};
 }
 
 export function readerGuideTarget({reader,ownerId,bookId,locale=getUiLocale()}){

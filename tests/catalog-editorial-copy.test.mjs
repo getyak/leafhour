@@ -8,7 +8,7 @@ const publicBook = id => ({bookId: id, visibility: 'public'});
 const copy = (id, locale) => catalogEditorialCopy(publicBook(id), locale);
 
 test('every public edition has English and Japanese editorial copy with exact source baselines', () => {
-  assert.equal(catalog.length, 64);
+  assert.equal(catalog.length, 65);
   assert.deepEqual(Object.keys(catalogEditorialCopies).sort(), catalog.map(book => book.id).sort());
   for (const book of catalog) {
     for (const locale of ['en', 'ja']) {

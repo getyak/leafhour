@@ -1,6 +1,7 @@
 #if DEBUG
 import Foundation
 import AVFoundation
+import LeafhourCore
 
 /// A synthetic recognizer for native gesture/UI verification. It never requests
 /// microphone access and cannot activate in the normal development/release app.
@@ -10,6 +11,28 @@ import AVFoundation
               ProcessInfo.processInfo.arguments.contains("--get317-acceptance"),
               ProcessInfo.processInfo.arguments.contains("--reader-voice-ui") else { return nil }
         return SyntheticReaderVoiceRecorder()
+    }
+
+    static func seedRecovery(in library: OfflineLibrary, identity: CloudBookIdentity, source: URL) async throws -> ChatVoiceReceipt {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1)!
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16_000)!
+        buffer.frameLength = 16_000
+        buffer.floatChannelData?[0].initialize(repeating: 0, count: 16_000)
+        try AVAudioFile(forWriting: source, settings: format.settings).write(from: buffer)
+        var voices = [ChatVoiceReceipt]()
+        for _ in 0..<4 {
+            voices.append(try await library.retainChatVoice(source, id: UUID(), ownerID: identity.ownerID, durationMs: 1_000))
+        }
+        let context = ReaderChatContext(identity: identity, passageID: "c1-p1", chapterTitle: "", original: "")
+        let drafts = voices.dropFirst().map { ReaderQuickVoiceDraft(id: $0.id, context: context, voice: $0, text: "", sendAfterRetention: false) }
+        struct SavedConversation: Encodable {
+            var question = ""
+            let quickVoice: ReaderQuickVoiceDraft
+            let quickVoiceOutbox: [ReaderQuickVoiceDraft]
+        }
+        let data = try JSONEncoder().encode(SavedConversation(quickVoice: drafts[0], quickVoiceOutbox: Array(drafts.dropFirst())))
+        try await library.saveConversationDraft(data, bookID: identity.bookID, ownerID: identity.ownerID)
+        return voices[0]
     }
 }
 

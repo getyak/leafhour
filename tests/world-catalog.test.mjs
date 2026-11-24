@@ -4,13 +4,15 @@ import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
+import {bookCoverSearchText} from '../app/book-binding.mjs';
+import {libraryShelf} from '../app/library-workspace.mjs';
 
-test('the sixty-four shared editions are complete readable shared books with honest provenance',async t=>{
+test('the 65 shared editions are complete readable shared books with honest provenance',async t=>{
  const dir=await mkdtemp(path.join(tmpdir(),'world-catalog-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const entries=JSON.parse(await readFile('catalog/manifest.json','utf8'));
- assert.equal(entries.length,64);
+ assert.equal(entries.length,65);
  const library=await createLibraryService({dataDir:dir,translator:()=>{throw Error('Catalog reading must not generate translations');}});
- const rows=await library.list(null);assert.equal(rows.length,64);
+ const rows=await library.list(null);assert.equal(rows.length,65);
  for(const entry of entries){
   const book=await library.getBook(null,entry.id),paragraphs=book.sections.flatMap(s=>s.paragraphs);
   assert.equal(book.visibility,'public');assert.equal(book.sourceLanguage,entry.sourceLanguage||'en');assert.ok(book.topics.length);
@@ -25,6 +27,14 @@ test('the sixty-four shared editions are complete readable shared books with hon
    assert.equal(book.chapters.filter(c=>c.kind==='body').length,entry.bodyChapters,entry.id);
    for(const sentence of [entry.opening,entry.ending])assert.ok(paragraphs.some(p=>p.original.includes(sentence)),entry.id+': '+sentence);
   }
+ }
+ const kieuId='wikisource-truyen-kieu',kieu=await library.getBook(null,kieuId);
+ assert.equal(kieu.source.originalLanguage,'vi');
+ assert.equal(kieu.sections.flatMap(section=>section.paragraphs.flatMap(p=>p.original.split('\n'))).length,3254);
+ assert.ok(kieu.chapters.every(chapter=>chapter.titleAttribution==='editorial_navigation'));
+ for(const query of ['Truyện Kiều','金云翘传','Nguyễn Du']){
+  const matches=libraryShelf(rows,{query,scope:'public',language:'vi',form:'original'},{searchText:bookCoverSearchText});
+  assert.deepEqual(matches.map(book=>book.bookId),[kieuId]);
  }
  const quixote=await library.getBook(null,'gutenberg-don-quixote');assert.equal(quixote.chapters.filter(c=>c.kind==='body').length,126);assert.ok(quixote.chapters.some(c=>c.kind==='frontmatter'&&c.title.en.includes('DEDICATION OF VOLUME II')));const volOneLast=quixote.chapters.find(c=>c.title.en.startsWith('Volume I · CHAPTER LII.'));assert.ok(!quixote.sections.find(s=>s.chapterId===volOneLast.id).paragraphs.some(p=>p.original==='Volume II'));
  const counts={'gutenberg-flatland':22,'gutenberg-frankenstein':28,'gutenberg-on-liberty':5,'gutenberg-home-and-world':12,'gutenberg-book-of-tea':7,'gutenberg-prophet':28,'gutenberg-tao-te-ching':81,'gutenberg-dhammapada':26,'gutenberg-bhagavad-gita':18,'gutenberg-pride-prejudice':61,'gutenberg-candide':30,'gutenberg-equiano':12,'gutenberg-seacole':20};

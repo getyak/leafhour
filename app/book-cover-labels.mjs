@@ -1408,5 +1408,27 @@ export const bookCoverLabels = {
       "author": "アルトゥール・ショーペンハウアー · 英訳 R. B. Haldane & J. Kemp",
       "subtitle": "英訳版・第 3 冊（全 3 冊）"
     }
+  },
+  "wikisource-truyen-kieu": {
+    "en": {
+      "title": "Truyện Kiều",
+      "author": "Nguyễn Du",
+      "subtitle": "The Tale of Kiều · Vietnamese text"
+    },
+    "zh-Hans": {
+      "title": "金云翘传",
+      "author": "阮攸",
+      "subtitle": "越南语原文"
+    },
+    "zh-Hant": {
+      "title": "金雲翹傳",
+      "author": "阮攸",
+      "subtitle": "越南語原文"
+    },
+    "ja": {
+      "title": "金雲翹伝",
+      "author": "グエン・ズー",
+      "subtitle": "ベトナム語原文"
+    }
   }
 };

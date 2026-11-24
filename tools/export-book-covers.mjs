@@ -16,19 +16,26 @@ for(const row of plan.entries){
  const descriptor={src:'/book-covers/'+row.slug+'-640.webp?v=000000000000',srcSet:'/book-covers/'+row.slug+'-320.webp?v=000000000000 320w, /book-covers/'+row.slug+'-640.webp?v=000000000000 640w',ink:row.ink,paper:row.paper};
  map[row.id]=descriptor;
  let original;
- try{original=await fs.readFile(path.join(input,row.slug+'.png'));}catch(error){if(error.code!=='ENOENT')throw error;missing.push(row.id);continue;}
+ try{original=await fs.readFile(path.join(input,row.slug+(row.sourceUrl?'.jpg':'.png')));}catch(error){if(error.code!=='ENOENT')throw error;missing.push(row.id);continue;}
+ const historical=row.sourceUrl?{origin:'public-domain-scan',sourceUrl:row.sourceUrl,credit:row.credit,license:row.license}:null;
+ if(historical&&sha(original)!==row.sha256)throw Error('Historical cover source changed: '+row.id);
  const image=await loadImage(original);
- if(Math.abs(image.width/image.height-2/3)>.001)throw Error('Unexpected artwork aspect ratio '+row.id);
+ if(!historical&&Math.abs(image.width/image.height-2/3)>.001)throw Error('Unexpected artwork aspect ratio '+row.id);
  const variants=[];
  for(const width of [320,640]){
-  const height=width*1.5,canvas=createCanvas(width,height),ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,width,height);
+  const height=width*1.5,canvas=createCanvas(width,height),ctx=canvas.getContext('2d');
+  if(historical){
+   ctx.fillStyle=row.paper;ctx.fillRect(0,0,width,height);
+   const inset=width*.08,artWidth=width-2*inset,artHeight=artWidth*image.height/image.width;
+   ctx.drawImage(image,inset,height-inset-artHeight,artWidth,artHeight);
+  }else ctx.drawImage(image,0,0,width,height);
   const bytes=await canvas.encode('webp',82),hash=sha(bytes),file=row.slug+'-'+width+'.webp';
   if(bytes.length>(width===320?100000:260000))throw Error('Cover exceeds byte budget '+row.id);
   await fs.writeFile(path.join(out,file),bytes);
   variants.push({url:'/book-covers/'+file+'?v='+hash.slice(0,12),width,height,bytes:bytes.length,sha256:hash});
  }
  descriptor.src=variants[1].url;descriptor.srcSet=variants.map(v=>v.url+' '+v.width+'w').join(', ');
- entries.push({id:row.id,title:row.title,originalSha256:sha(original),originalWidth:image.width,originalHeight:image.height,origin:row.approvedSample?'user-approved-sample':'built-in-image_gen',approvedSample:row.approvedSample,variants});
+ entries.push({id:row.id,title:row.title,originalSha256:sha(original),originalWidth:image.width,originalHeight:image.height,...(historical||{origin:row.approvedSample?'user-approved-sample':'built-in-image_gen'}),approvedSample:row.approvedSample,variants});
 }
 if(missing.length&&!partial)throw Error('Cannot export incomplete cover set: '+missing.join(', '));
 await fs.writeFile(path.join(root,'app/book-cover-artwork.mjs'),'// Original Leafhour public-edition artwork. Exact IDs; native text is localized separately.\nexport const bookCoverArtwork = '+JSON.stringify(map,null,2)+';\n');
@@ -45,7 +52,8 @@ if(args.includes('--contact-sheets')){
   const batch=entries.slice(page*16,page*16+16),board=createCanvas(1440,1980),ctx=board.getContext('2d');ctx.fillStyle='#efede7';ctx.fillRect(0,0,1440,1980);ctx.fillStyle='#26372e';ctx.font='24px "Cover Review",serif';ctx.fillText('Leafhour / '+(page*16+1)+'–'+(page*16+batch.length),40,44);
   for(let i=0;i<batch.length;i++){
    const entry=batch[i],x=40+(i%4)*350,y=80+Math.floor(i/4)*470;
-   const artwork=await loadImage(path.join(input,plan.entries.find(r=>r.id===entry.id).slug+'.png'));
+   const row=plan.entries.find(r=>r.id===entry.id);
+   const artwork=await loadImage(row.sourceUrl?path.join(out,row.slug+'-320.webp'):path.join(input,row.slug+'.png'));
    ctx.drawImage(artwork,x,y,264,396);ctx.fillStyle='#27382e';ctx.font='18px "Cover Review",serif';ctx.fillText(entry.title.slice(0,16),x,y+425);ctx.font='12px sans-serif';ctx.fillText(entry.id.replace('gutenberg-','').slice(0,44),x,y+448);
   }
   await fs.writeFile(path.join(evidence,'artwork-contact-'+(page+1)+'.png'),board.toBuffer('image/png'));

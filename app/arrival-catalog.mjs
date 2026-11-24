@@ -792,5 +792,18 @@ export const arrivalCatalog=Object.freeze({
     "context": "书中一段",
     "passageId": "2a64b1134cb89889-p00001",
     "contentVersion": "2a64b1134cb8988910584313540d8322c1e0681c9e27166e8a55f8e958463b54"
+  },
+  "wikisource-truyen-kieu": {
+    "bookId": "wikisource-truyen-kieu",
+    "title": "金云翘传",
+    "author": "阮攸（Nguyễn Du）",
+    "chapter": "Câu 1–400",
+    "sourceUrl": "https://vi.wikisource.org/w/index.php?oldid=206607",
+    "original": "Trăm năm trong cõi người ta,\nChữ tài chữ mệnh khéo là ghét nhau.",
+    "translation": null,
+    "sourceLanguage": "vi",
+    "context": "书中一段",
+    "passageId": "0cba7758cf0fb0f3-p00001",
+    "contentVersion": "0cba7758cf0fb0f3fc238ac555c53312a0e53bd7a647bdb10e52211d920a89ce"
   }
 });

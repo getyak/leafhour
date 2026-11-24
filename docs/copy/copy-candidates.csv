@@ -426,6 +426,9 @@ candidate:app/arrival-catalog.mjs:786:15,js-cjk-literal,app/arrival-catalog.mjs,
 candidate:app/arrival-catalog.mjs:787:16,js-cjk-literal,app/arrival-catalog.mjs,787,,unknown,reviewable,,逍遙遊第一
 candidate:app/arrival-catalog.mjs:789:17,js-cjk-literal,app/arrival-catalog.mjs,789,,unknown,reviewable,,北冥有魚，其名為鯤。
 candidate:app/arrival-catalog.mjs:792:16,js-cjk-literal,app/arrival-catalog.mjs,792,,unknown,reviewable,,书中一段
+candidate:app/arrival-catalog.mjs:798:14,js-cjk-literal,app/arrival-catalog.mjs,798,,unknown,reviewable,,金云翘传
+candidate:app/arrival-catalog.mjs:799:15,js-cjk-literal,app/arrival-catalog.mjs,799,,unknown,reviewable,,阮攸（Nguyễn Du）
+candidate:app/arrival-catalog.mjs:805:16,js-cjk-literal,app/arrival-catalog.mjs,805,,unknown,reviewable,,书中一段
 candidate:app/arrival-excerpt.mjs:2:80,js-cjk-literal,app/arrival-excerpt.mjs,2,,unknown,reviewable,,爱丽丝梦游仙境
 candidate:app/arrival-excerpt.mjs:2:97,js-cjk-literal,app/arrival-excerpt.mjs,2,,unknown,reviewable,,刘易斯·卡罗尔
 candidate:app/arrival-excerpt.mjs:2:115,js-cjk-literal,app/arrival-excerpt.mjs,2,,unknown,reviewable,,第一章
@@ -1644,6 +1647,15 @@ candidate:app/book-cover-labels.mjs:1404:19,js-cjk-literal,app/book-cover-labels
 candidate:app/book-cover-labels.mjs:1407:16,js-cjk-literal,app/book-cover-labels.mjs,1407,,unknown,reviewable,,意志と表象としての世界
 candidate:app/book-cover-labels.mjs:1408:17,js-cjk-literal,app/book-cover-labels.mjs,1408,,unknown,reviewable,,アルトゥール・ショーペンハウアー · 英訳 R. B. Haldane & J. Kemp
 candidate:app/book-cover-labels.mjs:1409:19,js-cjk-literal,app/book-cover-labels.mjs,1409,,unknown,reviewable,,英訳版・第 3 冊（全 3 冊）
+candidate:app/book-cover-labels.mjs:1419:16,js-cjk-literal,app/book-cover-labels.mjs,1419,,unknown,reviewable,,金云翘传
+candidate:app/book-cover-labels.mjs:1420:17,js-cjk-literal,app/book-cover-labels.mjs,1420,,unknown,reviewable,,阮攸
+candidate:app/book-cover-labels.mjs:1421:19,js-cjk-literal,app/book-cover-labels.mjs,1421,,unknown,reviewable,,越南语原文
+candidate:app/book-cover-labels.mjs:1424:16,js-cjk-literal,app/book-cover-labels.mjs,1424,,unknown,reviewable,,金雲翹傳
+candidate:app/book-cover-labels.mjs:1425:17,js-cjk-literal,app/book-cover-labels.mjs,1425,,unknown,reviewable,,阮攸
+candidate:app/book-cover-labels.mjs:1426:19,js-cjk-literal,app/book-cover-labels.mjs,1426,,unknown,reviewable,,越南語原文
+candidate:app/book-cover-labels.mjs:1429:16,js-cjk-literal,app/book-cover-labels.mjs,1429,,unknown,reviewable,,金雲翹伝
+candidate:app/book-cover-labels.mjs:1430:17,js-cjk-literal,app/book-cover-labels.mjs,1430,,unknown,reviewable,,グエン・ズー
+candidate:app/book-cover-labels.mjs:1431:19,js-cjk-literal,app/book-cover-labels.mjs,1431,,unknown,reviewable,,ベトナム語原文
 candidate:app/book-cover-ui.mjs:23:146,js-attribute,app/book-cover-ui.mjs,23,aria-hidden,unknown,reviewable,,true
 candidate:app/book-gift.html:22:48,html-attribute,app/book-gift.html,22,aria-label,unknown,reviewable,,Leafhour home
 candidate:app/book-gift.html:23:248,html-attribute,app/book-gift.html,23,aria-label,unknown,reviewable,,Page appearance
@@ -1994,6 +2006,10 @@ candidate:app/catalog-editorial-copy.mjs:384:24,js-cjk-literal,app/catalog-edito
 candidate:app/catalog-editorial-copy.mjs:385:22,js-cjk-literal,app/catalog-editorial-copy.mjs,385,,unknown,reviewable,,本版三册为所选英译本的分册，不将其当作德文原作卷数。本册收后续补论、原卷附录、勘误、索引与源注。图版保留并在相应段落给原图入口。
 candidate:app/catalog-editorial-copy.mjs:387:23,js-cjk-literal,app/catalog-editorial-copy.mjs,387,,unknown,reviewable,,表象、意志、芸術、人生を体系的に考察する。
 candidate:app/catalog-editorial-copy.mjs:387:59,js-cjk-literal,app/catalog-editorial-copy.mjs,387,,unknown,reviewable,,全 3 冊は採用した英訳版の分冊であり、ドイツ語原著の巻数とはみなしません。本冊には続きの補論、底本の付録、正誤表、索引、元の注を収録しています。図版を保持し、該当箇所から原図を開けます。
+candidate:app/catalog-editorial-copy.mjs:390:24,js-cjk-literal,app/catalog-editorial-copy.mjs,390,,unknown,reviewable,,翠翘为救父亲卖身，自此辗转十五年。阮攸用越南语六八体写下她的离散与归来。
+candidate:app/catalog-editorial-copy.mjs:391:22,js-cjk-literal,app/catalog-editorial-copy.mjs,391,,unknown,reviewable,,"收录越南语维基文库国语字版的 3,254 行诗文，保留原有分行。目录按行号分段；页面导言、插图和行号标记未纳入正文。"
+candidate:app/catalog-editorial-copy.mjs:393:23,js-cjk-literal,app/catalog-editorial-copy.mjs,393,,unknown,reviewable,,父を救うために身を売ったトゥイ・キエウ。グエン・ズーが、彼女の十五年にわたる流転と帰郷をベトナムの六八体で描きます。
+candidate:app/catalog-editorial-copy.mjs:393:96,js-cjk-literal,app/catalog-editorial-copy.mjs,393,,unknown,reviewable,,"ベトナム語版ウィキソースのクオック・グー表記による全3,254行を、原文の改行を保って収録しています。目次は詩行の範囲ごとに区切り、サイトの序文・挿絵・行番号は本文から除いています。"
 candidate:app/catalog-sample.mjs:6:59,js-cjk-literal,app/catalog-sample.mjs,6,,unknown,reviewable,,"中文试读 · "
 candidate:app/catalog-sample.mjs:6:99,js-cjk-literal,app/catalog-sample.mjs,6,,unknown,reviewable,," 段"
 candidate:app/catalog-sample.mjs:7:61,js-cjk-literal,app/catalog-sample.mjs,7,,unknown,reviewable,,"本书开篇 "
@@ -3726,9 +3742,9 @@ candidate:app/home-navigation.mjs:211:38,js-attribute,app/home-navigation.mjs,21
 candidate:app/home-navigation.mjs:262:40,js-attribute,app/home-navigation.mjs,262,aria-haspopup,unknown,reviewable,,dialog
 candidate:app/home-navigation.mjs:263:40,js-attribute,app/home-navigation.mjs,263,aria-controls,unknown,protected,identifier,home-menu
 candidate:app/home-navigation.mjs:264:40,js-attribute,app/home-navigation.mjs,264,aria-expanded,unknown,reviewable,,false
-candidate:app/home-public.mjs:4:70,js-attribute,app/home-public.mjs,4,aria-expanded,unknown,reviewable,,false
-candidate:app/home-public.mjs:8:124,js-attribute,app/home-public.mjs,8,aria-expanded,unknown,reviewable,,true
-candidate:app/home-public.mjs:10:74,js-attribute,app/home-public.mjs,10,aria-expanded,unknown,reviewable,,false
+candidate:app/home-public.mjs:6:70,js-attribute,app/home-public.mjs,6,aria-expanded,unknown,reviewable,,false
+candidate:app/home-public.mjs:21:124,js-attribute,app/home-public.mjs,21,aria-expanded,unknown,reviewable,,true
+candidate:app/home-public.mjs:23:74,js-attribute,app/home-public.mjs,23,aria-expanded,unknown,reviewable,,false
 candidate:app/home-reading-example.mjs:5:15,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,英語原文
 candidate:app/home-reading-example.mjs:5:34,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,日本語の意訳 · AI の下書き
 candidate:app/home-reading-example.mjs:5:59,js-cjk-literal,app/home-reading-example.mjs,5,,unknown,reviewable,,表示例
@@ -4736,14 +4752,14 @@ candidate:app/library-chat.mjs:75:162,js-attribute,app/library-chat.mjs,75,aria-
 candidate:app/library-chat.mjs:75:210,js-attribute,app/library-chat.mjs,75,aria-relevant,unknown,reviewable,,additions text
 candidate:app/library-chat.mjs:76:155,js-attribute,app/library-chat.mjs,76,role,unknown,reviewable,,status
 candidate:app/library-chat.mjs:79:266,js-attribute,app/library-chat.mjs,79,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
-candidate:app/library-chat.mjs:183:374,js-attribute,app/library-chat.mjs,183,aria-busy,unknown,reviewable,,true
-candidate:app/library-chat.mjs:183:414,js-attribute,app/library-chat.mjs,183,aria-live,unknown,reviewable,,off
-candidate:app/library-chat.mjs:198:113,js-attribute,app/library-chat.mjs,198,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:327:234,js-attribute,app/library-chat.mjs,327,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:327:294,js-attribute,app/library-chat.mjs,327,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:333:159,js-cjk-literal,app/library-chat.mjs,333,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:364:263,js-attribute,app/library-chat.mjs,364,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:391:289,js-attribute,app/library-chat.mjs,391,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:182:374,js-attribute,app/library-chat.mjs,182,aria-busy,unknown,reviewable,,true
+candidate:app/library-chat.mjs:182:414,js-attribute,app/library-chat.mjs,182,aria-live,unknown,reviewable,,off
+candidate:app/library-chat.mjs:201:113,js-attribute,app/library-chat.mjs,201,aria-hidden,unknown,reviewable,,true
+candidate:app/library-chat.mjs:332:234,js-attribute,app/library-chat.mjs,332,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:332:294,js-attribute,app/library-chat.mjs,332,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:338:159,js-cjk-literal,app/library-chat.mjs,338,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:369:263,js-attribute,app/library-chat.mjs,369,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:396:309,js-attribute,app/library-chat.mjs,396,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
@@ -5653,11 +5669,11 @@ candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-action
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
 candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actions.mjs,131,role,unknown,reviewable,,status
-candidate:app/reader-chat-workspace.mjs:90:67,js-attribute,app/reader-chat-workspace.mjs,90,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:91:54,js-attribute,app/reader-chat-workspace.mjs,91,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:91:69,js-attribute,app/reader-chat-workspace.mjs,91,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:92:54,js-attribute,app/reader-chat-workspace.mjs,92,aria-modal,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
-candidate:app/reader-conversation.mjs:50:60,js-cjk-literal,app/reader-conversation.mjs,50,,unknown,reviewable,,对话暂时无法载入，请重试。
+candidate:app/reader-conversation.mjs:49:60,js-cjk-literal,app/reader-conversation.mjs,49,,unknown,reviewable,,对话暂时无法载入，请重试。
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "
 candidate:app/reader-navigation.mjs:17:191,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"第 "
 candidate:app/reader-navigation.mjs:17:211,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,," 章"
@@ -5676,7 +5692,7 @@ candidate:app/reader-navigation.mjs:151:68,js-attribute,app/reader-navigation.mj
 candidate:app/reader-navigation.mjs:162:586,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
 candidate:app/reader-page-surface.mjs:50:128,js-attribute,app/reader-page-surface.mjs,50,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-page-surface.mjs:87:118,js-attribute,app/reader-page-surface.mjs,87,aria-controls,unknown,protected,identifier,chapter-text
-candidate:app/reader-reading-guide.mjs:60:196,js-attribute,app/reader-reading-guide.mjs,60,role,unknown,reviewable,,status
+candidate:app/reader-reading-guide.mjs:64:196,js-attribute,app/reader-reading-guide.mjs,64,role,unknown,reviewable,,status
 candidate:app/reader-return.mjs:44:124,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用参数重复，请从 Agent 重新打开引用。
 candidate:app/reader-return.mjs:44:257,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的来源版本与当前书籍不同，请让 Agent 重新读取当前目录后打开引用。
 candidate:app/reader-return.mjs:44:359,js-cjk-literal,app/reader-return.mjs,44,,unknown,reviewable,,引用的文本层无效，请从 Agent 重新打开引用。

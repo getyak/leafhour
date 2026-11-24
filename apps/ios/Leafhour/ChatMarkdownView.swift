@@ -91,8 +91,15 @@ struct ChatMarkdownView: UIViewRepresentable {
                 self.width = width; self.category = category; measured = nil
                 if plainText {
                     let traits = UITraitCollection(preferredContentSizeCategory: category)
-                    let face = marginalNote ? ReaderTypography.font(style: .serif, size: 15, traits: traits) : UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
-                    attributed = NSAttributedString(string: source, attributes: [.font: face, .foregroundColor: marginalNote ? UIColor.secondaryLabel : UIColor.label])
+                    let face = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+                    var attributes: [NSAttributedString.Key: Any] = [.font: face, .foregroundColor: UIColor.label]
+                    if marginalNote {
+                        let paragraph = NSMutableParagraphStyle()
+                        paragraph.lineSpacing = 3
+                        attributes[.paragraphStyle] = paragraph
+                        attributes[.foregroundColor] = UIColor.label.withAlphaComponent(0.78)
+                    }
+                    attributed = NSAttributedString(string: source, attributes: attributes)
                 } else { attributed = ChatMarkdownView.render(document!, width: width, category: category, marginalNote: marginalNote) }
             }
             return attributed!

@@ -2,7 +2,7 @@
   "version": 1,
   "createdAt": "2026-10-28",
   "complete": true,
-  "expected": 64,
+  "expected": 65,
   "mode": "built-in-image_gen",
   "promptSet": "docs/design/2026-10-28-book-covers/prompts.json",
   "entries": [
@@ -1603,6 +1603,34 @@
           "height": 960,
           "bytes": 110606,
           "sha256": "f8e064fdb51c5498d14ade9c170a65e3f7f5fd6ddf876c6ee14a60231d1031e5"
+        }
+      ]
+    },
+    {
+      "id": "wikisource-truyen-kieu",
+      "title": "金云翘传",
+      "originalSha256": "96ba2fcd182c22d78362c89e860bb9b84591a8fe3b248a025b623b75d4c43d6b",
+      "originalWidth": 1000,
+      "originalHeight": 763,
+      "origin": "public-domain-scan",
+      "sourceUrl": "https://commons.wikimedia.org/w/index.php?oldid=1179737674",
+      "credit": "Vietnamese Nôm Preservation Foundation, via Wikimedia Commons",
+      "license": "Public Domain Mark 1.0",
+      "approvedSample": null,
+      "variants": [
+        {
+          "url": "/book-covers/truyen-kieu-320.webp?v=3b5fbf7d1679",
+          "width": 320,
+          "height": 480,
+          "bytes": 17380,
+          "sha256": "3b5fbf7d1679c9e6ea1be8b79d9babe5d542122fc0a4932bb2a7ae4935e79348"
+        },
+        {
+          "url": "/book-covers/truyen-kieu-640.webp?v=f770fde31f9f",
+          "width": 640,
+          "height": 960,
+          "bytes": 52918,
+          "sha256": "f770fde31f9f46d40b6089dc27e4f219c0a73e591f3b2f646f39ba82fa02705f"
         }
       ]
     }

@@ -258,6 +258,7 @@ struct ChatConversationView: View {
     @State private var didLoad = false
     @State private var sourceExpanded = false
     @State private var referenceExpanded = false
+    @State private var voiceRecoveryExpanded = false
     @State private var speech = ChatSpeechRecorder()
     @State private var sendingVoice = false
     @State private var scrollPosition = ChatScrollState()
@@ -305,7 +306,7 @@ struct ChatConversationView: View {
                         status
                         Color.clear.frame(height: 1).modifier(ChatBottomMarker(position: scrollPosition)).id("chat-bottom")
                     }
-                }.frame(maxWidth: isMarginalNote ? 600 : 680).padding(.horizontal, isMarginalNote ? 28 : 20).padding(.vertical, isMarginalNote ? 12 : 20).frame(maxWidth: .infinity)
+                }.frame(maxWidth: isMarginalNote ? 600 : 680).padding(.horizontal, 20).padding(.vertical, isMarginalNote ? 12 : 20).frame(maxWidth: .infinity)
                     .background(ChatHistoryScrollBoundary())
             }.modifier(ChatReadingEdges()).accessibilityIdentifier("reader-conversation-history")
                 .coordinateSpace(name: "conversation-scroll")
@@ -597,26 +598,80 @@ struct ChatConversationView: View {
             .overlay(alignment: .leading) { Rectangle().fill(Color.secondary.opacity(0.22)).frame(width: 1).padding(.vertical, 6) }
             .accessibilityElement(children: .contain).accessibilityIdentifier("chat-source-context")
     }
-    @ViewBuilder private var status: some View {
-        ForEach(tools.queuedVoiceMessages, id: \.id) { draft in
-            outgoingVoice(draft, status: draft.transcription?.canSend == false ? L("识别未完成，未发送") : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L("未识别到内容，未发送") : tools.retry?.id == draft.id ? L("回复未完成") : draft.sendAfterRetention == true && tools.error == nil ? L("等待发送…") : L("未发送"))
+    @ViewBuilder private var voiceRecovery: some View {
+        let pending = tools.pendingQuickRecording
+        let drafts = unsentVoiceDrafts(excluding: pending?.recording.id.uuidString.lowercased())
+        let count = drafts.count + (pending == nil ? 0 : 1)
+        Group {
+            if !isMarginalNote {
+                voiceRecoveryDetails(drafts, pending: pending)
+            } else if count > 0 {
+                let title = L("未发送语音（\(count)）")
+                VStack(alignment: .leading, spacing: 4) {
+                    Button { voiceRecoveryExpanded.toggle() } label: {
+                        HStack(spacing: 8) {
+                            Label(title, systemImage: "waveform")
+                            Spacer(minLength: 8)
+                            Image(systemName: voiceRecoveryExpanded ? "chevron.up" : "chevron.down")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                        .accessibilityLabel(title)
+                        .accessibilityValue(voiceRecoveryExpanded ? L("已展开") : L("已收起"))
+                        .accessibilityIdentifier("chat-unsent-voice")
+                    if voiceRecoveryExpanded {
+                        voiceRecoveryDetails(drafts, pending: pending)
+                    }
+                }
+            }
+        }.onChange(of: count) { _, newCount in
+            if newCount == 0 { voiceRecoveryExpanded = false }
         }
-        if let pending = tools.pendingQuickRecording {
-            VStack(alignment: .leading, spacing: 8) {
-                if !pending.recording.transcript.isEmpty { Text(pending.recording.transcript).font(.footnote).textSelection(.enabled) }
-                HStack {
-                    Text(L("未发送")).font(.caption).foregroundStyle(.secondary)
-                    Button(L("重试")) { Task { await tools.retryQuickRecording(cloud: cloud) } }.disabled(tools.quickSubmitting)
-                    Spacer()
-                    ShareLink(item: pending.recording.url) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel(L("导出原录音"))
-                }.frame(minHeight: 44)
-            }.accessibilityIdentifier("quick-recording-recovery")
-        }
+    }
 
-        if let draft = tools.quickVoiceDraft {
-            outgoingVoice(draft, status: draft.transcription?.canSend == false ? L("识别未完成，未发送") : draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L("未识别到内容，未发送") : L("未发送"))
-                .accessibilityIdentifier("quick-voice-recovery")
+    @ViewBuilder private func voiceRecoveryDetails(_ drafts: [ReaderQuickVoiceDraft], pending: ReaderPendingQuickRecording?) -> some View {
+        ForEach(drafts, id: \.id) { draft in
+            outgoingVoice(draft, status: outgoingVoiceStatus(draft))
         }
+        if let pending { pendingVoiceRecovery(pending) }
+    }
+
+    private func unsentVoiceDrafts(excluding pendingID: String?) -> [ReaderQuickVoiceDraft] {
+        // A draft write can fail after retaining the original. In that case its
+        // staged capture still owns the retry/export actions.
+        var drafts = tools.queuedVoiceMessages.filter { $0.id != pendingID }
+        // The retained draft still owns the retry after a definitive send
+        // rejection clears the request, even if a failed turn is visible.
+        if let retained = tools.quickVoiceDraft, retained.id != pendingID,
+           !drafts.contains(where: { $0.id == retained.id }) {
+            drafts.append(retained)
+        }
+        return drafts
+    }
+
+    private func outgoingVoiceStatus(_ draft: ReaderQuickVoiceDraft) -> String {
+        if draft.transcription?.canSend == false { return L("识别未完成，未发送") }
+        if draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return L("未识别到内容，未发送") }
+        if tools.retry?.id == draft.id { return L("回复未完成") }
+        return draft.sendAfterRetention == true && tools.error == nil ? L("等待发送…") : L("未发送")
+    }
+
+    private func pendingVoiceRecovery(_ pending: ReaderPendingQuickRecording) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !pending.recording.transcript.isEmpty { Text(pending.recording.transcript).font(.footnote).textSelection(.enabled) }
+            HStack {
+                Text(L("未发送")).font(.caption).foregroundStyle(.secondary)
+                Button(L("重试")) { Task { await tools.retryQuickRecording(cloud: cloud) } }.disabled(tools.quickSubmitting)
+                Spacer()
+                ShareLink(item: pending.recording.url) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel(L("导出原录音"))
+            }.frame(minHeight: 44)
+        }.accessibilityIdentifier("quick-recording-recovery")
+    }
+
+    @ViewBuilder private var status: some View {
+        voiceRecovery
 
         if tools.generating && tools.turns.isEmpty { ProgressView(tools.responseStatus ?? L("正在回答…")).font(.caption).accessibilityIdentifier("chat-generating") }
         else if tools.turns.isEmpty && (tools.loading || !didLoad) { ProgressView(L("正在读取对话…")).font(.caption) }
@@ -1109,15 +1164,19 @@ private struct ChatMessageReferenceView: View {
     @State private var expanded = false
     var body: some View {
         let _ = interfaceLocale
+        let replyAuthor = L("回复 ") + reference.authorLabel
         DisclosureGroup(isExpanded: $expanded) {
-            Text(reference.text).font(.subheadline).textSelection(.enabled)
+            Text(reference.text).font(.subheadline).lineSpacing(marginalNote ? 3 : 0).textSelection(.enabled)
         } label: {
-            VStack(alignment: .leading, spacing: 3) {
-                if marginalNote {
-                    Image(systemName: "arrowshape.turn.up.left").font(.caption2).foregroundStyle(.secondary)
-                        .accessibilityLabel(L("回复 ") + reference.authorLabel)
-                } else { Text(L("回复 ") + reference.authorLabel).font(.caption2).foregroundStyle(Color.primary.opacity(0.64)) }
-                if !expanded { Text(reference.text).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).lineLimit(2) }
+            if marginalNote {
+                Label(expanded ? replyAuthor : reference.text, systemImage: "arrowshape.turn.up.left")
+                    .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    .accessibilityLabel(expanded ? replyAuthor : replyAuthor + "\n" + reference.text)
+            } else {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(replyAuthor).font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
+                    if !expanded { Text(reference.text).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).lineLimit(2) }
+                }
             }
         }.tint(.secondary).accessibilityIdentifier("chat-saved-message-reference")
     }

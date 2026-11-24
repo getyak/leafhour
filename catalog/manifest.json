@@ -1431,5 +1431,26 @@
     "opening": "If the intellect were not of a subordinate nature, as the two preceding chapters show, the",
     "ending": "5. [In preparing this Index Frauenstädt's Schopenhauer-Lexikon has been freely used.—Trs.]",
     "scopeNote": "本版三册为所选英译本的分册，不将其当作德文原作卷数。本册收后续补论、原卷附录、勘误、索引与源注。图版保留并在相应段落给原图入口。"
+  },
+  {
+    "id": "wikisource-truyen-kieu",
+    "file": "world/truyen-kieu-vi.json",
+    "format": "structured",
+    "title": "金云翘传",
+    "originalTitle": "Truyện Kiều",
+    "author": "阮攸（Nguyễn Du）",
+    "sourceUrl": "https://vi.wikisource.org/w/index.php?oldid=206607",
+    "description": "翠翘为救父亲卖身，自此辗转十五年。阮攸用越南语六八体写下她的离散与归来。",
+    "cover": "truyen-kieu",
+    "sourceLanguage": "vi",
+    "originalLanguage": "vi",
+    "translation": null,
+    "topics": [
+      "literature"
+    ],
+    "bodyChapters": 8,
+    "opening": "Trăm năm trong cõi người ta,",
+    "ending": "Mua vui cũng được một vài trống canh.",
+    "scopeNote": "收录越南语维基文库国语字版的 3,254 行诗文，保留原有分行。目录按行号分段；页面导言、插图和行号标记未纳入正文。"
   }
 ]
