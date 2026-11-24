@@ -764,6 +764,7 @@
 "未登录的书籍与草稿保存在本机书房。" = "Books and drafts created while signed out stay on this device.";
 "未识别到内容，原录音已保留。" = "No speech recognized. Original audio is kept.";
 "未识别到内容，未发送" = "No speech recognized, not sent";
+"未发送语音（{0}）" = "Unsent audio ({0})";
 "未读" = "Unread";
 "未选择" = "Not selected";
 "本书书签 · {0}" = "Book bookmarks · {0}";
