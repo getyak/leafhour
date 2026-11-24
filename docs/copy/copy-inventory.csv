@@ -2343,11 +2343,11 @@ chat.receipt.more,catalogue,app/ui-catalogs/en.mjs,2311,unknown,unknown,unknown,
 chat.receipt.partialFailure,catalogue,app/ui-catalogs/en.mjs,2312,unknown,unknown,unknown,unknown,unreviewed,Partly failed,部分失败,部分失敗,一部失敗
 chat.receipt.stopped,catalogue,app/ui-catalogs/en.mjs,2313,unknown,unknown,unknown,unknown,unreviewed,Interrupted,已中断,已中斷,中断
 audio.options,catalogue,app/ui-catalogs/en.mjs,2315,unknown,unknown,unknown,unknown,unreviewed,More listening options,更多听读方式,更多聆聽方式,ほかの読み上げ方法
-translation.firstUse.title,catalogue,app/ui-catalogs/en.mjs,2316,first translation privacy explanation,"first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",B,preserve,reviewed,Translate this paragraph?,翻译这一段？,翻譯這一段？,この段落を翻訳しますか？
-translation.firstUse.body,catalogue,app/ui-catalogs/en.mjs,2317,first translation privacy explanation,"first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",B,preserve,reviewed,Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.,翻译会把这一段和前后各一段（如有）发给 AI，不会带上你的笔记。,翻譯會把這一段和前後各一段（如有）傳給 AI，不會附上你的筆記。,翻訳のため、この段落と前後の段落（各1段落まで）をAIに送ります。ノートは送りません。
-translation.firstUse.accept,catalogue,app/ui-catalogs/en.mjs,2318,first translation privacy explanation,"first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",B,preserve,reviewed,Translate this paragraph,翻译这一段,翻譯這一段,この段落を翻訳
-translation.firstUse.cancel,catalogue,app/ui-catalogs/en.mjs,2319,first translation privacy explanation,"first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",B,preserve,reviewed,Keep reading,继续阅读,繼續閱讀,読書を続ける
-translation.firstUse.privacy,catalogue,app/ui-catalogs/en.mjs,2320,first translation privacy explanation,"first explicit paragraph translation without an acknowledgement for this account, book, source version and policy",B,preserve,reviewed,Privacy details,隐私说明,隱私說明,プライバシーについて
+translation.firstUse.title,catalogue,app/ui-catalogs/en.mjs,2316,unknown,unknown,unknown,unknown,unreviewed,Translate this paragraph?,翻译这一段？,翻譯這一段？,この段落を翻訳しますか？
+translation.firstUse.body,catalogue,app/ui-catalogs/en.mjs,2317,unknown,unknown,unknown,unknown,unreviewed,Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.,翻译会把这一段和前后各一段（如有）发给 AI，不会带上你的笔记。,翻譯會把這一段和前後各一段（如有）傳給 AI，不會附上你的筆記。,翻訳のため、この段落と前後の段落（各1段落まで）をAIに送ります。ノートは送りません。
+translation.firstUse.accept,catalogue,app/ui-catalogs/en.mjs,2318,unknown,unknown,unknown,unknown,unreviewed,Translate this paragraph,翻译这一段,翻譯這一段,この段落を翻訳
+translation.firstUse.cancel,catalogue,app/ui-catalogs/en.mjs,2319,unknown,unknown,unknown,unknown,unreviewed,Keep reading,继续阅读,繼續閱讀,読書を続ける
+translation.firstUse.privacy,catalogue,app/ui-catalogs/en.mjs,2320,unknown,unknown,unknown,unknown,unreviewed,Privacy details,隐私说明,隱私說明,プライバシーについて
 notebook.title,catalogue,app/ui-catalogs/en.mjs,2321,unknown,unknown,unknown,unknown,unreviewed,My notebook,我的笔记,我的筆記,自分のノート
 notebook.intro,catalogue,app/ui-catalogs/en.mjs,2322,unknown,unknown,unknown,unknown,unreviewed,"Thoughts, questions and highlights across books.",各本书中留下的想法、问题与摘录。,各本書中留下的想法、問題與摘錄。,本ごとに残した考え、問い、ハイライト。
 notebook.close,catalogue,app/ui-catalogs/en.mjs,2323,unknown,unknown,unknown,unknown,unreviewed,Close notebook,关闭笔记,關閉筆記,ノートを閉じる
@@ -2619,3 +2619,24 @@ data.loadBook,catalogue,app/ui-catalogs/en.mjs,2588,unknown,unknown,unknown,unkn
 data.selectBook,catalogue,app/ui-catalogs/en.mjs,2589,unknown,unknown,unknown,unknown,unreviewed,"Choose a book, then load its records.",请选择一本书，再读取它的记录。,請選擇一本書，再讀取它的記錄。,本を選んで、その本の記録を読み込んでください。
 data.emptyBook,catalogue,app/ui-catalogs/en.mjs,2590,unknown,unknown,unknown,unknown,unreviewed,This book has no synced personal records yet.,还没有找到这本书的个人记录。,還沒有找到這本書的個人記錄。,この本には同期済みの個人記録がありません。
 data.archivedBook,catalogue,app/ui-catalogs/en.mjs,2591,unknown,unknown,unknown,unknown,unreviewed,{title} (archived),{title}（已归档）,{title}（已封存）,{title}（アーカイブ済み）
+translation.run.target,catalogue,app/ui-catalogs/en.mjs,2592,unknown,unknown,unknown,unknown,unreviewed,Translate to,译入语言,譯入語言,翻訳先の言語
+translation.run.start,catalogue,app/ui-catalogs/en.mjs,2593,unknown,unknown,unknown,unknown,unreviewed,Translate from this chapter,从本章开始翻译,從本章開始翻譯,この章から翻訳
+translation.run.pause,catalogue,app/ui-catalogs/en.mjs,2594,unknown,unknown,unknown,unknown,unreviewed,Pause,暂停,暫停,一時停止
+translation.run.resume,catalogue,app/ui-catalogs/en.mjs,2595,unknown,unknown,unknown,unknown,unreviewed,Resume,继续,繼續,再開
+translation.run.stop,catalogue,app/ui-catalogs/en.mjs,2596,unknown,unknown,unknown,unknown,unreviewed,Stop,停止,停止,停止
+translation.run.hint,catalogue,app/ui-catalogs/en.mjs,2597,unknown,unknown,unknown,unknown,unreviewed,"Continues to the end of the book, even if you close the page.",翻译会持续到书末，关闭页面也会继续。,翻譯會持續到書末，關閉頁面也會繼續。,ページを閉じても、本の最後まで翻訳が続きます。
+translation.run.confirm,catalogue,app/ui-catalogs/en.mjs,2598,unknown,unknown,unknown,unknown,unreviewed,Continue through the end of this book for up to {points} reading points?,确认从本章翻译到书末，最多使用 {points} 阅读点？,確認從本章翻譯到書末，最多使用 {points} 閱讀點？,この章から本の最後まで、最大 {points} 読書ポイントで翻訳しますか？
+translation.run.running,catalogue,app/ui-catalogs/en.mjs,2599,unknown,unknown,unknown,unknown,unreviewed,Translating · {finished}/{total} passages processed,翻译中 · 已处理 {finished}/{total} 段,翻譯中 · 已處理 {finished}/{total} 段,翻訳中 · {finished}/{total} 段落を処理
+translation.run.paused,catalogue,app/ui-catalogs/en.mjs,2600,unknown,unknown,unknown,unknown,unreviewed,Paused · {finished}/{total} passages processed,已暂停 · 已处理 {finished}/{total} 段,已暫停 · 已處理 {finished}/{total} 段,一時停止中 · {finished}/{total} 段落を処理
+translation.run.stopped,catalogue,app/ui-catalogs/en.mjs,2601,unknown,unknown,unknown,unknown,unreviewed,Stopped · {finished}/{total} passages processed,已停止 · 已处理 {finished}/{total} 段,已停止 · 已處理 {finished}/{total} 段,停止済み · {finished}/{total} 段落を処理
+translation.run.done,catalogue,app/ui-catalogs/en.mjs,2602,unknown,unknown,unknown,unknown,unreviewed,Finished · {finished}/{total} passages processed,已完成 · 已处理 {finished}/{total} 段,已完成 · 已處理 {finished}/{total} 段,完了 · {finished}/{total} 段落を処理
+translation.run.skipped,catalogue,app/ui-catalogs/en.mjs,2603,unknown,unknown,unknown,unknown,unreviewed,{skipped} passages need individual review.,其中 {skipped} 段需要单独处理。,其中 {skipped} 段需要單獨處理。,{skipped} 段落は個別の確認が必要です。
+translation.run.credit_required,catalogue,app/ui-catalogs/en.mjs,2604,unknown,unknown,unknown,unknown,unreviewed,"Add reading points, then resume.",请补充阅读点后继续。,請補充閱讀點後繼續。,読書ポイントを補充してから再開してください。
+translation.run.permission_required,catalogue,app/ui-catalogs/en.mjs,2605,unknown,unknown,unknown,unknown,unreviewed,"Review AI permissions, then resume.",请检查 AI 授权后继续。,請檢查 AI 授權後繼續。,AI の利用許可を確認して再開してください。
+translation.run.provider_unavailable,catalogue,app/ui-catalogs/en.mjs,2606,unknown,unknown,unknown,unknown,unreviewed,The translation service is temporarily unavailable. You can resume.,翻译服务暂时不可用，可以继续重试。,翻譯服務暫時無法使用，可以繼續重試。,翻訳サービスは一時的に利用できません。再開できます。
+translation.run.source_changed,catalogue,app/ui-catalogs/en.mjs,2607,unknown,unknown,unknown,unknown,unreviewed,The source changed. Reload the book before starting again.,原文已变化，请重载书籍后重新开始。,原文已變更，請重新載入書籍後再開始。,原文が更新されました。本を再読み込みしてから始めてください。
+translation.run.outcome_unknown,catalogue,app/ui-catalogs/en.mjs,2608,unknown,unknown,unknown,unknown,unreviewed,The last result could not be verified. Saved translations are still available.,暂时无法核实上一段的结果，已保存的译文仍可阅读。,暫時無法核實上一段的結果，已儲存的譯文仍可閱讀。,直前の結果を確認できませんでした。保存済みの訳文は読めます。
+translation.run.unavailable,catalogue,app/ui-catalogs/en.mjs,2609,unknown,unknown,unknown,unknown,unreviewed,Translation is temporarily unavailable.,翻译暂时不可用。,翻譯暫時無法使用。,翻訳は一時的に利用できません。
+translation.run.view,catalogue,app/ui-catalogs/en.mjs,2610,unknown,unknown,unknown,unknown,unreviewed,Translation,译文,譯文,訳文
+translation.run.style,catalogue,app/ui-catalogs/en.mjs,2611,unknown,unknown,unknown,unknown,unreviewed,Translation style,译文风格,譯文風格,翻訳スタイル
+translation.run.login,catalogue,app/ui-catalogs/en.mjs,2612,unknown,unknown,unknown,unknown,unreviewed,Sign in to translate,登录后翻译,登入後翻譯,ログインして翻訳

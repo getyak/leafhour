@@ -4210,11 +4210,11 @@ candidate:app/index.html:125:80,html-attribute,app/index.html,125,aria-label,unk
 candidate:app/index.html:125:94,html-attribute,app/index.html,125,title,unknown,reviewable,,Night
 candidate:app/index.html:126:82,html-attribute,app/index.html,126,aria-label,unknown,reviewable,,System
 candidate:app/index.html:126:97,html-attribute,app/index.html,126,title,unknown,reviewable,,System
-candidate:app/index.html:140:166,html-attribute,app/index.html,140,aria-label,unknown,reviewable,,Parallel style preview
-candidate:app/index.html:154:353,html-attribute,app/index.html,154,aria-label,unknown,reviewable,,Interface language
-candidate:app/index.html:190:53,html-attribute,app/index.html,190,aria-label,unknown,reviewable,,Share image settings
-candidate:app/index.html:210:86,html-attribute,app/index.html,210,aria-label,unknown,reviewable,,Reading chat
-candidate:app/index.html:214:99,html-attribute,app/index.html,214,aria-label,unknown,reviewable,,Choose listening backup
+candidate:app/index.html:151:166,html-attribute,app/index.html,151,aria-label,unknown,reviewable,,Parallel style preview
+candidate:app/index.html:165:353,html-attribute,app/index.html,165,aria-label,unknown,reviewable,,Interface language
+candidate:app/index.html:201:53,html-attribute,app/index.html,201,aria-label,unknown,reviewable,,Share image settings
+candidate:app/index.html:221:86,html-attribute,app/index.html,221,aria-label,unknown,reviewable,,Reading chat
+candidate:app/index.html:225:99,html-attribute,app/index.html,225,aria-label,unknown,reviewable,,Choose listening backup
 candidate:app/index.html:3:240,html-text,app/index.html,3,,unknown,reviewable,,Leafhour · Read
 candidate:app/index.html:10:70,html-text,app/index.html,10,,unknown,reviewable,,Skip to text
 candidate:app/index.html:12:720,html-text,app/index.html,12,,unknown,reviewable,,Reading room
@@ -4389,131 +4389,144 @@ candidate:app/index.html:133:369,html-text,app/index.html,133,,unknown,reviewabl
 candidate:app/index.html:134:133,html-text,app/index.html,134,,unknown,reviewable,,Chinese translation style
 candidate:app/index.html:134:241,html-text,app/index.html,134,,unknown,reviewable,,Interpretive
 candidate:app/index.html:134:299,html-text,app/index.html,134,,unknown,reviewable,,Literal
-candidate:app/index.html:136:166,html-text,app/index.html,136,,unknown,reviewable,,Parallel reading
-candidate:app/index.html:137:95,html-text,app/index.html,137,,unknown,reviewable,,Arrangement
-candidate:app/index.html:137:197,html-text,app/index.html,137,,unknown,reviewable,,Side by side
-candidate:app/index.html:137:269,html-text,app/index.html,137,,unknown,reviewable,,Stacked
-candidate:app/index.html:138:92,html-text,app/index.html,138,,unknown,reviewable,,Style
-candidate:app/index.html:140:76,html-text,app/index.html,140,,unknown,reviewable,,Live preview · Example
-candidate:app/index.html:141:84,html-text,app/index.html,141,,unknown,reviewable,,Colors and backgrounds
-candidate:app/index.html:142:105,html-text,app/index.html,142,,unknown,reviewable,,Translation color
-candidate:app/index.html:142:213,html-text,app/index.html,142,,unknown,reviewable,,Follow paper
-candidate:app/index.html:142:284,html-text,app/index.html,142,,unknown,reviewable,,Pine green
-candidate:app/index.html:142:351,html-text,app/index.html,142,,unknown,reviewable,,Ink blue
-candidate:app/index.html:142:417,html-text,app/index.html,142,,unknown,reviewable,,Tea brown
-candidate:app/index.html:143:115,html-text,app/index.html,143,,unknown,reviewable,,Translation background
-candidate:app/index.html:143:233,html-text,app/index.html,143,,unknown,reviewable,,Follow style
-candidate:app/index.html:143:311,html-text,app/index.html,143,,unknown,reviewable,,No background
-candidate:app/index.html:143:389,html-text,app/index.html,143,,unknown,reviewable,,Soft background
-candidate:app/index.html:148:152,html-text,app/index.html,148,,unknown,reviewable,,Page layout
-candidate:app/index.html:148:285,html-text,app/index.html,148,,unknown,reviewable,,Scroll
-candidate:app/index.html:148:352,html-text,app/index.html,148,,unknown,reviewable,,Turn pages
-candidate:app/index.html:148:460,html-text,app/index.html,148,,unknown,reviewable,,Page navigation
-candidate:app/index.html:148:563,html-text,app/index.html,148,,unknown,reviewable,,Page mode shows two pages in wide windows and one in narrow windows. Use ← → or the buttons below.
-candidate:app/index.html:149:145,html-text,app/index.html,149,,unknown,reviewable,,Starting view
-candidate:app/index.html:150:96,html-text,app/index.html,150,,unknown,reviewable,,Reading purpose
-candidate:app/index.html:150:247,html-text,app/index.html,150,,unknown,reviewable,,Not set · Start with original
-candidate:app/index.html:150:340,html-text,app/index.html,150,,unknown,reviewable,,Deep understanding
-candidate:app/index.html:150:429,html-text,app/index.html,150,,unknown,reviewable,,Language learning
-candidate:app/index.html:151:91,html-text,app/index.html,151,,unknown,reviewable,,Deep-reading language
-candidate:app/index.html:151:228,html-text,app/index.html,151,,unknown,reviewable,,Original
-candidate:app/index.html:151:293,html-text,app/index.html,151,,unknown,reviewable,,Chinese
-candidate:app/index.html:152:96,html-text,app/index.html,152,,unknown,reviewable,,Language learning starts with the original; deep reading starts in your preferred language. You can change the view and translation separately. Only existing content is shown; nothing is translated automatically.
-candidate:app/index.html:154:141,html-text,app/index.html,154,,unknown,reviewable,,Interface language
-candidate:app/index.html:154:285,html-text,app/index.html,154,,unknown,reviewable,,Interface language
-candidate:app/index.html:154:480,html-text,app/index.html,154,,unknown,reviewable,,System
-candidate:app/index.html:154:546,html-text,app/index.html,154,,unknown,reviewable,,English
-candidate:app/index.html:154:623,html-text,app/index.html,154,,unknown,reviewable,,简体中文
-candidate:app/index.html:154:697,html-text,app/index.html,154,,unknown,reviewable,,繁體中文
-candidate:app/index.html:154:761,html-text,app/index.html,154,,unknown,reviewable,,日本語
-candidate:app/index.html:154:825,html-text,app/index.html,154,,unknown,reviewable,,Current interface language: English
-candidate:app/index.html:154:1006,html-text,app/index.html,154,,unknown,reviewable,,Retry
-candidate:app/index.html:154:1111,html-text,app/index.html,154,,unknown,reviewable,,Reload page
-candidate:app/index.html:155:120,html-text,app/index.html,155,,unknown,reviewable,,Source and translations
-candidate:app/index.html:155:218,html-text,app/index.html,155,,unknown,reviewable,,Literal and interpretive translations are saved separately. AI output is marked as draft. Untranslated passages keep the original for checking. Chinese chapter navigation titles are editorial additions.
-candidate:app/index.html:155:496,html-text,app/index.html,155,,unknown,reviewable,,Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.
-candidate:app/index.html:155:703,html-text,app/index.html,155,,unknown,reviewable,,Privacy details
-candidate:app/index.html:156:100,html-text,app/index.html,156,,unknown,reviewable,,Sound
-candidate:app/index.html:158:125,html-text,app/index.html,158,,unknown,reviewable,,Reading atmosphere
-candidate:app/index.html:158:239,html-text,app/index.html,158,,unknown,reviewable,,Play
-candidate:app/index.html:159:122,html-text,app/index.html,159,,unknown,reviewable,,No atmosphere selected
-candidate:app/index.html:160:127,html-text,app/index.html,160,,unknown,reviewable,,Choose a scene
-candidate:app/index.html:160:216,html-text,app/index.html,160,,unknown,reviewable,,"Forest, rain, hearth, sea"
-candidate:app/index.html:162:110,html-text,app/index.html,162,,unknown,reviewable,,Music
-candidate:app/index.html:162:280,html-text,app/index.html,162,,unknown,reviewable,,28%
-candidate:app/index.html:163:112,html-text,app/index.html,163,,unknown,reviewable,,Nature sounds
-candidate:app/index.html:163:293,html-text,app/index.html,163,,unknown,reviewable,,32%
-candidate:app/index.html:164:92,html-text,app/index.html,164,,unknown,reviewable,,Scene details
-candidate:app/index.html:164:215,html-text,app/index.html,164,,unknown,reviewable,,Scene motion
-candidate:app/index.html:164:413,html-text,app/index.html,164,,unknown,reviewable,,Respects the system’s reduced-motion preference.
-candidate:app/index.html:166:73,html-text,app/index.html,166,,unknown,reviewable,,Playback continues in other tabs or apps. Pause with the button above.
-candidate:app/index.html:168:153,html-text,app/index.html,168,,unknown,reviewable,,Listen to the text
-candidate:app/index.html:168:299,html-text,app/index.html,168,,unknown,reviewable,,Voice and speed
-candidate:app/index.html:168:393,html-text,app/index.html,168,,unknown,reviewable,,"Choose voice, speed and following"
-candidate:app/index.html:168:497,html-text,app/index.html,168,,unknown,reviewable,,Background sounds soften during narration.
-candidate:app/index.html:169:117,html-text,app/index.html,169,,unknown,reviewable,,Habits
-candidate:app/index.html:170:130,html-text,app/index.html,170,,unknown,reviewable,,Immersive reading
-candidate:app/index.html:170:290,html-text,app/index.html,170,,unknown,reviewable,,Hide the header; tools are always available. Enabled by default when opening a book.
-candidate:app/index.html:171:132,html-text,app/index.html,171,,unknown,reviewable,,Continuous reading
-candidate:app/index.html:171:367,html-text,app/index.html,171,,unknown,reviewable,,The next chapter follows naturally. You decide when it is read.
-candidate:app/index.html:172:138,html-text,app/index.html,172,,unknown,reviewable,,A question for each chapter
-candidate:app/index.html:172:308,html-text,app/index.html,172,,unknown,reviewable,,Offers prompts during ordinary reading; stays quiet in immersive mode.
-candidate:app/index.html:173:117,html-text,app/index.html,173,,unknown,reviewable,,New-book defaults
-candidate:app/index.html:173:202,html-text,app/index.html,173,,unknown,reviewable,,Use this book’s view and typography for new books. This book’s position and records stay unchanged; each book keeps its own choices.
-candidate:app/index.html:173:442,html-text,app/index.html,173,,unknown,reviewable,,Use for new books
-candidate:app/index.html:174:115,html-text,app/index.html,174,,unknown,reviewable,,Data
-candidate:app/index.html:175:80,html-text,app/index.html,175,,unknown,reviewable,,My records
-candidate:app/index.html:175:208,html-text,app/index.html,175,,unknown,reviewable,,"View highlights, thoughts and questions"
-candidate:app/index.html:175:298,html-text,app/index.html,175,,unknown,reviewable,,Filed by source
-candidate:app/index.html:176:84,html-text,app/index.html,176,,unknown,reviewable,,Reading backup
-candidate:app/index.html:176:253,html-text,app/index.html,176,,unknown,reviewable,,Export records and appearance
-candidate:app/index.html:176:375,html-text,app/index.html,176,,unknown,reviewable,,Import reading records
-candidate:app/index.html:176:529,html-text,app/index.html,176,,unknown,reviewable,,Backups keep reading position and appearance. Export listening records separately.
-candidate:app/index.html:177:86,html-text,app/index.html,177,,unknown,reviewable,,Listening backup
-candidate:app/index.html:177:238,html-text,app/index.html,177,,unknown,reviewable,,View saved listening
-candidate:app/index.html:177:360,html-text,app/index.html,177,,unknown,reviewable,,Export listening records
-candidate:app/index.html:177:487,html-text,app/index.html,177,,unknown,reviewable,,Restore listening records
-candidate:app/index.html:177:594,html-text,app/index.html,177,,unknown,reviewable,,"Includes scripts, audio and playback position. Atmosphere preferences stay in this browser."
-candidate:app/index.html:178:94,html-text,app/index.html,178,,unknown,reviewable,,Reading experience backup
-candidate:app/index.html:178:263,html-text,app/index.html,178,,unknown,reviewable,,"Keeps your choices, retellings and comparisons."
-candidate:app/index.html:183:112,html-text,app/index.html,183,,unknown,reviewable,,Book contents
-candidate:app/index.html:183:212,html-text,app/index.html,183,,unknown,reviewable,,Return to the page
-candidate:app/index.html:187:115,html-text,app/index.html,187,,unknown,reviewable,,Keep these words
-candidate:app/index.html:187:180,html-text,app/index.html,187,,unknown,reviewable,,Leafhour · Excerpt
-candidate:app/index.html:187:291,html-text,app/index.html,187,,unknown,reviewable,,Back to reading
-candidate:app/index.html:192:72,html-text,app/index.html,192,,unknown,reviewable,,Original
-candidate:app/index.html:192:108,html-text,app/index.html,192,,unknown,reviewable,,Translation
-candidate:app/index.html:192:214,html-text,app/index.html,192,,unknown,reviewable,,Stack
-candidate:app/index.html:192:329,html-text,app/index.html,192,,unknown,reviewable,,Interpretive
-candidate:app/index.html:192:374,html-text,app/index.html,192,,unknown,reviewable,,Literal
-candidate:app/index.html:193:68,html-text,app/index.html,193,,unknown,reviewable,,Only the words you selected. No private notes or reading history.
-candidate:app/index.html:194:92,html-text,app/index.html,194,,unknown,reviewable,,Paper
-candidate:app/index.html:194:180,html-text,app/index.html,194,,unknown,reviewable,,Paper
-candidate:app/index.html:194:242,html-text,app/index.html,194,,unknown,reviewable,,Warm
-candidate:app/index.html:194:309,html-text,app/index.html,194,,unknown,reviewable,,Ink
-candidate:app/index.html:195:92,html-text,app/index.html,195,,unknown,reviewable,,Aspect ratio
-candidate:app/index.html:195:162,html-text,app/index.html,195,,unknown,reviewable,,4 : 5
-candidate:app/index.html:195:199,html-text,app/index.html,195,,unknown,reviewable,,1 : 1
-candidate:app/index.html:195:235,html-text,app/index.html,195,,unknown,reviewable,,9 : 16
-candidate:app/index.html:197:73,html-text,app/index.html,197,,unknown,reviewable,,Typography and citation
-candidate:app/index.html:198:71,html-text,app/index.html,198,,unknown,reviewable,,Hide
-candidate:app/index.html:198:139,html-text,app/index.html,198,,unknown,reviewable,,Hide
-candidate:app/index.html:199:118,html-text,app/index.html,199,,unknown,reviewable,,Font size
-candidate:app/index.html:199:165,html-text,app/index.html,199,,unknown,reviewable,,48
-candidate:app/index.html:200:117,html-text,app/index.html,200,,unknown,reviewable,,Book source
-candidate:app/index.html:202:94,html-text,app/index.html,202,,unknown,reviewable,,Public-domain original · no account needed
-candidate:app/index.html:202:224,html-text,app/index.html,202,,unknown,reviewable,,Read from here ↗
-candidate:app/index.html:202:298,html-text,app/index.html,202,,unknown,reviewable,,Copy reading link
-candidate:app/index.html:203:121,html-text,app/index.html,203,,unknown,reviewable,,Save image
-candidate:app/index.html:203:197,html-text,app/index.html,203,,unknown,reviewable,,Copy image
-candidate:app/index.html:203:284,html-text,app/index.html,203,,unknown,reviewable,,System share
-candidate:app/index.html:209:124,html-text,app/index.html,209,,unknown,reviewable,,Your saved reading position is ready. Return there or keep reading here.
-candidate:app/index.html:209:276,html-text,app/index.html,209,,unknown,reviewable,,Return to saved position
-candidate:app/index.html:209:377,html-text,app/index.html,209,,unknown,reviewable,,Keep reading here
-candidate:app/index.html:212:92,html-text,app/index.html,212,,unknown,reviewable,,"On touch screens, press and hold to select text; tapping keeps reading quiet. With a mouse, click a passage or focus it and press Enter for original text, annotations and records. In page mode use ← → or the buttons below. Esc closes overlays. F toggles full-screen reading."
-candidate:app/index.html:215:187,html-text,app/index.html,215,,unknown,reviewable,,Retry
-candidate:app/index.html:215:258,html-text,app/index.html,215,,unknown,reviewable,,Reload page
-candidate:app/index.html:215:328,html-text,app/index.html,215,,unknown,reviewable,,Cancel
+candidate:app/index.html:137:100,html-text,app/index.html,137,,unknown,reviewable,,Translate to
+candidate:app/index.html:137:170,html-text,app/index.html,137,,unknown,reviewable,,中文
+candidate:app/index.html:137:200,html-text,app/index.html,137,,unknown,reviewable,,English
+candidate:app/index.html:137:235,html-text,app/index.html,137,,unknown,reviewable,,日本語
+candidate:app/index.html:137:266,html-text,app/index.html,137,,unknown,reviewable,,한국어
+candidate:app/index.html:137:297,html-text,app/index.html,137,,unknown,reviewable,,Français
+candidate:app/index.html:137:333,html-text,app/index.html,137,,unknown,reviewable,,Deutsch
+candidate:app/index.html:137:368,html-text,app/index.html,137,,unknown,reviewable,,Español
+candidate:app/index.html:139:81,html-text,app/index.html,139,,unknown,reviewable,,Translate from this chapter
+candidate:app/index.html:140:88,html-text,app/index.html,140,,unknown,reviewable,,Pause
+candidate:app/index.html:141:90,html-text,app/index.html,141,,unknown,reviewable,,Resume
+candidate:app/index.html:142:86,html-text,app/index.html,142,,unknown,reviewable,,Stop
+candidate:app/index.html:144:66,html-text,app/index.html,144,,unknown,reviewable,,"Continues to the end of the book, even if you close the page."
+candidate:app/index.html:147:166,html-text,app/index.html,147,,unknown,reviewable,,Parallel reading
+candidate:app/index.html:148:95,html-text,app/index.html,148,,unknown,reviewable,,Arrangement
+candidate:app/index.html:148:197,html-text,app/index.html,148,,unknown,reviewable,,Side by side
+candidate:app/index.html:148:269,html-text,app/index.html,148,,unknown,reviewable,,Stacked
+candidate:app/index.html:149:92,html-text,app/index.html,149,,unknown,reviewable,,Style
+candidate:app/index.html:151:76,html-text,app/index.html,151,,unknown,reviewable,,Live preview · Example
+candidate:app/index.html:152:84,html-text,app/index.html,152,,unknown,reviewable,,Colors and backgrounds
+candidate:app/index.html:153:105,html-text,app/index.html,153,,unknown,reviewable,,Translation color
+candidate:app/index.html:153:213,html-text,app/index.html,153,,unknown,reviewable,,Follow paper
+candidate:app/index.html:153:284,html-text,app/index.html,153,,unknown,reviewable,,Pine green
+candidate:app/index.html:153:351,html-text,app/index.html,153,,unknown,reviewable,,Ink blue
+candidate:app/index.html:153:417,html-text,app/index.html,153,,unknown,reviewable,,Tea brown
+candidate:app/index.html:154:115,html-text,app/index.html,154,,unknown,reviewable,,Translation background
+candidate:app/index.html:154:233,html-text,app/index.html,154,,unknown,reviewable,,Follow style
+candidate:app/index.html:154:311,html-text,app/index.html,154,,unknown,reviewable,,No background
+candidate:app/index.html:154:389,html-text,app/index.html,154,,unknown,reviewable,,Soft background
+candidate:app/index.html:159:152,html-text,app/index.html,159,,unknown,reviewable,,Page layout
+candidate:app/index.html:159:285,html-text,app/index.html,159,,unknown,reviewable,,Scroll
+candidate:app/index.html:159:352,html-text,app/index.html,159,,unknown,reviewable,,Turn pages
+candidate:app/index.html:159:460,html-text,app/index.html,159,,unknown,reviewable,,Page navigation
+candidate:app/index.html:159:563,html-text,app/index.html,159,,unknown,reviewable,,Page mode shows two pages in wide windows and one in narrow windows. Use ← → or the buttons below.
+candidate:app/index.html:160:145,html-text,app/index.html,160,,unknown,reviewable,,Starting view
+candidate:app/index.html:161:96,html-text,app/index.html,161,,unknown,reviewable,,Reading purpose
+candidate:app/index.html:161:247,html-text,app/index.html,161,,unknown,reviewable,,Not set · Start with original
+candidate:app/index.html:161:340,html-text,app/index.html,161,,unknown,reviewable,,Deep understanding
+candidate:app/index.html:161:429,html-text,app/index.html,161,,unknown,reviewable,,Language learning
+candidate:app/index.html:162:91,html-text,app/index.html,162,,unknown,reviewable,,Deep-reading language
+candidate:app/index.html:162:228,html-text,app/index.html,162,,unknown,reviewable,,Original
+candidate:app/index.html:162:293,html-text,app/index.html,162,,unknown,reviewable,,Chinese
+candidate:app/index.html:163:96,html-text,app/index.html,163,,unknown,reviewable,,Language learning starts with the original; deep reading starts in your preferred language. You can change the view and translation separately. Only existing content is shown; nothing is translated automatically.
+candidate:app/index.html:165:141,html-text,app/index.html,165,,unknown,reviewable,,Interface language
+candidate:app/index.html:165:285,html-text,app/index.html,165,,unknown,reviewable,,Interface language
+candidate:app/index.html:165:480,html-text,app/index.html,165,,unknown,reviewable,,System
+candidate:app/index.html:165:546,html-text,app/index.html,165,,unknown,reviewable,,English
+candidate:app/index.html:165:623,html-text,app/index.html,165,,unknown,reviewable,,简体中文
+candidate:app/index.html:165:697,html-text,app/index.html,165,,unknown,reviewable,,繁體中文
+candidate:app/index.html:165:761,html-text,app/index.html,165,,unknown,reviewable,,日本語
+candidate:app/index.html:165:825,html-text,app/index.html,165,,unknown,reviewable,,Current interface language: English
+candidate:app/index.html:165:1006,html-text,app/index.html,165,,unknown,reviewable,,Retry
+candidate:app/index.html:165:1111,html-text,app/index.html,165,,unknown,reviewable,,Reload page
+candidate:app/index.html:166:120,html-text,app/index.html,166,,unknown,reviewable,,Source and translations
+candidate:app/index.html:166:218,html-text,app/index.html,166,,unknown,reviewable,,Literal and interpretive translations are saved separately. AI output is marked as draft. Untranslated passages keep the original for checking. Chinese chapter navigation titles are editorial additions.
+candidate:app/index.html:166:496,html-text,app/index.html,166,,unknown,reviewable,,Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.
+candidate:app/index.html:166:703,html-text,app/index.html,166,,unknown,reviewable,,Privacy details
+candidate:app/index.html:167:100,html-text,app/index.html,167,,unknown,reviewable,,Sound
+candidate:app/index.html:169:125,html-text,app/index.html,169,,unknown,reviewable,,Reading atmosphere
+candidate:app/index.html:169:239,html-text,app/index.html,169,,unknown,reviewable,,Play
+candidate:app/index.html:170:122,html-text,app/index.html,170,,unknown,reviewable,,No atmosphere selected
+candidate:app/index.html:171:127,html-text,app/index.html,171,,unknown,reviewable,,Choose a scene
+candidate:app/index.html:171:216,html-text,app/index.html,171,,unknown,reviewable,,"Forest, rain, hearth, sea"
+candidate:app/index.html:173:110,html-text,app/index.html,173,,unknown,reviewable,,Music
+candidate:app/index.html:173:280,html-text,app/index.html,173,,unknown,reviewable,,28%
+candidate:app/index.html:174:112,html-text,app/index.html,174,,unknown,reviewable,,Nature sounds
+candidate:app/index.html:174:293,html-text,app/index.html,174,,unknown,reviewable,,32%
+candidate:app/index.html:175:92,html-text,app/index.html,175,,unknown,reviewable,,Scene details
+candidate:app/index.html:175:215,html-text,app/index.html,175,,unknown,reviewable,,Scene motion
+candidate:app/index.html:175:413,html-text,app/index.html,175,,unknown,reviewable,,Respects the system’s reduced-motion preference.
+candidate:app/index.html:177:73,html-text,app/index.html,177,,unknown,reviewable,,Playback continues in other tabs or apps. Pause with the button above.
+candidate:app/index.html:179:153,html-text,app/index.html,179,,unknown,reviewable,,Listen to the text
+candidate:app/index.html:179:299,html-text,app/index.html,179,,unknown,reviewable,,Voice and speed
+candidate:app/index.html:179:393,html-text,app/index.html,179,,unknown,reviewable,,"Choose voice, speed and following"
+candidate:app/index.html:179:497,html-text,app/index.html,179,,unknown,reviewable,,Background sounds soften during narration.
+candidate:app/index.html:180:117,html-text,app/index.html,180,,unknown,reviewable,,Habits
+candidate:app/index.html:181:130,html-text,app/index.html,181,,unknown,reviewable,,Immersive reading
+candidate:app/index.html:181:290,html-text,app/index.html,181,,unknown,reviewable,,Hide the header; tools are always available. Enabled by default when opening a book.
+candidate:app/index.html:182:132,html-text,app/index.html,182,,unknown,reviewable,,Continuous reading
+candidate:app/index.html:182:367,html-text,app/index.html,182,,unknown,reviewable,,The next chapter follows naturally. You decide when it is read.
+candidate:app/index.html:183:138,html-text,app/index.html,183,,unknown,reviewable,,A question for each chapter
+candidate:app/index.html:183:308,html-text,app/index.html,183,,unknown,reviewable,,Offers prompts during ordinary reading; stays quiet in immersive mode.
+candidate:app/index.html:184:117,html-text,app/index.html,184,,unknown,reviewable,,New-book defaults
+candidate:app/index.html:184:202,html-text,app/index.html,184,,unknown,reviewable,,Use this book’s view and typography for new books. This book’s position and records stay unchanged; each book keeps its own choices.
+candidate:app/index.html:184:442,html-text,app/index.html,184,,unknown,reviewable,,Use for new books
+candidate:app/index.html:185:115,html-text,app/index.html,185,,unknown,reviewable,,Data
+candidate:app/index.html:186:80,html-text,app/index.html,186,,unknown,reviewable,,My records
+candidate:app/index.html:186:208,html-text,app/index.html,186,,unknown,reviewable,,"View highlights, thoughts and questions"
+candidate:app/index.html:186:298,html-text,app/index.html,186,,unknown,reviewable,,Filed by source
+candidate:app/index.html:187:84,html-text,app/index.html,187,,unknown,reviewable,,Reading backup
+candidate:app/index.html:187:253,html-text,app/index.html,187,,unknown,reviewable,,Export records and appearance
+candidate:app/index.html:187:375,html-text,app/index.html,187,,unknown,reviewable,,Import reading records
+candidate:app/index.html:187:529,html-text,app/index.html,187,,unknown,reviewable,,Backups keep reading position and appearance. Export listening records separately.
+candidate:app/index.html:188:86,html-text,app/index.html,188,,unknown,reviewable,,Listening backup
+candidate:app/index.html:188:238,html-text,app/index.html,188,,unknown,reviewable,,View saved listening
+candidate:app/index.html:188:360,html-text,app/index.html,188,,unknown,reviewable,,Export listening records
+candidate:app/index.html:188:487,html-text,app/index.html,188,,unknown,reviewable,,Restore listening records
+candidate:app/index.html:188:594,html-text,app/index.html,188,,unknown,reviewable,,"Includes scripts, audio and playback position. Atmosphere preferences stay in this browser."
+candidate:app/index.html:189:94,html-text,app/index.html,189,,unknown,reviewable,,Reading experience backup
+candidate:app/index.html:189:263,html-text,app/index.html,189,,unknown,reviewable,,"Keeps your choices, retellings and comparisons."
+candidate:app/index.html:194:112,html-text,app/index.html,194,,unknown,reviewable,,Book contents
+candidate:app/index.html:194:212,html-text,app/index.html,194,,unknown,reviewable,,Return to the page
+candidate:app/index.html:198:115,html-text,app/index.html,198,,unknown,reviewable,,Keep these words
+candidate:app/index.html:198:180,html-text,app/index.html,198,,unknown,reviewable,,Leafhour · Excerpt
+candidate:app/index.html:198:291,html-text,app/index.html,198,,unknown,reviewable,,Back to reading
+candidate:app/index.html:203:72,html-text,app/index.html,203,,unknown,reviewable,,Original
+candidate:app/index.html:203:108,html-text,app/index.html,203,,unknown,reviewable,,Translation
+candidate:app/index.html:203:214,html-text,app/index.html,203,,unknown,reviewable,,Stack
+candidate:app/index.html:203:329,html-text,app/index.html,203,,unknown,reviewable,,Interpretive
+candidate:app/index.html:203:374,html-text,app/index.html,203,,unknown,reviewable,,Literal
+candidate:app/index.html:204:68,html-text,app/index.html,204,,unknown,reviewable,,Only the words you selected. No private notes or reading history.
+candidate:app/index.html:205:92,html-text,app/index.html,205,,unknown,reviewable,,Paper
+candidate:app/index.html:205:180,html-text,app/index.html,205,,unknown,reviewable,,Paper
+candidate:app/index.html:205:242,html-text,app/index.html,205,,unknown,reviewable,,Warm
+candidate:app/index.html:205:309,html-text,app/index.html,205,,unknown,reviewable,,Ink
+candidate:app/index.html:206:92,html-text,app/index.html,206,,unknown,reviewable,,Aspect ratio
+candidate:app/index.html:206:162,html-text,app/index.html,206,,unknown,reviewable,,4 : 5
+candidate:app/index.html:206:199,html-text,app/index.html,206,,unknown,reviewable,,1 : 1
+candidate:app/index.html:206:235,html-text,app/index.html,206,,unknown,reviewable,,9 : 16
+candidate:app/index.html:208:73,html-text,app/index.html,208,,unknown,reviewable,,Typography and citation
+candidate:app/index.html:209:71,html-text,app/index.html,209,,unknown,reviewable,,Hide
+candidate:app/index.html:209:139,html-text,app/index.html,209,,unknown,reviewable,,Hide
+candidate:app/index.html:210:118,html-text,app/index.html,210,,unknown,reviewable,,Font size
+candidate:app/index.html:210:165,html-text,app/index.html,210,,unknown,reviewable,,48
+candidate:app/index.html:211:117,html-text,app/index.html,211,,unknown,reviewable,,Book source
+candidate:app/index.html:213:94,html-text,app/index.html,213,,unknown,reviewable,,Public-domain original · no account needed
+candidate:app/index.html:213:224,html-text,app/index.html,213,,unknown,reviewable,,Read from here ↗
+candidate:app/index.html:213:298,html-text,app/index.html,213,,unknown,reviewable,,Copy reading link
+candidate:app/index.html:214:121,html-text,app/index.html,214,,unknown,reviewable,,Save image
+candidate:app/index.html:214:197,html-text,app/index.html,214,,unknown,reviewable,,Copy image
+candidate:app/index.html:214:284,html-text,app/index.html,214,,unknown,reviewable,,System share
+candidate:app/index.html:220:124,html-text,app/index.html,220,,unknown,reviewable,,Your saved reading position is ready. Return there or keep reading here.
+candidate:app/index.html:220:276,html-text,app/index.html,220,,unknown,reviewable,,Return to saved position
+candidate:app/index.html:220:377,html-text,app/index.html,220,,unknown,reviewable,,Keep reading here
+candidate:app/index.html:223:92,html-text,app/index.html,223,,unknown,reviewable,,"On touch screens, press and hold to select text; tapping keeps reading quiet. With a mouse, click a passage or focus it and press Enter for original text, annotations and records. In page mode use ← → or the buttons below. Esc closes overlays. F toggles full-screen reading."
+candidate:app/index.html:226:187,html-text,app/index.html,226,,unknown,reviewable,,Retry
+candidate:app/index.html:226:258,html-text,app/index.html,226,,unknown,reviewable,,Reload page
+candidate:app/index.html:226:328,html-text,app/index.html,226,,unknown,reviewable,,Cancel
 candidate:app/ja/mcp.html:32:53,html-attribute,app/ja/mcp.html,32,aria-label,unknown,reviewable,,権限の表、横にスクロール
 candidate:app/ja/mcp.html:42:53,html-attribute,app/ja/mcp.html,42,aria-label,unknown,reviewable,,コマンド例、横にスクロール
 candidate:app/ja/mcp.html:59:215,html-attribute,app/ja/mcp.html,59,aria-label,unknown,reviewable,,表示言語
@@ -4684,51 +4697,51 @@ candidate:app/ja/privacy.html:22:906,html-text,app/ja/privacy.html,22,,unknown,r
 candidate:app/library-arrival.mjs:21:130,js-attribute,app/library-arrival.mjs,21,aria-labelledby,unknown,protected,identifier,library-arrival-title
 candidate:app/library-arrival.mjs:23:91,js-dom-literal,app/library-arrival.mjs,23,textContent,unknown,reviewable,,×
 candidate:app/library-arrival.mjs:24:71,js-attribute,app/library-arrival.mjs,24,role,unknown,reviewable,,status
-candidate:app/library-backup.mjs:16:77,js-cjk-literal,app/library-backup.mjs,16,,unknown,reviewable,,。未开始恢复，请检查备份。
-candidate:app/library-backup.mjs:20:147,js-cjk-literal,app/library-backup.mjs,20,,unknown,reviewable,,备份
-candidate:app/library-backup.mjs:20:152,js-cjk-literal,app/library-backup.mjs,20,,unknown,reviewable,,请选择 Leafhour 书房备份，最多 100 本
-candidate:app/library-backup.mjs:22:125,js-cjk-literal,app/library-backup.mjs,22,,unknown,reviewable,,备份
-candidate:app/library-backup.mjs:22:130,js-cjk-literal,app/library-backup.mjs,22,,unknown,reviewable,,阅读习惯信息不完整
-candidate:app/library-backup.mjs:25:17,js-cjk-literal,app/library-backup.mjs,25,,unknown,reviewable,,"第 "
-candidate:app/library-backup.mjs:25:32,js-cjk-literal,app/library-backup.mjs,25,,unknown,reviewable,," 本书"
-candidate:app/library-backup.mjs:27:421,js-cjk-literal,app/library-backup.mjs,27,,unknown,reviewable,,书架信息不完整
-candidate:app/library-backup.mjs:29:446,js-cjk-literal,app/library-backup.mjs,29,,unknown,reviewable,,书籍信息不完整或书籍标识重复
-candidate:app/library-backup.mjs:30:114,js-cjk-literal,app/library-backup.mjs,30,,unknown,reviewable,,来源链接不正确
-candidate:app/library-backup.mjs:30:186,js-cjk-literal,app/library-backup.mjs,30,,unknown,reviewable,,来源链接只能使用网页地址
-candidate:app/library-backup.mjs:32:289,js-cjk-literal,app/library-backup.mjs,32,,unknown,reviewable,,章节标题或标识不完整
-candidate:app/library-backup.mjs:35:188,js-cjk-literal,app/library-backup.mjs,35,,unknown,reviewable,,章节段落不完整
-candidate:app/library-backup.mjs:37:181,js-cjk-literal,app/library-backup.mjs,37,,unknown,reviewable,,原文锚点缺失或重复
-candidate:app/library-backup.mjs:40:90,js-cjk-literal,app/library-backup.mjs,40,,unknown,reviewable,,译文语言信息不正确
-candidate:app/library-backup.mjs:40:722,js-cjk-literal,app/library-backup.mjs,40,,unknown,reviewable,,译文内容、语言、归属或来源版本不正确
-candidate:app/library-backup.mjs:42:101,js-cjk-literal,app/library-backup.mjs,42,,unknown,reviewable,,译文语言信息不正确
-candidate:app/library-backup.mjs:42:248,js-cjk-literal,app/library-backup.mjs,42,,unknown,reviewable,,译入语言不正确
-candidate:app/library-backup.mjs:45:84,js-cjk-literal,app/library-backup.mjs,45,,unknown,reviewable,,存在没有原文的章节
-candidate:app/library-backup.mjs:46:103,js-cjk-literal,app/library-backup.mjs,46,,unknown,reviewable,,AI 简介的来源、状态或原文版本不正确
-candidate:app/library-backup.mjs:47:188,js-cjk-literal,app/library-backup.mjs,47,,unknown,reviewable,,正文起点无法对应原文
-candidate:app/library-backup.mjs:48:118,js-cjk-literal,app/library-backup.mjs,48,,unknown,reviewable,,章节起点无法对应原文
-candidate:app/library-backup.mjs:50:192,js-cjk-literal,app/library-backup.mjs,50,,unknown,reviewable,,原书注释或编辑注解不完整
-candidate:app/library-backup.mjs:51:145,js-cjk-literal,app/library-backup.mjs,51,,unknown,reviewable,,术语解释不完整
-candidate:app/library-backup.mjs:52:167,js-cjk-literal,app/library-backup.mjs,52,,unknown,reviewable,,注解无法对应原文段落
-candidate:app/library-backup.mjs:53:87,js-cjk-literal,app/library-backup.mjs,53,,unknown,reviewable,,：备份的原文版本与个人记录冲突，未覆盖原书或记录。
-candidate:app/library-backup.mjs:54:268,js-cjk-literal,app/library-backup.mjs,54,,unknown,reviewable,,个人记录无法对应原文
-candidate:app/library-backup.mjs:57:339,js-cjk-literal,app/library-backup.mjs,57,,unknown,reviewable,,个人笔记的标识、时间或归属不正确
-candidate:app/library-backup.mjs:58:68,js-cjk-literal,app/library-backup.mjs,58,,unknown,reviewable,,个人笔记的修改时间或版本不正确
-candidate:app/library-backup.mjs:63:80,js-cjk-literal,app/library-backup.mjs,63,,unknown,reviewable,,高亮记录不完整
-candidate:app/library-backup.mjs:64:179,js-cjk-literal,app/library-backup.mjs,64,,unknown,reviewable,,高亮标识重复
-candidate:app/library-backup.mjs:64:223,js-cjk-literal,app/library-backup.mjs,64,,unknown,reviewable,,高亮记录无法对应原文位置
-candidate:app/library-backup.mjs:67:263,js-cjk-literal,app/library-backup.mjs,67,,unknown,reviewable,,阅读时段的时间或来源不正确
-candidate:app/library-backup.mjs:68:155,js-cjk-literal,app/library-backup.mjs,68,,unknown,reviewable,,阅读时段与实际区间不一致
-candidate:app/library-backup.mjs:68:192,js-cjk-literal,app/library-backup.mjs,68,,unknown,reviewable,,阅读时段无法对应当前原文或实际时间
-candidate:app/library-backup.mjs:69:69,js-cjk-literal,app/library-backup.mjs,69,,unknown,reviewable,,阅读时段的来源不正确
-candidate:app/library-backup.mjs:71:149,js-cjk-literal,app/library-backup.mjs,71,,unknown,reviewable,,阅读标记不完整
-candidate:app/library-backup.mjs:71:349,js-cjk-literal,app/library-backup.mjs,71,,unknown,reviewable,,阅读标记归属不正确
-candidate:app/library-backup.mjs:71:436,js-cjk-literal,app/library-backup.mjs,71,,unknown,reviewable,,阅读标记无法对应原文
-candidate:app/library-backup.mjs:72:88,js-cjk-literal,app/library-backup.mjs,72,,unknown,reviewable,,阅读目标时间不正确
-candidate:app/library-backup.mjs:72:158,js-cjk-literal,app/library-backup.mjs,72,,unknown,reviewable,,阅读目标不正确
-candidate:app/library-backup.mjs:73:126,js-cjk-literal,app/library-backup.mjs,73,,unknown,reviewable,,本机阅读草稿无法对应原文或待确认提交
-candidate:app/library-backup.mjs:74:58,js-cjk-literal,app/library-backup.mjs,74,,unknown,reviewable,,待确认私人记录无法恢复
-candidate:app/library-backup.mjs:76:441,js-cjk-literal,app/library-backup.mjs,76,,unknown,reviewable,,阅读位置不完整
-candidate:app/library-backup.mjs:76:505,js-cjk-literal,app/library-backup.mjs,76,,unknown,reviewable,,阅读排版设置不正确
+candidate:app/library-backup.mjs:17:77,js-cjk-literal,app/library-backup.mjs,17,,unknown,reviewable,,。未开始恢复，请检查备份。
+candidate:app/library-backup.mjs:21:147,js-cjk-literal,app/library-backup.mjs,21,,unknown,reviewable,,备份
+candidate:app/library-backup.mjs:21:152,js-cjk-literal,app/library-backup.mjs,21,,unknown,reviewable,,请选择 Leafhour 书房备份，最多 100 本
+candidate:app/library-backup.mjs:23:125,js-cjk-literal,app/library-backup.mjs,23,,unknown,reviewable,,备份
+candidate:app/library-backup.mjs:23:130,js-cjk-literal,app/library-backup.mjs,23,,unknown,reviewable,,阅读习惯信息不完整
+candidate:app/library-backup.mjs:26:17,js-cjk-literal,app/library-backup.mjs,26,,unknown,reviewable,,"第 "
+candidate:app/library-backup.mjs:26:32,js-cjk-literal,app/library-backup.mjs,26,,unknown,reviewable,," 本书"
+candidate:app/library-backup.mjs:28:421,js-cjk-literal,app/library-backup.mjs,28,,unknown,reviewable,,书架信息不完整
+candidate:app/library-backup.mjs:30:446,js-cjk-literal,app/library-backup.mjs,30,,unknown,reviewable,,书籍信息不完整或书籍标识重复
+candidate:app/library-backup.mjs:31:114,js-cjk-literal,app/library-backup.mjs,31,,unknown,reviewable,,来源链接不正确
+candidate:app/library-backup.mjs:31:186,js-cjk-literal,app/library-backup.mjs,31,,unknown,reviewable,,来源链接只能使用网页地址
+candidate:app/library-backup.mjs:33:289,js-cjk-literal,app/library-backup.mjs,33,,unknown,reviewable,,章节标题或标识不完整
+candidate:app/library-backup.mjs:36:188,js-cjk-literal,app/library-backup.mjs,36,,unknown,reviewable,,章节段落不完整
+candidate:app/library-backup.mjs:38:181,js-cjk-literal,app/library-backup.mjs,38,,unknown,reviewable,,原文锚点缺失或重复
+candidate:app/library-backup.mjs:41:90,js-cjk-literal,app/library-backup.mjs,41,,unknown,reviewable,,译文语言信息不正确
+candidate:app/library-backup.mjs:41:732,js-cjk-literal,app/library-backup.mjs,41,,unknown,reviewable,,译文内容、语言、归属或来源版本不正确
+candidate:app/library-backup.mjs:43:101,js-cjk-literal,app/library-backup.mjs,43,,unknown,reviewable,,译文语言信息不正确
+candidate:app/library-backup.mjs:43:248,js-cjk-literal,app/library-backup.mjs,43,,unknown,reviewable,,译入语言不正确
+candidate:app/library-backup.mjs:46:84,js-cjk-literal,app/library-backup.mjs,46,,unknown,reviewable,,存在没有原文的章节
+candidate:app/library-backup.mjs:47:103,js-cjk-literal,app/library-backup.mjs,47,,unknown,reviewable,,AI 简介的来源、状态或原文版本不正确
+candidate:app/library-backup.mjs:48:188,js-cjk-literal,app/library-backup.mjs,48,,unknown,reviewable,,正文起点无法对应原文
+candidate:app/library-backup.mjs:49:118,js-cjk-literal,app/library-backup.mjs,49,,unknown,reviewable,,章节起点无法对应原文
+candidate:app/library-backup.mjs:51:192,js-cjk-literal,app/library-backup.mjs,51,,unknown,reviewable,,原书注释或编辑注解不完整
+candidate:app/library-backup.mjs:52:145,js-cjk-literal,app/library-backup.mjs,52,,unknown,reviewable,,术语解释不完整
+candidate:app/library-backup.mjs:53:167,js-cjk-literal,app/library-backup.mjs,53,,unknown,reviewable,,注解无法对应原文段落
+candidate:app/library-backup.mjs:54:87,js-cjk-literal,app/library-backup.mjs,54,,unknown,reviewable,,：备份的原文版本与个人记录冲突，未覆盖原书或记录。
+candidate:app/library-backup.mjs:55:268,js-cjk-literal,app/library-backup.mjs,55,,unknown,reviewable,,个人记录无法对应原文
+candidate:app/library-backup.mjs:58:339,js-cjk-literal,app/library-backup.mjs,58,,unknown,reviewable,,个人笔记的标识、时间或归属不正确
+candidate:app/library-backup.mjs:59:68,js-cjk-literal,app/library-backup.mjs,59,,unknown,reviewable,,个人笔记的修改时间或版本不正确
+candidate:app/library-backup.mjs:64:80,js-cjk-literal,app/library-backup.mjs,64,,unknown,reviewable,,高亮记录不完整
+candidate:app/library-backup.mjs:65:179,js-cjk-literal,app/library-backup.mjs,65,,unknown,reviewable,,高亮标识重复
+candidate:app/library-backup.mjs:65:223,js-cjk-literal,app/library-backup.mjs,65,,unknown,reviewable,,高亮记录无法对应原文位置
+candidate:app/library-backup.mjs:68:263,js-cjk-literal,app/library-backup.mjs,68,,unknown,reviewable,,阅读时段的时间或来源不正确
+candidate:app/library-backup.mjs:69:155,js-cjk-literal,app/library-backup.mjs,69,,unknown,reviewable,,阅读时段与实际区间不一致
+candidate:app/library-backup.mjs:69:192,js-cjk-literal,app/library-backup.mjs,69,,unknown,reviewable,,阅读时段无法对应当前原文或实际时间
+candidate:app/library-backup.mjs:70:69,js-cjk-literal,app/library-backup.mjs,70,,unknown,reviewable,,阅读时段的来源不正确
+candidate:app/library-backup.mjs:72:149,js-cjk-literal,app/library-backup.mjs,72,,unknown,reviewable,,阅读标记不完整
+candidate:app/library-backup.mjs:72:349,js-cjk-literal,app/library-backup.mjs,72,,unknown,reviewable,,阅读标记归属不正确
+candidate:app/library-backup.mjs:72:436,js-cjk-literal,app/library-backup.mjs,72,,unknown,reviewable,,阅读标记无法对应原文
+candidate:app/library-backup.mjs:73:88,js-cjk-literal,app/library-backup.mjs,73,,unknown,reviewable,,阅读目标时间不正确
+candidate:app/library-backup.mjs:73:158,js-cjk-literal,app/library-backup.mjs,73,,unknown,reviewable,,阅读目标不正确
+candidate:app/library-backup.mjs:74:126,js-cjk-literal,app/library-backup.mjs,74,,unknown,reviewable,,本机阅读草稿无法对应原文或待确认提交
+candidate:app/library-backup.mjs:75:58,js-cjk-literal,app/library-backup.mjs,75,,unknown,reviewable,,待确认私人记录无法恢复
+candidate:app/library-backup.mjs:77:441,js-cjk-literal,app/library-backup.mjs,77,,unknown,reviewable,,阅读位置不完整
+candidate:app/library-backup.mjs:77:505,js-cjk-literal,app/library-backup.mjs,77,,unknown,reviewable,,阅读排版设置不正确
 candidate:app/library-book-actions.mjs:12:89,js-attribute,app/library-book-actions.mjs,12,aria-hidden,unknown,reviewable,,true
 candidate:app/library-book-actions.mjs:16:83,js-cjk-literal,app/library-book-actions.mjs,16,,unknown,reviewable,,读书日程
 candidate:app/library-book-actions.mjs:24:101,js-attribute,app/library-book-actions.mjs,24,popover,unknown,reviewable,,auto
@@ -5890,7 +5903,7 @@ candidate:app/share-model.mjs:52:480,js-cjk-literal,app/share-model.mjs,52,,unkn
 candidate:app/share-model.mjs:52:624,js-cjk-literal,app/share-model.mjs,52,,unknown,reviewable,," · 原书 "
 candidate:app/share-model.mjs:52:644,js-cjk-literal,app/share-model.mjs,52,,unknown,reviewable,," 页"
 candidate:app/share-model.mjs:55:70,js-cjk-literal,app/share-model.mjs,55,,unknown,reviewable,,这段文字尚未准备好。
-candidate:app/share-model.mjs:195:29,js-cjk-literal,app/share-model.mjs,195,,unknown,reviewable,,双语摘录较长，请缩小字号或减少选中的段落。
+candidate:app/share-model.mjs:196:29,js-cjk-literal,app/share-model.mjs,196,,unknown,reviewable,,双语摘录较长，请缩小字号或减少选中的段落。
 candidate:app/share.js:74:66,js-attribute,app/share.js,74,aria-busy,unknown,reviewable,,false
 candidate:app/shelf-order.mjs:7:166,js-cjk-literal,app/shelf-order.mjs,7,,unknown,reviewable,,书架刚刚有变化，请重新拖动。
 candidate:app/shelf-order.mjs:49:196,js-attribute,app/shelf-order.mjs,49,aria-hidden,unknown,reviewable,,true
@@ -6801,6 +6814,16 @@ candidate:server/chat-voice.mjs:119:124,js-cjk-literal,server/chat-voice.mjs,119
 candidate:server/chat-voice.mjs:121:53,js-cjk-literal,server/chat-voice.mjs,121,,unknown,reviewable,,备份语音原件校验失败
 candidate:server/chat-voice.mjs:123:28,js-cjk-literal,server/chat-voice.mjs,123,,unknown,reviewable,,备份语音格式无效
 candidate:server/chat-voice.mjs:124:123,js-cjk-literal,server/chat-voice.mjs,124,,unknown,reviewable,,备份语音与已有原件冲突，未覆盖
+candidate:server/continuous-translation.mjs:13:70,js-cjk-literal,server/continuous-translation.mjs,13,,unknown,reviewable,,请先登录自己的书房
+candidate:server/continuous-translation.mjs:17:24,js-cjk-literal,server/continuous-translation.mjs,17,,unknown,reviewable,,找不到可翻译的正文
+candidate:server/continuous-translation.mjs:37:47,js-cjk-literal,server/continuous-translation.mjs,37,,unknown,reviewable,,翻译服务尚未配置
+candidate:server/continuous-translation.mjs:39:94,js-cjk-literal,server/continuous-translation.mjs,39,,unknown,reviewable,,原文版本已变化，请重新载入
+candidate:server/continuous-translation.mjs:48:112,js-cjk-literal,server/continuous-translation.mjs,48,,unknown,reviewable,,上一段译文仍在核对，请稍后查看
+candidate:server/continuous-translation.mjs:50:66,js-cjk-literal,server/continuous-translation.mjs,50,,unknown,reviewable,,请先结束当前翻译任务
+candidate:server/continuous-translation.mjs:53:87,js-cjk-literal,server/continuous-translation.mjs,53,,unknown,reviewable,,请先确认本次翻译的阅读点上限
+candidate:server/continuous-translation.mjs:55:56,js-cjk-literal,server/continuous-translation.mjs,55,,unknown,reviewable,,请先停止当前书房中的其他翻译任务
+candidate:server/continuous-translation.mjs:56:35,js-cjk-literal,server/continuous-translation.mjs,56,,unknown,reviewable,,当前翻译任务较多，请稍后开始
+candidate:server/continuous-translation.mjs:82:36,js-cjk-literal,server/continuous-translation.mjs,82,,unknown,reviewable,,找不到翻译任务
 candidate:server/credit-gate.mjs:18:161,js-cjk-literal,server/credit-gate.mjs,18,,unknown,reviewable,,收费请求格式不正确
 candidate:server/credit-gate.mjs:19:111,js-cjk-literal,server/credit-gate.mjs,19,,unknown,reviewable,,收费请求格式不正确
 candidate:server/credit-gate.mjs:20:119,js-cjk-literal,server/credit-gate.mjs,20,,unknown,reviewable,,收费请求格式不正确
@@ -7165,9 +7188,9 @@ candidate:server/library-service.mjs:680:23,js-cjk-literal,server/library-servic
 candidate:server/library-service.mjs:686:31,js-cjk-literal,server/library-service.mjs,686,,unknown,reviewable,,翻译服务尚未配置，原文仍可继续阅读
 candidate:server/library-service.mjs:689:97,js-cjk-literal,server/library-service.mjs,689,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
 candidate:server/library-service.mjs:691:144,js-cjk-literal,server/library-service.mjs,691,,unknown,reviewable,,这一段或邻近上下文超过单段处理范围，原文仍可阅读
-candidate:server/library-service.mjs:692:173,js-cjk-literal,server/library-service.mjs,692,,unknown,reviewable,,这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。
-candidate:server/library-service.mjs:692:254,js-cjk-literal,server/library-service.mjs,692,,unknown,reviewable,,这一段正在翻译，请稍后查看
-candidate:server/library-service.mjs:692:317,js-cjk-literal,server/library-service.mjs,692,,unknown,reviewable,,翻译服务正在处理其他段落，请稍后再试
+candidate:server/library-service.mjs:692:187,js-cjk-literal,server/library-service.mjs,692,,unknown,reviewable,,这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。
+candidate:server/library-service.mjs:692:309,js-cjk-literal,server/library-service.mjs,692,,unknown,reviewable,,这一段正在翻译，请稍后查看
+candidate:server/library-service.mjs:692:399,js-cjk-literal,server/library-service.mjs,692,,unknown,reviewable,,翻译服务正在处理其他段落，请稍后再试
 candidate:server/library-service.mjs:697:126,js-cjk-literal,server/library-service.mjs,697,,unknown,reviewable,,本次翻译已取消或过期，未保存结果
 candidate:server/library-service.mjs:709:139,js-cjk-literal,server/library-service.mjs,709,,unknown,reviewable,,翻译结果不完整，请重试；原文已保留
 candidate:server/library-service.mjs:738:164,js-cjk-literal,server/library-service.mjs,738,,unknown,reviewable,,请先撤回不再使用的授权
@@ -7558,125 +7581,129 @@ candidate:server/people-runtime-routes.mjs:28:41,js-cjk-literal,server/people-ru
 candidate:server/portal-document.mjs:29:50,js-cjk-literal,server/portal-document.mjs,29,,unknown,reviewable,,简体中文
 candidate:server/portal-document.mjs:29:69,js-cjk-literal,server/portal-document.mjs,29,,unknown,reviewable,,繁體中文
 candidate:server/portal-document.mjs:29:83,js-cjk-literal,server/portal-document.mjs,29,,unknown,reviewable,,日本語
-candidate:server/portal.mjs:99:123,js-cjk-literal,server/portal.mjs,99,,unknown,reviewable,,请使用 JSON 请求
-candidate:server/portal.mjs:99:247,js-cjk-literal,server/portal.mjs,99,,unknown,reviewable,,这次导入内容过大，请分书恢复
-candidate:server/portal.mjs:99:387,js-cjk-literal,server/portal.mjs,99,,unknown,reviewable,,这次导入内容过大，请分书恢复
-candidate:server/portal.mjs:99:509,js-cjk-literal,server/portal.mjs,99,,unknown,reviewable,,请求格式不正确
-candidate:server/portal.mjs:102:54,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:104:116,js-cjk-literal,server/portal.mjs,104,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:105:91,js-cjk-literal,server/portal.mjs,105,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:140:73,js-cjk-literal,server/portal.mjs,140,,unknown,reviewable,,服务正在准备切换，请稍后重试
-candidate:server/portal.mjs:140:118,js-cjk-literal,server/portal.mjs,140,,unknown,reviewable,,服务正在准备切换，请稍后重试
-candidate:server/portal.mjs:153:16,js-cjk-literal,server/portal.mjs,153,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
-candidate:server/portal.mjs:208:65,js-cjk-literal,server/portal.mjs,208,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:210:69,js-cjk-literal,server/portal.mjs,210,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:211:134,js-cjk-literal,server/portal.mjs,211,,unknown,reviewable,,找不到这个操作
-candidate:server/portal.mjs:214:58,js-cjk-literal,server/portal.mjs,214,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:299:58,js-cjk-literal,server/portal.mjs,299,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:309:61,js-cjk-literal,server/portal.mjs,309,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:322:70,js-cjk-literal,server/portal.mjs,322,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:323:59,js-cjk-literal,server/portal.mjs,323,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:326:54,js-cjk-literal,server/portal.mjs,326,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:327:85,js-cjk-literal,server/portal.mjs,327,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:328:148,js-cjk-literal,server/portal.mjs,328,,unknown,reviewable,,"请在 "
-candidate:server/portal.mjs:328:167,js-cjk-literal,server/portal.mjs,328,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
-candidate:server/portal.mjs:335:79,js-cjk-literal,server/portal.mjs,335,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:336:107,js-cjk-literal,server/portal.mjs,336,,unknown,reviewable,,登录地址已失效，请重新开始。
-candidate:server/portal.mjs:341:79,js-cjk-literal,server/portal.mjs,341,,unknown,reviewable,,这个登录入口尚未开放
-candidate:server/portal.mjs:345:68,js-cjk-literal,server/portal.mjs,345,,unknown,reviewable,,原生登录服务暂不可用。
-candidate:server/portal.mjs:365:40,js-cjk-literal,server/portal.mjs,365,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:366:134,js-cjk-literal,server/portal.mjs,366,,unknown,reviewable,,公版定位参数不正确
-candidate:server/portal.mjs:372:162,js-cjk-literal,server/portal.mjs,372,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
-candidate:server/portal.mjs:374:73,js-cjk-literal,server/portal.mjs,374,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:377:50,js-cjk-literal,server/portal.mjs,377,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:378:108,js-cjk-literal,server/portal.mjs,378,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
-candidate:server/portal.mjs:383:50,js-cjk-literal,server/portal.mjs,383,,unknown,reviewable,,请先登录自己的书房
-candidate:server/portal.mjs:384:82,js-cjk-literal,server/portal.mjs,384,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:388:25,js-cjk-literal,server/portal.mjs,388,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:392:25,js-cjk-literal,server/portal.mjs,392,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:401:40,js-cjk-literal,server/portal.mjs,401,,unknown,reviewable,,不支持这个图片操作
-candidate:server/portal.mjs:403:64,js-cjk-literal,server/portal.mjs,403,,unknown,reviewable,,账户已切换，请重新打开图片
-candidate:server/portal.mjs:408:40,js-cjk-literal,server/portal.mjs,408,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:423:23,js-cjk-literal,server/portal.mjs,423,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:428:27,js-cjk-literal,server/portal.mjs,428,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:429:108,js-cjk-literal,server/portal.mjs,429,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:430:59,js-cjk-literal,server/portal.mjs,430,,unknown,reviewable,,登录更新正在准备中，请稍后重试
-candidate:server/portal.mjs:432:30,js-cjk-literal,server/portal.mjs,432,,unknown,reviewable,,登录已失效，请重新进入
-candidate:server/portal.mjs:436:52,js-cjk-literal,server/portal.mjs,436,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:437:82,js-cjk-literal,server/portal.mjs,437,,unknown,reviewable,,请重新核对当前书房账户。
-candidate:server/portal.mjs:440:18,js-cjk-literal,server/portal.mjs,440,,unknown,reviewable,,找不到这个人物操作。
-candidate:server/portal.mjs:443:31,js-cjk-literal,server/portal.mjs,443,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:445:90,js-cjk-literal,server/portal.mjs,445,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:server/portal.mjs:446:23,js-cjk-literal,server/portal.mjs,446,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:455:60,js-cjk-literal,server/portal.mjs,455,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
-candidate:server/portal.mjs:459:63,js-cjk-literal,server/portal.mjs,459,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:463:66,js-cjk-literal,server/portal.mjs,463,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:467:64,js-cjk-literal,server/portal.mjs,467,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:472:27,js-cjk-literal,server/portal.mjs,472,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:474:41,js-cjk-literal,server/portal.mjs,474,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:475:61,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:489:27,js-cjk-literal,server/portal.mjs,489,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:491:94,js-cjk-literal,server/portal.mjs,491,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:494:41,js-cjk-literal,server/portal.mjs,494,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:495:61,js-cjk-literal,server/portal.mjs,495,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:500:27,js-cjk-literal,server/portal.mjs,500,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:502:41,js-cjk-literal,server/portal.mjs,502,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:503:61,js-cjk-literal,server/portal.mjs,503,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:512:40,js-cjk-literal,server/portal.mjs,512,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:513:27,js-cjk-literal,server/portal.mjs,513,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:514:61,js-cjk-literal,server/portal.mjs,514,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:520:40,js-cjk-literal,server/portal.mjs,520,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:521:27,js-cjk-literal,server/portal.mjs,521,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:530:27,js-cjk-literal,server/portal.mjs,530,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:531:61,js-cjk-literal,server/portal.mjs,531,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:535:95,js-cjk-literal,server/portal.mjs,535,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:538:30,js-cjk-literal,server/portal.mjs,538,,unknown,reviewable,,找不到这个连接
-candidate:server/portal.mjs:541:115,js-cjk-literal,server/portal.mjs,541,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:545:95,js-cjk-literal,server/portal.mjs,545,,unknown,reviewable,,这个登录方式正在准备中
-candidate:server/portal.mjs:549:146,js-cjk-literal,server/portal.mjs,549,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
-candidate:server/portal.mjs:550:146,js-cjk-literal,server/portal.mjs,550,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:552:151,js-cjk-literal,server/portal.mjs,552,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:556:80,js-cjk-literal,server/portal.mjs,556,,unknown,reviewable,,本机书房只在本机模式可用
-candidate:server/portal.mjs:563:50,js-cjk-literal,server/portal.mjs,563,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:564:82,js-cjk-literal,server/portal.mjs,564,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:572:51,js-cjk-literal,server/portal.mjs,572,,unknown,reviewable,,找不到这个本机对话操作
-candidate:server/portal.mjs:573:41,js-cjk-literal,server/portal.mjs,573,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:574:115,js-cjk-literal,server/portal.mjs,574,,unknown,reviewable,,本机对话需要流式连接
-candidate:server/portal.mjs:591:50,js-cjk-literal,server/portal.mjs,591,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:592:82,js-cjk-literal,server/portal.mjs,592,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:597:45,js-cjk-literal,server/portal.mjs,597,,unknown,reviewable,,找不到这个对话操作
-candidate:server/portal.mjs:598:41,js-cjk-literal,server/portal.mjs,598,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:634:27,js-cjk-literal,server/portal.mjs,634,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:635:149,js-cjk-literal,server/portal.mjs,635,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
-candidate:server/portal.mjs:636:35,js-cjk-literal,server/portal.mjs,636,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
-candidate:server/portal.mjs:647:446,js-cjk-literal,server/portal.mjs,647,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:649:45,js-cjk-literal,server/portal.mjs,649,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:654:48,js-cjk-literal,server/portal.mjs,654,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:655:92,js-cjk-literal,server/portal.mjs,655,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:659:27,js-cjk-literal,server/portal.mjs,659,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:659:222,js-cjk-literal,server/portal.mjs,659,,unknown,reviewable,,文件编码不正确
-candidate:server/portal.mjs:660:92,js-cjk-literal,server/portal.mjs,660,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:678:27,js-cjk-literal,server/portal.mjs,678,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:678:98,js-cjk-literal,server/portal.mjs,678,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:680:41,js-cjk-literal,server/portal.mjs,680,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:693:164,js-cjk-literal,server/portal.mjs,693,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
-candidate:server/portal.mjs:699:41,js-cjk-literal,server/portal.mjs,699,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:700:50,js-cjk-literal,server/portal.mjs,700,,unknown,reviewable,,请先登录以准备阅读前导
-candidate:server/portal.mjs:703:65,js-cjk-literal,server/portal.mjs,703,,unknown,reviewable,,阅读前导操作不正确
-candidate:server/portal.mjs:719:25,js-cjk-literal,server/portal.mjs,719,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:723:29,js-cjk-literal,server/portal.mjs,723,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:724:63,js-cjk-literal,server/portal.mjs,724,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:server/portal.mjs:741:42,js-cjk-literal,server/portal.mjs,741,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:841:120,js-cjk-literal,server/portal.mjs,841,,unknown,reviewable,,本书尚未开启探索体验统计
-candidate:server/portal.mjs:842:175,js-cjk-literal,server/portal.mjs,842,,unknown,reviewable,,请选择这本书的记录包
-candidate:server/portal.mjs:843:99,js-cjk-literal,server/portal.mjs,843,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
-candidate:server/portal.mjs:850:43,js-cjk-literal,server/portal.mjs,850,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:855:430,js-cjk-literal,server/portal.mjs,855,,unknown,reviewable,,找不到这个工具
-candidate:server/portal.mjs:858:30,js-cjk-literal,server/portal.mjs,858,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
-candidate:server/portal.mjs:864:20,js-cjk-literal,server/portal.mjs,864,,unknown,reviewable,,不支持这个听读操作
-candidate:server/portal.mjs:873:86,js-cjk-literal,server/portal.mjs,873,,unknown,reviewable,,只保存用户明确提供的原话
-candidate:server/portal.mjs:874:18,js-cjk-literal,server/portal.mjs,874,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:876:16,js-cjk-literal,server/portal.mjs,876,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:101:123,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,请使用 JSON 请求
+candidate:server/portal.mjs:101:247,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,这次导入内容过大，请分书恢复
+candidate:server/portal.mjs:101:387,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,这次导入内容过大，请分书恢复
+candidate:server/portal.mjs:101:509,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,请求格式不正确
+candidate:server/portal.mjs:104:54,js-cjk-literal,server/portal.mjs,104,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:106:116,js-cjk-literal,server/portal.mjs,106,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:107:91,js-cjk-literal,server/portal.mjs,107,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:142:73,js-cjk-literal,server/portal.mjs,142,,unknown,reviewable,,服务正在准备切换，请稍后重试
+candidate:server/portal.mjs:142:118,js-cjk-literal,server/portal.mjs,142,,unknown,reviewable,,服务正在准备切换，请稍后重试
+candidate:server/portal.mjs:155:16,js-cjk-literal,server/portal.mjs,155,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
+candidate:server/portal.mjs:179:56,js-cjk-literal,server/portal.mjs,179,,unknown,reviewable,,翻译价格已变化
+candidate:server/portal.mjs:238:65,js-cjk-literal,server/portal.mjs,238,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:240:69,js-cjk-literal,server/portal.mjs,240,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:241:134,js-cjk-literal,server/portal.mjs,241,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:244:58,js-cjk-literal,server/portal.mjs,244,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:329:58,js-cjk-literal,server/portal.mjs,329,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:339:61,js-cjk-literal,server/portal.mjs,339,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:352:70,js-cjk-literal,server/portal.mjs,352,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:353:59,js-cjk-literal,server/portal.mjs,353,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:356:54,js-cjk-literal,server/portal.mjs,356,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:357:85,js-cjk-literal,server/portal.mjs,357,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:358:148,js-cjk-literal,server/portal.mjs,358,,unknown,reviewable,,"请在 "
+candidate:server/portal.mjs:358:167,js-cjk-literal,server/portal.mjs,358,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
+candidate:server/portal.mjs:365:79,js-cjk-literal,server/portal.mjs,365,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:366:107,js-cjk-literal,server/portal.mjs,366,,unknown,reviewable,,登录地址已失效，请重新开始。
+candidate:server/portal.mjs:371:79,js-cjk-literal,server/portal.mjs,371,,unknown,reviewable,,这个登录入口尚未开放
+candidate:server/portal.mjs:375:68,js-cjk-literal,server/portal.mjs,375,,unknown,reviewable,,原生登录服务暂不可用。
+candidate:server/portal.mjs:395:40,js-cjk-literal,server/portal.mjs,395,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:396:134,js-cjk-literal,server/portal.mjs,396,,unknown,reviewable,,公版定位参数不正确
+candidate:server/portal.mjs:402:162,js-cjk-literal,server/portal.mjs,402,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
+candidate:server/portal.mjs:404:73,js-cjk-literal,server/portal.mjs,404,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:407:50,js-cjk-literal,server/portal.mjs,407,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:408:108,js-cjk-literal,server/portal.mjs,408,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
+candidate:server/portal.mjs:413:50,js-cjk-literal,server/portal.mjs,413,,unknown,reviewable,,请先登录自己的书房
+candidate:server/portal.mjs:414:82,js-cjk-literal,server/portal.mjs,414,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:418:25,js-cjk-literal,server/portal.mjs,418,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:422:25,js-cjk-literal,server/portal.mjs,422,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:431:40,js-cjk-literal,server/portal.mjs,431,,unknown,reviewable,,不支持这个图片操作
+candidate:server/portal.mjs:433:64,js-cjk-literal,server/portal.mjs,433,,unknown,reviewable,,账户已切换，请重新打开图片
+candidate:server/portal.mjs:438:40,js-cjk-literal,server/portal.mjs,438,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:453:23,js-cjk-literal,server/portal.mjs,453,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:458:27,js-cjk-literal,server/portal.mjs,458,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:459:108,js-cjk-literal,server/portal.mjs,459,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:460:59,js-cjk-literal,server/portal.mjs,460,,unknown,reviewable,,登录更新正在准备中，请稍后重试
+candidate:server/portal.mjs:462:30,js-cjk-literal,server/portal.mjs,462,,unknown,reviewable,,登录已失效，请重新进入
+candidate:server/portal.mjs:466:52,js-cjk-literal,server/portal.mjs,466,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:467:82,js-cjk-literal,server/portal.mjs,467,,unknown,reviewable,,请重新核对当前书房账户。
+candidate:server/portal.mjs:470:18,js-cjk-literal,server/portal.mjs,470,,unknown,reviewable,,找不到这个人物操作。
+candidate:server/portal.mjs:473:31,js-cjk-literal,server/portal.mjs,473,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:475:90,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:server/portal.mjs:476:23,js-cjk-literal,server/portal.mjs,476,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:485:60,js-cjk-literal,server/portal.mjs,485,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
+candidate:server/portal.mjs:489:63,js-cjk-literal,server/portal.mjs,489,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:493:66,js-cjk-literal,server/portal.mjs,493,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:497:64,js-cjk-literal,server/portal.mjs,497,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:502:27,js-cjk-literal,server/portal.mjs,502,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:504:41,js-cjk-literal,server/portal.mjs,504,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:505:61,js-cjk-literal,server/portal.mjs,505,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:519:27,js-cjk-literal,server/portal.mjs,519,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:521:94,js-cjk-literal,server/portal.mjs,521,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:524:41,js-cjk-literal,server/portal.mjs,524,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:525:61,js-cjk-literal,server/portal.mjs,525,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:530:27,js-cjk-literal,server/portal.mjs,530,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:532:41,js-cjk-literal,server/portal.mjs,532,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:533:61,js-cjk-literal,server/portal.mjs,533,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:542:40,js-cjk-literal,server/portal.mjs,542,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:543:27,js-cjk-literal,server/portal.mjs,543,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:544:61,js-cjk-literal,server/portal.mjs,544,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:550:40,js-cjk-literal,server/portal.mjs,550,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:551:27,js-cjk-literal,server/portal.mjs,551,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:560:27,js-cjk-literal,server/portal.mjs,560,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:561:61,js-cjk-literal,server/portal.mjs,561,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:565:95,js-cjk-literal,server/portal.mjs,565,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:568:30,js-cjk-literal,server/portal.mjs,568,,unknown,reviewable,,找不到这个连接
+candidate:server/portal.mjs:571:115,js-cjk-literal,server/portal.mjs,571,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:575:95,js-cjk-literal,server/portal.mjs,575,,unknown,reviewable,,这个登录方式正在准备中
+candidate:server/portal.mjs:579:146,js-cjk-literal,server/portal.mjs,579,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
+candidate:server/portal.mjs:580:146,js-cjk-literal,server/portal.mjs,580,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:582:151,js-cjk-literal,server/portal.mjs,582,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:586:80,js-cjk-literal,server/portal.mjs,586,,unknown,reviewable,,本机书房只在本机模式可用
+candidate:server/portal.mjs:593:50,js-cjk-literal,server/portal.mjs,593,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:594:82,js-cjk-literal,server/portal.mjs,594,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:602:51,js-cjk-literal,server/portal.mjs,602,,unknown,reviewable,,找不到这个本机对话操作
+candidate:server/portal.mjs:603:41,js-cjk-literal,server/portal.mjs,603,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:604:115,js-cjk-literal,server/portal.mjs,604,,unknown,reviewable,,本机对话需要流式连接
+candidate:server/portal.mjs:621:50,js-cjk-literal,server/portal.mjs,621,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:622:82,js-cjk-literal,server/portal.mjs,622,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:627:45,js-cjk-literal,server/portal.mjs,627,,unknown,reviewable,,找不到这个对话操作
+candidate:server/portal.mjs:628:41,js-cjk-literal,server/portal.mjs,628,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:664:27,js-cjk-literal,server/portal.mjs,664,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:665:149,js-cjk-literal,server/portal.mjs,665,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
+candidate:server/portal.mjs:666:35,js-cjk-literal,server/portal.mjs,666,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
+candidate:server/portal.mjs:677:446,js-cjk-literal,server/portal.mjs,677,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:679:45,js-cjk-literal,server/portal.mjs,679,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:684:48,js-cjk-literal,server/portal.mjs,684,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:685:92,js-cjk-literal,server/portal.mjs,685,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:689:27,js-cjk-literal,server/portal.mjs,689,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:689:222,js-cjk-literal,server/portal.mjs,689,,unknown,reviewable,,文件编码不正确
+candidate:server/portal.mjs:690:92,js-cjk-literal,server/portal.mjs,690,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:708:27,js-cjk-literal,server/portal.mjs,708,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:708:98,js-cjk-literal,server/portal.mjs,708,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:710:41,js-cjk-literal,server/portal.mjs,710,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:723:164,js-cjk-literal,server/portal.mjs,723,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
+candidate:server/portal.mjs:729:41,js-cjk-literal,server/portal.mjs,729,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:730:50,js-cjk-literal,server/portal.mjs,730,,unknown,reviewable,,请先登录以准备阅读前导
+candidate:server/portal.mjs:733:65,js-cjk-literal,server/portal.mjs,733,,unknown,reviewable,,阅读前导操作不正确
+candidate:server/portal.mjs:745:48,js-cjk-literal,server/portal.mjs,745,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:746:46,js-cjk-literal,server/portal.mjs,746,,unknown,reviewable,,连续翻译暂不可用
+candidate:server/portal.mjs:752:25,js-cjk-literal,server/portal.mjs,752,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:762:25,js-cjk-literal,server/portal.mjs,762,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:766:29,js-cjk-literal,server/portal.mjs,766,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:767:63,js-cjk-literal,server/portal.mjs,767,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:server/portal.mjs:784:42,js-cjk-literal,server/portal.mjs,784,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:884:120,js-cjk-literal,server/portal.mjs,884,,unknown,reviewable,,本书尚未开启探索体验统计
+candidate:server/portal.mjs:885:175,js-cjk-literal,server/portal.mjs,885,,unknown,reviewable,,请选择这本书的记录包
+candidate:server/portal.mjs:886:99,js-cjk-literal,server/portal.mjs,886,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
+candidate:server/portal.mjs:893:43,js-cjk-literal,server/portal.mjs,893,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:898:430,js-cjk-literal,server/portal.mjs,898,,unknown,reviewable,,找不到这个工具
+candidate:server/portal.mjs:901:30,js-cjk-literal,server/portal.mjs,901,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
+candidate:server/portal.mjs:907:20,js-cjk-literal,server/portal.mjs,907,,unknown,reviewable,,不支持这个听读操作
+candidate:server/portal.mjs:916:86,js-cjk-literal,server/portal.mjs,916,,unknown,reviewable,,只保存用户明确提供的原话
+candidate:server/portal.mjs:917:18,js-cjk-literal,server/portal.mjs,917,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:919:16,js-cjk-literal,server/portal.mjs,919,,unknown,reviewable,,找不到这个操作
 candidate:server/preference-memory.mjs:5:97,js-cjk-literal,server/preference-memory.mjs,5,,unknown,reviewable,,阅读偏好记录无法识别，已保持原样
 candidate:server/preference-memory.mjs:15:245,js-cjk-literal,server/preference-memory.mjs,15,,unknown,reviewable,,阅读偏好请求格式不正确
 candidate:server/preference-memory.mjs:16:56,js-cjk-literal,server/preference-memory.mjs,16,,unknown,reviewable,,阅读偏好已在另一处更新，请读取最新版本
@@ -8116,7 +8143,8 @@ candidate:server/translation-languages.mjs:3:85,js-cjk-literal,server/translatio
 candidate:server/translation-languages.mjs:3:93,js-cjk-literal,server/translation-languages.mjs,3,,unknown,reviewable,,德文
 candidate:server/translation-languages.mjs:3:101,js-cjk-literal,server/translation-languages.mjs,3,,unknown,reviewable,,西班牙文
 candidate:server/translation-languages.mjs:4:134,js-cjk-literal,server/translation-languages.mjs,4,,unknown,reviewable,,翻译语言不正确
-candidate:server/translation-languages.mjs:5:289,js-cjk-literal,server/translation-languages.mjs,5,,unknown,reviewable,,原文语言与译入语言相同，无需翻译
+candidate:server/translation-languages.mjs:6:48,js-cjk-literal,server/translation-languages.mjs,6,,unknown,reviewable,,翻译来源提示不正确
+candidate:server/translation-languages.mjs:11:48,js-cjk-literal,server/translation-languages.mjs,11,,unknown,reviewable,,原文语言与译入语言相同，无需翻译
 candidate:server/translation.mjs:20:56,js-cjk-literal,server/translation.mjs,20,,unknown,reviewable,,翻译服务繁忙，请稍后重试
 candidate:server/translation.mjs:20:71,js-cjk-literal,server/translation.mjs,20,,unknown,reviewable,,翻译暂时失败，原文仍可阅读
 candidate:server/translation.mjs:21:184,js-cjk-literal,server/translation.mjs,21,,unknown,reviewable,,翻译格式未通过检查，请重试
