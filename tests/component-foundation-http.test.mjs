@@ -28,7 +28,13 @@ test('the shared interface module is served locally to every surface', async () 
 test('home, library, reader, support and gift pages load the module right after typography', async () => {
   for (const route of ['/', '/zh-hans', '/library', '/read', '/en/privacy', '/ja/mcp', '/gift-preview']) {
     const html = await (await fetch(base + route)).text();
-    if(route==='/'||route==='/zh-hans'){assert.match(html,/href="\/home-public\.css"/);const css=await(await fetch(base+'/home-public.css')).text();assert.match(css,/--focus-ring-width/);continue;}
+    if(route==='/'||route==='/zh-hans'){
+      const stylesheet=html.match(/href="(\/home-public\.css\?v=[a-f0-9]{12})"/)?.[1];
+      assert.ok(stylesheet,route+' must use the versioned homepage stylesheet');
+      const css=await(await fetch(base+stylesheet)).text();
+      assert.match(css,/--focus-ring-width/);
+      continue;
+    }
     assert.ok(html.includes('<link rel="stylesheet" href="/typography.css"><link rel="stylesheet" href="/interface-tokens.css">'),
       route + ' must load the shared interface module after typography');
   }

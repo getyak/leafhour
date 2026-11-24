@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {betaPage} from '../app/beta-page.mjs';
 import {portalDocument} from '../server/portal-document.mjs';
 import {homeDocument} from '../app/home-locale.mjs';
 const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
@@ -80,7 +81,10 @@ test('a hidden homepage never queries or initializes browser APIs',async()=>{
 test('public delivery keeps marketing independent while the private entry retains its application',()=>{
  const home=portalDocument(source,'/en'),library=portalDocument(source,'/library');
  assert.doesNotMatch(home,/src="\/(?:portal\.js|public-page\.mjs|palette-bootstrap\.mjs|reading-arrival\.mjs)"/);
- assert.match(home,/href="\/home-public\.css"/);assert.match(home,/src="\/home-public\.mjs"/);
+ const stylesheet=home.match(/href="\/home-public\.css\?v=[a-f0-9]{12}"/)?.[0];
+ assert.ok(stylesheet);
+ assert.ok(betaPage({locale:'en'}).includes(stylesheet));
+ assert.match(home,/src="\/home-public\.mjs"/);
  assert.doesNotMatch(home,/<div id="library-view"/);
  assert.match(library,/src="\/portal\.js"/);assert.doesNotMatch(library,/src="\/home-public\.mjs"/);
  const marketing=library.slice(library.indexOf('<div id="home-view"'),library.indexOf('<div id="library-view"'));
