@@ -59,6 +59,28 @@ public extension CloudShelfBook {
     }
 }
 
+public struct BookGiftQuote: Sendable {
+    public let text: String
+    public let chapterTitle: String
+    public let isAISelected: Bool
+    fileprivate let receipt: String?
+
+    fileprivate init(json: CloudJSON, requireReceipt: Bool = false) throws {
+        let receipt = json["receipt"].string
+        guard let text = json["text"].string, !text.isEmpty, text.unicodeScalars.count <= 240,
+              text == text.trimmingCharacters(in: .whitespacesAndNewlines), !BookGift.hasControlCharacters(text),
+              let chapterTitle = json["chapterTitle"].string, chapterTitle.utf16.count <= 200,
+              let selection = json["selection"].string, ["ai-selected", "original-excerpt"].contains(selection),
+              !requireReceipt || receipt?.range(of: #"^[A-Za-z0-9_-]{32}$"#, options: .regularExpression) != nil else {
+            throw LibraryError.invalid("赠书摘录无法核对，请重新选取。")
+        }
+        self.text = text
+        self.chapterTitle = chapterTitle
+        self.isAISelected = selection == "ai-selected"
+        self.receipt = requireReceipt ? receipt : nil
+    }
+}
+
 /// A bounded projection of the existing Web gift. It cannot contain notes or a book manifest.
 public struct BookGift: Identifiable, Sendable {
     public let token: String
@@ -67,6 +89,10 @@ public struct BookGift: Identifiable, Sendable {
     public let author: String
     public let sender: String
     public let message: String
+    public let recipient: String
+    public let quote: BookGiftQuote?
+    public let createdAt: Date?
+    public let revoked: Bool
     public let includeTranslations: Bool
     public var id: String { token }
     public init(json: CloudJSON) throws {
@@ -80,7 +106,19 @@ public struct BookGift: Identifiable, Sendable {
         author = String((json["author"].string ?? "").prefix(500))
         sender = String((json["sender"].string ?? "一位读者").prefix(200))
         message = String((json["message"].string ?? "").prefix(500))
+        recipient = String((json["recipient"].string ?? "").prefix(80))
+        quote = try? BookGiftQuote(json: json["quote"])
+        createdAt = json["createdAt"].string.flatMap { try? Date($0, strategy: .iso8601.year().month().day().time(includingFractionalSeconds: true)) }
+        revoked = json["revoked"] == .bool(true)
     }
+    public static func validDraft(recipient: String, message: String) -> Bool {
+        recipient.utf16.count <= 80 && message.utf16.count <= 500 && !hasControlCharacters(recipient + message)
+    }
+
+    fileprivate static func hasControlCharacters(_ value: String) -> Bool {
+        value.unicodeScalars.contains { $0.value < 32 && ![9, 10, 13].contains($0.value) }
+    }
+
     public func url(origin: URL = URL(string: "https://leafhour.com")!) -> URL {
         var parts = URLComponents(url: origin, resolvingAgainstBaseURL: false)!
         parts.path = "/gift/" + token; parts.query = nil; parts.fragment = nil
@@ -101,14 +139,58 @@ public extension CloudLibraryClient {
         guard let book = CloudShelfBook(json: value), book.id == bookID else { throw LibraryError.invalid("书籍来源无法核对，请重新打开分享链接。") }
         return book
     }
-    func createBookGift(bookID: String, ownerID: String, includeTranslations: Bool, message: String = "") async throws -> BookGift {
-        guard NativeBookLink.isContentID(bookID), message.count <= 500 else { throw LibraryError.invalid("书籍或赠书留言无效。") }
+    func bookGiftSession(ownerID: String) throws -> UUID {
+        try readingDownloadGeneration(ownerID: ownerID)
+    }
+
+    func validateBookGiftSession(ownerID: String, session: UUID) throws {
+        try validateReadingDownload(ownerID: ownerID, generation: session)
+    }
+
+    func createBookGift(bookID: String, ownerID: String, includeTranslations: Bool, message: String = "",
+                        recipient: String = "", quote: BookGiftQuote? = nil, session: UUID? = nil) async throws -> BookGift {
+        if let session { try validateBookGiftSession(ownerID: ownerID, session: session) }
+        guard NativeBookLink.isContentID(bookID), BookGift.validDraft(recipient: recipient, message: message),
+              quote == nil || quote?.receipt != nil else { throw LibraryError.invalid("书籍或赠书留言无效。") }
+        let recipient = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
+        let message = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        var body: [String: CloudJSON] = ["includeTranslations": .bool(includeTranslations), "message": .string(message), "recipient": .string(recipient)]
+        if let receipt = quote?.receipt { body["quoteReceipt"] = .string(receipt) }
         let value = try CloudJSON.decode(await data(path: "/api/library/books/" + CloudJSON.component(bookID) + "/gifts", method: "POST",
-            body: CloudJSON.encode(["includeTranslations": .bool(includeTranslations), "message": .string(message), "recipient": .string("")]), ownerID: ownerID))
+            body: CloudJSON.encode(body), ownerID: ownerID, timeout: 120))
         let gift = try BookGift(json: value)
-        guard gift.bookID == bookID, gift.includeTranslations == includeTranslations, value["shareUrl"].string == "/gift/" + gift.token else { throw LibraryError.invalid("分享回执与预览范围不一致，请到网页核对已发布的赠书信。") }
+        guard gift.bookID == bookID, gift.includeTranslations == includeTranslations, gift.message == message, gift.recipient == recipient,
+              gift.quote?.text == quote?.text, gift.quote?.chapterTitle == quote?.chapterTitle, gift.quote?.isAISelected == quote?.isAISelected,
+              value["shareUrl"].string == "/gift/" + gift.token else {
+            throw LibraryError.invalid("分享回执与预览范围不一致，请在已送记录中核对。")
+        }
         return gift
     }
+
+    func prepareBookGiftQuote(bookID: String, ownerID: String, contentVersion: String? = nil, session: UUID? = nil) async throws -> BookGiftQuote? {
+        if let session { try validateBookGiftSession(ownerID: ownerID, session: session) }
+        guard NativeBookLink.isContentID(bookID) else { throw LibraryError.invalid("书籍链接无效。") }
+        let value = try CloudJSON.decode(await data(path: "/api/library/books/" + CloudJSON.component(bookID) + "/gift-quote",
+            method: "POST", body: CloudJSON.encode([:]), ownerID: ownerID))
+        guard value["kind"].string == "marginalia-gift-quote", value["schemaVersion"].number == 1,
+              value["bookId"].string == bookID, let version = value["contentVersion"].string,
+              contentVersion == nil || version == contentVersion else { throw LibraryError.invalid("书籍版本已变更，请重新打开赠书。") }
+        guard value["quote"] != .null else { return nil }
+        return try BookGiftQuote(json: value["quote"], requireReceipt: true)
+    }
+
+    func sentBookGifts(bookID: String, ownerID: String, session: UUID? = nil) async throws -> [BookGift] {
+        if let session { try validateBookGiftSession(ownerID: ownerID, session: session) }
+        guard NativeBookLink.isContentID(bookID) else { throw LibraryError.invalid("书籍链接无效。") }
+        let value = try CloudJSON.decode(await data(path: "/api/library/books/" + CloudJSON.component(bookID) + "/gifts", ownerID: ownerID))
+        guard case .array(let rows) = value["gifts"] else { throw LibraryError.invalid("已送记录暂时无法读取。") }
+        return try rows.map {
+            let gift = try BookGift(json: $0)
+            guard gift.bookID == bookID else { throw LibraryError.invalid("已送记录与当前书籍无法对应。") }
+            return gift
+        }
+    }
+
     func bookGift(token: String) async throws -> BookGift {
         guard NativeBookLink.isGiftToken(token), baseURL.scheme == "https" || ["localhost", "127.0.0.1"].contains(baseURL.host ?? "") else { throw LibraryError.invalid("赠书链接无效。") }
         // Public previews deliberately use an isolated, cookie-free session.
@@ -133,7 +215,8 @@ public extension CloudLibraryClient {
               value["readUrl"].string == "/read?book=" + CloudJSON.component(book), case .bool(let owned) = value["alreadyOwned"] else { throw LibraryError.invalid("收书结果尚未确认，请刷新书房核对；已有书籍与记录仍保留。") }
         return AcceptedBookGift(bookID: book, alreadyOwned: owned)
     }
-    func revokeBookGift(token: String, ownerID: String) async throws {
+    func revokeBookGift(token: String, ownerID: String, session: UUID? = nil) async throws {
+        if let session { try validateBookGiftSession(ownerID: ownerID, session: session) }
         guard NativeBookLink.isGiftToken(token) else { throw LibraryError.invalid("赠书链接无效。") }
         let value = try CloudJSON.decode(await data(path: "/api/book-gifts/" + token + "/revoke", method: "POST", body: CloudJSON.encode([:]), ownerID: ownerID))
         guard value["revoked"] == .bool(true) else { throw LibraryError.invalid("赠书链接尚未确认收回，请在网页中核对。") }

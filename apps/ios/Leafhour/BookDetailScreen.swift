@@ -188,7 +188,9 @@ struct ShelfSharePanel: View {
         let content = NativeShareContent(title: single ? first?.title ?? L("书籍") : L("\(selection.items.count) 本书"), author: single ? first?.author ?? "" : "",
             text: single ? "" : selection.items.map(\.shareText).joined(separator: "\n\n"), attribution: L("书籍信息"), location: "", url: single ? first?.cloud?.publicReadingURL(origin: model.cloud.baseURL) : nil)
         NativeBookSharePanel(initial: content, cloud: model.account == nil ? nil : model.cloud,
-            cloudBookID: single ? first?.cloud?.id ?? first?.local?.cloud?.bookID : nil, allowsGift: single, files: preparation.files,
+            cloudBookID: single ? first?.cloud?.id ?? first?.local?.cloud?.bookID : nil,
+            contentVersion: single ? first?.cloud?.contentVersion ?? first?.local?.cloud?.contentVersion : nil,
+            allowsGift: single, giftCover: single ? first.map { model.coverResource($0) } : nil, files: preparation.files,
             fileNotice: preparation.notice, retryFiles: preparation.error == nil ? nil : { Task { await prepareFiles() } })
             .task { await prepareFiles() }
             .onDisappear { if let folder { try? FileManager.default.removeItem(at: folder) } }

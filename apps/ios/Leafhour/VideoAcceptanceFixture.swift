@@ -415,6 +415,33 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             return reply(["token": String(repeating: "a", count: 43), "bookId": "get317-cloud", "title": "GET352 合成赠书", "author": "Synthetic author", "sender": "合成验收读者", "message": "Only this explicit preview can offer importing the synthetic book.", "includeTranslations": false])
         }
         guard request.value(forHTTPHeaderField: "X-Reader-Owner") == owner else { return reply(["error": "GET317 owner mismatch"], status: 403) }
+        if arguments.contains("--get599-gift-composer") {
+            let token = String(repeating: "b", count: 43)
+            let fixtureKey = "get599-sent-gift"
+            if path == "/api/library/books/get317-cloud/gifts" {
+                if method == "GET" {
+                    let sent = record(fixtureKey)
+                    return reply(["gifts": sent["token"] == nil ? [] : [sent]])
+                }
+                if method == "POST" {
+                    let body = bodyObject(request)
+                    let sent: [String: Any] = [
+                        "token": token, "bookId": "get317-cloud", "title": "GET317 合成验收 · 云端未下载",
+                        "sender": "合成验收读者", "recipient": body["recipient"] ?? "", "message": body["message"] ?? "",
+                        "includeTranslations": body["includeTranslations"] ?? false, "shareUrl": "/gift/" + token,
+                        "createdAt": "2026-11-24T12:00:00.000Z", "revoked": false
+                    ]
+                    persist(sent, bookID: fixtureKey)
+                    return reply(sent, status: 201)
+                }
+            }
+            if path == "/api/book-gifts/" + token + "/revoke", method == "POST" {
+                var sent = record(fixtureKey)
+                sent["revoked"] = true
+                persist(sent, bookID: fixtureKey)
+                return reply(["revoked": true])
+            }
+        }
         if path == "/api/library/reading-guide", method == "POST" {
             let body = bodyObject(request), local = body["sourceKind"] as? String == "local-device"
             let sample = ((body["context"] as? [String: Any])?["passages"] as? [[String: Any]])?.first
