@@ -1665,6 +1665,7 @@
   "tests/chat-images-http.test.mjs",
   "app/book-audio-playback.mjs",
   "server/book-audio-provider.mjs",
+  "server/google-wavenet-book-audio.mjs",
   "server/book-audio-service.mjs",
   "server/book-audio-storage.mjs",
   "server/book-audio-preferences.mjs",
