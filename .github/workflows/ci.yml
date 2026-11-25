@@ -227,6 +227,7 @@ jobs:
             docs/copy/copy-candidates.csv
           if-no-files-found: warn
           include-hidden-files: true
+          retention-days: 3
 
   native-ios:
     needs: changes
@@ -304,6 +305,7 @@ jobs:
             ${{ runner.temp }}/leafhour-narration.log
             ${{ runner.temp }}/leafhour-narration.xcresult
           if-no-files-found: warn
+          retention-days: 3
 
   ios-release-contracts:
     needs: changes
