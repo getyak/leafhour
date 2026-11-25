@@ -2575,32 +2575,32 @@ candidate:app/en/privacy.html:22:597,html-attribute,app/en/privacy.html,22,aria-
 candidate:app/en/privacy.html:6:10,html-text,app/en/privacy.html,6,,unknown,reviewable,,Privacy and your account · Leafhour
 candidate:app/en/privacy.html:19:30,html-text,app/en/privacy.html,19,,unknown,reviewable,,Skip to content
 candidate:app/en/privacy.html:21:46,html-text,app/en/privacy.html,21,,unknown,reviewable,,Privacy and your account
-candidate:app/en/privacy.html:21:99,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Updated November 10, 2026"
+candidate:app/en/privacy.html:21:99,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Updated November 25, 2026"
 candidate:app/en/privacy.html:21:132,html-text,app/en/privacy.html,21,,unknown,reviewable,,Who runs Leafhour
 candidate:app/en/privacy.html:21:157,html-text,app/en/privacy.html,21,,unknown,reviewable,,"The leafhour.com beta is operated by cubxxw as an individual. It is intended for people aged 18 and over. This notice covers this hosted instance; self-hosted operators are responsible for their own service. Contact support@leafhour.com for access, correction, export, consent withdrawal or deletion."
 candidate:app/en/privacy.html:21:465,html-text,app/en/privacy.html,21,,unknown,reviewable,,What we keep
-candidate:app/en/privacy.html:21:485,html-text,app/en/privacy.html,21,,unknown,reviewable,,"We keep your account identity, uploaded originals and extracted text, translations, questions, AI replies, notes, reading position and foreground reading time to provide your reading room. Your writing and AI output remain separate. Supabase provides authentication and cloud storage; Vercel hosts the site; Resend delivers account email. Optional Google or Apple sign-in receives the identity details that provider shares, not your email contents or contacts. Local drafts and offline reading records may remain on your device until saved or synced. Signing out does not delete your reading room."
-candidate:app/en/privacy.html:21:1090,html-text,app/en/privacy.html,21,,unknown,reviewable,,Your choice about AI
-candidate:app/en/privacy.html:21:1118,html-text,app/en/privacy.html,21,,unknown,reviewable,,"AI reading, speech generation and speech recognition require separate permission in Settings → Data. All three begin off until you agree to the current notice. Declining leaves ordinary reading, notes, saved results and export available. You can withdraw each permission there; this stops new work in that category, but cannot recall content already sent. Ordinary conversation sends when you press Send; there is no confirmation for every message. Reading guides and the optional companion also require AI reading permission. Following translation and the companion have their own feature controls."
-candidate:app/en/privacy.html:21:1725,html-text,app/en/privacy.html,21,,unknown,reviewable,,What reaches a provider
-candidate:app/en/privacy.html:21:1756,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Reading help sends relevant passages, book information, questions and conversation context to the configured model; DeepSeek is the configured reading provider. Reading tools may consult authorized books and public web sources. Private notes are excluded unless you explicitly submit their contents. PDF text recognition sends selected page images to PaddleOCR when you choose that feature. Automatic covers send book title and author to Doubao Seedream; requested illustrations send your scene prompt to that service. Speech generation sends the text to speak to the configured ElevenLabs, MiniMax, Qwen or Google Gemini service. Recognition sends audio to configured Doubao recognition, or uses on-device Apple recognition on iPhone without sending that audio to Apple. These are supported capabilities, not a claim that every provider is currently enabled. Availability and provider selection depend on configuration. Leafhour does not use your private books, notes or conversations to train models. This is not a guarantee about a provider’s training or retention practices. Provider retention, processing locations and backup expiry have not all been verified; do not submit content you cannot authorize those services to process. We do not claim zero retention or that all processing stays in your country."
-candidate:app/en/privacy.html:21:3076,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Privacy, sharing and access"
-candidate:app/en/privacy.html:21:3111,html-text,app/en/privacy.html,21,,unknown,protected,path,"Uploads and reading records are private by default. The operator does not read private content without your specific authorization for support. You may deliberately create a share link; anyone with it can view the included content and copy it. Share pages instruct search engines not to index them, but this cannot prevent copies, caches or a crawler ignoring the instruction. Revoking a link stops future access through that link, not copies already obtained. External Agent/MCP grants separately select books, data types and write permissions; withdrawing AI permission does not replace managing those grants."
-candidate:app/en/privacy.html:21:3730,html-text,app/en/privacy.html,21,,unknown,reviewable,,Diagnostics and payments
-candidate:app/en/privacy.html:21:3762,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Usage analysis and fault diagnostics are optional, separate and initially off. PostHog and Sentry receive configured event or fault information without book text, notes or conversations; page replay is not recorded. Service faults may be recorded without an account identifier. When payment is available, Creem handles checkout and card details; Leafhour keeps transaction and entitlement records, not full payment-card numbers. Private reading content is not sent to Creem. Current beta availability does not cancel rights or obligations from an earlier actual purchase."
-candidate:app/en/privacy.html:21:4341,html-text,app/en/privacy.html,21,,unknown,reviewable,,Export and account deletion
-candidate:app/en/privacy.html:21:4376,html-text,app/en/privacy.html,21,,unknown,reviewable,,"While your account remains open, we retain your reading-room data so you can return and export it; inactivity alone does not automatically delete it."
-candidate:app/en/privacy.html:21:4532,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Settings → Data offers backup and export without a subscription. Save drafts and finish syncing first; device-only records need their own export. In those settings, Request account deletion submits an authenticated manual request. The receipt shows the request ID and a target completion date 30 days after the request. A receipt is not confirmation that erasure is complete. New AI work stops while deletion is pending; reading and export remain available. We verify fulfilment and notify you separately when complete. Contact support for a narrower deletion, correction or a request problem. Necessary transaction, security or legally required records may be retained with a stated reason. Hosting logs, provider copies and backups may have separate retention; their exact expiry has not been verified, and the 30-day handling target is not a promise of provider-backup erasure."
-candidate:app/en/privacy.html:21:5420,html-text,app/en/privacy.html,21,,unknown,reviewable,,If the service changes or closes
-candidate:app/en/privacy.html:21:5460,html-text,app/en/privacy.html,21,,unknown,reviewable,,"For a planned shutdown, we aim to give at least 30 days’ notice and an export opportunity where feasible, and review unused paid entitlements for a proportional refund under the applicable purchase terms and mandatory rights. An emergency may interrupt service sooner; we will explain as soon as possible. We do not sell your personal data or use it for advertising. Material changes to AI processing require a new notice and permission rather than silently expanding an existing grant."
-candidate:app/en/privacy.html:21:5991,html-text,app/en/privacy.html,21,,unknown,reviewable,,support@leafhour.com
-candidate:app/en/privacy.html:21:6016,html-text,app/en/privacy.html,21,,unknown,reviewable,,·
-candidate:app/en/privacy.html:21:6051,html-text,app/en/privacy.html,21,,reviewed,reviewable,,Open data settings
-candidate:app/en/privacy.html:21:6102,html-text,app/en/privacy.html,21,,unknown,reviewable,,Pricing
-candidate:app/en/privacy.html:21:6114,html-text,app/en/privacy.html,21,,unknown,reviewable,,·
-candidate:app/en/privacy.html:21:6136,html-text,app/en/privacy.html,21,,unknown,reviewable,,Terms
-candidate:app/en/privacy.html:21:6146,html-text,app/en/privacy.html,21,,unknown,reviewable,,·
-candidate:app/en/privacy.html:21:6170,html-text,app/en/privacy.html,21,,unknown,reviewable,,Refunds
+candidate:app/en/privacy.html:21:485,html-text,app/en/privacy.html,21,,unknown,reviewable,,"We keep your account identity, uploaded originals and extracted text, translations, questions, AI replies, notes, reading position and foreground reading time to provide your reading room. Your writing and AI output remain separate. Supabase provides authentication and storage on the hosted service in Singapore. Resend delivers account email. Sent voice messages include the original recording and available transcription, which are stored with the account conversation. Optional Google or Apple sign-in receives the identity details that provider shares, not your email contents or contacts. Local drafts and offline reading records may remain on your device until saved or synced. Signing out does not delete your reading room."
+candidate:app/en/privacy.html:21:1224,html-text,app/en/privacy.html,21,,unknown,reviewable,,Your choice about AI
+candidate:app/en/privacy.html:21:1252,html-text,app/en/privacy.html,21,,unknown,reviewable,,"AI reading, speech generation and speech recognition require separate permission in Settings → Data. Each starts off until you agree to the current notice. On iPhone, Account → Privacy and AI Services also offers a separate opt-in for live transcription while recording. Declining leaves ordinary reading, notes, saved results and export available. You can withdraw each permission there; this stops new work in that category, but cannot recall content already sent. Ordinary conversation sends when you press Send; there is no confirmation for every message. Reading guides and the optional companion also require AI reading permission. Following translation and the companion have their own feature controls."
+candidate:app/en/privacy.html:21:1970,html-text,app/en/privacy.html,21,,unknown,reviewable,,What reaches a provider
+candidate:app/en/privacy.html:21:2001,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Reading help sends relevant passages, book information, questions and conversation context to the configured model; DeepSeek is the configured reading provider. Reading tools may consult authorized books and public web sources. Private notes are excluded unless you explicitly submit their contents. PDF text recognition sends selected page images to PaddleOCR when you choose that feature. Automatic covers send book title and author to Doubao Seedream; requested illustrations send your scene prompt to that service. Speech generation sends the text to speak to the configured ElevenLabs, MiniMax, Qwen, Google Gemini or Google Cloud Text-to-Speech service. Recognition sends audio to configured Doubao recognition, or uses on-device Apple recognition on iPhone without sending that audio to Apple. With live transcription enabled, Leafhour relays audio chunks to Doubao as you record, before you press Send. Cancelling stops further streaming and discards the unsent recording from the draft. It cannot recall chunks Doubao has already received. If you use cloud recognition without live transcription, audio is sent after you stop recording. These are supported capabilities, not a claim that every provider is currently enabled. Availability and provider selection depend on configuration. Leafhour does not use your private books, notes or conversations to train models. This is not a guarantee about a provider’s training or retention practices. Provider retention, processing locations and backup expiry have not all been verified; do not submit content you cannot authorize those services to process. We do not claim zero retention or that all processing stays in your country."
+candidate:app/en/privacy.html:21:3695,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Privacy, sharing and access"
+candidate:app/en/privacy.html:21:3730,html-text,app/en/privacy.html,21,,unknown,protected,path,"Uploads and reading records are private by default. The operator does not read private content without your specific authorization for support. You may deliberately create a share link; anyone with it can view the included content and copy it. Share pages instruct search engines not to index them, but this cannot prevent copies, caches or a crawler ignoring the instruction. Revoking a link stops future access through that link, not copies already obtained. External Agent/MCP grants separately select books, data types and write permissions; withdrawing AI permission does not replace managing those grants."
+candidate:app/en/privacy.html:21:4349,html-text,app/en/privacy.html,21,,unknown,reviewable,,Diagnostics and payments
+candidate:app/en/privacy.html:21:4381,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Usage analysis and fault diagnostics are optional, separate and initially off. PostHog and Sentry receive configured event or fault information without book text, notes or conversations; page replay is not recorded. Service faults may be recorded without an account identifier. When payment is available, Creem handles checkout and card details; Leafhour keeps transaction and entitlement records, not full payment-card numbers. Private reading content is not sent to Creem. Current beta availability does not cancel rights or obligations from an earlier actual purchase."
+candidate:app/en/privacy.html:21:4960,html-text,app/en/privacy.html,21,,unknown,reviewable,,Export and account deletion
+candidate:app/en/privacy.html:21:4995,html-text,app/en/privacy.html,21,,unknown,reviewable,,"While your account remains open, we retain your reading-room data so you can return and export it; inactivity alone does not automatically delete it."
+candidate:app/en/privacy.html:21:5151,html-text,app/en/privacy.html,21,,unknown,reviewable,,"Settings → Data offers backup and export without a subscription. Save drafts and finish syncing first; device-only records need their own export. In those settings, Request account deletion submits an authenticated manual request. The receipt shows the request ID and a target completion date 30 days after the request. A receipt is not confirmation that erasure is complete. New AI work stops while deletion is pending; reading and export remain available. We verify fulfilment and notify you separately when complete. Contact support for a narrower deletion, correction or a request problem. Necessary transaction, security or legally required records may be retained with a stated reason. Hosting logs, provider copies and backups may have separate retention; their exact expiry has not been verified, and the 30-day handling target is not a promise of provider-backup erasure."
+candidate:app/en/privacy.html:21:6039,html-text,app/en/privacy.html,21,,unknown,reviewable,,If the service changes or closes
+candidate:app/en/privacy.html:21:6079,html-text,app/en/privacy.html,21,,unknown,reviewable,,"For a planned shutdown, we aim to give at least 30 days’ notice and an export opportunity where feasible, and review unused paid entitlements for a proportional refund under the applicable purchase terms and mandatory rights. An emergency may interrupt service sooner; we will explain as soon as possible. We do not sell your personal data or use it for advertising. Material changes to AI processing require a new notice and permission rather than silently expanding an existing grant."
+candidate:app/en/privacy.html:21:6610,html-text,app/en/privacy.html,21,,unknown,reviewable,,support@leafhour.com
+candidate:app/en/privacy.html:21:6635,html-text,app/en/privacy.html,21,,unknown,reviewable,,·
+candidate:app/en/privacy.html:21:6670,html-text,app/en/privacy.html,21,,reviewed,reviewable,,Open data settings
+candidate:app/en/privacy.html:21:6721,html-text,app/en/privacy.html,21,,unknown,reviewable,,Pricing
+candidate:app/en/privacy.html:21:6733,html-text,app/en/privacy.html,21,,unknown,reviewable,,·
+candidate:app/en/privacy.html:21:6755,html-text,app/en/privacy.html,21,,unknown,reviewable,,Terms
+candidate:app/en/privacy.html:21:6765,html-text,app/en/privacy.html,21,,unknown,reviewable,,·
+candidate:app/en/privacy.html:21:6789,html-text,app/en/privacy.html,21,,unknown,reviewable,,Refunds
 candidate:app/en/privacy.html:22:376,html-text,app/en/privacy.html,22,,unknown,reviewable,,Leafhour
 candidate:app/en/privacy.html:22:398,html-text,app/en/privacy.html,22,,unknown,reviewable,,Read slowly. Leave a thought of your own.
 candidate:app/en/privacy.html:22:468,html-text,app/en/privacy.html,22,,unknown,reviewable,,My reading room ↗
@@ -4655,31 +4655,31 @@ candidate:app/ja/privacy.html:22:565,html-attribute,app/ja/privacy.html,22,aria-
 candidate:app/ja/privacy.html:6:10,html-text,app/ja/privacy.html,6,,unknown,reviewable,,プライバシーとアカウント · Leafhour
 candidate:app/ja/privacy.html:19:30,html-text,app/ja/privacy.html,19,,unknown,reviewable,,本文へスキップ
 candidate:app/ja/privacy.html:21:46,html-text,app/ja/privacy.html,21,,unknown,reviewable,,プライバシーとアカウント
-candidate:app/ja/privacy.html:21:87,html-text,app/ja/privacy.html,21,,unknown,reviewable,,2026 年 11 月 10 日更新
+candidate:app/ja/privacy.html:21:87,html-text,app/ja/privacy.html,21,,unknown,reviewable,,2026 年 11 月 25 日更新
 candidate:app/ja/privacy.html:21:113,html-text,app/ja/privacy.html,21,,unknown,reviewable,,運営者
 candidate:app/ja/privacy.html:21:124,html-text,app/ja/privacy.html,21,,unknown,reviewable,,leafhour.com のベータ版は個人開発者 cubxxw が運営し、18 歳以上を対象とします。本方針はこのサービスに適用され、セルフホスト版は各運営者が責任を負います。アクセス、訂正、エクスポート、同意撤回、削除は support@leafhour.com にお問い合わせください。
 candidate:app/ja/privacy.html:21:277,html-text,app/ja/privacy.html,21,,unknown,reviewable,,保存する情報
-candidate:app/ja/privacy.html:21:291,html-text,app/ja/privacy.html,21,,unknown,reviewable,,アカウント情報、アップロード原本と抽出本文、翻訳、質問、AI の回答、ノート、読書位置と画面表示中の読書時間を保存します。あなたの言葉と AI 出力は区別します。Supabase が認証とクラウド保存、Vercel がホスティング、Resend がアカウントメールを担当します。Google・Apple ログインは共有された本人情報を利用し、メール本文や連絡先にはアクセスしません。未保存の下書きやオフライン記録は端末に残る場合があります。ログアウトでは書斎を削除しません。
-candidate:app/ja/privacy.html:21:536,html-text,app/ja/privacy.html,21,,unknown,reviewable,,AI を使うか選ぶ
-candidate:app/ja/privacy.html:21:553,html-text,app/ja/privacy.html,21,,unknown,reviewable,,設定 → データで、AI 読書、音声生成、音声認識に個別に同意します。現在の説明への同意前はすべて無効です。同意しなくても読書、ノート、保存済み結果、エクスポートを利用できます。個別に撤回して新しい処理を止められますが、送信済みの内容は取り戻せません。通常の会話は送信ボタンで確定し、毎回の確認はありません。読書ガイドや任意の伴走機能にも AI 読書の同意が必要です。追従翻訳と伴走機能には別途スイッチがあります。
-candidate:app/ja/privacy.html:21:768,html-text,app/ja/privacy.html,21,,unknown,reviewable,,外部サービスへの送信
-candidate:app/ja/privacy.html:21:786,html-text,app/ja/privacy.html,21,,unknown,reviewable,,読書支援は関連本文、書誌情報、質問、会話の文脈を設定済みモデルへ送信します。現在の読書プロバイダーは DeepSeek です。許可された本と公開ウェブを参照する場合があります。個人ノートは、自分で内容を送信した場合を除き読みません。PDF 文字認識を選択すると、対象ページの画像を PaddleOCR に送信します。自動表紙では書名と著者を Doubao Seedream に送り、依頼したイラストでは指定した場面のプロンプトを同サービスに送ります。音声生成は文章を設定済みの ElevenLabs・MiniMax・Qwen・Google Gemini へ、音声認識は音声を設定済みの Doubao、または iPhone の端末内 Apple 認識で処理します。端末内認識の音声は Apple に送信しません。対応能力を示したもので、すべてが有効とは限りません。Leafhour は私的な本、ノート、会話をモデル学習に使用しません。ただし提供元の学習・保存方針を保証するものではありません。保存期間、処理場所、バックアップ期限はすべて検証済みではありません。処理を許可できない内容は送信しないでください。保存ゼロや国内処理は約束しません。
-candidate:app/ja/privacy.html:21:1313,html-text,app/ja/privacy.html,21,,unknown,reviewable,,共有とアクセス
-candidate:app/ja/privacy.html:21:1328,html-text,app/ja/privacy.html,21,,unknown,protected,path,アップロードと読書記録は初期状態で非公開です。アカウントの利用中は再読とエクスポートのために読書室のデータを保存し、利用がないことだけを理由に自動削除しません。運営者は個別のサポート許可なしに私的な内容を閲覧しません。自分で共有リンクを作ると、リンクを知る人は対象内容を閲覧・コピーできます。共有ページは検索エンジンへ登録しないよう指示しますが、コピーやキャッシュ、指示を無視するクローラーは防げません。リンク失効は取得済みコピーを消しません。外部 Agent/MCP の本・データ種別・書き込み権限は別に管理してください。
-candidate:app/ja/privacy.html:21:1598,html-text,app/ja/privacy.html,21,,unknown,reviewable,,診断と支払い
-candidate:app/ja/privacy.html:21:1612,html-text,app/ja/privacy.html,21,,unknown,reviewable,,利用分析と障害診断は個別に選択でき、初期状態は無効です。PostHog と Sentry に設定されたイベント・障害情報を送り、本の本文、ノート、会話は含めず、ページ再生も記録しません。アカウント識別子なしの障害記録が残る場合があります。決済が利用可能な場合、Creem がカード情報を扱い、Leafhour は取引・利用権の記録を保存します。カード番号全体や私的な読書内容は扱いません。ベータ版の提供範囲は過去の実購入に伴う権利義務を取り消しません。
-candidate:app/ja/privacy.html:21:1846,html-text,app/ja/privacy.html,21,,unknown,reviewable,,エクスポートと削除
-candidate:app/ja/privacy.html:21:1863,html-text,app/ja/privacy.html,21,,unknown,reviewable,,設定 → データから契約なしでバックアップ・エクスポートできます。先に下書きを保存し同期してください。端末のみの記録は別途保存が必要です。アカウント削除の申請では、認証された手動対応依頼を受け付けます。受付番号と申請後 30 日の対応目標日を表示します。受付は削除完了を意味しません。申請中は新しい AI 処理を停止し、読書とエクスポートは利用できます。処理を確認して完了を別途通知します。部分削除や訂正はサポートへご連絡ください。取引、安全確保、法令上必要な記録は理由を示して保持する場合があります。ホストのログ、提供元のコピーやバックアップの期限は未検証で、30 日はそれらの消去期限を約束するものではありません。
-candidate:app/ja/privacy.html:21:2180,html-text,app/ja/privacy.html,21,,unknown,reviewable,,変更・終了する場合
-candidate:app/ja/privacy.html:21:2197,html-text,app/ja/privacy.html,21,,unknown,reviewable,,計画的な終了は可能な限り 30 日以上前に通知し、エクスポートの機会を設け、購入条件と法定の権利に従って未使用の有料利用権の比例返金を検討します。緊急時には早く停止する場合があり、速やかに説明します。個人情報を販売したり広告に利用したりしません。AI 処理の実質的変更は改めて説明し同意を求めます。
-candidate:app/ja/privacy.html:21:2391,html-text,app/ja/privacy.html,21,,unknown,reviewable,,support@leafhour.com
-candidate:app/ja/privacy.html:21:2416,html-text,app/ja/privacy.html,21,,unknown,reviewable,,·
-candidate:app/ja/privacy.html:21:2451,html-text,app/ja/privacy.html,21,,unknown,reviewable,,データ設定を開く
-candidate:app/ja/privacy.html:21:2492,html-text,app/ja/privacy.html,21,,unknown,reviewable,,料金
-candidate:app/ja/privacy.html:21:2499,html-text,app/ja/privacy.html,21,,unknown,reviewable,,·
-candidate:app/ja/privacy.html:21:2521,html-text,app/ja/privacy.html,21,,unknown,reviewable,,利用規約
-candidate:app/ja/privacy.html:21:2530,html-text,app/ja/privacy.html,21,,unknown,reviewable,,·
-candidate:app/ja/privacy.html:21:2554,html-text,app/ja/privacy.html,21,,unknown,reviewable,,返金
+candidate:app/ja/privacy.html:21:291,html-text,app/ja/privacy.html,21,,unknown,reviewable,,アカウント情報、アップロード原本と抽出本文、翻訳、質問、AI の回答、ノート、読書位置と画面表示中の読書時間を保存します。あなたの言葉と AI 出力は区別します。シンガポールのホストサービスでは認証と保存に Supabase を利用し、アカウントメールは Resend が配信します。送信済みの音声メッセージの元の録音と利用できる文字起こしは、アカウントの会話に保存します。Google・Apple ログインは共有された本人情報を利用し、メール本文や連絡先にはアクセスしません。未保存の下書きやオフライン記録は端末に残る場合があります。ログアウトでは書斎を削除しません。
+candidate:app/ja/privacy.html:21:584,html-text,app/ja/privacy.html,21,,unknown,reviewable,,AI を使うか選ぶ
+candidate:app/ja/privacy.html:21:601,html-text,app/ja/privacy.html,21,,unknown,protected,quotation,設定 → データで、AI 読書、音声生成、音声認識に個別に同意します。現在の説明への同意前はすべて無効です。iPhone では「アカウント → プライバシーと AI サービス」から、録音中のリアルタイム文字起こしにも個別に同意できます。同意しなくても読書、ノート、保存済み結果、エクスポートを利用できます。個別に撤回して新しい処理を止められますが、送信済みの内容は取り戻せません。通常の会話は送信ボタンで確定し、毎回の確認はありません。読書ガイドや任意の伴走機能にも AI 読書の同意が必要です。追従翻訳と伴走機能には別途スイッチがあります。
+candidate:app/ja/privacy.html:21:880,html-text,app/ja/privacy.html,21,,unknown,reviewable,,外部サービスへの送信
+candidate:app/ja/privacy.html:21:898,html-text,app/ja/privacy.html,21,,unknown,reviewable,,読書支援は関連本文、書誌情報、質問、会話の文脈を設定済みモデルへ送信します。現在の読書プロバイダーは DeepSeek です。許可された本と公開ウェブを参照する場合があります。個人ノートは、自分で内容を送信した場合を除き読みません。PDF 文字認識を選択すると、対象ページの画像を PaddleOCR に送信します。自動表紙では書名と著者を Doubao Seedream に送り、依頼したイラストでは指定した場面のプロンプトを同サービスに送ります。音声生成は文章を設定済みの ElevenLabs・MiniMax・Qwen・Google Gemini・Google Cloud Text-to-Speech へ、音声認識は音声を設定済みの Doubao、または iPhone の端末内 Apple 認識で処理します。端末内認識の音声は Apple に送信しません。リアルタイム文字起こしを有効にすると、送信ボタンを押す前の録音中に Leafhour が音声の断片を Doubao に中継します。キャンセルすると以降の転送が止まり、未送信の録音下書きが破棄されます。Doubao が受信済みの断片は取り消せません。リアルタイム文字起こしを無効にしてクラウドで音声認識を使う場合、音声の送信は録音後に行います。対応能力を示したもので、すべてが有効とは限りません。Leafhour は私的な本、ノート、会話をモデル学習に使用しません。ただし提供元の学習・保存方針を保証するものではありません。保存期間、処理場所、バックアップ期限はすべて検証済みではありません。処理を許可できない内容は送信しないでください。保存ゼロや国内処理は約束しません。
+candidate:app/ja/privacy.html:21:1624,html-text,app/ja/privacy.html,21,,unknown,reviewable,,共有とアクセス
+candidate:app/ja/privacy.html:21:1639,html-text,app/ja/privacy.html,21,,unknown,protected,path,アップロードと読書記録は初期状態で非公開です。アカウントの利用中は再読とエクスポートのために読書室のデータを保存し、利用がないことだけを理由に自動削除しません。運営者は個別のサポート許可なしに私的な内容を閲覧しません。自分で共有リンクを作ると、リンクを知る人は対象内容を閲覧・コピーできます。共有ページは検索エンジンへ登録しないよう指示しますが、コピーやキャッシュ、指示を無視するクローラーは防げません。リンク失効は取得済みコピーを消しません。外部 Agent/MCP の本・データ種別・書き込み権限は別に管理してください。
+candidate:app/ja/privacy.html:21:1909,html-text,app/ja/privacy.html,21,,unknown,reviewable,,診断と支払い
+candidate:app/ja/privacy.html:21:1923,html-text,app/ja/privacy.html,21,,unknown,reviewable,,利用分析と障害診断は個別に選択でき、初期状態は無効です。PostHog と Sentry に設定されたイベント・障害情報を送り、本の本文、ノート、会話は含めず、ページ再生も記録しません。アカウント識別子なしの障害記録が残る場合があります。決済が利用可能な場合、Creem がカード情報を扱い、Leafhour は取引・利用権の記録を保存します。カード番号全体や私的な読書内容は扱いません。ベータ版の提供範囲は過去の実購入に伴う権利義務を取り消しません。
+candidate:app/ja/privacy.html:21:2157,html-text,app/ja/privacy.html,21,,unknown,reviewable,,エクスポートと削除
+candidate:app/ja/privacy.html:21:2174,html-text,app/ja/privacy.html,21,,unknown,reviewable,,設定 → データから契約なしでバックアップ・エクスポートできます。先に下書きを保存し同期してください。端末のみの記録は別途保存が必要です。アカウント削除の申請では、認証された手動対応依頼を受け付けます。受付番号と申請後 30 日の対応目標日を表示します。受付は削除完了を意味しません。申請中は新しい AI 処理を停止し、読書とエクスポートは利用できます。処理を確認して完了を別途通知します。部分削除や訂正はサポートへご連絡ください。取引、安全確保、法令上必要な記録は理由を示して保持する場合があります。ホストのログ、提供元のコピーやバックアップの期限は未検証で、30 日はそれらの消去期限を約束するものではありません。
+candidate:app/ja/privacy.html:21:2491,html-text,app/ja/privacy.html,21,,unknown,reviewable,,変更・終了する場合
+candidate:app/ja/privacy.html:21:2508,html-text,app/ja/privacy.html,21,,unknown,reviewable,,計画的な終了は可能な限り 30 日以上前に通知し、エクスポートの機会を設け、購入条件と法定の権利に従って未使用の有料利用権の比例返金を検討します。緊急時には早く停止する場合があり、速やかに説明します。個人情報を販売したり広告に利用したりしません。AI 処理の実質的変更は改めて説明し同意を求めます。
+candidate:app/ja/privacy.html:21:2702,html-text,app/ja/privacy.html,21,,unknown,reviewable,,support@leafhour.com
+candidate:app/ja/privacy.html:21:2727,html-text,app/ja/privacy.html,21,,unknown,reviewable,,·
+candidate:app/ja/privacy.html:21:2762,html-text,app/ja/privacy.html,21,,unknown,reviewable,,データ設定を開く
+candidate:app/ja/privacy.html:21:2803,html-text,app/ja/privacy.html,21,,unknown,reviewable,,料金
+candidate:app/ja/privacy.html:21:2810,html-text,app/ja/privacy.html,21,,unknown,reviewable,,·
+candidate:app/ja/privacy.html:21:2832,html-text,app/ja/privacy.html,21,,unknown,reviewable,,利用規約
+candidate:app/ja/privacy.html:21:2841,html-text,app/ja/privacy.html,21,,unknown,reviewable,,·
+candidate:app/ja/privacy.html:21:2865,html-text,app/ja/privacy.html,21,,unknown,reviewable,,返金
 candidate:app/ja/privacy.html:22:378,html-text,app/ja/privacy.html,22,,unknown,reviewable,,Leafhour
 candidate:app/ja/privacy.html:22:400,html-text,app/ja/privacy.html,22,,unknown,reviewable,,ゆっくり読んで、自分の考えを残す。
 candidate:app/ja/privacy.html:22:446,html-text,app/ja/privacy.html,22,,unknown,reviewable,,自分の書斎 ↗
@@ -6145,31 +6145,31 @@ candidate:app/zh-hans/privacy.html:22:571,html-attribute,app/zh-hans/privacy.htm
 candidate:app/zh-hans/privacy.html:6:10,html-text,app/zh-hans/privacy.html,6,,unknown,reviewable,,隐私与账号 · Leafhour
 candidate:app/zh-hans/privacy.html:19:30,html-text,app/zh-hans/privacy.html,19,,unknown,reviewable,,跳到正文
 candidate:app/zh-hans/privacy.html:21:46,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,隐私与账号
-candidate:app/zh-hans/privacy.html:21:80,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,更新于 2026 年 11 月 10 日
+candidate:app/zh-hans/privacy.html:21:80,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,更新于 2026 年 11 月 25 日
 candidate:app/zh-hans/privacy.html:21:108,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,谁在运营
 candidate:app/zh-hans/privacy.html:21:120,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,leafhour.com 测试版由个人开发者 cubxxw 运营，面向年满 18 岁的用户。本说明适用于这个在线实例；自托管服务由各自的运营者负责。访问、更正、导出、撤回同意或删除相关问题，请联系 support@leafhour.com。
 candidate:app/zh-hans/privacy.html:21:248,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,保存哪些数据
-candidate:app/zh-hans/privacy.html:21:262,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,为提供书房，我们保存账号身份、上传原件和提取的原文、译文、问题、AI 回复、笔记、阅读位置与前台阅读时间。你的原话与 AI 输出分开保存。Supabase 提供认证和云端存储，Vercel 托管网站，Resend 发送账号邮件。可选的 Google 或 Apple 登录仅取得服务商提供的身份资料，不读取邮件正文或联系人。本地草稿和离线阅读记录可能保留在设备上，直到保存或同步。退出登录不会删除书房。
-candidate:app/zh-hans/privacy.html:21:470,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,AI 由你选择
-candidate:app/zh-hans/privacy.html:21:485,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,设置 → 数据中，AI 阅读、语音生成和语音识别分别征求同意。在你同意当前说明前，三项均关闭。不同意也能正常阅读、记笔记、查看已保存结果和导出。你可分别关闭权限，停止该类新任务；已发送的内容无法收回。普通对话按下发送即提交，无需每条再次确认。阅读前导和可选陪读也需要 AI 阅读权限，随读翻译和陪读另有各自的开关。
-candidate:app/zh-hans/privacy.html:21:650,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,哪些内容发送给服务商
-candidate:app/zh-hans/privacy.html:21:668,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,阅读辅助会把相关原文、书目信息、问题和对话上下文发送给配置的模型；目前配置的阅读服务商为 DeepSeek。阅读工具可按权限查阅书籍和公开网页。私人笔记不在读取范围内，除非你主动提交其中内容。你选择 PDF 文字识别时，选定页图像会发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。语音生成将待朗读文本发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini；语音识别将音频发送给配置的豆包识别，或在 iPhone 使用设备端 Apple 识别，后者不向 Apple 发送音频。这些是支持的能力，不代表所有服务商均已启用；实际可用性取决于配置。Leafhour 不用你的私人书籍、笔记或对话训练模型。这不等于对服务商的训练或保留政策作保证。各服务商的保留期限、处理地点和备份到期时间尚未全部核实；请勿提交你无权授权其处理的内容。我们不承诺零保留，也不承诺所有处理都留在你所在的国家或地区。
-candidate:app/zh-hans/privacy.html:21:1123,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,隐私、分享与访问
-candidate:app/zh-hans/privacy.html:21:1139,html-text,app/zh-hans/privacy.html,21,,unknown,protected,path,上传内容和阅读记录默认私有。账号保留期间，我们保存书房数据供你继续阅读和导出，不会仅因不活跃自动删除。没有你针对具体支持事项的授权，运营者不会人工阅读私人内容。你可主动创建分享链接；持有链接的人能够查看并复制其中内容。分享页会要求搜索引擎不收录，但无法阻止副本、缓存或忽略指令的爬虫。撤销链接会停止通过该链接的后续访问，不能收回已复制的内容。外部 Agent/MCP 授权另行选择书籍、数据类型和写入权限；撤回 AI 同意不能代替管理这些授权。
-candidate:app/zh-hans/privacy.html:21:1369,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,诊断与支付
-candidate:app/zh-hans/privacy.html:21:1382,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,使用分析和故障诊断可分别选择，默认关闭。PostHog 与 Sentry 接收配置的事件或故障信息，不含书籍正文、笔记或对话，不录制页面回放。服务故障可能产生不带账号标识的记录。开放支付时，由 Creem 处理结账和银行卡资料；Leafhour 保存交易与权益记录，不保存完整卡号，也不向 Creem 发送私人阅读内容。当前测试版的可用范围不会取消此前真实购买产生的权利义务。
-candidate:app/zh-hans/privacy.html:21:1578,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,导出与删除账号
-candidate:app/zh-hans/privacy.html:21:1593,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,设置 → 数据提供无需订阅的备份和导出。请先保存草稿并完成同步；仅在设备上的记录需单独导出。在登录后的数据设置中选择申请删除账号，会提交经账号认证的人工处理申请。回执包含申请编号，以及申请后 30 天的目标完成日期。收到回执不代表已删除。申请待处理时会停止新的 AI 任务，阅读和导出仍可使用。我们核对处理结果后另行通知完成。如需删除部分数据、更正资料或处理申请问题，请联系支持。必要的交易、安全或依法应保留的记录可能继续保留，并说明理由。托管日志、服务商副本和备份有各自的保留安排，确切到期时间尚未核实；30 天是人工处理目标，不是服务商备份清除期限。
-candidate:app/zh-hans/privacy.html:21:1878,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,服务变更或关闭
-candidate:app/zh-hans/privacy.html:21:1893,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,计划关闭服务时，在可行的情况下至少提前 30 天通知并提供导出机会，同时按购买条款与法定权利，评估未使用付费权益的比例退款。紧急情况可能导致更早中断，我们会尽快说明。我们不出售个人数据，也不用这些数据投放广告。AI 处理范围发生实质变化时，会更新说明并重新征求同意，不会直接扩大旧授权。
-candidate:app/zh-hans/privacy.html:21:2081,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,support@leafhour.com
-candidate:app/zh-hans/privacy.html:21:2106,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,·
-candidate:app/zh-hans/privacy.html:21:2141,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,打开数据设置
-candidate:app/zh-hans/privacy.html:21:2185,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,价格
-candidate:app/zh-hans/privacy.html:21:2192,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,·
-candidate:app/zh-hans/privacy.html:21:2219,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,条款
-candidate:app/zh-hans/privacy.html:21:2226,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,·
-candidate:app/zh-hans/privacy.html:21:2255,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,退款
+candidate:app/zh-hans/privacy.html:21:262,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,为提供书房，我们保存账号身份、上传原件和提取的原文、译文、问题、AI 回复、笔记、阅读位置与前台阅读时间。你的原话与 AI 输出分开保存。新加坡的托管服务使用 Supabase 提供认证和存储，Resend 发送账号邮件。已发送的语音消息包含原录音和可用的转写文字，随账号对话保存。可选的 Google 或 Apple 登录仅取得服务商提供的身份资料，不读取邮件正文或联系人。本地草稿和离线阅读记录可能保留在设备上，直到保存或同步。退出登录不会删除书房。
+candidate:app/zh-hans/privacy.html:21:497,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,AI 由你选择
+candidate:app/zh-hans/privacy.html:21:512,html-text,app/zh-hans/privacy.html,21,,unknown,protected,quotation,设置 → 数据中，AI 阅读、语音生成和语音识别分别征求同意。在你分别同意当前说明前，这些功能均关闭。iPhone 还可在「账号 → 隐私与 AI 服务」中另行同意录音时实时转写。不同意也能正常阅读、记笔记、查看已保存结果和导出。你可分别关闭权限，停止该类新任务；已发送的内容无法收回。普通对话按下发送即提交，无需每条再次确认。阅读前导和可选陪读也需要 AI 阅读权限，随读翻译和陪读另有各自的开关。
+candidate:app/zh-hans/privacy.html:21:720,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,哪些内容发送给服务商
+candidate:app/zh-hans/privacy.html:21:738,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,阅读辅助会把相关原文、书目信息、问题和对话上下文发送给配置的模型；目前配置的阅读服务商为 DeepSeek。阅读工具可按权限查阅书籍和公开网页。私人笔记不在读取范围内，除非你主动提交其中内容。你选择 PDF 文字识别时，选定页图像会发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。语音生成将待朗读文本发送给配置的 ElevenLabs、MiniMax、Qwen 、Google Gemini 或 Google Cloud Text-to-Speech；语音识别将音频发送给配置的豆包识别，或在 iPhone 使用设备端 Apple 识别，后者不向 Apple 发送音频。开启实时转写后，说话时 Leafhour 会将音频片段转发给豆包，按下发送之前就会传输。取消会停止后续传输并丢弃未发送的录音草稿，已经传给豆包的片段无法收回。未开启实时转写而使用云端识别时，录音会在结束后发送。这些是支持的能力，不代表所有服务商均已启用；实际可用性取决于配置。Leafhour 不用你的私人书籍、笔记或对话训练模型。这不等于对服务商的训练或保留政策作保证。各服务商的保留期限、处理地点和备份到期时间尚未全部核实；请勿提交你无权授权其处理的内容。我们不承诺零保留，也不承诺所有处理都留在你所在的国家或地区。
+candidate:app/zh-hans/privacy.html:21:1327,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,隐私、分享与访问
+candidate:app/zh-hans/privacy.html:21:1343,html-text,app/zh-hans/privacy.html,21,,unknown,protected,path,上传内容和阅读记录默认私有。账号保留期间，我们保存书房数据供你继续阅读和导出，不会仅因不活跃自动删除。没有你针对具体支持事项的授权，运营者不会人工阅读私人内容。你可主动创建分享链接；持有链接的人能够查看并复制其中内容。分享页会要求搜索引擎不收录，但无法阻止副本、缓存或忽略指令的爬虫。撤销链接会停止通过该链接的后续访问，不能收回已复制的内容。外部 Agent/MCP 授权另行选择书籍、数据类型和写入权限；撤回 AI 同意不能代替管理这些授权。
+candidate:app/zh-hans/privacy.html:21:1573,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,诊断与支付
+candidate:app/zh-hans/privacy.html:21:1586,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,使用分析和故障诊断可分别选择，默认关闭。PostHog 与 Sentry 接收配置的事件或故障信息，不含书籍正文、笔记或对话，不录制页面回放。服务故障可能产生不带账号标识的记录。开放支付时，由 Creem 处理结账和银行卡资料；Leafhour 保存交易与权益记录，不保存完整卡号，也不向 Creem 发送私人阅读内容。当前测试版的可用范围不会取消此前真实购买产生的权利义务。
+candidate:app/zh-hans/privacy.html:21:1782,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,导出与删除账号
+candidate:app/zh-hans/privacy.html:21:1797,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,设置 → 数据提供无需订阅的备份和导出。请先保存草稿并完成同步；仅在设备上的记录需单独导出。在登录后的数据设置中选择申请删除账号，会提交经账号认证的人工处理申请。回执包含申请编号，以及申请后 30 天的目标完成日期。收到回执不代表已删除。申请待处理时会停止新的 AI 任务，阅读和导出仍可使用。我们核对处理结果后另行通知完成。如需删除部分数据、更正资料或处理申请问题，请联系支持。必要的交易、安全或依法应保留的记录可能继续保留，并说明理由。托管日志、服务商副本和备份有各自的保留安排，确切到期时间尚未核实；30 天是人工处理目标，不是服务商备份清除期限。
+candidate:app/zh-hans/privacy.html:21:2082,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,服务变更或关闭
+candidate:app/zh-hans/privacy.html:21:2097,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,计划关闭服务时，在可行的情况下至少提前 30 天通知并提供导出机会，同时按购买条款与法定权利，评估未使用付费权益的比例退款。紧急情况可能导致更早中断，我们会尽快说明。我们不出售个人数据，也不用这些数据投放广告。AI 处理范围发生实质变化时，会更新说明并重新征求同意，不会直接扩大旧授权。
+candidate:app/zh-hans/privacy.html:21:2285,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,support@leafhour.com
+candidate:app/zh-hans/privacy.html:21:2310,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,·
+candidate:app/zh-hans/privacy.html:21:2345,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,打开数据设置
+candidate:app/zh-hans/privacy.html:21:2389,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,价格
+candidate:app/zh-hans/privacy.html:21:2396,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,·
+candidate:app/zh-hans/privacy.html:21:2423,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,条款
+candidate:app/zh-hans/privacy.html:21:2430,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,·
+candidate:app/zh-hans/privacy.html:21:2459,html-text,app/zh-hans/privacy.html,21,,unknown,reviewable,,退款
 candidate:app/zh-hans/privacy.html:22:383,html-text,app/zh-hans/privacy.html,22,,unknown,reviewable,,Leafhour
 candidate:app/zh-hans/privacy.html:22:405,html-text,app/zh-hans/privacy.html,22,,unknown,reviewable,,读得慢一点，留下自己的思考。
 candidate:app/zh-hans/privacy.html:22:453,html-text,app/zh-hans/privacy.html,22,,unknown,reviewable,,我的书房 ↗
@@ -6314,31 +6314,31 @@ candidate:app/zh-hant/privacy.html:22:571,html-attribute,app/zh-hant/privacy.htm
 candidate:app/zh-hant/privacy.html:6:10,html-text,app/zh-hant/privacy.html,6,,unknown,reviewable,,隱私與帳號 · Leafhour
 candidate:app/zh-hant/privacy.html:19:30,html-text,app/zh-hant/privacy.html,19,,unknown,reviewable,,跳到主要內容
 candidate:app/zh-hant/privacy.html:21:46,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,隱私與帳號
-candidate:app/zh-hant/privacy.html:21:80,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,更新於 2026 年 11 月 10 日
+candidate:app/zh-hant/privacy.html:21:80,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,更新於 2026 年 11 月 25 日
 candidate:app/zh-hant/privacy.html:21:108,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,誰在營運
 candidate:app/zh-hant/privacy.html:21:120,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,leafhour.com 測試版由個人開發者 cubxxw 營運，供年滿 18 歲的使用者使用。本說明適用於此線上實例；自架服務由各自的營運者負責。存取、更正、匯出、撤回同意或刪除問題，請聯絡 support@leafhour.com。
 candidate:app/zh-hant/privacy.html:21:246,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,保存的資料
-candidate:app/zh-hant/privacy.html:21:259,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,為提供書房，我們保存帳號身分、上傳原件與擷取原文、譯文、問題、AI 回覆、筆記、閱讀位置和前景閱讀時間。你的原話與 AI 輸出分開保存。Supabase 提供驗證和雲端儲存，Vercel 託管網站，Resend 寄送帳號郵件。Google 或 Apple 登入僅取得服務商分享的身分資料，不讀取郵件內文或聯絡人。本機草稿和離線紀錄可能留在裝置上，直到儲存或同步。登出不會刪除書房。
-candidate:app/zh-hant/privacy.html:21:457,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,自行選擇 AI
-candidate:app/zh-hant/privacy.html:21:472,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,設定 → 資料中的 AI 閱讀、語音生成和語音辨識分別徵求同意，同意目前說明前均關閉。不同意仍能閱讀、寫筆記、查看既有結果和匯出。你可分別撤回權限，停止該類新工作；已傳送的內容無法收回。普通對話按下傳送即提交，不逐則確認。閱讀前導與選用的陪讀也需要 AI 閱讀權限，隨讀翻譯和陪讀另有各自的開關。
-candidate:app/zh-hant/privacy.html:21:628,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,傳送給服務商的內容
-candidate:app/zh-hant/privacy.html:21:645,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,閱讀輔助將相關原文、書目、問題與對話上下文傳送給設定的模型；目前閱讀服務商為 DeepSeek。工具可按權限查閱書籍與公開網頁。私人筆記不在讀取範圍，除非你主動提交其中內容。你選擇 PDF 文字辨識時，選定頁面影像會傳送給 PaddleOCR。自動封面將書名和作者傳送給豆包 Seedream；請求插圖會將你提供的場景提示傳送給該服務。語音生成將文字交給設定的 ElevenLabs、MiniMax、Qwen 或 Google Gemini；辨識將音訊交給設定的豆包，或在 iPhone 使用裝置端 Apple 辨識，後者不向 Apple 傳送音訊。這些是支援能力，不代表所有服務商均已啟用。Leafhour 不使用私人書籍、筆記或對話訓練模型，但這不保證服務商的訓練或保留政策。服務商的保留期限、處理地點與備份到期時間尚未全部核實。請勿提交無權授權其處理的內容；我們不承諾零保留或所有處理都留在你的國家或地區。
-candidate:app/zh-hant/privacy.html:21:1059,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,分享與存取
-candidate:app/zh-hant/privacy.html:21:1072,html-text,app/zh-hant/privacy.html,21,,unknown,protected,path,上傳內容與閱讀紀錄預設私有。帳號保留期間，我們保存書房資料供你繼續閱讀和匯出，不會僅因不活躍自動刪除。未經你針對具體支援事項授權，營運者不會人工閱讀私人內容。你可主動建立分享連結；持有者能查看並複製其中內容。分享頁要求搜尋引擎不收錄，但無法阻止副本、快取或忽略指令的爬蟲。撤銷連結不能收回已取得的副本。外部 Agent/MCP 另行授權書籍、資料類型和寫入權限；撤回 AI 同意不能代替管理這些授權。
-candidate:app/zh-hant/privacy.html:21:1280,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,診斷與付款
-candidate:app/zh-hant/privacy.html:21:1293,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,使用分析與故障診斷分別選擇，預設關閉。PostHog 與 Sentry 接收設定的事件或故障資料，不含書籍內文、筆記或對話，也不錄製頁面回放。服務故障可能留下不帶帳號標識的紀錄。開放付款時，Creem 處理結帳與卡片資料；Leafhour 保存交易和權益紀錄，不保存完整銀行卡卡號，也不向 Creem 傳送私人閱讀內容。測試版可用範圍不取消先前實際購買產生的權利義務。
-candidate:app/zh-hant/privacy.html:21:1485,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,匯出與刪除
-candidate:app/zh-hant/privacy.html:21:1498,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,設定 → 資料提供無需訂閱的備份與匯出。請先儲存草稿並完成同步；僅存在裝置的紀錄須另外匯出。申請刪除帳號會提交經驗證的人工申請；回執列出編號與申請後 30 天的目標完成日期。回執不代表刪除完成。待處理期間停止新的 AI 工作，仍可閱讀和匯出。核對處理結果後會另行通知。如需部分刪除或更正，請聯絡支援。必要的交易、安全或依法應保留資料可能繼續保留，並說明原因。託管日誌、服務商副本和備份有不同安排，確切到期時間尚未核實；30 天不是服務商備份清除期限。
-candidate:app/zh-hant/privacy.html:21:1731,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,變更或關閉服務
-candidate:app/zh-hant/privacy.html:21:1746,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,計畫關閉時，在可行的情況下至少提前 30 天通知並提供匯出機會，依購買條款與法定權利評估未使用付費權益的比例退款。緊急情況可能較早中斷，我們會盡快說明。我們不出售個人資料，也不用於廣告。AI 處理範圍有實質變更時會更新說明並重新徵求同意。
-candidate:app/zh-hant/privacy.html:21:1910,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,support@leafhour.com
-candidate:app/zh-hant/privacy.html:21:1935,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,·
-candidate:app/zh-hant/privacy.html:21:1970,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,開啟資料設定
-candidate:app/zh-hant/privacy.html:21:2014,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,價格
-candidate:app/zh-hant/privacy.html:21:2021,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,·
-candidate:app/zh-hant/privacy.html:21:2048,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,條款
-candidate:app/zh-hant/privacy.html:21:2055,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,·
-candidate:app/zh-hant/privacy.html:21:2084,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,退款
+candidate:app/zh-hant/privacy.html:21:259,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,為提供書房，我們保存帳號身分、上傳原件與擷取原文、譯文、問題、AI 回覆、筆記、閱讀位置和前景閱讀時間。你的原話與 AI 輸出分開保存。新加坡的託管服務使用 Supabase 提供驗證和儲存，Resend 寄送帳號郵件。已傳送的語音訊息包含原始錄音和可用的轉錄文字，隨帳號對話保存。Google 或 Apple 登入僅取得服務商分享的身分資料，不讀取郵件內文或聯絡人。本機草稿和離線紀錄可能留在裝置上，直到儲存或同步。登出不會刪除書房。
+candidate:app/zh-hant/privacy.html:21:485,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,自行選擇 AI
+candidate:app/zh-hant/privacy.html:21:500,html-text,app/zh-hant/privacy.html,21,,unknown,protected,quotation,設定 → 資料中的 AI 閱讀、語音生成和語音辨識分別徵求同意，同意目前說明前均關閉。iPhone 還可在「帳號 → 隱私與 AI 服務」中另行同意錄音時即時轉錄。不同意仍能閱讀、寫筆記、查看既有結果和匯出。你可分別撤回權限，停止該類新工作；已傳送的內容無法收回。普通對話按下傳送即提交，不逐則確認。閱讀前導與選用的陪讀也需要 AI 閱讀權限，隨讀翻譯和陪讀另有各自的開關。
+candidate:app/zh-hant/privacy.html:21:695,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,傳送給服務商的內容
+candidate:app/zh-hant/privacy.html:21:712,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,閱讀輔助將相關原文、書目、問題與對話上下文傳送給設定的模型；目前閱讀服務商為 DeepSeek。工具可按權限查閱書籍與公開網頁。私人筆記不在讀取範圍，除非你主動提交其中內容。你選擇 PDF 文字辨識時，選定頁面影像會傳送給 PaddleOCR。自動封面將書名和作者傳送給豆包 Seedream；請求插圖會將你提供的場景提示傳送給該服務。語音生成將文字交給設定的 ElevenLabs、MiniMax、Qwen 、Google Gemini 或 Google Cloud Text-to-Speech；辨識將音訊交給設定的豆包，或在 iPhone 使用裝置端 Apple 辨識，後者不向 Apple 傳送音訊。啟用即時轉錄後，說話時 Leafhour 會將音訊片段轉送給豆包，按下傳送前即會傳輸。取消會停止後續傳輸並捨棄未傳送的錄音草稿，已傳給豆包的片段無法收回。未啟用即時轉錄而使用雲端辨識時，錄音會在結束後傳送。這些是支援能力，不代表所有服務商均已啟用。Leafhour 不使用私人書籍、筆記或對話訓練模型，但這不保證服務商的訓練或保留政策。服務商的保留期限、處理地點與備份到期時間尚未全部核實。請勿提交無權授權其處理的內容；我們不承諾零保留或所有處理都留在你的國家或地區。
+candidate:app/zh-hant/privacy.html:21:1258,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,分享與存取
+candidate:app/zh-hant/privacy.html:21:1271,html-text,app/zh-hant/privacy.html,21,,unknown,protected,path,上傳內容與閱讀紀錄預設私有。帳號保留期間，我們保存書房資料供你繼續閱讀和匯出，不會僅因不活躍自動刪除。未經你針對具體支援事項授權，營運者不會人工閱讀私人內容。你可主動建立分享連結；持有者能查看並複製其中內容。分享頁要求搜尋引擎不收錄，但無法阻止副本、快取或忽略指令的爬蟲。撤銷連結不能收回已取得的副本。外部 Agent/MCP 另行授權書籍、資料類型和寫入權限；撤回 AI 同意不能代替管理這些授權。
+candidate:app/zh-hant/privacy.html:21:1479,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,診斷與付款
+candidate:app/zh-hant/privacy.html:21:1492,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,使用分析與故障診斷分別選擇，預設關閉。PostHog 與 Sentry 接收設定的事件或故障資料，不含書籍內文、筆記或對話，也不錄製頁面回放。服務故障可能留下不帶帳號標識的紀錄。開放付款時，Creem 處理結帳與卡片資料；Leafhour 保存交易和權益紀錄，不保存完整銀行卡卡號，也不向 Creem 傳送私人閱讀內容。測試版可用範圍不取消先前實際購買產生的權利義務。
+candidate:app/zh-hant/privacy.html:21:1684,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,匯出與刪除
+candidate:app/zh-hant/privacy.html:21:1697,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,設定 → 資料提供無需訂閱的備份與匯出。請先儲存草稿並完成同步；僅存在裝置的紀錄須另外匯出。申請刪除帳號會提交經驗證的人工申請；回執列出編號與申請後 30 天的目標完成日期。回執不代表刪除完成。待處理期間停止新的 AI 工作，仍可閱讀和匯出。核對處理結果後會另行通知。如需部分刪除或更正，請聯絡支援。必要的交易、安全或依法應保留資料可能繼續保留，並說明原因。託管日誌、服務商副本和備份有不同安排，確切到期時間尚未核實；30 天不是服務商備份清除期限。
+candidate:app/zh-hant/privacy.html:21:1930,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,變更或關閉服務
+candidate:app/zh-hant/privacy.html:21:1945,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,計畫關閉時，在可行的情況下至少提前 30 天通知並提供匯出機會，依購買條款與法定權利評估未使用付費權益的比例退款。緊急情況可能較早中斷，我們會盡快說明。我們不出售個人資料，也不用於廣告。AI 處理範圍有實質變更時會更新說明並重新徵求同意。
+candidate:app/zh-hant/privacy.html:21:2109,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,support@leafhour.com
+candidate:app/zh-hant/privacy.html:21:2134,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,·
+candidate:app/zh-hant/privacy.html:21:2169,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,開啟資料設定
+candidate:app/zh-hant/privacy.html:21:2213,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,價格
+candidate:app/zh-hant/privacy.html:21:2220,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,·
+candidate:app/zh-hant/privacy.html:21:2247,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,條款
+candidate:app/zh-hant/privacy.html:21:2254,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,·
+candidate:app/zh-hant/privacy.html:21:2283,html-text,app/zh-hant/privacy.html,21,,unknown,reviewable,,退款
 candidate:app/zh-hant/privacy.html:22:383,html-text,app/zh-hant/privacy.html,22,,unknown,reviewable,,Leafhour
 candidate:app/zh-hant/privacy.html:22:405,html-text,app/zh-hant/privacy.html,22,,unknown,reviewable,,讀得慢一點，留下自己的思考。
 candidate:app/zh-hant/privacy.html:22:453,html-text,app/zh-hant/privacy.html,22,,unknown,reviewable,,我的書房 ↗
@@ -6357,14 +6357,20 @@ candidate:server/account-deletion.mjs:55:149,js-cjk-literal,server/account-delet
 candidate:server/account-deletion.mjs:58:22,js-cjk-literal,server/account-deletion.mjs,58,,unknown,reviewable,,找不到匹配的删除申请
 candidate:server/account-deletion.mjs:59:62,js-cjk-literal,server/account-deletion.mjs,59,,unknown,reviewable,,完成时间不能早于申请
 candidate:server/account-deletion.mjs:61:78,js-cjk-literal,server/account-deletion.mjs,61,,unknown,reviewable,,完成证据已记录，不能覆盖
-candidate:server/account-privacy.mjs:6:63,js-cjk-literal,server/account-privacy.mjs,6,,unknown,reviewable,,请先登录自己的书房
-candidate:server/account-privacy.mjs:20:363,js-cjk-literal,server/account-privacy.mjs,20,,unknown,reviewable,,请分别选择三个 AI 数据授权范围
-candidate:server/account-privacy.mjs:21:54,js-cjk-literal,server/account-privacy.mjs,21,,unknown,reviewable,,数据说明已更新，请重新阅读后选择
-candidate:server/account-privacy.mjs:22:111,js-cjk-literal,server/account-privacy.mjs,22,,unknown,reviewable,,账户正在办理删除，不能开启新的 AI 处理
-candidate:server/account-privacy.mjs:23:98,js-cjk-literal,server/account-privacy.mjs,23,,unknown,reviewable,,隐私设置已在另一处改变，请刷新后重新选择
-candidate:server/account-privacy.mjs:28:52,js-cjk-literal,server/account-privacy.mjs,28,,unknown,reviewable,,AI 数据范围无效
-candidate:server/account-privacy.mjs:30:46,js-cjk-literal,server/account-privacy.mjs,30,,unknown,reviewable,,账户正在办理删除，可继续导出记录，不能开始新的 AI 处理
-candidate:server/account-privacy.mjs:31:52,js-cjk-literal,server/account-privacy.mjs,31,,unknown,protected,quotation,请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限
+candidate:server/account-privacy.mjs:7:63,js-cjk-literal,server/account-privacy.mjs,7,,unknown,reviewable,,请先登录自己的书房
+candidate:server/account-privacy.mjs:8:49,js-cjk-literal,server/account-privacy.mjs,8,,unknown,protected,quotation,请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限
+candidate:server/account-privacy.mjs:24:363,js-cjk-literal,server/account-privacy.mjs,24,,unknown,reviewable,,请分别选择三个 AI 数据授权范围
+candidate:server/account-privacy.mjs:25:54,js-cjk-literal,server/account-privacy.mjs,25,,unknown,reviewable,,数据说明已更新，请重新阅读后选择
+candidate:server/account-privacy.mjs:26:111,js-cjk-literal,server/account-privacy.mjs,26,,unknown,reviewable,,账户正在办理删除，不能开启新的 AI 处理
+candidate:server/account-privacy.mjs:28:61,js-cjk-literal,server/account-privacy.mjs,28,,unknown,reviewable,,隐私设置已在另一处改变，请刷新后重新选择
+candidate:server/account-privacy.mjs:37:52,js-cjk-literal,server/account-privacy.mjs,37,,unknown,reviewable,,AI 数据范围无效
+candidate:server/account-privacy.mjs:39:46,js-cjk-literal,server/account-privacy.mjs,39,,unknown,reviewable,,账户正在办理删除，可继续导出记录，不能开始新的 AI 处理
+candidate:server/account-privacy.mjs:51:62,js-cjk-literal,server/account-privacy.mjs,51,,unknown,reviewable,,请选择是否允许录音中的实时转录
+candidate:server/account-privacy.mjs:52:62,js-cjk-literal,server/account-privacy.mjs,52,,unknown,reviewable,,实时转录说明已更新，请重新阅读后选择
+candidate:server/account-privacy.mjs:53:82,js-cjk-literal,server/account-privacy.mjs,53,,unknown,reviewable,,账户正在办理删除，不能开启新的 AI 处理
+candidate:server/account-privacy.mjs:55:61,js-cjk-literal,server/account-privacy.mjs,55,,unknown,reviewable,,隐私设置已在另一处改变，请刷新后重新选择
+candidate:server/account-privacy.mjs:66:67,js-cjk-literal,server/account-privacy.mjs,66,,unknown,reviewable,,账户正在办理删除，可继续导出记录，不能开始新的 AI 处理
+candidate:server/account-privacy.mjs:68:54,js-cjk-literal,server/account-privacy.mjs,68,,unknown,protected,quotation,请先在“账号 → 隐私与 AI 服务”中开启录音中的实时转录
 candidate:server/account-profile.mjs:20:98,js-cjk-literal,server/account-profile.mjs,20,,unknown,reviewable,,称呼请使用 80 字以内的单行文字
 candidate:server/account-profile.mjs:69:41,js-cjk-literal,server/account-profile.mjs,69,,unknown,reviewable,,请选择 JPG、PNG 或 WebP 图片
 candidate:server/account-profile.mjs:70:65,js-cjk-literal,server/account-profile.mjs,70,,unknown,reviewable,,头像请控制在 100 KB 以内
@@ -6768,6 +6774,14 @@ candidate:server/chat-images.mjs:66:179,js-cjk-literal,server/chat-images.mjs,66
 candidate:server/chat-images.mjs:68:204,js-cjk-literal,server/chat-images.mjs,68,,unknown,reviewable,,备份图片分段无效
 candidate:server/chat-images.mjs:69:167,js-cjk-literal,server/chat-images.mjs,69,,unknown,reviewable,,备份图片大小不完整
 candidate:server/chat-images.mjs:72:84,js-cjk-literal,server/chat-images.mjs,72,,unknown,reviewable,,备份图片与已有原件冲突，未覆盖
+candidate:server/chat-voice-live.mjs:14:25,js-cjk-literal,server/chat-voice-live.mjs,14,,unknown,reviewable,,这次实时语音识别已结束，原录音仍保留。
+candidate:server/chat-voice-live.mjs:15:28,js-cjk-literal,server/chat-voice-live.mjs,15,,unknown,reviewable,,实时语音识别暂不可用。
+candidate:server/chat-voice-live.mjs:19:61,js-cjk-literal,server/chat-voice-live.mjs,19,,unknown,reviewable,,实时语音分段格式不正确。
+candidate:server/chat-voice-live.mjs:22:14,js-cjk-literal,server/chat-voice-live.mjs,22,,unknown,reviewable,,实时语音分段格式不正确。
+candidate:server/chat-voice-live.mjs:26:82,js-cjk-literal,server/chat-voice-live.mjs,26,,unknown,reviewable,,实时语音请求格式不正确。
+candidate:server/chat-voice-live.mjs:63:37,js-cjk-literal,server/chat-voice-live.mjs,63,,unknown,reviewable,,这次语音仍在实时识别。
+candidate:server/chat-voice-live.mjs:73:26,js-cjk-literal,server/chat-voice-live.mjs,73,,unknown,reviewable,,请等待上一段实时语音处理完成。
+candidate:server/chat-voice-live.mjs:75:64,js-cjk-literal,server/chat-voice-live.mjs,75,,unknown,reviewable,,这段实时录音已达到时长上限。
 candidate:server/chat-voice.mjs:12:41,js-cjk-literal,server/chat-voice.mjs,12,,unknown,reviewable,,识别音频格式无效
 candidate:server/chat-voice.mjs:13:69,js-cjk-literal,server/chat-voice.mjs,13,,unknown,reviewable,,这段识别音频过长，原录音仍保留
 candidate:server/chat-voice.mjs:14:55,js-cjk-literal,server/chat-voice.mjs,14,,unknown,reviewable,,识别音频格式无效
@@ -6927,7 +6941,7 @@ candidate:server/document-import.mjs:110:36,js-cjk-literal,server/document-impor
 candidate:server/document-import.mjs:126:60,js-cjk-literal,server/document-import.mjs,126,,unknown,reviewable,,卷首
 candidate:server/document-import.mjs:128:183,js-cjk-literal,server/document-import.mjs,128,,unknown,reviewable,,开始阅读
 candidate:server/document-import.mjs:128:257,js-cjk-literal,server/document-import.mjs,128,,unknown,reviewable,,自动分段 · 原文未逐段校对
-candidate:server/doubao-transcription.mjs:7:39,js-cjk-literal,server/doubao-transcription.mjs,7,,unknown,reviewable,,语音识别未能确认完成，原录音仍保留，请勿重复提交这次识别
+candidate:server/doubao-transcription.mjs:8:39,js-cjk-literal,server/doubao-transcription.mjs,8,,unknown,reviewable,,语音识别未能确认完成，原录音仍保留，请勿重复提交这次识别
 candidate:server/email-auth.mjs:12:99,js-cjk-literal,server/email-auth.mjs,12,,unknown,reviewable,,Leafhour · Your verification code / 邮箱验证码
 candidate:server/email-auth.mjs:22:94,js-cjk-literal,server/email-auth.mjs,22,,unknown,reviewable,,邮箱服务尚未配置。现在可以试读，或进入本机书房。
 candidate:server/email-auth.mjs:24:135,js-cjk-literal,server/email-auth.mjs,24,,unknown,reviewable,,请一分钟后再获取验证码
@@ -7585,129 +7599,140 @@ candidate:server/people-runtime-routes.mjs:28:41,js-cjk-literal,server/people-ru
 candidate:server/portal-document.mjs:29:50,js-cjk-literal,server/portal-document.mjs,29,,unknown,reviewable,,简体中文
 candidate:server/portal-document.mjs:29:69,js-cjk-literal,server/portal-document.mjs,29,,unknown,reviewable,,繁體中文
 candidate:server/portal-document.mjs:29:83,js-cjk-literal,server/portal-document.mjs,29,,unknown,reviewable,,日本語
-candidate:server/portal.mjs:101:123,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,请使用 JSON 请求
-candidate:server/portal.mjs:101:247,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,这次导入内容过大，请分书恢复
-candidate:server/portal.mjs:101:387,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,这次导入内容过大，请分书恢复
-candidate:server/portal.mjs:101:509,js-cjk-literal,server/portal.mjs,101,,unknown,reviewable,,请求格式不正确
-candidate:server/portal.mjs:104:54,js-cjk-literal,server/portal.mjs,104,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:106:116,js-cjk-literal,server/portal.mjs,106,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:107:91,js-cjk-literal,server/portal.mjs,107,,unknown,reviewable,,额外网页来源配置无效
-candidate:server/portal.mjs:142:73,js-cjk-literal,server/portal.mjs,142,,unknown,reviewable,,服务正在准备切换，请稍后重试
-candidate:server/portal.mjs:142:118,js-cjk-literal,server/portal.mjs,142,,unknown,reviewable,,服务正在准备切换，请稍后重试
-candidate:server/portal.mjs:155:16,js-cjk-literal,server/portal.mjs,155,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
-candidate:server/portal.mjs:179:56,js-cjk-literal,server/portal.mjs,179,,unknown,reviewable,,翻译价格已变化
-candidate:server/portal.mjs:238:65,js-cjk-literal,server/portal.mjs,238,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:240:69,js-cjk-literal,server/portal.mjs,240,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:241:134,js-cjk-literal,server/portal.mjs,241,,unknown,reviewable,,找不到这个操作
-candidate:server/portal.mjs:244:58,js-cjk-literal,server/portal.mjs,244,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:329:58,js-cjk-literal,server/portal.mjs,329,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:339:61,js-cjk-literal,server/portal.mjs,339,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:352:70,js-cjk-literal,server/portal.mjs,352,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:353:59,js-cjk-literal,server/portal.mjs,353,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:356:54,js-cjk-literal,server/portal.mjs,356,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:357:85,js-cjk-literal,server/portal.mjs,357,,unknown,reviewable,,请求来源未授权
-candidate:server/portal.mjs:358:148,js-cjk-literal,server/portal.mjs,358,,unknown,reviewable,,"请在 "
-candidate:server/portal.mjs:358:167,js-cjk-literal,server/portal.mjs,358,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
-candidate:server/portal.mjs:365:79,js-cjk-literal,server/portal.mjs,365,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:366:107,js-cjk-literal,server/portal.mjs,366,,unknown,reviewable,,登录地址已失效，请重新开始。
-candidate:server/portal.mjs:371:79,js-cjk-literal,server/portal.mjs,371,,unknown,reviewable,,这个登录入口尚未开放
-candidate:server/portal.mjs:375:68,js-cjk-literal,server/portal.mjs,375,,unknown,reviewable,,原生登录服务暂不可用。
-candidate:server/portal.mjs:395:40,js-cjk-literal,server/portal.mjs,395,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:396:134,js-cjk-literal,server/portal.mjs,396,,unknown,reviewable,,公版定位参数不正确
-candidate:server/portal.mjs:402:162,js-cjk-literal,server/portal.mjs,402,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
-candidate:server/portal.mjs:404:73,js-cjk-literal,server/portal.mjs,404,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:407:50,js-cjk-literal,server/portal.mjs,407,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:408:108,js-cjk-literal,server/portal.mjs,408,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
-candidate:server/portal.mjs:413:50,js-cjk-literal,server/portal.mjs,413,,unknown,reviewable,,请先登录自己的书房
-candidate:server/portal.mjs:414:82,js-cjk-literal,server/portal.mjs,414,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:418:25,js-cjk-literal,server/portal.mjs,418,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:422:25,js-cjk-literal,server/portal.mjs,422,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:431:40,js-cjk-literal,server/portal.mjs,431,,unknown,reviewable,,不支持这个图片操作
-candidate:server/portal.mjs:433:64,js-cjk-literal,server/portal.mjs,433,,unknown,reviewable,,账户已切换，请重新打开图片
-candidate:server/portal.mjs:438:40,js-cjk-literal,server/portal.mjs,438,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:453:23,js-cjk-literal,server/portal.mjs,453,,unknown,reviewable,,不支持这个语音操作
-candidate:server/portal.mjs:458:27,js-cjk-literal,server/portal.mjs,458,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:459:108,js-cjk-literal,server/portal.mjs,459,,unknown,reviewable,,账户已切换，请重新进入书房
-candidate:server/portal.mjs:460:59,js-cjk-literal,server/portal.mjs,460,,unknown,reviewable,,登录更新正在准备中，请稍后重试
-candidate:server/portal.mjs:462:30,js-cjk-literal,server/portal.mjs,462,,unknown,reviewable,,登录已失效，请重新进入
-candidate:server/portal.mjs:466:52,js-cjk-literal,server/portal.mjs,466,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:467:82,js-cjk-literal,server/portal.mjs,467,,unknown,reviewable,,请重新核对当前书房账户。
-candidate:server/portal.mjs:470:18,js-cjk-literal,server/portal.mjs,470,,unknown,reviewable,,找不到这个人物操作。
-candidate:server/portal.mjs:473:31,js-cjk-literal,server/portal.mjs,473,,unknown,reviewable,,请先进入自己的书房。
-candidate:server/portal.mjs:475:90,js-cjk-literal,server/portal.mjs,475,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:server/portal.mjs:476:23,js-cjk-literal,server/portal.mjs,476,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:485:60,js-cjk-literal,server/portal.mjs,485,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
-candidate:server/portal.mjs:489:63,js-cjk-literal,server/portal.mjs,489,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:493:66,js-cjk-literal,server/portal.mjs,493,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:497:64,js-cjk-literal,server/portal.mjs,497,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
-candidate:server/portal.mjs:502:27,js-cjk-literal,server/portal.mjs,502,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:504:41,js-cjk-literal,server/portal.mjs,504,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:505:61,js-cjk-literal,server/portal.mjs,505,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:519:27,js-cjk-literal,server/portal.mjs,519,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:521:94,js-cjk-literal,server/portal.mjs,521,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:524:41,js-cjk-literal,server/portal.mjs,524,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:525:61,js-cjk-literal,server/portal.mjs,525,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:530:27,js-cjk-literal,server/portal.mjs,530,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:532:41,js-cjk-literal,server/portal.mjs,532,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:533:61,js-cjk-literal,server/portal.mjs,533,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:542:40,js-cjk-literal,server/portal.mjs,542,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:543:27,js-cjk-literal,server/portal.mjs,543,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:544:61,js-cjk-literal,server/portal.mjs,544,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:550:40,js-cjk-literal,server/portal.mjs,550,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:551:27,js-cjk-literal,server/portal.mjs,551,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:560:27,js-cjk-literal,server/portal.mjs,560,,unknown,reviewable,,请先登录
-candidate:server/portal.mjs:561:61,js-cjk-literal,server/portal.mjs,561,,unknown,reviewable,,请重新核对当前账号
-candidate:server/portal.mjs:565:95,js-cjk-literal,server/portal.mjs,565,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:568:30,js-cjk-literal,server/portal.mjs,568,,unknown,reviewable,,找不到这个连接
-candidate:server/portal.mjs:571:115,js-cjk-literal,server/portal.mjs,571,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:575:95,js-cjk-literal,server/portal.mjs,575,,unknown,reviewable,,这个登录方式正在准备中
-candidate:server/portal.mjs:579:146,js-cjk-literal,server/portal.mjs,579,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
-candidate:server/portal.mjs:580:146,js-cjk-literal,server/portal.mjs,580,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:582:151,js-cjk-literal,server/portal.mjs,582,,unknown,reviewable,,此书房尚未开启密码设置
-candidate:server/portal.mjs:586:80,js-cjk-literal,server/portal.mjs,586,,unknown,reviewable,,本机书房只在本机模式可用
-candidate:server/portal.mjs:593:50,js-cjk-literal,server/portal.mjs,593,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:594:82,js-cjk-literal,server/portal.mjs,594,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:602:51,js-cjk-literal,server/portal.mjs,602,,unknown,reviewable,,找不到这个本机对话操作
-candidate:server/portal.mjs:603:41,js-cjk-literal,server/portal.mjs,603,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:604:115,js-cjk-literal,server/portal.mjs,604,,unknown,reviewable,,本机对话需要流式连接
-candidate:server/portal.mjs:621:50,js-cjk-literal,server/portal.mjs,621,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:622:82,js-cjk-literal,server/portal.mjs,622,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:627:45,js-cjk-literal,server/portal.mjs,627,,unknown,reviewable,,找不到这个对话操作
-candidate:server/portal.mjs:628:41,js-cjk-literal,server/portal.mjs,628,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:664:27,js-cjk-literal,server/portal.mjs,664,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:665:149,js-cjk-literal,server/portal.mjs,665,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
-candidate:server/portal.mjs:666:35,js-cjk-literal,server/portal.mjs,666,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
-candidate:server/portal.mjs:677:446,js-cjk-literal,server/portal.mjs,677,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:679:45,js-cjk-literal,server/portal.mjs,679,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:684:48,js-cjk-literal,server/portal.mjs,684,,unknown,reviewable,,此书房使用本机上传
-candidate:server/portal.mjs:685:92,js-cjk-literal,server/portal.mjs,685,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:689:27,js-cjk-literal,server/portal.mjs,689,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:689:222,js-cjk-literal,server/portal.mjs,689,,unknown,reviewable,,文件编码不正确
-candidate:server/portal.mjs:690:92,js-cjk-literal,server/portal.mjs,690,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
-candidate:server/portal.mjs:708:27,js-cjk-literal,server/portal.mjs,708,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:708:98,js-cjk-literal,server/portal.mjs,708,,unknown,reviewable,,请重新核对当前书房账户
-candidate:server/portal.mjs:710:41,js-cjk-literal,server/portal.mjs,710,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:723:164,js-cjk-literal,server/portal.mjs,723,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
-candidate:server/portal.mjs:729:41,js-cjk-literal,server/portal.mjs,729,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:730:50,js-cjk-literal,server/portal.mjs,730,,unknown,reviewable,,请先登录以准备阅读前导
-candidate:server/portal.mjs:733:65,js-cjk-literal,server/portal.mjs,733,,unknown,reviewable,,阅读前导操作不正确
-candidate:server/portal.mjs:745:48,js-cjk-literal,server/portal.mjs,745,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:746:46,js-cjk-literal,server/portal.mjs,746,,unknown,reviewable,,连续翻译暂不可用
-candidate:server/portal.mjs:752:25,js-cjk-literal,server/portal.mjs,752,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:762:25,js-cjk-literal,server/portal.mjs,762,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:766:29,js-cjk-literal,server/portal.mjs,766,,unknown,reviewable,,请先进入自己的书房
-candidate:server/portal.mjs:767:63,js-cjk-literal,server/portal.mjs,767,,unknown,reviewable,,账户已切换，请重新进入书房。
-candidate:server/portal.mjs:784:42,js-cjk-literal,server/portal.mjs,784,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:884:120,js-cjk-literal,server/portal.mjs,884,,unknown,reviewable,,本书尚未开启探索体验统计
-candidate:server/portal.mjs:885:175,js-cjk-literal,server/portal.mjs,885,,unknown,reviewable,,请选择这本书的记录包
-candidate:server/portal.mjs:886:99,js-cjk-literal,server/portal.mjs,886,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
-candidate:server/portal.mjs:893:43,js-cjk-literal,server/portal.mjs,893,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:898:430,js-cjk-literal,server/portal.mjs,898,,unknown,reviewable,,找不到这个工具
-candidate:server/portal.mjs:901:30,js-cjk-literal,server/portal.mjs,901,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
-candidate:server/portal.mjs:907:20,js-cjk-literal,server/portal.mjs,907,,unknown,reviewable,,不支持这个听读操作
-candidate:server/portal.mjs:916:86,js-cjk-literal,server/portal.mjs,916,,unknown,reviewable,,只保存用户明确提供的原话
-candidate:server/portal.mjs:917:18,js-cjk-literal,server/portal.mjs,917,,unknown,reviewable,,不支持这个请求
-candidate:server/portal.mjs:919:16,js-cjk-literal,server/portal.mjs,919,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:102:123,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,请使用 JSON 请求
+candidate:server/portal.mjs:102:247,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,这次导入内容过大，请分书恢复
+candidate:server/portal.mjs:102:387,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,这次导入内容过大，请分书恢复
+candidate:server/portal.mjs:102:509,js-cjk-literal,server/portal.mjs,102,,unknown,reviewable,,请求格式不正确
+candidate:server/portal.mjs:105:54,js-cjk-literal,server/portal.mjs,105,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:107:116,js-cjk-literal,server/portal.mjs,107,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:108:91,js-cjk-literal,server/portal.mjs,108,,unknown,reviewable,,额外网页来源配置无效
+candidate:server/portal.mjs:143:73,js-cjk-literal,server/portal.mjs,143,,unknown,reviewable,,服务正在准备切换，请稍后重试
+candidate:server/portal.mjs:143:118,js-cjk-literal,server/portal.mjs,143,,unknown,reviewable,,服务正在准备切换，请稍后重试
+candidate:server/portal.mjs:156:16,js-cjk-literal,server/portal.mjs,156,,unknown,reviewable,,书架正在另一处更新，请稍后刷新
+candidate:server/portal.mjs:181:56,js-cjk-literal,server/portal.mjs,181,,unknown,reviewable,,翻译价格已变化
+candidate:server/portal.mjs:240:65,js-cjk-literal,server/portal.mjs,240,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:242:69,js-cjk-literal,server/portal.mjs,242,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:243:134,js-cjk-literal,server/portal.mjs,243,,unknown,reviewable,,找不到这个操作
+candidate:server/portal.mjs:246:58,js-cjk-literal,server/portal.mjs,246,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:331:58,js-cjk-literal,server/portal.mjs,331,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:341:61,js-cjk-literal,server/portal.mjs,341,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:354:70,js-cjk-literal,server/portal.mjs,354,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:355:59,js-cjk-literal,server/portal.mjs,355,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:358:54,js-cjk-literal,server/portal.mjs,358,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:359:85,js-cjk-literal,server/portal.mjs,359,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:360:148,js-cjk-literal,server/portal.mjs,360,,unknown,reviewable,,"请在 "
+candidate:server/portal.mjs:360:167,js-cjk-literal,server/portal.mjs,360,,unknown,reviewable,," 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。"
+candidate:server/portal.mjs:367:79,js-cjk-literal,server/portal.mjs,367,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:368:107,js-cjk-literal,server/portal.mjs,368,,unknown,reviewable,,登录地址已失效，请重新开始。
+candidate:server/portal.mjs:373:79,js-cjk-literal,server/portal.mjs,373,,unknown,reviewable,,这个登录入口尚未开放
+candidate:server/portal.mjs:377:68,js-cjk-literal,server/portal.mjs,377,,unknown,reviewable,,原生登录服务暂不可用。
+candidate:server/portal.mjs:397:40,js-cjk-literal,server/portal.mjs,397,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:398:134,js-cjk-literal,server/portal.mjs,398,,unknown,reviewable,,公版定位参数不正确
+candidate:server/portal.mjs:404:58,js-cjk-literal,server/portal.mjs,404,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:405:36,js-cjk-literal,server/portal.mjs,405,,unknown,reviewable,,请求来源未授权
+candidate:server/portal.mjs:406:58,js-cjk-literal,server/portal.mjs,406,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:408:66,js-cjk-literal,server/portal.mjs,408,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:415:68,js-cjk-literal,server/portal.mjs,415,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:426:41,js-cjk-literal,server/portal.mjs,426,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:427:91,js-cjk-literal,server/portal.mjs,427,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:428:108,js-cjk-literal,server/portal.mjs,428,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
+candidate:server/portal.mjs:430:32,js-cjk-literal,server/portal.mjs,430,,unknown,reviewable,,实时语音识别暂不可用。
+candidate:server/portal.mjs:439:22,js-cjk-literal,server/portal.mjs,439,,unknown,reviewable,,账户已切换，请重新进入书房。原录音仍保留。
+candidate:server/portal.mjs:453:106,js-cjk-literal,server/portal.mjs,453,,unknown,reviewable,,实时语音请求格式不正确。
+candidate:server/portal.mjs:468:162,js-cjk-literal,server/portal.mjs,468,,unknown,reviewable,,账户已切换，请重新进入书房。原账户草稿仍留在原处。
+candidate:server/portal.mjs:470:73,js-cjk-literal,server/portal.mjs,470,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:473:50,js-cjk-literal,server/portal.mjs,473,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:474:108,js-cjk-literal,server/portal.mjs,474,,unknown,reviewable,,请重新核对当前书房账户，原录音仍保留
+candidate:server/portal.mjs:479:50,js-cjk-literal,server/portal.mjs,479,,unknown,reviewable,,请先登录自己的书房
+candidate:server/portal.mjs:480:82,js-cjk-literal,server/portal.mjs,480,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:488:25,js-cjk-literal,server/portal.mjs,488,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:495:25,js-cjk-literal,server/portal.mjs,495,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:504:40,js-cjk-literal,server/portal.mjs,504,,unknown,reviewable,,不支持这个图片操作
+candidate:server/portal.mjs:506:64,js-cjk-literal,server/portal.mjs,506,,unknown,reviewable,,账户已切换，请重新打开图片
+candidate:server/portal.mjs:511:40,js-cjk-literal,server/portal.mjs,511,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:526:23,js-cjk-literal,server/portal.mjs,526,,unknown,reviewable,,不支持这个语音操作
+candidate:server/portal.mjs:531:27,js-cjk-literal,server/portal.mjs,531,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:532:108,js-cjk-literal,server/portal.mjs,532,,unknown,reviewable,,账户已切换，请重新进入书房
+candidate:server/portal.mjs:533:59,js-cjk-literal,server/portal.mjs,533,,unknown,reviewable,,登录更新正在准备中，请稍后重试
+candidate:server/portal.mjs:535:30,js-cjk-literal,server/portal.mjs,535,,unknown,reviewable,,登录已失效，请重新进入
+candidate:server/portal.mjs:539:52,js-cjk-literal,server/portal.mjs,539,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:540:82,js-cjk-literal,server/portal.mjs,540,,unknown,reviewable,,请重新核对当前书房账户。
+candidate:server/portal.mjs:543:18,js-cjk-literal,server/portal.mjs,543,,unknown,reviewable,,找不到这个人物操作。
+candidate:server/portal.mjs:546:31,js-cjk-literal,server/portal.mjs,546,,unknown,reviewable,,请先进入自己的书房。
+candidate:server/portal.mjs:548:90,js-cjk-literal,server/portal.mjs,548,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:server/portal.mjs:549:23,js-cjk-literal,server/portal.mjs,549,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:558:60,js-cjk-literal,server/portal.mjs,558,,unknown,reviewable,,账号绑定服务正在更新，请稍后重试。
+candidate:server/portal.mjs:562:63,js-cjk-literal,server/portal.mjs,562,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:566:66,js-cjk-literal,server/portal.mjs,566,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:570:64,js-cjk-literal,server/portal.mjs,570,,unknown,reviewable,,原生登录服务正在更新，请稍后重试。
+candidate:server/portal.mjs:575:27,js-cjk-literal,server/portal.mjs,575,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:577:41,js-cjk-literal,server/portal.mjs,577,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:578:61,js-cjk-literal,server/portal.mjs,578,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:592:27,js-cjk-literal,server/portal.mjs,592,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:594:94,js-cjk-literal,server/portal.mjs,594,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:597:41,js-cjk-literal,server/portal.mjs,597,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:598:61,js-cjk-literal,server/portal.mjs,598,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:603:27,js-cjk-literal,server/portal.mjs,603,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:605:41,js-cjk-literal,server/portal.mjs,605,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:606:61,js-cjk-literal,server/portal.mjs,606,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:615:40,js-cjk-literal,server/portal.mjs,615,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:616:27,js-cjk-literal,server/portal.mjs,616,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:617:61,js-cjk-literal,server/portal.mjs,617,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:623:40,js-cjk-literal,server/portal.mjs,623,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:624:27,js-cjk-literal,server/portal.mjs,624,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:633:27,js-cjk-literal,server/portal.mjs,633,,unknown,reviewable,,请先登录
+candidate:server/portal.mjs:634:61,js-cjk-literal,server/portal.mjs,634,,unknown,reviewable,,请重新核对当前账号
+candidate:server/portal.mjs:638:95,js-cjk-literal,server/portal.mjs,638,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:641:30,js-cjk-literal,server/portal.mjs,641,,unknown,reviewable,,找不到这个连接
+candidate:server/portal.mjs:644:115,js-cjk-literal,server/portal.mjs,644,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:648:95,js-cjk-literal,server/portal.mjs,648,,unknown,reviewable,,这个登录方式正在准备中
+candidate:server/portal.mjs:652:146,js-cjk-literal,server/portal.mjs,652,,unknown,reviewable,,此书房尚未开启密码登录，可以使用验证码或本机书房
+candidate:server/portal.mjs:653:146,js-cjk-literal,server/portal.mjs,653,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:655:151,js-cjk-literal,server/portal.mjs,655,,unknown,reviewable,,此书房尚未开启密码设置
+candidate:server/portal.mjs:659:80,js-cjk-literal,server/portal.mjs,659,,unknown,reviewable,,本机书房只在本机模式可用
+candidate:server/portal.mjs:666:50,js-cjk-literal,server/portal.mjs,666,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:667:82,js-cjk-literal,server/portal.mjs,667,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:675:51,js-cjk-literal,server/portal.mjs,675,,unknown,reviewable,,找不到这个本机对话操作
+candidate:server/portal.mjs:676:41,js-cjk-literal,server/portal.mjs,676,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:677:115,js-cjk-literal,server/portal.mjs,677,,unknown,reviewable,,本机对话需要流式连接
+candidate:server/portal.mjs:694:50,js-cjk-literal,server/portal.mjs,694,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:695:82,js-cjk-literal,server/portal.mjs,695,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:700:45,js-cjk-literal,server/portal.mjs,700,,unknown,reviewable,,找不到这个对话操作
+candidate:server/portal.mjs:701:41,js-cjk-literal,server/portal.mjs,701,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:737:27,js-cjk-literal,server/portal.mjs,737,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:738:149,js-cjk-literal,server/portal.mjs,738,,unknown,reviewable,,线上版本尚未准备好，请稍后重新读取接入配置。
+candidate:server/portal.mjs:739:35,js-cjk-literal,server/portal.mjs,739,,unknown,reviewable,,本机接入配置只能在运行 Leafhour 的电脑上读取。远程接入尚未支持。
+candidate:server/portal.mjs:750:446,js-cjk-literal,server/portal.mjs,750,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:752:45,js-cjk-literal,server/portal.mjs,752,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:757:48,js-cjk-literal,server/portal.mjs,757,,unknown,reviewable,,此书房使用本机上传
+candidate:server/portal.mjs:758:92,js-cjk-literal,server/portal.mjs,758,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:762:27,js-cjk-literal,server/portal.mjs,762,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:762:222,js-cjk-literal,server/portal.mjs,762,,unknown,reviewable,,文件编码不正确
+candidate:server/portal.mjs:763:92,js-cjk-literal,server/portal.mjs,763,,unknown,reviewable,,请使用即时入库处理这次重复文件选择
+candidate:server/portal.mjs:781:27,js-cjk-literal,server/portal.mjs,781,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:781:98,js-cjk-literal,server/portal.mjs,781,,unknown,reviewable,,请重新核对当前书房账户
+candidate:server/portal.mjs:783:41,js-cjk-literal,server/portal.mjs,783,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:796:164,js-cjk-literal,server/portal.mjs,796,,unknown,reviewable,,这份阅读包较大，请从赠书信页面分段下载
+candidate:server/portal.mjs:802:41,js-cjk-literal,server/portal.mjs,802,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:803:50,js-cjk-literal,server/portal.mjs,803,,unknown,reviewable,,请先登录以准备阅读前导
+candidate:server/portal.mjs:806:65,js-cjk-literal,server/portal.mjs,806,,unknown,reviewable,,阅读前导操作不正确
+candidate:server/portal.mjs:818:48,js-cjk-literal,server/portal.mjs,818,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:819:46,js-cjk-literal,server/portal.mjs,819,,unknown,reviewable,,连续翻译暂不可用
+candidate:server/portal.mjs:825:25,js-cjk-literal,server/portal.mjs,825,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:835:25,js-cjk-literal,server/portal.mjs,835,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:839:29,js-cjk-literal,server/portal.mjs,839,,unknown,reviewable,,请先进入自己的书房
+candidate:server/portal.mjs:840:63,js-cjk-literal,server/portal.mjs,840,,unknown,reviewable,,账户已切换，请重新进入书房。
+candidate:server/portal.mjs:857:42,js-cjk-literal,server/portal.mjs,857,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:957:120,js-cjk-literal,server/portal.mjs,957,,unknown,reviewable,,本书尚未开启探索体验统计
+candidate:server/portal.mjs:958:175,js-cjk-literal,server/portal.mjs,958,,unknown,reviewable,,请选择这本书的记录包
+candidate:server/portal.mjs:959:99,js-cjk-literal,server/portal.mjs,959,,unknown,reviewable,,这本书的探索体验尚未接入，可以按段翻译并保存自己的笔记
+candidate:server/portal.mjs:966:43,js-cjk-literal,server/portal.mjs,966,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:971:430,js-cjk-literal,server/portal.mjs,971,,unknown,reviewable,,找不到这个工具
+candidate:server/portal.mjs:974:30,js-cjk-literal,server/portal.mjs,974,,unknown,reviewable,,此实例暂未开启听读，请在本机书房使用。
+candidate:server/portal.mjs:980:20,js-cjk-literal,server/portal.mjs,980,,unknown,reviewable,,不支持这个听读操作
+candidate:server/portal.mjs:989:86,js-cjk-literal,server/portal.mjs,989,,unknown,reviewable,,只保存用户明确提供的原话
+candidate:server/portal.mjs:990:18,js-cjk-literal,server/portal.mjs,990,,unknown,reviewable,,不支持这个请求
+candidate:server/portal.mjs:992:16,js-cjk-literal,server/portal.mjs,992,,unknown,reviewable,,找不到这个操作
 candidate:server/preference-memory.mjs:5:97,js-cjk-literal,server/preference-memory.mjs,5,,unknown,reviewable,,阅读偏好记录无法识别，已保持原样
 candidate:server/preference-memory.mjs:15:245,js-cjk-literal,server/preference-memory.mjs,15,,unknown,reviewable,,阅读偏好请求格式不正确
 candidate:server/preference-memory.mjs:16:56,js-cjk-literal,server/preference-memory.mjs,16,,unknown,reviewable,,阅读偏好已在另一处更新，请读取最新版本
