@@ -1468,3 +1468,5 @@
 "核对后返回修改" = "Back after checking";
 "分享带二维码的信封" = "Share envelope with QR code";
 "拆开赠书信" = "Open gift letter";
+
+"云端朗读额度不足，已改用系统声音。" = "Cloud narration is out of credits. Playing with a system voice.";

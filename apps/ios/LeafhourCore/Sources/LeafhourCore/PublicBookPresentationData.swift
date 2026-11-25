@@ -2183,6 +2183,34 @@ enum PublicBookPresentationData {
       }
     },
     "chapters": []
+  },
+  "wikisource-truyen-kieu": {
+    "title": "金云翘传",
+    "originalTitle": "Truyện Kiều",
+    "author": "阮攸（Nguyễn Du）",
+    "description": "翠翘为救父亲卖身，自此辗转十五年。阮攸用越南语六八体写下她的离散与归来。",
+    "scopeNote": "收录越南语维基文库国语字版的 3,254 行诗文，保留原有分行。目录按行号分段；页面导言、插图和行号标记未纳入正文。",
+    "labels": {
+      "zh-Hans": {
+        "title": "金云翘传",
+        "author": "阮攸",
+        "description": "翠翘为救父亲卖身，自此辗转十五年。阮攸用越南语六八体写下她的离散与归来。",
+        "scopeNote": "收录越南语维基文库国语字版的 3,254 行诗文，保留原有分行。目录按行号分段；页面导言、插图和行号标记未纳入正文。"
+      },
+      "en": {
+        "title": "Truyện Kiều",
+        "author": "Nguyễn Du",
+        "description": "Thúy Kiều sells herself to save her father. Nguyễn Du follows her fifteen years of separation and eventual return in Vietnamese lục bát verse.",
+        "scopeNote": "Includes all 3,254 lines of the Vietnamese Wikisource quốc ngữ transcription, with source line breaks preserved. The contents are grouped by verse range. The website introduction, illustration and line-number markers are omitted from the reading text."
+      },
+      "ja": {
+        "title": "金雲翹伝",
+        "author": "グエン・ズー",
+        "description": "父を救うために身を売ったトゥイ・キエウ。グエン・ズーが、彼女の十五年にわたる流転と帰郷をベトナムの六八体で描きます。",
+        "scopeNote": "ベトナム語版ウィキソースのクオック・グー表記による全3,254行を、原文の改行を保って収録しています。目次は詩行の範囲ごとに区切り、サイトの序文・挿絵・行番号は本文から除いています。"
+      }
+    },
+    "chapters": []
   }
 }
 """#

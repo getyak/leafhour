@@ -526,6 +526,14 @@ final class ReaderInteractionTests: XCTestCase {
     }
 
     func testSystemVoiceActionResumesVietnameseFromTheRequestedSentenceAfterCloudFailure() async throws {
+        try await verifyVietnameseQuotaFallback(explicitVoice: true)
+    }
+
+    func testDefaultVietnameseListenAutomaticallyRecoversFromAQuotaFailure() async throws {
+        try await verifyVietnameseQuotaFallback(explicitVoice: false)
+    }
+
+    private func verifyVietnameseQuotaFallback(explicitVoice: Bool) async throws {
         let verse = "Trăm năm trong cõi người ta, Chữ tài chữ mệnh khéo là ghét nhau. Trải qua một cuộc bể dâu."
         let imported = try await session(source: verse)
         let owner = "00000000-0000-4000-8000-000000000683"
@@ -562,15 +570,17 @@ final class ReaderInteractionTests: XCTestCase {
             credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-listening-fixture"), configuration: configuration,
             naturalNarrationJournalDirectory: imported.directory.appendingPathComponent("narration-test"))
         await speech.prepareNaturalVoices(session, cloud: cloud)
+        if explicitVoice { speech.chooseVoice("natural-auto") }
         speech.updateVisible(ReaderSpeechLocation(chapterID: chapterID, passageID: passage.id, layer: "original", snapshot: passage.text, utf16Offset: offset))
         speech.start(session)
         defer { speech.stop() }
-        for _ in 0..<100 where !speech.paused { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertTrue(speech.paused)
-        XCTAssertTrue(engine.spoken.isEmpty)
-        XCTAssertEqual(session.state.listeningPosition?.utf16Offset, offset)
-
-        speech.continueWithSystemVoice()
+        for _ in 0..<100 where !speech.paused && engine.spoken.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        if explicitVoice {
+            XCTAssertTrue(speech.paused)
+            XCTAssertTrue(engine.spoken.isEmpty)
+            XCTAssertEqual(session.state.listeningPosition?.utf16Offset, offset)
+            speech.continueWithSystemVoice()
+        }
         XCTAssertTrue(speech.playing)
         XCTAssertEqual(speech.position, 0)
         XCTAssertEqual(engine.spoken.count, 1)
