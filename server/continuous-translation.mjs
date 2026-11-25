@@ -9,10 +9,10 @@ const day=24*60*60*1000;
 const active=job=>['running','paused'].includes(job.state)||!!job.claim;
 const safeBillingStates=new Set(['not_started','released','cancelled','reversed']);
 const identity=(user,bookId)=>job=>job.ownerId===user.id&&job.bookId===bookId;
-const compact=({id,bookId,contentVersion,chapterId,targetLanguage,state,completed,skipped,total,reason,updatedAt})=>({id,bookId,contentVersion,chapterId,targetLanguage,state,completed,skipped,total,reason,revision:id+':'+updatedAt});
+const compact=({id,bookId,contentVersion,chapterId,passageId,targetLanguage,state,completed,skipped,total,reason,updatedAt})=>({id,bookId,contentVersion,chapterId,...(passageId?{passageId}:{}),targetLanguage,state,completed,skipped,total,reason,revision:id+':'+updatedAt});
 const authenticate=user=>{if(!user?.id||user.is_anonymous)throw fail('请先登录自己的书房',401);};
 const supported=book=>book.chapters.filter(c=>c.kind==='body'||!c.kind);
-const plan=(book,chapterId)=>{
+const plan=(book,chapterId,passageId)=>{
  const chapters=supported(book),start=chapters.findIndex(c=>c.id===chapterId);
  if(start<0)throw fail('找不到可翻译的正文',404);
  const tail=chapters.slice(start),sections=new Map();
@@ -20,12 +20,18 @@ const plan=(book,chapterId)=>{
   if(!sections.has(section.chapterId))sections.set(section.chapterId,[]);
   sections.get(section.chapterId).push(...section.paragraphs.filter(p=>p.kind!=='source_heading'&&p.original?.trim()));
  }
- return tail.flatMap(chapter=>(sections.get(chapter.id)||[]).map(passage=>({chapterId:chapter.id,passage})));
+ const rows=tail.flatMap(chapter=>(sections.get(chapter.id)||[]).map(passage=>({chapterId:chapter.id,passage})));
+ if(passageId===undefined)return rows;
+ const first=rows.findIndex(row=>row.chapterId===chapterId&&row.passage.id===passageId);
+ if(first<0)throw fail('找不到可翻译的阅读位置',404);
+ return rows.slice(first);
 };
-const classify=(passage,target)=>{
+const classify=(passage,target,fillMissing=false)=>{
  const projected=projectTranslation(passage,target);
  if(hasCompleteTranslationPair(projected))return 'saved';
- if(Object.values(projected.translations).some(value=>value?.text?.trim()||value?.status==='reviewed'))return 'protected';
+ if(Object.values(projected.translations).some(value=>fillMissing
+  ?value?.status==='reviewed'&&!value.text?.trim()
+  :value?.text?.trim()||value?.status==='reviewed'))return 'protected';
  return 'missing';
 };
 const usefulPair=passage=>Object.fromEntries(Object.entries(passage.translations).filter(([kind,value])=>['literal','interpretive'].includes(kind)&&typeof value?.text==='string'&&value.text.trim()).map(([kind,value])=>[kind,{text:value.text,status:value.status,sourceVersion:value.sourceVersion}]));
@@ -37,8 +43,8 @@ export function createContinuousTranslation({store,library,generate,recover=asyn
   if(!library.translationAvailable)throw fail('翻译服务尚未配置',503);
   const targetLanguage=validateTranslationLanguage(input.targetLanguage),book=await library.getBook(user,bookId);
   if(input.contentVersion!==undefined&&input.contentVersion!==book.contentVersion)throw fail('原文版本已变化，请重新载入',409);
-  const rows=plan(book,input.chapterId),missing=rows.filter(row=>classify(row.passage,targetLanguage)==='missing').length,price=unitPrice();
-  return {bookId,contentVersion:book.contentVersion,chapterId:input.chapterId,targetLanguage,total:rows.length,maxUnits:missing*price,price};
+  const rows=plan(book,input.chapterId,input.passageId),missing=rows.filter(row=>classify(row.passage,targetLanguage,!!input.passageId)==='missing').length,price=unitPrice();
+  return {bookId,contentVersion:book.contentVersion,chapterId:input.chapterId,...(input.passageId?{passageId:input.passageId}:{}),targetLanguage,total:rows.length,maxUnits:missing*price,price};
  }
  async function start(user,bookId,input){
   const quote=await preview(user,bookId,input);
@@ -47,7 +53,7 @@ export function createContinuousTranslation({store,library,generate,recover=asyn
    const existing=data.jobs.find(identity(user,bookId));
    if(existing?.claim&&(existing.state==='stopped'||existing.contentVersion!==quote.contentVersion))throw fail('上一段译文仍在核对，请稍后查看',409);
    if(existing&&active(existing)&&existing.contentVersion===quote.contentVersion){
-    if(existing.targetLanguage!==quote.targetLanguage)throw fail('请先结束当前翻译任务',409);
+    if(existing.targetLanguage!==quote.targetLanguage||quote.passageId&&(existing.chapterId!==quote.chapterId||existing.passageId!==quote.passageId))throw fail('请先结束当前翻译任务',409);
     return compact(existing);
    }
    if(!Number.isSafeInteger(input.maxUnits)||input.maxUnits<quote.maxUnits)throw fail('请先确认本次翻译的阅读点上限',402);
@@ -124,9 +130,9 @@ export function createContinuousTranslation({store,library,generate,recover=asyn
   try{
    const book=await library.getBook(user,bookId);
    if(book.contentVersion!==contentVersion)return await block('source_changed');
-   const entry=plan(book,claimed.chapterId)[cursor];
+   const entry=plan(book,claimed.chapterId,claimed.passageId)[cursor];
    if(!entry)return await settle(job=>{if(job.state==='running')job.state='done';});
-   const classification=classify(entry.passage,targetLanguage);
+   const classification=classify(entry.passage,targetLanguage,!!claimed.passageId);
    if(claimed.orphaned){
     const known=await recover(user,bookId,claimed.claim.requestId,claimed.price,classification==='saved');
     if(!known)return await reconcileLater();
@@ -137,7 +143,7 @@ export function createContinuousTranslation({store,library,generate,recover=asyn
    if(!await owns()||claimed.state!=='running')return await settle(()=>{});
    await authorize(user);
    if(unitPrice()!==claimed.price||claimed.used+claimed.price>claimed.maxUnits)return await block('price_changed');
-   const request={id:randomUUID(),contentVersion,passageId:entry.passage.id,targetLanguage};
+   const request={id:randomUUID(),contentVersion,passageId:entry.passage.id,targetLanguage,...(claimed.passageId?{fillMissing:true}:{})};
    const submit=()=>write(job=>{if(job.state!=='running')return false;job.claim.submitted=true;job.claim.requestId=request.id;return true;});
    if(!await submit())return await settle(()=>{});
    submitted=true;

@@ -1,14 +1,17 @@
-export function translationViewNotice({book,chapterId,mode,variant,targetLanguage,job}){
+import {targetMatchesSource,translationTargetFromInput,translationTargetLabel} from './translation-target.mjs';
+
+export function translationViewNotice({book,chapterId,mode,variant,targetLanguage,job,passageId}){
  if(!book||!['zh','parallel'].includes(mode))return null;
- const passages=book.sections.filter(section=>section.chapterId===chapterId)
-  .flatMap(section=>section.paragraphs).filter(passage=>passage.kind!=='source_heading'&&passage.original?.trim());
+ const rows=book.sections.filter(section=>section.chapterId===chapterId).flatMap(section=>section.paragraphs);
+ const passages=rows.filter(passage=>(!passageId||passage.id===passageId)&&passage.kind!=='source_heading'&&passage.original?.trim());
  if(!passages.length||passages.some(passage=>{
   const pair=targetLanguage==='zh'?passage.translations:passage.translationsByLanguage?.[targetLanguage];
   return pair?.[variant]?.text?.trim();
  }))return null;
  const start=book.chapters.findIndex(chapter=>chapter.id===job?.chapterId);
  const current=book.chapters.findIndex(chapter=>chapter.id===chapterId);
- return job?.state==='running'&&job.targetLanguage===targetLanguage&&start>=0&&current>=start
+ const inScope=current>start||current===start&&(!job?.passageId||!passageId||rows.findIndex(p=>p.id===passageId)>=rows.findIndex(p=>p.id===job.passageId));
+ return job?.state==='running'&&job.targetLanguage===targetLanguage&&start>=0&&inScope
   ?'awaitingTranslation':'showingOriginal';
 }
 
@@ -28,41 +31,66 @@ function mergePairs(book,index,targetLanguage,pairs){
  return changed;
 }
 
-export function mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,onUiLocaleChange,login}){
+export function mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,getUiLocale,onUiLocaleChange,login}){
  const section=document.getElementById('continuous-translation');
  if(!section||!readerSession?.continuousTranslationAvailable)return;
+ const shortcut=document.getElementById('reader-dock-translate'),settings=document.getElementById('settings-dialog');
  const viewNotice=document.getElementById('translation-view-notice');
  const target=document.getElementById('continuous-target'),status=document.getElementById('continuous-translation-status');
  const buttons=Object.fromEntries([...section.querySelectorAll('button')].map(button=>[button.value,button]));
  const teardown=new AbortController(),{signal}=teardown,base='/api/translation-run';
- let job=null,followJobTarget=true,busy=false,polling=false,refreshPending=false,notice=null,timer,cached=null;
- const context=()=>{const reader=window.marginaliaReader,book=reader?.getBook();return book?{chapterId:reader.getChapterId(),contentVersion:book.contentVersion}:null;};
+ let job=null,followJobTarget=true,busy=false,polling=false,refreshPending=false,notice=null,timer,cached=null,scrollTimer,offeredPosition=null,navigation=0;
+ const reader=()=>window.marginaliaReader;
+ const preferredTarget=()=>readerSession.readingPreferences?.preferences?.preferredLanguage==='zh'?'zh':getUiLocale().split('-')[0];
+ let chosenTarget=preferredTarget(),targetEdited=false;
+ target.value=translationTargetLabel(chosenTarget);
+ const context=(preferSelection=false)=>{
+  const view=reader(),book=view?.getBook();
+  if(!book)return null;
+  const anchor=view.getAnchor?.(),selected=preferSelection&&view.isSelectionActive?.()&&view.getSelectedId();
+  const section=selected&&book.sections.find(section=>section.paragraphs.some(p=>p.id===selected));
+  const chapterId=section?.chapterId||anchor?.chapterId||view.getChapterId();
+  const passageId=section?selected:anchor?.passageId;
+  const rows=book.sections.filter(s=>s.chapterId===chapterId).flatMap(s=>s.paragraphs);
+  const at=rows.findIndex(p=>p.id===passageId);
+  const passage=rows.slice(Math.max(0,at)).find(p=>p.kind!=='source_heading'&&p.original?.trim());
+  return {chapterId,contentVersion:book.contentVersion,passageId:passage?.id,passage};
+ };
  const current=receipt=>{const now=context();return !signal.aborted&&now?.chapterId===receipt.chapterId&&now?.contentVersion===receipt.contentVersion;};
  const label=(key,params)=>t('translation.run.'+key,params);
  function paint(){
   if(signal.aborted)return;
-  const source=context(),reader=window.marginaliaReader,chapter=reader?.getBook()?.chapters.find(row=>row.id===source?.chapterId);
+  const source=offeredPosition||context(true),view=reader(),book=view?.getBook(),chapter=book?.chapters.find(row=>row.id===source?.chapterId);
+  const targetLanguage=translationTargetFromInput(target.value),reading=view?.getState(),active=['running','paused'].includes(job?.state);
+  const body=!!source?.passageId&&!!chapter&&(!chapter.kind||chapter.kind==='body');
+  const sameLanguage=book?.visibility==='public'&&targetMatchesSource(targetLanguage,book.sourceLanguage);
+  if(shortcut){
+   const suggested=chosenTarget;
+   const pair=suggested==='zh'?source?.passage?.translations:source?.passage?.translationsByLanguage?.[suggested];
+   shortcut.hidden=!body||(book.visibility==='public'&&targetMatchesSource(suggested,book.sourceLanguage))||!!pair?.[reading?.variant]?.text?.trim();
+   shortcut.textContent=label(active?'manage':'shortcut');
+  }
   if(viewNotice){
-   const reading=reader?.getState();
-   const messageId=translationViewNotice({book:reader?.getBook(),chapterId:source?.chapterId,
+   const messageId=translationViewNotice({book,chapterId:source?.chapterId,passageId:source?.passageId,
     mode:reading?.mode,variant:reading?.variant,targetLanguage:reading?.translationTarget,job});
    const viewMessage=messageId?label(messageId):'';
    if(viewNotice.textContent!==viewMessage)viewNotice.textContent=viewMessage;
    viewNotice.hidden=!viewMessage;
   }
-  const active=['running','paused'].includes(job?.state);
-  section.hidden=!source||(!job&&(!chapter||chapter.kind&&chapter.kind!=='body'));
-  target.disabled=active||busy;
-  buttons.start.hidden=active||(job?.state==='stopped'&&job?.reason==='outcome_unknown')||!chapter||Boolean(chapter.kind&&chapter.kind!=='body');
+  section.hidden=!source||(!job&&!body);
+  target.disabled=busy;
+  buttons.start.hidden=active||(job?.state==='stopped'&&job?.reason==='outcome_unknown')||!body;
+  buttons.show.hidden=!body||!targetLanguage||(reading?.mode!=='en'&&reading?.translationTarget===targetLanguage);
   buttons.pause.hidden=job?.state!=='running';
   buttons.resume.hidden=job?.state!=='paused';
   buttons.stop.hidden=!active;
   for(const button of Object.values(buttons))button.disabled=busy;
+  buttons.start.disabled=busy||!targetLanguage;
   buttons.start.textContent=label(readerSession.user?'start':'login');
   const count=job&&{finished:job.completed+job.skipped,total:job.total};
   const progress=job&&!['blocked'].includes(job.state)?label(job.state,count):'';
   const reason=job?.reason&&label(['credit_required','permission_required','provider_unavailable','source_changed','outcome_unknown'].includes(job.reason)?job.reason:'unavailable');
-  const message=[progress,job?.skipped?label('skipped',{skipped:job.skipped}):'',reason,notice].filter(Boolean).join(' ');
+  const message=[progress,job?.skipped?label('skipped',{skipped:job.skipped}):'',reason,sameLanguage&&!active?label('sameLanguage'):'',notice?label(notice):''].filter(Boolean).join(' ');
   if(status.textContent!==message)status.textContent=message;
   status.hidden=!message;
  }
@@ -73,7 +101,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
  }
  function show(result,reveal=false){
   if(!result||signal.aborted)return;
-  window.marginaliaReader?.applyTranslationRun({...result,reveal,activate:result.activate??followJobTarget},mergePairs);
+  reader()?.applyTranslationRun({...result,reveal,activate:result.activate??followJobTarget},mergePairs);
  }
  function schedule(delay){
   clearTimeout(timer);
@@ -89,7 +117,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
    if(cached?.chapterId===receipt.chapterId)params.set('revision',cached.revision);
    const updated=await call('?'+params,null,true);
    if(!current(receipt)||busy)return;
-   if(updated&&job?.id!==updated.id){followJobTarget=true;target.value=updated.targetLanguage;}
+   if(updated&&job?.id!==updated.id&&!targetEdited){followJobTarget=true;chosenTarget=updated.targetLanguage;target.value=translationTargetLabel(chosenTarget);}
    job=updated;
    if(updated?.pairs){cached={chapterId:receipt.chapterId,revision:updated.revision};show(updated);}
    paint();
@@ -100,36 +128,64 @@ export function mountContinuousTranslation({document,window,readerSession,select
   }
  }
  async function act(event){
-  const action=event.currentTarget.value,receipt=context();
-  if(!receipt?.chapterId||busy)return;
-  if(!readerSession.user){login();return;}
+  const action=event.currentTarget.value,position=offeredPosition||context(true);
+  if(!position?.chapterId||busy)return;
+  const {chapterId,contentVersion,passageId}=position,receipt={chapterId,contentVersion,passageId};
+  const selectedTarget=translationTargetFromInput(target.value);
+  if(action==='show'){
+   if(!selectedTarget)return;
+   chosenTarget=selectedTarget;targetEdited=true;followJobTarget=false;
+   show({bookId:selectedBookId,contentVersion,targetLanguage:selectedTarget,activate:true},true);
+   paint();return;
+  }
+  const origin=navigation,modalWasOpen=settings?.open;
+  const atOrigin=()=>!signal.aborted&&navigation===origin&&reader()?.getBook()?.contentVersion===contentVersion&&(!modalWasOpen||settings.open);
+  if(!readerSession.user){login(passageId);return;}
   busy=true;notice=null;paint();
   try{
    if(action==='start'){
-    const request={...receipt,targetLanguage:target.value},quote=await call('/preview?'+new URLSearchParams(request));
-    if(!current(receipt))return;
+    if(!passageId||!selectedTarget)return;
+    const request={...receipt,targetLanguage:selectedTarget},quote=await call('/preview?'+new URLSearchParams(request));
+    if(!atOrigin())return;
     if(quote.maxUnits&&!window.confirm(label('confirm',{points:quote.maxUnits/(readerSession.billing?.unitsPerPoint||1000000)})))return;
     job=await call('',{...request,maxUnits:quote.maxUnits});
-    followJobTarget=true;
-    if(current(receipt))show(job,true);
+    followJobTarget=true;chosenTarget=job.targetLanguage;target.value=translationTargetLabel(chosenTarget);
+    if(atOrigin()){show(job,true);settings?.close();}else followJobTarget=false;
    }else if(job){
     job=await call('/'+action,{id:job.id});
    }
-  }catch(error){if(!signal.aborted)notice=label(error.status===402?'credit_required':error.status===428?'permission_required':'unavailable');}
+  }catch(error){if(!signal.aborted)notice=error.status===402?'credit_required':error.status===428?'permission_required':error.status===409?'conflict':'unavailable';}
   finally{busy=false;cached=null;paint();schedule(0);}
  }
+ target.addEventListener('input',()=>{targetEdited=true;paint();},{signal});
  target.addEventListener('change',()=>{
-  const source=context();if(!source)return;
-  followJobTarget=false;
-  show({bookId:selectedBookId,contentVersion:source.contentVersion,targetLanguage:target.value,activate:true},true);
+  const next=translationTargetFromInput(target.value);
+  if(next)chosenTarget=next;
  },{signal});
- document.addEventListener('reader:translation',event=>{if(event.detail.reveal!==false){followJobTarget=false;if(!target.disabled)target.value='zh';}},{signal});
+ shortcut?.addEventListener('click',()=>{
+  offeredPosition=context(true);if(!offeredPosition?.passageId)return;
+  document.getElementById('open-settings')?.click();
+  if(!settings?.open){offeredPosition=null;return;}
+  document.getElementById('settings-tab-reading')?.click();
+  paint();
+  (buttons.start.hidden||buttons.start.disabled?target:buttons.start).focus();
+ },{signal});
+ settings?.addEventListener('close',()=>{offeredPosition=null;paint();},{signal});
+ document.addEventListener('reader:translation',event=>{if(event.detail.reveal!==false){followJobTarget=false;targetEdited=true;
+  if(!target.disabled){chosenTarget=event.detail.targetLanguage||'zh';target.value=translationTargetLabel(chosenTarget);}
+ }},{signal});
  for(const button of Object.values(buttons))button.addEventListener('click',act,{signal});
  for(const name of ['reader:ready','reader:chapter','visibilitychange'])document.addEventListener(name,()=>{paint();schedule(0);},{signal});
- document.addEventListener('reader:layout',()=>{if(document.getElementById('settings-dialog')?.open)paint();},{signal});
+ for(const name of ['reader:page','reader:jump','reader:chapter'])document.addEventListener(name,()=>{navigation++;},{signal});
+ for(const name of ['reader:layout','reader:page','reader:jump','reader:selection-end'])document.addEventListener(name,paint,{signal});
+ document.addEventListener('reader:selection',()=>queueMicrotask(paint),{signal});
+ window.addEventListener('scroll',()=>{
+  if(scrollTimer!==undefined)return;
+  scrollTimer=setTimeout(()=>{scrollTimer=undefined;paint();},120);
+ },{signal,passive:true});
  document.addEventListener('reader:session-changed',dispose,{signal,once:true});
- const offLocale=onUiLocaleChange(paint);
- function dispose(){teardown.abort();clearTimeout(timer);offLocale();}
+ const offLocale=onUiLocaleChange(()=>{if(!targetEdited&&!job){chosenTarget=preferredTarget();target.value=translationTargetLabel(chosenTarget);}paint();});
+ function dispose(){teardown.abort();clearTimeout(timer);clearTimeout(scrollTimer);offLocale();}
  paint();schedule(0);
  return {dispose};
 }
