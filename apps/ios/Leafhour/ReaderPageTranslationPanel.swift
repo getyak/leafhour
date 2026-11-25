@@ -56,7 +56,7 @@ struct ReaderPageTranslationPanel: View {
             .onAppear { reading.offerFirstPassage = false }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    Button { reading.stopFollowing(); dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .accessibilityLabel(L("返回阅读")).accessibilityIdentifier("reader-follow-translation-close")
                 }
                 if reading.isFollowing || reading.running {
