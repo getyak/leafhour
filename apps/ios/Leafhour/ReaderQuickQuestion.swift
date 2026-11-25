@@ -7,6 +7,7 @@ import LeafhourCore
     var recording: Bool { get }
     var error: String? { get }
     var recognitionNotice: String? { get }
+    var liveTranscribing: Bool { get }
     var inputLevel: Double { get }
     var audioIntentRevision: UInt? { get }
     func start(draft: String, update: @escaping (String) -> Void) async
@@ -22,6 +23,7 @@ extension ReaderVoiceRecording { var audioIntentRevision: UInt? { nil } }
 extension ReaderVoiceRecording {
     var inputLevel: Double { 0 }
     var recognitionNotice: String? { error }
+    var liveTranscribing: Bool { false }
     func applicationStateChanged(active: Bool, background: Bool) { }
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
         await start(draft: draft, update: update)
@@ -52,6 +54,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
     var inputLevel: Double { phase == .recording ? recorder.inputLevel : 0 }
+    var liveTranscribing: Bool { phase == .recording && recorder.liveTranscribing }
     var recognitionNotice: String? { phase == .recording || phase == .finishing ? recorder.recognitionNotice : nil }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
     @ObservationIgnored private var intentBeforeStart: UInt?

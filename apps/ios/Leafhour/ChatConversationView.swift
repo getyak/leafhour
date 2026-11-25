@@ -831,7 +831,7 @@ struct ChatConversationView: View {
                 VoiceCaptureBar(phase: speech.preparing ? .preparing : speech.finishing ? .finishing : .recording,
                                 transcript: speech.transcript, startedAt: speech.startedAt,
                                 cancellationArmed: false, paper: Color(uiColor: .systemBackground), releaseToSend: false,
-                                inputLevel: speech.inputLevel, recognitionNotice: speech.recognitionNotice,
+                                inputLevel: speech.inputLevel, liveTranscribing: speech.liveTranscribing, recognitionNotice: speech.error,
                                 onCancel: { tools.question = speech.cancel() },
                                 onSend: { Task { await captureVoice(sendAfter: true) } })
             } else {
@@ -884,7 +884,7 @@ struct ChatConversationView: View {
                     .background(Color(uiColor: .secondarySystemBackground).opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
                     .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
             }
-            if let error = speech.error { Text(error).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).padding(.horizontal, 8) }
+            if !speech.isActive, let error = speech.error { Text(error).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).padding(.horizontal, 8) }
         }.frame(maxWidth: 680).padding(.horizontal, 16).padding(.vertical, shortHeight ? 2 : 10).frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemBackground))
             .background { GeometryReader { geometry in Color.clear.preference(key: CompanionComposerHeightKey.self, value: geometry.size.height) } }

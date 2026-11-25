@@ -15,7 +15,9 @@ struct VoiceCaptureBar: View {
     var finishingRetainsOnly = false
     var maximumHeight: CGFloat? = nil
     var inputLevel: Double = 0
+    var liveTranscribing = false
     var recognitionNotice: String? = nil
+    var embeddedInDrawer = false
     let onCancel: () -> Void
     let onSend: () -> Void
     @ScaledMetric(relativeTo: .body) private var transcriptHeight: CGFloat = 76
@@ -26,23 +28,22 @@ struct VoiceCaptureBar: View {
         if cancellationArmed { return L("松开取消") }
         switch phase {
         case .preparing: return L("正在开启麦克风")
-        case .recording: return L("正在录音")
+        case .recording: return liveTranscribing ? L("豆包实时转写") : L("正在录音")
         case .finishing: return L("正在接收最后一句…")
         }
     }
     private var hint: String {
         if cancellationArmed { return L("向下移回，继续说话") }
-        if phase == .recording, let recognitionNotice { return recognitionNotice }
         switch phase {
         case .preparing: return releaseToSend ? L("松手取消，准备好后再说话") : L("准备好后再说话，随时可以取消")
         case .recording: return releaseToSend ? L("松开发送 · 上滑取消") : L("原录音与文字一起发送")
-        case .finishing: return finishingRetainsOnly ? L("正在保留原录音，尚未发送") : finishingClosesOnly ? L("语音正在发送，可以先继续阅读") : L("正在接收最后的转写，可随时取消")
+        case .finishing: return finishingRetainsOnly ? L("正在保留原录音，尚未发送") : finishingClosesOnly ? L("正在处理这段语音，可以先继续阅读") : L("正在接收最后的转写，可随时取消")
         }
     }
     private var emptyTranscript: String {
         switch phase {
         case .preparing: return L("语音转写会显示在这里")
-        case .recording: return L("正在录音，结束后识别文字…")
+        case .recording: return liveTranscribing ? L("语音转写会显示在这里") : L("正在录音，结束后识别文字…")
         case .finishing: return L("正在等待最后的转写结果…")
         }
     }
@@ -54,46 +55,67 @@ struct VoiceCaptureBar: View {
         VoiceCaptureIntrinsicLayout(maximumHeight: availableContentHeight) {
         ViewThatFits(in: .vertical) {
             regularContent.fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 10) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        header
-                        transcriptText
-                        hintText
-                    }
-                }
-                actions.frame(maxWidth: .infinity, alignment: .trailing).layoutPriority(1)
-            }
+            compactContent(pinsHeader: true)
+            compactContent(pinsHeader: false)
         }
         }
         .padding(14)
-        .background(paper, in: RoundedRectangle(cornerRadius: 20))
-        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(cancellationArmed ? Color.red.opacity(0.65) : Color.primary.opacity(0.16), lineWidth: cancellationArmed ? 1.5 : 0.5) }
-        .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
+        .background {
+            if !embeddedInDrawer {
+                RoundedRectangle(cornerRadius: 20).fill(paper)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(cancellationArmed ? Color.red.opacity(0.65) : Color.primary.opacity(0.16),
+                                          lineWidth: cancellationArmed ? 1.5 : 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voice-capture-bar")
     }
     private var regularContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        transcriptText
-                        Color.clear.frame(height: 1).id("voice-transcript-end")
-                    }
+            scrollingCaptureContent { transcriptText }.frame(height: min(transcriptHeight, 160))
+            footer
+        }
+    }
+    private func compactContent(pinsHeader: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if pinsHeader { header }
+            scrollingCaptureContent {
+                VStack(alignment: .leading, spacing: 6) {
+                    if !pinsHeader { header }
+                    transcriptText
+                    captureGuidance
                 }
-                .frame(height: min(transcriptHeight, 160))
-                .onChange(of: transcript) { _, _ in proxy.scrollTo("voice-transcript-end", anchor: .bottom) }
             }
-            if dynamicTypeSize.isAccessibilitySize {
-                hintText
-                actions
-            } else {
-                HStack(spacing: 12) {
-                    hintText.frame(maxWidth: .infinity, alignment: .leading)
-                    actions
+            actions.frame(maxWidth: .infinity, alignment: .trailing).layoutPriority(1)
+        }
+    }
+    private func scrollingCaptureContent<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        let scrollContent = content()
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    scrollContent
+                    Color.clear.frame(height: 1).id("voice-transcript-end").accessibilityHidden(true)
                 }
+            }
+            .onChange(of: transcript, initial: true) { _, _ in proxy.scrollTo("voice-transcript-end", anchor: .bottom) }
+        }
+    }
+    @ViewBuilder private var footer: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                captureGuidance
+                actions
+            }
+        } else {
+            HStack(spacing: 12) {
+                captureGuidance.frame(maxWidth: .infinity, alignment: .leading)
+                actions
             }
         }
     }
@@ -119,7 +141,7 @@ struct VoiceCaptureBar: View {
             }
             Text(status).font(.subheadline.weight(.semibold))
                 .foregroundStyle(cancellationArmed ? Color.red : Color.primary)
-                .accessibilityValue(phase == .recording && !cancellationArmed ? (recognitionNotice ?? (inputLevel > 0.02 ? L("检测到声音") : L("等待声音"))) : "")
+                .accessibilityValue(phase == .recording && !cancellationArmed ? (inputLevel > 0.02 ? L("检测到声音") : L("等待声音")) : "")
                 .accessibilityIdentifier("voice-capture-status")
             Spacer(minLength: 4)
             if phase == .recording, let startedAt {
@@ -140,8 +162,13 @@ struct VoiceCaptureBar: View {
             .frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
             .accessibilityIdentifier("voice-capture-transcript")
     }
-    private var hintText: some View {
-        Text(hint).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("voice-capture-hint")
+    private var captureGuidance: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if phase == .recording, !cancellationArmed, let recognitionNotice {
+                Text(recognitionNotice).accessibilityIdentifier("voice-capture-recognition-notice")
+            }
+            Text(hint).accessibilityIdentifier("voice-capture-hint")
+        }.font(.caption).foregroundStyle(.secondary)
     }
     private var actions: some View {
         HStack(spacing: 8) {
@@ -207,7 +234,7 @@ struct ReaderVoiceCaptureBar: View {
                             transcript: capture.transcript, startedAt: capture.startedAt,
                             cancellationArmed: capture.cancellationArmed, paper: paper,
                             maximumHeight: maximumHeight,
-                            inputLevel: capture.inputLevel, recognitionNotice: capture.recognitionNotice,
+                            inputLevel: capture.inputLevel, liveTranscribing: capture.liveTranscribing, recognitionNotice: capture.recognitionNotice,
                             onCancel: { capture.cancel() }, onSend: { capture.finish() })
         } else if let error = capture.error {
             VoiceCaptureRecoveryBar(error: error,
@@ -226,14 +253,15 @@ struct VoiceCaptureRecoveryBar: View {
     @Binding var transcript: String
     let paper: Color
     let maximumHeight: CGFloat
+    let embeddedInDrawer: Bool
     let onDismiss: () -> Void
     @State private var hadRecoveredDraft: Bool
     @State private var headerHeight: CGFloat = 44
     @State private var contentHeight: CGFloat = 144
 
-    init(error: String, transcript: Binding<String>, paper: Color, maximumHeight: CGFloat, onDismiss: @escaping () -> Void) {
+    init(error: String, transcript: Binding<String>, paper: Color, maximumHeight: CGFloat, embeddedInDrawer: Bool = false, onDismiss: @escaping () -> Void) {
         self.error = error; self._transcript = transcript; self.paper = paper
-        self.maximumHeight = maximumHeight; self.onDismiss = onDismiss
+        self.maximumHeight = maximumHeight; self.embeddedInDrawer = embeddedInDrawer; self.onDismiss = onDismiss
         self._hadRecoveredDraft = State(initialValue: !transcript.wrappedValue.isEmpty)
     }
 
@@ -262,8 +290,13 @@ struct VoiceCaptureRecoveryBar: View {
             }
             .frame(height: min(contentHeight, max(0, maximumHeight - headerHeight - 38)))
         }
-        .padding(14).background(paper, in: RoundedRectangle(cornerRadius: 20))
-        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5) }
+        .padding(14)
+        .background {
+            if !embeddedInDrawer {
+                RoundedRectangle(cornerRadius: 20).fill(paper)
+                    .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5) }
+            }
+        }
         .accessibilityElement(children: .contain).accessibilityIdentifier("voice-capture-error")
         .onPreferenceChange(VoiceCaptureRecoveryHeightKey.self) { heights in
             if let height = heights[.header], abs(headerHeight - height) > 0.5 { headerHeight = height }

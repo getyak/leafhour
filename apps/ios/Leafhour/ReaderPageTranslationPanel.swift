@@ -3,6 +3,7 @@ import LeafhourCore
 
 struct ReaderPageTranslationPanel: View {
     @Environment(\.locale) private var interfaceLocale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var session: ReaderSession
     @Bindable var reading: ReaderReadingContent
     let cloud: CloudLibraryClient?
@@ -14,6 +15,9 @@ struct ReaderPageTranslationPanel: View {
     private var availableTargets: [ReadingLanguage] {
         ReadingLanguage.translationTargets.filter { $0 != source }
     }
+    private var activeTarget: ReadingLanguage? {
+        reading.isFollowing ? session.translationSettings.targetLanguage : nil
+    }
     private var canTranslate: Bool {
         source != nil && session.book.cloud != nil && cloud != nil && library != nil
             && !session.packageVerificationPending && session.packageVerificationError == nil
@@ -22,41 +26,57 @@ struct ReaderPageTranslationPanel: View {
     var body: some View {
         let _ = interfaceLocale
         Form {
+            if let error = reading.error {
+                Section {
+                    Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                        .accessibilityIdentifier("reader-page-translation-error")
+                    let target = session.translationSettings.targetLanguage
+                    if canTranslate, availableTargets.contains(target), !reading.running, !reading.isFollowing {
+                        Button(L("重试"), systemImage: "arrow.clockwise") { startTranslation(to: target) }
+                            .frame(minHeight: 44)
+                            .accessibilityIdentifier("reader-page-translation-retry")
+                    }
+                }
+            }
             if canTranslate {
                 Section {
-                    HStack(spacing: 10) {
+                    let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+                    layout {
                         ForEach(availableTargets.filter { $0 == .zh || $0 == .en }, id: \.self) { language in
+                            let selected = activeTarget == language
                             Button { startTranslation(to: language) } label: {
-                                Label(language.title, systemImage: "character.bubble")
+                                Label(language.title, systemImage: selected ? "checkmark" : "character.bubble")
                                     .frame(maxWidth: .infinity, minHeight: 44)
                             }
                             .buttonStyle(.bordered)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                             .accessibilityIdentifier("reader-translate-to-" + language.rawValue)
                         }
                     }
-                    Menu(L("其他语言"), systemImage: "ellipsis") {
+                    Menu {
                         ForEach(availableTargets.filter { $0 != .zh && $0 != .en }, id: \.self) { language in
-                            Button(language.title) { startTranslation(to: language) }
+                            Button { startTranslation(to: language) } label: {
+                                if activeTarget == language { Label(language.title, systemImage: "checkmark") }
+                                else { Text(language.title) }
+                            }
                         }
+                    } label: {
+                        Label(L("其他语言"), systemImage: "ellipsis")
                     }.accessibilityIdentifier("reader-target-language")
                 } header: {
                     Text(L("翻译成"))
                 } footer: {
-                    Text(L("选好语言即开始随读翻译，翻页时继续。每次最多 12 段，覆盖当前页和紧邻的最多两段，每段最多 1 阅读点。"))
+                    Text(L("点选语言即翻译，翻页时继续。每次最多 12 段（含紧邻最多两段），每段最多 1 阅读点。"))
                 }
             } else {
                 ReaderBookLanguageChoices(session: session)
             }
-            TranslationDisplayChoices(session: session, onModeSelected: selectMode)
-            if let error = reading.error {
-                Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
-                    .accessibilityIdentifier("reader-page-translation-error")
-            }
+            TranslationDisplayChoices(session: session) { _ in dismiss() }
         }.navigationTitle(L("阅读翻译"))
             .onAppear { reading.offerFirstPassage = false }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { reading.stopFollowing(); dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .accessibilityLabel(L("返回阅读")).accessibilityIdentifier("reader-follow-translation-close")
                 }
                 if reading.isFollowing || reading.running {
@@ -70,6 +90,7 @@ struct ReaderPageTranslationPanel: View {
 
     private func startTranslation(to language: ReadingLanguage) {
         guard canTranslate, availableTargets.contains(language) else { return }
+        if activeTarget == language { dismiss(); return }
         var settings = session.translationSettings
         settings.targetLanguage = language
         session.changeTranslationSettings(settings)
@@ -79,12 +100,6 @@ struct ReaderPageTranslationPanel: View {
             session.changePreferences(preferences)
         }
         reading.armFollowing(session)
-        dismiss()
-    }
-
-    private func selectMode(_ mode: ReaderViewMode) {
-        if mode == .source { reading.stopFollowing() }
-        else if canTranslate { reading.armFollowing(session) }
         dismiss()
     }
 }

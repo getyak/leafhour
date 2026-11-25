@@ -11,6 +11,8 @@ struct ReaderReadingTransport: View {
     let onNextChapter: () -> Void
     let onTranslatePage: () -> Void
     var translationPreparing = false
+    var translationStatus: String? = nil
+    var translationFollowing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let _ = interfaceLocale
@@ -19,11 +21,15 @@ struct ReaderReadingTransport: View {
             Button(action: onTranslatePage) {
                 VStack(spacing: 3) {
                     Image(systemName: translationPreparing ? "leaf" : "character.book.closed").font(.system(size: iconSize))
+                        .foregroundStyle(translationFollowing ? Color.leafInk : Color.primary)
                         .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
-                    if !dynamicTypeSize.isAccessibilitySize { Text(L("本页翻译")).font(.caption2) }
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Text(translationStatus ?? L("本页翻译")).font(.caption2)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
                     .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44).padding(.vertical, 2).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel(L("当前页翻译")).accessibilityValue(translationPreparing ? L("正在准备译文") : "").accessibilityIdentifier("reader-page-translation")
+            }.buttonStyle(.plain).accessibilityLabel(L("当前页翻译")).accessibilityValue(translationStatus ?? "").accessibilityIdentifier("reader-page-translation")
             action(L("下一章"), symbol: "forward.end", id: "reader-next-chapter", enabled: canNextChapter, run: onNextChapter)
         }.padding(.horizontal, 6).foregroundStyle(.primary)
     }

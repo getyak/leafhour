@@ -232,8 +232,11 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertFalse(app.navigationBars["阅读翻译"].exists)
         wake(); app.buttons["reader-page-translation"].tap()
         require(app.navigationBars["阅读翻译"])
+        XCTAssertFalse(app.buttons["reader-follow-translation-stop"].exists, "Switching display does not enable following")
         XCTAssertFalse(app.sliders["reader-parallel-source-scale"].isHittable)
-        let typography = app.buttons["对照排版"]; require(typography); typography.tap()
+        let typography = app.buttons["对照排版"]
+        for _ in 0..<4 where !typography.isHittable { app.swipeUp() }
+        require(typography); typography.tap()
         let scale = app.sliders["reader-parallel-source-scale"]
         for _ in 0..<4 where !scale.isHittable { app.swipeUp() }
         require(scale); scale.adjust(toNormalizedSliderPosition: 0.25)
@@ -241,7 +244,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         app.buttons["reader-follow-translation-close"].tap(); require(reader)
         wake(); app.buttons["reader-page-translation"].tap()
         require(app.navigationBars["阅读翻译"])
-        // A selected mode is also an explicit restart action after closing.
+        // Display changes return to the reader without starting a translation.
         app.buttons["reader-content-mode-parallel"].tap(); require(reader)
         XCTAssertFalse(app.navigationBars["阅读翻译"].exists)
     }
@@ -971,6 +974,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         let recording = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in send.isEnabled }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [recording], timeout: 5), .completed)
         require(app.buttons["voice-capture-cancel"])
+        let status = app.staticTexts["voice-capture-status"]; require(status)
+        XCTAssertEqual(status.label, "豆包实时转写")
+        XCTAssertTrue(app.staticTexts["voice-capture-hint"].isHittable)
         let text = app.staticTexts["voice-capture-transcript"]
         let live = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in text.label.contains("合成语音") }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [live], timeout: 5), .completed)

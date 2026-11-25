@@ -66,7 +66,6 @@ final class ChatSpeechRecorder {
     private(set) var startedAt: Date?
     private(set) var audioIntentRevision: UInt?
     var error: String?
-    var recognitionNotice: String? { error ?? (liveTranscribing ? L("豆包实时转写") : nil) }
     var isActive: Bool { recording || preparing || finishing }
     var needsCaptureRecovery: Bool { recording && engine?.isRunning != true }
     @ObservationIgnored private var engine: AVAudioEngine?
@@ -86,7 +85,7 @@ final class ChatSpeechRecorder {
     @ObservationIgnored private var liveAudio: ChatLiveVoiceAudio?
     @ObservationIgnored private var liveTask: Task<ChatLiveVoiceOutcome, Never>?
     @ObservationIgnored private var recordingOwnerID: String?
-    private var liveTranscribing = false
+    private(set) var liveTranscribing = false
     @ObservationIgnored private var applicationActive = UIApplication.shared.applicationState == .active
     @ObservationIgnored private var applicationBackground = UIApplication.shared.applicationState == .background
     @ObservationIgnored private var foregroundWaiter: CheckedContinuation<Bool, Never>?

@@ -240,7 +240,8 @@ struct ReaderScreen: View {
                                 ReaderReadingTransport(canPreviousChapter: session.chapterIndex > 0,
                                     canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
                                     onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
-                                    onTranslatePage: { present(.pageTranslation) }, translationPreparing: reading.loading || reading.running)
+                                    onTranslatePage: { present(.pageTranslation) }, translationPreparing: translationPreparing, translationStatus: translationStatus,
+                                    translationFollowing: reading.isFollowing)
                                 ReaderBottomBar(
                                     paper: paper, mode: .reading,
                                     chapterAccessibilityValue: progressDescription,
@@ -648,30 +649,37 @@ struct ReaderScreen: View {
         session.go(to: index, anchor: ReadingAnchor(chapterID: highlight.location.chapterID, passageID: highlight.location.passageID, characterOffset: offset))
         speechNavigationID = session.navigationID
     }
-    @ViewBuilder private var quietReadingControl: some View {
+    private var translationPreparing: Bool {
+        session.state.preferences.viewMode != .source
+            && (reading.running || (reading.isFollowing && (reading.loading || reading.refreshing)))
+    }
+    private var translationStatus: String? {
+        guard session.state.preferences.viewMode != .source else { return nil }
+        if reading.running && reading.totalCount > 0 {
+            return L("正在翻译 · \(reading.completedCount)/\(reading.totalCount)")
+        }
+        if translationPreparing { return L("正在准备译文") }
+        if reading.error != nil { return L("查看翻译问题") }
+        if reading.isFollowing { return L("随读翻译已开启") }
+        return nil
+    }
+    private var quietReadingControl: some View {
         HStack(spacing: 8) {
-        if reading.loading || reading.refreshing || reading.running {
-            Button { present(.pageTranslation) } label: {
-                Image(systemName: "leaf").font(.caption)
-                    .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(.secondary)
-                .accessibilityLabel(L("正在准备译文")).accessibilityHint(L("打开翻译设置"))
-                .accessibilityIdentifier("reader-translation-preparing")
-        } else if reading.error != nil && session.state.preferences.viewMode != .source {
-            Button { present(.pageTranslation) } label: {
-                Label(L("查看翻译问题"), systemImage: "exclamationmark.circle")
-                    .font(.footnote.weight(.medium))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-                    .background(paper, in: Capsule())
-            }.buttonStyle(.plain).foregroundStyle(.secondary)
-                .accessibilityIdentifier("reader-translation-problem")
-        }
-        if autoPage.showsStatus && !speech.playing && !speech.paused {
-            ReaderAutoPageStatusControl(controller: autoPage, onContinue: startAutoPaging, onSettings: { present(.autoPage) })
-
-        }
+            if let status = translationStatus, translationPreparing || reading.error != nil {
+                Button { present(.pageTranslation) } label: {
+                    Image(systemName: translationPreparing ? "leaf" : "exclamationmark.circle")
+                        .font(.caption)
+                        .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .accessibilityLabel(status)
+                .accessibilityHint(L("打开翻译设置"))
+                .accessibilityIdentifier(translationPreparing ? "reader-translation-preparing" : "reader-translation-problem")
+            }
+            if autoPage.showsStatus && !speech.playing && !speech.paused {
+                ReaderAutoPageStatusControl(controller: autoPage, onContinue: startAutoPaging, onSettings: { present(.autoPage) })
+            }
         }.padding(.horizontal, 16)
     }
     @ViewBuilder private func navigationHeader(compact: Bool) -> some View {

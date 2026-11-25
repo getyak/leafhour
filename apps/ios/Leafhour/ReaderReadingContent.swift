@@ -213,7 +213,7 @@ final class ReaderReadingContent {
         task = Task { await execute(run, page: pageAtConfirmation, session: session, cloud: cloud, library: library, marker: marker) }
     }
 
-    /// An explicit translated-mode tap enables following; only a newly observed
+    /// An explicit target-language choice enables following; only a newly observed
     /// current viewport may plan work after the display has reflowed.
     func armFollowing(_ session: ReaderSession) {
         stop()
