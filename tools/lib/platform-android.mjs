@@ -613,6 +613,7 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
   const managedMac=platform==='darwin';
   const imagePackage=managedMac?MAC_ANDROID_PACKAGE:ANDROID_IMAGE_PACKAGE;
   const imageAbi=managedMac?MAC_ANDROID_ABI:'x86_64';
+  const graphicsBackend=managedMac?'host':'swiftshader_indirect';
   const emulatorPort=chooseEmulatorPort({runId:env.GITHUB_RUN_ID});
   const serial=ownedSerial(emulatorPort);
   const adbBin=path.join(env.ANDROID_HOME,'platform-tools','adb');
@@ -721,7 +722,7 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
       const pinned=/^hw\.ramSize=/m.test(config)?config.replace(/^hw\.ramSize=.*$/m,'hw.ramSize=2048'):config+(/\n$/.test(config)?'':'\n')+'hw.ramSize=2048\n';
       if(pinned!==config){await fsOps.writeFile(configPath,pinned);fence.throwIfStopping('AVD configuration write');}
       fence.throwIfStopping('AVD launch');
-      const handle=spawnProcess(emulatorBin,['-avd',AVD_NAME,'-port',String(emulatorPort),'-no-window','-no-audio','-camera-back','none','-camera-front','none','-no-boot-anim','-no-snapshot','-gpu',managedMac?'swiftshader':'swiftshader_indirect'],{env:{...env,ANDROID_USER_HOME:paths.androidUserHome,ANDROID_AVD_HOME:paths.androidAvdHome},stdio:['ignore','ignore','pipe']});
+      const handle=spawnProcess(emulatorBin,['-avd',AVD_NAME,'-port',String(emulatorPort),'-no-window','-no-audio','-camera-back','none','-camera-front','none','-no-boot-anim','-no-snapshot','-gpu',graphicsBackend],{env:{...env,ANDROID_USER_HOME:paths.androidUserHome,ANDROID_AVD_HOME:paths.androidAvdHome},stdio:['ignore','ignore','pipe']});
       if(!Number.isInteger(handle?.pid))throw Error('Owned emulator process must expose its PID');
       state.handle=handle;state.pid=handle.pid;
       let exited=false;
@@ -821,7 +822,7 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
         adb:adbGlobal('version').trim(),
         emulator:String(exec(emulatorBin,['-version'])).split('\n').slice(0,2).join('\n').trim(),
         kvm:{devicePresent:await fsOps.exists('/dev/kvm')},
-        ...(managedMac?{hypervisor:String(exec(emulatorBin,['-accel-check'])).trim()}:{}),
+        ...(managedMac?{hypervisor:String(exec(emulatorBin,['-accel-check'])).trim(),graphicsBackend}:{}),
       };
     },
     nativeState,
