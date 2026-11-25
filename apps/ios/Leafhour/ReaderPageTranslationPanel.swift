@@ -7,52 +7,56 @@ struct ReaderPageTranslationPanel: View {
     @Bindable var reading: ReaderReadingContent
     let cloud: CloudLibraryClient?
     let library: OfflineLibrary?
-    let page: ReaderVisiblePage?
-    var userNavigationID: UUID? = nil
     @Environment(\.dismiss) private var dismiss
-    @State private var pagePreparationID: UUID?
+    private var source: ReadingLanguage? {
+        session.translationSettings.resolvedSource(detected: session.detectedSourceLanguage)
+    }
+    private var availableTargets: [ReadingLanguage] {
+        ReadingLanguage.translationTargets.filter { $0 != source }
+    }
+    private var canTranslate: Bool {
+        source != nil && session.book.cloud != nil && cloud != nil && library != nil
+            && !session.packageVerificationPending && session.packageVerificationError == nil
+    }
+
     var body: some View {
         let _ = interfaceLocale
         Form {
-            ReaderBookLanguageChoices(session: session)
-            TranslationDisplayChoices(session: session, onModeSelected: selectMode)
-            if session.state.preferences.viewMode != .source, !reading.isFollowing {
+            if canTranslate {
                 Section {
-                    if let run = reading.proposed {
-                        Text(ReaderTranslationConfirmation.text(run, session: session)).font(.footnote)
-                        Button(L("确认提交")) {
-                            reading.confirm(run, session: session, cloud: cloud, library: library)
-                            if reading.running { dismiss() }
-                        }
-                    } else {
-                        Button(L("当前页翻译"), systemImage: "character.bubble") {
-                            pagePreparationID = UUID()
-                        }
-                        .disabled(page?.isCurrent(session) != true || pagePreparationID != nil || reading.loading || reading.running || cloud == nil || library == nil)
-                        .accessibilityIdentifier("reader-prepare-current-page")
-                        if page?.isCurrent(session) != true {
-                            Text(L("书页已变化，请从当前页重新准备译文。")).font(.footnote).foregroundStyle(.secondary)
-                        } else if let status = reading.status {
-                            Text(status).font(.footnote).foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        ForEach(availableTargets.filter { $0 == .zh || $0 == .en }, id: \.self) { language in
+                            Button { startTranslation(to: language) } label: {
+                                Label(language.title, systemImage: "character.bubble")
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("reader-translate-to-" + language.rawValue)
                         }
                     }
+                    Menu(L("其他语言"), systemImage: "ellipsis") {
+                        ForEach(availableTargets.filter { $0 != .zh && $0 != .en }, id: \.self) { language in
+                            Button(language.title) { startTranslation(to: language) }
+                        }
+                    }.accessibilityIdentifier("reader-target-language")
+                } header: {
+                    Text(L("翻译成"))
+                } footer: {
+                    Text(L("译文逐段显示。每次翻译当前页和紧邻的最多两段，每段最多 1 阅读点。"))
                 }
+            } else {
+                ReaderBookLanguageChoices(session: session)
             }
+            TranslationDisplayChoices(session: session, onModeSelected: selectMode)
             if let error = reading.error {
                 Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                     .accessibilityIdentifier("reader-page-translation-error")
             }
         }.navigationTitle(L("阅读翻译"))
             .onAppear { reading.offerFirstPassage = false }
-            .task(id: pagePreparationID) {
-                guard let id = pagePreparationID else { return }
-                await reading.prepare(session, cloud: cloud, library: library, scope: .page, page: page)
-                if pagePreparationID == id { pagePreparationID = nil }
-            }
-            .interactiveDismissDisabled(pagePreparationID != nil || reading.proposed != nil)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { reading.stopFollowing(); dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .accessibilityLabel(L("返回阅读")).accessibilityIdentifier("reader-follow-translation-close")
                 }
                 if reading.isFollowing || reading.running {
@@ -63,9 +67,24 @@ struct ReaderPageTranslationPanel: View {
                 }
             }
     }
+
+    private func startTranslation(to language: ReadingLanguage) {
+        guard canTranslate, availableTargets.contains(language) else { return }
+        var settings = session.translationSettings
+        settings.targetLanguage = language
+        session.changeTranslationSettings(settings)
+        if session.state.preferences.viewMode == .source {
+            var preferences = session.state.preferences
+            preferences.viewMode = .parallel
+            session.changePreferences(preferences)
+        }
+        reading.armFollowing(session)
+        dismiss()
+    }
+
     private func selectMode(_ mode: ReaderViewMode) {
         if mode == .source { reading.stopFollowing() }
-        else if cloud != nil, library != nil { reading.armFollowing(session) }
+        else if canTranslate { reading.armFollowing(session) }
         dismiss()
     }
 }

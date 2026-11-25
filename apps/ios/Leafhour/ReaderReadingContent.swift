@@ -265,6 +265,13 @@ final class ReaderReadingContent {
         confirm(run, session: session, cloud: cloud, library: library)
     }
 
+    func translationSettingsChanged(_ session: ReaderSession) {
+        // A language shortcut both switches the target and expressly arms
+        // following. This notification must only revoke old-language work.
+        if isFollowing, followLanguages == session.translationSettings { return }
+        stop()
+    }
+
     func stopFollowing() { stop() }
     func stop() {
         generation = UUID(); isFollowing = false; followNavigationID = nil; revokedNavigationID = nil; proposed = nil; proposedPage = nil

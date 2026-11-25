@@ -1470,3 +1470,7 @@
 "拆开赠书信" = "Open gift letter";
 
 "云端朗读额度不足，已改用系统声音。" = "Cloud narration is out of credits. Playing with a system voice.";
+
+"其他语言" = "Other languages";
+
+"译文逐段显示。每次翻译当前页和紧邻的最多两段，每段最多 1 阅读点。" = "Translations appear one paragraph at a time. Each request covers the current page and up to two adjacent paragraphs, at most 1 reading point per paragraph.";
