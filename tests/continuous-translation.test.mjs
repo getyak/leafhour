@@ -138,3 +138,27 @@ test('a translated reading view explains when its current chapter still shows th
  assert.equal(translationViewNotice({...view,chapterId:'two'}),null);
  assert.equal(translationViewNotice({...view,mode:'en'}),null);
 });
+
+test('an anchored run resumes from the selected passage and keeps its quoted scope',async()=>{
+ const f=fixture({charged:true}),first=f.service(),selected={...request,passageId:'p2',maxUnits:2_000_000};
+ assert.equal((await first.preview(owner,'book-a',selected)).maxUnits,2_000_000);
+ await assert.rejects(first.preview(owner,'book-a',{...selected,passageId:'previous'}),{status:404});
+ const started=await first.start(owner,'book-a',selected);
+ assert.equal(started.passageId,'p2');
+ assert.equal((await first.start(owner,'book-a',selected)).id,started.id);
+ await assert.rejects(first.start(owner,'book-a',{...selected,passageId:'p1'}),{status:409});
+ await first.tick();
+ const restarted=f.service();
+ await restarted.tick();
+ assert.deepEqual(f.calls,['p2','p3']);
+ assert.equal((await restarted.view(owner,'book-a')).state,'done');
+});
+
+test('a translated passage lower in the same chapter cannot hide an earlier missing passage',async()=>{
+ const {translationViewNotice}=await import('../app/reader-continuous-translation.mjs');
+ const source=structuredClone(book),[earlier,later]=source.sections[1].paragraphs;
+ later.translations={interpretive:{text:'已有译文'}};
+ const view={book:source,chapterId:'current',mode:'parallel',variant:'interpretive',targetLanguage:'zh',job:{state:'running',chapterId:'current',passageId:later.id,targetLanguage:'zh'}};
+ assert.equal(translationViewNotice({...view,passageId:earlier.id}),'showingOriginal');
+ assert.equal(translationViewNotice({...view,passageId:later.id}),null);
+});

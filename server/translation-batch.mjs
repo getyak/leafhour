@@ -12,7 +12,8 @@ import {isDeepStrictEqual} from 'node:util';
 export function translationRequestOptions(options){
   if(options===undefined)return {};
   if(!options||typeof options!=='object'||Array.isArray(options))throw fail('翻译请求参数不正确');
-  if(Object.keys(options).some(key=>!['expectedContentVersion','generationReceipt','authorizeGeneration','sourceLanguage','targetLanguage','signal'].includes(key)))throw fail('翻译请求参数不正确');
+  if(Object.keys(options).some(key=>!['expectedContentVersion','generationReceipt','authorizeGeneration','sourceLanguage','targetLanguage','signal','fillMissing'].includes(key)))throw fail('翻译请求参数不正确');
+  if(options.fillMissing!==undefined&&options.fillMissing!==true)throw fail('翻译请求参数不正确');
   const signal=options.signal;if(signal!==undefined&&!(signal instanceof AbortSignal))throw fail('翻译取消参数不正确');
   const languages={...(options.sourceLanguage===undefined?{}:{sourceLanguage:validateSourceLanguage(options.sourceLanguage)}),...(options.targetLanguage===undefined?{}:{targetLanguage:validateTranslationLanguage(options.targetLanguage)})};
   const expected=options.expectedContentVersion;
@@ -20,7 +21,7 @@ export function translationRequestOptions(options){
   const authorizeGeneration=options.authorizeGeneration;if(authorizeGeneration!==undefined&&typeof authorizeGeneration!=='function')throw fail('翻译授权参数不正确');
   const receipt=options.generationReceipt;
   if(receipt!==undefined&&(!receipt||typeof receipt!=='object'||Array.isArray(receipt)||Object.keys(receipt).some(k=>!['operationId','requestId'].includes(k))||['operationId','requestId'].some(k=>typeof receipt[k]!=='string'||!receipt[k]||receipt[k].length>200)))throw fail('翻译任务凭证不正确');
-  return {...languages,...(signal?{signal}:{}),...(expected===undefined?{}:{expectedContentVersion:expected}),...(authorizeGeneration?{authorizeGeneration}:{}),...(receipt?{generationReceipt:{operationId:receipt.operationId,requestId:receipt.requestId}}:{})};
+  return {...languages,...(options.fillMissing?{fillMissing:true}:{}),...(signal?{signal}:{}),...(expected===undefined?{}:{expectedContentVersion:expected}),...(authorizeGeneration?{authorizeGeneration}:{}),...(receipt?{generationReceipt:{operationId:receipt.operationId,requestId:receipt.requestId}}:{})};
 }
 
 export function assertExpectedContentVersion(book,expected){
@@ -53,11 +54,11 @@ export function assertGenerationSource({book,fresh,passage,freshPassage}){
 // added or changed concurrently while this generation was in flight. Only an
 // unchanged pre-existing draft may be regenerated, which keeps the legacy
 // single-paragraph retry compatible.
-export function mergeGeneratedTranslations({existing,before,generated}){
+export function mergeGeneratedTranslations({existing,before,generated,fillMissing=false}){
   const merged={};
   for(const variant of ['literal','interpretive']){
     const current=existing?.[variant],prior=before?.[variant];
-    const preserve=current&&(current.status==='reviewed'||!prior||!isDeepStrictEqual(current,prior));
+    const preserve=current&&(current.status==='reviewed'||(fillMissing?current.text?.trim():!prior||!isDeepStrictEqual(current,prior)));
     merged[variant]=preserve?current:generated[variant];
   }
   return merged;

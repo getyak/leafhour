@@ -3,6 +3,7 @@ import path from 'node:path';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {digest,fail} from './document-import.mjs';
 const MAX_FILE_BYTES=20*1024*1024;
+import {isTranslationTarget} from '../app/translation-target.mjs';
 import {validateLibraryBackup} from '../app/library-backup.mjs';
 import {publicGiftSender} from '../app/gift-identity.mjs';
 import {GIFT_QUOTE_RECEIPT,QUOTE_TTL_MS,validateGiftQuoteSelection,buildQuotePool} from './gift-quote.mjs';
@@ -34,7 +35,7 @@ function snapshotBook(raw,includeTranslations){
     sections:raw.sections.map(s=>({...primitives(s,['number','chapterId','title']),paragraphs:s.paragraphs.map(p=>{
       const pair=source=>Object.fromEntries(['literal','interpretive'].filter(variant=>object(source?.[variant])).map(variant=>[variant,primitives(source[variant],['text','status','variant','origin','model','translator','sourceVersion','sourceLanguage','targetLanguage','createdAt','reviewedAt','license'])]));
       const translations=includeTranslations?pair(p.translations):{},translationsByLanguage={};
-      if(includeTranslations)for(const language of ['en','ja','ko','fr','de','es'])if(object(p.translationsByLanguage?.[language]))translationsByLanguage[language]=pair(p.translationsByLanguage[language]);
+      if(includeTranslations)for(const [language,value] of Object.entries(p.translationsByLanguage||{}))if(language!=='zh'&&isTranslationTarget(language)&&object(value))translationsByLanguage[language]=pair(value);
       return {...primitives(p,['id','original','kind']),source:primitives(p.source,['pdfPage','printedPage','review']),translations,...(Object.keys(translationsByLanguage).length?{translationsByLanguage}:{}),annotationIds:(p.annotationIds||[]).filter(id=>annotationIds.has(id)),termIds:(p.termIds||[]).filter(id=>termIds.has(id))};
     })})),annotations,glossary};
   // Cover values identify bundled bindings; external image URLs can disclose a

@@ -1,6 +1,8 @@
+import {customTranslationName} from './translation-target.mjs';
+import {sourceEmphasisRanges,sliceEmphasisRanges,emphasisSourceRuns,emphasisDisplayRuns,sourceEmphasisEligible} from './source-emphasis.mjs';
+
 const variantLabel=variant=>variant==='literal'?'直译':'意译';
 const translatedText=(passage,variant,target='zh')=>{const pair=target==='zh'?passage.translations:passage.translationsByLanguage?.[target],text=pair?.[variant]?.text;return typeof text==='string'&&text.trim()?text:null;};
-import {sourceEmphasisRanges,sliceEmphasisRanges,emphasisSourceRuns,emphasisDisplayRuns,sourceEmphasisEligible} from './source-emphasis.mjs';
 
 // Missing versions never borrow another translation or relabel the original.
 export function visibleQuoteLanguage(passage,{mode,variant='interpretive',translationHidden=false}={},selectedLayer=null){
@@ -12,7 +14,7 @@ export function passagePresentation(passage,{mode='zh',variant='interpretive',so
   if(mode==='en'||passage.kind==='source_heading')return {layers:[original],notice:null};
   const text=translatedText(passage,variant,targetLanguage),label=variantLabel(variant);
   if(!text)return {layers:[mode==='parallel'||sourceLanguage==='zh'?original:{...original,fallback:true}],notice:null};
-  const translation={kind:'translation',text,lang:targetLanguage==='zh'?'zh-Hans':targetLanguage,label,preformatted:text.includes('\n')};
+  const translation={kind:'translation',text,lang:targetLanguage==='zh'?'zh-Hans':customTranslationName(targetLanguage)?'und':targetLanguage,label,preformatted:text.includes('\n')};
   return {layers:mode==='parallel'?[original,translation]:[translation],notice:null};
 }
 

@@ -22,7 +22,11 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
   const active=ticket=>!disposed&&ticket===epoch;
   const message=value=>typeof value==='string'?value:value?.id?t(value.id,value.params):'';
   const sourceHref=(link,target)=>{links.set(link,target);link.href=uiHref(target);};
-  const selectedPassage=()=>book?.sections.flatMap(s=>s.paragraphs).find(p=>p.id===tasks.selectedId());
+  const translationTarget=()=>getReader()?.getState?.()?.translationTarget||'zh';
+  const selectedPassage=()=>{
+    const passage=book?.sections.flatMap(s=>s.paragraphs).find(p=>p.id===tasks.selectedId()),target=translationTarget();
+    return !passage||target==='zh'?passage:{...passage,translations:passage.translationsByLanguage?.[target]};
+  };
   const capturedOwner=session?.user?.id,privacyLink=doc.getElementById('translation-privacy-link');
   const privacyHref=()=>uiHref(({'zh-Hans':'/zh-hans/privacy','zh-Hant':'/zh-hant/privacy',ja:'/ja/privacy'})[getUiLocale()]||'/privacy');
   let decisionRevision=0,pendingDecision=null;
@@ -52,7 +56,7 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
   }
   function renderTranslation(){
     if(disposed)return;
-    cachedView=tasks.view(selectedPassage(),{authenticated:!!session?.user,available:!!session?.translationAvailable,loginAvailable:!!(session?.passwordAvailable||session?.emailAvailable||session?.localAvailable||session?.providers?.google||session?.providers?.apple)});
+    cachedView=tasks.view(selectedPassage(),{authenticated:!!session?.user,targetLanguage:translationTarget(),available:!!session?.translationAvailable,loginAvailable:!!(session?.passwordAvailable||session?.emailAvailable||session?.localAvailable||session?.providers?.google||session?.providers?.apple)});
     button.disabled=cachedView.disabled||!!pendingDecision;paintLabels();
   }
   // Every request belongs to the current book view. Cancelling this UI never
@@ -114,16 +118,19 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
     const invitation=doc.getElementById('chapter-invitations')?.closest('.settings-habit');if(invitation)invitation.hidden=true;
   }
   on(doc,'reader:ready',ready);
+  on(doc,'reader:translation-target',()=>{invalidateDecision();renderTranslation();});
   on(doc,'reader:selection',()=>{if(disposed)return;invalidateDecision();tasks.select(getReader()?.getSelectedId?.()||null);renderTranslation();});
   for(const event of ['reader:chapter','reader:selection-end'])on(doc,event,()=>{if(disposed)return;invalidateDecision();tasks.select(null);renderTranslation();});
   on(button,'click',async()=>{
     if(disposed)return;const passage=selectedPassage();if(!passage)return;
-    if(hasDualDrafts(passage)){doc.dispatchEvent(new CustomEvent('reader:translation',{detail:{...passage,reveal:true}}));renderTranslation();return;}
+    const targetLanguage=translationTarget(),language=targetLanguage==='zh'?{}:{targetLanguage};
+    if(hasDualDrafts(passage)){doc.dispatchEvent(new CustomEvent('reader:translation',{detail:{...passage,...language,reveal:true}}));renderTranslation();return;}
     if(!session?.user){if(!button.disabled)navigate(readerLoginUrl({bookId,passageId:passage.id,action:'translate',ui:getUiLinkLocale()}));return;}
     if(button.disabled||pendingDecision)return;
     const passageId=passage.id,ticket=epoch,version=bookVersion,revision=++decisionRevision,decision=new AbortController();
+    const fillMissing=!!Object.values(passage.translations||{}).some(value=>value?.text?.trim());
     let policy;
-    const current=()=>active(ticket)&&revision===decisionRevision&&session?.user?.id===capturedOwner&&(policy===undefined||!getDisclosurePolicy||getDisclosurePolicy()===policy)&&tasks.selectedId()===passageId&&getReader()?.getBook?.()?.bookId===bookId&&getReader()?.getBook?.()?.contentVersion===version;
+    const current=()=>active(ticket)&&targetLanguage===translationTarget()&&revision===decisionRevision&&session?.user?.id===capturedOwner&&(policy===undefined||!getDisclosurePolicy||getDisclosurePolicy()===policy)&&tasks.selectedId()===passageId&&getReader()?.getBook?.()?.bookId===bookId&&getReader()?.getBook?.()?.contentVersion===version;
     pendingDecision=decision;renderTranslation();let dispatched=false;
     try{
       const disclosure=await loadDisclosure();if(!current())return;
@@ -131,14 +138,15 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
       const acknowledged=await disclosure.acknowledgeTranslation({scope:{owner:capturedOwner,bookId,contentVersion:version,policy},storage:disclosureStorage,signal:decision.signal,isCurrent:current,
         document:doc,opener:button,t,onLocaleChange:onUiLocaleChange,privacyHref,readerTools,focusableTrigger,overlayOpen,confirmDisclosure});
       if(!acknowledged||!current())return;
-      const intent=session?.billing?.enabled===true?disclosure.translationIntent({owner:capturedOwner,bookId,contentVersion:version,passageId,storage:intentStorage}):null;
-      const response=await scopedRequest(ticket,'/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passageId,contentVersion:version,...(intent?{id:intent.id}:{})}),
+      const intent=session?.billing?.enabled===true?disclosure.translationIntent({owner:capturedOwner,bookId,contentVersion:version,passageId,...language,fillMissing,storage:intentStorage}):null;
+      const response=await scopedRequest(ticket,'/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passageId,contentVersion:version,...language,...(fillMissing?{fillMissing:true}:{}),...(intent?{id:intent.id}:{})}),
         onDispatch:()=>{if(!current())throw Object.assign(Error('Translation selection changed'),{preSubmit:true});dispatched=true;if(pendingDecision===decision)pendingDecision=null;tasks.begin(passageId);renderTranslation();}}),result=await response.json();if(!active(ticket))return;
       if(intent&&disclosure.knownTerminal(result))intent.clear();
       if(!response.ok)throw Object.assign(Error('Translation unavailable'),{status:response.status});
       if(result.id!==passageId||!hasDualDrafts(result)){tasks.fail(passageId,{id:'translation.incomplete'});return;}
       intent?.clear();
-      doc.dispatchEvent(new CustomEvent('reader:translation',{detail:{...result,reveal:tasks.complete(passageId)}}));
+      const reveal=tasks.complete(passageId)&&targetLanguage===translationTarget();
+      doc.dispatchEvent(new CustomEvent('reader:translation',{detail:{...result,...language,reveal}}));
       // The reader has now adopted the saved variants. Refresh their facts
       // immediately; this change does not emit a new reader:ready event.
       book=getReader()?.getBook?.()||book;about=translationDisclosureMessage(book);
@@ -158,8 +166,8 @@ if(selectedBookId&&globalThis.document){
  const translation=mountReaderTranslation({bookId:selectedBookId,session:readerSession});
  let continuousTranslation,disposed=false;
  if(readerSession?.continuousTranslationAvailable)void import('./reader-continuous-translation.mjs').then(({mountContinuousTranslation})=>{
-  if(!disposed)continuousTranslation=mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,onUiLocaleChange,
-   login:()=>location.assign(readerLoginUrl({bookId:selectedBookId,ui:getUiLinkLocale()}))});
+  if(!disposed)continuousTranslation=mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,getUiLocale,onUiLocaleChange,
+   login:passageId=>location.assign(readerLoginUrl({bookId:selectedBookId,passageId,action:'translate',ui:getUiLinkLocale()}))});
  }).catch(()=>{});
  const pagehide=event=>{if(event.persisted)return;disposed=true;globalThis.removeEventListener?.('pagehide',pagehide);translation?.dispose();continuousTranslation?.dispose();};
  globalThis.addEventListener?.('pagehide',pagehide);

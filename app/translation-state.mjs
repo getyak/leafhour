@@ -42,12 +42,12 @@ function createState(present){
     complete(id){jobs.set(id,{status:'saved'});lastOutcome={id,status:'saved'};return selected===id;},
     acknowledgeSaved(id){if(lastOutcome?.id!==id||lastOutcome.status!=='saved')return false;lastOutcome=null;return true;},
     fail(id,text){jobs.set(id,{status:'failed',message:text});if(text?.id!=='billing.cancelled')lastOutcome={id,status:'failed'};},
-    view(passage,{authenticated,available,loginAvailable=true,defaultNotice=''}={}){
+    view(passage,{authenticated,available,targetLanguage='zh',loginAvailable=true,defaultNotice=''}={}){
       const job=jobs.get(passage?.id),saved=hasDualDrafts(passage),other=lastOutcome?.id!==passage?.id?background():null;
       if(!passage)return view(message('translation.translate'),true,background()||defaultNotice);
       if(saved)return view(message('translation.viewDrafts'),false,message('translation.savedNotice'),other);
       if(job?.status==='running')return view(message('translation.translating'),true,message('translation.translatingNotice'));
-      if(inferSourceLanguage(passage.original)==='zh')return view(message('translation.chineseOriginal'),true,message('translation.chineseNotice'));
+      if(targetLanguage==='zh'&&inferSourceLanguage(passage.original)==='zh')return view(message('translation.chineseOriginal'),true,message('translation.chineseNotice'));
       if(!available)return view(message('translation.unconfigured'),true,message('translation.unconfiguredNotice'));
       if(!authenticated&&!loginAvailable)return view(message('translation.loginPreparing'),true,message('translation.loginPreparingNotice'));
       if(!authenticated)return view(message('translation.login'),false,message('translation.loginNotice'));

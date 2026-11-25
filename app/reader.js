@@ -713,12 +713,14 @@ function refreshTranslationLayers(){
 listen(document,'reader:selection-end',()=>queueMicrotask(refreshTranslationLayers));
 listen(document,'selectionchange',()=>queueMicrotask(refreshTranslationLayers));
 function setTranslationTarget(target){
+ const changed=activeTranslationTarget!==target;
  activeTranslationTarget=target;
  for(const choice of $('view-mode').options)choice.disabled=false;
  label($('view-mode').querySelector('[value="zh"]'),'translation.run.view');
  label($('translation-settings').querySelector('label'),'translation.run.style');
  label($('view-mode').querySelector('[value="parallel"]'),READER_UI+'sourceAndTranslation');
  settingsUI.sync();
+ if(changed)dispatchReaderEvent('reader:translation-target');
 }
 function applyTranslationRun({bookId,contentVersion,targetLanguage,pairs=[],reveal,activate=true},mergePairs){
  if(book?.bookId!==bookId||book.contentVersion!==contentVersion)return;
@@ -728,7 +730,17 @@ function applyTranslationRun({bookId,contentVersion,targetLanguage,pairs=[],reve
  const changed=pairs.length&&mergePairs(book,paragraphMap,targetLanguage,pairs);
  if(changed||targetChanged||reveal){translationRepaintPending=true;refreshTranslationLayers();}
 }
-listen(document,'reader:translation',e=>{const p=paragraphMap.get(e.detail.id);if(!p)return;p.translations=e.detail.translations;const raw=book.sections.flatMap(s=>s.paragraphs).find(x=>x.id===p.id);if(raw)raw.translations=p.translations;const reveal=e.detail.reveal!==false&&selectedId===p.id;if(reveal){state.mode='parallel';if(activeTranslationTarget!=='zh')setTranslationTarget('zh');}if(document.getElementById(p.id))updateText();announceUi(reveal?'translation.savedNotice':'translation.backgroundSaved');});
+listen(document,'reader:translation',e=>{
+ const {id,targetLanguage='zh',translations}=e.detail,p=paragraphMap.get(id);
+ if(!p)return;
+ const raw=book.sections.flatMap(s=>s.paragraphs).find(x=>x.id===id);
+ if(targetLanguage==='zh'){p.translations=translations;if(raw)raw.translations=translations;}
+ else{p.translationsByLanguage={...p.translationsByLanguage,[targetLanguage]:translations};if(raw)raw.translationsByLanguage=p.translationsByLanguage;}
+ const reveal=e.detail.reveal!==false&&selectedId===id;
+ if(reveal){state.mode='parallel';if(activeTranslationTarget!==targetLanguage)setTranslationTarget(targetLanguage);}
+ if(document.getElementById(id))updateText();
+ announceUi(reveal?'translation.savedNotice':'translation.backgroundSaved');
+});
 const readerConversation=mountReaderConversation({bookId:selectedBookId,request:readerFetch,session:readerSession,getReader:()=>window.marginaliaReader,root:$('reader-conversation'),integration:readerTools.chatIntegration,openLogin:()=>readerDock?.openLogin()??false,announce});
 readerTools.setChat(readerConversation);
 void import('./reader-dock.mjs').then(async module=>{if(readerDisposed)return;const ready=await module.loadReaderDockStyles(document);if(readerDisposed)return;if(!ready){readerTools.toolbar.reveal(false);return;}readerDock=module.mountReaderDock({document,immersion,translate:t,conversation:readerConversation,prepareReading:dismissTools,closeNotes:closePanel,getSession:()=>readerSession,getLoginReturn:()=>new URL(readerLoginUrl({bookId:selectedBookId,passageId:window.marginaliaReader.isSelectionActive()?selectedId:anchor()?.passageId,action:'chat',ui:getUiLinkLocale()}),location.origin).searchParams.get('next'),onSettings:openReaderSettings,onLayout:()=>readerConversation?.surface?.().position?.layout?.(),labels:()=>({ariaDescription:t('squirrel.drag.description'),title:t('squirrel.title')})});}).catch(()=>{if(!readerDisposed)readerTools.toolbar.reveal(false);});

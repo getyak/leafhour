@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {Readable} from 'node:stream';
@@ -9,6 +9,7 @@ import {createPortal} from '../server/portal.mjs';
 import {createBillingService} from '../server/billing-service.mjs';
 import {createBillingMemoryStore} from '../server/billing-memory-store.mjs';
 import {createCreemClient} from '../server/creem.mjs';
+import {digest} from '../server/document-import.mjs';
 import {createHmac,createHash} from 'node:crypto';
 import {recordProviderCall,providerMeterContext} from '../server/provider-metering.mjs';
 async function setup(t,{creem={ready:false},...generators}={}){
@@ -23,7 +24,7 @@ async function setup(t,{creem={ready:false},...generators}={}){
   const bytes=raw??(body===undefined?null:Buffer.from(JSON.stringify(body))),req=Readable.from(bytes?[bytes.subarray(0,7),bytes.subarray(7)]:[]);Object.assign(req,{method,headers:{host:'reader.example',...(cookie?{cookie:'marginalia_session='+cookie}:{}),...(owner?{'x-reader-owner':owner}:{}),...(method==='POST'?{'content-type':'application/json',origin}:{}),...headers},socket:{remoteAddress:'127.0.0.1'}});
   const res=new EventEmitter();res.setHeader=()=>{};onResponse?.(res);let response;const handled=await portal.handle({req,res,url:new URL(p,'https://reader.example'),send:(status,data)=>{res.writableEnded=true;response={status,data};}});return {handled,...response};
  };
- return {portal,billing,request,store,commands,providerRows,calls:()=>calls,authCalls:()=>authCalls};
+ return {dir,portal,billing,request,store,commands,providerRows,calls:()=>calls,authCalls:()=>authCalls};
 }
 test('portal exposes pure account and explicit verified trial, then settles one real translation',async t=>{
  const {portal,billing,request,calls}=await setup(t);
@@ -138,4 +139,25 @@ test('portal webhook verifies exact signed bytes before browser Origin, auth and
  await assert.rejects(f.request('/api/webhooks/creem',{...options,raw:Buffer.concat([raw,Buffer.from(' ')])}),{code:'invalid_signature',status:403});
  const invalid=Buffer.from('{ not valid JSON }');await assert.rejects(f.request('/api/webhooks/creem',{...options,raw:invalid,headers:{'creem-signature':'0'.repeat(64)}}),{code:'invalid_signature',status:403});
  await assert.rejects(f.request('/api/webhooks/creem',{...options,raw:invalid,headers:{'creem-signature':createHmac('sha256',secret).update(invalid).digest('hex')}}),{code:'invalid_webhook',status:400});
+});
+
+test('a paid passage repair settles once and preserves the saved variant',async t=>{
+ const f=await setup(t),{book,passage,base}=await seed(f),owner={id:'u'},targetLanguage='name:português';
+ await f.portal.library.translate(owner,book.bookId,passage.id,{targetLanguage});
+ const file=path.join(f.dir,'library','users',digest(owner.id),'translations',digest(book.bookId)+'.json');
+ const overlay=JSON.parse(await readFile(file,'utf8')),pair=overlay[passage.id].translationsByLanguage[targetLanguage];
+ pair.literal.text='Existing literal wording';
+ delete pair.interpretive;
+ await writeFile(file,JSON.stringify(overlay));
+ const input={id:'fill-missing',passageId:passage.id,contentVersion:book.contentVersion,targetLanguage,fillMissing:true};
+ const quote=await f.request('/api/billing/quotes',{method:'POST',body:{action:'translation',bookId:book.bookId,input}});
+ const body={...input,billing:{quoteId:quote.data.id,idempotencyKey:'fill-idem'}};
+ for(let i=0;i<2;i++){
+  const translated=await f.request(base+'/translate',{method:'POST',body});
+  assert.equal(translated.status,200);
+  assert.equal(translated.data.translations.literal.text,'Existing literal wording');
+  assert.equal(translated.data.translations.interpretive.text,'意译文字');
+ }
+ assert.equal(f.calls(),2);
+ assert.equal((await f.billing.account({ownerId:owner.id})).consumedUnits,1_000_000);
 });

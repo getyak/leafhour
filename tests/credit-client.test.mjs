@@ -144,3 +144,20 @@ test('account chat quotes its real namespace and preserves the same paid request
  await assert.rejects(prepare({...options,data:{...data,text:'A changed paid input'}}),{code:'BILLING_INPUT_CHANGED'});
  for(const url of ['/api/library/chat/account-question/cancel','/api/library/chat/export'])assert.equal(await prepare({...t.f,url,data}),data);
 });
+
+test('a paid passage repair binds the quote and retries to the selected custom language',async()=>{
+ const prepare=helper('prepareCreditRequest'),t=setup(),data={...input,targetLanguage:'name:português',fillMissing:true};
+ t.f.fetcher=async(url,options)=>{
+  t.calls.push({url,options});
+  if(url==='/api/auth/session')return reply({user:{id:'A'}});
+  const posted=JSON.parse(options.body);
+  assert.deepEqual(posted.input,data);
+  return reply({id:'q-language',ownerId:'A',action:'translation',units:1000000,scope:{bookId:'book-1',requestId:data.id,targetLanguage:data.targetLanguage,contextPolicy:'reading-fill-v1'}});
+ };
+ const options={...t.f,url:'/api/library/books/book-1/translate',data};
+ const first=await prepare(options),again=await prepare(options);
+ assert.equal(first.targetLanguage,data.targetLanguage);
+ assert.equal(first.fillMissing,true);
+ assert.deepEqual(again.billing,first.billing);
+ assert.equal(t.calls.filter(call=>call.url==='/api/billing/quotes').length,1);
+});
