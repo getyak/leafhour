@@ -56,7 +56,12 @@ jobs:
           retention-days: 3
 
   actual-android-api34:
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{ github.repository == 'getyak/leafhour' && github.event.repository.private &&
+      github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.GETYAK_MAC_ANDROID_CI == github.event.pull_request.head.sha &&
+      format('getyak-mac-{0}-{1}-actual-android-api34', github.run_id, github.run_attempt) || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -72,13 +77,31 @@ jobs:
           echo "ANDROID_USER_HOME=$RUNNER_TEMP/get173-android/android-user-home" >> "$GITHUB_ENV"
           echo "ANDROID_AVD_HOME=$RUNNER_TEMP/get173-android/android-avd-home" >> "$GITHUB_ENV"
       - run: npm ci --no-audit --no-fund
+      - name: Verify the installed ARM64 SDK and isolate the Mac ADB server
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = macOS
+          test "$RUNNER_ARCH" = ARM64
+          test -n "$ANDROID_HOME"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/emulator/emulator"
+          grep -Fxq 'Pkg.Revision=14' "$ANDROID_HOME/system-images/android-34/google_apis_playstore/arm64-v8a/source.properties"
+          [[ "$GETYAK_ANDROID_ADB_PID" =~ ^[0-9]+$ ]]
+          test "$(/usr/sbin/lsof -nPt -a -p "$GETYAK_ANDROID_ADB_PID" -iTCP:15037 -sTCP:LISTEN)" = "$GETYAK_ANDROID_ADB_PID"
+          mkdir -p "$RUNNER_TEMP/get173-android/android-emulator-home"
+          echo "ANDROID_EMULATOR_HOME=$RUNNER_TEMP/get173-android/android-emulator-home" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
       - name: Install the emulator's missing host PulseAudio client library
+        if: runner.environment != 'self-hosted'
         run: |
           # The official runner image lacks libpulse.so.0 required by emulator -version.
           sudo -n apt-get update
           sudo -n apt-get install --no-install-recommends -y libpulse0
           dpkg-query -W -f='${Package} ${Version}\n' libpulse0
       - name: Configure and verify hosted KVM acceleration for the owned AVD
+        if: runner.environment != 'self-hosted'
         shell: bash
         run: |
           id
@@ -94,8 +117,10 @@ jobs:
           test -r /dev/kvm || { echo "::error::KVM is not readable"; exit 1; }
           test -w /dev/kvm || { echo "::error::KVM is not writable"; exit 1; }
       - name: Verify the currently served official manifest against the pinned package facts
+        if: runner.environment != 'self-hosted'
         run: node tools/lib/platform-android.mjs verify-system-image-manifest
       - name: Probe official SDK inventory and install only the missing emulator and one system image
+        if: runner.environment != 'self-hosted'
         run: |
           mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -119,7 +144,7 @@ jobs:
       - name: Observe actual anonymous product typography in task-owned stock Chrome on the AVD
         run: node tools/platform-typography.mjs --android "$RUNNER_TEMP/typography-android"
       - name: Preserve bounded anonymous Android evidence even after assertion failure
-        if: always()
+        if: always() && runner.environment != 'self-hosted'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: typography-android-api34-${{ github.event.pull_request.head.sha || github.sha }}
