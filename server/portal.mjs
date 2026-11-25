@@ -401,6 +401,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     const user=req.method==='GET'&&p.startsWith('/api/book-gifts/')?null:await auth.userFor(token);
     requestState.user=user;
     if(p==='/api/account/live-voice-privacy'){
+      if(!['GET','POST'].includes(req.method))throw fail('不支持这个语音操作',405);
       if(!originAllowed)throw fail('请求来源未授权',403);
       if(!user?.id||user.is_anonymous||!token)throw fail('请先进入自己的书房',401);
       if(req.headers['x-reader-owner']!==user.id){
@@ -409,7 +410,12 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       res.setHeader('Cache-Control','private, no-store');
       if(req.method==='GET')send(200,await privacy.liveVoiceView(user));
       else{
-        const input=await jsonBody(req,256),consent=await privacy.saveLiveVoice(user,input);
+        const input=await jsonBody(req,256),current=await auth.userFor(token);
+        if(current?.id!==user.id||current.is_anonymous){
+          res.setHeader('X-Reader-Session-Changed','1');throw fail('账户已切换，请重新进入书房',409);
+        }
+        if(res.destroyed)return true;
+        const consent=await privacy.saveLiveVoice(current,input);
         if(!consent.allowed)liveVoice?.cancelOwner(user.id);
         send(200,consent);
       }
