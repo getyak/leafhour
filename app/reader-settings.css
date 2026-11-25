@@ -69,5 +69,4 @@
 .settings-dialog .dialog-heading button{min-height:44px;min-width:44px;margin-top:-4px}
 .settings-slider-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.settings-slider-heading label{white-space:normal;color:var(--ink);font-size:13px}
 
-#continuous-target{inline-size:min(65%,20rem);min-width:0;font:inherit;color:var(--ink);background:var(--paper);border:1px solid currentColor;border-radius:6px;padding:.35em .55em}
-#continuous-translation button[value=start]:not(:disabled){background:var(--accent);color:var(--paper);border-radius:var(--action-radius);padding-inline:.85rem}
+#continuous-target{width:60%;min-width:0;font:inherit}

@@ -410,7 +410,7 @@
       },
       {
         "file": "app/index.html",
-        "sha256": "c0de1e63c2b59f3baa5221a687f265d2b0c43f8b22fa7048a12c715ab595c3c2"
+        "sha256": "765ea1ba900e7b148aec20f9fac683fb1f1ff5055e94611f18a0d5690a35c76a"
       },
       {
         "file": "app/interaction-craft.mjs",
@@ -610,7 +610,7 @@
       },
       {
         "file": "app/passage-layers.mjs",
-        "sha256": "866f8255b2573fa01b19147872136a748f06537e39830860ddc059654597e0e4"
+        "sha256": "ccf6ad16e26dbff4f69a1072d29dc401315fe645d422b133d650079ca8544831"
       },
       {
         "file": "app/pdf-ingestion.mjs",
@@ -1765,7 +1765,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "aae541e3777ad97d47491369f5ddd4288a2fc52b6a2960ad7a1aacdd67542d53"
+    "inputDigest": "3b82e470334100b8724bb9f757ae308ed4003fb60bd625f673e8781dc459a15f"
   },
   "locales": [
     "en",
@@ -245827,10 +245827,10 @@
       }
     },
     {
-      "id": "candidate:app/index.html:141:103",
+      "id": "candidate:app/index.html:141:111",
       "file": "app/index.html",
       "line": 141,
-      "column": 103,
+      "column": 111,
       "kind": "html-text",
       "property": null,
       "value": "Translate from here",
@@ -259185,9 +259185,9 @@
       }
     },
     {
-      "id": "candidate:app/passage-layers.mjs:4:49",
+      "id": "candidate:app/passage-layers.mjs:3:49",
       "file": "app/passage-layers.mjs",
-      "line": 4,
+      "line": 3,
       "column": 49,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259205,9 +259205,9 @@
       }
     },
     {
-      "id": "candidate:app/passage-layers.mjs:4:54",
+      "id": "candidate:app/passage-layers.mjs:3:54",
       "file": "app/passage-layers.mjs",
-      "line": 4,
+      "line": 3,
       "column": 54,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259225,9 +259225,9 @@
       }
     },
     {
-      "id": "candidate:app/passage-layers.mjs:13:122",
+      "id": "candidate:app/passage-layers.mjs:12:122",
       "file": "app/passage-layers.mjs",
-      "line": 13,
+      "line": 12,
       "column": 122,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259245,9 +259245,9 @@
       }
     },
     {
-      "id": "candidate:app/passage-layers.mjs:29:165",
+      "id": "candidate:app/passage-layers.mjs:28:165",
       "file": "app/passage-layers.mjs",
-      "line": 29,
+      "line": 28,
       "column": 165,
       "kind": "js-attribute",
       "property": "aria-hidden",
@@ -338085,7 +338085,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 5,
+      "line": 4,
       "expression": "target",
       "fragments": [],
       "unresolved": true
@@ -338093,7 +338093,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 5,
+      "line": 4,
       "expression": "variant",
       "fragments": [],
       "unresolved": true
@@ -338101,7 +338101,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 41,
+      "line": 40,
       "expression": "bi",
       "fragments": [],
       "unresolved": true
@@ -338109,7 +338109,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 44,
+      "line": 43,
       "expression": "bi",
       "fragments": [],
       "unresolved": true
@@ -338117,7 +338117,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 44,
+      "line": 43,
       "expression": "bi++",
       "fragments": [],
       "unresolved": true
@@ -338125,7 +338125,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 85,
+      "line": 84,
       "expression": "i-1",
       "fragments": [],
       "unresolved": true
@@ -338133,7 +338133,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 85,
+      "line": 84,
       "expression": "n-1",
       "fragments": [],
       "unresolved": true
@@ -338141,7 +338141,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 85,
+      "line": 84,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -338149,7 +338149,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 86,
+      "line": 85,
       "expression": "r.start-1",
       "fragments": [],
       "unresolved": true
@@ -338157,7 +338157,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 86,
+      "line": 85,
       "expression": "r.start",
       "fragments": [],
       "unresolved": true
@@ -338165,7 +338165,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 86,
+      "line": 85,
       "expression": "r.end-1",
       "fragments": [],
       "unresolved": true
@@ -338173,7 +338173,7 @@
     {
       "kind": "computed-member",
       "file": "app/passage-layers.mjs",
-      "line": 86,
+      "line": 85,
       "expression": "r.end",
       "fragments": [],
       "unresolved": true

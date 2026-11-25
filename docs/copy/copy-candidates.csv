@@ -4391,7 +4391,7 @@ candidate:app/index.html:134:241,html-text,app/index.html,134,,unknown,reviewabl
 candidate:app/index.html:134:299,html-text,app/index.html,134,,unknown,reviewable,,Literal
 candidate:app/index.html:138:100,html-text,app/index.html,138,,unknown,reviewable,,Translate to
 candidate:app/index.html:139:100,html-text,app/index.html,139,,unknown,reviewable,,Choose a language or type its name.
-candidate:app/index.html:141:103,html-text,app/index.html,141,,unknown,reviewable,,Translate from here
+candidate:app/index.html:141:111,html-text,app/index.html,141,,unknown,reviewable,,Translate from here
 candidate:app/index.html:142:108,html-text,app/index.html,142,,unknown,reviewable,,Show saved translations
 candidate:app/index.html:143:110,html-text,app/index.html,143,,unknown,reviewable,,Pause
 candidate:app/index.html:144:112,html-text,app/index.html,144,,unknown,reviewable,,Resume
@@ -4979,10 +4979,10 @@ candidate:app/parallel-reading.mjs:6:38,js-cjk-literal,app/parallel-reading.mjs,
 candidate:app/parallel-reading.mjs:7:21,js-cjk-literal,app/parallel-reading.mjs,7,,unknown,reviewable,,点按揭晓
 candidate:app/parallel-reading.mjs:7:40,js-cjk-literal,app/parallel-reading.mjs,7,,unknown,reviewable,,先试着读原文，再逐段查看已有译文。
 candidate:app/parallel-reading.mjs:18:32,js-attribute,app/parallel-reading.mjs,18,role,unknown,reviewable,,group
-candidate:app/passage-layers.mjs:4:49,js-cjk-literal,app/passage-layers.mjs,4,,unknown,reviewable,,直译
-candidate:app/passage-layers.mjs:4:54,js-cjk-literal,app/passage-layers.mjs,4,,unknown,reviewable,,意译
-candidate:app/passage-layers.mjs:13:122,js-cjk-literal,app/passage-layers.mjs,13,,unknown,reviewable,,原文
-candidate:app/passage-layers.mjs:29:165,js-attribute,app/passage-layers.mjs,29,aria-hidden,unknown,reviewable,,true
+candidate:app/passage-layers.mjs:3:49,js-cjk-literal,app/passage-layers.mjs,3,,unknown,reviewable,,直译
+candidate:app/passage-layers.mjs:3:54,js-cjk-literal,app/passage-layers.mjs,3,,unknown,reviewable,,意译
+candidate:app/passage-layers.mjs:12:122,js-cjk-literal,app/passage-layers.mjs,12,,unknown,reviewable,,原文
+candidate:app/passage-layers.mjs:28:165,js-attribute,app/passage-layers.mjs,28,aria-hidden,unknown,reviewable,,true
 candidate:app/pdf-onboarding-state.mjs:3:62,js-cjk-literal,app/pdf-onboarding-state.mjs,3,,unknown,reviewable,," 页"
 candidate:app/pdf-onboarding-state.mjs:4:37,js-cjk-literal,app/pdf-onboarding-state.mjs,4,,unknown,reviewable,,正在检查原文件
 candidate:app/pdf-onboarding-state.mjs:4:72,js-cjk-literal,app/pdf-onboarding-state.mjs,4,,unknown,reviewable,,全部页面已整理，正在放进书房
