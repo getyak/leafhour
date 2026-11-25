@@ -9,13 +9,14 @@ import {fail} from './document-import.mjs';
 import {hasCompleteTranslationPair} from './translation-batch.mjs';
 import {withProviderMeter} from './provider-metering.mjs';
 import {LIBRARY_CHAT_ID,LIBRARY_CHAT_VERSION,LIBRARY_CHAT_PASSAGE} from '../app/library-chat-context.mjs';
-const allowed={translation:['id','passageId','contentVersion','sourceLanguage','targetLanguage'],conversation:['guideContext','id','text','passageId','contentVersion','scopeRevision','quote','replyTo','reactions','preferenceWrites','peopleWrites','voice'],annotation:['id','threadId','quote','highlightId','text','responseLocale']};
+const allowed={translation:['id','passageId','contentVersion','sourceLanguage','targetLanguage','fillMissing'],conversation:['guideContext','id','text','passageId','contentVersion','scopeRevision','quote','replyTo','reactions','preferenceWrites','peopleWrites','voice'],annotation:['id','threadId','quote','highlightId','text','responseLocale']};
 const stable=value=>value===null||typeof value!=='object'?value:Array.isArray(value)?value.map(stable):Object.fromEntries(Object.keys(value).sort().map(k=>[k,stable(value[k])]));
 const hash=value=>createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 const paragraphs=book=>book.sections.flatMap(s=>s.paragraphs);
 const operationId=(user,action,bookId,id)=>'credit-'+hash([user.id,action,bookId,id]);
 function cleanInput(input,action){
  if(!input||typeof input!=='object'||Array.isArray(input)||!allowed[action]||Object.keys(input).some(k=>k!=='billing'&&!allowed[action].includes(k)))throw fail('收费请求格式不正确',400);
+ if(action==='translation'&&input.fillMissing!==undefined&&input.fillMissing!==true)throw fail('收费请求格式不正确',400);
  if(action==='conversation'&&input.peopleWrites!==undefined&&typeof input.peopleWrites!=='boolean')throw fail('收费请求格式不正确',400);
  if(action==='conversation'&&input.preferenceWrites!==undefined&&typeof input.preferenceWrites!=='boolean')throw fail('收费请求格式不正确',400);
  const {billing,...body}=input;return {...body,...(action==='conversation'&&body.guideContext!==undefined?{guideContext:normalizeChatGuideTarget(body.guideContext)}:{}),...(action==='conversation'&&body.reactions!==undefined?{reactions:normalizeChatReactionTargets(body.reactions)}:{}),...(action==='conversation'&&body.replyTo!==undefined?{replyTo:normalizeChatReplyTarget(body.replyTo)}:{})};
@@ -52,7 +53,7 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
    const i=rows.indexOf(source),context=rows.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original}));
    if([...source.original].length>4000||Buffer.byteLength(JSON.stringify(context))>24576)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);
   }
-  return {body,book,scope:{bookId:book.bookId,contentVersion:book.contentVersion,passageId,requestId:body.id,requestHash:hash(body),contextPolicy:'reading-v1',...(action==='translation'&&(body.sourceLanguage!==undefined||body.targetLanguage!==undefined)?translationDirection(source,body):{}),...(action==='conversation'?{}:{costLimitMicrousd:action==='translation'?15000:120000})}};
+  return {body,book,scope:{bookId:book.bookId,contentVersion:book.contentVersion,passageId,requestId:body.id,requestHash:hash(body),contextPolicy:action==='translation'&&body.fillMissing?'reading-fill-v1':'reading-v1',...(action==='translation'&&(body.sourceLanguage!==undefined||body.targetLanguage!==undefined)?translationDirection(source,body):{}),...(action==='conversation'?{}:{costLimitMicrousd:action==='translation'?15000:120000})}};
  }
  async function cache(user,action,bookId,body){
   if(action==='translation'){const book=await library.getBook(user,bookId),p=projectTranslation(paragraphs(book).find(p=>p.id===body.passageId),body.targetLanguage??'zh');return hasCompleteTranslationPair(p)?p:null;}
@@ -74,7 +75,12 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
  const sameLocal=(cached,body)=>cached.requestHash===hash(body);
  const statusOf=(action,value)=>action==='annotation'?value?.request?.status:value?.status;
  function completed(action,value,scope,id){
-  if(action==='translation')return value?.id===scope.passageId&&hasCompleteTranslationPair(value)&&['literal','interpretive'].every(k=>value.translations[k].sourceVersion===scope.contentVersion&&(value.translations[k].targetLanguage===(scope.targetLanguage??'zh')||value.translations[k].targetLanguage===undefined&&(scope.targetLanguage??'zh')==='zh')&&(!scope.sourceLanguage||value.translations[k].sourceLanguage===scope.sourceLanguage||value.translations[k].sourceLanguage===undefined&&(scope.targetLanguage??'zh')==='zh')&&value.translations[k].generationReceipt?.operationId===id&&value.translations[k].generationReceipt?.requestId===scope.requestId);
+  if(action==='translation'){
+   if(value?.id!==scope.passageId||!hasCompleteTranslationPair(value))return false;
+   const variants=['literal','interpretive'];
+   const generated=k=>value.translations[k].sourceVersion===scope.contentVersion&&(value.translations[k].targetLanguage===(scope.targetLanguage??'zh')||value.translations[k].targetLanguage===undefined&&(scope.targetLanguage??'zh')==='zh')&&(!scope.sourceLanguage||value.translations[k].sourceLanguage===scope.sourceLanguage||value.translations[k].sourceLanguage===undefined&&(scope.targetLanguage??'zh')==='zh')&&value.translations[k].generationReceipt?.operationId===id&&value.translations[k].generationReceipt?.requestId===scope.requestId;
+   return scope.contextPolicy==='reading-fill-v1'?variants.some(generated):variants.every(generated);
+  }
   if(action==='conversation')return value?.id===scope.requestId&&value.contentVersion===scope.contentVersion&&value.passageId===scope.passageId&&value.status==='completed'&&value.answer;
   return value?.request?.id===scope.requestId&&value.request.status==='completed'&&!value.thread?.deletedAt&&value.thread?.quote?.contentVersion===scope.contentVersion&&value.thread.quote.parts?.some(p=>p.passageId===scope.passageId);
  }

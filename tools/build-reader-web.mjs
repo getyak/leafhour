@@ -277,7 +277,7 @@ export const RETAINED_BACKUP_PUBLIC_FILES=Object.freeze([
  'app/paragraph-anchor.mjs','app/personal-records.mjs','app/portable-chat.mjs','app/chat-guide-context.mjs','app/chat-reactions.mjs',
  'app/reader-annotation-records.mjs','app/reading-chat-quote.mjs','app/reading-draft-store.mjs',
  'app/reading-mark-store.mjs','app/reading-preferences.mjs','app/reading-queue-store.mjs',
- 'app/reading-retained-backup.mjs','app/reading-session-record.mjs','app/reading-time-policy.mjs','app/source-language.mjs','app/source-revisions.mjs'
+ 'app/reading-retained-backup.mjs','app/reading-session-record.mjs','app/reading-time-policy.mjs','app/source-language.mjs','app/source-revisions.mjs','app/translation-target.mjs'
 ]);
 const retainedTarget=file=>/^app\/reading-retained-backup(?:\.mjs|\.js)?$/.test(file);
 export function assertRetainedBackupBoundaryEdges({edges,release,sources=[]}){

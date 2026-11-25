@@ -70,6 +70,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private var cloudNarrationClient: CloudLibraryClient?
     @ObservationIgnored private let naturalPlayer = ReaderNaturalSpeechPlayer()
     @ObservationIgnored private var cloudPlaybackActive = false
+    @ObservationIgnored private var allowsAutomaticSystemVoiceFallback = false
     @ObservationIgnored private var naturalIdentity: CloudBookIdentity?
     @ObservationIgnored private var naturalConfiguration = UUID()
     @ObservationIgnored private var utteranceEnd = 0
@@ -625,6 +626,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             try audioSession.setActive(true, options: [])
         } catch { message = L("声音暂时无法播放，请检查当前音频设备后重试。"); playing = false; paused = false; nowPlaying?.clear(); nowPlaying = nil; deactivateAudioSession(); return }
         cloudPlaybackActive = NaturalNarrationVoice.isNatural(voiceID)
+        // A fresh request starts at a sentence anchor. Automatic continuation
+        // can begin inside a sentence and must retain the existing recovery UI.
+        allowsAutomaticSystemVoiceFallback = !continuing && usesBookAudioEdition && !voiceChoiceMade
         activeNaturalProvider = nil
         message = nil; text = content.text; passageID = content.passageID
         let requestedStart = exactSpokenOffset ?? sentence.location
@@ -941,6 +945,16 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         Task { @MainActor [weak self] in
             guard let self, self.utterance === utterance, self.playing else { return }
+            if self.cloudPlaybackActive, self.allowsAutomaticSystemVoiceFallback,
+               self.naturalPlayer.failureStatusBeforeAudio == 402,
+               let session = self.session, let content = self.content,
+               self.matchingSystemVoice(for: self.narrationLanguage(for: session, current: content)) != nil {
+                let sourceOffset = content.sourceOffset(at: self.spokenOffset)
+                self.voiceID = ""
+                self.speakCurrent(sourceOffset: sourceOffset)
+                if self.playing { self.message = L("云端朗读额度不足，已改用系统声音。") }
+                return
+            }
             self.checkpoint(force: true); self.utterance = nil; self.playing = false; self.paused = true; self.voiceChangePending = true
             self.endSpeedBoost(); self.isOutputPlaying = false; self.refreshNowPlaying()
             self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? L("自然朗读已中断，可重试或切换系统声音。")) : L("系统声音未能读出当前文字，请更换声音后重试。")

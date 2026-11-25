@@ -5,7 +5,12 @@ import {publicBookPresentationData,generatedPublicBookPresentationSource,outputP
 
 test('native public display table matches all reviewed Web catalog editions and baselines',async()=>{
  const data=await publicBookPresentationData();
- assert.equal(Object.keys(data).length,64);
+ const catalog=JSON.parse(await readFile(new URL('../catalog/manifest.json',import.meta.url),'utf8'));
+ assert.deepEqual(Object.keys(data),catalog.map(entry=>entry.id));
+ const kieu=data['wikisource-truyen-kieu'];
+ assert.equal(kieu.originalTitle,'Truyện Kiều');
+ assert.equal(kieu.labels['zh-Hans'].title,'金云翘传');
+ assert.deepEqual(kieu.chapters,[]);
  assert.equal(await readFile(outputPath,'utf8'),await generatedPublicBookPresentationSource());
  for(const entry of Object.values(data)){
   assert.deepEqual(Object.keys(entry.labels),['zh-Hans','en','ja']);

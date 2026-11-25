@@ -70,9 +70,9 @@ export function showTranslationFirstUse({document:doc,signal,isCurrent=()=>true,
 
 // The original paid retry identity stays separate from explanation and point
 // consent, and is created only after this explicit translation decision.
-export function translationIntent({owner,bookId,contentVersion,passageId,storage}={}){
+export function translationIntent({owner,bookId,contentVersion,passageId,targetLanguage,fillMissing,storage}={}){
   if(typeof owner!=='string'||!owner)throw Error('Translation request owner unavailable');
-  const key='marginalia-translation-intent:v1:'+JSON.stringify([owner,bookId,contentVersion,passageId]);
+  const key='marginalia-translation-intent:v1:'+JSON.stringify([owner,bookId,contentVersion,passageId,...(targetLanguage||fillMissing?[targetLanguage??'zh',!!fillMissing]:[])]);
   try{if(storage===undefined)storage=globalThis.sessionStorage;}catch{}
   if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')throw Error('Translation request identity unavailable');
   let id=storage.getItem(key);if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(id)){id=globalThis.crypto.randomUUID();storage.setItem(key,id);}

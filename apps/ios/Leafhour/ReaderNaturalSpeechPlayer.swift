@@ -21,6 +21,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         didSet { if oldValue != isOutputPlaying { onOutputStateChange?(isOutputPlaying) } }
     }
     private(set) var errorNotice: String?
+    private(set) var failureStatusBeforeAudio: Int?
     var client: (any NaturalSpeechLoading)?
     var selection: NaturalNarrationSelection?
     var voiceID = "natural-auto"
@@ -56,7 +57,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         var clips: [AudioClip] = []
         var receivedRanges: Set<NSRange> = []
         var finished = false
-        var error: String?
+        var error: (notice: String, status: Int?)?
         init(selection: NaturalNarrationSelection, voice: String, layer: String) {
             self.selection = selection; self.voice = voice; self.layer = layer
         }
@@ -111,13 +112,13 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             _ = stopSpeaking(at: .immediate)
         }
         lookaheadAllowed = allowsLookahead
-        self.utterance = utterance; errorNotice = nil
+        self.utterance = utterance; errorNotice = nil; failureStatusBeforeAudio = nil
         guard let client, let selection, selection.expectedText == utterance.speechString else {
             fail(L("请先同步这本书，再使用自然朗读；系统声音可离线使用。")); return
         }
         if active == nil { active = Window(selection: selection, voice: voiceID, layer: layer) }
         guard let active else { return }
-        if let error = active.error { fail(error); return }
+        if let error = active.error { fail(error.notice, status: error.status); return }
         if active.task == nil, !active.finished { startLoading(active, client: client) }
         publishPreparedWindow(active)
         scheduleAvailable(); finishIfNeeded()
@@ -169,8 +170,10 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 self.prepareNextIfPossible()
             } catch {
                 guard let self, self.owns(window, generation: marker, requestID: requestID), !Task.isCancelled else { return }
-                window.task = nil; self.loadTasks[requestID] = nil; window.error = error.localizedDescription
-                if self.active === window { self.fail(error.localizedDescription) }
+                window.task = nil; self.loadTasks[requestID] = nil
+                let failure = (notice: error.localizedDescription, status: (error as? CloudRequestError)?.status)
+                window.error = failure
+                if self.active === window { self.fail(failure.notice, status: failure.status) }
             }
         }
         loadTasks[requestID] = window.task
@@ -360,9 +363,12 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         self.active = nil; self.utterance = nil; outputClip = nil; isOutputPlaying = false
         delegate?.speechSynthesizer?(callbackSynth, didFinish: utterance)
     }
-    private func fail(_ message: String) {
+    private func fail(_ message: String, status: Int? = nil) {
         guard let utterance else { return }
-        _ = stopSpeaking(at: .immediate); errorNotice = message
+        let failedBeforeReceivingAudio = active?.receivedRanges.isEmpty == true
+        _ = stopSpeaking(at: .immediate)
+        errorNotice = message
+        failureStatusBeforeAudio = failedBeforeReceivingAudio ? status : nil
         delegate?.speechSynthesizer?(callbackSynth, didCancel: utterance)
     }
     private func retire(_ window: Window?) {

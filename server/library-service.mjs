@@ -674,14 +674,14 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     return mutate(recordFile(user,id),emptyRecords(book),async data=>{await assertRecordSource(user,id,source);const revision=data.position?.revision||0;if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);data.position={...position,revision:revision+1,updatedAt:new Date().toISOString()};guardRecordSize(data);return data.position;});
   }
   async function translate(user,id,passageId,options={}){
-    requireUser(user);const requestOptions=translationRequestOptions(options),{expectedContentVersion,generationReceipt,authorizeGeneration,signal}=requestOptions;
+    requireUser(user);const requestOptions=translationRequestOptions(options),{expectedContentVersion,generationReceipt,authorizeGeneration,signal,fillMissing}=requestOptions;
     signal?.throwIfAborted();
     const book=await getBook(user,id),passages=allPassages(book),i=passages.findIndex(p=>p.id===passageId);
     if(i<0)throw fail('找不到当前段落',404);
     // A stale expected version is refused before any charged provider request.
     assertExpectedContentVersion(book,expectedContentVersion);
     const {sourceLanguage,targetLanguage}=translationDirection(passages[i],requestOptions),selected=projectTranslation(passages[i],targetLanguage);
-    assertBatchPassage(selected,expectedContentVersion);
+    if(!fillMissing)assertBatchPassage(selected,expectedContentVersion);
     if(hasCompleteTranslationPair(selected)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});return selected;}
     if(!translator)throw fail('翻译服务尚未配置，原文仍可继续阅读',503);
     // This domain fence also covers unmetered/self-hosted calls: disabling
@@ -698,7 +698,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     try{
       bookCapacity(book,TRANSLATION_RESERVE_BYTES);
       if(dataStore?.reserveTranslation)ticket=await dataStore.reserveTranslation(user,id,passageId);
-      {const latest=await getBook(user,id),saved=projectTranslation(allPassages(latest).find(p=>p.id===passageId),targetLanguage);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:saved});assertExpectedContentVersion(latest,expectedContentVersion);assertBatchPassage(saved,expectedContentVersion);if(hasCompleteTranslationPair(saved)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});return saved;}bookCapacity(latest,TRANSLATION_RESERVE_BYTES);}
+      {const latest=await getBook(user,id),saved=projectTranslation(allPassages(latest).find(p=>p.id===passageId),targetLanguage);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:saved});assertExpectedContentVersion(latest,expectedContentVersion);if(!fillMissing)assertBatchPassage(saved,expectedContentVersion);if(hasCompleteTranslationPair(saved)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});return saved;}bookCapacity(latest,TRANSLATION_RESERVE_BYTES);}
       await checkPermission();
       // Also release our waiter if an injected provider ignores cancellation.
       // The actual provider receives the signal and aborts its network request.
@@ -716,7 +716,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
       let saved;
       await withCandidateDelivery(result,()=>mutate(path.join(userDir(user),'translations',digest(id)+'.json'),{},async data=>{
         await checkPermission();
-        const current=data[passageId]?.contentVersion===fresh.contentVersion?data[passageId]:{},existing={...translationPair(freshPassage,targetLanguage),...translationPair(current,targetLanguage)},pair=mergeGeneratedTranslations({existing,before,generated:translations});
+        const current=data[passageId]?.contentVersion===fresh.contentVersion?data[passageId]:{},existing={...translationPair(freshPassage,targetLanguage),...translationPair(current,targetLanguage)},pair=mergeGeneratedTranslations({existing,before,generated:translations,fillMissing});
         saved={contentVersion:fresh.contentVersion,translations:{...freshPassage.translations,...current.translations},translationsByLanguage:mergeLanguageMaps(freshPassage.translationsByLanguage,current.translationsByLanguage)};
         if(targetLanguage==='zh')saved.translations=pair;else saved.translationsByLanguage[targetLanguage]=pair;
         {const projected={...fresh,sections:fresh.sections.map(s=>({...s,paragraphs:s.paragraphs.map(p=>p.id===passageId?{...p,...translationPayload(saved)}:data[p.id]?.contentVersion===fresh.contentVersion?{...p,...translationPayload(data[p.id])}:p)}))};bookCapacity(projected);}
