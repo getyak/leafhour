@@ -3,6 +3,7 @@ import {WebSocket} from 'ws';
 
 export const DOUBAO_ASR_MODEL='volc.seedasr.sauc.duration';
 const ENDPOINT='wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_nostream';
+const LIVE_ENDPOINT='wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async';
 const MAX_RESPONSE_BYTES=1024*1024,CHUNK_BYTES=6400;
 const failure=()=>Object.assign(Error('语音识别未能确认完成，原录音仍保留，请勿重复提交这次识别'),{status:502});
 
@@ -25,15 +26,28 @@ function response(bytes){
  if(size!==bytes.length-offset)throw failure();
  const payload=compression?gunzipSync(bytes.subarray(offset),{maxOutputLength:MAX_RESPONSE_BYTES}):bytes.subarray(offset);
  const value=JSON.parse(payload.toString('utf8'));
- if(!value||typeof value!=='object'||value.code!==undefined&&value.code!==20000000)throw failure();
+ if(!value||typeof value!=='object'||Array.isArray(value)||value.code!==undefined&&value.code!==20000000)throw failure();
  return {value,last:!!(flags&2)||value.is_last_package===true};
+}
+
+function credentials(env){
+ const apiKey=env.DOUBAO_ASR_API_KEY?.trim(),appId=env.DOUBAO_ASR_APP_ID?.trim(),accessToken=env.DOUBAO_ASR_ACCESS_TOKEN?.trim();
+ if(!apiKey&&!(appId&&accessToken))return null;
+ return apiKey?{'X-Api-Key':apiKey}:{'X-Api-App-Key':appId,'X-Api-Access-Key':accessToken};
+}
+
+function options(authentication,requestId,timeoutMs){
+ return {headers:{...authentication,'X-Api-Resource-Id':DOUBAO_ASR_MODEL,'X-Api-Request-Id':requestId},handshakeTimeout:Math.min(timeoutMs,10000),maxPayload:MAX_RESPONSE_BYTES,perMessageDeflate:false,followRedirects:false};
+}
+
+function configuration(requestId){
+ return packet(1,{user:{uid:requestId},audio:{format:'pcm',rate:16000,bits:16,channel:1},request:{model_name:'bigmodel',result_type:'full',enable_ddc:false,enable_itn:false,enable_punc:true}},{json:true});
 }
 
 /** Server-only credentials. Sends only this recording's PCM, without chat context. */
 export function createDoubaoTranscriber({env=process.env,connect=(url,options)=>new WebSocket(url,options),timeoutMs=45000}={}){
- const apiKey=env.DOUBAO_ASR_API_KEY?.trim(),appId=env.DOUBAO_ASR_APP_ID?.trim(),accessToken=env.DOUBAO_ASR_ACCESS_TOKEN?.trim();
- if(!apiKey&&!(appId&&accessToken))return null;
- const authentication=apiKey?{'X-Api-Key':apiKey}:{'X-Api-App-Key':appId,'X-Api-Access-Key':accessToken};
+ const authentication=credentials(env);
+ if(!authentication)return null;
  return async({audio,requestId})=>new Promise((resolve,reject)=>{
   let socket,settled=false,initialized=false,audioSent=false;
   const finish=(error,value)=>{
@@ -44,11 +58,11 @@ export function createDoubaoTranscriber({env=process.env,connect=(url,options)=>
   };
   const timer=setTimeout(()=>finish(failure()),timeoutMs);
   try{
-   socket=connect(ENDPOINT,{headers:{...authentication,'X-Api-Resource-Id':DOUBAO_ASR_MODEL,'X-Api-Request-Id':requestId},handshakeTimeout:Math.min(timeoutMs,10000),maxPayload:MAX_RESPONSE_BYTES,perMessageDeflate:false,followRedirects:false});
+   socket=connect(ENDPOINT,options(authentication,requestId,timeoutMs));
    const send=bytes=>{if(!settled)socket.send(bytes,{binary:true},error=>{if(error)finish(error);});};
    socket.on('error',()=>finish(failure()));
    socket.on('close',()=>finish(failure()));
-   socket.on('open',()=>send(packet(1,{user:{uid:requestId},audio:{format:'pcm',rate:16000,bits:16,channel:1},request:{model_name:'bigmodel',result_type:'full',enable_ddc:false,enable_itn:false,enable_punc:true}},{json:true})));
+   socket.on('open',()=>send(configuration(requestId)));
    socket.on('message',(bytes,isBinary)=>{
     if(settled)return;
     try{
@@ -69,4 +83,66 @@ export function createDoubaoTranscriber({env=process.env,connect=(url,options)=>
    });
   }catch{finish(failure());}
  });
+}
+
+/** One WebSocket per live recording. Only the latest full result is retained. */
+export function createDoubaoLiveTranscriber({env=process.env,connect=(url,options)=>new WebSocket(url,options)}={}){
+ const authentication=credentials(env);
+ if(!authentication)return null;
+ return ({requestId})=>{
+  let socket,disposed=false,initialized=false,finalRequested=false,text='';
+  const ready=Promise.withResolvers(),finished=Promise.withResolvers();
+  // A transport can fail while the client is still recording between chunks.
+  ready.promise.catch(()=>{});finished.promise.catch(()=>{});
+  function dispose(error,finalText){
+   if(disposed)return;
+   disposed=true;
+   if(error){ready.reject(error);finished.reject(error);}
+   else finished.resolve(finalText);
+   socket?.terminate();
+  }
+  const cancel=()=>dispose(failure());
+  function send(bytes){
+   return new Promise((resolve,reject)=>{
+    if(disposed){reject(failure());return;}
+    socket.send(bytes,{binary:true},error=>{if(error)reject(failure());else resolve();});
+   });
+  }
+  try{
+   socket=connect(LIVE_ENDPOINT,options(authentication,requestId,10000));
+   socket.on('error',cancel);
+   socket.on('close',cancel);
+   socket.on('open',()=>{send(configuration(requestId)).catch(cancel);});
+   socket.on('message',(bytes,isBinary)=>{
+    if(disposed)return;
+    try{
+     if(!isBinary)throw failure();
+     const decoded=response(Buffer.from(bytes)),candidate=decoded.value.result?.text;
+     if(!initialized){
+      if(decoded.last)throw failure();
+      initialized=true;ready.resolve();return;
+     }
+     if(candidate!==undefined){
+      if(typeof candidate!=='string'||Buffer.byteLength(candidate)>65536)throw failure();
+      text=candidate;
+     }
+     if(decoded.last){
+      if(!finalRequested||typeof candidate!=='string')throw failure();
+      dispose(null,candidate);
+     }
+    }catch{cancel();}
+   });
+  }catch{cancel();}
+  return {cancel,async append(audio,final){
+   await ready.promise;
+   if(disposed||finalRequested)throw failure();
+   finalRequested=final;
+   // The provider expects about 200 ms per binary package. The HTTP client
+   // can coalesce packets to catch up without changing provider framing.
+   for(let offset=0;offset<Math.max(1,audio.length);offset+=CHUNK_BYTES){
+    await send(packet(2,audio.subarray(offset,offset+CHUNK_BYTES),{last:final&&offset+CHUNK_BYTES>=audio.length}));
+   }
+   return final?finished.promise:text;
+  }};
+ };
 }

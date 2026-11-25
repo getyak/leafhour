@@ -55,6 +55,7 @@ import {canonicalUiEntryPath} from '../app/ui-first-paint-codec.mjs';
 import {roomExcerpt,latestRoomQuestion} from '../app/library-workspace.mjs';
 import {createReaderChatService} from './reader-chat.mjs';
 import {createChatVoice,MAX_TRANSCRIPTION_BODY_BYTES} from './chat-voice.mjs';
+import {createChatVoiceLive,LIVE_VOICE_BODY_LIMIT,matchLiveVoiceRoute} from './chat-voice-live.mjs';
 import {createDoubaoTranscriber} from './doubao-transcription.mjs';
 import {createChatImages} from './chat-images.mjs';
 import {chatRuntimeTimeout} from './chat-context.mjs';
@@ -99,7 +100,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const publicCoverPaths=new Set(Object.values(bookCoverArtwork).flatMap(artwork=>[artwork.src,...String(artwork.srcSet||'').split(',').map(source=>source.trim().split(/\s+/)[0])]).map(url=>String(url).split('?')[0]).filter(url=>/^\/book-covers\/[a-z0-9-]+-(320|640)\.webp$/.test(url)));
 const cookieToken=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('marginalia_session='))?.slice('marginalia_session='.length);
 const jsonBody=async(req,limit=29*1024*1024)=>{if(!req.headers['content-type']?.startsWith('application/json'))throw fail('请使用 JSON 请求',415);if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>limit)throw fail('这次导入内容过大，请分书恢复',413);return req.body;}let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('这次导入内容过大，请分书恢复',413);chunks.push(chunk);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('请求格式不正确');}};
-export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
+export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
   const webOrigins=new Set(publicOrigin?[publicOrigin]:[]);
   if(!Array.isArray(additionalWebOrigins))throw fail('额外网页来源配置无效',503);
   for(const value of additionalWebOrigins){
@@ -160,6 +161,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const bookIntroductions=createBookIntroductionService({library,generator:privateFunction(introductionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createIntroductionGenerator}):introductionGenerator)});
   const proactiveGenerator=privateFunction(companionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createCompanionGenerator}):companionGenerator);
   const voice=createChatVoice({store:ingestionStore,transcriber:privateFunction(voiceTranscriber===undefined?createDoubaoTranscriber({env}):voiceTranscriber,'transcription')});
+  const liveVoice=liveVoiceTranscriber?createChatVoiceLive({transcriber:liveVoiceTranscriber}):null;
   const chatImages=createChatImages({store:ingestionStore,env});
   const chat=await createReaderChatService({statisticsOnly,generateImage:chatImages.available?(async(user,id,args,options)=>{await privacy.assert(user,'readingAI');return chatImages.generate(user,id,args,options);}):null,exportImage:chatImages.exportImage,restoreImage:chatImages.restoreImage,searchWeb:agentSearchWeb,companionGenerator:proactiveGenerator,library,people,dataDir:path.join(dataDir,'library'),dataStore,generator:readingGenerator,resolveGuide:readingGuides.resolveReference,conversationTimeoutMs:chatRuntimeTimeout(env)+30000,validateVoice:(user,receipt)=>voice.validate(user,receipt),exportVoice:(user,receipt)=>voice.exportVoice(user,receipt),restoreVoice:(user,asset,options)=>voice.restoreVoice(user,asset,options),annotationGenerator:privateFunction(annotationGenerator===undefined?createReaderAnnotationGenerator({env}):annotationGenerator),onError:(error,context)=>readingGenerator?.reportFailure?.(error,context),onCompanionOutcome:domainOutcome});
   const creditGate=createCreditGate({billing,library,chat,record:facts=>billing.recordProviderCall(facts)});
@@ -389,7 +391,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       res.setHeader('Set-Cookie',cookies);res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Location',new URL(next,publicOrigin).href);res.statusCode=303;res.end();return true;
     }
     const token=cookieToken(req);
-    if(p==='/api/auth/logout'&&req.method==='POST'){await jsonBody(req,4096);try{await auth.logout(token,{expectedOwner:req.headers['x-reader-owner']});if(/^[A-Za-z0-9_-]{43}$/.test(token||''))await people.fenceWrites();}catch(error){if(error.readerSessionChanged)res.setHeader('X-Reader-Session-Changed','1');throw error;}res.setHeader('Set-Cookie',`marginalia_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${publicOrigin?.startsWith('https:')?'; Secure':''}`);send(200,{signedOut:true});return true;}
+    if(p==='/api/auth/logout'&&req.method==='POST'){await jsonBody(req,4096);try{await auth.logout(token,{expectedOwner:req.headers['x-reader-owner']});liveVoice?.cancelSession(token);if(/^[A-Za-z0-9_-]{43}$/.test(token||''))await people.fenceWrites();}catch(error){if(error.readerSessionChanged)res.setHeader('X-Reader-Session-Changed','1');throw error;}res.setHeader('Set-Cookie',`marginalia_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${publicOrigin?.startsWith('https:')?'; Secure':''}`);send(200,{signedOut:true});return true;}
     const excerptRoute=p.match(/^\/api\/public-excerpts\/([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_.:-]{1,256})$/);
     if(excerptRoute){
       if(req.method!=='GET')throw fail('不支持这个请求',405);
@@ -398,6 +400,64 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     const user=req.method==='GET'&&p.startsWith('/api/book-gifts/')?null:await auth.userFor(token);
     requestState.user=user;
+    if(p==='/api/account/live-voice-privacy'){
+      if(!originAllowed)throw fail('请求来源未授权',403);
+      if(!user?.id||user.is_anonymous||!token)throw fail('请先进入自己的书房',401);
+      if(req.headers['x-reader-owner']!==user.id){
+        res.setHeader('X-Reader-Session-Changed','1');throw fail('账户已切换，请重新进入书房',409);
+      }
+      res.setHeader('Cache-Control','private, no-store');
+      if(req.method==='GET')send(200,await privacy.liveVoiceView(user));
+      else{
+        const input=await jsonBody(req,256),consent=await privacy.saveLiveVoice(user,input);
+        if(!consent.allowed)liveVoice?.cancelOwner(user.id);
+        send(200,consent);
+      }
+      return true;
+    }
+    const liveRoute=matchLiveVoiceRoute(p);
+    if(liveRoute){
+      if(req.method!=='POST')throw fail('不支持这个语音操作',405);
+      if(!user?.id||user.is_anonymous||!token){liveVoice?.cancelSession(token);throw fail('请先进入自己的书房',401);}
+      if(req.headers['x-reader-owner']!==user.id){res.setHeader('X-Reader-Session-Changed','1');throw fail('请重新核对当前书房账户，原录音仍保留',409);}
+      res.setHeader('Cache-Control','private, no-store');
+      if(!liveVoice)throw fail('实时语音识别暂不可用。',503);
+      const {id,action}=liveRoute;
+      let activeID=id,ownerChanged=false;
+      const disconnect=()=>{if(!res.writableFinished&&activeID)liveVoice.cancel(user.id,token,activeID);};
+      const assertVoiceSession=async()=>{
+        const current=await auth.userFor(token);
+        if(current?.id!==user.id||current.is_anonymous){
+          ownerChanged=true;
+          res.setHeader('X-Reader-Session-Changed','1');
+          throw fail('账户已切换，请重新进入书房。原录音仍保留。',409);
+        }
+        await privacy.assertLiveVoice(current);
+      };
+      res.once?.('close',disconnect);
+      try{
+        if(action!=='cancel')await privacy.assertLiveVoice(user);
+        const input=await jsonBody(req,action==='chunk'?LIVE_VOICE_BODY_LIMIT:128);
+        // Upload time can straddle logout or consent withdrawal.
+        if(action!=='cancel'&&!res.destroyed)await assertVoiceSession();
+        if(res.destroyed)return true;
+        if(action==='start'){
+          const result=liveVoice.start(user.id,token,input);activeID=result.id;send(200,result);
+        }else if(action==='cancel'){
+          if(!input||Array.isArray(input)||typeof input!=='object'||Object.keys(input).length)throw fail('实时语音请求格式不正确。',400);
+          liveVoice.cancel(user.id,token,id);send(200,{cancelled:true});
+        }else{
+          const result=await liveVoice.append(user.id,token,id,input);
+          if(result.text||result.final)await assertVoiceSession();
+          send(200,result);
+        }
+      }catch(error){
+        // Conflicting simultaneous requests must not cancel the original one.
+        if(activeID&&(error.privacyRejected||error.status===401||ownerChanged))liveVoice.cancel(user.id,token,activeID);
+        throw error;
+      }
+      return true;
+    }
     const ownerScoped=p==='/api/people'||p.startsWith('/api/people/')||p.startsWith('/api/billing/')||p.startsWith('/api/admin/billing')||p.startsWith('/api/library')||p.startsWith('/api/account/')||req.method==='POST'&&/^\/api\/book-gifts\/[^/]+\/(?:accept|revoke)$/.test(p);
     if(ownerScoped&&req.headers['x-reader-owner']&&req.headers['x-reader-owner']!==(user?.id||'guest')){res.setHeader('X-Reader-Session-Changed','1');throw fail('账户已切换，请重新进入书房。原账户草稿仍留在原处。',409);}
     // Large original fallback is authenticated before accepting its JSON body.
@@ -414,11 +474,18 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(req.method==='POST'&&req.headers['x-reader-owner']!==user.id)throw fail('账户已切换，请重新进入书房',409);
       if(p==='/api/account/privacy'){
         if(req.method==='GET')send(200,await privacy.view(user));
-        else if(req.method==='POST')send(200,await privacy.save(user,body));
+        else if(req.method==='POST'){
+          const preferences=await privacy.save(user,body);
+          if(preferences.grants.transcription!==true)liveVoice?.cancelOwner(user.id);
+          send(200,preferences);
+        }
         else throw fail('不支持这个请求',405);
       }else{
         if(req.method==='GET')send(200,await accountDeletion.view(user));
-        else if(req.method==='POST')send(202,await accountDeletion.request(user,body));
+        else if(req.method==='POST'){
+          const result=await accountDeletion.request(user,body);
+          liveVoice?.cancelOwner(user.id);send(202,result);
+        }
         else throw fail('不支持这个请求',405);
       }
       return true;
@@ -929,5 +996,5 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     try{return await handleRequest({...context,requestState});}catch(error){queueFault(requestState,error);throw error;}
   }
   continuousTranslation?.begin();
-  return {handle,continuousTranslation,privacy,accountDeletion,observability,library,people,peopleGeneration,peopleGrants,portability,auth,billing,creditGate,profile,uiPreferences,gifts,giftQuotes,audio,bookAudio,bookAudioPreferences,bookAudioImports,audioRoutes,chat,bookIntroductions,readingGuides,dailyReading,ingestionRunner,setLegacyBook:book=>{legacyBook=book;}};
+  return {handle,continuousTranslation,privacy,accountDeletion,observability,library,people,peopleGeneration,peopleGrants,portability,auth,billing,creditGate,profile,uiPreferences,gifts,giftQuotes,audio,bookAudio,bookAudioPreferences,bookAudioImports,audioRoutes,chat,liveVoice,bookIntroductions,readingGuides,dailyReading,ingestionRunner,setLegacyBook:book=>{legacyBook=book;}};
 }

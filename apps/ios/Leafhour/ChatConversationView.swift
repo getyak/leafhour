@@ -706,7 +706,9 @@ struct ChatConversationView: View {
             if !draft.text.isEmpty { Text(draft.text).font(.subheadline).textSelection(.enabled) }
             HStack(spacing: 12) {
                 Text(status).font(.caption).foregroundStyle(.secondary)
-                if draft.transcription?.canSend == false || ([L("未发送"), L("回复未完成")].contains(status) && !draft.text.isEmpty) {
+                if draft.transcription?.permitsTranscriptionRetry == false {
+                    Text(L("实时转写未完成，原录音已保留。")).font(.caption).foregroundStyle(.secondary)
+                } else if draft.transcription?.canSend == false || ([L("未发送"), L("回复未完成")].contains(status) && !draft.text.isEmpty) {
                     Button(L("重试")) {
                         if tools.retry?.id == draft.id { retryRequest() }
                         else { Task { await tools.sendQueuedVoice(draft.id, cloud: cloud) } }
@@ -811,7 +813,7 @@ struct ChatConversationView: View {
                             Spacer(minLength: 0)
                             Button(L("移除语音"), systemImage: "xmark.circle.fill") { tools.pendingVoice = nil }
                                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).disabled(tools.generating || sendingVoice)
-                            if !tools.canSubmitVoice {
+                            if !tools.canSubmitVoice && tools.canRetryVoiceTranscription {
                                 Button(L("重试识别")) {
                                     Task {
                                         sendingVoice = true; defer { sendingVoice = false }
@@ -829,7 +831,7 @@ struct ChatConversationView: View {
                 VoiceCaptureBar(phase: speech.preparing ? .preparing : speech.finishing ? .finishing : .recording,
                                 transcript: speech.transcript, startedAt: speech.startedAt,
                                 cancellationArmed: false, paper: Color(uiColor: .systemBackground), releaseToSend: false,
-                                inputLevel: speech.inputLevel, recognitionNotice: speech.error,
+                                inputLevel: speech.inputLevel, recognitionNotice: speech.recognitionNotice,
                                 onCancel: { tools.question = speech.cancel() },
                                 onSend: { Task { await captureVoice(sendAfter: true) } })
             } else {
@@ -838,7 +840,9 @@ struct ChatConversationView: View {
                         compactAttachmentButton
                     } else {
                     Button {
-                        focused = false; Task { await speech.start(draft: tools.question, contextualStrings: [], cloud: cloud) { tools.question = $0 } }
+                        focused = false
+                        let ownerID = tools.captureOwnerID
+                        Task { await speech.start(draft: tools.question, contextualStrings: [], cloud: cloud, ownerID: ownerID) { tools.question = $0 } }
                     } label: {
                         Image(systemName: "mic.fill").font(.system(size: 17, weight: .medium))
                             .frame(width: 44, height: 44).contentShape(Rectangle()).foregroundStyle(Color.secondary)
@@ -892,6 +896,7 @@ struct ChatConversationView: View {
             try await tools.attachVoice(recording, cloud: cloud)
             speech.error = nil
             sendingVoice = false
+            guard tools.canSubmitVoice else { return }
             if sendAfter && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { await submit() }
             else if sendAfter { await tools.retainUnrecognizedVoice() }
         } catch is CancellationError { }

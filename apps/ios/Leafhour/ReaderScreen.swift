@@ -658,6 +658,15 @@ struct ReaderScreen: View {
             }.buttonStyle(.plain).foregroundStyle(.secondary)
                 .accessibilityLabel(L("正在准备译文")).accessibilityHint(L("打开翻译设置"))
                 .accessibilityIdentifier("reader-translation-preparing")
+        } else if reading.error != nil && session.state.preferences.viewMode != .source {
+            Button { present(.pageTranslation) } label: {
+                Label(L("查看翻译问题"), systemImage: "exclamationmark.circle")
+                    .font(.footnote.weight(.medium))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(paper, in: Capsule())
+            }.buttonStyle(.plain).foregroundStyle(.secondary)
+                .accessibilityIdentifier("reader-translation-problem")
         }
         if autoPage.showsStatus && !speech.playing && !speech.paused {
             ReaderAutoPageStatusControl(controller: autoPage, onContinue: startAutoPaging, onSettings: { present(.autoPage) })
@@ -1004,7 +1013,7 @@ struct ReaderScreen: View {
     private func startQuickCapture(context: ReaderQuickQuestionContext, entryMode: ReaderQuickCapture.EntryMode) {
         autoPage.pause(.interaction); clockID = UUID()
         let cloud = cloud, library = library, tools = tools
-        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, entryMode: entryMode, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
+        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, ownerID: context.ownerID, entryMode: entryMode, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
             resumeAfterQuickCapture()
             await tools.submitQuickVoice(recording, context: context, cloud: cloud, library: library, send: submit)
         }

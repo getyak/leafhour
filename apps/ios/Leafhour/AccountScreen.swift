@@ -364,7 +364,16 @@ struct AccountPrivacyScreen: View {
     @State private var snapshot: AccountPrivacy?
     @State private var grants = AccountPrivacy.Grants()
     @State private var working = false
+    @State private var livePrivacy: LiveVoicePrivacy?
+    @State private var liveWorking = false
     @State private var message: String?
+    private var savedTranscription: Bool {
+        snapshot?.revision == AccountPrivacy.currentRevision && snapshot?.grants.transcription == true
+    }
+    private var liveChoiceReady: Bool {
+        guard let snapshot, livePrivacy != nil else { return false }
+        return snapshot.grants == grants && snapshot.deletion == nil
+    }
     var body: some View {
         let _ = interfaceLocale
         Form {
@@ -377,12 +386,24 @@ struct AccountPrivacyScreen: View {
                 Toggle(L("语音转录"), isOn: $grants.transcription)
                 Text(L("将录音发送给配置的转录服务（如豆包）；Apple 识别在本机完成；设备不支持时保留录音，不自动改用 Apple 网络识别。录音与转录可随消息发送。"))
             } footer: { Text(L("供应商的保存与处理规则见其政策；Leafhour 尚不能确认各服务备份的删除期限。三个选项互不代替，默认全部关闭。")) }
-            .disabled(snapshot == nil || working || snapshot?.deletion != nil)
+            .disabled(snapshot == nil || working || liveWorking || snapshot?.deletion != nil)
             Section {
-                Button(L("保存我的选择")) { save() }.disabled(snapshot == nil || working || snapshot?.deletion != nil)
+                Button(L("保存我的选择")) { save() }.disabled(snapshot == nil || working || liveWorking || snapshot?.deletion != nil)
                 if working { ProgressView() }
                 if snapshot?.deletion != nil { Text(L("账号删除申请待处理，不能开启新的 AI 工作。")) }
                 if let message { Text(message).textSelection(.enabled) }
+            }
+            if let livePrivacy {
+                Section {
+                    Text(L("录音时会将音频分段发送给豆包进行实时转写，取消前发送的片段可能已被处理。终止实时转写后，可保留原录音。"))
+                    Toggle(L("豆包实时转写"), isOn: Binding(get: { self.livePrivacy?.allowed ?? false }, set: setLiveAllowed))
+                        .disabled(working || liveWorking || !liveChoiceReady || (!savedTranscription && !livePrivacy.allowed))
+                        .accessibilityIdentifier("account-privacy-doubao-live")
+                    if !savedTranscription {
+                        Text(L("先开启并保存「语音转录」，再选择是否在录音过程中实时转写。")).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if liveWorking { ProgressView() }
+                }
             }
             Section {
                 Link(L("隐私政策"), destination: cloud.baseURL.appendingPathComponent(InterfaceLanguage.current().webPath + "/privacy"))
@@ -392,11 +413,14 @@ struct AccountPrivacyScreen: View {
         .task(id: ownerID) { await load() }
     }
     private func load() async {
-        snapshot = nil; grants = .init(); message = nil
+        snapshot = nil; grants = .init(); livePrivacy = nil; message = nil
         do {
             let value = try await cloud.accountPrivacy(ownerID: ownerID)
             guard await cloud.activeAccount()?.id == ownerID else { return }
             snapshot = value; grants = value.revision == AccountPrivacy.currentRevision ? value.grants : .init()
+            let live = try await cloud.liveVoicePrivacy(ownerID: ownerID)
+            guard await cloud.activeAccount()?.id == ownerID else { return }
+            livePrivacy = live
         } catch { if await cloud.activeAccount()?.id == ownerID { message = error.localizedDescription } }
     }
     private func save() {
@@ -406,18 +430,38 @@ struct AccountPrivacyScreen: View {
         Task {
             defer { working = false }
             do {
-                let value = try await cloud.saveAccountPrivacy(choice, stateVersion: expectedVersion, ownerID: ownerID)
-                guard await cloud.activeAccount()?.id == ownerID else { return }
-                snapshot = value; grants = value.grants; message = L("选择已保存。")
+                _ = try await cloud.saveAccountPrivacy(choice, stateVersion: expectedVersion, ownerID: ownerID)
+                await refreshAfterMutation(L("选择已保存。"))
             } catch {
-                guard await cloud.activeAccount()?.id == ownerID else { return }
-                if (error as? CloudRequestError)?.status == 409 {
-                    await load()
-                    guard await cloud.activeAccount()?.id == ownerID else { return }
-                    message = L("选择已在其他位置更新，已重新读取。请核对后再保存，不会自动覆盖。")
-                } else { message = error.localizedDescription }
+                await showPrivacySaveError(error)
             }
         }
+    }
+    private func setLiveAllowed(_ allowed: Bool) {
+        guard !working, !liveWorking, liveChoiceReady, let livePrivacy, livePrivacy.allowed != allowed,
+              !allowed || savedTranscription else { return }
+        liveWorking = true; message = nil
+        Task {
+            defer { liveWorking = false }
+            do {
+                _ = try await cloud.saveLiveVoicePrivacy(allowed, stateVersion: livePrivacy.stateVersion, ownerID: ownerID)
+                await refreshAfterMutation(L("选择已保存。"))
+            } catch {
+                await showPrivacySaveError(error)
+            }
+        }
+    }
+    private func refreshAfterMutation(_ notice: String) async {
+        guard await cloud.activeAccount()?.id == ownerID else { return }
+        await load()
+        guard await cloud.activeAccount()?.id == ownerID, message == nil else { return }
+        message = notice
+    }
+    private func showPrivacySaveError(_ error: Error) async {
+        guard await cloud.activeAccount()?.id == ownerID else { return }
+        if (error as? CloudRequestError)?.status == 409 {
+            await refreshAfterMutation(L("选择已在其他位置更新，已重新读取。请核对后再保存，不会自动覆盖。"))
+        } else { message = error.localizedDescription }
     }
 }
 

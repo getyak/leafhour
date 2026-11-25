@@ -42,7 +42,7 @@ struct ReaderPageTranslationPanel: View {
                 } header: {
                     Text(L("翻译成"))
                 } footer: {
-                    Text(L("译文逐段显示。每次翻译当前页和紧邻的最多两段，每段最多 1 阅读点。"))
+                    Text(L("选好语言即开始随读翻译，翻页时继续。每次最多 12 段，覆盖当前页和紧邻的最多两段，每段最多 1 阅读点。"))
                 }
             } else {
                 ReaderBookLanguageChoices(session: session)
@@ -86,18 +86,5 @@ struct ReaderPageTranslationPanel: View {
         if mode == .source { reading.stopFollowing() }
         else if canTranslate { reading.armFollowing(session) }
         dismiss()
-    }
-}
-
-@MainActor enum ReaderTranslationConfirmation {
-    static func text(_ run: ReaderTranslationRun, session: ReaderSession) -> String {
-        let scope: String
-        if run.recoverPendingOnly == true { scope = L("只核对上次未确认的一段，不继续后续段落") }
-        else if run.pending != nil { scope = L("先核对上次未确认的一段") }
-        else if run.plan.scope == .following { scope = L("当前页及紧邻的最多两段") }
-        else if run.plan.scope == .page { scope = L("当前页涉及的完整段落") }
-        else if run.plan.scope == .passage { scope = L("当前一段") }
-        else { scope = L("原先明确选择的范围") }
-        return L("本次范围：\(scope)，剩余 \(run.remainingParagraphCount) 段。每段最多 1 阅读点，提交前核对实际报价。已有双译不重做。进入后台或切回原版会停止。")
     }
 }

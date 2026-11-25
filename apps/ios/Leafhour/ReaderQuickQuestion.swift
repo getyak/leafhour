@@ -6,11 +6,13 @@ import LeafhourCore
 @MainActor protocol ReaderVoiceRecording: AnyObject {
     var recording: Bool { get }
     var error: String? { get }
+    var recognitionNotice: String? { get }
     var inputLevel: Double { get }
     var audioIntentRevision: UInt? { get }
     func start(draft: String, update: @escaping (String) -> Void) async
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async
     func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async
+    func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, ownerID: String?, update: @escaping (String) -> Void) async
     func applicationStateChanged(active: Bool, background: Bool)
     func finish() async throws -> ChatRecordedVoice
     @discardableResult func cancel() -> String
@@ -19,12 +21,16 @@ extension ReaderVoiceRecording { var audioIntentRevision: UInt? { nil } }
 
 extension ReaderVoiceRecording {
     var inputLevel: Double { 0 }
+    var recognitionNotice: String? { error }
     func applicationStateChanged(active: Bool, background: Bool) { }
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {
         await start(draft: draft, update: update)
     }
     func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async {
         await start(draft: draft, contextualStrings: contextualStrings, update: update)
+    }
+    func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, ownerID: String?, update: @escaping (String) -> Void) async {
+        await start(draft: draft, contextualStrings: contextualStrings, cloud: cloud, update: update)
     }
 }
 
@@ -46,7 +52,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
     var isCapturing: Bool { phase == .preparing || phase == .recording }
     var canBegin: Bool { phase == .idle }
     var inputLevel: Double { phase == .recording ? recorder.inputLevel : 0 }
-    var recognitionNotice: String? { phase == .recording || phase == .finishing ? recorder.error : nil }
+    var recognitionNotice: String? { phase == .recording || phase == .finishing ? recorder.recognitionNotice : nil }
     @ObservationIgnored private let recorder: any ReaderVoiceRecording
     @ObservationIgnored private var intentBeforeStart: UInt?
     var audioIntentRevision: UInt? {
@@ -69,7 +75,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         }
     }
 
-    func start(contextualStrings: [String] = [], cloud: CloudLibraryClient? = nil, entryMode: EntryMode = .held, beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
+    func start(contextualStrings: [String] = [], cloud: CloudLibraryClient? = nil, ownerID: String? = nil, entryMode: EntryMode = .held, beforeStart: () -> Void = {}, onFinish: @escaping (ChatRecordedVoice, Bool) async -> Void) {
         guard phase == .idle, applicationActive, !applicationBackground else { return }
         let marker = UUID(); identity = marker
         self.entryMode = entryMode; finishingSendIntent = nil
@@ -80,7 +86,7 @@ extension ChatSpeechRecorder: ReaderVoiceRecording { }
         beforeStart()
         Task { [self] in
             guard identity == marker, phase == .preparing else { return }
-            await recorder.start(draft: "", contextualStrings: VoiceRecognitionSettings.contextualStrings(contextualStrings), cloud: cloud) { [weak self] text in
+            await recorder.start(draft: "", contextualStrings: VoiceRecognitionSettings.contextualStrings(contextualStrings), cloud: cloud, ownerID: ownerID) { [weak self] text in
                 guard let self, self.identity == marker, self.phase != .idle else { return }
                 self.transcript = text
                 if self.phase != .finishing, !self.recorder.recording, let error = self.recorder.error {

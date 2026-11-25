@@ -16,6 +16,12 @@ public struct CloudChatVoiceTranscription: Codable, Equatable, Sendable {
     }
 }
 
+public struct LiveChatVoiceSession: Sendable {
+    fileprivate let id: UUID
+    fileprivate let ownerID: String
+    fileprivate let accountGeneration: UUID
+}
+
 /// A local Speech preview is provisional until the configured cloud recognizer
 /// resolves. Persist this fence alongside the original, including across relaunch.
 public struct ChatVoiceTranscription: Codable, Equatable, Sendable {
@@ -25,8 +31,12 @@ public struct ChatVoiceTranscription: Codable, Equatable, Sendable {
     public var fallbackText: String?
     public private(set) var requiresCloud: Bool?
     public private(set) var localFallbackSelected: Bool?
+    public private(set) var liveOutcomeUnconfirmed: Bool?
+    public private(set) var deferredUntilRetry: Bool?
     public let localFinalizationRequired: Bool?
     public var canSend: Bool { status == .completed || status == .unavailable }
+    public var permitsTranscriptionRetry: Bool { liveOutcomeUnconfirmed != true }
+    public var startsTranscriptionAutomatically: Bool { permitsTranscriptionRetry && deferredUntilRetry != true }
     public init(originalDraft: String, requiresCloud: Bool = false, localFinalizationRequired: Bool = false) {
         self.originalDraft = originalDraft; self.requiresCloud = requiresCloud; self.localFinalizationRequired = localFinalizationRequired
     }
@@ -36,8 +46,17 @@ public struct ChatVoiceTranscription: Codable, Equatable, Sendable {
         localFallbackSelected = true
     }
     public mutating func markFailed() { status = .failed; if localFallbackSelected != true { requiresCloud = true } }
-    public mutating func retry() { status = .pending }
+    public mutating func markLiveOutcomeUnconfirmed() {
+        requireCloud()
+        liveOutcomeUnconfirmed = true
+        markFailed()
+    }
+    public mutating func deferTranscriptionUntilRetry() { deferredUntilRetry = true }
+    public mutating func retry() {
+        if permitsTranscriptionRetry { status = .pending; deferredUntilRetry = false }
+    }
     public mutating func resolve(_ result: CloudChatVoiceTranscription, fallback: String) throws -> String {
+        guard permitsTranscriptionRetry else { throw LibraryError.invalid("在线识别暂不可用，原录音已保留，尚未发送。") }
         if !result.available {
             guard requiresCloud != true else { throw LibraryError.invalid("在线识别暂不可用，原录音已保留，尚未发送。") }
             status = .unavailable; return fallback
@@ -144,6 +163,47 @@ extension OfflineLibrary {
 }
 
 extension CloudLibraryClient {
+    /// The scoped endpoints hold a single live provider connection. Chunk
+    /// requests must be sequential and are never repeated after a lost reply.
+    public func beginLiveChatVoiceTranscription(ownerID: String) async throws -> LiveChatVoiceSession? {
+        let marker = try readingDownloadGeneration(ownerID: ownerID)
+        let bytes: Data
+        do {
+            bytes = try await data(path: "/api/library/voice-transcription-live", method: "POST", body: Data("{}".utf8), ownerID: ownerID, timeout: 8)
+        } catch let error as CloudRequestError where [404, 405, 412, 503].contains(error.status) {
+            try validateReadingDownload(ownerID: ownerID, generation: marker)
+            return nil
+        }
+        try validateReadingDownload(ownerID: ownerID, generation: marker)
+        guard let id = try CloudJSON.decode(bytes)["id"].string.flatMap(UUID.init(uuidString:)) else {
+            throw LibraryError.invalid("语音识别回执无法核对，原录音已保留。")
+        }
+        return LiveChatVoiceSession(id: id, ownerID: ownerID, accountGeneration: marker)
+    }
+
+    public func sendLiveChatVoiceChunk(_ pcm: Data, final: Bool, session: LiveChatVoiceSession) async throws -> CloudChatVoiceTranscription {
+        try validateReadingDownload(ownerID: session.ownerID, generation: session.accountGeneration)
+        guard pcm.count <= 32_000, pcm.count.isMultiple(of: 2), final || !pcm.isEmpty else {
+            throw LibraryError.invalid("这段录音暂不支持自动识别，原录音已保留。")
+        }
+        let body = try CloudJSON.encode(["audio": .string(pcm.base64EncodedString()), "final": .bool(final)])
+        let path = "/api/library/voice-transcription-live/" + session.id.uuidString.lowercased() + "/chunk"
+        let value = try CloudJSON.decode(await data(path: path, method: "POST", body: body, ownerID: session.ownerID, timeout: final ? 20 : 8))
+        try validateReadingDownload(ownerID: session.ownerID, generation: session.accountGeneration)
+        guard value["final"] == .bool(final), let text = value["text"].string, text.utf8.count <= 65_536,
+              value["provider"].string == "doubao", value["model"].string == "volc.seedasr.sauc.duration",
+              !final || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw LibraryError.invalid("语音识别回执无法核对，原录音已保留。")
+        }
+        return CloudChatVoiceTranscription(available: true, text: text, provider: "doubao", model: "volc.seedasr.sauc.duration")
+    }
+
+    public func cancelLiveChatVoiceTranscription(_ session: LiveChatVoiceSession) async {
+        guard (try? validateReadingDownload(ownerID: session.ownerID, generation: session.accountGeneration)) != nil else { return }
+        let path = "/api/library/voice-transcription-live/" + session.id.uuidString.lowercased() + "/cancel"
+        _ = try? await data(path: path, method: "POST", body: Data("{}".utf8), ownerID: session.ownerID, timeout: 5)
+    }
+
     public func chatVoiceTranscriptionAvailable(ownerID: String) async throws -> Bool {
         do {
             let value = try JSONDecoder().decode(CloudChatVoiceTranscription.self, from: await data(path: "/api/library/voice-transcription-capabilities", ownerID: ownerID, timeout: 15))

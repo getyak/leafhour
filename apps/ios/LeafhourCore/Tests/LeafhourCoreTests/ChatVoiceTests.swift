@@ -39,6 +39,30 @@ final class ChatVoiceTests: XCTestCase {
         XCTAssertEqual(state.transcribe("你好，世界"), "已有文字\n你好，世界")
         XCTAssertEqual(state.finish(), "已有文字\n你好，世界")
     }
+    func testUnknownLiveSubmissionRetiresTheOriginalTranscriptionAttempt() throws {
+        var capture = ChatVoiceTranscription(originalDraft: "已有草稿")
+        capture.markLiveOutcomeUnconfirmed()
+        let bytes = try JSONEncoder().encode(capture)
+        var reopened = try JSONDecoder().decode(ChatVoiceTranscription.self, from: bytes)
+        XCTAssertFalse(reopened.permitsTranscriptionRetry)
+        XCTAssertFalse(reopened.canSend)
+        reopened.retry()
+        XCTAssertEqual(reopened.status, .failed)
+        XCTAssertThrowsError(try reopened.selectLocalFallback())
+        XCTAssertThrowsError(try reopened.resolve(.init(available: true,
+                                                         text: "事后重新识别", provider: "doubao", model: "volc.seedasr.sauc.duration"),
+                                                  fallback: reopened.originalDraft))
+    }
+    func testLiveInterruptionBeforeTransportRemainsAnExplicitRetry() throws {
+        var capture = ChatVoiceTranscription(originalDraft: "已有草稿")
+        capture.deferTranscriptionUntilRetry()
+        var reopened = try JSONDecoder().decode(ChatVoiceTranscription.self, from: JSONEncoder().encode(capture))
+        XCTAssertTrue(reopened.permitsTranscriptionRetry)
+        XCTAssertFalse(reopened.startsTranscriptionAutomatically)
+        XCTAssertFalse(reopened.canSend)
+        reopened.retry()
+        XCTAssertTrue(reopened.startsTranscriptionAutomatically)
+    }
     func testRetainedVoiceIsAccountBoundAndRejectsChangedBytes() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
