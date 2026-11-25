@@ -10,6 +10,7 @@ struct ChatRecordedVoice: Codable {
     let durationMs: Int
     let transcript: String
     var transcription: ChatVoiceTranscription? = nil
+    var ownerID: String? = nil
 }
 
 /// Session retirement belongs to the latest explicit Chat audio intent.
@@ -53,8 +54,8 @@ struct ChatRecordedVoice: Codable {
     }
 }
 
-/// One microphone capture feeds both the original audio file and Speech.
-/// Source: https://developer.apple.com/documentation/speech/recognizing-speech-in-live-audio
+/// Keep the original locally and stream a bounded PCM derivative during
+/// capture. Signed-in recordings never use the Apple provisional transcript.
 @MainActor @Observable
 final class ChatSpeechRecorder {
     private(set) var recording = false
@@ -81,6 +82,10 @@ final class ChatSpeechRecorder {
     @ObservationIgnored private var update: ((String) -> Void)?
     @ObservationIgnored private var originalDraft = ""
     @ObservationIgnored private var cloudRecognitionExpected = false
+    @ObservationIgnored private var liveAudio: ChatLiveVoiceAudio?
+    @ObservationIgnored private var liveTask: Task<ChatLiveVoiceOutcome, Never>?
+    @ObservationIgnored private var recordingOwnerID: String?
+    private(set) var liveTranscribing = false
     @ObservationIgnored private var applicationActive = UIApplication.shared.applicationState == .active
     @ObservationIgnored private var applicationBackground = UIApplication.shared.applicationState == .background
     @ObservationIgnored private var foregroundWaiter: CheckedContinuation<Bool, Never>?
@@ -108,6 +113,7 @@ final class ChatSpeechRecorder {
     func applicationStateChanged(active: Bool, background: Bool) {
         applicationActive = active && !background; applicationBackground = background
         if background && preparing { _ = cancel(); return }
+        if !applicationActive && (recording || finishing) { liveAudio?.discard(); liveTask?.cancel() }
         if applicationActive {
             let waiter = foregroundWaiter; foregroundWaiter = nil
             waiter?.resume(returning: true)
@@ -141,15 +147,19 @@ final class ChatSpeechRecorder {
     }
 
     func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, update: @escaping (String) -> Void) async {
+        await start(draft: draft, contextualStrings: contextualStrings, cloud: cloud, ownerID: nil, update: update)
+    }
+
+    func start(draft: String, contextualStrings: [String], cloud: CloudLibraryClient?, ownerID: String?, update: @escaping (String) -> Void) async {
         guard !isActive, !applicationBackground, UIApplication.shared.applicationState != .background else { return }
         let marker = UUID(); identity = marker; preparing = true; error = nil; transcript = ""; startedAt = nil; inputLevel = 0
         audioLease = ChatAudioSessionLease()
         audioIntentRevision = audioLease?.intentRevision
         NotificationCenter.default.post(name: .leafhourChatMicrophoneWillStart, object: nil)
         composition.begin(draft: draft); self.update = update; originalDraft = draft
-        // Capture never waits on network or Speech permission. Only an already
-        // authorized recognizer supplies an optional provisional preview.
+        // Capture never waits on a provider connection or Speech permission.
         cloudRecognitionExpected = cloud != nil
+        recordingOwnerID = ownerID
         let authorization = SFSpeechRecognizer.authorizationStatus()
         let permitted = await withCheckedContinuation { continuation in
             AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
@@ -169,10 +179,7 @@ final class ChatSpeechRecorder {
         }
         // Locale.current may be en-SG while the user's effective App language
         // is Chinese. Locale.preferredLanguages also respects per-App overrides.
-        let preferredLanguages = Locale.preferredLanguages + Bundle.main.preferredLocalizations
-        let localeID = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferredLanguages,
-                  supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
-            recognizer = localeID.flatMap { SFSpeechRecognizer(locale: Locale(identifier: $0)) }
+        let recognizer = cloud == nil && authorization == .authorized ? Self.localRecognizer() : nil
         do {
             guard identity == marker, preparing, applicationActive, !applicationBackground,
                   UIApplication.shared.applicationState == .active else { throw CancellationError() }
@@ -187,12 +194,17 @@ final class ChatSpeechRecorder {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("leafhour-voice-" + marker.uuidString + ".caf")
             let file = try AVAudioFile(forWriting: url, settings: format.settings)
             let meter = VoiceInputLevelMeter(), finalizer = VoiceRecognitionFinalizer()
-            let previewRequest = authorization == .authorized && recognizer?.isAvailable == true && recognizer?.supportsOnDeviceRecognition == true ? request : nil
+            let previewRequest = recognizer?.isAvailable == true && recognizer?.supportsOnDeviceRecognition == true ? request : nil
+            let liveAudio = cloud != nil && ownerID != nil ? ChatLiveVoiceAudio(input: format) : nil
             self.engine = engine; self.request = previewRequest; self.file = file; self.url = url
             self.inputMeter = meter; self.finalizer = finalizer
+            self.liveAudio = liveAudio
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
                 previewRequest?.append(buffer)
-                do { try file.write(from: buffer) }
+                do {
+                    try file.write(from: buffer)
+                    liveAudio?.append(buffer)
+                }
                 catch { Task { @MainActor [weak self] in self?.fail(L("录音未能保存，已识别文字留在草稿中，尚未发送。"), marker: marker) } }
                 if let level = meter.sample(rootMeanSquare: Self.rootMeanSquare(buffer), at: ProcessInfo.processInfo.systemUptime) {
                     Task { @MainActor [weak self] in
@@ -206,10 +218,26 @@ final class ChatSpeechRecorder {
                   UIApplication.shared.applicationState == .active else { throw CancellationError() }
             try engine.start()
             started = Date(); startedAt = started; preparing = false; recording = true
-            // Cloud capture never asks for or waits on Speech permission. An
-            // already-authorized Apple recognizer may provide provisional text.
-            if authorization == .authorized, let recognizer, recognizer.isAvailable, recognizer.supportsOnDeviceRecognition {
-                task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
+            if let liveAudio, let cloud, let ownerID {
+                liveTask = Task { [weak self] in
+                    let outcome = await liveAudio.transcribe(cloud: cloud, ownerID: ownerID) { [weak self] text in
+                        guard let self, self.identity == marker, self.recording || self.finishing else { return }
+                        self.liveTranscribing = true
+                        guard let text else { return }
+                        self.transcript = text
+                        self.update?(self.composition.transcribe(text))
+                    }
+                    if let self, self.identity == marker {
+                        self.liveTranscribing = false
+                        if self.recording, outcome.interrupted {
+                            self.error = L("文字识别暂时中断，录音仍在继续。")
+                        }
+                    }
+                    return outcome
+                }
+            }
+            if let previewRequest, let recognizer {
+                task = recognizer.recognitionTask(with: previewRequest) { [weak self] result, failure in
                     Task { @MainActor in
                         guard let self, self.identity == marker else { return }
                         if let result {
@@ -232,30 +260,60 @@ final class ChatSpeechRecorder {
     func finish() async throws -> ChatRecordedVoice {
         guard recording, let url else { throw LibraryError.invalid(L("录音尚未准备好。")) }
         let marker = identity, duration = max(1, Int(Date().timeIntervalSince(started) * 1000))
+        let capturedLiveTask = liveTask, capturedLiveAudio = liveAudio
         recording = false; finishing = true
         stopCapture(); request?.endAudio(); task?.finish()
-        if cloudRecognitionExpected { finalizer?.complete() }
+        liveAudio?.closeInput()
+        if cloudRecognitionExpected { finalizer?.complete(); releaseAudio() }
         do { try await finalizer?.wait() }
         catch {
             if identity == marker { _ = cancel() }
             throw error
         }
+        guard identity == marker else { throw CancellationError() }
+        let liveOutcome = await withTaskCancellationHandler {
+            await capturedLiveTask?.value
+        } onCancel: {
+            capturedLiveAudio?.discard()
+            capturedLiveTask?.cancel()
+        }
         // A cancelled A may resume after B has begun. It cannot touch B's state.
         guard identity == marker else { throw CancellationError() }
         guard !Task.isCancelled else { _ = cancel(); throw CancellationError() }
         finalizer = nil
-        let transcript = composition.finish()
+        let ownerID = recordingOwnerID
+        var transcription = ChatVoiceTranscription(originalDraft: originalDraft, localFinalizationRequired: true)
+        switch liveOutcome {
+        case .completed(let result):
+            if (try? transcription.resolve(result, fallback: originalDraft)) != nil, let text = result.text {
+                transcript = text
+                _ = composition.transcribe(text)
+            } else {
+                transcription.markLiveOutcomeUnconfirmed()
+            }
+        case .unconfirmed: transcription.markLiveOutcomeUnconfirmed()
+        case .deferLegacy: transcription.deferTranscriptionUntilRetry()
+        case nil, .useLegacy: break
+        }
+        if !applicationActive && !transcription.canSend && transcription.permitsTranscriptionRetry {
+            transcription.deferTranscriptionUntilRetry()
+        }
+        let draft = composition.finish()
+        let savedTranscript = transcription.permitsTranscriptionRetry ? draft : originalDraft
         // Cancelling Speech while releasing its resources can itself schedule a
         // final callback. It no longer owns the composer's draft after handoff.
         identity = UUID(); update = nil
         releaseAudio(); finishing = false; self.url = nil; startedAt = nil
-        return ChatRecordedVoice(id: marker, url: url, durationMs: duration, transcript: transcript, transcription: ChatVoiceTranscription(originalDraft: originalDraft, localFinalizationRequired: true))
+        liveTask = nil; liveAudio = nil; liveTranscribing = false; recordingOwnerID = nil
+        return ChatRecordedVoice(id: marker, url: url, durationMs: duration, transcript: savedTranscript, transcription: transcription, ownerID: ownerID)
     }
 
     @discardableResult func cancel() -> String {
         let draft = composition.cancel(); identity = UUID()
         let waiter = foregroundWaiter; foregroundWaiter = nil; waiter?.resume(returning: false)
         finalizer?.cancel(); finalizer = nil
+        liveAudio?.discard(); liveTask?.cancel(); liveTask = nil; liveAudio = nil
+        liveTranscribing = false; recordingOwnerID = nil
         stopCapture(); releaseAudio()
         if let url { try? FileManager.default.removeItem(at: url) }; url = nil
         recording = false; preparing = false; finishing = false; update = nil; error = nil; transcript = ""; startedAt = nil
@@ -292,6 +350,13 @@ final class ChatSpeechRecorder {
         audioLease?.release(); audioLease = nil
     }
 
+    private static func localRecognizer() -> SFSpeechRecognizer? {
+        let preferred = [InterfaceLanguage.current().rawValue] + Bundle.main.preferredLocalizations + Locale.preferredLanguages
+        guard let locale = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferred,
+                  supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier) else { return nil }
+        return SFSpeechRecognizer(locale: Locale(identifier: locale))
+    }
+
     /// Used only after the server explicitly reports that cloud ASR is not
     /// configured. Permission UI can no longer interrupt the original capture.
     static func transcribeRetainedOriginal(_ original: URL) async throws -> String {
@@ -300,13 +365,120 @@ final class ChatSpeechRecorder {
         }
         try Task.checkCancellation()
         guard authorization == .authorized else { throw LibraryError.invalid(L("在线识别未配置，请在系统设置中允许语音识别后重试；原录音已保留。")) }
-        let preferred = Locale.preferredLanguages + Bundle.main.preferredLocalizations
-        guard let locale = VoiceRecognitionSettings.localeIdentifier(preferredLanguages: preferred,
-                  supportedIdentifiers: SFSpeechRecognizer.supportedLocales().map(\.identifier), fallbackIdentifier: Locale.current.identifier),
-              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
+        guard let recognizer = localRecognizer(), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
             throw LibraryError.invalid(L("本机语音识别暂不可用，原录音已保留；可稍后重试云端转录。"))
         }
         return try await ChatAppleFileTranscription().recognize(original, with: recognizer)
+    }
+}
+
+private enum ChatLiveVoiceOutcome: Sendable {
+    case useLegacy, deferLegacy, completed(CloudChatVoiceTranscription), unconfirmed
+    var interrupted: Bool {
+        switch self {
+        case .deferLegacy, .unconfirmed: return true
+        case .useLegacy, .completed: return false
+        }
+    }
+}
+
+/// The audio tap owns no network tasks. Keep at most five seconds of pending
+/// PCM and let one consumer await each acknowledgement in sequence.
+private final class ChatLiveVoiceAudio: @unchecked Sendable {
+    private let lock = NSLock()
+    private let converter: AVAudioConverter
+    private let output: AVAudioPCMBuffer
+    private var pending = Data()
+    private var total = 0
+    private var closed = false
+    private var invalid = false
+
+    init?(input: AVAudioFormat) {
+        guard let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true),
+              let converter = AVAudioConverter(from: input, to: format),
+              let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096) else { return nil }
+        self.converter = converter
+        self.output = output
+    }
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        lock.lock(); defer { lock.unlock() }
+        guard !closed, !invalid else { return }
+        var supplied = false
+        convert { _, status in
+            guard !supplied else { status.pointee = .noDataNow; return nil }
+            supplied = true
+            status.pointee = .haveData
+            return buffer
+        }
+    }
+
+    func closeInput() {
+        lock.lock(); defer { lock.unlock() }
+        guard !closed, !invalid else { return }
+        closed = true
+        convert { _, status in status.pointee = .endOfStream; return nil }
+    }
+
+    func discard() {
+        lock.lock(); defer { lock.unlock() }
+        invalid = true
+        pending.removeAll()
+    }
+
+    private func convert(_ input: @escaping AVAudioConverterInputBlock) {
+        var error: NSError?
+        let status = converter.convert(to: output, error: &error, withInputFrom: input)
+        if status == .error || error != nil { invalid = true; pending.removeAll(); return }
+        guard output.frameLength > 0, let samples = output.int16ChannelData else { return }
+        let byteCount = Int(output.frameLength) * MemoryLayout<Int16>.size
+        guard total <= 3_040_000 - byteCount, pending.count <= 160_000 - byteCount else {
+            invalid = true; pending.removeAll(); return
+        }
+        pending.append(UnsafeRawPointer(samples[0]).assumingMemoryBound(to: UInt8.self), count: byteCount)
+        total += byteCount
+    }
+
+    private func nextChunk() throws -> (audio: Data, final: Bool)? {
+        lock.lock(); defer { lock.unlock() }
+        if invalid { throw CancellationError() }
+        guard closed || pending.count >= 6_400 else { return nil }
+        let count = min(32_000, pending.count)
+        let audio = Data(pending.prefix(count))
+        pending.removeFirst(count)
+        return (audio, closed && pending.isEmpty)
+    }
+
+    @MainActor func transcribe(cloud: CloudLibraryClient, ownerID: String, update: (String?) -> Void) async -> ChatLiveVoiceOutcome {
+        var admitted: LiveChatVoiceSession?
+        var handedOffPCM = false
+        defer { discard() }
+        do {
+            try Task.checkCancellation()
+            guard let session = try await cloud.beginLiveChatVoiceTranscription(ownerID: ownerID) else { return .useLegacy }
+            admitted = session
+            try Task.checkCancellation()
+            update(nil)
+            while true {
+                try Task.checkCancellation()
+                guard let chunk = try nextChunk() else {
+                    try await Task.sleep(for: .milliseconds(40))
+                    continue
+                }
+                if !chunk.audio.isEmpty {
+                    // Once handed to transport, a failed response cannot prove
+                    // that the server or provider did not receive the audio.
+                    handedOffPCM = true
+                }
+                let result = try await cloud.sendLiveChatVoiceChunk(chunk.audio, final: chunk.final, session: session)
+                try Task.checkCancellation()
+                if chunk.final { return .completed(result) }
+                if let text = result.text, !text.isEmpty { update(text) }
+            }
+        } catch {
+            if let admitted { Task { await cloud.cancelLiveChatVoiceTranscription(admitted) } }
+            return handedOffPCM ? .unconfirmed : .deferLegacy
+        }
     }
 }
 

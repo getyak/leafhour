@@ -161,7 +161,7 @@ struct ReaderScreen: View {
             Task { await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID) }
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
-            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, visiblePage: visiblePage, readingNavigationID: readingNavigationID, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
+            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
                 onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
                 autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
                 .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
@@ -240,7 +240,8 @@ struct ReaderScreen: View {
                                 ReaderReadingTransport(canPreviousChapter: session.chapterIndex > 0,
                                     canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
                                     onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
-                                    onTranslatePage: { present(.pageTranslation) }, translationPreparing: reading.loading || reading.running)
+                                    onTranslatePage: { present(.pageTranslation) }, translationPreparing: translationPreparing, translationStatus: translationStatus,
+                                    translationFollowing: reading.isFollowing)
                                 ReaderBottomBar(
                                     paper: paper, mode: .reading,
                                     chapterAccessibilityValue: progressDescription,
@@ -471,7 +472,7 @@ struct ReaderScreen: View {
         .onChange(of: session.contentRevision) { _, _ in speech.contentChanged() }
         .onChange(of: session.state.preferences.translationVariant) { _, _ in speech.stop() }
         .onChange(of: session.translationSettings) { _, _ in
-            reading.stop(); reading.proposed = nil; tools.consent = nil; speech.stop()
+            reading.translationSettingsChanged(session); tools.consent = nil; speech.stop()
         }
         .task(id: readingRefreshKey) { await refreshReadingContent() }
         .onChange(of: session.state.preferences.viewMode) { _, mode in
@@ -648,21 +649,37 @@ struct ReaderScreen: View {
         session.go(to: index, anchor: ReadingAnchor(chapterID: highlight.location.chapterID, passageID: highlight.location.passageID, characterOffset: offset))
         speechNavigationID = session.navigationID
     }
-    @ViewBuilder private var quietReadingControl: some View {
+    private var translationPreparing: Bool {
+        session.state.preferences.viewMode != .source
+            && (reading.running || (reading.isFollowing && (reading.loading || reading.refreshing)))
+    }
+    private var translationStatus: String? {
+        guard session.state.preferences.viewMode != .source else { return nil }
+        if reading.running && reading.totalCount > 0 {
+            return L("正在翻译 · \(reading.completedCount)/\(reading.totalCount)")
+        }
+        if translationPreparing { return L("正在准备译文") }
+        if reading.error != nil { return L("查看翻译问题") }
+        if reading.isFollowing { return L("随读翻译已开启") }
+        return nil
+    }
+    private var quietReadingControl: some View {
         HStack(spacing: 8) {
-        if reading.loading || reading.refreshing || reading.running {
-            Button { present(.pageTranslation) } label: {
-                Image(systemName: "leaf").font(.caption)
-                    .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(.secondary)
-                .accessibilityLabel(L("正在准备译文")).accessibilityHint(L("打开翻译设置"))
-                .accessibilityIdentifier("reader-translation-preparing")
-        }
-        if autoPage.showsStatus && !speech.playing && !speech.paused {
-            ReaderAutoPageStatusControl(controller: autoPage, onContinue: startAutoPaging, onSettings: { present(.autoPage) })
-
-        }
+            if let status = translationStatus, translationPreparing || reading.error != nil {
+                Button { present(.pageTranslation) } label: {
+                    Image(systemName: translationPreparing ? "leaf" : "exclamationmark.circle")
+                        .font(.caption)
+                        .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .accessibilityLabel(status)
+                .accessibilityHint(L("打开翻译设置"))
+                .accessibilityIdentifier(translationPreparing ? "reader-translation-preparing" : "reader-translation-problem")
+            }
+            if autoPage.showsStatus && !speech.playing && !speech.paused {
+                ReaderAutoPageStatusControl(controller: autoPage, onContinue: startAutoPaging, onSettings: { present(.autoPage) })
+            }
         }.padding(.horizontal, 16)
     }
     @ViewBuilder private func navigationHeader(compact: Bool) -> some View {
@@ -1004,7 +1021,7 @@ struct ReaderScreen: View {
     private func startQuickCapture(context: ReaderQuickQuestionContext, entryMode: ReaderQuickCapture.EntryMode) {
         autoPage.pause(.interaction); clockID = UUID()
         let cloud = cloud, library = library, tools = tools
-        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, entryMode: entryMode, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
+        quickCapture.start(contextualStrings: [context.book.title, context.chapterTitle], cloud: cloud, ownerID: context.ownerID, entryMode: entryMode, beforeStart: { recordingResumeRevision = speech.suspendForQuickQuestion() }) { recording, submit in
             resumeAfterQuickCapture()
             await tools.submitQuickVoice(recording, context: context, cloud: cloud, library: library, send: submit)
         }

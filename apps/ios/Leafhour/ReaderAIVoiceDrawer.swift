@@ -45,11 +45,11 @@ struct ReaderAIVoiceDrawer: View {
                         handleDecoration.accessibilityHidden(true)
                     }
                     content(maximumHeight: max(0, height - 52))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .frame(maxWidth: .infinity)
                         .padding(.horizontal, 8).padding(.bottom, 8)
                 }
                 .frame(maxWidth: 680)
-                .frame(height: height)
+                .frame(height: isPresented ? nil : height, alignment: .top)
                 .background(paper, in: RoundedRectangle(cornerRadius: 26))
                 .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
                 .shadow(color: .black.opacity(0.13), radius: 18, y: 5)
@@ -134,11 +134,12 @@ struct ReaderAIVoiceDrawer: View {
                             cancellationArmed: false, paper: paper, releaseToSend: false, finishingClosesOnly: true,
                             finishingRetainsOnly: capture.finishingSendIntent != true,
                             maximumHeight: maximumHeight, inputLevel: capture.inputLevel,
-                            recognitionNotice: capture.recognitionNotice, onCancel: onCancel, onSend: onSend)
+                            liveTranscribing: capture.liveTranscribing, recognitionNotice: capture.recognitionNotice,
+                            embeddedInDrawer: true, onCancel: onCancel, onSend: onSend)
         } else if let error = capture.error {
             VoiceCaptureRecoveryBar(error: error,
                                     transcript: Binding(get: { capture.transcript }, set: { capture.editRecoveredTranscript($0) }),
-                                    paper: paper, maximumHeight: maximumHeight, onDismiss: onCancel)
+                                    paper: paper, maximumHeight: maximumHeight, embeddedInDrawer: true, onDismiss: onCancel)
         } else {
             // The root commits presentation before starting its owned capture.
             // This short handoff must not claim that audio is already recording.

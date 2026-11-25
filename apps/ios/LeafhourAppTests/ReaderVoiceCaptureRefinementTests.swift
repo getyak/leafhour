@@ -42,7 +42,13 @@ import UIKit
         var received: ChatRecordedVoice?
         capture.start { voice, _ in received = voice }
         for _ in 0..<10 { await Task.yield() }
+        XCTAssertFalse(capture.liveTranscribing)
+        recorder.liveTranscribing = true
+        XCTAssertTrue(capture.liveTranscribing)
+        XCTAssertNil(capture.recognitionNotice, "An active provider is a status, separate from recording warnings")
+        recorder.liveTranscribing = false
         recorder.error = "Recognition stopped; the original is still recording"
+        XCTAssertFalse(capture.liveTranscribing)
         XCTAssertEqual(capture.recognitionNotice, "Recognition stopped; the original is still recording")
         XCTAssertEqual(capture.phase, .recording)
         capture.finish()
@@ -146,6 +152,7 @@ private final class CaptureBarLayoutHost<Content: View>: UIHostingController<Con
     var recording = false
     var error: String?
     var inputLevel: Double = 0
+    var liveTranscribing = false
     var contextualStrings: [String] = []
     func start(draft: String, update: @escaping (String) -> Void) async { recording = true }
     func start(draft: String, contextualStrings: [String], update: @escaping (String) -> Void) async {

@@ -213,7 +213,7 @@ final class ReaderReadingContent {
         task = Task { await execute(run, page: pageAtConfirmation, session: session, cloud: cloud, library: library, marker: marker) }
     }
 
-    /// An explicit translated-mode tap enables following; only a newly observed
+    /// An explicit target-language choice enables following; only a newly observed
     /// current viewport may plan work after the display has reflowed.
     func armFollowing(_ session: ReaderSession) {
         stop()
@@ -263,6 +263,13 @@ final class ReaderReadingContent {
             return
         }
         confirm(run, session: session, cloud: cloud, library: library)
+    }
+
+    func translationSettingsChanged(_ session: ReaderSession) {
+        // A language shortcut both switches the target and expressly arms
+        // following. This notification must only revoke old-language work.
+        if isFollowing, followLanguages == session.translationSettings { return }
+        stop()
     }
 
     func stopFollowing() { stop() }
