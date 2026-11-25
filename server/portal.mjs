@@ -182,7 +182,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         input={...input,billing:{quoteId:quote.id,idempotencyKey:input.id}};
       }
       return creditGate.run({user,action:'translation',bookId,input,execute:(request,generationReceipt)=>library.translate(user,bookId,request.passageId,{
-        targetLanguage:request.targetLanguage,expectedContentVersion:request.contentVersion,generationReceipt,
+        targetLanguage:request.targetLanguage,expectedContentVersion:request.contentVersion,generationReceipt,...(request.fillMissing?{fillMissing:true}:{}),
         authorizeGeneration:async()=>{
           if(!await owns())return false;
           await privacy.assert(user,'readingAI');
@@ -949,7 +949,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       // may pin the optional expected content version.
       if(action==='translate'&&req.method==='POST'){
         const controller=new AbortController(),cancel=()=>{if(!res.writableEnded)controller.abort();};res.once('close',cancel);if(res.destroyed)controller.abort();
-        try{send(200,await creditGate.run({user,action:'translation',bookId:id,input:body,signal:controller.signal,execute:(input,generationReceipt)=>library.translate(user,id,input.passageId,{signal:controller.signal,...(input.sourceLanguage!==undefined?{sourceLanguage:input.sourceLanguage}:{}),...(input.targetLanguage!==undefined?{targetLanguage:input.targetLanguage}:{}),...(input.contentVersion!==undefined?{expectedContentVersion:input.contentVersion}:{}),...(generationReceipt?{generationReceipt,authorizeGeneration:async()=>{const op=await billing.operation({ownerId:user.id,operationId:generationReceipt.operationId});return op?.status==='running'&&Date.now()-Date.parse(op.startedAt||op.createdAt)<15*60*1000;}}:{})})}));}
+        try{send(200,await creditGate.run({user,action:'translation',bookId:id,input:body,signal:controller.signal,execute:(input,generationReceipt)=>library.translate(user,id,input.passageId,{signal:controller.signal,...(input.fillMissing!==undefined?{fillMissing:input.fillMissing}:{}),...(input.sourceLanguage!==undefined?{sourceLanguage:input.sourceLanguage}:{}),...(input.targetLanguage!==undefined?{targetLanguage:input.targetLanguage}:{}),...(input.contentVersion!==undefined?{expectedContentVersion:input.contentVersion}:{}),...(generationReceipt?{generationReceipt,authorizeGeneration:async()=>{const op=await billing.operation({ownerId:user.id,operationId:generationReceipt.operationId});return op?.status==='running'&&Date.now()-Date.parse(op.startedAt||op.createdAt)<15*60*1000;}}:{})})}));}
         finally{res.removeListener('close',cancel);}
         return true;
       }

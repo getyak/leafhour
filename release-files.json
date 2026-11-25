@@ -558,6 +558,7 @@
   "app/translation-first-use.css",
   "app/translation-first-use.mjs",
   "app/translation-state.mjs",
+  "app/translation-target.mjs",
   "app/typography.css",
   "app/ui-catalogs/en.mjs",
   "app/ui-catalogs/ja.mjs",

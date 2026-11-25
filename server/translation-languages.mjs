@@ -1,7 +1,8 @@
 import {isTranslationSourceHint} from '../app/source-language.mjs';
+import {isTranslationTarget} from '../app/translation-target.mjs';
 import {fail} from './document-import.mjs';
 export const translationLanguages=Object.freeze({zh:'中文',en:'英文',ja:'日文',ko:'韩文',fr:'法文',de:'德文',es:'西班牙文'});
-export function validateTranslationLanguage(value){if(typeof value!=='string'||!Object.hasOwn(translationLanguages,value))throw fail('翻译语言不正确');return value;}
+export function validateTranslationLanguage(value){if(!isTranslationTarget(value))throw fail('翻译语言不正确');return value;}
 export function validateSourceLanguage(value){
  if(!isTranslationSourceHint(value))throw fail('翻译来源提示不正确');
  return value.toLowerCase();
