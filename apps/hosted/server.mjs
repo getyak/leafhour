@@ -5,6 +5,7 @@ import path from 'node:path';
 import {readFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {createPortal} from '../../server/portal.mjs';
+import {createDoubaoLiveTranscriber} from '../../server/doubao-transcription.mjs';
 import {createHostedStore} from '../../deploy/hosted-store.mjs';
 import {createHostedAuth} from '../../deploy/hosted-auth.mjs';
 import {createUiEntryHandler} from '../../api/ui-entry.js';
@@ -40,6 +41,7 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
  // This is also the persistent document-key prefix, not a filesystem cache
  // directory. Keep the established Vercel namespace across execution hosts.
  const portal=await portalFactory({dataDir:'hosted',publicOrigin:publicOrigin.origin,additionalWebOrigins:additional,allowLocal:false,dataStore:store,authService:auth,hostedMcp:true,schedule,env,compiledWeb:true,webDir:env.LEAFHOUR_WEB_ROOT,
+  liveVoiceTranscriber:!candidateReadOnly&&!authAcceptance?createDoubaoLiveTranscriber({env}):null,
   ...(authAcceptance?{disableBackground:true,catalogDir:null,translator:null,coverGenerator:null,personGenerator:null,paddleProvider:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,readingGuideGenerator:null,voiceTranscriber:null,annotationGenerator:null,notebookGenerator:null}: {})});
  const entry=entryFactory({env,storeFactory:()=>store,authFactory:()=>auth,preferencesFactory:()=>portal.uiPreferences,readTemplate:surface=>readFile(path.join(env.LEAFHOUR_TEMPLATE_ROOT||'build/modules/web/templates',surface==='read'?'read.html':'home.html'),'utf8')});
  const version={module:'hosted',sourceCommit:env.LEAFHOUR_SOURCE_COMMIT,protocol:1};
@@ -63,7 +65,7 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
   }catch(error){const retryAfter=Number.isInteger(error.retryAfter)&&error.retryAfter>0?Math.min(3600,error.retryAfter):null;if(retryAfter)res.setHeader('Retry-After',String(retryAfter));send(error.status||500,{error:error.status?error.message:'服务暂时无法完成操作，请重试',...billingErrorDetails(error),...privacyErrorDetails(error),...(retryAfter?{retryAfter}:{}),...(error.status&&authMessageId(error.messageId)?{messageId:error.messageId}:{}),...(audioFailureCode(error.status,error.code)?{code:error.code}:{})});}
  });
  let shutdown;
- const close=()=>shutdown??=(async()=>{closing=true;const stopped=new Promise(resolve=>server.close(resolve));await Promise.allSettled([portal.chat?.close?.(),portal.audio?.close?.(),portal.ingestionRunner?.close?.(),portal.continuousTranslation?.close()]);await stopped;await Promise.allSettled([...pending]);})();
+ const close=()=>shutdown??=(async()=>{closing=true;portal.liveVoice?.close();const stopped=new Promise(resolve=>server.close(resolve));await Promise.allSettled([portal.chat?.close?.(),portal.audio?.close?.(),portal.ingestionRunner?.close?.(),portal.continuousTranslation?.close()]);await stopped;await Promise.allSettled([...pending]);})();
  try{await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});}
  catch(error){await close();throw error;}
  return {server,portal,close};

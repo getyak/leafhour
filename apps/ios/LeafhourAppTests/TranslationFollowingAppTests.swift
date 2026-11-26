@@ -51,6 +51,26 @@ import LeafhourCore
         XCTAssertFalse(reading.isFollowing)
     }
 
+    func testShortcutArmsItsNewTargetWithoutRevivingAStaleTarget() async throws {
+        let (session, _, _) = try await fixture()
+        let reading = ReaderReadingContent()
+        reading.armFollowing(session)
+
+        session.changeTranslationSettings(.init(sourceLanguage: .vi, targetLanguage: .zh))
+        reading.translationSettingsChanged(session)
+        XCTAssertFalse(reading.isFollowing)
+
+        reading.armFollowing(session)
+        reading.translationSettingsChanged(session)
+        XCTAssertTrue(reading.isFollowing)
+
+        session.changeTranslationSettings(.init(sourceLanguage: .vi, targetLanguage: .en))
+        reading.armFollowing(session)
+        reading.translationSettingsChanged(session)
+        XCTAssertTrue(reading.isFollowing)
+        XCTAssertEqual(session.translationSettings.targetLanguage, .en)
+    }
+
     func testExplicitStartDuringRealRefreshWaitsAndReusesCachedTranslation() async throws {
         let (session, cloud, library) = try await fixture()
         let row = try CloudJSON.decode(Data(#"{"id":"p1","original":"这是供测试使用的第一段中文原文。","translations":{"literal":{"text":"Cached literal.","targetLanguage":"en","status":"draft"},"interpretive":{"text":"Cached interpretation.","targetLanguage":"en","status":"draft"}}}"#.utf8))

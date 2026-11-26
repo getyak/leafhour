@@ -1421,6 +1421,28 @@ extension ReaderToolsTests {
         XCTAssertTrue(recreated.turns.isEmpty)
         XCTAssertEqual(recreated.quickVoiceOutbox.first?.transcription?.status, .failed)
     }
+    func testDoubaoLiveFinalKeepsOriginalAndChineseTextWithoutAnotherRecognition() async throws {
+        let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
+        probe.respond = { _, _ in
+            XCTFail("A verified final live transcript must not call either transcription endpoint again")
+            return (500, [:])
+        }
+        ReaderToolsURLProtocol.install(probe)
+        let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)
+        await tools.restoreConversationDraft(identity: identity, library: fixture.library)
+        let source = fixture.session.directory.appendingPathComponent("live-final-original.caf")
+        let bytes = Data("caff-synthetic-live-final-original".utf8)
+        try bytes.write(to: source)
+        var state = ChatVoiceTranscription(originalDraft: "原来的草稿")
+        let text = try state.resolve(.init(available: true, text: "请读下一页。", provider: "doubao", model: "volc.seedasr.sauc.duration"), fallback: "")
+        let recording = ChatRecordedVoice(id: UUID(), url: source, durationMs: 1000, transcript: text, transcription: state, ownerID: owner)
+        try await tools.attachVoice(recording, cloud: fixture.cloud)
+        XCTAssertTrue(tools.canSubmitVoice)
+        XCTAssertEqual(tools.question, "原来的草稿\n请读下一页。")
+        let receipt = try XCTUnwrap(tools.pendingVoice)
+        let retained = try await fixture.library.chatVoiceURL(receipt, ownerID: owner)
+        XCTAssertEqual(try Data(contentsOf: retained), bytes)
+    }
     func testCloudRecognizedChineseReplacesEnglishPreviewOnlyAfterOriginalUpload() async throws {
         let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
         let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)

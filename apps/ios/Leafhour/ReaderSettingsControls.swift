@@ -32,7 +32,7 @@ struct ReaderBookLanguageChoices: View {
     }
 }
 
-/// Appearance-only everywhere except the explicit page-translation entry.
+/// Chooses how to display the original and its translations.
 struct TranslationDisplayChoices: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
@@ -73,7 +73,7 @@ struct TranslationDisplayChoices: View {
                         Slider(value: preferences.parallelSpacing, in: 8...40, step: 2)
                             .accessibilityLabel(L("对照段间距")).accessibilityIdentifier("reader-parallel-spacing")
                     }
-                } label: { Text("Aa").accessibilityLabel(L("对照排版")) }
+                } label: { Label(L("对照排版"), systemImage: "textformat") }
             }
         }
     }
@@ -117,7 +117,7 @@ struct ReaderTranslationPreparation: View {
             }
             if let error = reading.error { Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled) }
         } header: { Text(L("AI 译文")) } footer: {
-            Text(L("显式开启后，只准备当前页及紧邻的最多两段。关闭、跳章或进入后台会停止，不遍历整本书。"))
+            Text(L("只翻译当前页及紧邻的最多两段。点按「停止随读翻译」或进入后台可结束。"))
         }
     }
 }

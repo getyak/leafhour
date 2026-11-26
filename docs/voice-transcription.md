@@ -1,12 +1,26 @@
 # Voice transcription
 
-Leafhour keeps the original recording and transcribes only an explicitly submitted voice message. The server holds Doubao credentials. Audio is not combined with book text, private notes, chat history, images, or hotwords.
+Leafhour keeps the original recording. The server holds Doubao credentials. Audio is not combined with book text, private notes, chat history, images, or hotwords.
 
 Set `DOUBAO_ASR_API_KEY` for the new Volcengine console, or both `DOUBAO_ASR_APP_ID` and `DOUBAO_ASR_ACCESS_TOKEN` for the legacy console. When both modes are configured the API key takes priority. A Secret Key is not used. Empty or incomplete credentials leave the capability unavailable. The application must have streaming ASR 2.0 enabled in the Volcengine console for `volc.seedasr.sauc.duration`; a valid credential alone does not grant that resource. Service activation and provider charges remain an operator decision. A resource permission failure must not silently select ASR 1.0 or a different model.
 
-The adapter uses Doubao streaming ASR 2.0 resource `volc.seedasr.sauc.duration` at `wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_nostream`. It omits `audio.language` for automatic Chinese/English recognition, disables semantic rewriting (`enable_ddc:false`) and number normalization (`enable_itn:false`), and returns only the final full result. Binary messages use the documented version 1 framing, big-endian lengths, gzip payloads and final-package flag. Error text, recognized words and credentials are not logged.
+Both adapters use Doubao ASR 2.0 resource `volc.seedasr.sauc.duration`. They omit `audio.language` for automatic Chinese and English recognition and disable semantic rewriting (`enable_ddc:false`) and number normalization (`enable_itn:false`). Binary messages use big-endian lengths, gzip payloads and the final-package flag. Error text, recognized words and credentials are not logged.
 
-## Client contract
+## Live iPhone transcription
+
+An active microphone recording sends short PCM chunks before the message is sent only when the account has both the existing transcription grant and the separate live transcription grant. Use `GET /api/account/live-voice-privacy` to read `{revision:"2026-11-25-live-voice-v1",allowed,stateVersion}` and `POST` with the same fields and the fetched version to record the account's choice. Live and legacy settings share the same version, and stale changes return HTTP 409. Existing transcription consent does not enable live transcription. Turning off either grant stops active streams, and turning the legacy grant back on still requires a new live choice.
+
+The relay uses Doubao's [bidirectional realtime endpoint](https://docs.volcengine.com/docs/doubao-voice/bidirectional-streaming-automatic-speech-recognition-websocket?lang=zh), `bigmodel_async`. It returns the latest full recognition result in the spoken language, and later results can revise interim wording.
+
+- `POST /api/library/voice-transcription-live` with an empty JSON object reserves an ID. This step does not start the provider. With legacy consent only, it returns HTTP 412 before accepting audio.
+- `POST /api/library/voice-transcription-live/:id/chunk` accepts `{audio,final}`. Audio is canonical base64 mono 16 kHz signed 16-bit little-endian PCM, up to 32,000 bytes per request and 3,040,000 bytes per recording. Send successive requests in order. The final request may have empty audio. The response contains `{text,final,provider,model}`; interim text may still be empty.
+- `POST /api/library/voice-transcription-live/:id/cancel` with an empty JSON object ends the stream. A completed or already cancelled ID is safe to cancel again.
+
+Every audio request requires the original signed-in session, explicit current owner header, allowed origin and both current grants. The first provider connection sends configuration and waits for a successful initialization response before sending PCM. The server permits one reservation per account and limits concurrent, idle and total stream time. Cancellation, transport loss or service shutdown releases the provider connection. The relay retains only the current recognition result in memory and has no audio or result history. Recording audio that already reached Doubao before cancellation remains subject to the provider's processing terms. Once live audio may have been submitted, retain the original if the result is unknown and avoid replaying it through the legacy path.
+
+## After-stop transcription for earlier clients
+
+The after-stop adapter connects to `bigmodel_nostream` and returns only the final full result after explicit submission. Nonpersistent deployments do not start live sessions.
 
 1. Upload and complete the original through the existing `/api/library/chat-voice/:id` routes. Keep the returned receipt and local original.
 2. Read authenticated `GET /api/library/voice-transcription-capabilities`: `{available:boolean}`. This checks credential configuration, not provider entitlement or live health.

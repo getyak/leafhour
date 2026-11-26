@@ -696,7 +696,7 @@
 "无需登录。链接定位公版原文；二维码默认关闭，可在 Aa 中打开。" = "No sign-in needed. The link opens the public original. QR code is off by default; enable it in Aa.";
 "日历" = "Calendar";
 "旧范围翻译已停止，等待新的当前页。" = "Previous-range translation stopped. Waiting for the current page.";
-"显式开启后，只准备当前页及紧邻的最多两段。关闭、跳章或进入后台会停止，不遍历整本书。" = "When enabled, prepares only the current page and up to two adjacent paragraphs. Stops when disabled, changing chapters or entering the background. It does not process the whole book.";
+"只翻译当前页及紧邻的最多两段。点按「停止随读翻译」或进入后台可结束。" = "Translates the current page and up to two adjacent paragraphs. Tap Stop Following Translation or leave the app to stop.";
 "显示书名、返回与阅读设置" = "Show title, back and reading settings";
 "显示原文" = "Show original";
 "显示方式" = "View";
@@ -1129,7 +1129,7 @@
 "语音原件尚未下载，请联网后重试。" = "Original audio not downloaded. Reconnect and retry.";
 "语音暂不可用，请稍后再试。" = "Voice unavailable. Please retry later.";
 "语音暂时无法播放，可稍后重试。" = "Audio cannot play. Please retry later.";
-"语音正在发送，可以先继续阅读" = "Sending audio. You can keep reading.";
+"正在处理这段语音，可以先继续阅读" = "Processing this recording. You can keep reading.";
 "语音识别尚未完成，原录音已保留。" = "Transcription incomplete. Original audio is kept.";
 "语音识别未完成，原录音已保留，尚未发送。" = "Transcription incomplete. Original audio is kept and not sent.";
 "语音转写会显示在这里" = "Your transcript appears here";
@@ -1470,3 +1470,18 @@
 "拆开赠书信" = "Open gift letter";
 
 "云端朗读额度不足，已改用系统声音。" = "Cloud narration is out of credits. Playing with a system voice.";
+
+"其他语言" = "Other languages";
+
+
+"豆包实时转写" = "Doubao live transcription";
+
+"实时转写未完成，原录音已保留。" = "Live transcription did not finish. The original recording was kept.";
+
+"录音时会将音频分段发送给豆包进行实时转写，取消前发送的片段可能已被处理。终止实时转写后，可保留原录音。" = "Audio is sent to Doubao in short segments for live transcription while you record. Doubao may process segments sent before you cancel. You can keep the original recording after live transcription stops.";
+
+"点选语言即翻译，翻页时继续。每次最多 12 段（含紧邻最多两段），每段最多 1 阅读点。" = "Tap a language to translate as you read. Up to 12 paragraphs per request, including up to two adjacent ones. Up to 1 reading point per paragraph.";
+"查看翻译问题" = "View translation issue";
+
+"先开启并保存「语音转录」，再选择是否在录音过程中实时转写。" = "Turn on Voice transcription and save your choice before enabling live transcription during recording.";
+"随读翻译已开启" = "Page-by-page translation on";

@@ -282,7 +282,7 @@
       },
       {
         "file": "app/en/privacy.html",
-        "sha256": "5046304b3a85d0c0abaae1f8f8d62f058beca6aea16603405bc9664e3cd5b0b7"
+        "sha256": "b60bdf5102f77c453cf718c4cbfba9a46c7acd006003bf2c4cabe4704c33b51d"
       },
       {
         "file": "app/evals.html",
@@ -422,7 +422,7 @@
       },
       {
         "file": "app/ja/privacy.html",
-        "sha256": "11de325fc9ffe72c72b4de8ed202b190189a08e977bc418050b7bfaa09afb859"
+        "sha256": "6c0c9f7fc233f6a015cbece2e1e797bd0b2a8c25c47034aa6c4040298e2d990b"
       },
       {
         "file": "app/library-arrival-state.mjs",
@@ -1170,7 +1170,7 @@
       },
       {
         "file": "app/zh-hans/privacy.html",
-        "sha256": "87b3253c2b0284d6b288d287407721ba414cb6699835ddfe6836e3f32fede890"
+        "sha256": "e27f8a16650c860cf8c1a9fafb3b12a76f7f837545456a03289b48635690c996"
       },
       {
         "file": "app/zh-hant/mcp.html",
@@ -1178,7 +1178,7 @@
       },
       {
         "file": "app/zh-hant/privacy.html",
-        "sha256": "15bb6ffc1baedc3ecf063e39e8a482579df0adf5153bdf519f25f0f08ac60cdd"
+        "sha256": "4961f9f177d54a05d5a1cbf79c669958de29bc8ffea545cbf5f8771565ded670"
       },
       {
         "file": "server/account-deletion.mjs",
@@ -1186,7 +1186,7 @@
       },
       {
         "file": "server/account-privacy.mjs",
-        "sha256": "f75c9c0a70ec4ac6ec3c32f6443aaf0e7c7ff59cad98bf70e375d51be09004fc"
+        "sha256": "09e988bf63cbf7d5c5c7a790869972315d750ea84244c06b7419b0319a7e5985"
       },
       {
         "file": "server/account-profile.mjs",
@@ -1361,6 +1361,10 @@
         "sha256": "ef5e8d865ae3a1cb23b0e1aad628b4f752580af6f7e666af07ad974ef8ac9ea2"
       },
       {
+        "file": "server/chat-voice-live.mjs",
+        "sha256": "01085ce94bfa0ad566db84a190968479dc13112b3e363c000f53cb5d49538843"
+      },
+      {
         "file": "server/chat-voice.mjs",
         "sha256": "f6328f5a13613d3841068ae0f5aa982ed4eb9c091654f45b774918943dd3419b"
       },
@@ -1402,7 +1406,7 @@
       },
       {
         "file": "server/doubao-transcription.mjs",
-        "sha256": "2d304284ff57039fcaac6b479938054b8def052c5c5fea7b392896a8be93f0da"
+        "sha256": "46e0a0a70bc988c3b698b02bc72864fe07ed4e10437f9068aeb872d8e13ec6ec"
       },
       {
         "file": "server/email-auth.mjs",
@@ -1622,7 +1626,7 @@
       },
       {
         "file": "server/portal.mjs",
-        "sha256": "a9a4fd3a9e98503cb0d6db4769bbb97893bdaa9dae8a7b71f68939ecf5cee539"
+        "sha256": "a322e04b991f2d47d79cbc21ccb84856a1d918a390171f583a84596fd2d4063c"
       },
       {
         "file": "server/preference-memory.mjs",
@@ -1765,7 +1769,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "3b82e470334100b8724bb9f757ae308ed4003fb60bd625f673e8781dc459a15f"
+    "inputDigest": "483614d2e75191300a9304ce79827472cb8d0a7b1f02209c30169d49f53465b1"
   },
   "locales": [
     "en",
@@ -20241,7 +20245,12 @@
         },
         {
           "file": "server/doubao-transcription.mjs",
-          "line": 51,
+          "line": 65,
+          "column": 14
+        },
+        {
+          "file": "server/doubao-transcription.mjs",
+          "line": 115,
           "column": 14
         },
         {
@@ -20578,7 +20587,12 @@
         },
         {
           "file": "server/doubao-transcription.mjs",
-          "line": 50,
+          "line": 64,
+          "column": 14
+        },
+        {
+          "file": "server/doubao-transcription.mjs",
+          "line": 114,
           "column": 14
         },
         {
@@ -20598,52 +20612,57 @@
         },
         {
           "file": "server/portal.mjs",
-          "line": 217,
+          "line": 219,
           "column": 16
         },
         {
           "file": "server/portal.mjs",
-          "line": 225,
+          "line": 227,
           "column": 24
         },
         {
           "file": "server/portal.mjs",
-          "line": 657,
+          "line": 443,
+          "column": 18
+        },
+        {
+          "file": "server/portal.mjs",
+          "line": 730,
           "column": 110
         },
         {
           "file": "server/portal.mjs",
-          "line": 658,
+          "line": 731,
           "column": 317
         },
         {
           "file": "server/portal.mjs",
-          "line": 759,
+          "line": 832,
           "column": 114
         },
         {
           "file": "server/portal.mjs",
-          "line": 760,
+          "line": 833,
           "column": 224
         },
         {
           "file": "server/portal.mjs",
-          "line": 832,
+          "line": 905,
           "column": 110
         },
         {
           "file": "server/portal.mjs",
-          "line": 834,
+          "line": 907,
           "column": 290
         },
         {
           "file": "server/portal.mjs",
-          "line": 878,
+          "line": 951,
           "column": 112
         },
         {
           "file": "server/portal.mjs",
-          "line": 880,
+          "line": 953,
           "column": 36
         }
       ],
@@ -34354,7 +34373,7 @@
         },
         {
           "file": "server/portal.mjs",
-          "line": 575,
+          "line": 648,
           "column": 64
         }
       ],
@@ -34535,7 +34554,7 @@
         },
         {
           "file": "server/portal.mjs",
-          "line": 579,
+          "line": 652,
           "column": 116
         }
       ],
@@ -34597,12 +34616,12 @@
         },
         {
           "file": "server/portal.mjs",
-          "line": 580,
+          "line": 653,
           "column": 119
         },
         {
           "file": "server/portal.mjs",
-          "line": 582,
+          "line": 655,
           "column": 124
         }
       ],
@@ -205958,8 +205977,8 @@
       "column": 99,
       "kind": "html-text",
       "property": null,
-      "value": "Updated November 10, 2026",
-      "sha256": "8f47fd270483d9ae9665b0c782f7482847ad642c9524b6f0a691ee51be23c382",
+      "value": "Updated November 25, 2026",
+      "sha256": "acecb4e70d2d52e36767252bd08e581f98eb54597b2935987bd51ea0c07fa016",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -206062,8 +206081,8 @@
       "column": 485,
       "kind": "html-text",
       "property": null,
-      "value": "We keep your account identity, uploaded originals and extracted text, translations, questions, AI replies, notes, reading position and foreground reading time to provide your reading room. Your writing and AI output remain separate. Supabase provides authentication and cloud storage; Vercel hosts the site; Resend delivers account email. Optional Google or Apple sign-in receives the identity details that provider shares, not your email contents or contacts. Local drafts and offline reading records may remain on your device until saved or synced. Signing out does not delete your reading room.",
-      "sha256": "1f7ee5c890d6e9ea69eb9bd4d0c50ad7e15505ef4208cc204434119c086f580a",
+      "value": "We keep your account identity, uploaded originals and extracted text, translations, questions, AI replies, notes, reading position and foreground reading time to provide your reading room. Your writing and AI output remain separate. Supabase provides authentication and storage on the hosted service in Singapore. Resend delivers account email. Sent voice messages include the original recording and available transcription, which are stored with the account conversation. Optional Google or Apple sign-in receives the identity details that provider shares, not your email contents or contacts. Local drafts and offline reading records may remain on your device until saved or synced. Signing out does not delete your reading room.",
+      "sha256": "a7578655678ea7286e8f4b1322acdf2a6fb5d226234308edfa1d7957691a085b",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -206082,10 +206101,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:1090",
+      "id": "candidate:app/en/privacy.html:21:1224",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 1090,
+      "column": 1224,
       "kind": "html-text",
       "property": null,
       "value": "Your choice about AI",
@@ -206108,14 +206127,14 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:1118",
+      "id": "candidate:app/en/privacy.html:21:1252",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 1118,
+      "column": 1252,
       "kind": "html-text",
       "property": null,
-      "value": "AI reading, speech generation and speech recognition require separate permission in Settings → Data. All three begin off until you agree to the current notice. Declining leaves ordinary reading, notes, saved results and export available. You can withdraw each permission there; this stops new work in that category, but cannot recall content already sent. Ordinary conversation sends when you press Send; there is no confirmation for every message. Reading guides and the optional companion also require AI reading permission. Following translation and the companion have their own feature controls.",
-      "sha256": "674bf816c39f6a142753a77bd2be9ff05052bdbbd64a2664d36c0dbe8e51a958",
+      "value": "AI reading, speech generation and speech recognition require separate permission in Settings → Data. Each starts off until you agree to the current notice. On iPhone, Account → Privacy and AI Services also offers a separate opt-in for live transcription while recording. Declining leaves ordinary reading, notes, saved results and export available. You can withdraw each permission there; this stops new work in that category, but cannot recall content already sent. Ordinary conversation sends when you press Send; there is no confirmation for every message. Reading guides and the optional companion also require AI reading permission. Following translation and the companion have their own feature controls.",
+      "sha256": "2947195b2c05270813c6f574c4b3467049cdc73f56bf16e6649991cbcec670b6",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -206134,10 +206153,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:1725",
+      "id": "candidate:app/en/privacy.html:21:1970",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 1725,
+      "column": 1970,
       "kind": "html-text",
       "property": null,
       "value": "What reaches a provider",
@@ -206160,14 +206179,14 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:1756",
+      "id": "candidate:app/en/privacy.html:21:2001",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 1756,
+      "column": 2001,
       "kind": "html-text",
       "property": null,
-      "value": "Reading help sends relevant passages, book information, questions and conversation context to the configured model; DeepSeek is the configured reading provider. Reading tools may consult authorized books and public web sources. Private notes are excluded unless you explicitly submit their contents. PDF text recognition sends selected page images to PaddleOCR when you choose that feature. Automatic covers send book title and author to Doubao Seedream; requested illustrations send your scene prompt to that service. Speech generation sends the text to speak to the configured ElevenLabs, MiniMax, Qwen or Google Gemini service. Recognition sends audio to configured Doubao recognition, or uses on-device Apple recognition on iPhone without sending that audio to Apple. These are supported capabilities, not a claim that every provider is currently enabled. Availability and provider selection depend on configuration. Leafhour does not use your private books, notes or conversations to train models. This is not a guarantee about a provider’s training or retention practices. Provider retention, processing locations and backup expiry have not all been verified; do not submit content you cannot authorize those services to process. We do not claim zero retention or that all processing stays in your country.",
-      "sha256": "29d85a9ed860a5f940436735fc0b68815959b48baf10657cb06f2dac1debb58b",
+      "value": "Reading help sends relevant passages, book information, questions and conversation context to the configured model; DeepSeek is the configured reading provider. Reading tools may consult authorized books and public web sources. Private notes are excluded unless you explicitly submit their contents. PDF text recognition sends selected page images to PaddleOCR when you choose that feature. Automatic covers send book title and author to Doubao Seedream; requested illustrations send your scene prompt to that service. Speech generation sends the text to speak to the configured ElevenLabs, MiniMax, Qwen, Google Gemini or Google Cloud Text-to-Speech service. Recognition sends audio to configured Doubao recognition, or uses on-device Apple recognition on iPhone without sending that audio to Apple. With live transcription enabled, Leafhour relays audio chunks to Doubao as you record, before you press Send. Cancelling stops further streaming and discards the unsent recording from the draft. It cannot recall chunks Doubao has already received. If you use cloud recognition without live transcription, audio is sent after you stop recording. These are supported capabilities, not a claim that every provider is currently enabled. Availability and provider selection depend on configuration. Leafhour does not use your private books, notes or conversations to train models. This is not a guarantee about a provider’s training or retention practices. Provider retention, processing locations and backup expiry have not all been verified; do not submit content you cannot authorize those services to process. We do not claim zero retention or that all processing stays in your country.",
+      "sha256": "db1e19b6121f083363b6d20c671fce9bece1076fadebb1f3543d776d6f16c54d",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -206186,10 +206205,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:3076",
+      "id": "candidate:app/en/privacy.html:21:3695",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 3076,
+      "column": 3695,
       "kind": "html-text",
       "property": null,
       "value": "Privacy, sharing and access",
@@ -206212,10 +206231,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:3111",
+      "id": "candidate:app/en/privacy.html:21:3730",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 3111,
+      "column": 3730,
       "kind": "html-text",
       "property": null,
       "value": "Uploads and reading records are private by default. The operator does not read private content without your specific authorization for support. You may deliberately create a share link; anyone with it can view the included content and copy it. Share pages instruct search engines not to index them, but this cannot prevent copies, caches or a crawler ignoring the instruction. Revoking a link stops future access through that link, not copies already obtained. External Agent/MCP grants separately select books, data types and write permissions; withdrawing AI permission does not replace managing those grants.",
@@ -206238,10 +206257,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:3730",
+      "id": "candidate:app/en/privacy.html:21:4349",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 3730,
+      "column": 4349,
       "kind": "html-text",
       "property": null,
       "value": "Diagnostics and payments",
@@ -206264,10 +206283,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:3762",
+      "id": "candidate:app/en/privacy.html:21:4381",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 3762,
+      "column": 4381,
       "kind": "html-text",
       "property": null,
       "value": "Usage analysis and fault diagnostics are optional, separate and initially off. PostHog and Sentry receive configured event or fault information without book text, notes or conversations; page replay is not recorded. Service faults may be recorded without an account identifier. When payment is available, Creem handles checkout and card details; Leafhour keeps transaction and entitlement records, not full payment-card numbers. Private reading content is not sent to Creem. Current beta availability does not cancel rights or obligations from an earlier actual purchase.",
@@ -206290,10 +206309,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:4341",
+      "id": "candidate:app/en/privacy.html:21:4960",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 4341,
+      "column": 4960,
       "kind": "html-text",
       "property": null,
       "value": "Export and account deletion",
@@ -206316,10 +206335,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:4376",
+      "id": "candidate:app/en/privacy.html:21:4995",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 4376,
+      "column": 4995,
       "kind": "html-text",
       "property": null,
       "value": "While your account remains open, we retain your reading-room data so you can return and export it; inactivity alone does not automatically delete it.",
@@ -206342,10 +206361,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:4532",
+      "id": "candidate:app/en/privacy.html:21:5151",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 4532,
+      "column": 5151,
       "kind": "html-text",
       "property": null,
       "value": "Settings → Data offers backup and export without a subscription. Save drafts and finish syncing first; device-only records need their own export. In those settings, Request account deletion submits an authenticated manual request. The receipt shows the request ID and a target completion date 30 days after the request. A receipt is not confirmation that erasure is complete. New AI work stops while deletion is pending; reading and export remain available. We verify fulfilment and notify you separately when complete. Contact support for a narrower deletion, correction or a request problem. Necessary transaction, security or legally required records may be retained with a stated reason. Hosting logs, provider copies and backups may have separate retention; their exact expiry has not been verified, and the 30-day handling target is not a promise of provider-backup erasure.",
@@ -206368,10 +206387,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:5420",
+      "id": "candidate:app/en/privacy.html:21:6039",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 5420,
+      "column": 6039,
       "kind": "html-text",
       "property": null,
       "value": "If the service changes or closes",
@@ -206394,10 +206413,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:5460",
+      "id": "candidate:app/en/privacy.html:21:6079",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 5460,
+      "column": 6079,
       "kind": "html-text",
       "property": null,
       "value": "For a planned shutdown, we aim to give at least 30 days’ notice and an export opportunity where feasible, and review unused paid entitlements for a proportional refund under the applicable purchase terms and mandatory rights. An emergency may interrupt service sooner; we will explain as soon as possible. We do not sell your personal data or use it for advertising. Material changes to AI processing require a new notice and permission rather than silently expanding an existing grant.",
@@ -206420,10 +206439,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:5991",
+      "id": "candidate:app/en/privacy.html:21:6610",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 5991,
+      "column": 6610,
       "kind": "html-text",
       "property": null,
       "value": "support@leafhour.com",
@@ -206446,10 +206465,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6016",
+      "id": "candidate:app/en/privacy.html:21:6635",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6016,
+      "column": 6635,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -206472,10 +206491,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6051",
+      "id": "candidate:app/en/privacy.html:21:6670",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6051,
+      "column": 6670,
       "kind": "html-text",
       "property": null,
       "value": "Open data settings",
@@ -206494,17 +206513,17 @@
         "surface": "privacy-page content data-settings link",
         "trigger": "reach the end of the privacy notice; open the existing Settings Data panel",
         "rationale": "Open data settings accurately describes navigation to /library?settings=data, which opens the existing Data settings panel containing export, AI permissions and deletion. It does not grant permission or submit deletion. The removed content return action is preserved as retired evidence in docs/verification/2026-11-10-privacy-web/static-literal-retirement.json. Only this action is admitted; the policy body, shared navigation and protected contact/source material remain outside static-literal copy review.",
-        "sourceSha256": "5046304b3a85d0c0abaae1f8f8d62f058beca6aea16603405bc9664e3cd5b0b7",
+        "sourceSha256": "b60bdf5102f77c453cf718c4cbfba9a46c7acd006003bf2c4cabe4704c33b51d",
         "state": "reviewed",
         "classification": "checked-no-A-F-finding",
         "decision": "preserve"
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6102",
+      "id": "candidate:app/en/privacy.html:21:6721",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6102,
+      "column": 6721,
       "kind": "html-text",
       "property": null,
       "value": "Pricing",
@@ -206527,10 +206546,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6114",
+      "id": "candidate:app/en/privacy.html:21:6733",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6114,
+      "column": 6733,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -206553,10 +206572,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6136",
+      "id": "candidate:app/en/privacy.html:21:6755",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6136,
+      "column": 6755,
       "kind": "html-text",
       "property": null,
       "value": "Terms",
@@ -206579,10 +206598,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6146",
+      "id": "candidate:app/en/privacy.html:21:6765",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6146,
+      "column": 6765,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -206605,10 +206624,10 @@
       }
     },
     {
-      "id": "candidate:app/en/privacy.html:21:6170",
+      "id": "candidate:app/en/privacy.html:21:6789",
       "file": "app/en/privacy.html",
       "line": 21,
-      "column": 6170,
+      "column": 6789,
       "kind": "html-text",
       "property": null,
       "value": "Refunds",
@@ -252567,8 +252586,8 @@
       "column": 87,
       "kind": "html-text",
       "property": null,
-      "value": "2026 年 11 月 10 日更新",
-      "sha256": "d9ef44fc24fb094bed0c03be1f9cb1dc05f088fd1a0e3e4f8e7c8477cc567a0d",
+      "value": "2026 年 11 月 25 日更新",
+      "sha256": "5ad6ef0cce1ac4aaf98daa774a7ffc37e907e0b427ab26b75455356b9444fcc7",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -252671,8 +252690,8 @@
       "column": 291,
       "kind": "html-text",
       "property": null,
-      "value": "アカウント情報、アップロード原本と抽出本文、翻訳、質問、AI の回答、ノート、読書位置と画面表示中の読書時間を保存します。あなたの言葉と AI 出力は区別します。Supabase が認証とクラウド保存、Vercel がホスティング、Resend がアカウントメールを担当します。Google・Apple ログインは共有された本人情報を利用し、メール本文や連絡先にはアクセスしません。未保存の下書きやオフライン記録は端末に残る場合があります。ログアウトでは書斎を削除しません。",
-      "sha256": "78b861bf109b2be4426753e2bef971d5c5ea433decc346159ba0e101a0ad098d",
+      "value": "アカウント情報、アップロード原本と抽出本文、翻訳、質問、AI の回答、ノート、読書位置と画面表示中の読書時間を保存します。あなたの言葉と AI 出力は区別します。シンガポールのホストサービスでは認証と保存に Supabase を利用し、アカウントメールは Resend が配信します。送信済みの音声メッセージの元の録音と利用できる文字起こしは、アカウントの会話に保存します。Google・Apple ログインは共有された本人情報を利用し、メール本文や連絡先にはアクセスしません。未保存の下書きやオフライン記録は端末に残る場合があります。ログアウトでは書斎を削除しません。",
+      "sha256": "a397c46c1a7380dd40701411d940475450b2724293debd5ba6fded408c3db998",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -252691,10 +252710,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:536",
+      "id": "candidate:app/ja/privacy.html:21:584",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 536,
+      "column": 584,
       "kind": "html-text",
       "property": null,
       "value": "AI を使うか選ぶ",
@@ -252717,16 +252736,16 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:553",
+      "id": "candidate:app/ja/privacy.html:21:601",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 553,
+      "column": 601,
       "kind": "html-text",
       "property": null,
-      "value": "設定 → データで、AI 読書、音声生成、音声認識に個別に同意します。現在の説明への同意前はすべて無効です。同意しなくても読書、ノート、保存済み結果、エクスポートを利用できます。個別に撤回して新しい処理を止められますが、送信済みの内容は取り戻せません。通常の会話は送信ボタンで確定し、毎回の確認はありません。読書ガイドや任意の伴走機能にも AI 読書の同意が必要です。追従翻訳と伴走機能には別途スイッチがあります。",
-      "sha256": "0712c46b904ebc4c563b0df40e7dc047d8eb5404489abd12fd274c4a863d9752",
-      "protected": false,
-      "protectionReason": null,
+      "value": "設定 → データで、AI 読書、音声生成、音声認識に個別に同意します。現在の説明への同意前はすべて無効です。iPhone では「アカウント → プライバシーと AI サービス」から、録音中のリアルタイム文字起こしにも個別に同意できます。同意しなくても読書、ノート、保存済み結果、エクスポートを利用できます。個別に撤回して新しい処理を止められますが、送信済みの内容は取り戻せません。通常の会話は送信ボタンで確定し、毎回の確認はありません。読書ガイドや任意の伴走機能にも AI 読書の同意が必要です。追従翻訳と伴走機能には別途スイッチがあります。",
+      "sha256": "7faa39cf070b2b8c93730c51ab362cbac5980c29cfe38d0c43e8da36f32f2c19",
+      "protected": true,
+      "protectionReason": "quotation",
       "hints": [
         {
           "kind": "dom-text",
@@ -252743,10 +252762,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:768",
+      "id": "candidate:app/ja/privacy.html:21:880",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 768,
+      "column": 880,
       "kind": "html-text",
       "property": null,
       "value": "外部サービスへの送信",
@@ -252769,14 +252788,14 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:786",
+      "id": "candidate:app/ja/privacy.html:21:898",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 786,
+      "column": 898,
       "kind": "html-text",
       "property": null,
-      "value": "読書支援は関連本文、書誌情報、質問、会話の文脈を設定済みモデルへ送信します。現在の読書プロバイダーは DeepSeek です。許可された本と公開ウェブを参照する場合があります。個人ノートは、自分で内容を送信した場合を除き読みません。PDF 文字認識を選択すると、対象ページの画像を PaddleOCR に送信します。自動表紙では書名と著者を Doubao Seedream に送り、依頼したイラストでは指定した場面のプロンプトを同サービスに送ります。音声生成は文章を設定済みの ElevenLabs・MiniMax・Qwen・Google Gemini へ、音声認識は音声を設定済みの Doubao、または iPhone の端末内 Apple 認識で処理します。端末内認識の音声は Apple に送信しません。対応能力を示したもので、すべてが有効とは限りません。Leafhour は私的な本、ノート、会話をモデル学習に使用しません。ただし提供元の学習・保存方針を保証するものではありません。保存期間、処理場所、バックアップ期限はすべて検証済みではありません。処理を許可できない内容は送信しないでください。保存ゼロや国内処理は約束しません。",
-      "sha256": "c19b5ba67dfaf58a57a20735f12cc86d49653ab5cd8445fcd0a25e0e5338edcd",
+      "value": "読書支援は関連本文、書誌情報、質問、会話の文脈を設定済みモデルへ送信します。現在の読書プロバイダーは DeepSeek です。許可された本と公開ウェブを参照する場合があります。個人ノートは、自分で内容を送信した場合を除き読みません。PDF 文字認識を選択すると、対象ページの画像を PaddleOCR に送信します。自動表紙では書名と著者を Doubao Seedream に送り、依頼したイラストでは指定した場面のプロンプトを同サービスに送ります。音声生成は文章を設定済みの ElevenLabs・MiniMax・Qwen・Google Gemini・Google Cloud Text-to-Speech へ、音声認識は音声を設定済みの Doubao、または iPhone の端末内 Apple 認識で処理します。端末内認識の音声は Apple に送信しません。リアルタイム文字起こしを有効にすると、送信ボタンを押す前の録音中に Leafhour が音声の断片を Doubao に中継します。キャンセルすると以降の転送が止まり、未送信の録音下書きが破棄されます。Doubao が受信済みの断片は取り消せません。リアルタイム文字起こしを無効にしてクラウドで音声認識を使う場合、音声の送信は録音後に行います。対応能力を示したもので、すべてが有効とは限りません。Leafhour は私的な本、ノート、会話をモデル学習に使用しません。ただし提供元の学習・保存方針を保証するものではありません。保存期間、処理場所、バックアップ期限はすべて検証済みではありません。処理を許可できない内容は送信しないでください。保存ゼロや国内処理は約束しません。",
+      "sha256": "c81c7a5ee5cfe6bcc312bc89f694308e9f12c6b702dea72e304c637a5176c6f3",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -252795,10 +252814,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:1313",
+      "id": "candidate:app/ja/privacy.html:21:1624",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 1313,
+      "column": 1624,
       "kind": "html-text",
       "property": null,
       "value": "共有とアクセス",
@@ -252821,10 +252840,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:1328",
+      "id": "candidate:app/ja/privacy.html:21:1639",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 1328,
+      "column": 1639,
       "kind": "html-text",
       "property": null,
       "value": "アップロードと読書記録は初期状態で非公開です。アカウントの利用中は再読とエクスポートのために読書室のデータを保存し、利用がないことだけを理由に自動削除しません。運営者は個別のサポート許可なしに私的な内容を閲覧しません。自分で共有リンクを作ると、リンクを知る人は対象内容を閲覧・コピーできます。共有ページは検索エンジンへ登録しないよう指示しますが、コピーやキャッシュ、指示を無視するクローラーは防げません。リンク失効は取得済みコピーを消しません。外部 Agent/MCP の本・データ種別・書き込み権限は別に管理してください。",
@@ -252847,10 +252866,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:1598",
+      "id": "candidate:app/ja/privacy.html:21:1909",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 1598,
+      "column": 1909,
       "kind": "html-text",
       "property": null,
       "value": "診断と支払い",
@@ -252873,10 +252892,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:1612",
+      "id": "candidate:app/ja/privacy.html:21:1923",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 1612,
+      "column": 1923,
       "kind": "html-text",
       "property": null,
       "value": "利用分析と障害診断は個別に選択でき、初期状態は無効です。PostHog と Sentry に設定されたイベント・障害情報を送り、本の本文、ノート、会話は含めず、ページ再生も記録しません。アカウント識別子なしの障害記録が残る場合があります。決済が利用可能な場合、Creem がカード情報を扱い、Leafhour は取引・利用権の記録を保存します。カード番号全体や私的な読書内容は扱いません。ベータ版の提供範囲は過去の実購入に伴う権利義務を取り消しません。",
@@ -252899,10 +252918,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:1846",
+      "id": "candidate:app/ja/privacy.html:21:2157",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 1846,
+      "column": 2157,
       "kind": "html-text",
       "property": null,
       "value": "エクスポートと削除",
@@ -252925,10 +252944,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:1863",
+      "id": "candidate:app/ja/privacy.html:21:2174",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 1863,
+      "column": 2174,
       "kind": "html-text",
       "property": null,
       "value": "設定 → データから契約なしでバックアップ・エクスポートできます。先に下書きを保存し同期してください。端末のみの記録は別途保存が必要です。アカウント削除の申請では、認証された手動対応依頼を受け付けます。受付番号と申請後 30 日の対応目標日を表示します。受付は削除完了を意味しません。申請中は新しい AI 処理を停止し、読書とエクスポートは利用できます。処理を確認して完了を別途通知します。部分削除や訂正はサポートへご連絡ください。取引、安全確保、法令上必要な記録は理由を示して保持する場合があります。ホストのログ、提供元のコピーやバックアップの期限は未検証で、30 日はそれらの消去期限を約束するものではありません。",
@@ -252951,10 +252970,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2180",
+      "id": "candidate:app/ja/privacy.html:21:2491",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2180,
+      "column": 2491,
       "kind": "html-text",
       "property": null,
       "value": "変更・終了する場合",
@@ -252977,10 +252996,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2197",
+      "id": "candidate:app/ja/privacy.html:21:2508",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2197,
+      "column": 2508,
       "kind": "html-text",
       "property": null,
       "value": "計画的な終了は可能な限り 30 日以上前に通知し、エクスポートの機会を設け、購入条件と法定の権利に従って未使用の有料利用権の比例返金を検討します。緊急時には早く停止する場合があり、速やかに説明します。個人情報を販売したり広告に利用したりしません。AI 処理の実質的変更は改めて説明し同意を求めます。",
@@ -253003,10 +253022,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2391",
+      "id": "candidate:app/ja/privacy.html:21:2702",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2391,
+      "column": 2702,
       "kind": "html-text",
       "property": null,
       "value": "support@leafhour.com",
@@ -253029,10 +253048,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2416",
+      "id": "candidate:app/ja/privacy.html:21:2727",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2416,
+      "column": 2727,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -253055,10 +253074,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2451",
+      "id": "candidate:app/ja/privacy.html:21:2762",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2451,
+      "column": 2762,
       "kind": "html-text",
       "property": null,
       "value": "データ設定を開く",
@@ -253081,10 +253100,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2492",
+      "id": "candidate:app/ja/privacy.html:21:2803",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2492,
+      "column": 2803,
       "kind": "html-text",
       "property": null,
       "value": "料金",
@@ -253107,10 +253126,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2499",
+      "id": "candidate:app/ja/privacy.html:21:2810",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2499,
+      "column": 2810,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -253133,10 +253152,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2521",
+      "id": "candidate:app/ja/privacy.html:21:2832",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2521,
+      "column": 2832,
       "kind": "html-text",
       "property": null,
       "value": "利用規約",
@@ -253159,10 +253178,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2530",
+      "id": "candidate:app/ja/privacy.html:21:2841",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2530,
+      "column": 2841,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -253185,10 +253204,10 @@
       }
     },
     {
-      "id": "candidate:app/ja/privacy.html:21:2554",
+      "id": "candidate:app/ja/privacy.html:21:2865",
       "file": "app/ja/privacy.html",
       "line": 21,
-      "column": 2554,
+      "column": 2865,
       "kind": "html-text",
       "property": null,
       "value": "返金",
@@ -282495,8 +282514,8 @@
       "column": 80,
       "kind": "html-text",
       "property": null,
-      "value": "更新于 2026 年 11 月 10 日",
-      "sha256": "0982eaeaa6e8043ef22b7370bef8cd267e78adb8fb92e0db35eb938f9c5fcef8",
+      "value": "更新于 2026 年 11 月 25 日",
+      "sha256": "b551c19b83f948ff5ded5f3351d7a451dc0682d4a3b4467c5145de68143e8dd4",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -282599,8 +282618,8 @@
       "column": 262,
       "kind": "html-text",
       "property": null,
-      "value": "为提供书房，我们保存账号身份、上传原件和提取的原文、译文、问题、AI 回复、笔记、阅读位置与前台阅读时间。你的原话与 AI 输出分开保存。Supabase 提供认证和云端存储，Vercel 托管网站，Resend 发送账号邮件。可选的 Google 或 Apple 登录仅取得服务商提供的身份资料，不读取邮件正文或联系人。本地草稿和离线阅读记录可能保留在设备上，直到保存或同步。退出登录不会删除书房。",
-      "sha256": "a0ee6f0b4015deb46926248af88ee75094f3654ce0bf39650cefcfd545fe696e",
+      "value": "为提供书房，我们保存账号身份、上传原件和提取的原文、译文、问题、AI 回复、笔记、阅读位置与前台阅读时间。你的原话与 AI 输出分开保存。新加坡的托管服务使用 Supabase 提供认证和存储，Resend 发送账号邮件。已发送的语音消息包含原录音和可用的转写文字，随账号对话保存。可选的 Google 或 Apple 登录仅取得服务商提供的身份资料，不读取邮件正文或联系人。本地草稿和离线阅读记录可能保留在设备上，直到保存或同步。退出登录不会删除书房。",
+      "sha256": "f5f10712e6cc51149bde3428a3a842d25ad0e449f3af3e2cb8e8ce234fe5c129",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -282619,10 +282638,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:470",
+      "id": "candidate:app/zh-hans/privacy.html:21:497",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 470,
+      "column": 497,
       "kind": "html-text",
       "property": null,
       "value": "AI 由你选择",
@@ -282645,16 +282664,16 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:485",
+      "id": "candidate:app/zh-hans/privacy.html:21:512",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 485,
+      "column": 512,
       "kind": "html-text",
       "property": null,
-      "value": "设置 → 数据中，AI 阅读、语音生成和语音识别分别征求同意。在你同意当前说明前，三项均关闭。不同意也能正常阅读、记笔记、查看已保存结果和导出。你可分别关闭权限，停止该类新任务；已发送的内容无法收回。普通对话按下发送即提交，无需每条再次确认。阅读前导和可选陪读也需要 AI 阅读权限，随读翻译和陪读另有各自的开关。",
-      "sha256": "1b811fcfd2bb29cdd0fd5638a0f24f202ff96b32db9e20fce4f94793fcebaec8",
-      "protected": false,
-      "protectionReason": null,
+      "value": "设置 → 数据中，AI 阅读、语音生成和语音识别分别征求同意。在你分别同意当前说明前，这些功能均关闭。iPhone 还可在「账号 → 隐私与 AI 服务」中另行同意录音时实时转写。不同意也能正常阅读、记笔记、查看已保存结果和导出。你可分别关闭权限，停止该类新任务；已发送的内容无法收回。普通对话按下发送即提交，无需每条再次确认。阅读前导和可选陪读也需要 AI 阅读权限，随读翻译和陪读另有各自的开关。",
+      "sha256": "91ea88fa688185991836a85ed59eb1be5f90952497e6110e85ab93bb08192cef",
+      "protected": true,
+      "protectionReason": "quotation",
       "hints": [
         {
           "kind": "dom-text",
@@ -282671,10 +282690,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:650",
+      "id": "candidate:app/zh-hans/privacy.html:21:720",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 650,
+      "column": 720,
       "kind": "html-text",
       "property": null,
       "value": "哪些内容发送给服务商",
@@ -282697,14 +282716,14 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:668",
+      "id": "candidate:app/zh-hans/privacy.html:21:738",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 668,
+      "column": 738,
       "kind": "html-text",
       "property": null,
-      "value": "阅读辅助会把相关原文、书目信息、问题和对话上下文发送给配置的模型；目前配置的阅读服务商为 DeepSeek。阅读工具可按权限查阅书籍和公开网页。私人笔记不在读取范围内，除非你主动提交其中内容。你选择 PDF 文字识别时，选定页图像会发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。语音生成将待朗读文本发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini；语音识别将音频发送给配置的豆包识别，或在 iPhone 使用设备端 Apple 识别，后者不向 Apple 发送音频。这些是支持的能力，不代表所有服务商均已启用；实际可用性取决于配置。Leafhour 不用你的私人书籍、笔记或对话训练模型。这不等于对服务商的训练或保留政策作保证。各服务商的保留期限、处理地点和备份到期时间尚未全部核实；请勿提交你无权授权其处理的内容。我们不承诺零保留，也不承诺所有处理都留在你所在的国家或地区。",
-      "sha256": "e5dfe8c65ebfba8a94a44711b215c5e4e38e4d73f81f6e7fdfb3fd5470853a35",
+      "value": "阅读辅助会把相关原文、书目信息、问题和对话上下文发送给配置的模型；目前配置的阅读服务商为 DeepSeek。阅读工具可按权限查阅书籍和公开网页。私人笔记不在读取范围内，除非你主动提交其中内容。你选择 PDF 文字识别时，选定页图像会发送给 PaddleOCR。自动封面将书名和作者发送给豆包 Seedream；请求插图会将你提供的场景提示发送给该服务。语音生成将待朗读文本发送给配置的 ElevenLabs、MiniMax、Qwen 、Google Gemini 或 Google Cloud Text-to-Speech；语音识别将音频发送给配置的豆包识别，或在 iPhone 使用设备端 Apple 识别，后者不向 Apple 发送音频。开启实时转写后，说话时 Leafhour 会将音频片段转发给豆包，按下发送之前就会传输。取消会停止后续传输并丢弃未发送的录音草稿，已经传给豆包的片段无法收回。未开启实时转写而使用云端识别时，录音会在结束后发送。这些是支持的能力，不代表所有服务商均已启用；实际可用性取决于配置。Leafhour 不用你的私人书籍、笔记或对话训练模型。这不等于对服务商的训练或保留政策作保证。各服务商的保留期限、处理地点和备份到期时间尚未全部核实；请勿提交你无权授权其处理的内容。我们不承诺零保留，也不承诺所有处理都留在你所在的国家或地区。",
+      "sha256": "b1c10be6d39060a62c28b7c851bab16a22891b065a7dd51143137ce3ab1e1974",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -282723,10 +282742,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1123",
+      "id": "candidate:app/zh-hans/privacy.html:21:1327",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1123,
+      "column": 1327,
       "kind": "html-text",
       "property": null,
       "value": "隐私、分享与访问",
@@ -282749,10 +282768,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1139",
+      "id": "candidate:app/zh-hans/privacy.html:21:1343",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1139,
+      "column": 1343,
       "kind": "html-text",
       "property": null,
       "value": "上传内容和阅读记录默认私有。账号保留期间，我们保存书房数据供你继续阅读和导出，不会仅因不活跃自动删除。没有你针对具体支持事项的授权，运营者不会人工阅读私人内容。你可主动创建分享链接；持有链接的人能够查看并复制其中内容。分享页会要求搜索引擎不收录，但无法阻止副本、缓存或忽略指令的爬虫。撤销链接会停止通过该链接的后续访问，不能收回已复制的内容。外部 Agent/MCP 授权另行选择书籍、数据类型和写入权限；撤回 AI 同意不能代替管理这些授权。",
@@ -282775,10 +282794,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1369",
+      "id": "candidate:app/zh-hans/privacy.html:21:1573",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1369,
+      "column": 1573,
       "kind": "html-text",
       "property": null,
       "value": "诊断与支付",
@@ -282801,10 +282820,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1382",
+      "id": "candidate:app/zh-hans/privacy.html:21:1586",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1382,
+      "column": 1586,
       "kind": "html-text",
       "property": null,
       "value": "使用分析和故障诊断可分别选择，默认关闭。PostHog 与 Sentry 接收配置的事件或故障信息，不含书籍正文、笔记或对话，不录制页面回放。服务故障可能产生不带账号标识的记录。开放支付时，由 Creem 处理结账和银行卡资料；Leafhour 保存交易与权益记录，不保存完整卡号，也不向 Creem 发送私人阅读内容。当前测试版的可用范围不会取消此前真实购买产生的权利义务。",
@@ -282827,10 +282846,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1578",
+      "id": "candidate:app/zh-hans/privacy.html:21:1782",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1578,
+      "column": 1782,
       "kind": "html-text",
       "property": null,
       "value": "导出与删除账号",
@@ -282853,10 +282872,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1593",
+      "id": "candidate:app/zh-hans/privacy.html:21:1797",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1593,
+      "column": 1797,
       "kind": "html-text",
       "property": null,
       "value": "设置 → 数据提供无需订阅的备份和导出。请先保存草稿并完成同步；仅在设备上的记录需单独导出。在登录后的数据设置中选择申请删除账号，会提交经账号认证的人工处理申请。回执包含申请编号，以及申请后 30 天的目标完成日期。收到回执不代表已删除。申请待处理时会停止新的 AI 任务，阅读和导出仍可使用。我们核对处理结果后另行通知完成。如需删除部分数据、更正资料或处理申请问题，请联系支持。必要的交易、安全或依法应保留的记录可能继续保留，并说明理由。托管日志、服务商副本和备份有各自的保留安排，确切到期时间尚未核实；30 天是人工处理目标，不是服务商备份清除期限。",
@@ -282879,10 +282898,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1878",
+      "id": "candidate:app/zh-hans/privacy.html:21:2082",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1878,
+      "column": 2082,
       "kind": "html-text",
       "property": null,
       "value": "服务变更或关闭",
@@ -282905,10 +282924,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:1893",
+      "id": "candidate:app/zh-hans/privacy.html:21:2097",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 1893,
+      "column": 2097,
       "kind": "html-text",
       "property": null,
       "value": "计划关闭服务时，在可行的情况下至少提前 30 天通知并提供导出机会，同时按购买条款与法定权利，评估未使用付费权益的比例退款。紧急情况可能导致更早中断，我们会尽快说明。我们不出售个人数据，也不用这些数据投放广告。AI 处理范围发生实质变化时，会更新说明并重新征求同意，不会直接扩大旧授权。",
@@ -282931,10 +282950,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2081",
+      "id": "candidate:app/zh-hans/privacy.html:21:2285",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2081,
+      "column": 2285,
       "kind": "html-text",
       "property": null,
       "value": "support@leafhour.com",
@@ -282957,10 +282976,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2106",
+      "id": "candidate:app/zh-hans/privacy.html:21:2310",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2106,
+      "column": 2310,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -282983,10 +283002,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2141",
+      "id": "candidate:app/zh-hans/privacy.html:21:2345",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2141,
+      "column": 2345,
       "kind": "html-text",
       "property": null,
       "value": "打开数据设置",
@@ -283009,10 +283028,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2185",
+      "id": "candidate:app/zh-hans/privacy.html:21:2389",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2185,
+      "column": 2389,
       "kind": "html-text",
       "property": null,
       "value": "价格",
@@ -283035,10 +283054,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2192",
+      "id": "candidate:app/zh-hans/privacy.html:21:2396",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2192,
+      "column": 2396,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -283061,10 +283080,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2219",
+      "id": "candidate:app/zh-hans/privacy.html:21:2423",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2219,
+      "column": 2423,
       "kind": "html-text",
       "property": null,
       "value": "条款",
@@ -283087,10 +283106,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2226",
+      "id": "candidate:app/zh-hans/privacy.html:21:2430",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2226,
+      "column": 2430,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -283113,10 +283132,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hans/privacy.html:21:2255",
+      "id": "candidate:app/zh-hans/privacy.html:21:2459",
       "file": "app/zh-hans/privacy.html",
       "line": 21,
-      "column": 2255,
+      "column": 2459,
       "kind": "html-text",
       "property": null,
       "value": "退款",
@@ -286759,8 +286778,8 @@
       "column": 80,
       "kind": "html-text",
       "property": null,
-      "value": "更新於 2026 年 11 月 10 日",
-      "sha256": "cdfcb77e91cdb15861836b3790a6461ec40f578118a94138b55238a6f2ce75c7",
+      "value": "更新於 2026 年 11 月 25 日",
+      "sha256": "8c024e394df90f2d5265c2b52cc9e53a4c693e3413e7211a38f945111dfb2588",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -286863,8 +286882,8 @@
       "column": 259,
       "kind": "html-text",
       "property": null,
-      "value": "為提供書房，我們保存帳號身分、上傳原件與擷取原文、譯文、問題、AI 回覆、筆記、閱讀位置和前景閱讀時間。你的原話與 AI 輸出分開保存。Supabase 提供驗證和雲端儲存，Vercel 託管網站，Resend 寄送帳號郵件。Google 或 Apple 登入僅取得服務商分享的身分資料，不讀取郵件內文或聯絡人。本機草稿和離線紀錄可能留在裝置上，直到儲存或同步。登出不會刪除書房。",
-      "sha256": "787413c0b2d5e146f4ef23971577e2dbc6ecbe862a0feec316f512169b452caa",
+      "value": "為提供書房，我們保存帳號身分、上傳原件與擷取原文、譯文、問題、AI 回覆、筆記、閱讀位置和前景閱讀時間。你的原話與 AI 輸出分開保存。新加坡的託管服務使用 Supabase 提供驗證和儲存，Resend 寄送帳號郵件。已傳送的語音訊息包含原始錄音和可用的轉錄文字，隨帳號對話保存。Google 或 Apple 登入僅取得服務商分享的身分資料，不讀取郵件內文或聯絡人。本機草稿和離線紀錄可能留在裝置上，直到儲存或同步。登出不會刪除書房。",
+      "sha256": "5ec7d64adfe04f72d290c973446c28315ad890eb006ef0fc6f12809ab9f93570",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -286883,10 +286902,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:457",
+      "id": "candidate:app/zh-hant/privacy.html:21:485",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 457,
+      "column": 485,
       "kind": "html-text",
       "property": null,
       "value": "自行選擇 AI",
@@ -286909,16 +286928,16 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:472",
+      "id": "candidate:app/zh-hant/privacy.html:21:500",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 472,
+      "column": 500,
       "kind": "html-text",
       "property": null,
-      "value": "設定 → 資料中的 AI 閱讀、語音生成和語音辨識分別徵求同意，同意目前說明前均關閉。不同意仍能閱讀、寫筆記、查看既有結果和匯出。你可分別撤回權限，停止該類新工作；已傳送的內容無法收回。普通對話按下傳送即提交，不逐則確認。閱讀前導與選用的陪讀也需要 AI 閱讀權限，隨讀翻譯和陪讀另有各自的開關。",
-      "sha256": "c5fad2cf7bfcaeb1a7d65d30fee12fc44c93ae0d07f06342bde2fce85e25f43e",
-      "protected": false,
-      "protectionReason": null,
+      "value": "設定 → 資料中的 AI 閱讀、語音生成和語音辨識分別徵求同意，同意目前說明前均關閉。iPhone 還可在「帳號 → 隱私與 AI 服務」中另行同意錄音時即時轉錄。不同意仍能閱讀、寫筆記、查看既有結果和匯出。你可分別撤回權限，停止該類新工作；已傳送的內容無法收回。普通對話按下傳送即提交，不逐則確認。閱讀前導與選用的陪讀也需要 AI 閱讀權限，隨讀翻譯和陪讀另有各自的開關。",
+      "sha256": "646204a507584f5601a33db1b4d88ca27088498490b8ce088e472925e4cef383",
+      "protected": true,
+      "protectionReason": "quotation",
       "hints": [
         {
           "kind": "dom-text",
@@ -286935,10 +286954,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:628",
+      "id": "candidate:app/zh-hant/privacy.html:21:695",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 628,
+      "column": 695,
       "kind": "html-text",
       "property": null,
       "value": "傳送給服務商的內容",
@@ -286961,14 +286980,14 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:645",
+      "id": "candidate:app/zh-hant/privacy.html:21:712",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 645,
+      "column": 712,
       "kind": "html-text",
       "property": null,
-      "value": "閱讀輔助將相關原文、書目、問題與對話上下文傳送給設定的模型；目前閱讀服務商為 DeepSeek。工具可按權限查閱書籍與公開網頁。私人筆記不在讀取範圍，除非你主動提交其中內容。你選擇 PDF 文字辨識時，選定頁面影像會傳送給 PaddleOCR。自動封面將書名和作者傳送給豆包 Seedream；請求插圖會將你提供的場景提示傳送給該服務。語音生成將文字交給設定的 ElevenLabs、MiniMax、Qwen 或 Google Gemini；辨識將音訊交給設定的豆包，或在 iPhone 使用裝置端 Apple 辨識，後者不向 Apple 傳送音訊。這些是支援能力，不代表所有服務商均已啟用。Leafhour 不使用私人書籍、筆記或對話訓練模型，但這不保證服務商的訓練或保留政策。服務商的保留期限、處理地點與備份到期時間尚未全部核實。請勿提交無權授權其處理的內容；我們不承諾零保留或所有處理都留在你的國家或地區。",
-      "sha256": "0ec25d4e7b8997096e242fd37dc065b9630ffecb8f0a0bdb57129c7dc860ada2",
+      "value": "閱讀輔助將相關原文、書目、問題與對話上下文傳送給設定的模型；目前閱讀服務商為 DeepSeek。工具可按權限查閱書籍與公開網頁。私人筆記不在讀取範圍，除非你主動提交其中內容。你選擇 PDF 文字辨識時，選定頁面影像會傳送給 PaddleOCR。自動封面將書名和作者傳送給豆包 Seedream；請求插圖會將你提供的場景提示傳送給該服務。語音生成將文字交給設定的 ElevenLabs、MiniMax、Qwen 、Google Gemini 或 Google Cloud Text-to-Speech；辨識將音訊交給設定的豆包，或在 iPhone 使用裝置端 Apple 辨識，後者不向 Apple 傳送音訊。啟用即時轉錄後，說話時 Leafhour 會將音訊片段轉送給豆包，按下傳送前即會傳輸。取消會停止後續傳輸並捨棄未傳送的錄音草稿，已傳給豆包的片段無法收回。未啟用即時轉錄而使用雲端辨識時，錄音會在結束後傳送。這些是支援能力，不代表所有服務商均已啟用。Leafhour 不使用私人書籍、筆記或對話訓練模型，但這不保證服務商的訓練或保留政策。服務商的保留期限、處理地點與備份到期時間尚未全部核實。請勿提交無權授權其處理的內容；我們不承諾零保留或所有處理都留在你的國家或地區。",
+      "sha256": "c6c54e8af623c8041c703f5604c8b3fcaf1f3b313502314ca0a7056af2b1276e",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -286987,10 +287006,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1059",
+      "id": "candidate:app/zh-hant/privacy.html:21:1258",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1059,
+      "column": 1258,
       "kind": "html-text",
       "property": null,
       "value": "分享與存取",
@@ -287013,10 +287032,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1072",
+      "id": "candidate:app/zh-hant/privacy.html:21:1271",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1072,
+      "column": 1271,
       "kind": "html-text",
       "property": null,
       "value": "上傳內容與閱讀紀錄預設私有。帳號保留期間，我們保存書房資料供你繼續閱讀和匯出，不會僅因不活躍自動刪除。未經你針對具體支援事項授權，營運者不會人工閱讀私人內容。你可主動建立分享連結；持有者能查看並複製其中內容。分享頁要求搜尋引擎不收錄，但無法阻止副本、快取或忽略指令的爬蟲。撤銷連結不能收回已取得的副本。外部 Agent/MCP 另行授權書籍、資料類型和寫入權限；撤回 AI 同意不能代替管理這些授權。",
@@ -287039,10 +287058,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1280",
+      "id": "candidate:app/zh-hant/privacy.html:21:1479",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1280,
+      "column": 1479,
       "kind": "html-text",
       "property": null,
       "value": "診斷與付款",
@@ -287065,10 +287084,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1293",
+      "id": "candidate:app/zh-hant/privacy.html:21:1492",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1293,
+      "column": 1492,
       "kind": "html-text",
       "property": null,
       "value": "使用分析與故障診斷分別選擇，預設關閉。PostHog 與 Sentry 接收設定的事件或故障資料，不含書籍內文、筆記或對話，也不錄製頁面回放。服務故障可能留下不帶帳號標識的紀錄。開放付款時，Creem 處理結帳與卡片資料；Leafhour 保存交易和權益紀錄，不保存完整銀行卡卡號，也不向 Creem 傳送私人閱讀內容。測試版可用範圍不取消先前實際購買產生的權利義務。",
@@ -287091,10 +287110,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1485",
+      "id": "candidate:app/zh-hant/privacy.html:21:1684",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1485,
+      "column": 1684,
       "kind": "html-text",
       "property": null,
       "value": "匯出與刪除",
@@ -287117,10 +287136,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1498",
+      "id": "candidate:app/zh-hant/privacy.html:21:1697",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1498,
+      "column": 1697,
       "kind": "html-text",
       "property": null,
       "value": "設定 → 資料提供無需訂閱的備份與匯出。請先儲存草稿並完成同步；僅存在裝置的紀錄須另外匯出。申請刪除帳號會提交經驗證的人工申請；回執列出編號與申請後 30 天的目標完成日期。回執不代表刪除完成。待處理期間停止新的 AI 工作，仍可閱讀和匯出。核對處理結果後會另行通知。如需部分刪除或更正，請聯絡支援。必要的交易、安全或依法應保留資料可能繼續保留，並說明原因。託管日誌、服務商副本和備份有不同安排，確切到期時間尚未核實；30 天不是服務商備份清除期限。",
@@ -287143,10 +287162,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1731",
+      "id": "candidate:app/zh-hant/privacy.html:21:1930",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1731,
+      "column": 1930,
       "kind": "html-text",
       "property": null,
       "value": "變更或關閉服務",
@@ -287169,10 +287188,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1746",
+      "id": "candidate:app/zh-hant/privacy.html:21:1945",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1746,
+      "column": 1945,
       "kind": "html-text",
       "property": null,
       "value": "計畫關閉時，在可行的情況下至少提前 30 天通知並提供匯出機會，依購買條款與法定權利評估未使用付費權益的比例退款。緊急情況可能較早中斷，我們會盡快說明。我們不出售個人資料，也不用於廣告。AI 處理範圍有實質變更時會更新說明並重新徵求同意。",
@@ -287195,10 +287214,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1910",
+      "id": "candidate:app/zh-hant/privacy.html:21:2109",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1910,
+      "column": 2109,
       "kind": "html-text",
       "property": null,
       "value": "support@leafhour.com",
@@ -287221,10 +287240,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1935",
+      "id": "candidate:app/zh-hant/privacy.html:21:2134",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1935,
+      "column": 2134,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -287247,10 +287266,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:1970",
+      "id": "candidate:app/zh-hant/privacy.html:21:2169",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 1970,
+      "column": 2169,
       "kind": "html-text",
       "property": null,
       "value": "開啟資料設定",
@@ -287273,10 +287292,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:2014",
+      "id": "candidate:app/zh-hant/privacy.html:21:2213",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 2014,
+      "column": 2213,
       "kind": "html-text",
       "property": null,
       "value": "價格",
@@ -287299,10 +287318,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:2021",
+      "id": "candidate:app/zh-hant/privacy.html:21:2220",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 2021,
+      "column": 2220,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -287325,10 +287344,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:2048",
+      "id": "candidate:app/zh-hant/privacy.html:21:2247",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 2048,
+      "column": 2247,
       "kind": "html-text",
       "property": null,
       "value": "條款",
@@ -287351,10 +287370,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:2055",
+      "id": "candidate:app/zh-hant/privacy.html:21:2254",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 2055,
+      "column": 2254,
       "kind": "html-text",
       "property": null,
       "value": "·",
@@ -287377,10 +287396,10 @@
       }
     },
     {
-      "id": "candidate:app/zh-hant/privacy.html:21:2084",
+      "id": "candidate:app/zh-hant/privacy.html:21:2283",
       "file": "app/zh-hant/privacy.html",
       "line": 21,
-      "column": 2084,
+      "column": 2283,
       "kind": "html-text",
       "property": null,
       "value": "退款",
@@ -287817,9 +287836,9 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:6:63",
+      "id": "candidate:server/account-privacy.mjs:7:63",
       "file": "server/account-privacy.mjs",
-      "line": 6,
+      "line": 7,
       "column": 63,
       "kind": "js-cjk-literal",
       "property": null,
@@ -287837,9 +287856,29 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:20:363",
+      "id": "candidate:server/account-privacy.mjs:8:49",
       "file": "server/account-privacy.mjs",
-      "line": 20,
+      "line": 8,
+      "column": 49,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限",
+      "sha256": "9b1e5f62df8092f643b01c9ab9c95793d190422f0be54b794fd7bff183b2dc94",
+      "protected": true,
+      "protectionReason": "quotation",
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/account-privacy.mjs:24:363",
+      "file": "server/account-privacy.mjs",
+      "line": 24,
       "column": 363,
       "kind": "js-cjk-literal",
       "property": null,
@@ -287857,9 +287896,9 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:21:54",
+      "id": "candidate:server/account-privacy.mjs:25:54",
       "file": "server/account-privacy.mjs",
-      "line": 21,
+      "line": 25,
       "column": 54,
       "kind": "js-cjk-literal",
       "property": null,
@@ -287877,9 +287916,9 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:22:111",
+      "id": "candidate:server/account-privacy.mjs:26:111",
       "file": "server/account-privacy.mjs",
-      "line": 22,
+      "line": 26,
       "column": 111,
       "kind": "js-cjk-literal",
       "property": null,
@@ -287897,10 +287936,10 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:23:98",
+      "id": "candidate:server/account-privacy.mjs:28:61",
       "file": "server/account-privacy.mjs",
-      "line": 23,
-      "column": 98,
+      "line": 28,
+      "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "隐私设置已在另一处改变，请刷新后重新选择",
@@ -287917,9 +287956,9 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:28:52",
+      "id": "candidate:server/account-privacy.mjs:37:52",
       "file": "server/account-privacy.mjs",
-      "line": 28,
+      "line": 37,
       "column": 52,
       "kind": "js-cjk-literal",
       "property": null,
@@ -287937,9 +287976,9 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:30:46",
+      "id": "candidate:server/account-privacy.mjs:39:46",
       "file": "server/account-privacy.mjs",
-      "line": 30,
+      "line": 39,
       "column": 46,
       "kind": "js-cjk-literal",
       "property": null,
@@ -287957,14 +287996,114 @@
       }
     },
     {
-      "id": "candidate:server/account-privacy.mjs:31:52",
+      "id": "candidate:server/account-privacy.mjs:51:62",
       "file": "server/account-privacy.mjs",
-      "line": 31,
-      "column": 52,
+      "line": 51,
+      "column": 62,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限",
-      "sha256": "9b1e5f62df8092f643b01c9ab9c95793d190422f0be54b794fd7bff183b2dc94",
+      "value": "请选择是否允许录音中的实时转录",
+      "sha256": "722b11565f1253fe64e15c4f162a163774542591170f7930cb5cbf02e2e51c78",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/account-privacy.mjs:52:62",
+      "file": "server/account-privacy.mjs",
+      "line": 52,
+      "column": 62,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时转录说明已更新，请重新阅读后选择",
+      "sha256": "271357632775d18069a637acd62b31295aca9565c7a1422dd6e860d6d493f92e",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/account-privacy.mjs:53:82",
+      "file": "server/account-privacy.mjs",
+      "line": 53,
+      "column": 82,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "账户正在办理删除，不能开启新的 AI 处理",
+      "sha256": "de8979c5bce5d04579390eade7f4d12fc61e469b91366d5c3ee76958d7c3eafc",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/account-privacy.mjs:55:61",
+      "file": "server/account-privacy.mjs",
+      "line": 55,
+      "column": 61,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "隐私设置已在另一处改变，请刷新后重新选择",
+      "sha256": "9676aa3a167b4ad68561bbbb8235ed00236fca1bff5310e7a705c21fdb0845ae",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/account-privacy.mjs:66:67",
+      "file": "server/account-privacy.mjs",
+      "line": 66,
+      "column": 67,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "账户正在办理删除，可继续导出记录，不能开始新的 AI 处理",
+      "sha256": "7c70ebead99b22f2f8661698f938a2e394c4c9762bcfb24235497953dfdf346a",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/account-privacy.mjs:68:54",
+      "file": "server/account-privacy.mjs",
+      "line": 68,
+      "column": 54,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请先在“账号 → 隐私与 AI 服务”中开启录音中的实时转录",
+      "sha256": "6466cbeba0d8408ca2e112eb19d4bd2a87b46c5b2b12ac14a9ad15c3bd2e5686",
       "protected": true,
       "protectionReason": "quotation",
       "hints": [],
@@ -296037,6 +296176,166 @@
       }
     },
     {
+      "id": "candidate:server/chat-voice-live.mjs:14:25",
+      "file": "server/chat-voice-live.mjs",
+      "line": 14,
+      "column": 25,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "这次实时语音识别已结束，原录音仍保留。",
+      "sha256": "043e5e9440a3779e7f4e5b82e0dc617601d820683c043f52f10f760dbbbb8607",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:15:28",
+      "file": "server/chat-voice-live.mjs",
+      "line": 15,
+      "column": 28,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时语音识别暂不可用。",
+      "sha256": "0429e20d5b954bf960eda04abbc4c18b05fdf7e8b80c2acd2d770090bc64273e",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:19:61",
+      "file": "server/chat-voice-live.mjs",
+      "line": 19,
+      "column": 61,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时语音分段格式不正确。",
+      "sha256": "7820b130138995b21cf8be71f04dc194ed14fd29aac69788a11cedb192f7a443",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:22:14",
+      "file": "server/chat-voice-live.mjs",
+      "line": 22,
+      "column": 14,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时语音分段格式不正确。",
+      "sha256": "7820b130138995b21cf8be71f04dc194ed14fd29aac69788a11cedb192f7a443",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:26:82",
+      "file": "server/chat-voice-live.mjs",
+      "line": 26,
+      "column": 82,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时语音请求格式不正确。",
+      "sha256": "75ba93b70400a29bcab1c671c1f02afbe902b44e718b289fd45b4ddd365faafa",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:63:37",
+      "file": "server/chat-voice-live.mjs",
+      "line": 63,
+      "column": 37,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "这次语音仍在实时识别。",
+      "sha256": "d4c02cd8e815f91861c01c805d2543362daa7e77f45d83d76322531154167497",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:73:26",
+      "file": "server/chat-voice-live.mjs",
+      "line": 73,
+      "column": 26,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请等待上一段实时语音处理完成。",
+      "sha256": "9a8d4ca21818323839b505ccead717e0c146a4d2c8cd981b4c6082536c557d4f",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/chat-voice-live.mjs:75:64",
+      "file": "server/chat-voice-live.mjs",
+      "line": 75,
+      "column": 64,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "这段实时录音已达到时长上限。",
+      "sha256": "08cd2acb22dc8e5927e1bb951920fa2eb74ef63559146e00bd4176520b9769cc",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:server/chat-voice.mjs:12:41",
       "file": "server/chat-voice.mjs",
       "line": 12,
@@ -299217,9 +299516,9 @@
       }
     },
     {
-      "id": "candidate:server/doubao-transcription.mjs:7:39",
+      "id": "candidate:server/doubao-transcription.mjs:8:39",
       "file": "server/doubao-transcription.mjs",
-      "line": 7,
+      "line": 8,
       "column": 39,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312377,9 +312676,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:101:123",
+      "id": "candidate:server/portal.mjs:102:123",
       "file": "server/portal.mjs",
-      "line": 101,
+      "line": 102,
       "column": 123,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312397,9 +312696,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:101:247",
+      "id": "candidate:server/portal.mjs:102:247",
       "file": "server/portal.mjs",
-      "line": 101,
+      "line": 102,
       "column": 247,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312417,9 +312716,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:101:387",
+      "id": "candidate:server/portal.mjs:102:387",
       "file": "server/portal.mjs",
-      "line": 101,
+      "line": 102,
       "column": 387,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312437,9 +312736,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:101:509",
+      "id": "candidate:server/portal.mjs:102:509",
       "file": "server/portal.mjs",
-      "line": 101,
+      "line": 102,
       "column": 509,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312457,9 +312756,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:104:54",
+      "id": "candidate:server/portal.mjs:105:54",
       "file": "server/portal.mjs",
-      "line": 104,
+      "line": 105,
       "column": 54,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312477,9 +312776,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:106:116",
+      "id": "candidate:server/portal.mjs:107:116",
       "file": "server/portal.mjs",
-      "line": 106,
+      "line": 107,
       "column": 116,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312497,9 +312796,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:107:91",
+      "id": "candidate:server/portal.mjs:108:91",
       "file": "server/portal.mjs",
-      "line": 107,
+      "line": 108,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312517,9 +312816,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:142:73",
+      "id": "candidate:server/portal.mjs:143:73",
       "file": "server/portal.mjs",
-      "line": 142,
+      "line": 143,
       "column": 73,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312537,9 +312836,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:142:118",
+      "id": "candidate:server/portal.mjs:143:118",
       "file": "server/portal.mjs",
-      "line": 142,
+      "line": 143,
       "column": 118,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312557,9 +312856,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:155:16",
+      "id": "candidate:server/portal.mjs:156:16",
       "file": "server/portal.mjs",
-      "line": 155,
+      "line": 156,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312577,9 +312876,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:179:56",
+      "id": "candidate:server/portal.mjs:181:56",
       "file": "server/portal.mjs",
-      "line": 179,
+      "line": 181,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312597,9 +312896,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:238:65",
+      "id": "candidate:server/portal.mjs:240:65",
       "file": "server/portal.mjs",
-      "line": 238,
+      "line": 240,
       "column": 65,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312617,9 +312916,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:240:69",
+      "id": "candidate:server/portal.mjs:242:69",
       "file": "server/portal.mjs",
-      "line": 240,
+      "line": 242,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312637,9 +312936,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:241:134",
+      "id": "candidate:server/portal.mjs:243:134",
       "file": "server/portal.mjs",
-      "line": 241,
+      "line": 243,
       "column": 134,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312657,9 +312956,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:244:58",
+      "id": "candidate:server/portal.mjs:246:58",
       "file": "server/portal.mjs",
-      "line": 244,
+      "line": 246,
       "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312677,9 +312976,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:329:58",
+      "id": "candidate:server/portal.mjs:331:58",
       "file": "server/portal.mjs",
-      "line": 329,
+      "line": 331,
       "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312697,9 +312996,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:339:61",
+      "id": "candidate:server/portal.mjs:341:61",
       "file": "server/portal.mjs",
-      "line": 339,
+      "line": 341,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312717,9 +313016,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:352:70",
+      "id": "candidate:server/portal.mjs:354:70",
       "file": "server/portal.mjs",
-      "line": 352,
+      "line": 354,
       "column": 70,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312737,9 +313036,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:353:59",
+      "id": "candidate:server/portal.mjs:355:59",
       "file": "server/portal.mjs",
-      "line": 353,
+      "line": 355,
       "column": 59,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312757,9 +313056,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:356:54",
+      "id": "candidate:server/portal.mjs:358:54",
       "file": "server/portal.mjs",
-      "line": 356,
+      "line": 358,
       "column": 54,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312777,9 +313076,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:357:85",
+      "id": "candidate:server/portal.mjs:359:85",
       "file": "server/portal.mjs",
-      "line": 357,
+      "line": 359,
       "column": 85,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312797,9 +313096,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:358:148",
+      "id": "candidate:server/portal.mjs:360:148",
       "file": "server/portal.mjs",
-      "line": 358,
+      "line": 360,
       "column": 148,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312817,9 +313116,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:358:167",
+      "id": "candidate:server/portal.mjs:360:167",
       "file": "server/portal.mjs",
-      "line": 358,
+      "line": 360,
       "column": 167,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312837,9 +313136,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:365:79",
+      "id": "candidate:server/portal.mjs:367:79",
       "file": "server/portal.mjs",
-      "line": 365,
+      "line": 367,
       "column": 79,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312857,9 +313156,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:366:107",
+      "id": "candidate:server/portal.mjs:368:107",
       "file": "server/portal.mjs",
-      "line": 366,
+      "line": 368,
       "column": 107,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312877,9 +313176,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:371:79",
+      "id": "candidate:server/portal.mjs:373:79",
       "file": "server/portal.mjs",
-      "line": 371,
+      "line": 373,
       "column": 79,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312897,9 +313196,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:375:68",
+      "id": "candidate:server/portal.mjs:377:68",
       "file": "server/portal.mjs",
-      "line": 375,
+      "line": 377,
       "column": 68,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312917,9 +313216,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:395:40",
+      "id": "candidate:server/portal.mjs:397:40",
       "file": "server/portal.mjs",
-      "line": 395,
+      "line": 397,
       "column": 40,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312937,9 +313236,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:396:134",
+      "id": "candidate:server/portal.mjs:398:134",
       "file": "server/portal.mjs",
-      "line": 396,
+      "line": 398,
       "column": 134,
       "kind": "js-cjk-literal",
       "property": null,
@@ -312957,34 +313256,14 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:402:162",
-      "file": "server/portal.mjs",
-      "line": 402,
-      "column": 162,
-      "kind": "js-cjk-literal",
-      "property": null,
-      "value": "账户已切换，请重新进入书房。原账户草稿仍留在原处。",
-      "sha256": "dee0dc9228d34bbef212ededa4478af1f76879c7177c5ec7d2545b00e4d46f09",
-      "protected": false,
-      "protectionReason": null,
-      "hints": [],
-      "review": {
-        "state": "unknown",
-        "classification": "unknown",
-        "surface": "unknown",
-        "trigger": "unknown",
-        "decision": "unknown"
-      }
-    },
-    {
-      "id": "candidate:server/portal.mjs:404:73",
+      "id": "candidate:server/portal.mjs:404:58",
       "file": "server/portal.mjs",
       "line": 404,
-      "column": 73,
+      "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "请先进入自己的书房",
-      "sha256": "044fb479598233ce1c472b6de2d186a3c69b4e191fead797bb75191386d8f159",
+      "value": "不支持这个语音操作",
+      "sha256": "47a6e54555fff61b0600a78482550829c15deb6d3a3223fa7c5ecd38a1cef78a",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -312997,10 +313276,30 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:407:50",
+      "id": "candidate:server/portal.mjs:405:36",
       "file": "server/portal.mjs",
-      "line": 407,
-      "column": 50,
+      "line": 405,
+      "column": 36,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请求来源未授权",
+      "sha256": "3bb7e07247d1d5bee13c31af81ad2ea245c75b4e825d3420bcb34f9621d358cc",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:406:58",
+      "file": "server/portal.mjs",
+      "line": 406,
+      "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "请先进入自己的书房",
@@ -313017,9 +313316,89 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:408:108",
+      "id": "candidate:server/portal.mjs:408:66",
       "file": "server/portal.mjs",
       "line": 408,
+      "column": 66,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "账户已切换，请重新进入书房",
+      "sha256": "eeaac08f66517a351368fda4c0414270399eb48cffcbb4c5d218a617063c6916",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:415:68",
+      "file": "server/portal.mjs",
+      "line": 415,
+      "column": 68,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "账户已切换，请重新进入书房",
+      "sha256": "eeaac08f66517a351368fda4c0414270399eb48cffcbb4c5d218a617063c6916",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:426:41",
+      "file": "server/portal.mjs",
+      "line": 426,
+      "column": 41,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "不支持这个语音操作",
+      "sha256": "47a6e54555fff61b0600a78482550829c15deb6d3a3223fa7c5ecd38a1cef78a",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:427:91",
+      "file": "server/portal.mjs",
+      "line": 427,
+      "column": 91,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请先进入自己的书房",
+      "sha256": "044fb479598233ce1c472b6de2d186a3c69b4e191fead797bb75191386d8f159",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:428:108",
+      "file": "server/portal.mjs",
+      "line": 428,
       "column": 108,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313037,9 +313416,149 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:413:50",
+      "id": "candidate:server/portal.mjs:430:32",
       "file": "server/portal.mjs",
-      "line": 413,
+      "line": 430,
+      "column": 32,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时语音识别暂不可用。",
+      "sha256": "0429e20d5b954bf960eda04abbc4c18b05fdf7e8b80c2acd2d770090bc64273e",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:439:22",
+      "file": "server/portal.mjs",
+      "line": 439,
+      "column": 22,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "账户已切换，请重新进入书房。原录音仍保留。",
+      "sha256": "5c05e88dee22410897ac2303dfff09d67e0405829c6ca9b4a1bf9dbb900b478b",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:453:106",
+      "file": "server/portal.mjs",
+      "line": 453,
+      "column": 106,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "实时语音请求格式不正确。",
+      "sha256": "75ba93b70400a29bcab1c671c1f02afbe902b44e718b289fd45b4ddd365faafa",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:468:162",
+      "file": "server/portal.mjs",
+      "line": 468,
+      "column": 162,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "账户已切换，请重新进入书房。原账户草稿仍留在原处。",
+      "sha256": "dee0dc9228d34bbef212ededa4478af1f76879c7177c5ec7d2545b00e4d46f09",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:470:73",
+      "file": "server/portal.mjs",
+      "line": 470,
+      "column": 73,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请先进入自己的书房",
+      "sha256": "044fb479598233ce1c472b6de2d186a3c69b4e191fead797bb75191386d8f159",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:473:50",
+      "file": "server/portal.mjs",
+      "line": 473,
+      "column": 50,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请先进入自己的书房",
+      "sha256": "044fb479598233ce1c472b6de2d186a3c69b4e191fead797bb75191386d8f159",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:474:108",
+      "file": "server/portal.mjs",
+      "line": 474,
+      "column": 108,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "请重新核对当前书房账户，原录音仍保留",
+      "sha256": "fffa673f7d727c38ae9d77600ab7ae679e54177429338b8fcbd3baaac77a545e",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/portal.mjs:479:50",
+      "file": "server/portal.mjs",
+      "line": 479,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313057,9 +313576,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:414:82",
+      "id": "candidate:server/portal.mjs:480:82",
       "file": "server/portal.mjs",
-      "line": 414,
+      "line": 480,
       "column": 82,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313077,9 +313596,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:418:25",
+      "id": "candidate:server/portal.mjs:488:25",
       "file": "server/portal.mjs",
-      "line": 418,
+      "line": 488,
       "column": 25,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313097,9 +313616,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:422:25",
+      "id": "candidate:server/portal.mjs:495:25",
       "file": "server/portal.mjs",
-      "line": 422,
+      "line": 495,
       "column": 25,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313117,9 +313636,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:431:40",
+      "id": "candidate:server/portal.mjs:504:40",
       "file": "server/portal.mjs",
-      "line": 431,
+      "line": 504,
       "column": 40,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313137,9 +313656,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:433:64",
+      "id": "candidate:server/portal.mjs:506:64",
       "file": "server/portal.mjs",
-      "line": 433,
+      "line": 506,
       "column": 64,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313157,9 +313676,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:438:40",
+      "id": "candidate:server/portal.mjs:511:40",
       "file": "server/portal.mjs",
-      "line": 438,
+      "line": 511,
       "column": 40,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313177,9 +313696,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:453:23",
+      "id": "candidate:server/portal.mjs:526:23",
       "file": "server/portal.mjs",
-      "line": 453,
+      "line": 526,
       "column": 23,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313197,9 +313716,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:458:27",
+      "id": "candidate:server/portal.mjs:531:27",
       "file": "server/portal.mjs",
-      "line": 458,
+      "line": 531,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313217,9 +313736,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:459:108",
+      "id": "candidate:server/portal.mjs:532:108",
       "file": "server/portal.mjs",
-      "line": 459,
+      "line": 532,
       "column": 108,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313237,9 +313756,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:460:59",
+      "id": "candidate:server/portal.mjs:533:59",
       "file": "server/portal.mjs",
-      "line": 460,
+      "line": 533,
       "column": 59,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313257,9 +313776,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:462:30",
+      "id": "candidate:server/portal.mjs:535:30",
       "file": "server/portal.mjs",
-      "line": 462,
+      "line": 535,
       "column": 30,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313277,9 +313796,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:466:52",
+      "id": "candidate:server/portal.mjs:539:52",
       "file": "server/portal.mjs",
-      "line": 466,
+      "line": 539,
       "column": 52,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313297,9 +313816,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:467:82",
+      "id": "candidate:server/portal.mjs:540:82",
       "file": "server/portal.mjs",
-      "line": 467,
+      "line": 540,
       "column": 82,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313317,9 +313836,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:470:18",
+      "id": "candidate:server/portal.mjs:543:18",
       "file": "server/portal.mjs",
-      "line": 470,
+      "line": 543,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313337,9 +313856,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:473:31",
+      "id": "candidate:server/portal.mjs:546:31",
       "file": "server/portal.mjs",
-      "line": 473,
+      "line": 546,
       "column": 31,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313357,9 +313876,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:475:90",
+      "id": "candidate:server/portal.mjs:548:90",
       "file": "server/portal.mjs",
-      "line": 475,
+      "line": 548,
       "column": 90,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313377,9 +313896,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:476:23",
+      "id": "candidate:server/portal.mjs:549:23",
       "file": "server/portal.mjs",
-      "line": 476,
+      "line": 549,
       "column": 23,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313397,9 +313916,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:485:60",
+      "id": "candidate:server/portal.mjs:558:60",
       "file": "server/portal.mjs",
-      "line": 485,
+      "line": 558,
       "column": 60,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313417,9 +313936,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:489:63",
+      "id": "candidate:server/portal.mjs:562:63",
       "file": "server/portal.mjs",
-      "line": 489,
+      "line": 562,
       "column": 63,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313437,9 +313956,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:493:66",
+      "id": "candidate:server/portal.mjs:566:66",
       "file": "server/portal.mjs",
-      "line": 493,
+      "line": 566,
       "column": 66,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313457,9 +313976,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:497:64",
+      "id": "candidate:server/portal.mjs:570:64",
       "file": "server/portal.mjs",
-      "line": 497,
+      "line": 570,
       "column": 64,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313477,9 +313996,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:502:27",
+      "id": "candidate:server/portal.mjs:575:27",
       "file": "server/portal.mjs",
-      "line": 502,
+      "line": 575,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313497,9 +314016,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:504:41",
+      "id": "candidate:server/portal.mjs:577:41",
       "file": "server/portal.mjs",
-      "line": 504,
+      "line": 577,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313517,9 +314036,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:505:61",
+      "id": "candidate:server/portal.mjs:578:61",
       "file": "server/portal.mjs",
-      "line": 505,
+      "line": 578,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313537,9 +314056,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:519:27",
+      "id": "candidate:server/portal.mjs:592:27",
       "file": "server/portal.mjs",
-      "line": 519,
+      "line": 592,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313557,9 +314076,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:521:94",
+      "id": "candidate:server/portal.mjs:594:94",
       "file": "server/portal.mjs",
-      "line": 521,
+      "line": 594,
       "column": 94,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313577,9 +314096,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:524:41",
+      "id": "candidate:server/portal.mjs:597:41",
       "file": "server/portal.mjs",
-      "line": 524,
+      "line": 597,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313597,9 +314116,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:525:61",
+      "id": "candidate:server/portal.mjs:598:61",
       "file": "server/portal.mjs",
-      "line": 525,
+      "line": 598,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313617,9 +314136,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:530:27",
+      "id": "candidate:server/portal.mjs:603:27",
       "file": "server/portal.mjs",
-      "line": 530,
+      "line": 603,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313637,9 +314156,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:532:41",
+      "id": "candidate:server/portal.mjs:605:41",
       "file": "server/portal.mjs",
-      "line": 532,
+      "line": 605,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313657,9 +314176,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:533:61",
+      "id": "candidate:server/portal.mjs:606:61",
       "file": "server/portal.mjs",
-      "line": 533,
+      "line": 606,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313677,9 +314196,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:542:40",
+      "id": "candidate:server/portal.mjs:615:40",
       "file": "server/portal.mjs",
-      "line": 542,
+      "line": 615,
       "column": 40,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313697,9 +314216,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:543:27",
+      "id": "candidate:server/portal.mjs:616:27",
       "file": "server/portal.mjs",
-      "line": 543,
+      "line": 616,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313717,9 +314236,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:544:61",
+      "id": "candidate:server/portal.mjs:617:61",
       "file": "server/portal.mjs",
-      "line": 544,
+      "line": 617,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313737,9 +314256,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:550:40",
+      "id": "candidate:server/portal.mjs:623:40",
       "file": "server/portal.mjs",
-      "line": 550,
+      "line": 623,
       "column": 40,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313757,9 +314276,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:551:27",
+      "id": "candidate:server/portal.mjs:624:27",
       "file": "server/portal.mjs",
-      "line": 551,
+      "line": 624,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313777,9 +314296,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:560:27",
+      "id": "candidate:server/portal.mjs:633:27",
       "file": "server/portal.mjs",
-      "line": 560,
+      "line": 633,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313797,9 +314316,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:561:61",
+      "id": "candidate:server/portal.mjs:634:61",
       "file": "server/portal.mjs",
-      "line": 561,
+      "line": 634,
       "column": 61,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313817,9 +314336,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:565:95",
+      "id": "candidate:server/portal.mjs:638:95",
       "file": "server/portal.mjs",
-      "line": 565,
+      "line": 638,
       "column": 95,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313837,9 +314356,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:568:30",
+      "id": "candidate:server/portal.mjs:641:30",
       "file": "server/portal.mjs",
-      "line": 568,
+      "line": 641,
       "column": 30,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313857,9 +314376,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:571:115",
+      "id": "candidate:server/portal.mjs:644:115",
       "file": "server/portal.mjs",
-      "line": 571,
+      "line": 644,
       "column": 115,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313877,9 +314396,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:575:95",
+      "id": "candidate:server/portal.mjs:648:95",
       "file": "server/portal.mjs",
-      "line": 575,
+      "line": 648,
       "column": 95,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313897,9 +314416,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:579:146",
+      "id": "candidate:server/portal.mjs:652:146",
       "file": "server/portal.mjs",
-      "line": 579,
+      "line": 652,
       "column": 146,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313917,9 +314436,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:580:146",
+      "id": "candidate:server/portal.mjs:653:146",
       "file": "server/portal.mjs",
-      "line": 580,
+      "line": 653,
       "column": 146,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313937,9 +314456,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:582:151",
+      "id": "candidate:server/portal.mjs:655:151",
       "file": "server/portal.mjs",
-      "line": 582,
+      "line": 655,
       "column": 151,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313957,9 +314476,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:586:80",
+      "id": "candidate:server/portal.mjs:659:80",
       "file": "server/portal.mjs",
-      "line": 586,
+      "line": 659,
       "column": 80,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313977,9 +314496,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:593:50",
+      "id": "candidate:server/portal.mjs:666:50",
       "file": "server/portal.mjs",
-      "line": 593,
+      "line": 666,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -313997,9 +314516,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:594:82",
+      "id": "candidate:server/portal.mjs:667:82",
       "file": "server/portal.mjs",
-      "line": 594,
+      "line": 667,
       "column": 82,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314017,9 +314536,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:602:51",
+      "id": "candidate:server/portal.mjs:675:51",
       "file": "server/portal.mjs",
-      "line": 602,
+      "line": 675,
       "column": 51,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314037,9 +314556,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:603:41",
+      "id": "candidate:server/portal.mjs:676:41",
       "file": "server/portal.mjs",
-      "line": 603,
+      "line": 676,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314057,9 +314576,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:604:115",
+      "id": "candidate:server/portal.mjs:677:115",
       "file": "server/portal.mjs",
-      "line": 604,
+      "line": 677,
       "column": 115,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314077,9 +314596,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:621:50",
+      "id": "candidate:server/portal.mjs:694:50",
       "file": "server/portal.mjs",
-      "line": 621,
+      "line": 694,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314097,9 +314616,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:622:82",
+      "id": "candidate:server/portal.mjs:695:82",
       "file": "server/portal.mjs",
-      "line": 622,
+      "line": 695,
       "column": 82,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314117,9 +314636,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:627:45",
+      "id": "candidate:server/portal.mjs:700:45",
       "file": "server/portal.mjs",
-      "line": 627,
+      "line": 700,
       "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314137,9 +314656,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:628:41",
+      "id": "candidate:server/portal.mjs:701:41",
       "file": "server/portal.mjs",
-      "line": 628,
+      "line": 701,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314157,9 +314676,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:664:27",
+      "id": "candidate:server/portal.mjs:737:27",
       "file": "server/portal.mjs",
-      "line": 664,
+      "line": 737,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314177,9 +314696,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:665:149",
+      "id": "candidate:server/portal.mjs:738:149",
       "file": "server/portal.mjs",
-      "line": 665,
+      "line": 738,
       "column": 149,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314197,9 +314716,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:666:35",
+      "id": "candidate:server/portal.mjs:739:35",
       "file": "server/portal.mjs",
-      "line": 666,
+      "line": 739,
       "column": 35,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314217,9 +314736,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:677:446",
+      "id": "candidate:server/portal.mjs:750:446",
       "file": "server/portal.mjs",
-      "line": 677,
+      "line": 750,
       "column": 446,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314237,9 +314756,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:679:45",
+      "id": "candidate:server/portal.mjs:752:45",
       "file": "server/portal.mjs",
-      "line": 679,
+      "line": 752,
       "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314257,9 +314776,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:684:48",
+      "id": "candidate:server/portal.mjs:757:48",
       "file": "server/portal.mjs",
-      "line": 684,
+      "line": 757,
       "column": 48,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314277,9 +314796,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:685:92",
+      "id": "candidate:server/portal.mjs:758:92",
       "file": "server/portal.mjs",
-      "line": 685,
+      "line": 758,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314297,9 +314816,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:689:27",
+      "id": "candidate:server/portal.mjs:762:27",
       "file": "server/portal.mjs",
-      "line": 689,
+      "line": 762,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314317,9 +314836,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:689:222",
+      "id": "candidate:server/portal.mjs:762:222",
       "file": "server/portal.mjs",
-      "line": 689,
+      "line": 762,
       "column": 222,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314337,9 +314856,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:690:92",
+      "id": "candidate:server/portal.mjs:763:92",
       "file": "server/portal.mjs",
-      "line": 690,
+      "line": 763,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314357,9 +314876,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:708:27",
+      "id": "candidate:server/portal.mjs:781:27",
       "file": "server/portal.mjs",
-      "line": 708,
+      "line": 781,
       "column": 27,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314377,9 +314896,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:708:98",
+      "id": "candidate:server/portal.mjs:781:98",
       "file": "server/portal.mjs",
-      "line": 708,
+      "line": 781,
       "column": 98,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314397,9 +314916,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:710:41",
+      "id": "candidate:server/portal.mjs:783:41",
       "file": "server/portal.mjs",
-      "line": 710,
+      "line": 783,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314417,9 +314936,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:723:164",
+      "id": "candidate:server/portal.mjs:796:164",
       "file": "server/portal.mjs",
-      "line": 723,
+      "line": 796,
       "column": 164,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314437,9 +314956,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:729:41",
+      "id": "candidate:server/portal.mjs:802:41",
       "file": "server/portal.mjs",
-      "line": 729,
+      "line": 802,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314457,9 +314976,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:730:50",
+      "id": "candidate:server/portal.mjs:803:50",
       "file": "server/portal.mjs",
-      "line": 730,
+      "line": 803,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314477,9 +314996,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:733:65",
+      "id": "candidate:server/portal.mjs:806:65",
       "file": "server/portal.mjs",
-      "line": 733,
+      "line": 806,
       "column": 65,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314497,9 +315016,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:745:48",
+      "id": "candidate:server/portal.mjs:818:48",
       "file": "server/portal.mjs",
-      "line": 745,
+      "line": 818,
       "column": 48,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314517,9 +315036,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:746:46",
+      "id": "candidate:server/portal.mjs:819:46",
       "file": "server/portal.mjs",
-      "line": 746,
+      "line": 819,
       "column": 46,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314537,9 +315056,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:752:25",
+      "id": "candidate:server/portal.mjs:825:25",
       "file": "server/portal.mjs",
-      "line": 752,
+      "line": 825,
       "column": 25,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314557,9 +315076,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:762:25",
+      "id": "candidate:server/portal.mjs:835:25",
       "file": "server/portal.mjs",
-      "line": 762,
+      "line": 835,
       "column": 25,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314577,9 +315096,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:766:29",
+      "id": "candidate:server/portal.mjs:839:29",
       "file": "server/portal.mjs",
-      "line": 766,
+      "line": 839,
       "column": 29,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314597,9 +315116,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:767:63",
+      "id": "candidate:server/portal.mjs:840:63",
       "file": "server/portal.mjs",
-      "line": 767,
+      "line": 840,
       "column": 63,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314617,9 +315136,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:784:42",
+      "id": "candidate:server/portal.mjs:857:42",
       "file": "server/portal.mjs",
-      "line": 784,
+      "line": 857,
       "column": 42,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314637,9 +315156,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:884:120",
+      "id": "candidate:server/portal.mjs:957:120",
       "file": "server/portal.mjs",
-      "line": 884,
+      "line": 957,
       "column": 120,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314657,9 +315176,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:885:175",
+      "id": "candidate:server/portal.mjs:958:175",
       "file": "server/portal.mjs",
-      "line": 885,
+      "line": 958,
       "column": 175,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314677,9 +315196,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:886:99",
+      "id": "candidate:server/portal.mjs:959:99",
       "file": "server/portal.mjs",
-      "line": 886,
+      "line": 959,
       "column": 99,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314697,9 +315216,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:893:43",
+      "id": "candidate:server/portal.mjs:966:43",
       "file": "server/portal.mjs",
-      "line": 893,
+      "line": 966,
       "column": 43,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314717,9 +315236,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:898:430",
+      "id": "candidate:server/portal.mjs:971:430",
       "file": "server/portal.mjs",
-      "line": 898,
+      "line": 971,
       "column": 430,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314737,9 +315256,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:901:30",
+      "id": "candidate:server/portal.mjs:974:30",
       "file": "server/portal.mjs",
-      "line": 901,
+      "line": 974,
       "column": 30,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314757,9 +315276,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:907:20",
+      "id": "candidate:server/portal.mjs:980:20",
       "file": "server/portal.mjs",
-      "line": 907,
+      "line": 980,
       "column": 20,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314777,9 +315296,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:916:86",
+      "id": "candidate:server/portal.mjs:989:86",
       "file": "server/portal.mjs",
-      "line": 916,
+      "line": 989,
       "column": 86,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314797,9 +315316,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:917:18",
+      "id": "candidate:server/portal.mjs:990:18",
       "file": "server/portal.mjs",
-      "line": 917,
+      "line": 990,
       "column": 18,
       "kind": "js-cjk-literal",
       "property": null,
@@ -314817,9 +315336,9 @@
       }
     },
     {
-      "id": "candidate:server/portal.mjs:919:16",
+      "id": "candidate:server/portal.mjs:992:16",
       "file": "server/portal.mjs",
-      "line": 919,
+      "line": 992,
       "column": 16,
       "kind": "js-cjk-literal",
       "property": null,
@@ -351660,7 +352179,7 @@
     {
       "kind": "concatenation",
       "file": "server/account-privacy.mjs",
-      "line": 12,
+      "line": 16,
       "expression": "'privacy/ai/'+digest(owner(user).id)",
       "fragments": [
         "privacy/ai/"
@@ -351670,7 +352189,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 15,
+      "line": 19,
       "expression": "scope",
       "fragments": [],
       "unresolved": true
@@ -351678,7 +352197,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 15,
+      "line": 19,
       "expression": "scope",
       "fragments": [],
       "unresolved": true
@@ -351686,7 +352205,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 20,
+      "line": 24,
       "expression": "s",
       "fragments": [],
       "unresolved": true
@@ -351694,7 +352213,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 22,
+      "line": 26,
       "expression": "s",
       "fragments": [],
       "unresolved": true
@@ -351702,7 +352221,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 31,
+      "line": 40,
       "expression": "scope",
       "fragments": [],
       "unresolved": true
@@ -351710,7 +352229,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 40,
+      "line": 77,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -351718,7 +352237,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 40,
+      "line": 77,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -351726,7 +352245,7 @@
     {
       "kind": "computed-member",
       "file": "server/account-privacy.mjs",
-      "line": 54,
+      "line": 91,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -355864,6 +356383,22 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "server/chat-voice-live.mjs",
+      "line": 10,
+      "expression": "1",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/chat-voice-live.mjs",
+      "line": 10,
+      "expression": "2",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "server/chat-voice.mjs",
       "line": 34,
@@ -356584,14 +357119,6 @@
     {
       "kind": "computed-member",
       "file": "server/doubao-transcription.mjs",
-      "line": 15,
-      "expression": "0",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/doubao-transcription.mjs",
       "line": 16,
       "expression": "0",
       "fragments": [],
@@ -356600,7 +357127,15 @@
     {
       "kind": "computed-member",
       "file": "server/doubao-transcription.mjs",
-      "line": 16,
+      "line": 17,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/doubao-transcription.mjs",
+      "line": 17,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -356608,7 +357143,7 @@
     {
       "kind": "computed-member",
       "file": "server/doubao-transcription.mjs",
-      "line": 16,
+      "line": 17,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -356616,7 +357151,7 @@
     {
       "kind": "computed-member",
       "file": "server/doubao-transcription.mjs",
-      "line": 16,
+      "line": 17,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -356624,7 +357159,7 @@
     {
       "kind": "computed-member",
       "file": "server/doubao-transcription.mjs",
-      "line": 16,
+      "line": 17,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -362864,7 +363399,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 99,
+      "line": 100,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362872,7 +363407,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 99,
+      "line": 100,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -362880,7 +363415,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 203,
+      "line": 205,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -362888,7 +363423,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 238,
+      "line": 240,
       "expression": "beta[1]",
       "fragments": [],
       "unresolved": true
@@ -362896,15 +363431,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 238,
-      "expression": "1",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 238,
+      "line": 240,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362913,6 +363440,14 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 240,
+      "expression": "1",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 242,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -362920,7 +363455,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 240,
+      "line": 242,
       "expression": "commerce[1]",
       "fragments": [],
       "unresolved": true
@@ -362928,7 +363463,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 240,
+      "line": 242,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -362936,16 +363471,8 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 240,
+      "line": 242,
       "expression": "1",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 251,
-      "expression": "p",
       "fragments": [],
       "unresolved": true
     },
@@ -362953,16 +363480,6 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 253,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 254,
       "expression": "p",
       "fragments": [],
       "unresolved": true
@@ -362981,6 +363498,14 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 256,
+      "expression": "p",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 257,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -362990,17 +363515,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 261,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 262,
+      "line": 258,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363020,6 +363535,16 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
+      "line": 264,
+      "expression": "'/'+file",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
       "line": 265,
       "expression": "'/'+file",
       "fragments": [
@@ -363030,7 +363555,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 271,
+      "line": 267,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363040,7 +363565,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 275,
+      "line": 273,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363060,7 +363585,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 278,
+      "line": 279,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363070,17 +363595,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 282,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 283,
+      "line": 280,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363111,6 +363626,26 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 286,
+      "expression": "'/'+file",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 287,
+      "expression": "'/'+file",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 288,
       "expression": "url",
       "fragments": [],
       "unresolved": true
@@ -363118,7 +363653,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 288,
+      "line": 290,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363128,7 +363663,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 289,
+      "line": 291,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363138,7 +363673,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 293,
+      "line": 295,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363148,17 +363683,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 297,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 300,
+      "line": 299,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363169,16 +363694,6 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 302,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 303,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363209,6 +363724,26 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 306,
+      "expression": "'/'+file",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 307,
+      "expression": "'/'+file",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 308,
       "expression": "p",
       "fragments": [],
       "unresolved": true
@@ -363216,28 +363751,8 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 310,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
-      "line": 311,
-      "expression": "'/'+file",
-      "fragments": [
-        "/"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/portal.mjs",
       "line": 312,
-      "expression": "'/'+asset",
+      "expression": "'/'+file",
       "fragments": [
         "/"
       ],
@@ -363247,6 +363762,26 @@
       "kind": "computed-member",
       "file": "server/portal.mjs",
       "line": 313,
+      "expression": "'/'+file",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 314,
+      "expression": "'/'+asset",
+      "fragments": [
+        "/"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/portal.mjs",
+      "line": 315,
       "expression": "asset.url",
       "fragments": [],
       "unresolved": true
@@ -363254,7 +363789,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 319,
+      "line": 321,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363264,7 +363799,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 322,
+      "line": 324,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363274,7 +363809,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 325,
+      "line": 327,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363284,7 +363819,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 326,
+      "line": 328,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363294,7 +363829,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 333,
+      "line": 335,
       "expression": "type+'; charset=utf-8'",
       "fragments": [
         "; charset=utf-8"
@@ -363304,7 +363839,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 335,
+      "line": 337,
       "expression": "'/'+file",
       "fragments": [
         "/"
@@ -363314,7 +363849,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 336,
+      "line": 338,
       "expression": "p",
       "fragments": [],
       "unresolved": true
@@ -363322,7 +363857,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 352,
+      "line": 354,
       "expression": "p",
       "fragments": [],
       "unresolved": true
@@ -363330,7 +363865,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 352,
+      "line": 354,
       "expression": "p",
       "fragments": [],
       "unresolved": true
@@ -363338,7 +363873,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 355,
+      "line": 357,
       "expression": "'http://'+req.headers.host",
       "fragments": [
         "http://"
@@ -363348,7 +363883,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 358,
+      "line": 360,
       "expression": "'请在 '+publicOrigin+' 使用 Google 或 Apple 登录。当前页面仍可使用邮箱或密码登录。'",
       "fragments": [
         "请在 ",
@@ -363359,7 +363894,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 358,
+      "line": 360,
       "expression": "'请在 '+publicOrigin",
       "fragments": [
         "请在 "
@@ -363369,7 +363904,7 @@
     {
       "kind": "template",
       "file": "server/portal.mjs",
-      "line": 360,
+      "line": 362,
       "expression": "`marginalia_auth_flow=${value}; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=${value?600:0}`",
       "fragments": [
         "marginalia_auth_flow=",
@@ -363380,7 +363915,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 368,
+      "line": 370,
       "expression": "'native.'+flow.transactionId",
       "fragments": [
         "native."
@@ -363390,7 +363925,7 @@
     {
       "kind": "template",
       "file": "server/portal.mjs",
-      "line": 392,
+      "line": 394,
       "expression": "`marginalia_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${publicOrigin?.startsWith('https:')?'; Secure':''}`",
       "fragments": [
         "marginalia_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
@@ -363400,7 +363935,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 397,
+      "line": 399,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363408,7 +363943,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 397,
+      "line": 399,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -363416,7 +363951,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 432,
+      "line": 505,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363424,7 +363959,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 547,
+      "line": 620,
       "expression": "'attachment; filename=\"'+(p.includes('/settings/')?'leafhour-settings':'leafhour-account-data')+'.json\"'",
       "fragments": [
         "attachment; filename=\"",
@@ -363435,7 +363970,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 547,
+      "line": 620,
       "expression": "'attachment; filename=\"'+(p.includes('/settings/')?'leafhour-settings':'leafhour-account-data')",
       "fragments": [
         "attachment; filename=\""
@@ -363445,7 +363980,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 557,
+      "line": 630,
       "expression": "publicOrigin+'/api/mcp'",
       "fragments": [
         "/api/mcp"
@@ -363455,7 +363990,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 597,
+      "line": 670,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363463,7 +363998,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 599,
+      "line": 672,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363471,7 +364006,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 599,
+      "line": 672,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -363479,7 +364014,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 601,
+      "line": 674,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363487,7 +364022,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 601,
+      "line": 674,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363495,7 +364030,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 608,
+      "line": 681,
       "expression": "JSON.stringify(value)+'\\n'",
       "fragments": [
         "\n"
@@ -363505,7 +364040,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 626,
+      "line": 699,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363513,7 +364048,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 626,
+      "line": 699,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363521,7 +364056,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 633,
+      "line": 706,
       "expression": "JSON.stringify(value)+'\\n'",
       "fragments": [
         "\n"
@@ -363531,7 +364066,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 637,
+      "line": 710,
       "expression": "'library-chat-failed:'+result.id",
       "fragments": [
         "library-chat-failed:"
@@ -363541,7 +364076,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 668,
+      "line": 741,
       "expression": "'http://'+loopback+':'",
       "fragments": [
         "http://",
@@ -363552,7 +364087,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 668,
+      "line": 741,
       "expression": "'http://'+loopback",
       "fragments": [
         "http://"
@@ -363562,7 +364097,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 672,
+      "line": 745,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -363570,7 +364105,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 672,
+      "line": 745,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363578,7 +364113,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 672,
+      "line": 745,
       "expression": "partUpload[2]",
       "fragments": [],
       "unresolved": true
@@ -363586,7 +364121,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 672,
+      "line": 745,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -363594,7 +364129,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 672,
+      "line": 745,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363602,7 +364137,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 672,
+      "line": 745,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -363610,7 +364145,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 675,
+      "line": 748,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363618,7 +364153,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 677,
+      "line": 750,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -363626,7 +364161,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 696,
+      "line": 769,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -363634,7 +364169,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 705,
+      "line": 778,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363642,7 +364177,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 747,
+      "line": 820,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363650,7 +364185,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 751,
+      "line": 824,
       "expression": "operation",
       "fragments": [],
       "unresolved": true
@@ -363658,7 +364193,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 812,
+      "line": 885,
       "expression": "JSON.stringify(value)+'\\n'",
       "fragments": [
         "\n"
@@ -363668,7 +364203,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 816,
+      "line": 889,
       "expression": "'chat-failed:'+result.id",
       "fragments": [
         "chat-failed:"
@@ -363678,7 +364213,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 825,
+      "line": 898,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363686,7 +364221,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 825,
+      "line": 898,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363694,7 +364229,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 837,
+      "line": 910,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363702,7 +364237,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 837,
+      "line": 910,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363710,7 +364245,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 838,
+      "line": 911,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363718,7 +364253,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 854,
+      "line": 927,
       "expression": "'W/\"'+createHash('sha256').update(JSON.stringify(manifest,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(",
       "fragments": [
         "W/\"",
@@ -363729,7 +364264,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 854,
+      "line": 927,
       "expression": "'W/\"'+createHash('sha256').update(JSON.stringify(manifest,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(",
       "fragments": [
         "W/\""
@@ -363739,7 +364274,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 860,
+      "line": 933,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363747,7 +364282,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 862,
+      "line": 935,
       "expression": "'bytes '+part.offset+'-'+(part.offset+part.bytes.length-1)+'/'",
       "fragments": [
         "bytes ",
@@ -363759,7 +364294,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 862,
+      "line": 935,
       "expression": "'bytes '+part.offset+'-'",
       "fragments": [
         "bytes ",
@@ -363770,7 +364305,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 862,
+      "line": 935,
       "expression": "'bytes '+part.offset",
       "fragments": [
         "bytes "
@@ -363780,7 +364315,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 865,
+      "line": 938,
       "expression": "file.url+'&download=original.'",
       "fragments": [
         "&download=original."
@@ -363790,7 +364325,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 865,
+      "line": 938,
       "expression": "'attachment; filename=\"original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin')+'\"'",
       "fragments": [
         "attachment; filename=\"original.",
@@ -363801,7 +364336,7 @@
     {
       "kind": "concatenation",
       "file": "server/portal.mjs",
-      "line": 865,
+      "line": 938,
       "expression": "'attachment; filename=\"original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin')",
       "fragments": [
         "attachment; filename=\"original."
@@ -363811,7 +364346,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 868,
+      "line": 941,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -363819,7 +364354,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 868,
+      "line": 941,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363827,7 +364362,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 870,
+      "line": 943,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363835,7 +364370,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 889,
+      "line": 962,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -363843,7 +364378,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 898,
+      "line": 971,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -363851,7 +364386,7 @@
     {
       "kind": "computed-member",
       "file": "server/portal.mjs",
-      "line": 899,
+      "line": 972,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -363859,7 +364394,7 @@
     {
       "kind": "template",
       "file": "server/portal.mjs",
-      "line": 904,
+      "line": 977,
       "expression": "`reader://books/${bookId}/audio/clips/${c.id}`",
       "fragments": [
         "reader://books/",
@@ -367788,12 +368323,12 @@
     "duplicateKeys": 0,
     "reviewedItems": 11,
     "unreviewedItems": 2594,
-    "candidates": 8029,
-    "candidatesUnreviewed": 8028,
-    "candidatesProtected": 151,
+    "candidates": 8054,
+    "candidatesUnreviewed": 8053,
+    "candidatesProtected": 155,
     "itemsProtected": 11,
-    "dynamicConsumers": 4852,
-    "consumerReferences": 2244,
+    "dynamicConsumers": 4854,
+    "consumerReferences": 2247,
     "keysWithoutStaticConsumers": 1416,
     "reviewedLocaleValues": 99,
     "unreviewedLocaleValues": 10321,

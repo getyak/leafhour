@@ -32,8 +32,6 @@ struct ReaderPanelView: View {
     let cloud: CloudLibraryClient?
     var library: OfflineLibrary? = nil
     var reading: ReaderReadingContent? = nil
-    var visiblePage: ReaderVisiblePage? = nil
-    var readingNavigationID: UUID? = nil
     var readingGuide: ReadingGuideController? = nil
     var activeBookmarkID: UUID? = nil
     var currentBookmarkCapture: ReaderBookmarkCapture? = nil
@@ -73,7 +71,7 @@ struct ReaderPanelView: View {
                 case .translation: ReaderTranslationPanel(session: session, tools: tools, cloud: cloud)
                 case .passageTranslation(let quote): ReaderTranslationPanel(session: session, tools: tools, cloud: cloud, quote: quote)
                 case .pageTranslation:
-                    if let reading { ReaderPageTranslationPanel(session: session, reading: reading, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID) }
+                    if let reading { ReaderPageTranslationPanel(session: session, reading: reading, cloud: cloud, library: library) }
                 case .bookmarks:
                     ReaderBookmarkPanel(session: session, initialBookmarkID: activeBookmarkID, currentCapture: currentBookmarkCapture, onJump: { onUserNavigate(); dismiss() })
                 case .readingGuide:

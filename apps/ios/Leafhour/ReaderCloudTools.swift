@@ -189,6 +189,7 @@ final class ReaderCloudTools {
     private(set) var pendingVoiceTranscription: ChatVoiceTranscription? { didSet { queueDraftSave() } }
     private var composerHasDraft: Bool { !question.isEmpty || pendingVoice != nil || pendingMessageReference != nil }
     var canSubmitVoice: Bool { pendingVoice == nil || pendingVoiceTranscription?.canSend != false }
+    var canRetryVoiceTranscription: Bool { pendingVoiceTranscription?.permitsTranscriptionRetry != false }
     var scope = "book"
     var scopeRevision = 0
     var conversationAvailable = false
@@ -618,7 +619,7 @@ final class ReaderCloudTools {
                 }
                 if pending.context.book.sourceVersion == session.book.sourceVersion,
                    pending.context.book.cloud?.contentVersion == session.book.cloud?.contentVersion { pending.context.book = session.book }
-                pending.recording = ChatRecordedVoice(id: row.id, url: row.source, durationMs: pending.recording.durationMs, transcript: pending.recording.transcript, transcription: pending.recording.transcription)
+                pending.recording = ChatRecordedVoice(id: row.id, url: row.source, durationMs: pending.recording.durationMs, transcript: pending.recording.transcript, transcription: pending.recording.transcription, ownerID: pending.recording.ownerID)
                 pendingQuickRecording = pending; break
             }
         } catch { self.error = L("待归档的原录音尚未读取，请保留数据后重试。") }
@@ -661,6 +662,9 @@ final class ReaderCloudTools {
 
     func submitQuickVoice(_ recording: ChatRecordedVoice, context: ReaderQuickQuestionContext, cloud: CloudLibraryClient?, library: OfflineLibrary?, send: Bool = true) async {
         quickVoiceCloud = cloud
+        guard recording.ownerID == nil || recording.ownerID == context.ownerID else {
+            error = L("账号已变化，原录音已保留，尚未提交。"); return
+        }
         guard !quickRetaining else { error = L("上一条语音仍在保存，请稍后重试。"); return }
         guard pendingQuickRecording == nil || pendingQuickRecording?.recording.id == recording.id else { error = L("请先恢复已有录音。"); return }
         // Own the value before ANY await/auth/draft operation. Even disk failure
@@ -674,7 +678,7 @@ final class ReaderCloudTools {
         do {
             let pending = try JSONEncoder().encode(ReaderPendingQuickRecording(recording: recording, context: context, sendAfterRetention: send))
             let staged = try await library.stageChatVoiceCapture(recording.url, id: recording.id, ownerID: context.ownerID, metadata: pending)
-            pendingQuickRecording?.recording = ChatRecordedVoice(id: recording.id, url: staged, durationMs: recording.durationMs, transcript: recording.transcript, transcription: recording.transcription)
+            pendingQuickRecording?.recording = ChatRecordedVoice(id: recording.id, url: staged, durationMs: recording.durationMs, transcript: recording.transcript, transcription: recording.transcription, ownerID: recording.ownerID)
             if staged.standardizedFileURL != recording.url.standardizedFileURL { try? FileManager.default.removeItem(at: recording.url) }
         } catch { self.error = L("原录音尚未归档，可点开 AI 导出后重试。"); return }
         guard let cloud, let owner = await cloud.activeAccount()?.id, owner == context.ownerID else { error = L("账号已变化，原录音已保留，尚未提交。"); return }
@@ -698,10 +702,12 @@ final class ReaderCloudTools {
         do {
             guard let pending = pendingQuickRecording else { return }
             let voice = try await library.retainChatVoice(pending.recording.url, id: recording.id, ownerID: owner, durationMs: recording.durationMs)
-            let automatic = send && (recording.transcription != nil || !recording.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            let automatic = send && recording.transcription?.startsTranscriptionAutomatically != false &&
+                (recording.transcription != nil || !recording.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             var transcription = recording.transcription
             transcription?.fallbackText = recording.transcript
-            let newDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: transcription?.originalDraft ?? recording.transcript, sendAfterRetention: automatic, transcription: transcription)
+            let text = transcription?.canSend == false ? (transcription?.originalDraft ?? "") : recording.transcript
+            let newDraft = ReaderQuickVoiceDraft(id: captureID, context: target, voice: voice, text: text, sendAfterRetention: automatic, transcription: transcription)
             if let saved = quickVoiceOutbox.first(where: { $0.id == captureID }) ?? (quickVoiceDraft?.id == captureID ? quickVoiceDraft : nil) {
                 guard saved.voice == voice, saved.context == target else { throw LibraryError.invalid(L("已有录音回执不一致，原件仍保留。")) }
                 if automatic, !quickVoiceOutbox.contains(where: { $0.id == captureID }) {
@@ -719,8 +725,10 @@ final class ReaderCloudTools {
             try await library.removeStagedChatVoiceCapture(id: recording.id, ownerID: owner)
             pendingQuickRecording = nil; quickRetaining = false
             if retry == nil { error = nil }
-            if recording.transcription != nil {
+            if recording.transcription?.startsTranscriptionAutomatically == true {
                 guard await resolveQuickVoiceTranscription(captureID, cloud: cloud) else { return }
+            } else if recording.transcription?.permitsTranscriptionRetry == false {
+                error = L("实时转写未完成，原录音已保留。")
             }
             if automatic { await sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
         } catch { self.error = error.localizedDescription }
@@ -792,20 +800,26 @@ final class ReaderCloudTools {
 
     func attachVoice(_ recording: ChatRecordedVoice, cloud: CloudLibraryClient? = nil) async throws {
         guard let identity = draftBook, let library else { throw LibraryError.invalid(L("请先进入自己的书房，录音仍保留在此设备。")) }
+        guard recording.ownerID == nil || recording.ownerID == identity.ownerID else { throw LibraryError.invalid(L("账号已变化，原录音已保留，尚未提交。")) }
         let receipt = try await library.retainChatVoice(recording.url, id: recording.id, ownerID: identity.ownerID, durationMs: recording.durationMs)
         guard draftBook == identity else { throw LibraryError.invalid(L("账号或书籍已变化，原录音已保留，尚未发送。")) }
         pendingVoice = receipt
         pendingVoiceTranscription = recording.transcription
         pendingVoiceTranscription?.fallbackText = recording.transcript
-        question = recording.transcription?.originalDraft ?? recording.transcript
+        question = recording.transcription?.canSend == false ? (recording.transcription?.originalDraft ?? "") : recording.transcript
         guard await flushConversationDraft() else { throw LibraryError.invalid(L("录音已保留，文字草稿尚未保存，请重试。")) }
         try? FileManager.default.removeItem(at: recording.url)
-        if recording.transcription != nil { try await retryPendingVoiceTranscription(cloud: cloud) }
+        if recording.transcription?.startsTranscriptionAutomatically == true {
+            try await retryPendingVoiceTranscription(cloud: cloud)
+        } else if recording.transcription?.permitsTranscriptionRetry == false {
+            throw LibraryError.invalid(L("实时转写未完成，原录音已保留。"))
+        }
     }
 
     func retryPendingVoiceTranscription(cloud: CloudLibraryClient?) async throws {
         guard let identity = draftBook, let voice = pendingVoice, var state = pendingVoiceTranscription,
               !state.canSend, let library else { return }
+        guard state.permitsTranscriptionRetry else { throw LibraryError.invalid(L("实时转写未完成，原录音已保留。")) }
         guard !voiceTranscriptionsInFlight.contains(voice.id) else { throw LibraryError.invalid(L("正在识别这段录音，请稍候。")) }
         voiceTranscriptionsInFlight.insert(voice.id); defer { voiceTranscriptionsInFlight.remove(voice.id) }
         state.retry(); pendingVoiceTranscription = state
@@ -862,6 +876,10 @@ final class ReaderCloudTools {
               let draft = quickVoiceOutbox.first(where: { $0.id == id }) ?? (quickVoiceDraft?.id == id ? quickVoiceDraft : nil),
               var state = draft.transcription else { return false }
         guard !state.canSend else { return true }
+        guard state.permitsTranscriptionRetry else {
+            error = L("实时转写未完成，原录音已保留。"); return false
+        }
+        if !state.startsTranscriptionAutomatically { state.retry() }
         voiceTranscriptionsInFlight.insert(id); defer { voiceTranscriptionsInFlight.remove(id) }
         do {
             let original = try await library.chatVoiceURL(draft.voice, ownerID: draft.context.identity.ownerID)

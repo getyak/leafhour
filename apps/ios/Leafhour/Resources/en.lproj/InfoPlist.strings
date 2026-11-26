@@ -1,3 +1,3 @@
 "NSPhotoLibraryAddUsageDescription" = "Save book excerpts or book cards you choose to share to Photos.";
-"NSMicrophoneUsageDescription" = "Record voice messages you choose to send. Canceled recordings are not uploaded.";
+"NSMicrophoneUsageDescription" = "Record voice messages and questions. If you enable Doubao live transcription, audio is sent to Doubao as you speak.";
 "NSSpeechRecognitionUsageDescription" = "Turn your speech into editable text to send with your voice message.";

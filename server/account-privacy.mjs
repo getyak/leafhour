@@ -1,9 +1,13 @@
 import {digest,fail} from './document-import.mjs';
 import {executionAuthority,withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 export const AI_PRIVACY_REVISION='2026-11-10';
+export const LIVE_VOICE_PRIVACY_REVISION='2026-11-25-live-voice-v1';
 export const AI_PRIVACY_SCOPES=Object.freeze(['readingAI','speech','transcription']);
 const empty=()=>({readingAI:false,speech:false,transcription:false});
 const owner=user=>{if(!user?.id||user.is_anonymous)throw fail('请先登录自己的书房',401);return user;};
+const consentRequired=scope=>Object.assign(fail('请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限',428),{code:'ai_consent_required',scope,revision:AI_PRIVACY_REVISION,privacyRejected:true,submissionState:'rejected'});
+const transcriptionAllowed=row=>row.revision===AI_PRIVACY_REVISION&&row.grants?.transcription===true;
+const liveVoiceAllowed=row=>transcriptionAllowed(row)&&row.liveVoice?.revision===LIVE_VOICE_PRIVACY_REVISION&&row.liveVoice.allowed===true&&row.liveVoice.stateVersion===row.stateVersion;
 export function privacyErrorDetails(error){
  if(!['ai_consent_required','account_deletion_pending'].includes(error?.code))return {};
  return {code:error.code,...(AI_PRIVACY_SCOPES.includes(error.scope)?{scope:error.scope}:{}),...(error.revision===AI_PRIVACY_REVISION?{revision:error.revision}:{})};
@@ -20,7 +24,12 @@ export function createAccountPrivacy({store,deletion=null,clock=Date.now,require
   if(!input||Object.keys(input).length!==3||!Object.hasOwn(input,'revision')||!Object.hasOwn(input,'grants')||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||!input.grants||typeof input.grants!=='object'||Array.isArray(input.grants)||Object.keys(input.grants).length!==3||AI_PRIVACY_SCOPES.some(s=>typeof input.grants[s]!=='boolean'))throw fail('请分别选择三个 AI 数据授权范围',400);
   if(input.revision!==AI_PRIVACY_REVISION)throw fail('数据说明已更新，请重新阅读后选择',409);
   if(deletion&&await deletion.view(user)&&AI_PRIVACY_SCOPES.some(s=>input.grants[s]))throw Object.assign(fail('账户正在办理删除，不能开启新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
-  await store.mutate(key(user),{},row=>{if((row.stateVersion??0)!==input.stateVersion)throw fail('隐私设置已在另一处改变，请刷新后重新选择',409);Object.assign(row,{revision:AI_PRIVACY_REVISION,stateVersion:input.stateVersion+1,grants:{...input.grants},updatedAt:new Date(clock()).toISOString()});});
+  await store.mutate(key(user),{},row=>{
+   if((row.stateVersion??0)!==input.stateVersion)throw fail('隐私设置已在另一处改变，请刷新后重新选择',409);
+   if(liveVoiceAllowed(row)&&input.grants.transcription)row.liveVoice.stateVersion=input.stateVersion+1;
+   else delete row.liveVoice;
+   Object.assign(row,{revision:AI_PRIVACY_REVISION,stateVersion:input.stateVersion+1,grants:{...input.grants},updatedAt:new Date(clock()).toISOString()});
+  });
   return view(user);
  }
  async function assert(user,scope){
@@ -28,7 +37,35 @@ export function createAccountPrivacy({store,deletion=null,clock=Date.now,require
   if(!AI_PRIVACY_SCOPES.includes(scope))throw fail('AI 数据范围无效',400);
   const state=await view(owner(user));
   if(state.deletion)throw Object.assign(fail('账户正在办理删除，可继续导出记录，不能开始新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
-  if(!state.grants[scope])throw Object.assign(fail('请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限',428),{code:'ai_consent_required',scope,revision:AI_PRIVACY_REVISION,privacyRejected:true,submissionState:'rejected'});
+  if(!state.grants[scope])throw consentRequired(scope);
+ }
+ async function liveVoiceView(user){
+  const row=await store.read(key(user),{});
+  return {revision:LIVE_VOICE_PRIVACY_REVISION,allowed:liveVoiceAllowed(row),stateVersion:row.stateVersion??0};
+ }
+ async function saveLiveVoice(user,input){
+  owner(user);
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==3||
+     !Object.hasOwn(input,'revision')||!Object.hasOwn(input,'allowed')||!Object.hasOwn(input,'stateVersion')||
+     typeof input.allowed!=='boolean'||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||
+     input.stateVersion===Number.MAX_SAFE_INTEGER)throw fail('请选择是否允许录音中的实时转录',400);
+  if(input.revision!==LIVE_VOICE_PRIVACY_REVISION)throw fail('实时转录说明已更新，请重新阅读后选择',409);
+  if(input.allowed&&deletion&&await deletion.view(user))throw Object.assign(fail('账户正在办理删除，不能开启新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
+  return store.mutate(key(user),{},row=>{
+   if((row.stateVersion??0)!==input.stateVersion)throw fail('隐私设置已在另一处改变，请刷新后重新选择',409);
+   if(input.allowed&&!transcriptionAllowed(row))throw consentRequired('transcription');
+   const stateVersion=input.stateVersion+1;
+   row.stateVersion=stateVersion;
+   if(input.allowed)row.liveVoice={revision:LIVE_VOICE_PRIVACY_REVISION,allowed:true,stateVersion};
+   else delete row.liveVoice;
+   return {revision:LIVE_VOICE_PRIVACY_REVISION,allowed:input.allowed,stateVersion};
+  });
+ }
+ async function assertLiveVoice(user){
+  const row=await store.read(key(user),{});
+  if(deletion&&await deletion.view(user))throw Object.assign(fail('账户正在办理删除，可继续导出记录，不能开始新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
+  if(!transcriptionAllowed(row))throw consentRequired('transcription');
+  if(!liveVoiceAllowed(row))throw Object.assign(fail('请先在“账号 → 隐私与 AI 服务”中开启录音中的实时转录',412),{privacyRejected:true,submissionState:'rejected'});
  }
  function guard(fn,scope){
   if(typeof fn!=='function'||!required)return fn;
@@ -39,7 +76,7 @@ export function createAccountPrivacy({store,deletion=null,clock=Date.now,require
   if(!value||!required)return value;
   return Object.fromEntries(Object.entries(value).map(([key,value])=>[key,methods[key]&&typeof value==='function'?guard(value,methods[key]):value]));
  }
- return {view,save,assert,guard,provider};
+ return {view,save,assert,liveVoiceView,saveLiveVoice,assertLiveVoice,guard,provider};
 }
 // Only operations which may initiate new external AI work are gated here.
 // Reading cached results, recovery/cancellation and local records never imply consent.

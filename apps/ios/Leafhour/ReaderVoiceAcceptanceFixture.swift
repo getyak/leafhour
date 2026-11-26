@@ -38,6 +38,7 @@ import LeafhourCore
 
 @MainActor private final class SyntheticReaderVoiceRecorder: ReaderVoiceRecording {
     private(set) var recording = false
+    var liveTranscribing: Bool { recording }
     private(set) var error: String?
     private var identity = UUID()
     private var updates: Task<Void, Never>?

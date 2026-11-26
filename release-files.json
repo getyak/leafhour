@@ -1552,6 +1552,7 @@
   "app/fonts/lxgw-wenkai/wenkai-02.woff2",
   "server/chat-context.mjs",
   "server/chat-voice.mjs",
+  "server/chat-voice-live.mjs",
   "server/local-reader-chat.mjs",
   "tests/local-reader-chat.test.mjs",
   "apps/ios/LeafhourCore/Sources/LeafhourCore/ChatStreamDecoder.swift",

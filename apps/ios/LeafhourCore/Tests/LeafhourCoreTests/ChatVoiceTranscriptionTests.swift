@@ -44,6 +44,81 @@ final class ChatVoiceTranscriptionTests: XCTestCase {
         let result = try await cloud.transcribeChatVoice(receipt, wav: wav, ownerID: owner)
         XCTAssertEqual(result.text, "中文 and English")
     }
+    func testLiveChunksPreserveChineseAndDoNotSendContextOrLanguage() async throws {
+        let id = "00000000-0000-4000-8000-000000000551"
+        let route = "/api/library/voice-transcription-live"
+        let pcm = Data([4, 6, 8, 0])
+        let cloud = client { [owner] request, body in
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), owner)
+            let input = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            if request.url?.path == route {
+                XCTAssertTrue(input.isEmpty)
+                return (200, ["id": id])
+            }
+            XCTAssertEqual(request.url?.path, route + "/" + id + "/chunk")
+            XCTAssertEqual(Set(input.keys), ["audio", "final"])
+            let final = try XCTUnwrap(input["final"] as? Bool)
+            XCTAssertEqual(input["audio"] as? String, final ? "" : pcm.base64EncodedString())
+            return (200, ["text": final ? "请帮我读下一页。" : "请帮我", "final": final,
+                          "provider": "doubao", "model": "volc.seedasr.sauc.duration"])
+        }
+        let started = try await cloud.beginLiveChatVoiceTranscription(ownerID: owner)
+        let live = try XCTUnwrap(started)
+        let partial = try await cloud.sendLiveChatVoiceChunk(pcm, final: false, session: live)
+        XCTAssertEqual(partial.text, "请帮我")
+        let final = try await cloud.sendLiveChatVoiceChunk(Data(), final: true, session: live)
+        XCTAssertEqual(final.text, "请帮我读下一页。")
+    }
+
+    func testMissingIndependentLiveGrantUsesOnlyTheAfterStopPath() async throws {
+        let cloud = client { request, body in
+            XCTAssertEqual(request.url?.path, "/api/library/voice-transcription-live")
+            XCTAssertEqual(try JSONSerialization.jsonObject(with: body) as? [String: String], [:])
+            return (412, ["error": "Independent live grant required"])
+        }
+        let live = try await cloud.beginLiveChatVoiceTranscription(ownerID: owner)
+        XCTAssertNil(live)
+    }
+
+    func testLivePrivacyUsesTheSeparateVersionedGrant() async throws {
+        let cloud = client { [owner] request, body in
+            XCTAssertEqual(request.url?.path, "/api/account/live-voice-privacy")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), owner)
+            let allowed = request.httpMethod == "POST"
+            if allowed {
+                let choice = try JSONDecoder().decode(LiveVoicePrivacy.self, from: body)
+                XCTAssertEqual(choice.revision, LiveVoicePrivacy.currentRevision)
+                XCTAssertTrue(choice.allowed)
+                XCTAssertEqual(choice.stateVersion, 3)
+            }
+            return (200, ["revision": LiveVoicePrivacy.currentRevision, "allowed": allowed, "stateVersion": allowed ? 4 : 3])
+        }
+        let initial = try await cloud.liveVoicePrivacy(ownerID: owner)
+        let current = try XCTUnwrap(initial)
+        XCTAssertEqual(current.allowed, false)
+        let saved = try await cloud.saveLiveVoicePrivacy(true, stateVersion: current.stateVersion, ownerID: owner)
+        XCTAssertTrue(saved.allowed)
+        XCTAssertEqual(saved.stateVersion, 4)
+    }
+
+    func testLiveSessionRejectsChunksAfterTheSameOwnerSignsInAgain() async throws {
+        let id = "00000000-0000-4000-8000-000000000552"
+        let route = "/api/library/voice-transcription-live"
+        let cloud = client { [owner] request, _ in
+            if request.url?.path == "/api/auth/password" { return (200, ["user": ["id": owner]]) }
+            XCTAssertEqual(request.url?.path, route, "A retired capture must never send audio to a new credential")
+            return (200, ["id": id])
+        }
+        let started = try await cloud.beginLiveChatVoiceTranscription(ownerID: owner)
+        let live = try XCTUnwrap(started)
+        _ = try await cloud.signIn(email: "voice-fixture@example.com", password: "fixture")
+        do {
+            _ = try await cloud.sendLiveChatVoiceChunk(Data([2, 4]), final: false, session: live)
+            XCTFail("A recording cannot cross two login sessions")
+        } catch let error as CloudRequestError { XCTAssertEqual(error.status, 409) }
+        await cloud.cancelLiveChatVoiceTranscription(live)
+    }
     func testUnknownProviderRequestIsNotRetriedAndForeignOwnerNeverLeavesDevice() async throws {
         var requests = 0
         let cloud = client { _, _ in requests += 1; return (409, ["error": "Transcription state unknown; original retained"] ) }
@@ -114,7 +189,9 @@ private final class VoiceTranscriptionProtocol: URLProtocol {
                 while stream.hasBytesAvailable { let count = stream.read(&buffer, maxLength: buffer.count); if count <= 0 { break }; body.append(contentsOf: buffer.prefix(count)) }
             }
             let (status, json) = try XCTUnwrap(Self.handler)(request, body)
-            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!, cacheStoragePolicy: .notAllowed)
+            var headers = ["Content-Type": "application/json"]
+            if request.url?.path == "/api/auth/password" { headers["Set-Cookie"] = "marginalia_session=new-owner-session; Path=/; Secure" }
+            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: try JSONSerialization.data(withJSONObject: json)); client?.urlProtocolDidFinishLoading(self)
         } catch { client?.urlProtocol(self, didFailWithError: error) }
     }
