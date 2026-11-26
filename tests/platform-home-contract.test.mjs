@@ -23,7 +23,7 @@ async function observe({retireRootFont=true,withholdCurrent=true,loadedLatinFami
  const session={
   paused:new Set(),
   async installFontHold(){holding=true;events.push('hold installed');},
-  async navigateProduct(url){events.push('navigate '+new URL(url).pathname);location.pathname='/en';location.href='http://localhost:1234/en';if(holding){if(withholdCurrent)this.paused.add('live-font');if(url.endsWith('/')&&retireRootFont){this.paused.clear();events.push('root font retired');}}},
+  async navigateProduct(url){events.push('navigate '+new URL(url).pathname);location.pathname=new URL(url).pathname;location.href=url;if(holding){if(withholdCurrent)this.paused.add('live-font');if(url.endsWith('/')&&retireRootFont){this.paused.clear();events.push('root font retired');}}},
   async until(check,label){assert.ok(await check(),label);},
   async fonts(selector,label,options){
    const node=document.querySelector(selector);assert.ok(node,'A real authored text node must exist for '+label);
@@ -45,8 +45,8 @@ async function observe({retireRootFont=true,withholdCurrent=true,loadedLatinFami
  return {events,probes,receipt};
 }
 
-test('the cold-font probe keeps a current authored-document hold independently of automatic root entry',async()=>{
- const result=await observe();assert.deepEqual(result.events.filter(row=>row.startsWith('navigate ')),['navigate /en','navigate /']);assert.ok(result.events.indexOf('capture home-controlled-font-delay')<result.events.indexOf('hold released'));assert.ok(result.events.indexOf('hold released')<result.events.indexOf('navigate /'));assert.equal(result.receipt.rootEntry.pathname,'/en');
+test('the cold-font probe keeps a current authored-document hold before checking the canonical public homepage',async()=>{
+ const result=await observe();assert.deepEqual(result.events.filter(row=>row.startsWith('navigate ')),['navigate /en','navigate /']);assert.ok(result.events.indexOf('capture home-controlled-font-delay')<result.events.indexOf('hold released'));assert.ok(result.events.indexOf('hold released')<result.events.indexOf('navigate /'));assert.deepEqual(result.receipt.rootEntry,{pathname:'/',lang:'en'});
 });
 
 test('the homepage acceptance probes the real serif headline rather than the removed hero-line wrapper',async()=>{
