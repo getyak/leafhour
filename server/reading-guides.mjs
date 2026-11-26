@@ -29,9 +29,19 @@ export function homeGuideLinks(lang) {
   const locale = lang === 'zh-Hans' || lang === 'zh-Hant' ? locales[1] : locales[0];
   const heading = headings[lang] || headings.en;
   const languageNote = {'zh-Hant': '以下指南以簡體中文提供。', ja: 'ガイドは英語で読めます。'}[lang];
-  return `<section class="home-section home-guides" id="reading-guides"><h2>${heading}</h2>${
-    languageNote ? `<p>${languageNote}</p>` : ''
-  }<ul>${guideList(locale)}</ul></section>`;
+  const items = Object.entries(readingGuideCopy).map(([slug, copy], index) => {
+    const {title, description} = copy[locale.lang];
+    return `<li${index === 0 ? ' class="home-guide-featured"' : ''}><a href="${href(slug, locale.prefix)}" lang="${locale.lang}">
+      <span class="home-guide-title">${escape(title)}</span>
+      <span class="home-guide-arrow" aria-hidden="true">→</span>
+      ${index === 0 ? `<span class="home-guide-summary">${escape(description)}</span>` : ''}
+    </a></li>`;
+  }).join('');
+  return `<section class="home-guides" id="reading-guides" aria-labelledby="reading-guides-title">
+    <h2 id="reading-guides-title">${heading}</h2>
+    ${languageNote ? `<p class="home-guides-language">${languageNote}</p>` : ''}
+    <ul role="list">${items}</ul>
+  </section>`;
 }
 
 export function readingGuidePage(pathname) {
