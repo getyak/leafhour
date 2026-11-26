@@ -155,7 +155,13 @@ jobs:
       - name: Install the pinned copy lint toolchain without lifecycle scripts
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/copy-tooling
       - name: Install the checksum-pinned official Vale release
-        run: node tools/copy-install-vale.mjs --dest .copy-tools --platform linux --arch x64
+        shell: bash
+        run: |
+          args=(--dest .copy-tools --platform linux --arch x64)
+          if [[ -n "${GETYAK_VALE_ARCHIVE:-}" ]]; then
+            args+=(--archive "$GETYAK_VALE_ARCHIVE")
+          fi
+          node tools/copy-install-vale.mjs "${args[@]}"
       - name: Fetch and verify the fixed source object used by existing copy debt
         run: |
           git fetch --depth=1 origin 43187d0ecaa63aa6575700677744c7cf4b3d099e
