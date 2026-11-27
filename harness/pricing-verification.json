@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "model": "deepseek-flash",
   "modelVersion": "DeepSeek-V4.1-Flash-1017",
-  "observedAt": "2026-11-20T08:04:27.129Z",
-  "reviewer": "GET-585 official CNY/USD recheck; model and standalone rates unchanged",
+  "observedAt": "2026-11-27T08:52:45.685Z",
+  "reviewer": "PR #454 official CNY/USD recheck; model and standalone rates unchanged",
   "sources": [
     {
       "currency": "CNY",
       "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
-      "sha256": "33fdb62b83f76463000221b5599f63537f10ecb84df4b5da60e19591932f6e2f",
-      "bytes": 29623
+      "sha256": "16bfd0e0bba2faa72b305d156bfc707a7a4676d67f104d57b4930940c75fb689",
+      "bytes": 29667
     },
     {
       "currency": "USD",
       "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-      "sha256": "64d1271822517ad65010ee6ba2abe9fc4629b8009d487c38c11c149ba3638367",
-      "bytes": 29466
+      "sha256": "92048d20fbc5dd6be1f045cb3d09c706a8a60262f638cfe5f2688be0053ed157",
+      "bytes": 29510
     }
   ],
   "verifiedRates": {
