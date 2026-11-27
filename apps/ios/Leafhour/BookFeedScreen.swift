@@ -11,7 +11,7 @@ struct ShelfBookFeedRequest: Identifiable {
 
 struct BookFeedScreen: View {
     private enum Sheet: String, Identifiable {
-        case index, source
+        case index, source, privacy
         var id: String { rawValue }
     }
 
@@ -28,8 +28,12 @@ struct BookFeedScreen: View {
     @State private var readerError = false
     @State private var choices: [String: Int] = [:]
     @State private var expanded: Set<String> = []
+    @State private var plays: [String: BookFeedPlay] = [:]
+    @State private var activePlay: (cardID: String, id: UUID, task: Task<Void, Never>)?
 
     let entry: BookFeedEntry
+    let owner: String
+    let cloud: CloudLibraryClient?
     let original: () async -> URL?
     let onContinue: () async -> Bool
 
@@ -39,9 +43,11 @@ struct BookFeedScreen: View {
     private var activeIndex: Int? { cards.firstIndex { $0.id == visibleID } }
     private var progress: BookFeedProgress { (try? JSONDecoder().decode(BookFeedProgress.self, from: storedProgress)) ?? BookFeedProgress() }
 
-    init(book: LocalBook, owner: String, entry: BookFeedEntry,
+    init(book: LocalBook, owner: String, entry: BookFeedEntry, cloud: CloudLibraryClient?,
          original: @escaping () async -> URL?, onContinue: @escaping () async -> Bool) {
         self.entry = entry
+        self.owner = owner
+        self.cloud = owner == "device" ? nil : cloud
         self.original = original
         self.onContinue = onContinue
         let storageKey = "leafhour.book-feed.v1.\(owner).\(book.id).\(book.sourceVersion).\(entry.id)"
@@ -67,6 +73,7 @@ struct BookFeedScreen: View {
         .sheet(item: $sheet, onDismiss: finishSheetDismissal) { destination in
             sheetContent(destination)
         }
+        .onDisappear { cancelPlay() }
         .disabled(openingReader)
         .overlay {
             if openingReader {
@@ -121,7 +128,14 @@ struct BookFeedScreen: View {
                     BookFeedCardView(
                         card: card,
                         language: language,
-                        choice: Binding(get: { choices[card.id] }, set: { choices[card.id] = $0 }),
+                        choice: choices[card.id],
+                        agentAvailable: cloud != nil,
+                        isVisibleCard: visibleID == card.id,
+                        play: plays[card.id],
+                        onMove: { startPlay(card.id, move: $0) },
+                        onCancelPlay: { cancelPlay(cardID: card.id) },
+                        onRestartPlay: { restartPlay(card.id) },
+                        onPrivacy: { sheet = .privacy },
                         expanded: expanded.contains(card.id),
                         saved: progress.savedCardIDs.contains(card.id),
                         related: cards.first { $0.id == card.related },
@@ -143,7 +157,7 @@ struct BookFeedScreen: View {
         }
         .contentMargins(.vertical, 6, for: .scrollContent)
         .scrollPosition(id: $visibleID, anchor: .top)
-        .modifier(BookFeedScrollBehavior(isEnabled: snaps && !(visibleID.map(expanded.contains) ?? false)))
+        .modifier(BookFeedScrollBehavior(isEnabled: snaps && !(visibleID.map { expanded.contains($0) || plays[$0] != nil } ?? false)))
         .scrollIndicators(snaps ? .hidden : .visible)
         .accessibilityIdentifier("book-feed-pages")
         .accessibilityAction(named: Text(copy("下一条思想", "Next idea"))) { navigateBy(1) }
@@ -184,6 +198,8 @@ struct BookFeedScreen: View {
                         pendingContinuation = true
                         sheet = nil
                     }
+                case .privacy:
+                    if let cloud { AccountPrivacyScreen(cloud: cloud, ownerID: owner) }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -197,7 +213,7 @@ struct BookFeedScreen: View {
             .background(Color.shelfPaper.ignoresSafeArea())
         }
         .tint(Color.leafInk)
-        .presentationDetents(destination == .source ? [.large] : [.medium, .large])
+        .presentationDetents(destination == .index ? [.medium, .large] : [.large])
         .presentationContentInteraction(.scrolls)
         .presentationDragIndicator(.visible)
     }
@@ -234,6 +250,52 @@ struct BookFeedScreen: View {
     }
 
     private func copy(_ chinese: String, _ english: String) -> String { BookFeedText(chinese, english)(language) }
+
+    private func startPlay(_ cardID: String, move: BookFeedPlay.Move) {
+        guard activePlay?.cardID != cardID else { return }
+        let previous = plays[cardID]?.beat
+        if previous == nil {
+            withAnimation(cloud == nil && !reduceMotion ? .easeOut(duration: 0.20) : nil) {
+                choices[cardID] = move.index
+            }
+        }
+        guard let cloud else { return }
+        cancelPlay()
+        let id = UUID()
+        let requestLanguage = language == .chinese ? "zh" : "en"
+        plays[cardID] = BookFeedPlay(beat: previous, pending: move)
+        let task = Task { @MainActor in
+            do {
+                let beat = try await cloud.playBookFeed(packID: entry.id, cardID: cardID, language: requestLanguage,
+                                                       move: move.index, after: previous, ownerID: owner)
+                guard !Task.isCancelled, activePlay?.id == id else { return }
+                plays[cardID] = BookFeedPlay(beat: beat)
+            } catch {
+                guard !Task.isCancelled, activePlay?.id == id else { return }
+                plays[cardID] = BookFeedPlay(beat: previous, failed: move, problem: .init(error))
+            }
+            activePlay = nil
+        }
+        activePlay = (cardID, id, task)
+    }
+
+    private func cancelPlay(cardID: String? = nil) {
+        guard let activePlay, cardID == nil || activePlay.cardID == cardID else { return }
+        self.activePlay = nil
+        activePlay.task.cancel()
+        if let beat = plays[activePlay.cardID]?.beat {
+            plays[activePlay.cardID] = BookFeedPlay(beat: beat)
+        } else {
+            plays[activePlay.cardID] = nil
+            choices[activePlay.cardID] = nil
+        }
+    }
+
+    private func restartPlay(_ cardID: String) {
+        cancelPlay(cardID: cardID)
+        plays[cardID] = nil
+        choices[cardID] = nil
+    }
 
     private func saveProgress(_ mutate: (inout BookFeedProgress) -> Void) {
         var updated = progress

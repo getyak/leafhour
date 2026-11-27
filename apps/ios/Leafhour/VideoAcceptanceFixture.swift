@@ -346,6 +346,23 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         }
         let path = request.url!.path
         let method = request.httpMethod ?? "GET"
+        if path == "/api/library/book-feed/turn", method == "POST",
+           arguments.contains("--book-feed-agent-fixture") {
+            let move = bodyObject(request)
+            guard request.value(forHTTPHeaderField: "X-Reader-Owner") == owner,
+                  move["packID"] as? String == "carse-opening",
+                  move["cardID"] as? String == "purpose" else { return reply([:], status: 400) }
+            if move["state"] as? String == "fixture-purpose-turn-1", move["move"] as? Int == 0 {
+                return reply(["title": "小周来带新人", "scene": "你把空位让了出来。小周答应下次带两个新朋友来。",
+                              "cue": "ending", "step": 2, "choices": [], "lens": "这一次，比分还重要吗？"], delay: 0.6)
+            }
+            if move["state"] == nil, move["move"] as? Int == 1 {
+                return reply(["title": "球场只剩半块", "scene": "你下周再来时，隔壁队已经占了半块场。小周问你愿不愿意和新人拼队。",
+                              "cue": "tension", "step": 1, "choices": ["给新人留位置", "先和隔壁队商量"],
+                              "state": "fixture-purpose-turn-1"], delay: 2)
+            }
+            return reply([:], status: 400)
+        }
         if arguments.contains("--reader-voice-ui"), path.hasPrefix("/api/library/chat-voice/") {
             let parts = path.split(separator: "/")
             guard parts.count == 5, method == "POST" else { return reply(["error": "Synthetic voice route unavailable"], status: 404) }

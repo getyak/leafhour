@@ -107,7 +107,7 @@ struct LeafhourRootScreen: View {
                     onReturnToShelf: { tab = 0; shelfReturnID = UUID() }, feedOwner: model.account?.id ?? "device")
             }
             .fullScreenCover(item: $model.shelfBookFeed, onDismiss: continueFromShelfFeed) { request in
-                BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry,
+                BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry, cloud: model.cloud,
                                original: {
                                    guard model.importAccountContext == request.contextID else { return nil }
                                    return await model.bookFeedOriginal(for: request.book)

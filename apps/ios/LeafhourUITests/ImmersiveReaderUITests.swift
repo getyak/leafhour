@@ -51,7 +51,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
     }
     func testBookIdeasPageChoiceSaveAndSourceRoundTrip() {
-        open(extra: ["--book-feed-fixture"], title: "Finite and Infinite Games", searchForBook: false)
+        open(extra: ["--book-feed-fixture", "--book-feed-agent-fixture"], title: "Finite and Infinite Games", searchForBook: false)
         wake()
         app.buttons["reader-contents"].tap()
         let entry = app.buttons["reader-book-feed"]
@@ -59,8 +59,20 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.staticTexts["book-feed-position-purpose"])
         let firstChoice = app.buttons["book-feed-option-purpose-1"]
         require(firstChoice); firstChoice.tap()
-        require(app.staticTexts["book-feed-feedback-purpose-1"])
+        let pending = app.buttons["book-feed-agent-cancel-purpose"]
+        require(pending)
+        pending.tap()
+        require(firstChoice); firstChoice.tap()
+        require(pending)
+        require(app.staticTexts["球场只剩半块"])
+        capture("book-feed-agent-first-scene")
+        let nextMove = app.buttons["book-feed-agent-option-purpose-0"]
+        require(nextMove); nextMove.tap()
+        require(app.staticTexts["小周来带新人"])
         capture("book-feed-first")
+        let replay = app.buttons["book-feed-agent-replay-purpose"]
+        require(replay); replay.tap()
+        require(firstChoice)
 
         let feed = app.scrollViews["book-feed-pages"]
         require(feed); feed.swipeUp()
@@ -71,6 +83,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(option); option.tap()
         let feedback = app.staticTexts["book-feed-feedback-rules-1"]
         require(feedback)
+        require(app.staticTexts["book-feed-agent-error-rules"])
         capture("book-feed-choice")
 
         let save = app.buttons["book-feed-save-rules"]

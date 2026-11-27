@@ -90,3 +90,9 @@ The bundled material contains Leafhour's explanations, examples, and links. The 
 Local verification on November 27 covered 530 Core tests with 2 skips and zero failures. The synthetic native journey on iPhone 17 Pro passed paging by swipe, choice feedback, saving and reopening a card, source preview and return, and continuing from the shelf into the source passage. The exact-file resolver is covered by Core tests. The native journey used a synthetic text copy.
 
 The immersive revision passed a fresh iPhone 17 Pro Simulator run. It reached the second and third ideas by consecutive swipes, switched the opener and scenario in place, restored the choice and the open interpretation after source preview, hid the root tabs when entering from the shelf, and continued into the verified source text.
+
+### Live card play
+
+A choice in any of the six cards asks the Agent to play out one move. It improvises a consequence, then offers two further moves or a conclusion. The card shows the chosen move while it waits and renders the response in place. A session lasts up to three moves, and the reader can start over or continue through the feed. An editorial example remains available for the first move when the Agent cannot answer. Source, interpretation, bookmarking and scrolling work locally.
+
+The hosted route uses the existing Reading AI grant and DeepSeek runtime. Each request carries the pack, card, language, move index and, after the first move, an account-bound signed continuation with a 30-minute lifetime. The model receives only the editorial scenario, the opening's reading lens and the choices and scenes from this game. It writes a fictional scene and short actions within a schema that iOS renders natively. The scenes live in the current feed session. The separate API and Agent deployment currently serves the editorial fallback for these cards.

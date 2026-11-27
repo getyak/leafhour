@@ -73,3 +73,44 @@ public struct BookFeedProgress: Codable, Equatable, Sendable {
         if savedCardIDs.remove(id) == nil { savedCardIDs.insert(id) }
     }
 }
+
+public struct BookFeedBeat: Decodable, Equatable, Sendable {
+    public enum Cue: String, Decodable, Sendable { case turn, tension, opening, ending }
+
+    public let title: String
+    public let scene: String
+    public let cue: Cue
+    public let choices: [String]
+    public let lens: String?
+    public let step: Int
+    public let state: String?
+}
+
+extension CloudLibraryClient {
+    public func playBookFeed(packID: String, cardID: String, language: String, move: Int,
+                             after previous: BookFeedBeat?, ownerID: String) async throws -> BookFeedBeat {
+        struct Input: Encodable {
+            let packID: String
+            let cardID: String
+            let language: String
+            let move: Int
+            let state: String?
+        }
+        guard previous == nil || previous?.state != nil else {
+            throw CloudRequestError(status: 410, message: "这一局已经结束。")
+        }
+        let body = try JSONEncoder().encode(Input(packID: packID, cardID: cardID, language: language,
+                                                  move: move, state: previous?.state))
+        let bytes = try await data(path: "/api/library/book-feed/turn", method: "POST", body: body,
+                                   ownerID: ownerID, timeout: 45)
+        let beat = try JSONDecoder().decode(BookFeedBeat.self, from: bytes)
+        let ending = beat.cue == .ending
+        guard beat.step == (previous?.step ?? 0) + 1, (1...3).contains(beat.step),
+              !beat.title.isEmpty, !beat.scene.isEmpty,
+              ending ? (beat.choices.isEmpty && beat.state == nil)
+              : (beat.step < 3 && beat.choices.count == 2 && beat.state?.isEmpty == false && beat.lens == nil) else {
+            throw CloudRequestError(status: 502, message: "这一步暂时无法呈现。")
+        }
+        return beat
+    }
+}

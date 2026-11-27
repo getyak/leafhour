@@ -46,7 +46,14 @@ struct BookFeedPalette {
 struct BookFeedCardView: View {
     let card: BookFeedCard
     let language: InterfaceLanguage
-    @Binding var choice: Int?
+    let choice: Int?
+    let agentAvailable: Bool
+    let isVisibleCard: Bool
+    let play: BookFeedPlay?
+    let onMove: (BookFeedPlay.Move) -> Void
+    let onCancelPlay: () -> Void
+    let onRestartPlay: () -> Void
+    let onPrivacy: () -> Void
     let expanded: Bool
     let saved: Bool
     let related: BookFeedCard?
@@ -57,7 +64,6 @@ struct BookFeedCardView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var sceneValueSize = 47.0
 
     private var colors: BookFeedPalette { BookFeedPalette(theme: card.theme, scheme: colorScheme) }
@@ -75,9 +81,22 @@ struct BookFeedCardView: View {
             Text(card.summary(language)).font(.body)
                 .lineSpacing(4).foregroundStyle(colors.secondary)
 
-            interaction
-                .padding(.top, 4)
-                .sensoryFeedback(.selection, trigger: choice)
+            VStack(alignment: .leading, spacing: 8) {
+                if let play {
+                    BookFeedPlayView(cardID: card.id, language: language, colors: colors, play: play, isVisibleCard: isVisibleCard,
+                                     submit: onMove, cancel: onCancelPlay, restart: onRestartPlay, privacy: onPrivacy)
+                }
+                if play?.pending == nil && play?.beat == nil {
+                    Text(agentAvailable && play == nil ? copy("选一步，Agent 即兴接招", "Make a move. The Agent plays it out.")
+                         : copy("编辑示例", "Editorial example"))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(colors.secondary)
+                    interaction
+                }
+            }
+            .padding(.top, 4)
+            .sensoryFeedback(.selection, trigger: choice)
+            .sensoryFeedback(.selection, trigger: play?.beat?.step)
 
             actions
 
@@ -160,7 +179,7 @@ struct BookFeedCardView: View {
     private func option(_ example: BookFeedCard.Example, index: Int, selected: Int?, compact: Bool) -> some View {
         let active = selected == index
         return Button {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.20)) { choice = index }
+            onMove(.init(index: index, title: example.title(language)))
         } label: {
             HStack(spacing: 7) {
                 Image(systemName: compact ? (active ? "circle.inset.filled" : "circle") : example.symbol)

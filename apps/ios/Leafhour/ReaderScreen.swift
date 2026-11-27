@@ -437,7 +437,7 @@ struct ReaderScreen: View {
         .fullScreenCover(item: feedPresentation, onDismiss: {
             if panel == nil { followVisiblePage() }
         }) { entry in
-            BookFeedScreen(book: session.book, owner: feedOwner, entry: entry,
+            BookFeedScreen(book: session.book, owner: feedOwner, entry: entry, cloud: cloud,
                            original: { session.packageVerificationError == nil ? session.original : nil },
                            onContinue: {
                                guard session.followBookFeedSource(entry.source) else { return false }
