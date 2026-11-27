@@ -42,8 +42,8 @@ function createLegacyChatBudget({pricing,maxCostCny=.75,maxRequests=8,maxToolCal
  };
 }
 
-export function createChatBudget({pricing,maxCostCny=.75,maxRequests=8,maxToolCalls=24,clock=Date.now,usdPricing}={}){
- const meter=providerMeterContext();if(meter?.funding==='beta')return createConversationMeter();
+export function createChatBudget({pricing,maxCostCny=.75,maxRequests=8,maxToolCalls=24,clock=Date.now,usdPricing,enforceBudgetInBeta=false}={}){
+ const meter=providerMeterContext();if(meter?.funding==='beta'&&!enforceBudgetInBeta)return createConversationMeter();
  const paid=meter&&(meter.maxCostUsd!==undefined||['credits','purchased','trial'].includes(meter.funding));
  const budget=paid?createProviderBudget({maxCostUsd:Math.min(meter.maxCostUsd??.12,.12),maxRequests,maxToolCalls,clock,...(usdPricing?{pricing:usdPricing}:{})}):createLegacyChatBudget({pricing,maxCostCny,maxRequests,maxToolCalls,clock});
  const attempts=[],reserve=budget.reserveRequest;let blocked=false;
@@ -69,7 +69,7 @@ export function createConversationMeter({model=DEFAULT_MODELS.reading}={}){
  return {reserveRequest,async dispatchRequest(request){const value=reserveRequest(request);if(request.kind==='main'){const attempt=attempts.at(-1);await recordProviderDispatch({...attempt,provider:'deepseek',model});}return value;},tool(){toolCalls++;},providerAttempts:()=>attempts.map(a=>({...a})),snapshot:()=>({requests,toolCalls,settlement:'provider-usage',quota:'none'})};
 }
 
-export async function createChatBridge({tools,budget,signal,onProgress,expiresAt=Date.now()+75000}={}){
+export async function createChatBridge({tools,budget,signal,onProgress,authorizeDispatch,expiresAt=Date.now()+75000}={}){
  const token=randomBytes(32).toString('hex'),auth=Buffer.from('Bearer '+token),pending=new Set(),controller=new AbortController(),activeSignal=signal?AbortSignal.any([signal,controller.signal]):controller.signal;let closed=false,closePromise,timer;
  const live=()=>{if(closed||activeSignal.aborted||Date.now()>expiresAt)throw Error('Run cancelled or expired');};
  const meter=providerMeterContext();
@@ -84,7 +84,10 @@ export async function createChatBridge({tools,budget,signal,onProgress,expiresAt
    if(req.url==='/progress'){
     if(!Number.isSafeInteger(body.sequence)||body.sequence<1||typeof body.text!=='string'||!body.text.isWellFormed())throw Error('Invalid progress');
     await onProgress?.({sequence:body.sequence,text:body.text});value={ok:true};
-   }else if(req.url==='/reserve')value=await budget.dispatchRequest(body);
+   }else if(req.url==='/reserve'){
+    if(authorizeDispatch){await authorizeDispatch();live();}
+    value=await budget.dispatchRequest(body);
+   }
    else{
     if(typeof body.name!=='string'||!tools.definitions.some(d=>d.name===body.name)||!body.args||typeof body.args!=='object'||Array.isArray(body.args))throw Error('Invalid tool');
     budget.tool();value=await tools.execute(body.name,body.args,{reserveRequest:request=>{live();return budget.reserveRequest(request);},signal:activeSignal});
@@ -143,7 +146,7 @@ function stageFailure(error,stage){
  let message='Reading runtime failed';try{const descriptor=Object.getOwnPropertyDescriptor(error,'message');if(descriptor&&Object.hasOwn(descriptor,'value')&&typeof descriptor.value==='string')message=descriptor.value;}catch{}
  return Object.assign(new Error(message,{cause:error}),{readerStage:stage});
 }
-export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-reading-chat'),model=DEFAULT_MODELS.reading,maxCostCny=.75,timeoutMs,env=process.env,runtimeRoot=env.VERCEL?path.join(project,'.reader-runtime'):null,createHarness,createBridge=createChatBridge,onReceipt=()=>{},maxRequests=8,maxToolCalls=24,maxTokens,inputLabel='读者这次说：',inputEncoder=encodeReadingChatInput,systemPrompt,conversational=systemPrompt===undefined,conversationAccounting=conversational}={}){
+export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-reading-chat'),model=DEFAULT_MODELS.reading,maxCostCny=.75,timeoutMs,env=process.env,runtimeRoot=env.VERCEL?path.join(project,'.reader-runtime'):null,createHarness,createBridge=createChatBridge,onReceipt=()=>{},maxRequests=8,maxToolCalls=24,maxTokens,inputLabel='读者这次说：',inputEncoder=encodeReadingChatInput,systemPrompt,conversational=systemPrompt===undefined,conversationAccounting=conversational,enforceBudgetInBeta=false}={}){
  const capacity=chatModelCapacity(model);
  timeoutMs??=conversational?chatRuntimeTimeout(env):75000;
  maxTokens??=conversational?capacity.maxOutputTokens:3072;
@@ -151,7 +154,7 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
  return async job=>{
   if(!env.DEEPSEEK_API_KEY)throw Error('尚未配置模型。');
   const meter=providerMeterContext(),paid=meter&&(meter.maxCostUsd!==undefined||['credits','purchased','trial'].includes(meter.funding));
-  const pricing=conversationAccounting||paid||meter?.funding==='beta'?undefined:JSON.parse(await readFile(path.join(project,'harness/pricing.json'),'utf8')),budget=conversationAccounting?createConversationMeter({model}):createChatBudget({pricing,maxCostCny,maxRequests,maxToolCalls});
+  const pricing=conversationAccounting||paid||meter?.funding==='beta'&&!enforceBudgetInBeta?undefined:JSON.parse(await readFile(path.join(project,'harness/pricing.json'),'utf8')),budget=conversationAccounting?createConversationMeter({model}):createChatBudget({pricing,maxCostCny,maxRequests,maxToolCalls,enforceBudgetInBeta});
   const sessionId=randomUUID(),providerMeter=createDshMeter({model,idPrefix:sessionId});
   await mkdir(runRoot,{recursive:true,mode:0o700});const dir=await mkdtemp(path.join(runRoot,'chat-')),controller=new AbortController(),expiresAt=Date.now()+timeoutMs;
   let bridge,harness,stopPromise,timer,abortReject,outcome,primary,stage='preparation';
@@ -166,7 +169,7 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
   job.signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(abort,timeoutMs);
   try{
    if(job.signal?.aborted)throw Error('已取消阅读对话。');
-   bridge=await createBridge({tools:job.tools,budget,signal:controller.signal,expiresAt,onProgress:job.onProgress});
+   bridge=await createBridge({tools:job.tools,budget,signal:controller.signal,expiresAt,onProgress:job.onProgress,authorizeDispatch:job.authorizeDispatch});
    if(controller.signal.aborted)throw Error('Run cancelled');
    const patch=[...['persistent-bash','persistent-pwsh','tool-working-directory','llm-retry','session-title'].map(id=>({id,disabled:true})),{id:'llm-deepseek',config:{models:[{id:model,contextWindow:capacity.contextWindow,maxTokens:capacity.maxOutputTokens,systemPromptUpdate:'in-history',toolUpdate:'addition-only'}]}},{id:'sandbox-policy',name:'@deepseek-ai/dsh-sandbox-policy',config:{mode:'read-only',workspaceRoot:dir}},{id:'tools',name:'@deepseek-ai/dsh-tools',config:{mode:'native'}},...(conversational?[{insert:[{id:'token-meter',name:'@deepseek-ai/dsh-token-meter'},{id:'compaction',name:'@deepseek-ai/dsh-compaction-basic',config:{maxTokens:capacity.maxOutputTokens,headroomTokens:0,thresholdRatio:1}}]}]:[]),{insert:[{id:'reading-chat',name:path.join(runtimeRoot||project,'harness/chat-plugin.mjs'),inject:['tools','llm'],config:{definitions:job.tools.definitions,bridgeUrl:bridge.url,token:bridge.token,expiresAt,progress:typeof job.onProgress==='function'}}]}];
    const patchPath=path.join(dir,'chat.patch.json');await writeFile(patchPath,JSON.stringify(patch),{mode:0o600});

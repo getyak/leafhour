@@ -37,6 +37,10 @@ struct LibraryScreen: View {
     private var sort: LibraryShelfSort { LibraryShelfSort(rawValue: sortRaw) ?? .recent }
     private var layout: LibraryShelfLayout { LibraryShelfLayout(rawValue: layoutRaw) ?? .grid }
     private var pinOwner: String { model.account?.id ?? "device" }
+    private var canPresentIncomingBook: Bool {
+        model.reader == nil && model.shelfBookFeed == nil && model.shelfBookFeedContinuation == nil
+            && !info && !pendingAdjustments && sharing == nil
+    }
     private var pins: LibraryShelfPins { (try? JSONDecoder().decode(LibraryShelfPins.self, from: pinData)) ?? LibraryShelfPins() }
     private var pinnedIDs: Set<String> {
         let saved = pins.ids(owner: pinOwner)
@@ -85,7 +89,7 @@ struct LibraryScreen: View {
                 else { await model.synchronize(force: true) }
             }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.synchronize() } } }
-            .onChange(of: model.account?.id) { _, _ in selecting = false; selectedIDs = []; sharing = nil; confirmingRemoval = false; removalItems = [] }
+            .onChange(of: model.account?.id) { _, _ in path = []; selecting = false; selectedIDs = []; sharing = nil; confirmingRemoval = false; removalItems = [] }
             .onChange(of: model.accountShelf?.pinsInitialized) { _, _ in Task { await migrateCloudPinsIfNeeded() } }
             .onChange(of: visibleItems.map(\.id)) { _, ids in selectedIDs.formIntersection(Set(ids)) }
             .onChange(of: model.reader?.id) { _, current in if current == nil { Task { await loadResume() } } }
@@ -102,8 +106,8 @@ struct LibraryScreen: View {
             .sheet(isPresented: $info) { AppSettingsScreen(model: model, presented: true) }
             .sheet(isPresented: $pendingAdjustments) { AccountShelfPendingScreen(model: model) }
             .sheet(item: $sharing) { selection in ShelfSharePanel(selection: selection, model: model) }
-            .sheet(item: Binding(get: { model.reader == nil && !info && !pendingAdjustments && sharing == nil ? model.incomingBookRequest : nil }, set: {
-                if $0 == nil { model.dismissIncomingBookPresentation(presentationAvailable: model.reader == nil && !info && !pendingAdjustments && sharing == nil) }
+            .sheet(item: Binding(get: { canPresentIncomingBook ? model.incomingBookRequest : nil }, set: {
+                if $0 == nil { model.dismissIncomingBookPresentation(presentationAvailable: canPresentIncomingBook) }
             }), onDismiss: { model.nextIncomingBook() }) { request in
                 IncomingBookImportPanel(request: request, model: model)
             }
@@ -244,7 +248,7 @@ struct LibraryScreen: View {
                 if visibleItems.isEmpty { filteredEmptyState.listRowBackground(Color.clear) }
                 else {
                     ForEach(visibleItems) { item in
-                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) })
+                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                             .listRowBackground(Color.clear)
                     }
                 }
@@ -275,7 +279,7 @@ struct LibraryScreen: View {
                 else {
                     LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 20) {
                         ForEach(visibleItems) { item in
-                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) })
+                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                         }
                     }
                 }
@@ -441,6 +445,11 @@ struct LibraryScreen: View {
 
     private func details(_ item: LibraryShelfItem) {
         if let book = item.local { path.append(book.id) }
+    }
+
+    private func ideas(_ item: LibraryShelfItem) -> (() -> Void)? {
+        guard !item.isArchived, let book = item.local, BookFeedCatalog.entry(for: book) != nil else { return nil }
+        return { model.presentShelfBookFeed(book) }
     }
 
     private func beginSelection(_ item: LibraryShelfItem) { selecting = true; selectedIDs.insert(item.id) }

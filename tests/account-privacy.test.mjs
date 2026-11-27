@@ -28,7 +28,7 @@ test('dispatch checks again after revoke and after a persisted deletion request'
  assert.equal(calls,1);await assert.rejects(generate({user:{id:'alice'}}),e=>e.status===401);
 });
 test('AI route gate covers automatic work without blocking recovery, reading or exports',()=>{
- for(const p of ['/api/library/chat','/api/library/local-chat','/api/library/books/book/chat','/api/library/books/book/translate','/api/library/books/book/companion/messages','/api/library/notebook-workspace/analyze','/api/library/books/book/introduction'])assert.deepEqual(aiRequestScopes('POST',p,{}),['readingAI'],p);
+ for(const p of ['/api/library/chat','/api/library/local-chat','/api/library/books/book/chat','/api/library/books/book/translate','/api/library/books/book/companion/messages','/api/library/notebook-workspace/analyze','/api/library/books/book/introduction','/api/library/book-feed/turn'])assert.deepEqual(aiRequestScopes('POST',p,{}),['readingAI'],p);
  assert.deepEqual(aiRequestScopes('POST','/api/library/reading-guide',{action:'ensure'}),['readingAI']);assert.deepEqual(aiRequestScopes('POST','/api/library/reading-guide',{action:'view'}),[]);
  assert.deepEqual(aiRequestScopes('POST','/api/library/chat-voice/00000000-0000-4000-8000-000000000001/transcription',{}),['transcription']);
  assert.deepEqual(aiRequestScopes('POST','/api/library/books/book/audio/sessions',{}),['speech']);assert.deepEqual(aiRequestScopes('POST','/api/library/books/book/audio/dialogues',{}),['readingAI']);

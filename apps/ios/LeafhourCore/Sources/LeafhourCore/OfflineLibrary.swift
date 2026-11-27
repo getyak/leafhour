@@ -247,8 +247,11 @@ public actor OfflineLibrary {
         guard try Disk.size(url) <= 4 * 1024 * 1024 else { return nil }
         return url
     }
-    public func originalURL(_ id: String) throws -> URL {
+    public func originalURL(_ id: String, matching expected: LocalBook? = nil) throws -> URL {
         let book = try book(id)
+        if let expected, book.id != expected.id || book.sourceVersion != expected.sourceVersion || book.cloud != expected.cloud {
+            throw LibraryError.invalid("原件版本或归属已变更。")
+        }
         return try Disk.url(bookDirectory(id), "source." + book.kind.rawValue)
     }
     public func readingOpening(_ id: String) throws -> LocalReadingOpening {

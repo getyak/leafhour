@@ -17,17 +17,19 @@ final class ImmersiveReaderUITests: XCTestCase {
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); attachment.name = "Immersive-" + name; attachment.lifetime = .keepAlways; add(attachment)
     }
-    private func open(_ style: String = "Light", extra: [String] = [], title: String = "GET317 合成验收 · 本机文本") {
+    private func open(_ style: String = "Light", extra: [String] = [], title: String = "GET317 合成验收 · 本机文本", searchForBook: Bool = true) {
         app.launchArguments = ["--get317-acceptance", "--get317-reset", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-AppleInterfaceStyle", style] + extra
         app.launch()
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.reader.exists || self.app.buttons["书房显示与排序"].exists }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 25), .completed)
         if reader.exists { wake(); app.buttons["返回书房"].tap() }
         require(app.buttons["书房显示与排序"], timeout: 25)
-        app.buttons["搜索书房"].tap()
-        let search = app.textFields["library-search-field"]; require(search); search.tap(); search.typeText(title)
-        if app.keyboards.buttons["搜索"].exists { app.keyboards.buttons["搜索"].tap() }
-        else if app.keyboards.buttons["Search"].exists { app.keyboards.buttons["Search"].tap() }
+        if searchForBook {
+            app.buttons["搜索书房"].tap()
+            let search = app.textFields["library-search-field"]; require(search); search.tap(); search.typeText(title)
+            if app.keyboards.buttons["搜索"].exists { app.keyboards.buttons["搜索"].tap() }
+            else if app.keyboards.buttons["Search"].exists { app.keyboards.buttons["Search"].tap() }
+        }
         let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，" + title)).firstMatch
         require(book); book.tap()
         // Resolve the native kind after the book opens, not while both views
@@ -47,6 +49,77 @@ final class ImmersiveReaderUITests: XCTestCase {
     private func select() {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).press(forDuration: 1.2)
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
+    }
+    func testBookIdeasPageChoiceSaveAndSourceRoundTrip() {
+        open(extra: ["--book-feed-fixture", "--book-feed-agent-fixture"], title: "Finite and Infinite Games", searchForBook: false)
+        wake()
+        app.buttons["reader-contents"].tap()
+        let entry = app.buttons["reader-book-feed"]
+        require(entry); entry.tap()
+        require(app.staticTexts["book-feed-position-purpose"])
+        let firstChoice = app.buttons["book-feed-option-purpose-1"]
+        require(firstChoice); firstChoice.tap()
+        let pending = app.buttons["book-feed-agent-cancel-purpose"]
+        require(pending)
+        pending.tap()
+        require(firstChoice); firstChoice.tap()
+        require(pending)
+        require(app.staticTexts["球场只剩半块"])
+        capture("book-feed-agent-first-scene")
+        let nextMove = app.buttons["book-feed-agent-option-purpose-0"]
+        require(nextMove); nextMove.tap()
+        require(app.staticTexts["小周来带新人"])
+        capture("book-feed-first")
+        let replay = app.buttons["book-feed-agent-replay-purpose"]
+        require(replay); replay.tap()
+        require(firstChoice)
+
+        let feed = app.scrollViews["book-feed-pages"]
+        require(feed); feed.swipeUp()
+        require(app.staticTexts["book-feed-position-levels"])
+        feed.swipeUp()
+        require(app.staticTexts["book-feed-position-rules"])
+        let option = app.buttons["book-feed-option-rules-1"]
+        require(option); option.tap()
+        let feedback = app.staticTexts["book-feed-feedback-rules-1"]
+        require(feedback)
+        require(app.staticTexts["book-feed-agent-error-rules"])
+        capture("book-feed-choice")
+
+        let save = app.buttons["book-feed-save-rules"]
+        require(save); save.tap()
+        app.buttons["book-feed-index"].tap()
+        let saved = app.buttons["book-feed-saved-rules"]
+        require(saved); saved.tap()
+        require(app.staticTexts["book-feed-position-rules"])
+        let deep = app.buttons["book-feed-deep-rules"]
+        require(deep); deep.tap()
+        require(app.staticTexts["book-feed-interpretation-rules"])
+        let source = app.buttons["book-feed-source-rules"]
+        require(source); source.tap()
+        require(app.staticTexts["book-feed-source-text"])
+        capture("book-feed-source")
+        app.buttons["book-feed-sheet-close"].tap()
+        require(feedback)
+        require(app.staticTexts["book-feed-interpretation-rules"])
+        app.buttons["book-feed-close"].tap()
+        require(reader)
+
+        wake()
+        app.buttons["返回书房"].tap()
+        let shelfBook = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，Finite and Infinite Games")).firstMatch
+        require(shelfBook); shelfBook.press(forDuration: 1)
+        let ideas = app.buttons["shelf-book-feed"]
+        require(ideas); ideas.tap()
+        require(app.staticTexts["book-feed-position-rules"])
+        XCTAssertFalse(app.buttons["root-tab-2"].isHittable)
+        capture("book-feed-shelf-fullscreen")
+        require(source); source.tap()
+        let continueReading = app.buttons["book-feed-continue"]
+        require(continueReading); continueReading.tap()
+        let openedSource = app.textViews["leafhour-epub-reader"]
+        require(openedSource)
+        XCTAssertTrue((openedSource.value as? String)?.contains("A finite game is played") == true)
     }
     private func expandListeningTray() {
         let reveal = app.buttons["reader-listening-reveal"]

@@ -65,6 +65,8 @@ import {createBookIntroductionService} from './book-introduction.mjs';
 import {createIntroductionGenerator} from '../harness/introduction-generator.mjs';
 import {createReadingGuideService} from './reading-guide.mjs';
 import {createReadingGuideGenerator} from '../harness/reading-guide-generator.mjs';
+import {createBookFeedAgent} from './book-feed-agent.mjs';
+import {createBookFeedGenerator} from '../harness/book-feed-agent.mjs';
 import {createCompanionGenerator} from '../harness/companion-generator.mjs';
 import {authPurpose,authFailure} from './auth-policy.mjs';
 import {safeGiftReturn} from '../app/reader-return.mjs';
@@ -100,7 +102,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const publicCoverPaths=new Set(Object.values(bookCoverArtwork).flatMap(artwork=>[artwork.src,...String(artwork.srcSet||'').split(',').map(source=>source.trim().split(/\s+/)[0])]).map(url=>String(url).split('?')[0]).filter(url=>/^\/book-covers\/[a-z0-9-]+-(320|640)\.webp$/.test(url)));
 const cookieToken=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('marginalia_session='))?.slice('marginalia_session='.length);
 const jsonBody=async(req,limit=29*1024*1024)=>{if(!req.headers['content-type']?.startsWith('application/json'))throw fail('请使用 JSON 请求',415);if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>limit)throw fail('这次导入内容过大，请分书恢复',413);return req.body;}let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('这次导入内容过大，请分书恢复',413);chunks.push(chunk);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('请求格式不正确');}};
-export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
+export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,bookFeedGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
   const webOrigins=new Set(publicOrigin?[publicOrigin]:[]);
   if(!Array.isArray(additionalWebOrigins))throw fail('额外网页来源配置无效',503);
   for(const value of additionalWebOrigins){
@@ -165,6 +167,11 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const readingWorkspace=createReadingWorkspaceService({library,dataDir:path.join(dataDir,'library'),dataStore,env,generator:privateFunction(notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator)});
   const readingGenerator=privateFunction(chatGenerator===undefined?createReaderChatGenerator({env}):chatGenerator);
   const readingGuides=createReadingGuideService({dataDir:path.join(dataDir,'library','reading-guides'),dataStore,library,generator:privateFunction(readingGuideGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createReadingGuideGenerator}):readingGuideGenerator)});
+  const bookFeedTurn=createBookFeedAgent({
+    dataDir:path.join(dataDir,'book-feed-agent'),dataStore,signingKey:env.SUPABASE_SECRET_KEY||undefined,
+    generator:bookFeedGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createBookFeedGenerator}):bookFeedGenerator,
+    permit:user=>privacy.assert(user,'readingAI')
+  });
   const bookIntroductions=createBookIntroductionService({library,generator:privateFunction(introductionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createIntroductionGenerator}):introductionGenerator)});
   const proactiveGenerator=privateFunction(companionGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createCompanionGenerator}):companionGenerator);
   const voice=createChatVoice({store:ingestionStore,transcriber:privateFunction(voiceTranscriber===undefined?createDoubaoTranscriber({env}):voiceTranscriber,'transcription')});
@@ -473,6 +480,22 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     const ownerScoped=p==='/api/people'||p.startsWith('/api/people/')||p.startsWith('/api/billing/')||p.startsWith('/api/admin/billing')||p.startsWith('/api/library')||p.startsWith('/api/account/')||req.method==='POST'&&/^\/api\/book-gifts\/[^/]+\/(?:accept|revoke)$/.test(p);
     if(ownerScoped&&req.headers['x-reader-owner']&&req.headers['x-reader-owner']!==(user?.id||'guest')){res.setHeader('X-Reader-Session-Changed','1');throw fail('账户已切换，请重新进入书房。原账户草稿仍留在原处。',409);}
+    if(p==='/api/library/book-feed/turn'){
+      res.setHeader('Cache-Control','private, no-store');
+      if(req.method!=='POST')throw fail('不支持这个请求',405);
+      if(!user?.id||user.is_anonymous)throw fail('请先进入自己的书房',401);
+      if(req.headers['x-reader-owner']!==user.id)throw fail('请重新核对当前书房账户',409);
+      const controller=new AbortController(),cancel=()=>{if(!res.writableEnded)controller.abort();};
+      res.once('close',cancel);
+      try{
+        const input=await jsonBody(req,4096);
+        const result=await sponsored(user,'book-feed',()=>bookFeedTurn(user,input,{
+          signal:controller.signal,authorize:async()=>(await auth.userFor(token))?.id===user.id
+        }));
+        if(!res.destroyed)send(200,result);
+      }finally{res.removeListener('close',cancel);}
+      return true;
+    }
     // Large original fallback is authenticated before accepting its JSON body.
     if(p==='/api/library/upload'&&req.method==='POST'&&!user)throw fail('请先进入自己的书房',401);
     const transcriptionRequest=/^\/api\/library\/chat-voice\/[a-f0-9-]{36}\/transcription$/i.test(p);

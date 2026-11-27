@@ -38,13 +38,14 @@ private struct ReaderChromeVisibility: ViewModifier {
 }
 enum ReaderPanel: Identifiable {
     case contents, search, preferences, appearance, records, tools, listening, time, autoPage, translation, pageTranslation, introduction, readingGuide, bookmarks, conversation, bookInformation, note(SelectedQuote), source(SelectedQuote), passageTranslation(SelectedQuote), companion(SelectedQuote?), share(SelectedQuote?)
+    case bookFeed(BookFeedEntry)
     var isCompanion: Bool { switch self { case .companion, .conversation, .readingGuide: true; default: false } }
     var isNoteEditor: Bool { if case .note = self { true } else { false } }
     var id: String {
         switch self {
         case .contents: "contents"; case .search: "search"; case .preferences: "preferences"; case .records: "records"
         case .time: "time"; case .appearance: "appearance"; case .tools: "tools"; case .listening: "listening"; case .translation: "translation"; case .pageTranslation: "page-translation"
-        case .autoPage: "auto-page"
+        case .autoPage: "auto-page"; case .bookFeed: "book-feed"
         case .share(let quote): "share-" + (quote?.id ?? "book")
         case .readingGuide: "reading-guide"; case .bookmarks: "bookmarks"
         case .introduction: "introduction"; case .conversation: "conversation"; case .bookInformation: "book-information"
@@ -58,6 +59,7 @@ struct ReaderScreen: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let systemColorScheme: ColorScheme
+    private let feedOwner: String
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
     private let playback: ListeningPlayback?
@@ -125,10 +127,11 @@ struct ReaderScreen: View {
     init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
          positionConflict: Bool = false, resolvePosition: ((Bool) -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
-         onReturnToShelf: (() -> Void)? = nil) {
+         onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
         self.positionConflict = positionConflict; self.resolvePosition = resolvePosition
         self.playback = playback; self.onReturnToShelf = onReturnToShelf
+        self.feedOwner = feedOwner
         _speech = State(initialValue: playback?.speech(for: session) ?? ReaderSpeech())
         _surfaceMode = State(initialValue: initialMode)
         _hasOpenedListening = State(initialValue: initialMode == .listening)
@@ -150,10 +153,10 @@ struct ReaderScreen: View {
         .statusBarHidden(true)
         .interactiveDismissDisabled(panel?.isCompanion != true && (session.saving || session.saveError != nil))
         .sheet(item: Binding<ReaderPanel?>(get: {
-            guard let panel, panel.id != "contents", panel.id != "listening" else { return nil }
+            guard let panel, panel.id != "contents", panel.id != "listening", panel.id != "book-feed" else { return nil }
             return panel
         }, set: { value in
-            if value == nil && (panel?.id == "contents" || panel?.id == "listening") { return }
+            if value == nil && (panel?.id == "contents" || panel?.id == "listening" || panel?.id == "book-feed") { return }
             panel = value
         }), onDismiss: {
             bookmarkConfigurationID = nil
@@ -334,7 +337,7 @@ struct ReaderScreen: View {
         }
     }
     private var translationForeground: Bool {
-        !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI && !voiceDrawerPresented
+        !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel?.isCompanion != true && panel?.id != "book-feed" && !fullScreenAI && !voiceDrawerPresented
     }
     private var readingRefreshKey: String {
         "\(session.chapter.id):\(session.state.preferences.viewMode.rawValue):\(session.translationSettings):\(session.packageVerificationPending):\(translationForeground)"
@@ -373,7 +376,12 @@ struct ReaderScreen: View {
                     }
                     closeContents()
                     session.recordReadingInteraction()
-                }, onClose: closeContents, cloud: cloud, library: library)
+                }, onClose: closeContents, cloud: cloud, library: library,
+                   onBookFeed: surfaceMode == .reading ? { entry in
+                       reading.suspendForUserNavigation()
+                       reading.setForeground(false)
+                       present(.bookFeed(entry))
+                   } : nil)
             }
         }
         .overlay(alignment: .bottom) {
@@ -399,6 +407,15 @@ struct ReaderScreen: View {
         panel = nil; chrome = .tools; clockID = UUID()
         session.setReadingVisible(scenePhase == .active && surfaceMode == .reading && !speech.playing && !fullScreenAI)
     }
+    private var feedPresentation: Binding<BookFeedEntry?> {
+        Binding(get: {
+            guard case .bookFeed(let entry) = panel else { return nil }
+            return entry
+        }, set: { value in
+            if value == nil && panel?.id == "book-feed" { panel = nil }
+        })
+    }
+
     private var trackedReader: some View {
         navigationReader
         .fullScreenCover(isPresented: $fullScreenAI, onDismiss: {
@@ -416,6 +433,20 @@ struct ReaderScreen: View {
                     } }
             }.preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
                 .environment(\.readerContinueReading, { fullScreenAI = false })
+        }
+        .fullScreenCover(item: feedPresentation, onDismiss: {
+            if panel == nil { followVisiblePage() }
+        }) { entry in
+            BookFeedScreen(book: session.book, owner: feedOwner, entry: entry, cloud: cloud,
+                           original: { session.packageVerificationError == nil ? session.original : nil },
+                           onContinue: {
+                               guard session.followBookFeedSource(entry.source) else { return false }
+                               readingNavigationID = UUID()
+                               speech.userNavigated()
+                               panel = nil
+                               return true
+                           })
+            .preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
         }
         .modifier(ReaderTimeTracking(session: session, visible: !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing))
         .safeAreaInset(edge: .top, spacing: 0) { remotePositionNotice }
@@ -597,7 +628,23 @@ struct ReaderScreen: View {
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
     @ViewBuilder private var remotePositionNotice: some View {
-        if session.openingPositionUndo != nil {
+        if session.bookFeedReturnAnchor != nil, panel == nil {
+            HStack(spacing: 8) {
+                Text(BookFeedText("已定位到思想原文", "Opened the idea's source")(InterfaceLanguage.current()))
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Button(BookFeedText("回到刚才", "Go back")(InterfaceLanguage.current())) {
+                    reading.suspendForUserNavigation()
+                    session.returnFromBookFeedSource()
+                }.font(.caption.weight(.semibold)).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-book-feed-undo")
+            }.padding(.horizontal, 16).background(paper)
+                .task(id: session.bookFeedReturnAnchor?.key) {
+                    let anchor = session.bookFeedReturnAnchor
+                    do { try await Task.sleep(for: .seconds(10)) } catch { return }
+                    if session.bookFeedReturnAnchor == anchor { session.bookFeedReturnAnchor = nil }
+                }
+        } else if session.openingPositionUndo != nil {
             HStack(spacing: 8) {
                 Text(L("已从另一台设备继续")).font(.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)

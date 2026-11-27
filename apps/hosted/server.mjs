@@ -42,7 +42,7 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
  // directory. Keep the established Vercel namespace across execution hosts.
  const portal=await portalFactory({dataDir:'hosted',publicOrigin:publicOrigin.origin,additionalWebOrigins:additional,allowLocal:false,dataStore:store,authService:auth,hostedMcp:true,schedule,env,compiledWeb:true,webDir:env.LEAFHOUR_WEB_ROOT,
   liveVoiceTranscriber:!candidateReadOnly&&!authAcceptance?createDoubaoLiveTranscriber({env}):null,
-  ...(authAcceptance?{disableBackground:true,catalogDir:null,translator:null,coverGenerator:null,personGenerator:null,paddleProvider:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,readingGuideGenerator:null,voiceTranscriber:null,annotationGenerator:null,notebookGenerator:null}: {})});
+  ...(authAcceptance?{disableBackground:true,catalogDir:null,translator:null,coverGenerator:null,personGenerator:null,paddleProvider:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,readingGuideGenerator:null,bookFeedGenerator:null,voiceTranscriber:null,annotationGenerator:null,notebookGenerator:null}: {})});
  const entry=entryFactory({env,storeFactory:()=>store,authFactory:()=>auth,preferencesFactory:()=>portal.uiPreferences,readTemplate:surface=>readFile(path.join(env.LEAFHOUR_TEMPLATE_ROOT||'build/modules/web/templates',surface==='read'?'read.html':'home.html'),'utf8')});
  const version={module:'hosted',sourceCommit:env.LEAFHOUR_SOURCE_COMMIT,protocol:1};
  const server=http.createServer(async(req,res)=>{
