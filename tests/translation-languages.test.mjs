@@ -31,6 +31,24 @@ test('provider system prompt requests the selected language for both independent
  await createTranslator({DEEPSEEK_API_KEY:'synthetic-test-key'})({passageId:'p',targetLanguage:'fr',sourceLanguage:'en',passages:[{id:'p',original:'Hello'}]});
  assert.ok(request.messages[0].content.includes('两种译文均须使用法文'));assert.ok(request.messages[0].content.includes('interpretive 用自然法文'));assert.equal(JSON.parse(request.messages[1].content).sourceLanguage,'en');
 });
+test('both variants preserve unresolved ambiguity and use evidence when context resolves it',async t=>{
+ const {createTranslator}=await import('../server/translation.mjs');let request;
+ t.mock.method(globalThis,'fetch',async(_url,options)=>{
+  request=JSON.parse(options.body);
+  return Response.json({choices:[{message:{content:JSON.stringify({unresolved:['sample 的数量口径未说明'],literal:'样本下降了。',interpretive:'样本有所下降。'})}}]});
+ });
+ const context={passageId:'p',targetLanguage:'zh',sourceLanguage:'en',passages:[{id:'p',original:'The sample fell.'}]};
+ const result=await createTranslator({DEEPSEEK_API_KEY:'synthetic-test-key'})(context);
+ const prompt=request.messages[0].content;
+ assert.match(prompt,/两种译法都必须保留.*歧义/);
+ assert.match(prompt,/只有原文或邻段明确消除歧义/);
+ assert.match(prompt,/不得.*默默选定.*含义/);
+ assert.match(prompt,/无法保留原句的模糊结构.*中性表达/);
+ assert.match(prompt,/检查两版.*施事.*修饰对象/);
+ assert.match(prompt,/先在 unresolved 字段/);
+ assert.deepEqual(Object.keys(result).sort(),['interpretive','literal','model']);
+ assert.deepEqual(JSON.parse(request.messages[1].content),context);
+});
 test('a gift with translations preserves each target without financial receipts',async t=>{
  const {createBookGifts}=await import('../server/book-gifts.mjs'),{dir,library,book,id}=await setup(t);
  await library.translate(user,book.bookId,id,{sourceLanguage:'en',targetLanguage:'ja',generationReceipt:{operationId:'private-financial-operation',requestId:'private-request'}});
