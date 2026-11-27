@@ -100,7 +100,7 @@ struct LeafhourRootScreen: View {
             .fullScreenCover(item: $model.reader, onDismiss: { Task { await model.reload(); await model.synchronize() } }) { session in
                 ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in Task { await model.resolveActivePosition(useDevice: useDevice) } }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
                     playback: model.listening, initialMode: model.readerSurfaceMode, opensContents: model.listeningOpensContents,
-                    onReturnToShelf: { tab = 0; shelfReturnID = UUID() })
+                    onReturnToShelf: { tab = 0; shelfReturnID = UUID() }, feedOwner: model.account?.id ?? "device")
             }
     }
     private var miniPlayer: AnyView? {

@@ -139,6 +139,17 @@ enum VideoAcceptanceFixture {
                             }
                         }
                         _ = try await library.importFile(pdf)
+                        if arguments.contains("--book-feed-fixture") {
+                            let url = sources.appendingPathComponent("Finite and Infinite Games.txt")
+                            let text = """
+                            A finite game is played for the purpose of winning, an infinite game for the purpose of continuing the play.
+
+                            This is a synthetic passage for testing navigation and restoring the previous place.
+                            """
+                            try Data(text.utf8).write(to: url, options: .atomic)
+                            let book = try await library.importFile(url)
+                            UserDefaults.standard.removeObject(forKey: "leafhour.book-feed.v1.\(GET317Transport.owner).\(book.id).\(book.sourceVersion).carse-opening")
+                        }
                         let remote = CloudShelfBook(id: "get317-translated", title: arguments.contains("--listening-design-preview") ? "河畔的一天" : "GET317 合成验收 · 双译", author: arguments.contains("--listening-design-preview") ? "听书排版示例 · 非真实书籍" : "GET317 合成作者甲", contentVersion: "get317-v1")
                         let copy = try await cloud.downloadReadingCopy(remote, ownerID: GET317Transport.owner)
                         let bilingual = try await library.importCloud(copy)

@@ -32,6 +32,20 @@ struct BookDetailScreen: View {
                     Label(L("继续阅读"), systemImage: "book")
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("book-details-read")
+                if let entry = BookFeedCatalog.entry(for: book) {
+                    NavigationLink {
+                        ShelfBookFeedScreen(book: book, model: model, entry: entry)
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "text.book.closed").foregroundStyle(Color.leafInk)
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(BookFeedText("书中思想", "Book Ideas")(feedLanguage)).font(.headline)
+                                Text(BookFeedText("第一章 · 六个思想", "Chapter 1 · Six ideas")(feedLanguage))
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }.padding(.vertical, 5)
+                    }.accessibilityIdentifier("book-details-feed")
+                }
             }
             Section(L("离线文件")) {
                 Label(book.cloud == nil ? L("原件已保存在此设备") : L("正文与已有译文已下载"), systemImage: "iphone")
@@ -138,6 +152,10 @@ struct BookDetailScreen: View {
         .fileExporter(isPresented: $exporting, document: export, contentType: .json, defaultFilename: "Leafhour-records") { result in
             if case .failure(let error) = result { model.message = error.localizedDescription }
         }
+    }
+
+    private var feedLanguage: InterfaceLanguage {
+        interfaceLocale.language.languageCode?.identifier == "zh" ? .chinese : .english
     }
     private func check(repair: Bool) {
         guard let library = model.library else { return }

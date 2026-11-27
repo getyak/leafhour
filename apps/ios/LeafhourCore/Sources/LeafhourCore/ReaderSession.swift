@@ -57,6 +57,7 @@ public final class ReaderSession: Identifiable {
     public var navigationID = UUID()
     public private(set) var openingIntentRevision = 0
     public var openingPositionUndo: ReadingAnchor?
+    public var bookFeedReturnAnchor: ReadingAnchor?
     public func protectOpeningPosition() { openingIntentRevision += 1 }
     public internal(set) var bookmarkNavigation: ReaderBookmarkNavigation?
     public var message: String?
@@ -358,10 +359,31 @@ public final class ReaderSession: Identifiable {
     public func go(to index: Int, anchor: ReadingAnchor? = nil) {
         guard packageVerificationError == nil, book.chapters.indices.contains(index) else { return }
         protectOpeningPosition()
+        bookFeedReturnAnchor = nil
         visibleAnchor = nil
         chapterIndex = index
         state.anchor = anchor ?? ReadingAnchor(chapterID: chapter.id, passageID: chapter.passages.first?.id ?? "page", characterOffset: 0)
         navigationID = UUID(); selection = nil; save()
+    }
+    @discardableResult
+    public func followBookFeedSource(_ source: BookFeedSource) -> Bool {
+        guard packageVerificationError == nil, BookFeedCatalog.entry(for: book)?.source == source else { return false }
+        let previous = currentAnchor ?? chapter.passages.first.map {
+            ReadingAnchor(chapterID: chapter.id, passageID: $0.id)
+        }
+        // This is an explicit navigation from a tool, even before the reader's
+        // clock becomes visible. Use its timestamp for cloud position ordering.
+        state.lastActivityAt = ReadingTimeDate.stamp(Date())
+        go(to: source.chapterIndex, anchor: source.anchor)
+        bookFeedReturnAnchor = previous == source.anchor ? nil : previous
+        return true
+    }
+
+    public func returnFromBookFeedSource() {
+        guard packageVerificationError == nil, let anchor = bookFeedReturnAnchor,
+              let index = book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
+        state.lastActivityAt = ReadingTimeDate.stamp(Date())
+        go(to: index, anchor: anchor)
     }
     public func canResumeOpening(_ checkpoint: ReaderState, intent: Int) -> Bool {
         openingIntentRevision == intent && selection == nil && noteEditorID == nil && packageVerificationError == nil

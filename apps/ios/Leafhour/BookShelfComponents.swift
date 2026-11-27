@@ -130,6 +130,7 @@ struct LibraryShelfRow: View {
     var accountAction: ((AccountShelfAction) -> Void)? = nil
     let open: () -> Void
     let details: () -> Void
+    var ideas: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -163,7 +164,7 @@ struct LibraryShelfRow: View {
             .disabled(!selecting && ((isActive && item.local?.cloud != nil) || (!item.isDownloaded && downloadUnavailable)))
             .accessibilityLabel(selecting ? L("选择，") + item.displayTitle : item.readingAccessibilityLabel).accessibilityValue(item.displayAuthor)
             .accessibilityAddTraits(selected ? .isSelected : [])
-            .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details) }
+            .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details, ideas: ideas) }
             .accessibilityAction(named: Text(L("选择多本"))) { select?() }
             .accessibilityAction(named: Text(pinned ? L("取消收藏") : L("收藏"))) { togglePin?() }
             .accessibilityAction(named: Text(L("分享本书"))) { share?() }
@@ -193,6 +194,7 @@ struct LibraryShelfTile: View {
     var accountAction: ((AccountShelfAction) -> Void)? = nil
     let open: () -> Void
     let details: () -> Void
+    var ideas: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption) private var titleSize = 13.0
     @ScaledMetric(relativeTo: .caption2) private var authorSize = 11.0
@@ -226,7 +228,7 @@ struct LibraryShelfTile: View {
                 .disabled(!selecting && ((isActive && item.local?.cloud != nil) || (!item.isDownloaded && downloadUnavailable)))
                 .accessibilityLabel(selecting ? L("选择，") + item.displayTitle : item.readingAccessibilityLabel).accessibilityValue(item.displayAuthor)
                 .accessibilityAddTraits(selected ? .isSelected : [])
-                .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details) }
+                .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details, ideas: ideas) }
                 .accessibilityAction(named: Text(L("选择多本"))) { select?() }
                 .accessibilityAction(named: Text(pinned ? L("取消收藏") : L("收藏"))) { togglePin?() }
                 .accessibilityAction(named: Text(L("分享本书"))) { share?() }
@@ -259,6 +261,7 @@ private struct ShelfBookActions: View {
     let visibilityAction: (() -> Void)?
     let accountAction: ((AccountShelfAction) -> Void)?
     let details: () -> Void
+    var ideas: (() -> Void)? = nil
     var body: some View {
         let _ = interfaceLocale
         if let select { Button(L("选择多本"), systemImage: "checkmark.circle", action: select) }
@@ -266,6 +269,11 @@ private struct ShelfBookActions: View {
         if let share { Button(L("分享本书"), systemImage: "square.and.arrow.up", action: share) }
         if let visibilityAction {
             Button(item.isArchived ? L("恢复到书架") : L("从书架移除"), systemImage: item.isArchived ? "arrow.uturn.backward" : "archivebox", action: visibilityAction)
+        }
+        if let ideas {
+            let language = interfaceLocale.language.languageCode?.identifier == "zh" ? InterfaceLanguage.chinese : .english
+            Button(BookFeedText("书中思想", "Book Ideas")(language), systemImage: "text.book.closed", action: ideas)
+                .accessibilityIdentifier("shelf-book-feed")
         }
         if item.isDownloaded { Button(L("书籍详情"), systemImage: "info.circle", action: details) }
         if let accountAction, let book = item.cloud, !item.isAdditionalVersion {

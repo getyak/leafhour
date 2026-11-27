@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 import LeafhourCore
 
 struct LibraryScreen: View {
+    private enum ShelfRoute: Hashable { case details(String), ideas(String) }
     @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     var rootReturnID: UUID? = nil
@@ -23,7 +24,7 @@ struct LibraryScreen: View {
     @FocusState private var searchFocused: Bool
     @State private var importing = false
     @State private var info = false
-    @State private var path: [String] = []
+    @State private var path: [ShelfRoute] = []
     @State private var query = ""
     @State private var didLoad = false
     @State private var resumeBookID: String?
@@ -85,7 +86,7 @@ struct LibraryScreen: View {
                 else { await model.synchronize(force: true) }
             }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.synchronize() } } }
-            .onChange(of: model.account?.id) { _, _ in selecting = false; selectedIDs = []; sharing = nil; confirmingRemoval = false; removalItems = [] }
+            .onChange(of: model.account?.id) { _, _ in path = []; selecting = false; selectedIDs = []; sharing = nil; confirmingRemoval = false; removalItems = [] }
             .onChange(of: model.accountShelf?.pinsInitialized) { _, _ in Task { await migrateCloudPinsIfNeeded() } }
             .onChange(of: visibleItems.map(\.id)) { _, ids in selectedIDs.formIntersection(Set(ids)) }
             .onChange(of: model.reader?.id) { _, current in if current == nil { Task { await loadResume() } } }
@@ -131,9 +132,16 @@ struct LibraryScreen: View {
         }
         .background(Color.shelfPaper)
         .scrollBounceBehavior(.always, axes: .vertical)
-        .navigationDestination(for: String.self) { id in
-            if let book = model.books.first(where: { $0.id == id }) { BookDetailScreen(book: book, model: model) }
-            else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
+        .navigationDestination(for: ShelfRoute.self) { route in
+            switch route {
+            case .details(let id):
+                if let book = model.books.first(where: { $0.id == id }) { BookDetailScreen(book: book, model: model) }
+                else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
+            case .ideas(let id):
+                if let book = model.books.first(where: { $0.id == id }), let entry = BookFeedCatalog.entry(for: book) {
+                    ShelfBookFeedScreen(book: book, model: model, entry: entry)
+                } else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
+            }
         }
         .navigationTitle(L("我的书房"))
         .navigationBarTitleDisplayMode(.large)
@@ -244,7 +252,7 @@ struct LibraryScreen: View {
                 if visibleItems.isEmpty { filteredEmptyState.listRowBackground(Color.clear) }
                 else {
                     ForEach(visibleItems) { item in
-                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) })
+                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                             .listRowBackground(Color.clear)
                     }
                 }
@@ -275,7 +283,7 @@ struct LibraryScreen: View {
                 else {
                     LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 20) {
                         ForEach(visibleItems) { item in
-                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) })
+                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                         }
                     }
                 }
@@ -440,7 +448,12 @@ struct LibraryScreen: View {
     }
 
     private func details(_ item: LibraryShelfItem) {
-        if let book = item.local { path.append(book.id) }
+        if let book = item.local { path.append(.details(book.id)) }
+    }
+
+    private func ideas(_ item: LibraryShelfItem) -> (() -> Void)? {
+        guard !item.isArchived, let book = item.local, BookFeedCatalog.entry(for: book) != nil else { return nil }
+        return { path.append(.ideas(book.id)) }
     }
 
     private func beginSelection(_ item: LibraryShelfItem) { selecting = true; selectedIDs.insert(item.id) }

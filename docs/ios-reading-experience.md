@@ -76,3 +76,11 @@ Reading/listening switch inside the same reader window. The native source view s
 Contents uses one paper-themed drawer from either mode, without a sliding system-white list surface. Closing it restores the originating mode and navigation. Choosing a listening chapter updates the listening target without overwriting the source reading position. Listening, including paused listening, does not accumulate reading time.
 
 Current verification and remaining device limits: [navigation repair](verification/2026-11-07-reader-navigation-repair.md).
+
+## 2026-11-27: Book Ideas
+
+The initial offline editorial sequence is available from a compatible downloaded edition of *Finite and Infinite Games*. Book details, the shelf's book menu, and the reader's contents open the same six ideas. Page restoration and saved ideas stay on the device, scoped by account, book, and edition.
+
+The bundled material contains Leafhour's explanations, examples, and links. The source preview reads the user's authorized copy. The documented PDF can be located by file digest and physical page. Other supported copies need the exact opening definition in a unique passage and matching book metadata. Previewing a source does not open a reading session. Choosing Continue from here uses the verified reader path and lets the reader return to the preceding position.
+
+Local verification on November 27 covered 530 Core tests with 2 skips and zero failures. The synthetic native journey on iPhone 17 Pro passed paging by swipe, choice feedback, saving and reopening a card, source preview and return, and continuing from the shelf into the source passage. The exact-file resolver is covered by Core tests. The native journey used a synthetic text copy.

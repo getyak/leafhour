@@ -8,6 +8,7 @@ struct ReaderContentsPanel: View {
     let onJump: (Int, ReadingAnchor?) -> Void
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
+    var onBookFeed: ((BookFeedEntry) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var query = ""
@@ -66,6 +67,16 @@ struct ReaderContentsPanel: View {
                         Button { onJump(index, readingStart) } label: {
                             Label(L("从正文开始"), systemImage: "book.pages").frame(minHeight: 44)
                         }.accessibilityIdentifier("reader-start-body")
+                    }
+                    if let onBookFeed, let entry = BookFeedCatalog.entry(for: session.book) {
+                        let inSourceChapter = session.chapterIndex == entry.source.chapterIndex
+                        let chinese = interfaceLocale.language.languageCode?.identifier == "zh"
+                        Button { onBookFeed(entry) } label: {
+                            Label(inSourceChapter
+                                  ? (chinese ? "本章思想" : "Chapter ideas")
+                                  : (chinese ? "书中思想" : "Book Ideas"), systemImage: "text.book.closed")
+                                .frame(minHeight: 44)
+                        }.accessibilityIdentifier("reader-book-feed")
                     }
                 }
                 if searchPresented || !cleanQuery.isEmpty { searchControls }
@@ -234,6 +245,7 @@ struct ReaderContentsOverlay: View {
     let onClose: () -> Void
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
+    var onBookFeed: ((BookFeedEntry) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
@@ -245,7 +257,7 @@ struct ReaderContentsOverlay: View {
                     .accessibilityLabel(L("收起目录")).accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("reader-contents-backdrop")
                 NavigationStack {
-                    ReaderContentsPanel(session: session, onJump: onJump, cloud: cloud, library: library)
+                    ReaderContentsPanel(session: session, onJump: onJump, cloud: cloud, library: library, onBookFeed: onBookFeed)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar(.visible, for: .navigationBar)
                         .toolbar {

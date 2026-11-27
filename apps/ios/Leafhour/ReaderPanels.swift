@@ -51,6 +51,7 @@ struct ReaderPanelView: View {
         NavigationStack {
             Group {
                 switch panel {
+                case .bookFeed: EmptyView() // Presented by ReaderScreen with its own navigation.
                 case .contents:
                     ReaderContentsPanel(session: session, onJump: onJump, cloud: cloud, library: library)
                 case .search: BookSearchPanel(session: session, onJump: onJump)
