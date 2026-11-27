@@ -96,6 +96,8 @@ final class LibraryModel {
     var listeningOpensContents = false
     @ObservationIgnored private var listeningRestoreAttempted = false
     @ObservationIgnored private var listeningRestoreTask: Task<Void, Never>?
+    var shelfBookFeed: ShelfBookFeedRequest?
+    var shelfBookFeedContinuation: ShelfBookFeedRequest?
     var reader: ReaderSession? {
         didSet {
             guard oldValue !== reader else { return }
@@ -838,6 +840,14 @@ final class LibraryModel {
             try await library.retry(job.id, progress: progress)
         }
     }
+    func presentShelfBookFeed(_ book: LocalBook) {
+        guard reader == nil, shelfBookFeed == nil, shelfBookFeedContinuation == nil, openingBookID == nil,
+              let current = books.first(where: { $0.id == book.id && $0.sourceVersion == book.sourceVersion }),
+              current.cloud?.ownerID == nil || current.cloud?.ownerID == account?.id,
+              let entry = BookFeedCatalog.entry(for: current) else { return }
+        shelfBookFeed = ShelfBookFeedRequest(book: current, entry: entry, contextID: contextID, owner: account?.id ?? "device")
+    }
+
     func bookFeedOriginal(for book: LocalBook) async -> URL? {
         guard let library else { return nil }
         let marker = contextID
@@ -853,7 +863,8 @@ final class LibraryModel {
     }
 
     func open(_ book: LocalBook, fromBookFeed source: BookFeedSource? = nil) async {
-        guard let library, openingBookID == nil else { return }
+        guard let library, openingBookID == nil, shelfBookFeed == nil,
+              shelfBookFeedContinuation == nil || source != nil else { return }
         guard !migratingBookIDs.contains(book.id) else { message = L("正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"); return }
         readerSurfaceMode = .reading; listeningOpensContents = false
         if let retained = listening.session, retained.book.id == book.id, retained.book.sourceVersion == book.sourceVersion {

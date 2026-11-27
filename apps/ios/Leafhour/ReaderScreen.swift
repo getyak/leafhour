@@ -153,10 +153,10 @@ struct ReaderScreen: View {
         .statusBarHidden(true)
         .interactiveDismissDisabled(panel?.isCompanion != true && (session.saving || session.saveError != nil))
         .sheet(item: Binding<ReaderPanel?>(get: {
-            guard let panel, panel.id != "contents", panel.id != "listening" else { return nil }
+            guard let panel, panel.id != "contents", panel.id != "listening", panel.id != "book-feed" else { return nil }
             return panel
         }, set: { value in
-            if value == nil && (panel?.id == "contents" || panel?.id == "listening") { return }
+            if value == nil && (panel?.id == "contents" || panel?.id == "listening" || panel?.id == "book-feed") { return }
             panel = value
         }), onDismiss: {
             bookmarkConfigurationID = nil
@@ -164,23 +164,10 @@ struct ReaderScreen: View {
             followVisiblePage()
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
-            if case .bookFeed(let entry) = destination {
-                NavigationStack {
-                    BookFeedScreen(book: session.book, owner: feedOwner, entry: entry, showsClose: true,
-                        original: { session.packageVerificationError == nil ? session.original : nil },
-                        onContinue: {
-                            guard session.followBookFeedSource(entry.source) else { return false }
-                            readingNavigationID = UUID(); speech.userNavigated()
-                            panel = nil
-                            return true
-                        })
-                }.presentationDetents([.large])
-            } else {
-                ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
-                    onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
-                    autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
-                    .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
-            }
+            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
+                onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
+                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
+                .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
         }
         .alert(session.saveError == nil ? L("阅读提示") : L("阅读记录"), isPresented: Binding(get: { session.message != nil || (session.noteEditorID == nil && session.saveMessage != nil) }, set: { if !$0 { session.message = nil; session.saveMessage = nil } })) {
             if session.saveError != nil {
@@ -420,6 +407,15 @@ struct ReaderScreen: View {
         panel = nil; chrome = .tools; clockID = UUID()
         session.setReadingVisible(scenePhase == .active && surfaceMode == .reading && !speech.playing && !fullScreenAI)
     }
+    private var feedPresentation: Binding<BookFeedEntry?> {
+        Binding(get: {
+            guard case .bookFeed(let entry) = panel else { return nil }
+            return entry
+        }, set: { value in
+            if value == nil && panel?.id == "book-feed" { panel = nil }
+        })
+    }
+
     private var trackedReader: some View {
         navigationReader
         .fullScreenCover(isPresented: $fullScreenAI, onDismiss: {
@@ -437,6 +433,20 @@ struct ReaderScreen: View {
                     } }
             }.preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
                 .environment(\.readerContinueReading, { fullScreenAI = false })
+        }
+        .fullScreenCover(item: feedPresentation, onDismiss: {
+            if panel == nil { followVisiblePage() }
+        }) { entry in
+            BookFeedScreen(book: session.book, owner: feedOwner, entry: entry,
+                           original: { session.packageVerificationError == nil ? session.original : nil },
+                           onContinue: {
+                               guard session.followBookFeedSource(entry.source) else { return false }
+                               readingNavigationID = UUID()
+                               speech.userNavigated()
+                               panel = nil
+                               return true
+                           })
+            .preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
         }
         .modifier(ReaderTimeTracking(session: session, visible: !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing))
         .safeAreaInset(edge: .top, spacing: 0) { remotePositionNotice }

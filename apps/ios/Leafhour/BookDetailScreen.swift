@@ -32,9 +32,9 @@ struct BookDetailScreen: View {
                     Label(L("继续阅读"), systemImage: "book")
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("book-details-read")
-                if let entry = BookFeedCatalog.entry(for: book) {
-                    NavigationLink {
-                        ShelfBookFeedScreen(book: book, model: model, entry: entry)
+                if BookFeedCatalog.entry(for: book) != nil {
+                    Button {
+                        model.presentShelfBookFeed(book)
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "text.book.closed").foregroundStyle(Color.leafInk)

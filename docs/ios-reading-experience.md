@@ -81,6 +81,12 @@ Current verification and remaining device limits: [navigation repair](verificati
 
 The initial offline editorial sequence is available from a compatible downloaded edition of *Finite and Infinite Games*. Book details, the shelf's book menu, and the reader's contents open the same six ideas. Page restoration and saved ideas stay on the device, scoped by account, book, and edition.
 
+The immersive revision opens the same full-screen feed from each entry. The next idea appears below the current one. On a regular viewport, swipes settle at a neighboring idea. On a short viewport, at a larger text size, or while reading an expanded interpretation, the feed can scroll through the content continuously. [SwiftUI view-aligned scroll behavior](https://developer.apple.com/documentation/swiftui/viewalignedscrolltargetbehavior)
+
+Each interaction changes the content of its own card. The opener switches between a final score and next week's game. Comparison, scenario, story, and reflection cards show the result of each choice in place. Interpretation opens in the card, and a source preview returns to the same feed position and selection.
+
 The bundled material contains Leafhour's explanations, examples, and links. The source preview reads the user's authorized copy. The documented PDF can be located by file digest and physical page. Other supported copies need the exact opening definition in a unique passage and matching book metadata. Previewing a source does not open a reading session. Choosing Continue from here uses the verified reader path and lets the reader return to the preceding position.
 
 Local verification on November 27 covered 530 Core tests with 2 skips and zero failures. The synthetic native journey on iPhone 17 Pro passed paging by swipe, choice feedback, saving and reopening a card, source preview and return, and continuing from the shelf into the source passage. The exact-file resolver is covered by Core tests. The native journey used a synthetic text copy.
+
+The immersive revision passed a fresh iPhone 17 Pro Simulator run. It reached the second and third ideas by consecutive swipes, switched the opener and scenario in place, restored the choice and the open interpretation after source preview, hid the root tabs when entering from the shelf, and continued into the verified source text.

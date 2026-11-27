@@ -3,7 +3,6 @@ import UniformTypeIdentifiers
 import LeafhourCore
 
 struct LibraryScreen: View {
-    private enum ShelfRoute: Hashable { case details(String), ideas(String) }
     @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     var rootReturnID: UUID? = nil
@@ -24,7 +23,7 @@ struct LibraryScreen: View {
     @FocusState private var searchFocused: Bool
     @State private var importing = false
     @State private var info = false
-    @State private var path: [ShelfRoute] = []
+    @State private var path: [String] = []
     @State private var query = ""
     @State private var didLoad = false
     @State private var resumeBookID: String?
@@ -38,6 +37,10 @@ struct LibraryScreen: View {
     private var sort: LibraryShelfSort { LibraryShelfSort(rawValue: sortRaw) ?? .recent }
     private var layout: LibraryShelfLayout { LibraryShelfLayout(rawValue: layoutRaw) ?? .grid }
     private var pinOwner: String { model.account?.id ?? "device" }
+    private var canPresentIncomingBook: Bool {
+        model.reader == nil && model.shelfBookFeed == nil && model.shelfBookFeedContinuation == nil
+            && !info && !pendingAdjustments && sharing == nil
+    }
     private var pins: LibraryShelfPins { (try? JSONDecoder().decode(LibraryShelfPins.self, from: pinData)) ?? LibraryShelfPins() }
     private var pinnedIDs: Set<String> {
         let saved = pins.ids(owner: pinOwner)
@@ -103,8 +106,8 @@ struct LibraryScreen: View {
             .sheet(isPresented: $info) { AppSettingsScreen(model: model, presented: true) }
             .sheet(isPresented: $pendingAdjustments) { AccountShelfPendingScreen(model: model) }
             .sheet(item: $sharing) { selection in ShelfSharePanel(selection: selection, model: model) }
-            .sheet(item: Binding(get: { model.reader == nil && !info && !pendingAdjustments && sharing == nil ? model.incomingBookRequest : nil }, set: {
-                if $0 == nil { model.dismissIncomingBookPresentation(presentationAvailable: model.reader == nil && !info && !pendingAdjustments && sharing == nil) }
+            .sheet(item: Binding(get: { canPresentIncomingBook ? model.incomingBookRequest : nil }, set: {
+                if $0 == nil { model.dismissIncomingBookPresentation(presentationAvailable: canPresentIncomingBook) }
             }), onDismiss: { model.nextIncomingBook() }) { request in
                 IncomingBookImportPanel(request: request, model: model)
             }
@@ -132,16 +135,9 @@ struct LibraryScreen: View {
         }
         .background(Color.shelfPaper)
         .scrollBounceBehavior(.always, axes: .vertical)
-        .navigationDestination(for: ShelfRoute.self) { route in
-            switch route {
-            case .details(let id):
-                if let book = model.books.first(where: { $0.id == id }) { BookDetailScreen(book: book, model: model) }
-                else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
-            case .ideas(let id):
-                if let book = model.books.first(where: { $0.id == id }), let entry = BookFeedCatalog.entry(for: book) {
-                    ShelfBookFeedScreen(book: book, model: model, entry: entry)
-                } else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
-            }
+        .navigationDestination(for: String.self) { id in
+            if let book = model.books.first(where: { $0.id == id }) { BookDetailScreen(book: book, model: model) }
+            else { ContentUnavailableView(L("书籍暂不可用"), systemImage: "book.closed") }
         }
         .navigationTitle(L("我的书房"))
         .navigationBarTitleDisplayMode(.large)
@@ -448,12 +444,12 @@ struct LibraryScreen: View {
     }
 
     private func details(_ item: LibraryShelfItem) {
-        if let book = item.local { path.append(.details(book.id)) }
+        if let book = item.local { path.append(book.id) }
     }
 
     private func ideas(_ item: LibraryShelfItem) -> (() -> Void)? {
         guard !item.isArchived, let book = item.local, BookFeedCatalog.entry(for: book) != nil else { return nil }
-        return { path.append(.ideas(book.id)) }
+        return { model.presentShelfBookFeed(book) }
     }
 
     private func beginSelection(_ item: LibraryShelfItem) { selecting = true; selectedIDs.insert(item.id) }

@@ -95,13 +95,45 @@ struct LeafhourRootScreen: View {
                      interfaceLanguage: InterfaceLanguage.resolve(selection: "system", preferred: [interfaceLocale.identifier.replacingOccurrences(of: "_", with: "-")]),
                      player: miniPlayer, hidesPlayerForComposer: tab == 1 && chatComposerFocused)
         .ignoresSafeArea()
-        .onChange(of: model.importAccountContext) { _, _ in companionBookID = nil }
+        .onChange(of: model.importAccountContext) { _, _ in
+            companionBookID = nil
+            model.shelfBookFeedContinuation = nil
+            model.shelfBookFeed = nil
+        }
         .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }
             .fullScreenCover(item: $model.reader, onDismiss: { Task { await model.reload(); await model.synchronize() } }) { session in
                 ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in Task { await model.resolveActivePosition(useDevice: useDevice) } }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
                     playback: model.listening, initialMode: model.readerSurfaceMode, opensContents: model.listeningOpensContents,
                     onReturnToShelf: { tab = 0; shelfReturnID = UUID() }, feedOwner: model.account?.id ?? "device")
             }
+            .fullScreenCover(item: $model.shelfBookFeed, onDismiss: continueFromShelfFeed) { request in
+                BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry,
+                               original: {
+                                   guard model.importAccountContext == request.contextID else { return nil }
+                                   return await model.bookFeedOriginal(for: request.book)
+                               },
+                               onContinue: {
+                                   guard model.importAccountContext == request.contextID,
+                                         model.shelfBookFeed?.id == request.id else { return false }
+                                   model.shelfBookFeedContinuation = request
+                                   model.shelfBookFeed = nil
+                                   return true
+                               })
+            }
+    }
+
+    private func continueFromShelfFeed() {
+        guard let request = model.shelfBookFeedContinuation else { return }
+        Task {
+            defer {
+                if model.shelfBookFeedContinuation?.id == request.id { model.shelfBookFeedContinuation = nil }
+            }
+            guard model.importAccountContext == request.contextID else { return }
+            if await !model.openBookFeedSource(request.entry.source, book: request.book),
+               model.importAccountContext == request.contextID {
+                model.message = L("书籍暂不可用")
+            }
+        }
     }
     private var miniPlayer: AnyView? {
         guard model.reader == nil, model.listening.session != nil else { return nil }
