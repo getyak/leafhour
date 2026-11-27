@@ -158,7 +158,7 @@ struct ReaderScreen: View {
         }), onDismiss: {
             bookmarkConfigurationID = nil
             hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); chrome = .asleep
-            Task { await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID) }
+            followVisiblePage()
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
             ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
@@ -333,9 +333,11 @@ struct ReaderScreen: View {
                 .accessibilityIdentifier("reader-progress-caption")
         }
     }
+    private var translationForeground: Bool {
+        !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI && !voiceDrawerPresented
+    }
     private var readingRefreshKey: String {
-        let visible = !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI
-        return "\(session.chapter.id):\(session.state.preferences.viewMode.rawValue):\(session.translationSettings):\(session.packageVerificationPending):\(visible)"
+        "\(session.chapter.id):\(session.state.preferences.viewMode.rawValue):\(session.translationSettings):\(session.packageVerificationPending):\(translationForeground)"
     }
     private var navigationReader: some View {
         NavigationStack {
@@ -390,7 +392,7 @@ struct ReaderScreen: View {
         guard !returningToLibrary else { return }
         speech.pause(); surfaceMode = .reading; panel = nil; chrome = .tools; clockID = UUID()
         session.setReadingVisible(scenePhase == .active && !fullScreenAI)
-        reading.setForeground(scenePhase == .active && !fullScreenAI)
+        reading.setForeground(translationForeground)
     }
     private func closeContents() {
         VideoAcceptanceFixture.traceReaderNavigation("reader.close-contents")
@@ -402,7 +404,7 @@ struct ReaderScreen: View {
         .fullScreenCover(isPresented: $fullScreenAI, onDismiss: {
             chrome = .asleep
             session.setReadingVisible(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !speech.playing)
-            reading.setForeground(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil)
+            reading.setForeground(translationForeground)
         }) {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, library: library,
@@ -442,8 +444,28 @@ struct ReaderScreen: View {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { progressVisible = false }
         }
     }
-    private var synchronizedReader: some View {
+    private var translationTrackedReader: some View {
         progressTrackedReader
+        .onChange(of: session.translationSettings) { _, _ in
+            reading.translationSettingsChanged(session); tools.consent = nil; speech.stop()
+        }
+        .task(id: readingRefreshKey) { await refreshReadingContent() }
+        .onChange(of: session.state.preferences.viewMode) { _, mode in
+            speech.stop()
+            readerIsTouching = false; speech.readerIsInteracting = false
+            if mode == .source { reading.stop(); reading.offerFirstPassage = false }
+            selectionDismissalID = UUID()
+        }
+        .onChange(of: tools.completedTranslation) { _, row in
+            if let row { session.updateTranslations(ReaderReadingContent.translations([row], targetLanguage: session.translationSettings.targetLanguage)) }
+        }
+        .onChange(of: translationForeground) { _, active in
+            reading.setForeground(active)
+        }
+        .onChange(of: reading.followingContinuation) { _, _ in followVisiblePage() }
+    }
+    private var synchronizedReader: some View {
+        translationTrackedReader
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in voiceOverRunning = UIAccessibility.isVoiceOverRunning }
         .onChange(of: quickCapture.phase) { _, phase in
             if quickCapture.isCapturing { session.protectOpeningPosition() }
@@ -471,27 +493,12 @@ struct ReaderScreen: View {
         .onChange(of: speech.following) { _, _ in followSpeechChapter() }
         .onChange(of: session.contentRevision) { _, _ in speech.contentChanged() }
         .onChange(of: session.state.preferences.translationVariant) { _, _ in speech.stop() }
-        .onChange(of: session.translationSettings) { _, _ in
-            reading.translationSettingsChanged(session); tools.consent = nil; speech.stop()
-        }
-        .task(id: readingRefreshKey) { await refreshReadingContent() }
-        .onChange(of: session.state.preferences.viewMode) { _, mode in
-            speech.stop()
-            readerIsTouching = false; speech.readerIsInteracting = false
-            if mode == .source { reading.stop(); reading.offerFirstPassage = false }
-            selectionDismissalID = UUID()
-        }
-        .onChange(of: tools.completedTranslation) { _, row in
-            if let row { session.updateTranslations(ReaderReadingContent.translations([row], targetLanguage: session.translationSettings.targetLanguage)) }
-        }
         .onChange(of: panel?.isCompanion) { _, active in
-            reading.setForeground(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && active != true && !fullScreenAI)
             if active == true { speech.pause() }
         }
         .sensoryFeedback(.selection, trigger: panel?.id)
         .task(id: clockID) { await settleChrome() }
         .onChange(of: scenePhase) { _, phase in
-            reading.setForeground(!returningToLibrary && phase == .active && surfaceMode == .reading && panel?.isCompanion != true && !fullScreenAI)
             quickCapture.applicationStateChanged(active: phase == .active, background: phase == .background)
             if phase != .active { cancelAIPullPreview(); recordingResumeRevision = nil }
             else { Task { await tools.reconcileQuickQuestion(cloud: cloud) } }
@@ -617,7 +624,7 @@ struct ReaderScreen: View {
         speech.speed = session.state.preferences.speechSpeed
         autoPage.setInterval(session.state.preferences.autoPageInterval)
         tools.configure(library: library, localBookID: session.book.id)
-        reading.setForeground(scenePhase == .active && surfaceMode == .reading && !fullScreenAI)
+        reading.setForeground(translationForeground)
         reading.requestFollowingPreparation = { present(.pageTranslation) }
         let reading = reading, session = session, cloud = cloud, library = library
         reading.requestPreparation = { [weak reading] in
@@ -631,11 +638,13 @@ struct ReaderScreen: View {
         reading.confirmPreparation = { [weak reading] run in reading?.confirm(run, session: session, cloud: cloud, library: library) }
     }
     private func refreshReadingContent() async {
-        guard !returningToLibrary, !session.packageVerificationPending, session.packageVerificationError == nil, scenePhase == .active, surfaceMode == .reading, !fullScreenAI, panel?.isCompanion != true else { return }
+        guard translationForeground, !session.packageVerificationPending, session.packageVerificationError == nil else { return }
         await reading.refresh(session, cloud: cloud, library: library)
-        guard !Task.isCancelled else { return }
-        await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID)
-        guard panel?.id != "page-translation", reading.offerFirstPassage, session.state.preferences.viewMode != .source else { return }
+        guard !Task.isCancelled, translationForeground else { return }
+        if panel == nil {
+            await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID)
+        }
+        guard panel?.id != "page-translation", !session.followingTranslationEnabled, reading.offerFirstPassage, session.state.preferences.viewMode != .source else { return }
         reading.offerFirstPassage = false
         if session.book.cloud != nil {
             await reading.prepare(session, cloud: cloud, library: library, scope: .passage)
@@ -659,13 +668,13 @@ struct ReaderScreen: View {
             return L("正在翻译 · \(reading.completedCount)/\(reading.totalCount)")
         }
         if translationPreparing { return L("正在准备译文") }
-        if reading.error != nil { return L("查看翻译问题") }
+        if reading.error != nil || reading.visibleTranslationNeedsCheck { return L("查看翻译问题") }
         if reading.isFollowing { return L("随读翻译已开启") }
         return nil
     }
     private var quietReadingControl: some View {
         HStack(spacing: 8) {
-            if let status = translationStatus, translationPreparing || reading.error != nil {
+            if let status = translationStatus, translationPreparing || reading.error != nil || reading.visibleTranslationNeedsCheck {
                 Button { present(.pageTranslation) } label: {
                     Image(systemName: translationPreparing ? "leaf" : "exclamationmark.circle")
                         .font(.caption)
@@ -766,7 +775,7 @@ struct ReaderScreen: View {
             if !didDismiss {
                 returningToLibrary = false
                 session.setReadingVisible(scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing)
-                reading.setForeground(scenePhase == .active && surfaceMode == .reading && !fullScreenAI)
+                reading.setForeground(translationForeground)
             }
         }
         autoPage.pause(.panel)
@@ -834,10 +843,17 @@ struct ReaderScreen: View {
         guard !returningToLibrary else { return }
         if let page, page.isCurrent(session) {
             visiblePage = page
-            let marker = readingNavigationID
-            Task { await reading.follow(session, cloud: cloud, library: library, page: page, userNavigationID: marker) }
+            followVisiblePage()
         }
         else if visiblePage?.isCurrent(session) != true { visiblePage = nil }
+    }
+    private func followVisiblePage() {
+        guard translationForeground, panel == nil, let page = visiblePage, page.isCurrent(session) else { return }
+        let marker = readingNavigationID
+        Task {
+            guard translationForeground, panel == nil, marker == readingNavigationID else { return }
+            await reading.follow(session, cloud: cloud, library: library, page: page, userNavigationID: marker)
+        }
     }
     private func jumpChapter(_ delta: Int) {
         let index = session.chapterIndex + delta

@@ -67,7 +67,7 @@
 "上次搜索" = "Previous search";
 "上次搜索 · 找到 {0} {1}" = "Previous search · {0} {1} found";
 "上次搜索的结果还待核对，请先查看该次结果。" = "The previous search needs checking. View that result first.";
-"上次未确认的一段已核对。请重新开启当前页的随读翻译。" = "The previous unconfirmed paragraph was checked. Enable reading translation for the current page again.";
+"上次翻译已核对。" = "The last translation was verified.";
 "上次消息的结果还待核对，请先恢复该请求。" = "The previous message needs checking. Recover that request first.";
 "上次请求已核对，可以准备当前章与下一章。" = "Previous request checked. You can prepare the current and next chapters.";
 "下一屏" = "Next screen";
@@ -696,7 +696,7 @@
 "无需登录。链接定位公版原文；二维码默认关闭，可在 Aa 中打开。" = "No sign-in needed. The link opens the public original. QR code is off by default; enable it in Aa.";
 "日历" = "Calendar";
 "旧范围翻译已停止，等待新的当前页。" = "Previous-range translation stopped. Waiting for the current page.";
-"只翻译当前页及紧邻的最多两段。点按「停止随读翻译」或进入后台可结束。" = "Translates the current page and up to two adjacent paragraphs. Tap Stop Following Translation or leave the app to stop.";
+"只翻译当前页及紧邻的最多两段。离开阅读时暂停，回到书页时继续。" = "Translates the current page and up to two nearby paragraphs. It pauses when you leave the reader and resumes when you return.";
 "显示书名、返回与阅读设置" = "Show title, back and reading settings";
 "显示原文" = "Show original";
 "显示方式" = "View";
@@ -1480,8 +1480,11 @@
 
 "录音时会将音频分段发送给豆包进行实时转写，取消前发送的片段可能已被处理。终止实时转写后，可保留原录音。" = "Audio is sent to Doubao in short segments for live transcription while you record. Doubao may process segments sent before you cancel. You can keep the original recording after live transcription stops.";
 
-"点选语言即翻译，翻页时继续。每次最多 12 段（含紧邻最多两段），每段最多 1 阅读点。" = "Tap a language to translate as you read. Up to 12 paragraphs per request, including up to two adjacent ones. Up to 1 reading point per paragraph.";
+"选择语言后，本书会随翻页继续翻译。每次最多 12 段，含紧邻最多两段。启用阅读点计费时，每段最多 1 阅读点。" = "Choose a language to keep translating this book as you turn pages. Each request covers up to 12 paragraphs, including up to two nearby ones. When reading points are enabled, each paragraph costs up to one point.";
 "查看翻译问题" = "View translation issue";
 
 "先开启并保存「语音转录」，再选择是否在录音过程中实时转写。" = "Turn on Voice transcription and save your choice before enabling live transcription during recording.";
 "随读翻译已开启" = "Page-by-page translation on";
+"本页有译文待核对。可以先读原文，或在翻译设置中重试。" = "A translation on this page still needs to be checked. Keep reading the original or retry in translation settings.";
+"这段已有翻译待核对，请在阅读翻译中重试。" = "This paragraph has a translation to check. Retry it from Reading translation.";
+"开启随读翻译并重试" = "Enable reading translation and retry";

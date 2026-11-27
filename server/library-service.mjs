@@ -35,6 +35,7 @@ import {validParagraphAnchor} from '../app/paragraph-anchor.mjs';
 import {applyPersonalRecordEdit} from '../app/personal-records.mjs';
 import {isReadingTimeSource} from '../app/reading-time-policy.mjs';
 import {translationRequestOptions,assertExpectedContentVersion,assertBatchPassage,assertGenerationSource,mergeGeneratedTranslations,hasCompleteTranslationPair} from './translation-batch.mjs';
+import {TranslationFormatError} from './translation.mjs';
 import {applyCatalogReadingMetadata} from './catalog-reading-metadata.mjs';
 import {structuredCatalogBook} from './structured-catalog.mjs';
 import {applyCatalogSample} from './catalog-sample.mjs';
@@ -83,7 +84,7 @@ function validateShelfBackup(entry){
 // sample translations remain defaults, so a clean import can replace them.
 const restoreTranslationValue=(value,current,base,preserveExisting)=>preserveExisting?{contentVersion:value.contentVersion,translations:{...value.translations,...base?.translations,...(current?.contentVersion===value.contentVersion?current.translations:{})},translationsByLanguage:mergeLanguageMaps(value.translationsByLanguage,base?.translationsByLanguage,current?.contentVersion===value.contentVersion?current.translationsByLanguage:null)}:value;
 
-export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,authorizeGeneration=async()=>{},schedule=null,documentExtractor=extractDocument,documentMetadata,onBookImported=null,captureBookAudioImport=null,bookAudioImportClock=Date.now,bookAudioImportCaptureMs=1000,bookAudioImportHandoffMs=1000}={}){
+export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,authorizeGeneration=async()=>{},schedule=null,documentExtractor=extractDocument,documentMetadata,onBookImported=null,onTranslationDelivery=null,captureBookAudioImport=null,bookAudioImportClock=Date.now,bookAudioImportCaptureMs=1000,bookAudioImportHandoffMs=1000}={}){
   if(!dataStore)await mkdir(dataDir,{recursive:true,mode:0o700});
   const introductions=createBookIntroductionStore({statisticsOnly,dataDir:path.join(dataDir,'book-introductions'),dataStore});
   const publicBooks=new Map(),queues=new Map(),translationsRunning=new Set(),bookAudioRepairing=new Set(),bookAudioSettled=new Map();
@@ -673,16 +674,20 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),mode:input.mode,variant:input.variant,...appearance};
     return mutate(recordFile(user,id),emptyRecords(book),async data=>{await assertRecordSource(user,id,source);const revision=data.position?.revision||0;if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);data.position={...position,revision:revision+1,updatedAt:new Date().toISOString()};guardRecordSize(data);return data.position;});
   }
+  function reportTranslationDelivery(outcome){
+    if(!outcome||!onTranslationDelivery)return;
+    try{Promise.resolve(onTranslationDelivery(outcome)).catch(()=>{});}catch{}
+  }
   async function translate(user,id,passageId,options={}){
     requireUser(user);const requestOptions=translationRequestOptions(options),{expectedContentVersion,generationReceipt,authorizeGeneration,signal,fillMissing}=requestOptions;
-    signal?.throwIfAborted();
+    if(signal?.aborted){reportTranslationDelivery('cancelled');signal.throwIfAborted();}
     const book=await getBook(user,id),passages=allPassages(book),i=passages.findIndex(p=>p.id===passageId);
     if(i<0)throw fail('找不到当前段落',404);
     // A stale expected version is refused before any charged provider request.
     assertExpectedContentVersion(book,expectedContentVersion);
     const {sourceLanguage,targetLanguage}=translationDirection(passages[i],requestOptions),selected=projectTranslation(passages[i],targetLanguage);
     if(!fillMissing)assertBatchPassage(selected,expectedContentVersion);
-    if(hasCompleteTranslationPair(selected)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});return selected;}
+    if(hasCompleteTranslationPair(selected)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});reportTranslationDelivery('cached');return selected;}
     if(!translator)throw fail('翻译服务尚未配置，原文仍可继续阅读',503);
     // This domain fence also covers unmetered/self-hosted calls: disabling
     // billing must never turn a passage request into an unbounded book payload.
@@ -690,23 +695,26 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     const translationContext=passages.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original,...(p.source?.lineBreaks?.length?{lineBreaks:p.source.lineBreaks}:{})}));
     if(translationContext.some(p=>Buffer.byteLength(p.original)>24576)||Buffer.byteLength(JSON.stringify(translationContext))>24576)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);
     const localKey=!dataStore?path.resolve(dataDir)+'|'+user.id+'|'+id:null,key=user.id+'|'+id+'|'+passageId;if(localKey&&localTranslationsRunning.has(localKey))throw Object.assign(fail('这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。',409),{code:'translation_busy'});if(translationsRunning.has(key))throw Object.assign(fail('这一段正在翻译，请稍后查看',409),{code:'translation_busy'});if(translationsRunning.size>=2)throw fail('翻译服务正在处理其他段落，请稍后再试',429);
-    translationsRunning.add(key);if(localKey)localTranslationsRunning.add(localKey);let ticket,stopWaiting,commitAttempted=false;
+    translationsRunning.add(key);if(localKey)localTranslationsRunning.add(localKey);let ticket,stopWaiting,outcome,commitAttempted=false;
     // Versions saved before this generation may only be replaced when they are
     // unchanged drafts; reviewed and concurrent versions survive untouched.
     const before={...selected.translations};
-    const checkPermission=async()=>{signal?.throwIfAborted();if(authorizeGeneration&&!await authorizeGeneration())throw fail('本次翻译已取消或过期，未保存结果',409);signal?.throwIfAborted();};
+    const checkPermission=async()=>{signal?.throwIfAborted();if(authorizeGeneration&&!await authorizeGeneration()){outcome='cancelled';throw fail('本次翻译已取消或过期，未保存结果',409);}signal?.throwIfAborted();};
     try{
       bookCapacity(book,TRANSLATION_RESERVE_BYTES);
       if(dataStore?.reserveTranslation)ticket=await dataStore.reserveTranslation(user,id,passageId);
-      {const latest=await getBook(user,id),saved=projectTranslation(allPassages(latest).find(p=>p.id===passageId),targetLanguage);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:saved});assertExpectedContentVersion(latest,expectedContentVersion);if(!fillMissing)assertBatchPassage(saved,expectedContentVersion);if(hasCompleteTranslationPair(saved)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});return saved;}bookCapacity(latest,TRANSLATION_RESERVE_BYTES);}
+      {const latest=await getBook(user,id),saved=projectTranslation(allPassages(latest).find(p=>p.id===passageId),targetLanguage);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:saved});assertExpectedContentVersion(latest,expectedContentVersion);if(!fillMissing)assertBatchPassage(saved,expectedContentVersion);if(hasCompleteTranslationPair(saved)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});outcome='cached';return saved;}bookCapacity(latest,TRANSLATION_RESERVE_BYTES);}
       await checkPermission();
       // Also release our waiter if an injected provider ignores cancellation.
       // The actual provider receives the signal and aborts its network request.
       const interrupted=signal&&new Promise((_,reject)=>{stopWaiting=()=>reject(signal.reason);signal.addEventListener('abort',stopWaiting,{once:true});});
       signal?.throwIfAborted();
+      outcome='provider_failed';
       const generation=withBackendExecutionAuthority(user,async()=>{await checkPermission();const latest=await getBook(user,id);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:allPassages(latest).find(p=>p.id===passageId)});return true;},()=>translator({bookId:id,passageId,sourceLanguage,targetLanguage,passages:translationContext,sourceVersion:book.contentVersion},{signal}));
       const result=await (interrupted?Promise.race([generation,interrupted]):generation);
+      outcome='format_rejected';
       if(!result||!['literal','interpretive'].every(k=>typeof result[k]==='string'&&result[k].trim()&&result[k].length<=12000))throw fail('翻译结果不完整，请重试；原文已保留',502);
+      outcome='save_failed';
       await checkPermission();
       const translations=Object.fromEntries(['literal','interpretive'].map(variant=>[variant,{text:result[variant],sourceLanguage,targetLanguage,status:'draft',variant,origin:'ai',model:result.model||'configured-provider',sourceVersion:book.contentVersion,createdAt:new Date().toISOString(),...(generationReceipt?{generationReceipt}:{})}]));
       // Re-read source and ownership before saving; an updated or deleted book
@@ -722,11 +730,19 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
         {const projected={...fresh,sections:fresh.sections.map(s=>({...s,paragraphs:s.paragraphs.map(p=>p.id===passageId?{...p,...translationPayload(saved)}:data[p.id]?.contentVersion===fresh.contentVersion?{...p,...translationPayload(data[p.id])}:p)}))};bookCapacity(projected);}
         data[passageId]=saved;
       },{beforeCommit:async()=>{await checkPermission();commitAttempted=true;}}));
+      outcome='saved';
       await chapterReads.manifest(user,id);
       await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});
       return projectTranslation({...freshPassage,...translationPayload(saved)},targetLanguage);
-    }catch(error){throw commitAttempted&&generationReceipt?markUncertainGenerationCommit(error,generationReceipt):error;}
-    finally{if(stopWaiting)signal.removeEventListener('abort',stopWaiting);translationsRunning.delete(key);if(localKey)localTranslationsRunning.delete(localKey);if(ticket)await dataStore.releaseTranslation(ticket).catch(()=>{});}
+    }catch(error){
+      if(outcome!=='saved'){
+        if(commitAttempted)outcome='save_unconfirmed';
+        else if(signal?.aborted||error?.privacyRejected)outcome='cancelled';
+        else if(error instanceof TranslationFormatError)outcome='format_rejected';
+        else if(error?.code==='provider_meter_unavailable')outcome='meter_unavailable';
+      }
+      throw commitAttempted&&generationReceipt?markUncertainGenerationCommit(error,generationReceipt):error;
+    }finally{reportTranslationDelivery(outcome);if(stopWaiting)signal.removeEventListener('abort',stopWaiting);translationsRunning.delete(key);if(localKey)localTranslationsRunning.delete(localKey);if(ticket)await dataStore.releaseTranslation(ticket).catch(()=>{});}
   }
   const grantsFile=path.join(dataDir,'grants.json');
   // The daily companion gets its own internal-only grant: fixed 30-day expiry

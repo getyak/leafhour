@@ -620,20 +620,35 @@ public actor OfflineLibrary {
         }
         return rows
     }
-    public func pendingReadingTranslation(bookID: String, targetLanguage: ReadingLanguage = .zh) throws -> Data? {
+    public enum TranslationJournal: Sendable { case active, interrupted }
+
+    private func translationJournalURL(bookID: String, targetLanguage: ReadingLanguage, journal: TranslationJournal) throws -> URL {
         _ = try book(bookID)
-        let file = root.appendingPathComponent("states/" + bookID + "-translation-run" + (targetLanguage == .zh ? "" : "-" + targetLanguage.rawValue) + ".json")
+        let kind = journal == .active ? "-translation-run" : "-translation-interrupted"
+        let language = targetLanguage == .zh ? "" : "-" + targetLanguage.rawValue
+        return root.appendingPathComponent("states/" + bookID + kind + language + ".json")
+    }
+    public func pendingReadingTranslation(bookID: String, targetLanguage: ReadingLanguage = .zh, journal: TranslationJournal = .active) throws -> Data? {
+        let file = try translationJournalURL(bookID: bookID, targetLanguage: targetLanguage, journal: journal)
         guard Disk.fm.fileExists(atPath: file.path) else { return nil }
         guard try Disk.size(file) <= 8 * 1024 * 1024 else { throw LibraryError.invalid("预译恢复记录过大，请先保留并核对。") }
         return try Data(contentsOf: file)
     }
-    public func savePendingReadingTranslation(_ data: Data?, bookID: String, targetLanguage: ReadingLanguage = .zh) throws {
-        _ = try book(bookID)
-        let file = root.appendingPathComponent("states/" + bookID + "-translation-run" + (targetLanguage == .zh ? "" : "-" + targetLanguage.rawValue) + ".json")
+    public func savePendingReadingTranslation(_ data: Data?, bookID: String, targetLanguage: ReadingLanguage = .zh, journal: TranslationJournal = .active) throws {
+        let file = try translationJournalURL(bookID: bookID, targetLanguage: targetLanguage, journal: journal)
         if let data {
             guard data.count <= 8 * 1024 * 1024 else { throw LibraryError.invalid("预译恢复记录超过容量，尚未提交后续段落。") }
             try data.write(to: file, options: .atomic)
         } else if Disk.fm.fileExists(atPath: file.path) { try Disk.fm.removeItem(at: file) }
+    }
+    public func readingTranslationJournals(bookID: String, targetLanguage: ReadingLanguage) throws -> (active: Data?, interrupted: Data?) {
+        (try pendingReadingTranslation(bookID: bookID, targetLanguage: targetLanguage),
+         try pendingReadingTranslation(bookID: bookID, targetLanguage: targetLanguage, journal: .interrupted))
+    }
+    public func replacePendingReadingTranslation(_ original: Data?, with data: Data?, bookID: String, targetLanguage: ReadingLanguage, journal: TranslationJournal = .active) throws -> Bool {
+        guard try pendingReadingTranslation(bookID: bookID, targetLanguage: targetLanguage, journal: journal) == original else { return false }
+        try savePendingReadingTranslation(data, bookID: bookID, targetLanguage: targetLanguage, journal: journal)
+        return true
     }
     public func cacheCloudPassage(_ passage: CloudJSON, bookID: String, targetLanguage: ReadingLanguage = .zh) throws { try cacheCloudPassages([passage], bookID: bookID, targetLanguage: targetLanguage) }
     public func cacheCloudPassages(_ passages: [CloudJSON], bookID: String, targetLanguage: ReadingLanguage = .zh) throws {

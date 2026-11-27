@@ -142,7 +142,7 @@ public struct ReadingTranslationPlan: Codable, Equatable, Sendable {
             throw LibraryError.invalid("当前段与邻近上下文超过 24 KiB，本次未提交；原文仍可阅读。")
         }
     }
-    public static func make(book: LocalBook, chapterIndex: Int, translations: [String: ReadingTranslation], scope: ReadingTranslationScope = .currentAndNext, passageID: String? = nil, languages: BookTranslationSettings? = nil, visiblePassageIDs: [String]? = nil) throws -> Self {
+    public static func make(book: LocalBook, chapterIndex: Int, translations: [String: ReadingTranslation], scope: ReadingTranslationScope = .currentAndNext, passageID: String? = nil, languages: BookTranslationSettings? = nil, visiblePassageIDs: [String]? = nil, excludingPassageIDs: Set<String> = []) throws -> Self {
         guard let identity = book.cloud, book.chapters.indices.contains(chapterIndex) else { throw LibraryError.invalid("请先登录并同步这本书。") }
         let chapters = Array(book.chapters.dropFirst(chapterIndex).prefix(scope == .currentAndNext ? 2 : 1))
         var passages = chapters.flatMap(\.passages)
@@ -169,6 +169,7 @@ public struct ReadingTranslationPlan: Codable, Equatable, Sendable {
         let eligible = passages.filter { !$0.heading && $0.resourcePath == nil && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         var pending: [String] = []
         for passage in eligible.prefix(scope == .passage ? 1 : eligible.count) {
+            guard !excludingPassageIDs.contains(passage.id) else { continue }
             if (scope == .page || scope == .following), let existing = translations[passage.id], existing.original != passage.text {
                 throw LibraryError.invalid("有段落的译文对应另一份原文，请先核对；本页翻译不会覆盖它。")
             }

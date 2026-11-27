@@ -26,6 +26,9 @@ final class ReaderReadingContent {
     var totalCount = 0
     var offerFirstPassage = false
     private(set) var isFollowing = false
+    private(set) var followingContinuation = UUID()
+    private(set) var visibleTranslationNeedsCheck = false
+    private var retryInterrupted = false
     @ObservationIgnored var requestFollowingPreparation: (() -> Void)?
     @ObservationIgnored var requestPreparation: (() -> Void)?
     @ObservationIgnored var requestPassagePreparation: (() -> Void)?
@@ -114,13 +117,43 @@ final class ReaderReadingContent {
             try validatePreparation()
             let data = try await library.pendingReadingTranslation(bookID: session.book.id, targetLanguage: language)
             try validatePreparation()
-            if let data {
-                var saved = try JSONDecoder().decode(ReaderTranslationRun.self, from: data)
-                try Self.validate(saved, session: session)
-                let samePage = (scope != .page && scope != .following) || saved.plan.visiblePassageIDs == page?.passageIDs
+            let previous = try data.map { try JSONDecoder().decode(ReaderTranslationRun.self, from: $0) }
+            let matchingPrevious = previous.flatMap { Self.matchesTranslationScope($0, session: session) ? $0 : nil }
+            if let matchingPrevious { try Self.validate(matchingPrevious, session: session) }
+            var excluded = Set<String>()
+            if scope == .following, let page {
+                let (interrupted, verified) = try await reconcileInterruptedTranslations(
+                    previous, session: session, cloud: cloud, library: library, visiblePassageIDs: page.passageIDs, validate: validatePreparation
+                )
+                if previous != nil {
+                    if let matchingPrevious {
+                        try await library.cacheCloudPassages(matchingPrevious.completed, bookID: session.book.id, targetLanguage: language)
+                        try validatePreparation()
+                    }
+                    guard try await library.replacePendingReadingTranslation(data, with: nil, bookID: session.book.id, targetLanguage: language) else { throw CancellationError() }
+                    try validatePreparation()
+                }
+                session.updateTranslations(Self.translations((matchingPrevious?.completed ?? []) + verified, targetLanguage: language))
+                if !page.isCurrent(session) {
+                    continueFollowing()
+                    return
+                }
+                if retryInterrupted {
+                    retryInterrupted = false
+                    if var retry = interrupted.first(where: { run in
+                        run.pending.map { page.passageIDs.contains($0.passageID) } == true
+                    }) {
+                        retry.recoverPendingOnly = true
+                        proposed = retry
+                        return
+                    }
+                }
+                excluded = Set(interrupted.compactMap { $0.pending?.passageID })
+                visibleTranslationNeedsCheck = page.passageIDs.contains(where: excluded.contains)
+            } else if var saved = matchingPrevious {
+                let samePage = scope != .page || saved.plan.visiblePassageIDs == page?.passageIDs
                 saved.recoverPendingOnly = nil
-                if saved.pending != nil || (scope != .following && saved.next > 0 && saved.plan.chapterIDs.contains(session.chapter.id) && saved.plan.scope == scope && samePage) {
-                    if saved.pending != nil, scope == .following { saved.recoverPendingOnly = true }
+                if saved.pending != nil || (saved.next > 0 && saved.plan.chapterIDs.contains(session.chapter.id) && saved.plan.scope == scope && samePage) {
                     if saved.pending != nil, scope == .page,
                        saved.plan.scope != .page || !samePage || saved.plan.chapterIDs != [page?.chapterID ?? ""] {
                         saved.recoverPendingOnly = true
@@ -128,21 +161,146 @@ final class ReaderReadingContent {
                     if scope == .page && saved.pending == nil { proposedPage = page }
                     proposed = saved; return
                 }
-                // A new explicit request replaces only unsubmitted work. Preserve
-                // completed results; an uncertain request always goes through recovery.
+                // A new explicit request replaces only unsubmitted work.
                 try await library.cacheCloudPassages(saved.completed, bookID: session.book.id, targetLanguage: language)
                 try validatePreparation()
                 session.updateTranslations(Self.translations(saved.completed, targetLanguage: language))
-                try await library.savePendingReadingTranslation(nil, bookID: session.book.id, targetLanguage: language)
+                guard try await library.replacePendingReadingTranslation(data, with: nil, bookID: session.book.id, targetLanguage: language) else { throw CancellationError() }
+                try validatePreparation()
+            } else if let previous {
+                _ = try await reconcileInterruptedTranslations(previous, session: session, cloud: cloud, library: library, visiblePassageIDs: [], validate: validatePreparation)
+                guard try await library.replacePendingReadingTranslation(data, with: nil, bookID: session.book.id, targetLanguage: language) else { throw CancellationError() }
                 try validatePreparation()
             }
+            if scope != .following {
+                let interrupted = try await Self.interruptedTranslations(bookID: session.book.id, library: library, language: language)
+                try validatePreparation()
+                if var retry = interrupted.first(where: { run in
+                    guard Self.matchesTranslationScope(run, session: session), let pending = run.pending else { return false }
+                    switch scope {
+                    case .page: return page?.passageIDs.contains(pending.passageID) == true
+                    case .passage: return pending.passageID == passageID
+                    case .chapter: return session.chapter.passages.contains { $0.id == pending.passageID }
+                    case .currentAndNext:
+                        return session.book.chapters.dropFirst(chapterIndex).prefix(2).contains { chapter in
+                            chapter.passages.contains { $0.id == pending.passageID }
+                        }
+                    case .following: return false
+                    }
+                }) {
+                    try Self.validate(retry, session: session)
+                    retry.recoverPendingOnly = true
+                    proposed = retry
+                    return
+                }
+            }
             try validatePreparation()
-            let plan = try ReadingTranslationPlan.make(book: session.book, chapterIndex: chapterIndex, translations: session.translations, scope: scope, passageID: passageID, languages: languages, visiblePassageIDs: (scope == .page || scope == .following) ? page?.passageIDs : nil)
-            guard !plan.passageIDs.isEmpty else { status = scope == .passage ? L("当前段的双译已准备好。") : L("本次范围的双译已准备好。"); return }
+            let plan = try ReadingTranslationPlan.make(book: session.book, chapterIndex: chapterIndex, translations: session.translations, scope: scope, passageID: passageID, languages: languages, visiblePassageIDs: (scope == .page || scope == .following) ? page?.passageIDs : nil, excludingPassageIDs: excluded)
+            guard !plan.passageIDs.isEmpty else {
+                status = scope == .passage ? L("当前段的双译已准备好。") : L("本次范围的双译已准备好。")
+                return
+            }
             proposedPage = (scope == .page || scope == .following) ? page : nil
             proposed = ReaderTranslationRun(plan: plan)
         } catch { if generation == marker && !Task.isCancelled { self.error = error.localizedDescription } }
     }
+    static func interruptedTranslations(bookID: String, library: OfflineLibrary, language: ReadingLanguage) async throws -> [ReaderTranslationRun] {
+        guard let data = try await library.pendingReadingTranslation(bookID: bookID, targetLanguage: language, journal: .interrupted) else { return [] }
+        return try JSONDecoder().decode([ReaderTranslationRun].self, from: data)
+    }
+
+    private func retireInterruptedTranslation(_ requestID: String, bookID: String, library: OfflineLibrary, language: ReadingLanguage, validate: () throws -> Void) async throws {
+        guard let original = try await library.pendingReadingTranslation(bookID: bookID, targetLanguage: language, journal: .interrupted) else { return }
+        var interrupted = try JSONDecoder().decode([ReaderTranslationRun].self, from: original)
+        try validate()
+        guard let index = interrupted.firstIndex(where: { $0.pending?.id == requestID }) else { return }
+        interrupted.remove(at: index)
+        let data = interrupted.isEmpty ? nil : try JSONEncoder().encode(interrupted)
+        guard try await library.replacePendingReadingTranslation(original, with: data, bookID: bookID, targetLanguage: language, journal: .interrupted) else { throw CancellationError() }
+        try validate()
+    }
+
+    private func reconcileInterruptedTranslations(
+        _ previous: ReaderTranslationRun?, session: ReaderSession, cloud: CloudLibraryClient,
+        library: OfflineLibrary, visiblePassageIDs: [String], validate: () throws -> Void
+    ) async throws -> ([ReaderTranslationRun], [CloudJSON]) {
+        let language = session.translationSettings.targetLanguage
+        let bookID = session.book.id
+        let original = try await library.pendingReadingTranslation(bookID: bookID, targetLanguage: language, journal: .interrupted)
+        var interrupted = try original.map { try JSONDecoder().decode([ReaderTranslationRun].self, from: $0) } ?? []
+        try validate()
+        let recorded = interrupted.count
+        if var previous {
+            if Self.matchesTranslationScope(previous, session: session) { previous.completed = [] }
+            if (previous.pending != nil || !previous.completed.isEmpty), !interrupted.contains(where: {
+                $0.plan == previous.plan && $0.next == previous.next && $0.pending?.id == previous.pending?.id
+            }) {
+                interrupted.append(previous)
+            }
+        }
+        let compatible = interrupted.filter { Self.matchesTranslationScope($0, session: session) }
+        for run in compatible { try Self.validate(run, session: session) }
+        // A missing result does not prove provider cancellation. Only check
+        // stored output automatically, then hold the old intent apart from new windows.
+        let unmetered = try compatible.compactMap { run -> ReaderGenerationConsent? in
+            guard let intent = run.pending,
+                  try CloudJSON.decode(intent.body)["billing"].object.isEmpty else { return nil }
+            return intent
+        }
+        func complete(_ translation: ReadingTranslation?) -> Bool {
+            translation?.text(.literal) != nil && translation?.text(.interpretive) != nil
+        }
+        var resolved = Set(unmetered.filter { complete(session.translations[$0.passageID]) }.map(\.id))
+        let unresolved = unmetered.filter { !resolved.contains($0.id) }
+        var verified: [CloudJSON] = []
+        if let identity = session.book.cloud,
+           let lookup = unresolved.first(where: { $0.id == previous?.pending?.id || visiblePassageIDs.contains($0.passageID) }),
+           let chapter = session.book.chapters.first(where: { $0.passages.contains { $0.id == lookup.passageID } }),
+           let value = try? await cloud.readingChapter(bookID: identity.bookID, chapterID: chapter.id, contentVersion: identity.contentVersion, ownerID: identity.ownerID, targetLanguage: language) {
+            try validate()
+            let rows = try Self.validatedRows(value, chapter: chapter, identity: identity)
+            let wanted = Set(unresolved.map(\.passageID))
+            verified = rows.filter { row in
+                guard let id = row["id"].string, wanted.contains(id) else { return false }
+                return complete(ReadingTranslation(row, targetLanguage: language))
+            }
+            let verifiedIDs = Set(verified.compactMap { $0["id"].string })
+            resolved.formUnion(unresolved.filter { verifiedIDs.contains($0.passageID) }.map(\.id))
+            try await library.cacheCloudPassages(verified, bookID: bookID, targetLanguage: language)
+        }
+        try validate()
+        let recovered = compatible.flatMap(\.completed)
+        if !recovered.isEmpty {
+            try await library.cacheCloudPassages(recovered, bookID: bookID, targetLanguage: language)
+            try validate()
+            verified.insert(contentsOf: recovered, at: 0)
+        }
+        let beforeRemoval = interrupted.count
+        interrupted.removeAll { run in
+            run.pending.map { resolved.contains($0.id) } == true
+                || (run.pending == nil && Self.matchesTranslationScope(run, session: session))
+        }
+        if interrupted.count != beforeRemoval || interrupted.count != recorded {
+            let data = interrupted.isEmpty ? nil : try JSONEncoder().encode(interrupted)
+            guard try await library.replacePendingReadingTranslation(original, with: data, bookID: bookID, targetLanguage: language, journal: .interrupted) else { throw CancellationError() }
+            try validate()
+        }
+        return (interrupted.filter { Self.matchesTranslationScope($0, session: session) }, verified)
+    }
+
+    private static func matchesTranslationScope(_ run: ReaderTranslationRun, session: ReaderSession) -> Bool {
+        guard let identity = session.book.cloud else { return false }
+        return run.plan.ownerID == identity.ownerID && run.plan.bookID == identity.bookID && run.plan.contentVersion == identity.contentVersion
+            && (run.plan.targetLanguage ?? .zh) == session.translationSettings.targetLanguage
+            && (run.plan.sourceLanguage == nil || run.plan.sourceLanguage == session.translationSettings.resolvedSource(detected: session.detectedSourceLanguage))
+    }
+
+    private func continueFollowing() {
+        guard isFollowing else { return }
+        followNavigationID = nil
+        followingContinuation = UUID()
+    }
+
     static func validate(_ run: ReaderTranslationRun, session: ReaderSession) throws {
         guard (run.plan.targetLanguage ?? .zh) == session.translationSettings.targetLanguage,
               run.plan.sourceLanguage == nil || run.plan.sourceLanguage == session.translationSettings.resolvedSource(detected: session.detectedSourceLanguage),
@@ -213,44 +371,46 @@ final class ReaderReadingContent {
         task = Task { await execute(run, page: pageAtConfirmation, session: session, cloud: cloud, library: library, marker: marker) }
     }
 
-    /// An explicit target-language choice enables following; only a newly observed
-    /// current viewport may plan work after the display has reflowed.
-    func armFollowing(_ session: ReaderSession) {
+    /// The language selection is explicit even if the settings sheet is covering the page.
+    func armFollowing(_ session: ReaderSession, retry: Bool = false) {
         stop()
-        guard foreground, session.state.preferences.viewMode != .source,
+        guard session.book.cloud != nil, session.state.preferences.viewMode != .source,
               session.translationSettings.isValid(detected: session.detectedSourceLanguage) else { return }
-        error = nil; status = nil
-        isFollowing = true; followNavigationID = nil; revokedNavigationID = nil
+        session.setFollowingTranslationEnabled(true)
+        error = nil; status = nil; retryInterrupted = retry
+        if foreground { restoreFollowing(session) }
+    }
+
+    private func restoreFollowing(_ session: ReaderSession) {
+        isFollowing = true
         followSession = ObjectIdentifier(session); followIdentity = session.book.cloud
         followSourceVersion = session.book.sourceVersion; followLanguages = session.translationSettings
     }
 
-    /// Called only by the explicit switch; a view-mode change never enables it.
+    /// Called only by the explicit switch; a display change cannot opt the book in.
     func startFollowing(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?, page: ReaderVisiblePage?, userNavigationID: UUID) async {
-        stop()
-        let marker = generation, previous = task
-        await previous?.value
-        guard marker == generation, foreground else { return }
-        guard let page, page.isCurrent(session), session.state.preferences.viewMode != .source else {
+        guard foreground, page?.isCurrent(session) == true, session.state.preferences.viewMode != .source else {
             error = L("请先选择译文或对照，并等当前页稳定后开启。"); return
         }
-        isFollowing = true; followNavigationID = nil; revokedNavigationID = nil
-        followSession = ObjectIdentifier(session); followIdentity = session.book.cloud
-        followSourceVersion = session.book.sourceVersion; followLanguages = session.translationSettings
+        armFollowing(session)
         await follow(session, cloud: cloud, library: library, page: page, userNavigationID: userNavigationID)
     }
 
-    /// userNavigationID must change only after a real user page/scroll action.
-    /// A translation arriving or typography reflowing must keep the same ID.
+    /// userNavigationID changes only on navigation. Ordinary translation reflow
+    /// does not get a new budget. Explicit recovery may resume that same window once.
     func follow(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?, page: ReaderVisiblePage?, userNavigationID: UUID) async {
+        guard foreground, let page, page.isCurrent(session), cloud != nil, library != nil,
+              session.state.preferences.viewMode != .source, !session.packageVerificationPending,
+              session.packageVerificationError == nil else { return }
+        if !isFollowing, (!running || task?.isCancelled == true), proposed == nil, session.followingTranslationEnabled { restoreFollowing(session) }
         guard isFollowing else { return }
-        guard foreground, followSession == ObjectIdentifier(session), followIdentity == session.book.cloud,
-              followSourceVersion == session.book.sourceVersion, followLanguages == session.translationSettings,
-              session.state.preferences.viewMode != .source else { stop(); return }
-        guard followNavigationID != userNavigationID, revokedNavigationID != userNavigationID, let page, page.isCurrent(session) else { return }
-        // Refresh owns `loading`; do not consume the navigation marker or
-        // disable explicit following while cached translations are arriving.
-        guard !loading, !refreshing else { return }
+        guard followSession == ObjectIdentifier(session), followIdentity == session.book.cloud,
+              followSourceVersion == session.book.sourceVersion, followLanguages == session.translationSettings else { stop(); return }
+        guard followNavigationID != userNavigationID, revokedNavigationID != userNavigationID, !loading, !refreshing else { return }
+        let observedGeneration = generation
+        // A quick run of successive page turns should not submit each transient page.
+        do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+        guard observedGeneration == generation, foreground, isFollowing, !loading, !refreshing, page.isCurrent(session) else { return }
         let marker = UUID(); generation = marker
         let previous = task; previous?.cancel()
         await previous?.value
@@ -259,7 +419,7 @@ final class ReaderReadingContent {
         await prepare(session, cloud: cloud, library: library, scope: .following, page: page)
         guard generation == marker, isFollowing else { return }
         guard let run = proposed else {
-            if error != nil { isFollowing = false }
+            if followNavigationID == userNavigationID && !page.isCurrent(session) { continueFollowing() }
             return
         }
         confirm(run, session: session, cloud: cloud, library: library)
@@ -272,9 +432,13 @@ final class ReaderReadingContent {
         stop()
     }
 
-    func stopFollowing() { stop() }
+    func stopFollowing(_ session: ReaderSession) {
+        session.setFollowingTranslationEnabled(false)
+        stop()
+    }
     func stop() {
         generation = UUID(); isFollowing = false; followNavigationID = nil; revokedNavigationID = nil; proposed = nil; proposedPage = nil
+        retryInterrupted = false; visibleTranslationNeedsCheck = false
         task?.cancel()
         if loading { loading = false }
         if running { status = L("已停止后续翻译，当前请求的停止结果待核对。") }
@@ -286,7 +450,7 @@ final class ReaderReadingContent {
     func suspendForUserNavigation() {
         guard isFollowing else { if running { stop() }; return }
         generation = UUID(); revokedNavigationID = followNavigationID ?? revokedNavigationID; followNavigationID = nil
-        task?.cancel(); proposed = nil; proposedPage = nil; loading = false
+        task?.cancel(); proposed = nil; proposedPage = nil; loading = false; visibleTranslationNeedsCheck = false
         status = L("旧范围翻译已停止，等待新的当前页。")
     }
 
@@ -338,7 +502,7 @@ final class ReaderReadingContent {
                 try validateExecution()
                 guard foreground, language == session.translationSettings.targetLanguage, session.state.preferences.viewMode != .source, (run.plan.chapterIDs.contains(session.chapter.id) || run.pending != nil),
                       await cloud.activeAccount()?.id == run.plan.ownerID else { throw CancellationError() }
-                if run.plan.scope == .page, !pageSubmissionStarted, page?.isCurrent(session) != true {
+                if (run.plan.scope == .page || run.plan.scope == .following), !pageSubmissionStarted, page?.isCurrent(session) != true {
                     throw LibraryError.invalid(L("书页已变化，本页翻译尚未提交，请重新准备。"))
                 }
                 try validateExecution()
@@ -366,7 +530,7 @@ final class ReaderReadingContent {
                 }
                 try Task.checkCancellation()
                 guard let intent = run.pending else { break }
-                if run.plan.scope == .page, !pageSubmissionStarted, page?.isCurrent(session) != true {
+                if (run.plan.scope == .page || run.plan.scope == .following), !pageSubmissionStarted, page?.isCurrent(session) != true {
                     throw LibraryError.invalid(L("书页已变化，本页翻译尚未提交，请重新准备。"))
                 }
                 try Task.checkCancellation()
@@ -379,7 +543,13 @@ final class ReaderReadingContent {
                     // Only a scoped terminal billing receipt can retire a durable
                     // request. Authentication/rate-limit failures during recovery say
                     // nothing about whether an earlier submission executed.
-                    if worker.generationTerminalStatus != nil && !Task.isCancelled { run.pending = nil; try await persist() }
+                    if worker.generationTerminalStatus != nil && !Task.isCancelled {
+                        if recoverPendingOnly {
+                            try await retireInterruptedTranslation(intent.id, bookID: localBookID, library: library, language: language, validate: validateExecution)
+                        }
+                        run.pending = nil
+                        try await persist()
+                    }
                     throw LibraryError.invalid(worker.error ?? L("已停止后续预译；当前请求的结果仍可恢复核对。"))
                 }
                 guard result["id"].string == id, result["original"].string == passage.text,
@@ -395,9 +565,13 @@ final class ReaderReadingContent {
                 if recoverPendingOnly {
                     run.recoverPendingOnly = nil
                     try await flush()
-                    if run.next == run.plan.passageIDs.count { try await library.savePendingReadingTranslation(nil, bookID: session.book.id, targetLanguage: language) }
-                    else { try await persist() }
-                    if generation == marker { isFollowing = false; status = L("上次未确认的一段已核对。请重新开启当前页的随读翻译。") }
+                    try await retireInterruptedTranslation(intent.id, bookID: localBookID, library: library, language: language, validate: validateExecution)
+                    if isFollowing || run.next == run.plan.passageIDs.count {
+                        try await library.savePendingReadingTranslation(nil, bookID: session.book.id, targetLanguage: language)
+                        try validateExecution()
+                    } else { try await persist() }
+                    status = L("上次翻译已核对。")
+                    continueFollowing()
                     return
                 }
                 if run.completed.count >= 4 { try await flush() }
@@ -435,7 +609,10 @@ final class ReaderReadingContent {
             // durable envelope until a scoped terminal receipt resolves it.
             try? await flush()
             if generation == marker {
-                isFollowing = false
+                if saved.plan.scope == .following, !pageSubmissionStarted, let page, !page.isCurrent(session) {
+                    continueFollowing()
+                    return
+                }
                 status = Task.isCancelled ? L("已停止后续翻译，当前请求的停止结果待核对。") : nil
                 if !Task.isCancelled { self.error = error.localizedDescription }
             }

@@ -119,8 +119,15 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const privacy=createAccountPrivacy({store:privacyStore,deletion:{view:user=>user.kind==='local'?null:accountDeletion.view(user)},required:!!publicOrigin||env.VERCEL==='1'});
   const privateFunction=(value,scope='readingAI')=>privacy.guard(value,scope);
   const privateSpeech=value=>privacy.provider(value,{synthesize:'speech'});
+  let translationDiagnosticsPending=0;
+  const onTranslationDelivery=typeof billing.recordTranslationDelivery==='function'?outcome=>{
+    if(translationDiagnosticsPending>=8)return;
+    translationDiagnosticsPending++;
+    const work=Promise.resolve().then(()=>billing.recordTranslationDelivery(outcome)).catch(()=>{}).finally(()=>{translationDiagnosticsPending--;});
+    try{schedule(work);}catch{}
+  }:null;
   let bookAudio=null,bookAudioPreferences=null,bookAudioImports=null;
-  const library=await createLibraryService({authorizeGeneration:user=>privacy.assert(user,'readingAI'),captureBookAudioImport:async(owner,book)=>bookAudioImports&&(!publicOrigin||(await privacy.view(owner)).grants.speech)?bookAudioImports.capture(owner,book):{eligible:false},onBookImported:async(owner,book)=>{
+  const library=await createLibraryService({onTranslationDelivery,authorizeGeneration:user=>privacy.assert(user,'readingAI'),captureBookAudioImport:async(owner,book)=>bookAudioImports&&(!publicOrigin||(await privacy.view(owner)).grants.speech)?bookAudioImports.capture(owner,book):{eligible:false},onBookImported:async(owner,book)=>{
     if(!bookAudioImports)return {queued:false,reason:'not_configured'};
     if(publicOrigin&&(!(await privacy.view(owner)).grants.speech||(await accountDeletion.view(owner))))return {queued:false,reason:'consent_required'};
     const result=await bookAudioImports.enqueue(owner,book);if(result.queued)ingestionRunner.tick();return result;

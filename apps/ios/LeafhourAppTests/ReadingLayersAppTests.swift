@@ -153,6 +153,13 @@ final class ReadingLayersAppTests: XCTestCase {
         XCTAssertNil(coordinator.selectedQuote(in: view, range: action))
         XCTAssertFalse(coordinator.textView(view, shouldInteractWith: link, in: action, interaction: .invokeDefaultAction))
         XCTAssertEqual(pageActionCount, 1)
+
+        session.setFollowingTranslationEnabled(true)
+        coordinator.updateContent(view)
+        XCTAssertTrue(view.text.contains("译文未准备"))
+        XCTAssertFalse(view.text.contains("当前页翻译"))
+        let remainingSource = (view.text as NSString).range(of: passage.text)
+        XCTAssertEqual(coordinator.selectedQuote(in: view, range: remainingSource)?.sourceText, passage.text)
     }
     func testActualTextRendererShowsIndependentModesAndTranslationSelectionsKeepSourceProvenance() async throws {
         let session = try await fixture(), passage = try XCTUnwrap(session.chapter.passages.first)

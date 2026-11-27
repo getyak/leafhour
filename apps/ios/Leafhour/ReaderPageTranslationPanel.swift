@@ -26,13 +26,15 @@ struct ReaderPageTranslationPanel: View {
     var body: some View {
         let _ = interfaceLocale
         Form {
-            if let error = reading.error {
+            if reading.error != nil || reading.visibleTranslationNeedsCheck {
                 Section {
-                    Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                    Text(reading.error ?? L("本页有译文待核对。可以先读原文，或在翻译设置中重试。")).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                         .accessibilityIdentifier("reader-page-translation-error")
                     let target = session.translationSettings.targetLanguage
-                    if canTranslate, availableTargets.contains(target), !reading.running, !reading.isFollowing {
-                        Button(L("重试"), systemImage: "arrow.clockwise") { startTranslation(to: target) }
+                    if canTranslate, availableTargets.contains(target), !reading.running {
+                        Button(session.followingTranslationEnabled ? L("重试") : L("开启随读翻译并重试"), systemImage: "arrow.clockwise") {
+                            startTranslation(to: target, retry: true)
+                        }
                             .frame(minHeight: 44)
                             .accessibilityIdentifier("reader-page-translation-retry")
                     }
@@ -66,7 +68,7 @@ struct ReaderPageTranslationPanel: View {
                 } header: {
                     Text(L("翻译成"))
                 } footer: {
-                    Text(L("点选语言即翻译，翻页时继续。每次最多 12 段（含紧邻最多两段），每段最多 1 阅读点。"))
+                    Text(L("选择语言后，本书会随翻页继续翻译。每次最多 12 段，含紧邻最多两段。启用阅读点计费时，每段最多 1 阅读点。"))
                 }
             } else {
                 ReaderBookLanguageChoices(session: session)
@@ -79,18 +81,18 @@ struct ReaderPageTranslationPanel: View {
                     Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .accessibilityLabel(L("返回阅读")).accessibilityIdentifier("reader-follow-translation-close")
                 }
-                if reading.isFollowing || reading.running {
+                if session.followingTranslationEnabled || reading.running {
                     ToolbarItem(placement: .primaryAction) {
-                        Button(L("停止翻译"), systemImage: "stop.circle") { reading.stopFollowing(); dismiss() }
+                        Button(L("停止翻译"), systemImage: "stop.circle") { reading.stopFollowing(session); dismiss() }
                             .accessibilityIdentifier("reader-follow-translation-stop")
                     }
                 }
             }
     }
 
-    private func startTranslation(to language: ReadingLanguage) {
+    private func startTranslation(to language: ReadingLanguage, retry: Bool = false) {
         guard canTranslate, availableTargets.contains(language) else { return }
-        if activeTarget == language { dismiss(); return }
+        if !retry, activeTarget == language { dismiss(); return }
         var settings = session.translationSettings
         settings.targetLanguage = language
         session.changeTranslationSettings(settings)
@@ -99,7 +101,7 @@ struct ReaderPageTranslationPanel: View {
             preferences.viewMode = .parallel
             session.changePreferences(preferences)
         }
-        reading.armFollowing(session)
+        reading.armFollowing(session, retry: retry)
         dismiss()
     }
 }

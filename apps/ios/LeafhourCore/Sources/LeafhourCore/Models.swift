@@ -148,6 +148,11 @@ public struct ReaderPreferences: Codable, Equatable, Sendable {
         ReaderAutoPageState.normalizedInterval(value)
     }
 }
+public struct FollowingTranslationPreference: Codable, Equatable, Sendable {
+    let identity: CloudBookIdentity
+    let languages: BookTranslationSettings
+}
+
 public struct ReaderState: Codable, Equatable, Sendable {
     public var anchor: ReadingAnchor?
     /// Actual foreground reading interaction, distinct from local/cloud save time.
@@ -158,6 +163,7 @@ public struct ReaderState: Codable, Equatable, Sendable {
     public var bookmarks: [ReaderBookmark]? = nil
     public var preferences = ReaderPreferences()
     public var translationSettings: BookTranslationSettings? = nil
+    public var followingTranslation: FollowingTranslationPreference? = nil
     /// New books use English. A missing field in an old JSON remains nil so
     /// unread legacy books retain the language they previously displayed.
     public var translationDefaultsVersion: Int? = 1
