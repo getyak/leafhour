@@ -44,7 +44,7 @@ import LeafhourCore
         await reading.follow(session, cloud: cloud, library: library, page: page, userNavigationID: marker)
         for _ in 0..<200 { if !reading.running { break }; try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
-        reading.armFollowing(session); reading.stopFollowing()
+        reading.armFollowing(session); reading.stopFollowing(session)
         await reading.follow(session, cloud: cloud, library: library, page: page, userNavigationID: UUID())
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
         reading.setForeground(false); reading.armFollowing(session)
@@ -94,10 +94,10 @@ import LeafhourCore
         await reading.follow(session, cloud: cloud, library: library, page: current, userNavigationID: marker)
         for _ in 0..<200 { if !reading.running { break }; try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1, "Only the uncached second paragraph may generate")
-        reading.stopFollowing()
+        reading.stopFollowing(session)
     }
 
-    func testClosingCancelsTransportAndRecoveryKeepsExactRequestWithoutAdvancing() async throws {
+    func testForegroundResumesAfterRecoveringTheOriginalRequest() async throws {
         let (session, cloud, library) = try await fixture()
         let book = session.book
         let reading = ReaderReadingContent(), layout = ReaderVisiblePageLayout()
@@ -110,7 +110,7 @@ import LeafhourCore
             try await Task.sleep(for: .milliseconds(10))
         }
         let body = try XCTUnwrap(TranslationFollowingProtocol.pendingBody)
-        reading.stopFollowing()
+        reading.setForeground(false)
         for _ in 0..<200 {
             if !reading.running && TranslationFollowingProtocol.cancelled { break }
             try await Task.sleep(for: .milliseconds(10))
@@ -123,18 +123,87 @@ import LeafhourCore
         let run = try JSONDecoder().decode(ReaderTranslationRun.self, from: saved)
         XCTAssertEqual(run.pending?.body, body)
         XCTAssertEqual(run.next, 0)
+        _ = await session.flush()
+        let optedIn = try await library.state(book.id)
+        XCTAssertNotNil(optedIn.followingTranslation)
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1)
         TranslationFollowingProtocol.setImmediateReplies(true)
+        TranslationFollowingProtocol.setSavedPassages(["p1"])
+        reading.setForeground(true)
+        let nextMarker = UUID()
         let nextPage = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p2"], layout: layout))
-        await reading.startFollowing(session, cloud: cloud, library: library, page: nextPage, userNavigationID: UUID())
+        await reading.follow(session, cloud: cloud, library: library, page: nextPage, userNavigationID: nextMarker)
         for _ in 0..<200 {
             if !reading.running { break }
             try await Task.sleep(for: .milliseconds(10))
         }
-        XCTAssertFalse(reading.isFollowing, "Recovery must stop rather than starting the new page's range")
-        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
+        XCTAssertTrue(reading.isFollowing, "Returning should restore the book's explicit opt-in")
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1, "Saved output is reconciled with a read-only request")
         XCTAssertEqual(Set(session.translations.keys), ["p1"])
+        XCTAssertFalse(nextPage.isCurrent(session), "The recovered translation can reflow the old viewport")
+
+        await reading.follow(session, cloud: cloud, library: library, page: nextPage, userNavigationID: nextMarker)
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1, "An obsolete viewport must not start a new range")
+        let reflowedPage = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p2"], layout: layout))
+        await reading.follow(session, cloud: cloud, library: library, page: reflowedPage, userNavigationID: nextMarker)
+        for _ in 0..<200 {
+            if !reading.running { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
+        XCTAssertEqual(Set(session.translations.keys), ["p1", "p2"])
     }
+
+    func testInterruptedUnconfirmedPassageDoesNotBlockNewPageOrReplayOldRequest() async throws {
+        let (session, cloud, library) = try await fixture()
+        let book = session.book
+        let reading = ReaderReadingContent(), layout = ReaderVisiblePageLayout()
+        let firstPage = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p1"], layout: layout))
+        await reading.startFollowing(session, cloud: cloud, library: library, page: firstPage, userNavigationID: UUID())
+        for _ in 0..<200 {
+            if TranslationFollowingProtocol.pendingBody != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let oldBody = try XCTUnwrap(TranslationFollowingProtocol.pendingBody)
+        layout.invalidate()
+        reading.suspendForUserNavigation()
+        TranslationFollowingProtocol.setImmediateReplies(true)
+        let newPage = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p2"], layout: layout))
+        await reading.follow(session, cloud: cloud, library: library, page: newPage, userNavigationID: UUID())
+        for _ in 0..<200 {
+            if !reading.running { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(reading.isFollowing)
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
+        XCTAssertEqual(Set(session.translations.keys), ["p2"])
+        let journal = try await library.pendingReadingTranslation(bookID: book.id, targetLanguage: .en, journal: .interrupted)
+        let interrupted = try JSONDecoder().decode([ReaderTranslationRun].self, from: XCTUnwrap(journal))
+        XCTAssertEqual(interrupted.map { $0.pending?.body }, [oldBody])
+
+        reading.stopFollowing(session)
+        _ = await session.flush()
+        let state = try await library.state(book.id)
+        XCTAssertNil(state.followingTranslation)
+        let retained = try await library.pendingReadingTranslation(bookID: book.id, targetLanguage: .en, journal: .interrupted)
+        XCTAssertEqual(retained, journal, "Turning off automatic translation must preserve an unresolved request")
+        let retryPage = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p1"], layout: layout))
+        await reading.prepare(session, cloud: cloud, library: library, scope: .page, page: retryPage)
+        XCTAssertEqual(reading.proposed?.pending?.body, oldBody, "Manual preparation must offer the original request")
+        XCTAssertEqual(reading.proposed?.recoverPendingOnly, true)
+
+        let tools = ReaderCloudTools()
+        tools.configure(library: library, localBookID: book.id)
+        let passage = try XCTUnwrap(session.chapter.passages.first)
+        let quote = SelectedQuote(anchor: ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id), text: passage.text)
+        await tools.prepare("translation", session: session, cloud: cloud, selection: quote)
+        let newIntent = try XCTUnwrap(tools.consent)
+        XCTAssertNotEqual(newIntent.body, oldBody)
+        await tools.perform(newIntent, cloud: cloud)
+        XCTAssertNotNil(tools.error)
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2, "The single-paragraph confirmation must not send a duplicate")
+    }
+
     func testUserNavigationCancelsPendingAuthorizationBeforeNewViewportExists() async throws {
         let (session, cloud, library) = try await fixture()
         TranslationFollowingProtocol.setAuthPaused(true)
@@ -169,7 +238,7 @@ import LeafhourCore
         for _ in 0..<200 { if !reading.running { break }; try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1)
         XCTAssertEqual(Set(session.translations.keys), ["p2"])
-        reading.stopFollowing()
+        reading.stopFollowing(session)
     }
 
     func testChapterNavigationRetainsSwitchButNeedsNewUserMarkerAndRealPage() async throws {
@@ -208,6 +277,8 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
     private static var wasCancelled = false
     private static var count = 0
     private static var immediateReplies = false
+    private static var savedPassages = Set<String>()
+    static func setSavedPassages(_ value: Set<String>) { lock.lock(); savedPassages = value; lock.unlock() }
     private static var pauseAuth = false
     private static var authCount = 0
     private static var wasAuthCancelled = false
@@ -224,7 +295,8 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
     static var translationRequests: Int { lock.lock(); defer { lock.unlock() }; return count }
     static var authRequests: Int { lock.lock(); defer { lock.unlock() }; return authCount }
     static var authCancelled: Bool { lock.lock(); defer { lock.unlock() }; return wasAuthCancelled }
-    static func reset() { lock.lock(); defer { lock.unlock() }; savedBody = nil; wasCancelled = false; count = 0; immediateReplies = false; pauseAuth = false; authCount = 0; wasAuthCancelled = false; pauseRefresh = false; pausedRefresh = nil }
+    static func reset() {
+        lock.lock(); defer { lock.unlock() }; savedPassages = []; savedBody = nil; wasCancelled = false; count = 0; immediateReplies = false; pauseAuth = false; authCount = 0; wasAuthCancelled = false; pauseRefresh = false; pausedRefresh = nil }
     static func setImmediateReplies(_ value: Bool) { lock.lock(); defer { lock.unlock() }; immediateReplies = value }
     static func setAuthPaused(_ value: Bool) { lock.lock(); defer { lock.unlock() }; pauseAuth = value }
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -258,11 +330,14 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
         respond(value)
     }
     private func respondChapter() {
+        Self.lock.lock(); let saved = Self.savedPassages; Self.lock.unlock()
+        let translations = ["literal": ["text": "Literal English.", "targetLanguage": "en", "status": "draft"],
+                            "interpretive": ["text": "Interpretive English.", "targetLanguage": "en", "status": "draft"]]
         let chapter = request.url?.lastPathComponent ?? "c"
         let ids = chapter == "c" ? ["p1", "p2"] : ["p3"]
         let originals = ["p1": "这是供测试使用的第一段中文原文。", "p2": "这是供测试使用的第二段中文原文。", "p3": "这是下一章供测试使用的第三段中文原文。"]
         respond(["bookId": "synthetic", "contentVersion": "v1", "chapterId": chapter,
-                 "sections": [["paragraphs": ids.map { ["id": $0, "original": originals[$0]!, "translations": [:]] as [String: Any] }]]])
+                 "sections": [["paragraphs": ids.map { ["id": $0, "original": originals[$0]!, "translations": saved.contains($0) ? translations : [:]] as [String: Any] }]]])
     }
     private func respond(_ value: [String: Any]) {
         let data = try! JSONSerialization.data(withJSONObject: value)

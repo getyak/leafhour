@@ -107,9 +107,9 @@ struct ReaderTranslationPreparation: View {
     var body: some View {
         let _ = interfaceLocale
         Section {
-            if reading.isFollowing || reading.running {
-                Text(reading.status ?? L("正在准备当前范围的译文")).font(.subheadline)
-                Button(L("停止随读翻译"), systemImage: "stop.circle") { reading.stopFollowing() }.frame(minHeight: 44)
+            if session.followingTranslationEnabled || reading.running {
+                Text(reading.status ?? L("随读翻译已开启")).font(.subheadline)
+                Button(L("停止随读翻译"), systemImage: "stop.circle") { reading.stopFollowing(session) }.frame(minHeight: 44)
             } else {
                 Button(L("设置随读翻译"), systemImage: "character.book.closed") { reading.requestFollowingPreparation?() }
                     .frame(minHeight: 44).disabled(reading.requestFollowingPreparation == nil)
@@ -117,7 +117,7 @@ struct ReaderTranslationPreparation: View {
             }
             if let error = reading.error { Text(error).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled) }
         } header: { Text(L("AI 译文")) } footer: {
-            Text(L("只翻译当前页及紧邻的最多两段。点按「停止随读翻译」或进入后台可结束。"))
+            Text(L("只翻译当前页及紧邻的最多两段。离开阅读时暂停，回到书页时继续。"))
         }
     }
 }

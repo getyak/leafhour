@@ -7,6 +7,12 @@ const field=(value,key)=>{try{const d=Object.getOwnPropertyDescriptor(value,key)
 const count=value=>Number.isSafeInteger(value)&&value>=0?value:null;
 const identifier=(value,max=160)=>typeof value==='string'&&value.length>0&&value.length<=max&&/^[a-zA-Z0-9_.:@/-]+$/.test(value)?value:undefined;
 const iso=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined;
+const translationFailureReasons=new Set(['rate_limited','unavailable','http_error','network','timeout','invalid_response']);
+
+export function safeProviderFailureReason({feature,provider,status,failureReason}){
+ if(feature!=='translation'||provider!=='deepseek')return;
+ if(status==='cancelled'&&failureReason==='client_aborted'||status==='failed'&&translationFailureReasons.has(failureReason))return failureReason;
+}
 
 export const providerMeterContext=()=>storage.getStore();
 export function withProviderMeter(context,fn){
@@ -35,6 +41,7 @@ export async function recordProviderCall(facts){
  const status=['completed','failed','cancelled','unknown'].includes(field(facts,'status'))?field(facts,'status'):'unknown';
  const usage=normalizeDshUsage(field(facts,'usage'));
  const row={ownerId:context.ownerId,...(context.operationId?{operationId:context.operationId}:{}),feature:context.feature,funding:context.funding,id,provider,model,status,usage,startedAt,...(iso(field(facts,'finishedAt'))?{finishedAt:iso(field(facts,'finishedAt'))}:{})};
+ const failureReason=safeProviderFailureReason({...row,failureReason:field(facts,'failureReason')});if(failureReason)row.failureReason=failureReason;
  const rated=field(facts,'costStatus'),cost=field(facts,'costMicrousd');
  row.costStatus=['reported_usage_rated','partial','invoice_reconciled'].includes(rated)&&count(cost)!==null?rated:'unknown';row.costMicrousd=row.costStatus==='unknown'?null:cost;
  const pricingVersion=identifier(field(facts,'pricingVersion'));if(pricingVersion)row.pricingVersion=pricingVersion;

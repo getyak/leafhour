@@ -1147,6 +1147,31 @@ final class ReaderCloudTools {
             await prepareRequest("conversation", identity: context.identity, passageID: intent.passageID, original: context.original, cloud: cloud, resuming: intent)
             return
         }
+        if intent.action == "translation", let library, let localBookID {
+            // The paragraph panel shares the same book as the automatic window.
+            // Keep its confirmation from bypassing an unresolved durable intent.
+            do {
+                let input = try CloudJSON.decode(intent.body)
+                let language = input["targetLanguage"].string.flatMap(ReadingLanguage.init(rawValue:)) ?? .zh
+                let journals = try await library.readingTranslationJournals(bookID: localBookID, targetLanguage: language)
+                let decoder = JSONDecoder()
+                var runs = try journals.interrupted.map { try decoder.decode([ReaderTranslationRun].self, from: $0) } ?? []
+                if let active = journals.active { runs.append(try decoder.decode(ReaderTranslationRun.self, from: active)) }
+                guard !runs.contains(where: { run in
+                    guard let pending = run.pending else { return false }
+                    return pending.id != intent.id && pending.ownerID == intent.ownerID && pending.path == intent.path
+                        && pending.passageID == intent.passageID && run.plan.contentVersion == input["contentVersion"].string
+                        && (run.plan.sourceLanguage == nil || run.plan.sourceLanguage?.rawValue == input["sourceLanguage"].string)
+                }) else {
+                    consent = nil
+                    error = L("这段已有翻译待核对，请在阅读翻译中重试。")
+                    return
+                }
+                try Task.checkCancellation()
+                guard !generating else { return }
+            } catch is CancellationError { return }
+            catch { consent = nil; self.error = error.localizedDescription; return }
+        }
         let recovering = retry?.id == intent.id && retry?.preparing != true
         consent = nil; retry = intent; error = nil; generating = true; completedTranslation = nil; generationTerminalStatus = nil
         defer {

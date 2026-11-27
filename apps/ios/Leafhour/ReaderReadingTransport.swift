@@ -24,12 +24,12 @@ struct ReaderReadingTransport: View {
                         .foregroundStyle(translationFollowing ? Color.leafInk : Color.primary)
                         .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
                     if !dynamicTypeSize.isAccessibilitySize {
-                        Text(translationStatus ?? L("本页翻译")).font(.caption2)
+                        Text(translationStatus ?? L("阅读翻译")).font(.caption2)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
                     .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44).padding(.vertical, 2).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel(L("当前页翻译")).accessibilityValue(translationStatus ?? "").accessibilityIdentifier("reader-page-translation")
+            }.buttonStyle(.plain).accessibilityLabel(L("阅读翻译")).accessibilityValue(translationStatus ?? "").accessibilityIdentifier("reader-page-translation")
             action(L("下一章"), symbol: "forward.end", id: "reader-next-chapter", enabled: canNextChapter, run: onNextChapter)
         }.padding(.horizontal, 6).foregroundStyle(.primary)
     }

@@ -86,6 +86,17 @@ public final class ReaderSession: Identifiable {
         state.translationSettings = value
         translations = [:]; contentRevision += 1; selection = nil; save()
     }
+    public var followingTranslationEnabled: Bool {
+        guard let preference = state.followingTranslation else { return false }
+        return preference.identity == book.cloud && preference.languages == translationSettings
+    }
+    public func setFollowingTranslationEnabled(_ enabled: Bool) {
+        guard packageVerificationError == nil else { return }
+        let preference = enabled ? book.cloud.map { FollowingTranslationPreference(identity: $0, languages: translationSettings) } : nil
+        guard preference != state.followingTranslation else { return }
+        state.followingTranslation = preference
+        save()
+    }
     public private(set) var contentRevision = 0
     public func updateTranslations(_ rows: [String: ReadingTranslation]) {
         guard packageVerificationError == nil, !rows.isEmpty else { return }

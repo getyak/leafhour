@@ -305,11 +305,12 @@ struct TextReadingView: UIViewRepresentable {
                         }
                         if missing && !showingMissingRun {
                             let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 14), compatibleWith: view.traitCollection)
-                            let label = L("译文未准备") + " · "
-                            let action = L("当前页翻译")
+                            let offersTranslation = !session.followingTranslationEnabled
+                            let label = L("译文未准备") + (offersTranslation ? " · " : "")
+                            let action = offersTranslation ? L("当前页翻译") : ""
                             let status = NSMutableAttributedString(string: label + action + "\n",
                                 attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style])
-                            if let url = readerURL("translate-page", passageID: passage.id) {
+                            if offersTranslation, let url = readerURL("translate-page", passageID: passage.id) {
                                 status.addAttribute(.link, value: url, range: NSRange(location: label.utf16.count, length: action.utf16.count))
                             }
                             // UI status has no source span, keeping quotes and bookmarks on the real text.
@@ -365,7 +366,7 @@ struct TextReadingView: UIViewRepresentable {
         }
         private func contentSignature(in view: UITextView, width: Int) -> String {
             let session = parent.session, p = session.state.preferences
-            return "\(InterfaceLanguage.current().rawValue)-\(textWindow?.signature ?? "")-\(session.chapter.id)-\(p.fontStyle)-\(p.latinFont)-\(p.fontSize)-\(p.lineSpacing)-\(p.firstLineIndent)-\(p.viewMode)-\(p.translationVariant)-\(p.parallelOrder)-\(p.parallelSourceScale)-\(p.parallelSourceOpacity)-\(p.parallelSpacing)-\(p.viewMode == .source ? 0 : session.contentRevision)-\(revealedSources.sorted().joined(separator: ","))-\(session.packageVerificationPending)-\(view.traitCollection.preferredContentSizeCategory.rawValue)-\(width)"
+            return "\(InterfaceLanguage.current().rawValue)-\(textWindow?.signature ?? "")-\(session.chapter.id)-\(p.fontStyle)-\(p.latinFont)-\(p.fontSize)-\(p.lineSpacing)-\(p.firstLineIndent)-\(p.viewMode)-\(p.translationVariant)-\(p.parallelOrder)-\(p.parallelSourceScale)-\(p.parallelSourceOpacity)-\(p.parallelSpacing)-\(p.viewMode == .source ? 0 : session.contentRevision)-\(p.viewMode != .source && session.followingTranslationEnabled)-\(revealedSources.sorted().joined(separator: ","))-\(session.packageVerificationPending)-\(view.traitCollection.preferredContentSizeCategory.rawValue)-\(width)"
         }
         var parent: TextReadingView
         weak var view: UITextView?

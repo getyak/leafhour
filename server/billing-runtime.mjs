@@ -33,6 +33,7 @@ export async function createBillingRuntime(options={}){
  return {...service,usagePolicy:'beta',
   catalog:async()=>({...await catalog(),enabled:false,available:false,usagePolicy:'beta',statisticsOnly:true}),
   recordProviderCall:facts=>usageStore.command('providerCall',{...facts,mode}),
+  recordTranslationDelivery:outcome=>usageStore.command('translationDelivery',{outcome,mode}),
   async summary(input){
    if(!(env.READER_BILLING_ADMIN_USER_IDS||'').split(',').map(v=>v.trim()).includes(input.ownerId))throw Object.assign(Error('admin_required'),{status:403});
    const current=await usageStore.command('summary',{...input,mode});
