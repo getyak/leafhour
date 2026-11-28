@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
 import {closeReadingFor} from '../app/reader-close-reading.mjs';
-import {passageReadingCues,rabbitReadingContext,uniqueQuoteRange,watchQuote} from '../app/reader-close-reading-source.mjs';
+import {hasEncounteredRabbit,passageReadingCues,rabbitReadingContext,rabbitSourcePassages,uniqueQuoteRange,watchQuote} from '../app/reader-close-reading-source.mjs';
 
 test('the editorial note resolves to one exact passage in the public Alice edition',async t=>{
   const dataDir=await mkdtemp(path.join(tmpdir(),'leafhour-close-reading-'));
@@ -51,7 +51,18 @@ test('the White Rabbit facts stop at the exact original character boundary',asyn
     assert.equal(source.original.slice(fact.start,fact.end),fact.quote);
   }
   const later=book.sections.find(section=>section.chapterId==='ch02').paragraphs[2];
-  assert.deepEqual(facts(later,later.original.length),[]);
+  assert.deepEqual(facts(later,later.original.length).map(fact=>fact.key),['first','watch']);
+  assert.equal(hasEncounteredRabbit(book,first.id),false);
+  assert.equal(hasEncounteredRabbit(book,watch.id),true);
+  assert.equal(hasEncounteredRabbit(book,later.id),true);
+  assert.deepEqual(rabbitSourcePassages(book,{passageId:first.id}),[]);
+  assert.deepEqual(rabbitSourcePassages(book,{passageId:watch.id}),[first.id]);
+  assert.deepEqual(rabbitSourcePassages(book,{passageId:later.id}),[first.id,watch.id]);
+  assert.deepEqual(rabbitReadingContext(book,{passageId:watch.id}).map(fact=>fact.key),['first']);
+  const placeholders=structuredClone(book);
+  for(const p of placeholders.sections.find(section=>section.chapterId==='ch01').paragraphs){delete p.original;p.unloaded=true;}
+  assert.deepEqual(rabbitSourcePassages(placeholders,{passageId:later.id}),[first.id,watch.id]);
+  assert.deepEqual(rabbitReadingContext(placeholders,{passageId:later.id}),[]);
   assert.deepEqual(rabbitReadingContext({...book,contentVersion:'another-edition'},{passageId:watch.id,end:watchRange.end}),[]);
   assert.deepEqual(rabbitReadingContext({...book,visibility:'private'},{passageId:watch.id,end:watchRange.end}),[]);
   assert.deepEqual(passageReadingCues(book,{...first,chapterId:'ch01'}).map(cue=>cue[2]),['openCharacter']);

@@ -12,6 +12,26 @@ export function fragmentIndex(rects,progress=0){
   return Math.max(0,rects.length-1);
 }
 
+export function visiblePageAnchor(text,viewport){
+  const bounds=viewport.getBoundingClientRect();
+  for(const node of text.querySelectorAll('.passage')){
+    const rects=[...node.getClientRects()],index=rects.findIndex(r=>overlapsPage(r,bounds)&&r.bottom>bounds.top&&r.top<bounds.bottom);
+    if(index<0)continue;
+    return {passageId:node.dataset.id,offset:rects[index].top,...(index?{withinParagraph:fragmentProgress(rects,index)}:{})};
+  }
+  return null;
+}
+
+export function measurePageGeometry(view,text,viewport){
+  const style=view.getComputedStyle(text),gap=parseFloat(style.columnGap)||0,columns=Number(style.columnCount)||1;
+  return {...pageGeometry({width:viewport.clientWidth,scrollWidth:text.scrollWidth,gap}),gap,columns};
+}
+
+export function visiblePageRect(viewport,node){
+  const bounds=viewport.getBoundingClientRect();
+  return [...node.getClientRects()].find(rect=>overlapsPage(rect,bounds))||null;
+}
+
 export function pageKeyDirection(event,{blocked=false,selection=''}={}){
   if(blocked||selection||event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,a,.source-preformatted,[role=tab],[role=menu],[contenteditable=true]'))return 0;
   return event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;

@@ -1,5 +1,5 @@
 import {t,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderPageInputs,pageGeometry,fragmentProgress,fragmentIndex,overlapsPage} from './reader-page-inputs.mjs';
+import {mountReaderPageInputs,fragmentProgress,fragmentIndex,visiblePageAnchor,measurePageGeometry,visiblePageRect} from './reader-page-inputs.mjs';
 export {pageKeyDirection,pageGeometry,fragmentProgress,fragmentIndex} from './reader-page-inputs.mjs';
 export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{},onBoundary=()=>false,hasBoundary=()=>false}){
   const view=document.defaultView,viewport=document.getElementById('reading-pages'),text=document.getElementById('chapter-text'),end=document.getElementById('page-end'),controls=document.getElementById('page-turner'),previous=document.getElementById('page-previous'),next=document.getElementById('page-next'),label=document.getElementById('page-position');
@@ -12,7 +12,7 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
   // columns or restoring anchors here would disturb an active text selection.
   function updateLabels(){if(!disposed&&pageLabel)label.textContent=t(pageLabel.id,pageLabel.params);}
   const offLocale=onUiLocaleChange(updateLabels);
-  function geometry(){const style=view.getComputedStyle(text),gap=parseFloat(style.columnGap)||0,columns=Number(style.columnCount)||1;return {...pageGeometry({width:viewport.clientWidth,scrollWidth:text.scrollWidth,gap}),gap,columns};}
+  const geometry=()=>measurePageGeometry(view,text,viewport);
   function sync(){
     if(!active){inputs.sync();return;}
     text.style.setProperty?.('--paper-page-height',viewport.clientHeight+'px');
@@ -21,15 +21,7 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
     inputs.sync();
     pageLabel={id:columns===2?'reader.pages.spread':'reader.pages.single',params:{page:page+1,count}};updateLabels();
   }
-  function visibleAnchor(){
-    if(!active)return null;const bounds=viewport.getBoundingClientRect();
-    for(const node of text.querySelectorAll('.passage')){
-      const rects=[...node.getClientRects()],index=rects.findIndex(r=>overlapsPage(r,bounds)&&r.bottom>bounds.top&&r.top<bounds.bottom);
-      if(index<0)continue;
-      return {passageId:node.dataset.id,offset:rects[index].top,...(index?{withinParagraph:fragmentProgress(rects,index)}:{})};
-    }
-    return null;
-  }
+  const visibleAnchor=()=>active?visiblePageAnchor(text,viewport):null;
   function setPageOffset(left){
     viewport.scrollLeft=left;
     acceptedScrollLeft=viewport.scrollLeft;
@@ -43,7 +35,7 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
     }
   }
   function anchor(){return active?(lastAnchor||visibleAnchor()):null;}
-  function visibleRect(node){const bounds=viewport.getBoundingClientRect();return [...node.getClientRects()].find(r=>overlapsPage(r,bounds))||null;}
+  const visibleRect=node=>visiblePageRect(viewport,node);
   function revealRect(rect,passageId){
     if(!active||!rect)return false;const node=document.getElementById(passageId);if(!node)return false;
     const rects=[...node.getClientRects()],index=rects.findIndex(r=>rect.left>=r.left-.5&&rect.left<r.right+.5);if(index<0)return false;

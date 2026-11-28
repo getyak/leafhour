@@ -1,9 +1,9 @@
 import {navigateReaderCitation} from './reader-citation-navigation.mjs';
-import {rabbitReadingContext,uniqueQuoteRange,watchQuote} from './reader-close-reading-source.mjs';
+import {rabbitReadingContext,rabbitSourcePassages,uniqueQuoteRange,watchQuote} from './reader-close-reading-source.mjs';
 
 const ui='reader.character.';
-export function mountReaderCharacterContext({document,getReader,getBook,getPassage,getOrigin,translate,beforeOpen,onClose,announce}){
-  let dialog,active;
+export function mountReaderCharacterContext({document,getReader,getBook,getPassage,getOrigin,translate,beforeOpen,onClose,announce,closeContents}){
+  let dialog,active,pending;
   function make(tag,className,text){
     const node=document.createElement(tag);
     node.className=className;
@@ -16,7 +16,8 @@ export function mountReaderCharacterContext({document,getReader,getBook,getPassa
     const previous=active;
     active=null;
     dialog.close();
-    if(focus&&!document.querySelector('dialog[open]')){
+    const visibleDialog=document.querySelector('dialog[open]');
+    if(focus&&(!visibleDialog||visibleDialog===previous?.parent)){
       const cue=previous?.trigger?.isConnected?previous.trigger:document.getElementById(previous?.passageId)?.querySelector('.reader-character-cue');
       (cue||document.getElementById('book-page'))?.focus({preventScroll:true});
     }
@@ -29,8 +30,9 @@ export function mountReaderCharacterContext({document,getReader,getBook,getPassa
     document.body.append(dialog);
   }
   function cite(fact){
-    const {reader,book,origin}=active;
+    const {reader,book,origin,parent}=active;
     close(false);
+    if(parent)closeContents();
     navigateReaderCitation({targetBook:book.bookId,bookId:book.bookId,passageId:fact.passageId,
       reference:{layer:'original',quote:fact.quote,contentVersion:book.contentVersion},
       getReader,document,lookupOrigin:()=>origin,
@@ -43,7 +45,7 @@ export function mountReaderCharacterContext({document,getReader,getBook,getPassa
     dismiss.dataset.characterFocus='close';
     dismiss.setAttribute('aria-label',translate('reader.shell.close'));
     dismiss.addEventListener('click',()=>close());
-    header.append(make('span','close-reading-kicker',translate(ui+'scope')),dismiss);
+    header.append(make('span','close-reading-kicker',translate(ui+(active.parent?'priorScope':'scope'))),dismiss);
     const title=make('h2','close-reading-title',translate(ui+'rabbit'));
     title.id='reader-character-title';
     const entries=make('ol','reader-character-facts');
@@ -64,22 +66,74 @@ export function mountReaderCharacterContext({document,getReader,getBook,getPassa
     if(dialog.open)(dialog.querySelector('[data-character-focus="'+focusKey+'"]')||dismiss).focus({preventScroll:true});
   }
 
+  function show(card){
+    beforeOpen();
+    if(!dialog)create();
+    active=card;
+    render();
+    dialog.showModal();
+  }
+
+  function getOpening(trigger){
+    const reader=getReader(),book=getBook();
+    if(dialog?.open||!trigger?.isConnected||!reader||!book)return null;
+    const origin=reader.getLookup()?.origin||getOrigin()||reader.getAnchor();
+    return origin&&{reader,book,origin,trigger};
+  }
+
+  function labelIndex(trigger,state){
+    trigger.querySelector('.toc-title-main').textContent=translate(ui+state);
+  }
+
+  function finishRequest(job,label='index'){
+    if(pending!==job)return;
+    pending=null;
+    job.parent.removeEventListener('close',job.cancel);
+    job.trigger.removeEventListener('blur',job.cancel);
+    job.trigger.removeAttribute('aria-busy');
+    labelIndex(job.trigger,label);
+  }
+
+  async function openEncountered(_id,trigger){
+    const opening=getOpening(trigger),parent=trigger.closest('#toc-dialog[open]');
+    if(!opening||!parent||pending)return;
+    const {reader,book,origin}=opening;
+    // A navigation anchor may represent the middle of a paragraph. Only
+    // completed preceding paragraphs qualify without an exact text endpoint.
+    const limit={passageId:origin.passageId};
+    const sourceIds=rabbitSourcePassages(book,limit);
+    if(!sourceIds.length)return;
+    const owner=reader.getOwner(),isLayoutCurrent=reader.captureLayout();
+    const job={parent,trigger,cancel:()=>finishRequest(job)};
+    const isCurrent=()=>pending===job&&parent.open&&trigger.isConnected&&document.activeElement===trigger&&reader===getReader()&&book===getBook()&&owner===reader.getOwner()&&isLayoutCurrent();
+    pending=job;
+    parent.addEventListener('close',job.cancel,{once:true});
+    trigger.addEventListener('blur',job.cancel,{once:true});
+    trigger.setAttribute('aria-busy','true');
+    labelIndex(trigger,'loading');
+    try{
+      await reader.ensurePassages(sourceIds);
+      if(!isCurrent())return;
+      const facts=rabbitReadingContext(book,limit);
+      if(facts.length!==sourceIds.length)throw Error('Character evidence unavailable');
+      finishRequest(job);
+      show({...opening,parent,facts});
+    }catch{
+      if(isCurrent())finishRequest(job,'retry');
+    }finally{finishRequest(job);}
+  }
+
   return {
     open(id,trigger){
-      const reader=getReader(),book=getBook(),passage=getPassage(id);
-      if(dialog?.open||!trigger?.isConnected||!reader||!passage||document.querySelector('dialog[open]'))return;
+      const opening=getOpening(trigger),passage=getPassage(id);
+      if(!opening||!passage||document.querySelector('dialog[open]'))return;
       const through=uniqueQuoteRange(passage.original,watchQuote)?.end??passage.original?.length;
-      const facts=rabbitReadingContext(book,{passageId:id,end:through});
-      const origin=reader.getLookup()?.origin||getOrigin()||reader.getAnchor();
-      if(!facts.length||!origin)return;
-      beforeOpen();
-      if(!dialog)create();
-      active={trigger,passageId:id,reader,book,origin,facts};
-      render();
-      dialog.showModal();
+      const facts=rabbitReadingContext(opening.book,{passageId:id,end:through});
+      if(facts.length)show({...opening,passageId:id,facts});
     },
-    refresh(){if(dialog?.open)render();},
-    reset(){close(false);},
-    dispose(){close(false);dialog?.remove();},
+    openEncountered,
+    refresh(){if(dialog?.open)render();if(pending)labelIndex(pending.trigger,'loading');},
+    reset(){if(pending)finishRequest(pending);close(false);},
+    dispose(){this.reset();dialog?.remove();},
   };
 }
