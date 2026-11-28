@@ -1595,6 +1595,7 @@ export default Object.freeze({
   "reader.atmosphere.rain.nature": "Rain on the window",
   "reader.atmosphere.sea.caption": "Distant tides, an unhurried morning.",
   "reader.b1.chapterEndNumber": "End of chapter {number}",
+  "reader.b1.continueSection": "Continue reading",
   "reader.highlight.error": "The annotation action could not finish. Your selection and records are kept.",
   "reader.shell.onePage": "One page, then another.",
   "reader.highlight.saved": "Annotation saved.",
