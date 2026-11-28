@@ -54,6 +54,10 @@ test('the expanded player offers a question beside the spoken passage return',as
  assert.equal(f.media.src,source);
  assert.equal(f.media.currentTime,23);
  assert.equal(questions[0]?.passageId,'p1');
+ assert.equal(questions[0].focusOnClose(),true);
+ assert.equal(f.document.activeElement,f.$('audio-toggle'));
+ f.$('audio-close').click();await flush();
+ assert.equal(questions[0].focusOnClose(),false);
 });
 test('voice preferences never claim to replace current output or trigger an audition',async t=>{
  const f=await restored(t);f.$('open-voice-settings').click();await flush();

@@ -258,7 +258,13 @@ async function askAudioScene(){
  catch(error){if(acceptAudioScene(ticket))playerStatus(error.ui||M('failure'));return;}
  if(!acceptAudioScene(ticket)||!question)return;
  pauseReading();remember();playerStatus(M('pausedAsk'));
- document.dispatchEvent(new CustomEvent('reader:audio-question',{detail:{...question,bookId:ticket.bookId,ownerId:ticket.ownerId}}));
+ const focusOnClose=()=>{
+  const play=$('audio-toggle');
+  if(!acceptAudioScene(ticket)||player.hidden||!play||play.disabled||play.hidden)return false;
+  play.focus({preventScroll:true});
+  return document.activeElement===play;
+ };
+ document.dispatchEvent(new CustomEvent('reader:audio-question',{detail:{...question,bookId:ticket.bookId,ownerId:ticket.ownerId,focusOnClose}}));
 }
 async function showAudioSources(){
  const ticket=captureAudioScene();let question;

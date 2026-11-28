@@ -6,7 +6,7 @@ export function readerConversationContext(reader,bookId){
   return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
 }
 
-export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,announce,translate,makeQuote,checkVisibility=(reader,snapshot)=>!reader.isQuoteVisible||reader.isQuoteVisible(snapshot)},readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose}={}){
+export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,announce,translate,makeQuote,checkVisibility=(reader,snapshot)=>!reader.isQuoteVisible||reader.isQuoteVisible(snapshot)},readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose,focusOnClose}={}){
  if(!isCurrent())return false;
  if(!isSignedIn()){
   if(selectionOnly)report(translate('reader.selection.signInFirst'));else openAuth();
@@ -18,7 +18,9 @@ export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,an
   snapshot=readExcerpt(reader);
   if(!snapshot||!checkVisibility(reader,snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
   const quote=makeQuote(snapshot,book,purpose);
-  if(!chat.quote?.(quote,selectionOnly?{draft,selectionOnly,beforeOpen}:{draft})){report(translate('chat.quote.busy'));return false;}
+  const options=selectionOnly?{draft,selectionOnly,beforeOpen}:{draft};
+  if(focusOnClose)options.focusOnClose=focusOnClose;
+  if(!chat.quote?.(quote,options)){report(translate('chat.quote.busy'));return false;}
   reader.dismissTools?.();
   return true;
  }catch{
@@ -34,15 +36,16 @@ export function openCharacterEvidenceQuote(context,snapshot,{checkVisibility,...
 
 export function openAudioQuestion(detail,{bookId,ownerId,current,quoteContext}){
  if(!current||detail?.ownerId!==ownerId||detail.bookId!==bookId||!current.passages.has(detail.passageId))return false;
- const {excerpt,draft}=detail;
+ const {excerpt,draft,focusOnClose}=detail;
+ const focus=typeof focusOnClose==='function'?{focusOnClose}:{};
  if(excerpt&&ownerId){
   if(excerpt.parts?.length!==1||excerpt.parts[0]?.passageId!==detail.passageId||excerpt.parts[0].language!=='en')return false;
   // The expanded player supplied the current clip's displayed text.
   const checkVisibility=(reader,snapshot)=>reader?.getBook?.()?.contentVersion===snapshot.contentVersion;
-  return openReaderQuote({...quoteContext,checkVisibility},()=>excerpt,{selectionOnly:true});
+  return openReaderQuote({...quoteContext,checkVisibility},()=>excerpt,{selectionOnly:true,...focus});
  }
  if(typeof draft!=='string'||!draft.trim()||draft.length>2000)return false;
- quoteContext.chat.open?.({bookId,passageId:detail.passageId,draft});
+ quoteContext.chat.open?.({bookId,passageId:detail.passageId,draft,...focus});
  return true;
 }
 
