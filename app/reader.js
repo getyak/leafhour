@@ -1,5 +1,5 @@
 import {prepareReaderStyles} from './reader-style-ready.mjs';
-import {hasCloseReading} from './reader-close-reading-source.mjs';
+import {passageReadingCues} from './reader-close-reading-source.mjs';
 import {readingChatExcerptIsVisible} from './reading-chat-quote.mjs';
 import {mountReaderPresence} from './reader-presence.mjs';
 import {createReadingBook,createReadingNavigation} from './reading-book.mjs';
@@ -102,7 +102,7 @@ const revealedTranslations=new Set();
 const continuationTarget=()=>lookup?{lookup:{origin:lookup.origin}}:null;
 const pagination=mountReaderPagination({document,isBlocked:target=>readerInteractionBlocked(document,target)||!$('note-panel').hidden,hasBoundary:direction=>!!book&&!!book.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction],onTurn:source=>{closeReading?.clearLocation();progressActivity.interact({isTrusted:source.trusted===true});dismissTools();persist();dispatchReaderEvent('reader:page',source);},onBoundary:(direction,source)=>{progressActivity.interact({isTrusted:source.trusted===true});const chapter=book?.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction];if(!chapter)return false;changeChapter(chapter.id,continuationTarget()).then(changed=>{if(changed){if(direction<0)pagination.last();dispatchReaderEvent('reader:page',source);persist();}});return true;}});
 let closeReading,closeReadingLoad;
-async function openCloseReading(marker,id,illustration=false){
+async function openCloseReading(marker,id,kind){
   marker.focus({preventScroll:true});
   const intent=fontLayoutSequence;
   try{
@@ -111,10 +111,10 @@ async function openCloseReading(marker,id,illustration=false){
       if(readerDisposed||intent!==fontLayoutSequence||!marker.isConnected||document.activeElement!==marker||document.querySelector('dialog[open]'))return;
       closeReading??=mountCloseReading({document,getBook:()=>book,getLocale:getUiLocale,getPassage:id=>paragraphMap.get(id),translate:t,
         beforeOpen:()=>{if(!$('note-panel').hidden)closePanel();dismissTools();},
-        captureAnchor:anchor,restoreAnchor,textRange,pagination,onClose:queueReadingFlow,
+        captureAnchor:anchor,restoreAnchor,textRange,pagination,onClose:queueReadingFlow,announce:announceUi,
         ask:(id,draft)=>{choosePassage(id);readerConversation?.quoteSelection?.({draft});}});
     }
-    if(illustration)closeReading.openIllustration(id,marker);else closeReading.open(id);
+    closeReading[kind](id,marker);
   }catch{closeReadingLoad=null;if(!readerDisposed)announceUi('ui.generic.error');}
 }
 for(const event of ['reader:jump','reader:chapter','reader:session-changed'])listen(document,event,()=>closeReading?.reset());
@@ -276,12 +276,13 @@ function fillPassage(node,p){
   const resources=sourceResourcesNode(document,p.source?.resources,globalThis.location?.href);if(resources)node.append(resources);
   if(p.source?.labelBefore)node.prepend(el('span','source-passage-label',p.source.labelBefore));
   for(const text of node.querySelectorAll('p[data-reading-layer]:not([data-alternate-translation])'))highlights.paint(text,p.id);
-  if(hasCloseReading(book,p)){
+  const cues=passageReadingCues(book,p);
+  if(cues){
     const actions=el('div','close-reading-actions');
-    for(const [className,key,illustration] of [['reader-illustration-cue','reader.illustration.open',true],['close-reading-marker','reader.closeReading.label',false]]){
+    for(const [className,key,kind] of cues){
       const marker=fixed('button',className,key);
       marker.type='button';marker.setAttribute('aria-haspopup','dialog');
-      listenNode(marker,'click',event=>{event.stopPropagation();void openCloseReading(marker,p.id,illustration);});
+      listenNode(marker,'click',event=>{event.stopPropagation();void openCloseReading(marker,p.id,kind);});
       actions.append(marker);
     }
     node.append(actions);

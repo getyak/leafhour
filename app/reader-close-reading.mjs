@@ -1,3 +1,4 @@
+import {mountReaderCharacterContext} from './reader-character-context.mjs';
 import {mountReaderIllustration} from './reader-illustration.mjs';
 import {hasCloseReading,uniqueQuoteRange,watchQuote} from './reader-close-reading-source.mjs';
 const watchNote={
@@ -26,10 +27,12 @@ export function loadCloseReadingStyles(document){
   });
 }
 
-export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose}){
+export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce}){
   const view=document.defaultView;
   const illustration=mountReaderIllustration({document,getBook,getPassage,translate});
   let activeId,location,dialog,returnButton;
+  const character=mountReaderCharacterContext({document,getReader:()=>view.marginaliaReader,getBook,getPassage,
+    getOrigin:()=>location?.anchor,translate,beforeOpen,onClose,announce});
   const getNote=passage=>closeReadingFor(getBook(),passage,getLocale());
   const make=(tag,className,text)=>{
     const node=document.createElement(tag);
@@ -167,7 +170,7 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   function refresh(){
-    illustration.refresh();
+    illustration.refresh();character.refresh();
     if(dialog?.open){
       const passage=getPassage(activeId),note=getNote(passage);
       if(note)render(note,passage);else close();
@@ -176,10 +179,10 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   return {
-    open,openIllustration:illustration.open,refresh,clearLocation,
+    open,openIllustration:illustration.open,openCharacter:character.open,refresh,clearLocation,
     onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)clearLocation();},
     get progressAnchor(){return location?.anchor;},
-    reset(){illustration.reset();close({focus:false});clearLocation();},
-    dispose(){this.reset();dialog?.remove();returnButton?.remove();},
+    reset(){illustration.reset();character.reset();close({focus:false});clearLocation();},
+    dispose(){this.reset();character.dispose();dialog?.remove();returnButton?.remove();},
   };
 }
