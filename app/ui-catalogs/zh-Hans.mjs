@@ -2644,4 +2644,10 @@ export default Object.freeze({
   "reader.lookup.label": "引用查看",
   "reader.lookup.back": "回到原位",
   "reader.lookup.stay": "在这里继续读",
+  "reader.illustration.open": "原版插图",
+  "reader.illustration.title": "白兔看怀表",
+  "reader.illustration.byline": "约翰·坦尼尔，约 1865 年",
+  "reader.illustration.source": "图版来源",
+  "reader.illustration.unavailable": "插图未能加载。",
+  "reader.illustration.alt": "白兔一手拿着怀表，另一手夹着一把伞。",
 });

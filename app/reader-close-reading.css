@@ -99,3 +99,86 @@ dialog.reader-close-reading {
     padding: 10px 22px max(16px, env(safe-area-inset-bottom));
   }
 }
+
+dialog.reader-illustration {
+  position: fixed;
+  inset: 0;
+  width: min(700px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: clamp(14px, 4vw, 29px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.reader-illustration::backdrop {
+  background: color-mix(in srgb, var(--ink) 24%, #1119);
+}
+.reader-illustration-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.reader-illustration-header h2 {
+  margin: 0;
+  font: 500 clamp(22px, 4vw, 30px)/1.24 var(--book, var(--font-serif));
+}
+.reader-illustration-header button {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 10px;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--interface);
+}
+.reader-illustration-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .96fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 36px);
+}
+.reader-illustration-plate { margin: 0; text-align: center; }
+.reader-illustration-plate img {
+  display: block;
+  width: auto;
+  height: min(52dvh, 424px);
+  max-width: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.reader-illustration-plate [hidden] { display: none; }
+.reader-illustration-plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 10px;
+  margin-top: 7px;
+  color: var(--muted);
+  font: 500 12px/1.4 var(--interface);
+}
+.reader-illustration-plate a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.reader-illustration-failure { font: 500 14px/1.5 var(--interface); }
+.reader-illustration .reader-illustration-quote {
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-inline-start: 1px solid var(--line-control);
+  color: var(--ink);
+  font: italic 400 clamp(19px, 3vw, 26px)/1.45 var(--font-latin);
+}
+@media (max-width: 600px) {
+  .reader-illustration-content { grid-template-columns: 1fr; gap: 10px; }
+  .reader-illustration-header { margin-bottom: 10px; }
+  .reader-illustration-plate img { height: min(43dvh, 350px); }
+}

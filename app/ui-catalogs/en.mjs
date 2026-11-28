@@ -2645,4 +2645,10 @@ export default Object.freeze({
   "reader.lookup.label": "Citation lookup",
   "reader.lookup.back": "Back to where I was",
   "reader.lookup.stay": "Keep reading here",
+  "reader.illustration.open": "View original illustration",
+  "reader.illustration.title": "The White Rabbit looks at his watch",
+  "reader.illustration.byline": "John Tenniel, c. 1865",
+  "reader.illustration.source": "Image source",
+  "reader.illustration.unavailable": "The illustration could not load.",
+  "reader.illustration.alt": "The White Rabbit holds a pocket watch and carries an umbrella.",
 });

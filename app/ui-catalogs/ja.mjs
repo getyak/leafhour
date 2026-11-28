@@ -2644,4 +2644,10 @@ export default Object.freeze({
   "reader.lookup.label": "引用の確認",
   "reader.lookup.back": "元の読書位置へ",
   "reader.lookup.stay": "ここから読み続ける",
+  "reader.illustration.open": "原版の挿絵",
+  "reader.illustration.title": "懐中時計を見る白ウサギ",
+  "reader.illustration.byline": "ジョン・テニエル、1865年頃",
+  "reader.illustration.source": "画像の出典",
+  "reader.illustration.unavailable": "挿絵を読み込めませんでした。",
+  "reader.illustration.alt": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
 });

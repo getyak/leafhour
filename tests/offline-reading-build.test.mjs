@@ -41,6 +41,20 @@ test('actual offline shelf identity imports stay inside the approved provider-fr
  assert.ok(!resources.some(row=>/book-cover-ui|reader-api|chat-provider/.test(row.url)));
 });
 
+test('an optional book plate is published without entering the general offline precache',async t=>{
+ const {buildOfflineReading}=await import('../tools/build-offline-reading.mjs');
+ const f=await fixture(t),plate='book-assets/alice-white-rabbit.webp';
+ await mkdir(path.join(f.outputDir,'book-assets'));
+ await writeFile(path.join(f.outputDir,plate),'approved image fixture');
+ const file=path.join(f.root,'release-files.json'),allowed=JSON.parse(await readFile(file,'utf8'));
+ await writeFile(file,JSON.stringify([...allowed,'app/'+plate]));
+ await writeFile(path.join(f.outputDir,'lazy.mjs'),`const illustration="/${plate}";export {illustration};`);
+ await buildOfflineReading(f);
+ const {resources}=JSON.parse(await readFile(path.join(f.outputDir,'offline-resources.json'),'utf8'));
+ assert.ok(resources.some(entry=>entry.url==='/lazy.mjs'));
+ assert.ok(!resources.some(entry=>entry.url==='/'+plate));
+});
+
 test('offline build refuses an unreviewed dependency even when present in the public directory',async t=>{
  const {buildOfflineReading}=await import('../tools/build-offline-reading.mjs');const f=await fixture(t);await writeFile(path.join(f.outputDir,'lazy.mjs'),`import ${modulePath('private.mjs')};`);
  await assert.rejects(buildOfflineReading(f),/Non-public offline resource/);
