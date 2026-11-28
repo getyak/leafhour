@@ -2618,4 +2618,11 @@ export default Object.freeze({
   "translation.run.login": "Sign in to translate",
   "translation.run.showingOriginal": "No translation is saved for this passage. You’re seeing the original.",
   "translation.run.awaitingTranslation": "Translation is running. The original stays visible until the translation is ready.",
+  "reader.closeReading.label": "Close reading",
+  "reader.closeReading.locate": "Find this quote in the text",
+  "reader.closeReading.passage": "Find the corresponding paragraph",
+  "reader.closeReading.back": "Back to the note",
+  "reader.closeReading.compare": "Compare Chinese translations",
+  "reader.closeReading.unavailable": "This translation is unavailable.",
+  "reader.closeReading.ask": "Ask AI about this passage",
 });

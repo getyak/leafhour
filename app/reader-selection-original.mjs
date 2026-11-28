@@ -1,12 +1,14 @@
-import {buildShareModel} from './share-model.mjs';
+import {validateExcerpt} from './share-model.mjs';
 import {quotePanelSourceNodes} from './passage-layers.mjs';
 
 export function originalSelectionParts(book,snapshot){
  // Validate the immutable selection first. Source inspection is an explicit
  // separate action; its full original counterpart never enters a share card.
- const {blocks}=buildShareModel(book,snapshot);
- const originals=new Map(book.sections.flatMap(section=>section.paragraphs.map(p=>[p.id,p.original])));
- return blocks.map(block=>{const translated=block.sourceLanguage!=='en',text=translated?originals.get(block.passageId):block.primary.text;return {passageId:block.passageId,language:'en',start:translated?0:block.sourceStart,end:translated?text.length:block.sourceEnd,text,wholePassage:translated};});
+ const {passages}=validateExcerpt(book,snapshot);
+ return passages.map(({passage,part})=>{
+  const translated=part.language!=='en',text=translated?passage.original:part.text;
+  return {passageId:part.passageId,language:'en',start:translated?0:part.start,end:translated?text.length:part.end,text,wholePassage:translated};
+ });
 }
 
 export function mountReaderSelectionOriginal({document,dialog,content,listen,write,getBook,getExcerpt,isVisible,onOpen}){
