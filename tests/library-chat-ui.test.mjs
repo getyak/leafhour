@@ -82,6 +82,46 @@ test('desktop notes retain a visible composer while reading an answer and after 
  s.root.classList.toggle('is-reader-chat-mobile',false);s.doc.dispatchEvent(new Event('reader:chat-layout'));assert.equal(form.hidden,false);
 });
 
+test('a first mobile selected question leaves more of the page visible until it is sent',async t=>{
+ const s=setup(t);
+ s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');
+ const frame=s.find('library-chat-frame');frame.scrollHeight=frame.clientHeight=394;
+ s.chat.open();await flush();
+ assert.equal(s.root.style['--chat-viewport-height'],'800px');
+ assert.equal(s.chat.quote(uiQuote(),{selectionOnly:true}),true);await flush();
+ assert.equal(s.root.style['--chat-viewport-height'],'480px');
+ assert.equal(s.root.style['--chat-viewport-top'],'320px');
+ const input=s.input();
+ s.viewport.height=420;s.viewport.offsetTop=15;s.viewport.dispatchEvent(new Event('resize'));
+ assert.equal(s.root.style['--chat-viewport-height'],'420px');
+ assert.equal(s.root.style['--chat-viewport-top'],'15px');
+ s.viewport.height=800;s.viewport.offsetTop=0;s.viewport.dispatchEvent(new Event('resize'));
+ frame.scrollHeight=460;type(input,'A long draft. '.repeat(30));
+ assert.equal(s.root.style['--chat-viewport-height'],'800px');
+ frame.scrollHeight=394;type(input,'What is happening here?');
+ assert.equal(s.root.style['--chat-viewport-height'],'480px');
+ s.find('library-chat-composer').dispatchEvent(new Event('submit',{cancelable:true}));await flush();
+ assert.equal(s.input(),input);
+ assert.equal(s.root.style['--chat-viewport-height'],'800px');
+ assert.equal(s.root.style['--chat-viewport-top'],'0px');
+ assert.equal(s.calls.filter(call=>call.payload).length,1);
+});
+
+test('loading a book’s existing question history keeps the mobile layout at full height',async t=>{
+ let release;const loading=new Promise(resolve=>{release=resolve;});
+ const s=setup(t,{handler:()=>loading});
+ s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');
+ const frame=s.find('library-chat-frame');frame.scrollHeight=frame.clientHeight=394;
+ s.chat.open();await flush();
+ assert.equal(s.chat.quote(uiQuote(),{selectionOnly:true}),true);await flush();
+ assert.equal(s.root.style['--chat-viewport-height'],'800px');
+ release({bookId:'one',available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:'p1',original:'Source'},
+  turns:[{id:'previous-question',status:'completed',text:'A previous question',answer:{summary:'Previous answer',sourceRefs:[]}}]});
+ await flush();
+ assert.equal(s.root.style['--chat-viewport-height'],'800px');
+ assert.equal(s.calls.filter(call=>call.payload).length,0);
+});
+
 test('reader reply rests the composer and wakes it without replacing reply or draft nodes',async t=>{
  const s=setup(t);s.root.classList.add('reader-chat-workspace');s.root.classList.add('is-reader-chat-mobile');
  s.setTurns([{id:'rested',status:'completed',text:'Why?',answer:{summary:'A direct answer.',sourceRefs:[]}}]);

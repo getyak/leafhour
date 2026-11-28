@@ -1,5 +1,20 @@
 import {overlayOpen} from './popover-controls.mjs';
 
+// Match the visible viewport when a mobile keyboard reduces or pans it.
+export function fitChatViewport({window,document,root,frame,form,input,singleQuoteEntry}){
+  const viewport=window.visualViewport;if(!viewport)return;
+  const keyboard=viewport.height<=500;
+  const compact=singleQuoteEntry&&root.open&&!keyboard&&root.classList.contains('is-reader-chat-mobile');
+  const showHeight=height=>{
+    root.style.setProperty('--chat-viewport-height',height+'px');
+    root.style.setProperty('--chat-viewport-top',viewport.offsetTop+viewport.height-height+'px');
+  };
+  root.classList.toggle('is-compact-viewport',keyboard);
+  showHeight(compact?480:viewport.height);
+  if(compact&&frame.scrollHeight>frame.clientHeight+1)showHeight(viewport.height);
+  if(root.open&&document.activeElement===input)frame.scrollTop+=Math.max(0,form.getBoundingClientRect().bottom-Math.min(frame.getBoundingClientRect().bottom,viewport.offsetTop+viewport.height-8));
+}
+
 export function readerInteractionBlocked(document,target){
   return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
 }

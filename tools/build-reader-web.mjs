@@ -420,7 +420,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   'atmosphere-motion.mjs':{kind:'dynamic-import',importer:'reader-atmosphere.js'},
   'reader-location.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-dock.mjs':{kind:'dynamic-import',importer:'reader.js'},
-  'reader-chat-workspace.mjs':{kind:'import-statement',importers:['reader-conversation.mjs','reader-highlights.mjs']},
+  'reader-chat-workspace.mjs':{kind:'import-statement',importers:['reader-conversation.mjs','reader-highlights.mjs','library-chat.mjs']},
   // Pure canvas layout waits for Share, preserving the fixed reader budget.
   'share-model.mjs':{kind:'dynamic-import',importer:'share.js'},
   'original-download.mjs':{kind:'dynamic-import',importer:'reader-translation.js'},
