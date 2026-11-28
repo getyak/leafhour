@@ -2025,7 +2025,7 @@ export default Object.freeze({
   "audio.rangeMinutes": " · 約{min}–{max}分",
   "audio.player": "音声プレーヤー",
   "audio.batchContinue": "まず短い部分を準備します。聞き終えたら次の部分を準備できます。",
-  "audio.followReturn": "読み上げ中の箇所に戻る",
+  "audio.followReturn": "読み上げの追従を再開",
   "audio.chapterNumber": "第{number}章",
   "audio.editable": "編集可能",
   "audio.startGuide": "聞き始める",

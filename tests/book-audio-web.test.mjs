@@ -391,7 +391,7 @@ test('changing reader appearance preserves standard playback and pending lookahe
  const appearance=parse(readerSource,{ecmaVersion:'latest',sourceType:'module'}).body.find(node=>node.id?.name==='adjustAppearance');
  const anchor=f.reader.getAnchor();
  runInNewContext(readerSource.slice(appearance.start,appearance.end)+'\nadjustAppearance({font:22})',{
-  anchor:()=>anchor,state:{font:18},normalizeAppearance:state=>state,
+  anchor:()=>anchor,closeReading:null,state:{font:18},normalizeAppearance:state=>state,
   dispatchReaderEvent:(name,detail)=>f.document.dispatchEvent(new CustomEvent(name,{detail})),
   applyAppearance(){},restoreAnchor(value){assert.equal(value,anchor);},$:f.$,positionTools(){},persist(){}
  });

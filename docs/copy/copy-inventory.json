@@ -746,7 +746,7 @@
       },
       {
         "file": "app/reader-audio-controls.mjs",
-        "sha256": "0bacf84f4858e521eb354d5dae505f8aa515d088098f704be48cc694e080c85d"
+        "sha256": "c8765c9e50d323a4e15720094c118a9f95a80d3ae36eb1885f7493078ad682ab"
       },
       {
         "file": "app/reader-audio-metadata.mjs",
@@ -754,7 +754,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "87b151ac1005481bc52887d1d12d2fe5158205a8aa99fe92a6bd4c07302bb68f"
+        "sha256": "23ae78d647926958740ae2ac9b21ff7f95fbbdf6c58eb19254ffbe002ae6899b"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -1146,19 +1146,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "33f02c8bb02036a594b015f5d01e7efbfaa9e7dbaac4ec5773e4cb6fefca9e7e"
+        "sha256": "7f2e92577e94da23b56d19b936c294413961fdef8f18a2c329c2c1c1c7a048f7"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "b73d27426a34d56dfaf64e2aa1a7e911a14f9634ed844f854c9c2dbf109fa345"
+        "sha256": "b62f1d0a629b98ee0eae641e1c5c8c79d1d175930ebfa95453e3989b47b94f31"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "3617503e132653eb63d509e0167198d9764ded878ffb8418b6d913c79977b1c4"
+        "sha256": "571075003f94a9eaa38a70cf1121c5ba5e306c199610aa708ab9cd6604f54fdd"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "777382df962d6ce00495d024e30b81141225d579b03b0bc72c589a731c5b3754"
+        "sha256": "7a23edf75b20d429ab882ffff1fa77c90c82d301cec3a1f109190d234466d660"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "0becc27ed7f7032d1eb513d74813965b1b3b24f355ac38b5f2e5feb8e80883af"
+    "inputDigest": "8fbb4d125af14d584babb61ea664e6b443cfd53602f457cb534de0efbc9a85fc"
   },
   "locales": [
     "en",
@@ -120285,29 +120285,29 @@
           "file": "app/ui-catalogs/en.mjs",
           "line": 2029,
           "column": 3,
-          "value": "Return to spoken passage",
-          "sha256": "9d1904b3a960ab37ef7a54b2ea4571976ffd60efdb2104a058e9ae127b21beb4"
+          "value": "Resume following audio",
+          "sha256": "fed3ffdad99dbb88850552ae652d0eb477d79b4bde49c069e1f10b86193dc3ed"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
           "line": 2028,
           "column": 3,
-          "value": "回到正在朗读处",
-          "sha256": "91be8cfbeda579cc147378e4e9c692ffa5e015f350147d98e3cd9238f18c2df6"
+          "value": "恢复跟随朗读",
+          "sha256": "06d5fd760199a7d9f90886c5ee2a9d1b13bc8479e0e1517baa6eeda990221e00"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
           "line": 2028,
           "column": 3,
-          "value": "回到正在朗讀處",
-          "sha256": "e4f1a1d630ab8985f2550a2ff6573201dbb193bba3f927dbd084124dad3d9c0e"
+          "value": "恢復跟隨朗讀",
+          "sha256": "36cd6c78731c61c4915f8e2be9cb9295b4290ec6f619e25878901a712d00968d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
           "line": 2028,
           "column": 3,
-          "value": "読み上げ中の箇所に戻る",
-          "sha256": "a5b6b143151c6a68eb23d2e18695add277cefea3a8d7133ead5c9275948a3d1f"
+          "value": "読み上げの追従を再開",
+          "sha256": "046714a418836cd0daf6f43e2c04cabb38382d1af3d062a90d2e01d35485f388"
         }
       },
       "missingLocales": [],
@@ -347282,7 +347282,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-controls.mjs",
-      "line": 24,
+      "line": 27,
       "expression": "snapshot.index",
       "fragments": [],
       "unresolved": true
@@ -347290,7 +347290,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 29,
+      "line": 32,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347300,7 +347300,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 29,
+      "line": 32,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."

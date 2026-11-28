@@ -9,9 +9,12 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
  const collapse=make('button','audio-collapse');collapse.type='button';collapse.className='audio-player-icon';collapse.textContent='⌄';put(collapse,M('controls.collapse'),'aria-label');main.append(collapse);
  const state=make('span','audio-state'),quote=make('blockquote','audio-quote');state.className='visually-hidden';state.setAttribute('role','status');state.setAttribute('aria-live','polite');
  player.prepend(state,quote);
+ const details=$('audio-details'),passageActions=make('div','audio-passage-actions');
+ passageActions.append($('audio-source'),$('audio-ask'));
+ details.prepend(passageActions);
  const more=make('details','audio-more'),summary=make('summary','audio-more-label','more');more.append(summary);
- for(const id of ['audio-continue','audio-ask','audio-guide-retry','audio-download','audio-script','audio-close'])more.append($(id));
- $('audio-details').append(more);put($('audio-close'),M('controls.end'));put($('audio-source'),M('controls.return'));
+ for(const id of ['audio-continue','audio-guide-retry','audio-download','audio-script','audio-close'])more.append($(id));
+ details.append(more);put($('audio-close'),M('controls.end'));put($('audio-source'),M('controls.return'));
  const immersive=make('button','audio-immersive-toggle');immersive.type='button';immersive.className='audio-immersive-toggle';immersive.hidden=true;document.body.append(immersive);
  let snapshot=null,output='idle',engaged=false,disposed=false;
  function expand(value){if(player.dataset.expanded!==String(value))more.open=false;player.dataset.expanded=String(value);$('audio-details').hidden=!value;quote.hidden=!value||!quote.textContent;$('audio-expand').setAttribute('aria-expanded',String(value));collapse.hidden=!value;line.hidden=!value||!media.getAttribute('src')||!Number.isFinite(media.duration)||media.duration<=0;}

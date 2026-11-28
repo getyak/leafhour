@@ -2057,7 +2057,7 @@ audio.candidatePolicy,catalogue,app/ui-catalogs/en.mjs,2025,unknown,unknown,unkn
 audio.rangeMinutes,catalogue,app/ui-catalogs/en.mjs,2026,unknown,unknown,unknown,unknown,unreviewed," · about {min}–{max} minutes"," · 约 {min}–{max} 分钟"," · 約 {min}–{max} 分鐘"," · 約{min}–{max}分"
 audio.player,catalogue,app/ui-catalogs/en.mjs,2027,unknown,unknown,unknown,unknown,unreviewed,Audio player,听读播放器,聽讀播放器,音声プレーヤー
 audio.batchContinue,catalogue,app/ui-catalogs/en.mjs,2028,unknown,unknown,unknown,unknown,unreviewed,"Prepare a short part now, then prepare the next part in the player.",这次先准备接下来的一小段。听完后，可在播放器里准备下一小段。,這次先準備接下來的一小段。聽完後，可在播放器裡準備下一小段。,まず短い部分を準備します。聞き終えたら次の部分を準備できます。
-audio.followReturn,catalogue,app/ui-catalogs/en.mjs,2029,unknown,unknown,unknown,unknown,unreviewed,Return to spoken passage,回到正在朗读处,回到正在朗讀處,読み上げ中の箇所に戻る
+audio.followReturn,catalogue,app/ui-catalogs/en.mjs,2029,unknown,unknown,unknown,unknown,unreviewed,Resume following audio,恢复跟随朗读,恢復跟隨朗讀,読み上げの追従を再開
 audio.chapterNumber,catalogue,app/ui-catalogs/en.mjs,2030,unknown,unknown,unknown,unknown,unreviewed,Chapter {number},第 {number} 章,第 {number} 章,第{number}章
 audio.editable,catalogue,app/ui-catalogs/en.mjs,2031,unknown,unknown,unknown,unknown,unreviewed,Editable,可编辑,可編輯,編集可能
 audio.startGuide,catalogue,app/ui-catalogs/en.mjs,2032,unknown,unknown,unknown,unknown,unreviewed,Start listening,开始听,開始聽,聞き始める

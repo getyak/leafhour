@@ -41,6 +41,20 @@ test('return to the actual spoken passage preserves playback and collapses contr
  f.$('audio-source').click();await flush();
  assert.equal(jumped,'p1');assert.equal(f.media.src,source);assert.equal(f.media.paused,false);assert.equal(f.$('audio-player').dataset.expanded,'false');
 });
+test('the expanded player offers a question beside the spoken passage return',async t=>{
+ const f=await restored(t),questions=[];
+ f.document.addEventListener('reader:audio-question',event=>questions.push(event.detail));
+ f.$('audio-toggle').click();await flush();f.$('audio-expand').click();
+ const source=f.media.src;f.media.currentTime=23;
+ assert.equal(f.$('audio-ask').parentElement,f.$('audio-passage-actions'));
+ assert.equal(f.$('audio-source').parentElement,f.$('audio-passage-actions'));
+ assert.equal(f.$('audio-more').open,false);
+ f.$('audio-ask').click();await flush();
+ assert.equal(f.media.paused,true);
+ assert.equal(f.media.src,source);
+ assert.equal(f.media.currentTime,23);
+ assert.equal(questions[0]?.passageId,'p1');
+});
 test('voice preferences never claim to replace current output or trigger an audition',async t=>{
  const f=await restored(t);f.$('open-voice-settings').click();await flush();
  const dialog=f.$('audio-dialog'),before=f.calls.filter(c=>/sessions$|prepare/.test(c.url)).length;

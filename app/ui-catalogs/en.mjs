@@ -2026,7 +2026,7 @@ export default Object.freeze({
   "audio.rangeMinutes": " · about {min}–{max} minutes",
   "audio.player": "Audio player",
   "audio.batchContinue": "Prepare a short part now, then prepare the next part in the player.",
-  "audio.followReturn": "Return to spoken passage",
+  "audio.followReturn": "Resume following audio",
   "audio.chapterNumber": "Chapter {number}",
   "audio.editable": "Editable",
   "audio.startGuide": "Start listening",

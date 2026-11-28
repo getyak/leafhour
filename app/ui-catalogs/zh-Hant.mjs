@@ -2025,7 +2025,7 @@ export default Object.freeze({
   "audio.rangeMinutes": " · 約 {min}–{max} 分鐘",
   "audio.player": "聽讀播放器",
   "audio.batchContinue": "這次先準備接下來的一小段。聽完後，可在播放器裡準備下一小段。",
-  "audio.followReturn": "回到正在朗讀處",
+  "audio.followReturn": "恢復跟隨朗讀",
   "audio.chapterNumber": "第 {number} 章",
   "audio.editable": "可編輯",
   "audio.startGuide": "開始聽",
