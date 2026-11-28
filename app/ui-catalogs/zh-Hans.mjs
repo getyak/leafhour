@@ -2617,11 +2617,4 @@ export default Object.freeze({
   "translation.run.login": "登录后翻译",
   "translation.run.showingOriginal": "这段还没有译文，当前显示原文。",
   "translation.run.awaitingTranslation": "翻译正在进行，译文准备好前继续显示原文。",
-  "reader.closeReading.label": "旁注",
-  "reader.closeReading.locate": "在正文定位原句",
-  "reader.closeReading.passage": "回到对应段落",
-  "reader.closeReading.back": "返回旁注",
-  "reader.closeReading.compare": "对照中文译文",
-  "reader.closeReading.unavailable": "这版译文尚未准备好。",
-  "reader.closeReading.ask": "带本段问 AI",
 });
