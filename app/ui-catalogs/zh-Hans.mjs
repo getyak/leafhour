@@ -2624,4 +2624,10 @@ export default Object.freeze({
   "reader.closeReading.compare": "对照中文译文",
   "reader.closeReading.unavailable": "这版译文尚未准备好。",
   "reader.closeReading.ask": "带本段问 AI",
+  "reader.illustration.open": "原版插图",
+  "reader.illustration.title": "白兔看怀表",
+  "reader.illustration.byline": "约翰·坦尼尔，约 1865 年",
+  "reader.illustration.source": "图版来源",
+  "reader.illustration.unavailable": "插图未能加载。",
+  "reader.illustration.alt": "白兔一手拿着怀表，另一手夹着一把伞。",
 });

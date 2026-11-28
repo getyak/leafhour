@@ -2655,3 +2655,9 @@ reader.closeReading.back,catalogue,app/ui-catalogs/en.mjs,2624,unknown,unknown,u
 reader.closeReading.compare,catalogue,app/ui-catalogs/en.mjs,2625,unknown,unknown,unknown,unknown,unreviewed,Compare Chinese translations,对照中文译文,對照中文譯文,中国語訳を比較
 reader.closeReading.unavailable,catalogue,app/ui-catalogs/en.mjs,2626,unknown,unknown,unknown,unknown,unreviewed,This translation is unavailable.,这版译文尚未准备好。,這版譯文尚未準備好。,この翻訳はまだありません。
 reader.closeReading.ask,catalogue,app/ui-catalogs/en.mjs,2627,unknown,unknown,unknown,unknown,unreviewed,Ask AI about this passage,带本段问 AI,帶本段問 AI,この段落についてAIに聞く
+reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2628,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
+reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2629,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
+reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2630,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
+reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2631,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
+reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2632,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
+reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2633,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。

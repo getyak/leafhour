@@ -2624,4 +2624,10 @@ export default Object.freeze({
   "reader.closeReading.compare": "對照中文譯文",
   "reader.closeReading.unavailable": "這版譯文尚未準備好。",
   "reader.closeReading.ask": "帶本段問 AI",
+  "reader.illustration.open": "原版插圖",
+  "reader.illustration.title": "白兔看懷錶",
+  "reader.illustration.byline": "約翰・坦尼爾，約 1865 年",
+  "reader.illustration.source": "圖版來源",
+  "reader.illustration.unavailable": "插圖未能載入。",
+  "reader.illustration.alt": "白兔一手拿著懷錶，另一手夾著一把傘。",
 });

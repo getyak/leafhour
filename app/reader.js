@@ -102,7 +102,7 @@ const state={chapterId:'ch01',...openingReadingPreferences()};
 const revealedTranslations=new Set();
 const pagination=mountReaderPagination({document,isBlocked:target=>readerInteractionBlocked(document,target)||!$('note-panel').hidden,hasBoundary:direction=>!!book&&!!book.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction],onTurn:source=>{closeReading?.clearLocation();progressActivity.interact({isTrusted:source.trusted===true});dismissTools();persist();dispatchReaderEvent('reader:page',source);},onBoundary:(direction,source)=>{progressActivity.interact({isTrusted:source.trusted===true});const chapter=book?.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction];if(!chapter)return false;changeChapter(chapter.id).then(changed=>{if(changed){if(direction<0)pagination.last();dispatchReaderEvent('reader:page',source);persist();}});return true;}});
 let closeReading,closeReadingLoad;
-async function openCloseReading(marker,id){
+async function openCloseReading(marker,id,illustration=false){
   marker.focus({preventScroll:true});
   const intent=fontLayoutSequence;
   try{
@@ -114,7 +114,7 @@ async function openCloseReading(marker,id){
         captureAnchor:anchor,restoreAnchor,textRange,pagination,onClose:queueReadingFlow,
         ask:(id,draft)=>{choosePassage(id);readerConversation?.quoteSelection?.({draft});}});
     }
-    closeReading.open(id);
+    if(illustration)closeReading.openIllustration(id,marker);else closeReading.open(id);
   }catch{closeReadingLoad=null;if(!readerDisposed)announceUi('ui.generic.error');}
 }
 for(const event of ['reader:jump','reader:chapter','reader:session-changed'])listen(document,event,()=>closeReading?.reset());
@@ -273,10 +273,14 @@ function fillPassage(node,p){
   if(p.source?.labelBefore)node.prepend(el('span','source-passage-label',p.source.labelBefore));
   for(const text of node.querySelectorAll('p[data-reading-layer]:not([data-alternate-translation])'))highlights.paint(text,p.id);
   if(hasCloseReading(book,p)){
-    const marker=fixed('button','close-reading-marker','reader.closeReading.label');
-    marker.type='button';marker.setAttribute('aria-haspopup','dialog');
-    listenNode(marker,'click',event=>{event.stopPropagation();void openCloseReading(marker,p.id);});
-    node.append(marker);
+    const actions=el('div','close-reading-actions');
+    for(const [className,key,illustration] of [['reader-illustration-cue','reader.illustration.open',true],['close-reading-marker','reader.closeReading.label',false]]){
+      const marker=fixed('button',className,key);
+      marker.type='button';marker.setAttribute('aria-haspopup','dialog');
+      listenNode(marker,'click',event=>{event.stopPropagation();void openCloseReading(marker,p.id,illustration);});
+      actions.append(marker);
+    }
+    node.append(actions);
   }
 }
 function buildChapter(chapter){
@@ -559,7 +563,7 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   if(!recordsPositionUnresolved){progressSync.adopt(fresh.position?.revision||0);if(deferredProgress)persist();}
   if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();
 }
-for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{if(!event.isTrusted)return;entryInteracted=true;if(!document.hidden&&!restoringProgress&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-marker,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}},{capture:true,passive:true});
+for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{if(!event.isTrusted)return;entryInteracted=true;if(!document.hidden&&!restoringProgress&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}},{capture:true,passive:true});
 let progressRefreshLoad=null;
 listen(document,'reader:identity-confirmed',()=>{
  if(readerDisposed||document.hidden||!readerOwner()||recordsPending||readerOffline.isOffline())return;
@@ -605,7 +609,7 @@ function captureExcerpt(y){
 }
 // Native long press/handle changes report selectionchange. Touch release can
 // still expose the selection from before a tap/scroll, so it must not recapture.
-listen(document,'pointerup',e=>{if(e.pointerType==='touch'||e.button!==0||e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#reading-session,.reader-dock,dialog,.library-chat-launcher,[popover],.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-marker,.close-reading-return')||!book)return;captureExcerpt(e.clientY);});
+listen(document,'pointerup',e=>{if(e.pointerType==='touch'||e.button!==0||e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#reading-session,.reader-dock,dialog,.library-chat-launcher,[popover],.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-actions,.close-reading-return')||!book)return;captureExcerpt(e.clientY);});
 listen(document,'selectionchange',()=>{clearTimeout(excerptTimer);excerptTimer=undefined;if(book&&getSelection()?.toString().trim()&&$('chapter-text').contains(getSelection().anchorNode))excerptTimer=setTimeout(()=>{excerptTimer=undefined;captureExcerpt();},120);});
 // Reading intent owns dismissal; layout restoration also emits scroll and
 // must not cancel the action that caused that restoration. Native text stays

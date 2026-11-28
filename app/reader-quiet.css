@@ -23,12 +23,12 @@ body.is-focused[data-paginated=true] #book-page{height:100dvh;margin-block:0;pad
 #reading-tools-panel #page-turner{position:static;inset:auto;transform:none;height:auto;min-height:44px;width:100%;flex-wrap:wrap;justify-content:space-between;gap:4px}
 #reading-tools-panel #page-position{order:-1;flex-basis:100%;min-width:0}
 
-.close-reading-marker {
+.close-reading-actions{display:flex;justify-content:flex-end;gap:4px}
+.close-reading-actions button {
   display: flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  margin-inline-start: auto;
   padding: 0 8px;
   border: 0;
   border-radius: 6px;
@@ -43,4 +43,4 @@ body.is-focused[data-paginated=true] #book-page{height:100dvh;margin-block:0;pad
   width: 13px;
   border-block-start: 1px solid currentColor;
 }
-.close-reading-marker:is(:hover,:focus-visible) { color: var(--accent); background: var(--wash); }
+.close-reading-actions button:is(:hover,:focus-visible) { color: var(--accent); background: var(--wash); }

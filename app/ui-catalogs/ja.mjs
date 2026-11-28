@@ -2624,4 +2624,10 @@ export default Object.freeze({
   "reader.closeReading.compare": "中国語訳を比較",
   "reader.closeReading.unavailable": "この翻訳はまだありません。",
   "reader.closeReading.ask": "この段落についてAIに聞く",
+  "reader.illustration.open": "原版の挿絵",
+  "reader.illustration.title": "懐中時計を見る白ウサギ",
+  "reader.illustration.byline": "ジョン・テニエル、1865年頃",
+  "reader.illustration.source": "画像の出典",
+  "reader.illustration.unavailable": "挿絵を読み込めませんでした。",
+  "reader.illustration.alt": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
 });

@@ -2625,4 +2625,10 @@ export default Object.freeze({
   "reader.closeReading.compare": "Compare Chinese translations",
   "reader.closeReading.unavailable": "This translation is unavailable.",
   "reader.closeReading.ask": "Ask AI about this passage",
+  "reader.illustration.open": "View original illustration",
+  "reader.illustration.title": "The White Rabbit looks at his watch",
+  "reader.illustration.byline": "John Tenniel, c. 1865",
+  "reader.illustration.source": "Image source",
+  "reader.illustration.unavailable": "The illustration could not load.",
+  "reader.illustration.alt": "The White Rabbit holds a pocket watch and carries an umbrella.",
 });
