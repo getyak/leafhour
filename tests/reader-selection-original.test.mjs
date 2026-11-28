@@ -32,3 +32,33 @@ test('mounted source view uses public emphasis, keeps private Markdown literal, 
   visible=false;assert.throws(()=>view.open());assert.equal(dialog.open,false);view.dispose();
  }
 });
+
+test('comparison shows the exact original selection and the two independent saved paragraph translations',()=>{
+ const {document}=fixture('<body><dialog id="source"></dialog><div id="content"></div></body>');
+ const dialog=document.getElementById('source'),content=document.getElementById('content'),current=structuredClone(book);
+ current.sections[0].paragraphs[0].translations={literal:{text:'第一句（直译）。第二句。',status:'draft'},interpretive:{text:'先读这一句，然后是下一句。',status:'reviewed'}};
+ const quote=snapshot([{passageId:'p1',language:'en',variant:'interpretive',start:0,end:5,text:'First'}]);
+ let returned=0;
+ const view=mountReaderSelectionOriginal({document,dialog,content,listen:(node,event,handler)=>node.addEventListener(event,handler),write:(node,id)=>{node.textContent=id;},getBook:()=>current,getExcerpt:()=>quote,isVisible:()=>true,onOpen:()=>{},getReturnToReading:()=>()=>returned++});
+ view.open();
+ assert.equal(content.querySelector('blockquote').textContent,'First');
+ assert.deepEqual(content.querySelectorAll('[data-translation-variant]').map(node=>[node.dataset.translationVariant,node.textContent]),[['literal','第一句（直译）。第二句。'],['interpretive','先读这一句，然后是下一句。']]);
+ const [label,draft]=content.querySelectorAll('h3')[0].children;
+ assert.equal(draft.textContent,'share.artifact.draftSuffix');
+ label.textContent='Literal reading';
+ assert.equal(content.querySelector('h3').textContent,'Literal readingshare.artifact.draftSuffix');
+ dialog.close();assert.equal(returned,1);
+ view.open();document.dispatchEvent(new Event('reader:jump'));
+ assert.equal(returned,1);assert.equal(content.textContent,'');
+});
+
+test('comparison keeps a translated excerpt exact and describes unavailable variants without fallback text',()=>{
+ const {document}=fixture('<body><dialog id="source"></dialog><div id="content"></div></body>');
+ const dialog=document.getElementById('source'),content=document.getElementById('content'),current=structuredClone(book);
+ const quote=snapshot([{passageId:'p1',language:'zh',variant:'interpretive',start:0,end:3,text:'第一句'}]);
+ const view=mountReaderSelectionOriginal({document,dialog,content,listen:(node,event,handler)=>node.addEventListener(event,handler),write:(node,id)=>{node.textContent=id;},getBook:()=>current,getExcerpt:()=>quote,isVisible:()=>true,onOpen:()=>{}});
+ view.open();
+ assert.deepEqual(content.querySelectorAll('blockquote').map(node=>node.textContent),['第一句',current.sections[0].paragraphs[0].original]);
+ assert.equal(content.querySelectorAll('[data-translation-variant]').length,1);
+ assert.ok(content.textContent.includes('reader.selection.noTranslation'));
+});

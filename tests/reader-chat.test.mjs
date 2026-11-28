@@ -519,3 +519,66 @@ test('book-chat questions retain explicit client provenance in the notebook mirr
  assert.equal(records.questions.find(row=>row.id==='chat-platform-web').clientPlatform,'web');
  assert.equal(records.questions.find(row=>row.id==='chat-platform-ios').clientPlatform,'ios');
 });
+
+test('an excerpt-only question has no previous turns or additional book tools in the model job',async t=>{
+ let boundedJob;
+ const quote={kind:'leafhour-reading-quote',schemaVersion:1,bookId:'chat-book',contentVersion:'edition-1',chapterId:'ch1',parts:[{passageId:'p1',layer:'original',start:0,end:5,text:'First'}]};
+ const {service,book}=await fixture(t,{generator:async job=>{
+  if(job.requestId==='bounded-question'){
+   boundedJob={selectionOnly:job.selectionOnly,history:job.history,bookTitle:job.book.title,chapterTitle:job.chapterTitle,quote:job.quote,definitions:job.tools.definitions.map(d=>d.name),context:await job.tools.execute('reader_get_context'),wholePage:await job.tools.execute('reader_read_chapter',{bookId:'chat-book',chapterId:'ch1'})};
+   await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',quote:'First'});
+  }
+  return validAnswer();
+ }});
+ await service.send(alice,'chat-book',input({id:'earlier-question',text:'EARLIER CONVERSATION'}));
+ const question=input({id:'bounded-question',selectionOnly:true,quote});
+ const turn=await service.send(alice,'chat-book',question);
+ assert.equal(turn.status,'completed');assert.equal(turn.selectionOnly,true);assert.deepEqual(boundedJob.history,[]);
+ assert.deepEqual(boundedJob.definitions,['reader_get_context','reader_cite']);
+ assert.equal(boundedJob.context.passages[0].original,'First');assert.ok(boundedJob.wholePage.error);
+ assert.equal(turn.answer.sourceRefs[0].quote,'First');
+ assert.equal(boundedJob.bookTitle,undefined);assert.equal(boundedJob.chapterTitle,undefined);
+ const backup=await service.exportHistory(alice,'chat-book'),saved=backup.turns.find(row=>row.id===turn.id);
+ assert.equal(saved.selectionOnly,true);assert.deepEqual(saved.quote,quote);
+ const checked=await service.validateHistory(alice,book,backup,[book]);assert.equal(checked.find(row=>row.id===turn.id).selectionOnly,true);
+ delete saved.selectionOnly;
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(409));
+ await assert.rejects(service.send(alice,'chat-book',input({id:'new-bad-question',selectionOnly:true})),status(400));
+ await assert.rejects(service.send(alice,'chat-book',input({id:'bounded-question',quote})),status(409));
+});
+
+test('chapter recap uses a separate grounded prompt and validates the reference boundary on restore',async t=>{
+ let generated,releaseCount=0;
+ const quote={kind:'leafhour-reading-quote',schemaVersion:1,purpose:'chapter-recap',bookId:'chat-book',contentVersion:'edition-1',chapterId:'ch1',parts:[{passageId:'p2',layer:'original',start:0,end:6,text:'Second'}]};
+ const {service,book}=await fixture(t,{generator:async job=>{
+  if(job.requestId==='recap-unreferenced')return validAnswer();
+  const context=await job.tools.execute('reader_get_context');
+  generated={history:job.history,quote:job.quote,context,progress:job.onProgress};
+  await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p2',quote:'Second'});
+  await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',quote:'First source sentence.'});
+  return {...validAnswer(),summary:'An event later in the story leaks through model memory.'};
+ }});
+ const payload=input({id:'recap-selected',passageId:'p2',text:'Recap the chapter through this point.',selectionOnly:true,quote});
+ await assert.rejects(service.send(alice,'chat-book',{...payload,selectionOnly:undefined}),status(400));
+ const turn=await service.send(alice,'chat-book',payload,{onProgress:async()=>{releaseCount++;}});
+ assert.equal(turn.status,'completed');
+ assert.equal(releaseCount,0);
+ assert.deepEqual(generated.history,[]);
+ assert.deepEqual(generated.quote,quote);
+ assert.equal(generated.progress,undefined);
+ assert.deepEqual(generated.context.passages.map(row=>row.original),['First source sentence.','Second']);
+ assert.deepEqual(turn.answer.sourceRefs.map(row=>row.passageId),['p1','p2']);
+ assert.equal(turn.answer.summary,'First source sentence.\n\nSecond');
+ const pending=await service.send(alice,'chat-book',{...payload,id:'recap-unreferenced'});
+ assert.equal(pending.status,'failed');
+ const backup=await service.exportHistory(alice,'chat-book');
+ assert.ok((await service.validateHistory(alice,book,backup,[book])).some(row=>row.quote?.purpose==='chapter-recap'));
+ const altered=backup.turns.find(row=>row.id===turn.id);
+ altered.answer.summary='Invented future events never belong in the exported recap.';
+ altered.answer.sourceRefs[0].chapterTitle='Unverified future events.';
+ const restored=await service.validateHistory(alice,book,backup,[book]);
+ assert.equal(restored.find(row=>row.id===turn.id).answer.summary,turn.answer.summary);
+ assert.deepEqual(restored.find(row=>row.id===turn.id).answer.sourceRefs[0].chapterTitle,turn.answer.sourceRefs[0].chapterTitle);
+ altered.answer.sourceRefs[1].quote='source sentence.';
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(400));
+});

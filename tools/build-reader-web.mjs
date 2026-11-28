@@ -411,6 +411,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   'auth-session-activity.mjs':{kind:'dynamic-import',importer:'reader.js'},
   // Optional observability loads after usable paint; it has one literal lazy owner.
   'observability-bridge.mjs':{kind:'dynamic-import',importer:'reader.js'},
+  'reader-selection-original.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-close-reading.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-account.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-progress-refresh.mjs':{kind:'dynamic-import',importer:'reader.js'},
@@ -451,7 +452,7 @@ export async function buildReaderWeb({root,outputDir,html}){
  // dynamic-import kind only, backed by the same app/command-palette.mjs release
  // entry. No other query, importer or import kind is resolvable; those stay
  // rejected by policy instead of widening the fence.
- const paletteRetry='./command-palette.mjs?retry=1',accountRetry='./reader-account.mjs?retry=1',closeReadingRetry='./reader-close-reading.mjs?retry=1';
+ const paletteRetry='./command-palette.mjs?retry=1',accountRetry='./reader-account.mjs?retry=1',closeReadingRetry='./reader-close-reading.mjs?retry=1',selectionRetry='./reader-selection-original.mjs?retry=1';
  const publicModules={name:'public-reader-modules',setup(b){
   b.onResolve({filter:/.*/},args=>{
    const relative=path.relative(root,args.importer).replaceAll('\\','/'),target=targetFileOf(relative,args.path);
@@ -522,9 +523,9 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
-  if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry)throw Error('Non-public lazy reader module: '+args.path);
+  if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry&&args.path!==selectionRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];
   if(entry&&args.kind===entry.kind&&(entry.importers||[entry.importer]).some(importer=>path.resolve(args.importer)===path.join(root,'app',importer))){
    const file='app/'+args.path.slice(2,query?at:undefined);if(!allowed.has(file))throw Error('Non-public lazy reader module: '+file);

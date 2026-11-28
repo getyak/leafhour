@@ -40,3 +40,12 @@ test('ordinary chat accepts long multi-paragraph source selections while special
  assert.deepEqual(validateCurrentReadingChatQuote(q,b,{bounded:false}),q);assert.throws(()=>normalizeReadingChatQuote(q));
  const changed=structuredClone(q);changed.parts[0].text='伪'.repeat(3000);assert.throws(()=>validateCurrentReadingChatQuote(changed,b,{bounded:false}));
 });
+
+test('chapter recap anchors can only use a verified original offset',()=>{
+ const recap={...quote(),purpose:'chapter-recap',parts:[{passageId:'p1',layer:'original',start:2,end:4,text:'😀'}]};
+ assert.deepEqual(validateCurrentReadingChatQuote(recap,book()),recap);
+ assert.throws(()=>normalizeReadingChatQuote(recap,{bounded:false}));
+ for(const purpose of ['whole-book',true,undefined])assert.throws(()=>normalizeReadingChatQuote({...recap,purpose}));
+ const literal={...recap,parts:[{passageId:'p1',layer:'literal',start:0,end:1,text:'A',translationStatus:'draft'}]};
+ assert.throws(()=>validateCurrentReadingChatQuote(literal,book()));
+});
