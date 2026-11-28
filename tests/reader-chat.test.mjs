@@ -594,12 +594,21 @@ test('character questions only publish exact evidence that had been shown in the
   assert.equal(job.onProgress,undefined);
   const context=await job.tools.execute('reader_get_context');
   assert.deepEqual(context.passages.map(({original})=>original),['First','Second']);
-  assert.equal((await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',layer:'original',quote:'source sentence.'})).error.code,'UNREAD_SOURCE');
-  if(job.requestId!=='character-no-evidence'){
-   await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p2',layer:'original',quote:'Second'});
-   await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',layer:'original',quote:'First'});
+  const candidate={...validAnswer(),summary:'A model could recall events from much later.'};
+  if(job.requestId==='character-no-evidence')return candidate;
+  if(job.requestId==='character-malformed-citation'){
+   assert.equal((await job.tools.execute('reader_cite')).error.code,'INVALID_ARGUMENTS');
+   return candidate;
   }
-  return {...validAnswer(),summary:'A model could recall events from much later.'};
+  if(job.requestId==='character-foreign-citation'){
+   assert.equal((await job.tools.execute('reader_cite',{bookId:'another-book',passageId:'p1',layer:'original',quote:'First'})).error.code,'SCOPE_DENIED');
+   return candidate;
+  }
+  assert.equal((await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',layer:'original',quote:'source sentence.'})).error.code,'UNREAD_SOURCE');
+  if(job.requestId==='character-invalid-citation')return candidate;
+  await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p2',layer:'original',quote:'Second'});
+  await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',layer:'original',quote:'First'});
+  return candidate;
  }});
  const payload=input({id:'character-evidence',passageId:'p1',text:'What does the text say about this character?',selectionOnly:true,quote});
  const turn=await service.send(alice,'chat-book',payload,{onProgress:async()=>{releases++;}});
@@ -607,12 +616,20 @@ test('character questions only publish exact evidence that had been shown in the
  assert.equal(releases,0);
  assert.equal(turn.answer.summary,'First\n\nSecond');
  assert.deepEqual(turn.answer.sourceRefs.map(ref=>ref.passageId),['p1','p2']);
- assert.equal((await service.send(alice,'chat-book',{...payload,id:'character-no-evidence'})).status,'failed');
+ const noEvidence=await service.send(alice,'chat-book',{...payload,id:'character-no-evidence'});
+ assert.equal(noEvidence.status,'failed');
+ assert.equal(noEvidence.answer,null);
+ assert.equal(noEvidence.failureCode,'no_character_evidence');
+ for(const id of ['character-invalid-citation','character-malformed-citation','character-foreign-citation']){
+  const invalidCitation=await service.send(alice,'chat-book',{...payload,id});
+  assert.equal(invalidCitation.failureCode,'result_invalid',id);
+ }
  const backup=await service.exportHistory(alice,'chat-book');
  const saved=backup.turns.find(row=>row.id===turn.id);
  saved.answer.summary='An unsupported later event.';
- const restored=(await service.validateHistory(alice,book,backup,[book])).find(row=>row.id===turn.id);
- assert.equal(restored.answer.summary,turn.answer.summary);
+ const restored=await service.validateHistory(alice,book,backup,[book]);
+ assert.equal(restored.find(row=>row.id===turn.id).answer.summary,turn.answer.summary);
+ assert.equal(restored.find(row=>row.id===noEvidence.id).failureCode,'no_character_evidence');
  saved.answer.sourceRefs[0].quote='source sentence.';
  await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(400));
  saved.quote.parts[0]={passageId:'p1',layer:'original',start:0,end:16,text:'source sentence.'};

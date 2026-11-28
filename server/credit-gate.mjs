@@ -149,7 +149,14 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
    // confirms its terminal state. Only that tiny receipt can authorize a fresh
    // explicit request ID in the browser; running work keeps its original ID.
    try{const op=await billing.operation({ownerId:user.id,operationId:opId,consistent:true});
-    if(op&&['released','cancelled','reversed'].includes(op.status)&&error&&typeof error==='object')Object.defineProperty(error,'billingOperation',{value:{id:op.id,status:op.status},enumerable:true,configurable:true});
+    if(op&&['released','cancelled','reversed'].includes(op.status)&&error&&typeof error==='object'){
+     Object.defineProperty(error,'billingOperation',{value:{id:op.id,status:op.status},enumerable:true,configurable:true});
+     // An explicit empty result is useful to the reader after the hold is released.
+     if(op.status==='released'&&op.scope.requestHash===scope.requestHash&&action==='conversation'&&body.quote?.purpose==='character-evidence'){
+      const previous=await saved(user,action,bookId,scope);
+      if(previous?.status==='failed'&&previous.failureCode==='no_character_evidence'&&previous.answer===null&&previous.selectionOnly===true&&previous.id===scope.requestId&&previous.contentVersion===scope.contentVersion&&previous.passageId===scope.passageId&&(previous.scopeRevision??0)===(body.scopeRevision??0)&&previous.text===body.text&&hash(previous.quote??null)===hash(body.quote))return previous;
+     }
+    }
     else if(op===null&&error&&typeof error==='object'&&(error.code==='stale_quote'&&error.status===409||error.code==='insufficient_credits'&&error.status===402))Object.defineProperty(error,'billingOperation',{value:{id:opId,status:'not_started'},enumerable:true,configurable:true});
    }catch{}
    throw error;

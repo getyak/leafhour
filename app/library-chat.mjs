@@ -213,7 +213,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
         const pending=node('p','library-chat-turn-status');latestTurns.set(row,turn);paintFor(row,()=>{pending.textContent=decorations.pendingText(latestTurns.get(row),currentView,t);});
         if(turn.status==='running')pending.classList.add('is-pending');row.append(pending);
         if(turn.status==='failed'){
-          const edit=ui('button','library-chat-text-button library-chat-retry','chat.editRetry');edit.type='button';edit.disabled=!!view.pending||!!view.retry?.uncertain;
+          const edit=ui('button','library-chat-text-button library-chat-retry',turn.failureCode==='no_character_evidence'?'chat.editQuestion':'chat.editRetry');edit.type='button';edit.disabled=!!view.pending||!!view.retry?.uncertain;
           live(edit,'click',()=>{const now=state.view();if(now.pending||now.retry?.uncertain)return;if(turn.selectionOnly&&!controls.quote(turn.quote,{selectionOnly:true})){statusMsg.set('chat.quote.changed',true);return;}state.setDraft(turn.text);render();input.focus();});row.append(edit);
         }renderActivity(row,turn,turn.status!=='running');if(turn.status==='running')decorations.updatePrefix(row,turn,node,isMarginalNote());
       }

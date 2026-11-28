@@ -59,6 +59,30 @@ test('real billing domain accepts the source-bound durable completion receipt',a
  assert.equal(result.status,'completed');assert.equal(calls,1);assert.equal((await f.billing.account({ownerId:f.user.id})).consumedUnits,4_000_000);
  assert.equal((await f.billing.recover({ownerId:f.user.id})).operations.length,0);
 });
+test('metered character evidence returns the saved empty result after releasing the hold',async()=>{
+ const f=await realFixture();
+ const input={id:'no-evidence',text:'Who gave the character the watch?',passageId:'p1',contentVersion:'version-a',selectionOnly:true,
+   quote:{kind:'leafhour-reading-quote',schemaVersion:1,purpose:'character-evidence',bookId:'book-a',contentVersion:'version-a',chapterId:'ch1',parts:[{passageId:'p1',layer:'original',start:0,end:11,text:'An original'}]}};
+ const request={user:f.user,action:'conversation',bookId:'book-a'};
+ const quote=await f.gate.quote(f.user,{...request,input});
+ const billed={...input,billing:{quoteId:quote.id,idempotencyKey:input.id}};
+ const saved={...input,status:'failed',failureCode:'no_character_evidence',answer:null};
+ const bothInFlight=Promise.withResolvers(),allowSave=Promise.withResolvers(),run=f.billing.run;
+ let executions=0,runs=0;
+ f.billing.run=(...args)=>{if(++runs===2)bothInFlight.resolve();return run(...args);};
+ const execute=async()=>{executions++;await allowSave.promise;f.turns.push(saved);return saved;};
+ const first=f.gate.run({...request,input:billed,execute}),duplicate=f.gate.run({...request,input:billed,execute});
+ await bothInFlight.promise;
+ allowSave.resolve();
+ assert.deepEqual(await Promise.all([first,duplicate]),[saved,saved]);
+ assert.equal(executions,1);
+ assert.equal((await f.gate.operationFor(f.user,'conversation','book-a',input.id)).status,'released');
+ assert.equal((await f.billing.account({ownerId:f.user.id})).consumedUnits,0);
+ assert.deepEqual(await f.gate.run({...request,input:billed,execute:()=>assert.fail('already saved')}),saved);
+ const unsaved={...input,id:'no-durable-evidence'};
+ const other=await f.gate.quote(f.user,{...request,input:unsaved});
+ await assert.rejects(f.gate.run({...request,input:{...unsaved,billing:{quoteId:other.id,idempotencyKey:unsaved.id}},execute:async()=>({...saved,id:unsaved.id})}),{status:502});
+});
 test('cached persisted success recovers the pending operation without another generation',async()=>{
  const f=await realFixture(),input={id:'recover-real',text:'Question',passageId:'p1',contentVersion:'version-a'};
  const quote=await f.gate.quote(f.user,{action:'conversation',bookId:'book-a',input});

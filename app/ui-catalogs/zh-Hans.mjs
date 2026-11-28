@@ -2664,4 +2664,6 @@ export default Object.freeze({
   "reader.illustration.source": "图版来源",
   "reader.illustration.unavailable": "插图未能加载。",
   "reader.illustration.alt": "白兔一手拿着怀表，另一手夹着一把伞。",
+  "chat.editQuestion": "修改问题",
+  "chat.failure.noEvidence": "这几处原文里没有找到可核对的答案。",
 });

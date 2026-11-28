@@ -25,7 +25,8 @@ import {readChatScope,changeChatScope,checkChatScopeRevision} from '../app/readi
 const ACTIVE_BYTES=8*1024*1024; // Storage page size only; archived turns remain context and exports.
 const MAX_TURNS=100,RUN_MS=90000,HOUR_MS=3600000,DAY_MS=86400000,CANCEL_POLL_MS=500;
 const FAILED='这次回答未通过生成或来源核验，你的提问已保留。';
-const FAILURE_CODES=new Set(['generation_failed','pricing_unavailable','save_failed','result_invalid','context_changed','interrupted']);
+const NO_CHARACTER_EVIDENCE='这几处原文里没有找到可核对的答案。';
+const FAILURE_CODES=new Set(['generation_failed','pricing_unavailable','save_failed','result_invalid','context_changed','interrupted','no_character_evidence']);
 const EXPIRED='上次回答已中断或超时，你的提问已保留。';
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const bytes=value=>Buffer.byteLength(JSON.stringify(value));
@@ -273,6 +274,14 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
         });
       };
       const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:input.selectionOnly?'book':claimed.scope.mode,excerpt:input.selectionOnly?input.quote:null,readOnly:libraryChat||input.selectionOnly===true,allowPreferenceWrites:input.preferenceWrites===true,signal:controller.signal,onActivity});
+      const characterEvidence=input.quote?.purpose==='character-evidence';
+      let readEvidence=false,attemptedCitation=false;
+      const agentTools=characterEvidence?{...tools,async execute(name,...args){
+        if(name==='reader_cite')attemptedCitation=true;
+        const result=await tools.execute(name,...args);
+        if(name==='reader_get_context'&&!result.error&&result.passages?.length)readEvidence=true;
+        return result;
+      }}:tools;
       let sequence=0;
       const extractive=isExtractiveReadingQuote(input.quote);
       const progress=!extractive&&typeof onProgress==='function'?async value=>{
@@ -281,12 +290,13 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
         // not add a cloud-storage read per chunk or persist provisional text.
         sequence=value.sequence;await onProgress({type:'progress',id:input.id,sequence,text:value.text});
       }:undefined;
-      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>!controller.signal.aborted,()=>generator({kind:'conversation',...claimed.location,history:claimed.history,runId,requestId:input.id,signal:controller.signal,tools,...(progress?{onProgress:progress}:{})}))),abort]);
+      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>!controller.signal.aborted,()=>generator({kind:'conversation',...claimed.location,history:claimed.history,runId,requestId:input.id,signal:controller.signal,tools:agentTools,...(progress?{onProgress:progress}:{})}))),abort]);
       phase='verify-source';
       if(candidate?.kind!=='conversation'||!text(candidate.summary,Number.MAX_SAFE_INTEGER))throw invalid('回答内容无效');
       await tools.verify();
       const refs=tools.sources();
-      if(extractive&&!refs.length)throw invalid('回答需要可核对的原文引用');
+      const noCharacterEvidence=characterEvidence&&!refs.length&&readEvidence&&!attemptedCitation;
+      if(extractive&&!refs.length&&!noCharacterEvidence)throw invalid('回答需要可核对的原文引用');
       if(bytes(refs)>32000)throw invalid('回答引用过长');
       const result=input.quote?.purpose==='chapter-recap'?chapterRecapAnswer(chapterRecapSource(book,input.quote),refs):
         extractive?characterEvidenceAnswer(input.quote,refs):{summary:candidate.summary,sourceRefs:refs};
@@ -295,7 +305,9 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       if(fresh.contentVersion!==book.contentVersion||sourceIndex(fresh).byId.get(input.passageId)?.original!==index.byId.get(input.passageId)?.original)throw invalid('原文版本已变化',409);
       if(input.quote)validateCurrentReadingChatQuote(input.quote,fresh,{bounded:input.selectionOnly===true});}
       if(controller.signal.aborted)throw invalid('回答已取消',408);
-      phase='save-answer';return await withCandidateDelivery(candidate,()=>finish(user,bookId,input.id,runId,{status:'completed',answer}),{accept:value=>value?.status==='completed'});
+      phase='save-answer';
+      if(noCharacterEvidence)return await finish(user,bookId,input.id,runId,{status:'failed',answer:null,error:NO_CHARACTER_EVIDENCE,failureCode:'no_character_evidence'});
+      return await withCandidateDelivery(candidate,()=>finish(user,bookId,input.id,runId,{status:'completed',answer}),{accept:value=>value?.status==='completed'});
     }catch(error){
       if(!controller.signal.aborted&&error?.status!==429)try{onError(error,{phase,requestId:input.id});}catch{}
       const code=Object.getOwnPropertyDescriptor(error||{},'code')?.value;

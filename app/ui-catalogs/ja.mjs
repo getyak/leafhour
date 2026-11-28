@@ -2664,4 +2664,6 @@ export default Object.freeze({
   "reader.illustration.source": "画像の出典",
   "reader.illustration.unavailable": "挿絵を読み込めませんでした。",
   "reader.illustration.alt": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
+  "chat.editQuestion": "質問を編集",
+  "chat.failure.noEvidence": "この抜粋から確認できる答えは見つかりませんでした。",
 });

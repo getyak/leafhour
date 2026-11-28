@@ -2665,4 +2665,6 @@ export default Object.freeze({
   "reader.illustration.source": "Image source",
   "reader.illustration.unavailable": "The illustration could not load.",
   "reader.illustration.alt": "The White Rabbit holds a pocket watch and carries an umbrella.",
+  "chat.editQuestion": "Edit question",
+  "chat.failure.noEvidence": "No verifiable answer was found in these excerpts.",
 });

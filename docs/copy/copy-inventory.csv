@@ -2695,3 +2695,5 @@ reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2664,unknown,unknown
 reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2665,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
 reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2666,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
 reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2667,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。
+chat.editQuestion,catalogue,app/ui-catalogs/en.mjs,2668,unknown,unknown,unknown,unknown,unreviewed,Edit question,修改问题,修改問題,質問を編集
+chat.failure.noEvidence,catalogue,app/ui-catalogs/en.mjs,2669,unknown,unknown,unknown,unknown,unreviewed,No verifiable answer was found in these excerpts.,这几处原文里没有找到可核对的答案。,這幾處原文中找不到可核對的答案。,この抜粋から確認できる答えは見つかりませんでした。

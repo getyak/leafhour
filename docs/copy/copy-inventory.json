@@ -446,7 +446,7 @@
       },
       {
         "file": "app/library-chat-markdown.mjs",
-        "sha256": "8fff19ff3f46e1c6ba59de28bc1855767ec0ad35ee6a925337b0dae175eed037"
+        "sha256": "8c73d85b4bcae2bb38c744b61aa47ec99f96892d6eecdce0b9d99cf57dd5420a"
       },
       {
         "file": "app/library-chat-state.mjs",
@@ -454,7 +454,7 @@
       },
       {
         "file": "app/library-chat.mjs",
-        "sha256": "afe15ff874ec0ce564d465553c81f8ffdb12f34c5d0dd983a5e3fcd10a52d460"
+        "sha256": "0af47c38ad7e1d6872de1125c29320ba754643562533ba59e0b4d49d6ff49186"
       },
       {
         "file": "app/library-daily-reading.mjs",
@@ -670,7 +670,7 @@
       },
       {
         "file": "app/portable-chat.mjs",
-        "sha256": "65c348ed96aa4e71e304f8fe74efcde22d3c8406994f906442b184aa57b10420"
+        "sha256": "c25868a7ca5cb50299e4089482922cb601cbeee4112e25c8bbd07d07b3367377"
       },
       {
         "file": "app/portal.js",
@@ -1146,19 +1146,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "d50adafa43113f048c5daed5a54ae9fc017551c9df6f94ddf23054240f143dc6"
+        "sha256": "33f02c8bb02036a594b015f5d01e7efbfaa9e7dbaac4ec5773e4cb6fefca9e7e"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "3a472431ffafe8133c327114e23a23b982c9dafdfb1daaf6ab31486c99bacc18"
+        "sha256": "b73d27426a34d56dfaf64e2aa1a7e911a14f9634ed844f854c9c2dbf109fa345"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "1342e0bd73b8cc4b92665c6a67c636ba7707d017172a26bd3ffed3bbbdd2d8a4"
+        "sha256": "3617503e132653eb63d509e0167198d9764ded878ffb8418b6d913c79977b1c4"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "a98eab2a1801d0ba4d79212b9aed8b8539ceecebea4561aa475b22d153eefb14"
+        "sha256": "777382df962d6ce00495d024e30b81141225d579b03b0bc72c589a731c5b3754"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1406,7 +1406,7 @@
       },
       {
         "file": "server/credit-gate.mjs",
-        "sha256": "e5e7da22bbbcb0483672fd0260b7ebf4b022167aa3edcbfc5920a051408e2a31"
+        "sha256": "f368f57aeeb4a1397e59a712d15c9bb21ba10642d915f36d8110dbaa5f9daf56"
       },
       {
         "file": "server/creem.mjs",
@@ -1686,7 +1686,7 @@
       },
       {
         "file": "server/reader-chat.mjs",
-        "sha256": "fcfbb12fc62f971096269c4ef038671786e33e50fe641c47e74b01be45876b76"
+        "sha256": "c8a3626ed9136417ab8fde192e066a4e3da382c7ec83eb22161a043a04386cab"
       },
       {
         "file": "server/reader-companion.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "300f8b08d06a6304a1bc71b2964f9caea0896af799eec8c70e65b317654c7c10"
+    "inputDigest": "2db42695dd9a43e27ba40a69f073192ade28fa87e54d7e2d30d2f7779222781c"
   },
   "locales": [
     "en",
@@ -1807,25 +1807,25 @@
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",
       "missing": false,
-      "entries": 2652
+      "entries": 2654
     },
     {
       "locale": "zh-Hans",
       "file": "app/ui-catalogs/zh-Hans.mjs",
       "missing": false,
-      "entries": 2652
+      "entries": 2654
     },
     {
       "locale": "zh-Hant",
       "file": "app/ui-catalogs/zh-Hant.mjs",
       "missing": false,
-      "entries": 2652
+      "entries": 2654
     },
     {
       "locale": "ja",
       "file": "app/ui-catalogs/ja.mjs",
       "missing": false,
-      "entries": 2652
+      "entries": 2654
     }
   ],
   "items": [
@@ -7017,7 +7017,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 216,
-          "column": 80
+          "column": 143
         }
       ],
       "hints": [
@@ -19557,7 +19557,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 122,
-          "column": 324
+          "column": 359
         },
         {
           "file": "app/library-chat-state.mjs",
@@ -19966,7 +19966,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 122,
-          "column": 346
+          "column": 381
         },
         {
           "file": "app/library-chat-state.mjs",
@@ -22802,7 +22802,7 @@
         },
         {
           "file": "server/reader-chat.mjs",
-          "line": 41,
+          "line": 42,
           "column": 77
         },
         {
@@ -156039,6 +156039,114 @@
         "trigger": "unknown",
         "decision": "unknown"
       }
+    },
+    {
+      "id": "chat.editQuestion",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2668,
+          "column": 3,
+          "value": "Edit question",
+          "sha256": "3696c7108ec300249664d55bc94bbfbf1c765d6cfa271faafb02574f8d229a21"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2667,
+          "column": 3,
+          "value": "修改问题",
+          "sha256": "9a497d404a71b2fc8c6d6b0d7cd369ccf6e1487e1e7d29a0b715d587753bc955"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2667,
+          "column": 3,
+          "value": "修改問題",
+          "sha256": "a998f4be2fd01c075b041183a9dd30c44a5401316644b9046dd3bff78a5eee23"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2667,
+          "column": 3,
+          "value": "質問を編集",
+          "sha256": "300c1cda65f37af270fb53a2b310d96be6d4b2bff0f8663c50ff0252faabfde1"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 216,
+          "column": 123
+        }
+      ],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:chat",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "chat.failure.noEvidence",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2669,
+          "column": 3,
+          "value": "No verifiable answer was found in these excerpts.",
+          "sha256": "bc611e5a3847af1bc5746fa0a58d8b024f1ef40cf38193a0c367ca2d8db25a76"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2668,
+          "column": 3,
+          "value": "这几处原文里没有找到可核对的答案。",
+          "sha256": "c8bcaeff50af9b1641b9f9aab39102da6fe299309380ffab58f0a5209e476ddf"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2668,
+          "column": 3,
+          "value": "這幾處原文中找不到可核對的答案。",
+          "sha256": "7b1ccbfa24023380ef303c3db1a7e7a5227b06653cbfbbf3ba1a74a0e8fe34ed"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2668,
+          "column": 3,
+          "value": "この抜粋から確認できる答えは見つかりませんでした。",
+          "sha256": "0fd68bcdb83b7a86bfdbeff633af2440af441e0666f1baa44405148766e48936"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:chat",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
     }
   ],
   "candidates": [
@@ -272134,9 +272242,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:80:100",
+      "id": "candidate:app/portable-chat.mjs:81:100",
       "file": "app/portable-chat.mjs",
-      "line": 80,
+      "line": 81,
       "column": 100,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272154,9 +272262,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:82:282",
+      "id": "candidate:app/portable-chat.mjs:83:282",
       "file": "app/portable-chat.mjs",
-      "line": 82,
+      "line": 83,
       "column": 282,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272174,9 +272282,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:83:107",
+      "id": "candidate:app/portable-chat.mjs:84:107",
       "file": "app/portable-chat.mjs",
-      "line": 83,
+      "line": 84,
       "column": 107,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272194,9 +272302,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:87:45",
+      "id": "candidate:app/portable-chat.mjs:88:45",
       "file": "app/portable-chat.mjs",
-      "line": 87,
+      "line": 88,
       "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272214,9 +272322,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:91:23",
+      "id": "candidate:app/portable-chat.mjs:92:23",
       "file": "app/portable-chat.mjs",
-      "line": 91,
+      "line": 92,
       "column": 23,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272234,9 +272342,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:97:172",
+      "id": "candidate:app/portable-chat.mjs:98:172",
       "file": "app/portable-chat.mjs",
-      "line": 97,
+      "line": 98,
       "column": 172,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272254,9 +272362,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:100:346",
+      "id": "candidate:app/portable-chat.mjs:101:346",
       "file": "app/portable-chat.mjs",
-      "line": 100,
+      "line": 101,
       "column": 346,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272274,9 +272382,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:104:80",
+      "id": "candidate:app/portable-chat.mjs:105:80",
       "file": "app/portable-chat.mjs",
-      "line": 104,
+      "line": 105,
       "column": 80,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272294,9 +272402,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:105:55",
+      "id": "candidate:app/portable-chat.mjs:106:55",
       "file": "app/portable-chat.mjs",
-      "line": 105,
+      "line": 106,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272314,10 +272422,10 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:106:986",
+      "id": "candidate:app/portable-chat.mjs:107:1052",
       "file": "app/portable-chat.mjs",
-      "line": 106,
-      "column": 986,
+      "line": 107,
+      "column": 1052,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "导入前的回答已中断，未恢复生成。",
@@ -272334,9 +272442,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:111:53",
+      "id": "candidate:app/portable-chat.mjs:112:53",
       "file": "app/portable-chat.mjs",
-      "line": 111,
+      "line": 112,
       "column": 53,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272354,9 +272462,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:112:306",
+      "id": "candidate:app/portable-chat.mjs:113:306",
       "file": "app/portable-chat.mjs",
-      "line": 112,
+      "line": 113,
       "column": 306,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272374,9 +272482,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:116:116",
+      "id": "candidate:app/portable-chat.mjs:117:116",
       "file": "app/portable-chat.mjs",
-      "line": 116,
+      "line": 117,
       "column": 116,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301626,9 +301734,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:161:22",
+      "id": "candidate:server/credit-gate.mjs:168:22",
       "file": "server/credit-gate.mjs",
-      "line": 161,
+      "line": 168,
       "column": 22,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321486,9 +321594,29 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:29:15",
+      "id": "candidate:server/reader-chat.mjs:28:29",
       "file": "server/reader-chat.mjs",
-      "line": 29,
+      "line": 28,
+      "column": 29,
+      "kind": "js-cjk-literal",
+      "property": null,
+      "value": "这几处原文里没有找到可核对的答案。",
+      "sha256": "c8bcaeff50af9b1641b9f9aab39102da6fe299309380ffab58f0a5209e476ddf",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:server/reader-chat.mjs:30:15",
+      "file": "server/reader-chat.mjs",
+      "line": 30,
       "column": 15,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321506,9 +321634,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:34:79",
+      "id": "candidate:server/reader-chat.mjs:35:79",
       "file": "server/reader-chat.mjs",
-      "line": 34,
+      "line": 35,
       "column": 79,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321526,9 +321654,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:40:70",
+      "id": "candidate:server/reader-chat.mjs:41:70",
       "file": "server/reader-chat.mjs",
-      "line": 40,
+      "line": 41,
       "column": 70,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321546,9 +321674,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:46:30",
+      "id": "candidate:server/reader-chat.mjs:47:30",
       "file": "server/reader-chat.mjs",
-      "line": 46,
+      "line": 47,
       "column": 30,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321566,9 +321694,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:94:48",
+      "id": "candidate:server/reader-chat.mjs:95:48",
       "file": "server/reader-chat.mjs",
-      "line": 94,
+      "line": 95,
       "column": 48,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321586,9 +321714,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:122:140",
+      "id": "candidate:server/reader-chat.mjs:123:140",
       "file": "server/reader-chat.mjs",
-      "line": 122,
+      "line": 123,
       "column": 140,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321606,9 +321734,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:145:89",
+      "id": "candidate:server/reader-chat.mjs:146:89",
       "file": "server/reader-chat.mjs",
-      "line": 145,
+      "line": 146,
       "column": 89,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321626,9 +321754,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:158:34",
+      "id": "candidate:server/reader-chat.mjs:159:34",
       "file": "server/reader-chat.mjs",
-      "line": 158,
+      "line": 159,
       "column": 34,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321646,9 +321774,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:162:49",
+      "id": "candidate:server/reader-chat.mjs:163:49",
       "file": "server/reader-chat.mjs",
-      "line": 162,
+      "line": 163,
       "column": 49,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321666,9 +321794,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:174:66",
+      "id": "candidate:server/reader-chat.mjs:175:66",
       "file": "server/reader-chat.mjs",
-      "line": 174,
+      "line": 175,
       "column": 66,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321686,9 +321814,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:175:170",
+      "id": "candidate:server/reader-chat.mjs:176:170",
       "file": "server/reader-chat.mjs",
-      "line": 175,
+      "line": 176,
       "column": 170,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321706,9 +321834,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:185:59",
+      "id": "candidate:server/reader-chat.mjs:186:59",
       "file": "server/reader-chat.mjs",
-      "line": 185,
+      "line": 186,
       "column": 59,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321726,9 +321854,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:186:124",
+      "id": "candidate:server/reader-chat.mjs:187:124",
       "file": "server/reader-chat.mjs",
-      "line": 186,
+      "line": 187,
       "column": 124,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321746,9 +321874,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:194:106",
+      "id": "candidate:server/reader-chat.mjs:195:106",
       "file": "server/reader-chat.mjs",
-      "line": 194,
+      "line": 195,
       "column": 106,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321766,9 +321894,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:199:366",
+      "id": "candidate:server/reader-chat.mjs:200:366",
       "file": "server/reader-chat.mjs",
-      "line": 199,
+      "line": 200,
       "column": 366,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321786,9 +321914,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:200:287",
+      "id": "candidate:server/reader-chat.mjs:201:287",
       "file": "server/reader-chat.mjs",
-      "line": 200,
+      "line": 201,
       "column": 287,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321806,9 +321934,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:203:92",
+      "id": "candidate:server/reader-chat.mjs:204:92",
       "file": "server/reader-chat.mjs",
-      "line": 203,
+      "line": 204,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321826,9 +321954,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:204:100",
+      "id": "candidate:server/reader-chat.mjs:205:100",
       "file": "server/reader-chat.mjs",
-      "line": 204,
+      "line": 205,
       "column": 100,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321846,9 +321974,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:206:236",
+      "id": "candidate:server/reader-chat.mjs:207:236",
       "file": "server/reader-chat.mjs",
-      "line": 206,
+      "line": 207,
       "column": 236,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321866,9 +321994,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:211:658",
+      "id": "candidate:server/reader-chat.mjs:212:658",
       "file": "server/reader-chat.mjs",
-      "line": 211,
+      "line": 212,
       "column": 658,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321886,9 +322014,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:211:724",
+      "id": "candidate:server/reader-chat.mjs:212:724",
       "file": "server/reader-chat.mjs",
-      "line": 211,
+      "line": 212,
       "column": 724,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321906,9 +322034,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:212:63",
+      "id": "candidate:server/reader-chat.mjs:213:63",
       "file": "server/reader-chat.mjs",
-      "line": 212,
+      "line": 213,
       "column": 63,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321926,9 +322054,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:213:62",
+      "id": "candidate:server/reader-chat.mjs:214:62",
       "file": "server/reader-chat.mjs",
-      "line": 213,
+      "line": 214,
       "column": 62,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321946,9 +322074,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:214:222",
+      "id": "candidate:server/reader-chat.mjs:215:222",
       "file": "server/reader-chat.mjs",
-      "line": 214,
+      "line": 215,
       "column": 222,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321966,9 +322094,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:218:186",
+      "id": "candidate:server/reader-chat.mjs:219:186",
       "file": "server/reader-chat.mjs",
-      "line": 218,
+      "line": 219,
       "column": 186,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321986,9 +322114,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:223:62",
+      "id": "candidate:server/reader-chat.mjs:224:62",
       "file": "server/reader-chat.mjs",
-      "line": 223,
+      "line": 224,
       "column": 62,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322006,9 +322134,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:224:99",
+      "id": "candidate:server/reader-chat.mjs:225:99",
       "file": "server/reader-chat.mjs",
-      "line": 224,
+      "line": 225,
       "column": 99,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322026,9 +322154,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:224:112",
+      "id": "candidate:server/reader-chat.mjs:225:112",
       "file": "server/reader-chat.mjs",
-      "line": 224,
+      "line": 225,
       "column": 112,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322046,9 +322174,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:226:86",
+      "id": "candidate:server/reader-chat.mjs:227:86",
       "file": "server/reader-chat.mjs",
-      "line": 226,
+      "line": 227,
       "column": 86,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322066,9 +322194,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:257:71",
+      "id": "candidate:server/reader-chat.mjs:258:71",
       "file": "server/reader-chat.mjs",
-      "line": 257,
+      "line": 258,
       "column": 71,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322086,9 +322214,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:286:107",
+      "id": "candidate:server/reader-chat.mjs:295:107",
       "file": "server/reader-chat.mjs",
-      "line": 286,
+      "line": 295,
       "column": 107,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322106,10 +322234,10 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:289:49",
+      "id": "candidate:server/reader-chat.mjs:299:71",
       "file": "server/reader-chat.mjs",
-      "line": 289,
-      "column": 49,
+      "line": 299,
+      "column": 71,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "回答需要可核对的原文引用",
@@ -322126,9 +322254,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:290:42",
+      "id": "candidate:server/reader-chat.mjs:300:42",
       "file": "server/reader-chat.mjs",
-      "line": 290,
+      "line": 300,
       "column": 42,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322146,9 +322274,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:295:167",
+      "id": "candidate:server/reader-chat.mjs:305:167",
       "file": "server/reader-chat.mjs",
-      "line": 295,
+      "line": 305,
       "column": 167,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322166,9 +322294,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:297:50",
+      "id": "candidate:server/reader-chat.mjs:307:50",
       "file": "server/reader-chat.mjs",
-      "line": 297,
+      "line": 307,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322186,9 +322314,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:308:91",
+      "id": "candidate:server/reader-chat.mjs:320:91",
       "file": "server/reader-chat.mjs",
-      "line": 308,
+      "line": 320,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322206,9 +322334,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:314:49",
+      "id": "candidate:server/reader-chat.mjs:326:49",
       "file": "server/reader-chat.mjs",
-      "line": 314,
+      "line": 326,
       "column": 49,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322226,9 +322354,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:315:205",
+      "id": "candidate:server/reader-chat.mjs:327:205",
       "file": "server/reader-chat.mjs",
-      "line": 315,
+      "line": 327,
       "column": 205,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322246,9 +322374,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:334:56",
+      "id": "candidate:server/reader-chat.mjs:346:56",
       "file": "server/reader-chat.mjs",
-      "line": 334,
+      "line": 346,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322266,9 +322394,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:337:92",
+      "id": "candidate:server/reader-chat.mjs:349:92",
       "file": "server/reader-chat.mjs",
-      "line": 337,
+      "line": 349,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322286,9 +322414,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:344:56",
+      "id": "candidate:server/reader-chat.mjs:356:56",
       "file": "server/reader-chat.mjs",
-      "line": 344,
+      "line": 356,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322306,9 +322434,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:347:92",
+      "id": "candidate:server/reader-chat.mjs:359:92",
       "file": "server/reader-chat.mjs",
-      "line": 347,
+      "line": 359,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322326,9 +322454,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:358:64",
+      "id": "candidate:server/reader-chat.mjs:370:64",
       "file": "server/reader-chat.mjs",
-      "line": 358,
+      "line": 370,
       "column": 64,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322346,9 +322474,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:365:91",
+      "id": "candidate:server/reader-chat.mjs:377:91",
       "file": "server/reader-chat.mjs",
-      "line": 365,
+      "line": 377,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322366,9 +322494,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:368:57",
+      "id": "candidate:server/reader-chat.mjs:380:57",
       "file": "server/reader-chat.mjs",
-      "line": 368,
+      "line": 380,
       "column": 57,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322386,9 +322514,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:371:92",
+      "id": "candidate:server/reader-chat.mjs:383:92",
       "file": "server/reader-chat.mjs",
-      "line": 371,
+      "line": 383,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322406,9 +322534,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:373:55",
+      "id": "candidate:server/reader-chat.mjs:385:55",
       "file": "server/reader-chat.mjs",
-      "line": 373,
+      "line": 385,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322426,9 +322554,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:375:48",
+      "id": "candidate:server/reader-chat.mjs:387:48",
       "file": "server/reader-chat.mjs",
-      "line": 375,
+      "line": 387,
       "column": 48,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322446,9 +322574,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:378:91",
+      "id": "candidate:server/reader-chat.mjs:390:91",
       "file": "server/reader-chat.mjs",
-      "line": 378,
+      "line": 390,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322466,9 +322594,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:381:57",
+      "id": "candidate:server/reader-chat.mjs:393:57",
       "file": "server/reader-chat.mjs",
-      "line": 381,
+      "line": 393,
       "column": 57,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322486,9 +322614,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:384:97",
+      "id": "candidate:server/reader-chat.mjs:396:97",
       "file": "server/reader-chat.mjs",
-      "line": 384,
+      "line": 396,
       "column": 97,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322506,9 +322634,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:386:55",
+      "id": "candidate:server/reader-chat.mjs:398:55",
       "file": "server/reader-chat.mjs",
-      "line": 386,
+      "line": 398,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322526,9 +322654,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:388:53",
+      "id": "candidate:server/reader-chat.mjs:400:53",
       "file": "server/reader-chat.mjs",
-      "line": 388,
+      "line": 400,
       "column": 53,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322546,9 +322674,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:400:115",
+      "id": "candidate:server/reader-chat.mjs:412:115",
       "file": "server/reader-chat.mjs",
-      "line": 400,
+      "line": 412,
       "column": 115,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322566,9 +322694,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:405:860",
+      "id": "candidate:server/reader-chat.mjs:417:860",
       "file": "server/reader-chat.mjs",
-      "line": 405,
+      "line": 417,
       "column": 860,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322586,9 +322714,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:416:169",
+      "id": "candidate:server/reader-chat.mjs:428:169",
       "file": "server/reader-chat.mjs",
-      "line": 416,
+      "line": 428,
       "column": 169,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322606,9 +322734,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:417:169",
+      "id": "candidate:server/reader-chat.mjs:429:169",
       "file": "server/reader-chat.mjs",
-      "line": 417,
+      "line": 429,
       "column": 169,
       "kind": "js-cjk-literal",
       "property": null,
@@ -345104,7 +345232,7 @@
     {
       "kind": "computed-member",
       "file": "app/portable-chat.mjs",
-      "line": 100,
+      "line": 101,
       "expression": "layer",
       "fragments": [],
       "unresolved": true
@@ -345112,7 +345240,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 102,
+      "line": 103,
       "expression": "'/read?book='+encodeURIComponent(r.bookId)+'&passage='",
       "fragments": [
         "/read?book=",
@@ -345123,7 +345251,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 102,
+      "line": 103,
       "expression": "'/read?book='+encodeURIComponent(r.bookId)",
       "fragments": [
         "/read?book="
@@ -345133,7 +345261,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 102,
+      "line": 103,
       "expression": "base+'&contentVersion='+encodeURIComponent(source.contentVersion)+'&layer='",
       "fragments": [
         "&contentVersion=",
@@ -345144,7 +345272,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 102,
+      "line": 103,
       "expression": "base+'&contentVersion='",
       "fragments": [
         "&contentVersion="
@@ -345154,7 +345282,7 @@
     {
       "kind": "computed-member",
       "file": "app/portable-chat.mjs",
-      "line": 102,
+      "line": 103,
       "expression": "layer",
       "fragments": [],
       "unresolved": true
@@ -369679,7 +369807,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 45,
+      "line": 46,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -369687,7 +369815,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 47,
+      "line": 48,
       "expression": "variant",
       "fragments": [],
       "unresolved": true
@@ -369695,7 +369823,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 47,
+      "line": 48,
       "expression": "variant",
       "fragments": [],
       "unresolved": true
@@ -369703,7 +369831,7 @@
     {
       "kind": "concatenation",
       "file": "server/reader-chat.mjs",
-      "line": 62,
+      "line": 63,
       "expression": "digest(bookId)+'.json'",
       "fragments": [
         ".json"
@@ -369713,14 +369841,6 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 75,
-      "expression": "0",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "server/reader-chat.mjs",
       "line": 76,
       "expression": "0",
       "fragments": [],
@@ -369729,7 +369849,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 76,
+      "line": 77,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -369737,7 +369857,15 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 81,
+      "line": 77,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "server/reader-chat.mjs",
+      "line": 82,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -369745,7 +369873,7 @@
     {
       "kind": "concatenation",
       "file": "server/reader-chat.mjs",
-      "line": 86,
+      "line": 87,
       "expression": "file+'.lock'",
       "fragments": [
         ".lock"
@@ -369755,7 +369883,7 @@
     {
       "kind": "concatenation",
       "file": "server/reader-chat.mjs",
-      "line": 86,
+      "line": 87,
       "expression": "process.pid+'-'",
       "fragments": [
         "-"
@@ -369765,7 +369893,7 @@
     {
       "kind": "concatenation",
       "file": "server/reader-chat.mjs",
-      "line": 103,
+      "line": 104,
       "expression": "file+'.'+randomUUID()+'.pending'",
       "fragments": [
         ".",
@@ -369776,7 +369904,7 @@
     {
       "kind": "concatenation",
       "file": "server/reader-chat.mjs",
-      "line": 103,
+      "line": 104,
       "expression": "file+'.'",
       "fragments": [
         "."
@@ -369786,7 +369914,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 183,
+      "line": 184,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -369794,7 +369922,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 184,
+      "line": 185,
       "expression": "nonce",
       "fragments": [],
       "unresolved": true
@@ -369802,7 +369930,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 187,
+      "line": 188,
       "expression": "nonce",
       "fragments": [],
       "unresolved": true
@@ -369810,7 +369938,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 191,
+      "line": 192,
       "expression": "ticket.nonce",
       "fragments": [],
       "unresolved": true
@@ -369818,7 +369946,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 191,
+      "line": 192,
       "expression": "ticket.nonce",
       "fragments": [],
       "unresolved": true
@@ -369826,7 +369954,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 214,
+      "line": 215,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -369834,7 +369962,7 @@
     {
       "kind": "concatenation",
       "file": "server/reader-chat.mjs",
-      "line": 244,
+      "line": 245,
       "expression": "'chat-'+input.id",
       "fragments": [
         "chat-"
@@ -369844,7 +369972,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 266,
+      "line": 267,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -369852,7 +369980,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 270,
+      "line": 271,
       "expression": "prior",
       "fragments": [],
       "unresolved": true
@@ -369860,7 +369988,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 405,
+      "line": 417,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -373250,22 +373378,22 @@
   },
   "counts": {
     "catalogueFiles": 4,
-    "catalogueKeys": 2652,
-    "localeValues": 10608,
-    "itemsComplete": 2652,
+    "catalogueKeys": 2654,
+    "localeValues": 10616,
+    "itemsComplete": 2654,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
     "reviewedItems": 11,
-    "unreviewedItems": 2641,
-    "candidates": 8133,
-    "candidatesUnreviewed": 8132,
+    "unreviewedItems": 2643,
+    "candidates": 8134,
+    "candidatesUnreviewed": 8133,
     "candidatesProtected": 157,
     "itemsProtected": 11,
     "dynamicConsumers": 4919,
-    "consumerReferences": 2303,
-    "keysWithoutStaticConsumers": 1436,
+    "consumerReferences": 2304,
+    "keysWithoutStaticConsumers": 1437,
     "reviewedLocaleValues": 99,
-    "unreviewedLocaleValues": 10509,
+    "unreviewedLocaleValues": 10517,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
