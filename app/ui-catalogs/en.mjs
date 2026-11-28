@@ -2637,4 +2637,9 @@ export default Object.freeze({
   "chat.scope.selection": "Only the selected text",
   "chat.scope.recap": "This chapter through the selection",
   "chat.quote.selectionRequired": "Select text again to send this question.",
+  "reader.location.display": "Reading toolbar",
+  "reader.location.showTime": "Estimated time left",
+  "reader.location.showProgress": "Reading progress",
+  "reader.location.minutesLeft": "About {minutes} min left",
+  "reader.location.underMinute": "Under 1 min left",
 });

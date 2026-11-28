@@ -10,6 +10,69 @@ test('chapter progress measures only this rendered chapter and reaches its visib
  // Appending the next chapter does not change the measured chapter rectangle.
  assert.equal(progress({top:-560,bottom:1440,viewport:800,inset:80,documentHeight:90000}),.5);
 });
+test('reading estimates use language-appropriate units and ignore punctuation',async()=>{
+ const {passageReadingMinutes}=await import('../app/reader-location.mjs');
+ assert.equal(passageReadingMinutes("don't ".repeat(238),'en-US'),1);
+ assert.equal(passageReadingMinutes('讀'.repeat(390),'zh-Hant'),1);
+ assert.equal(passageReadingMinutes('読'.repeat(200),'ja'),null);
+ assert.equal(passageReadingMinutes('* * *','und'),0);
+ assert.equal(passageReadingMinutes('漢'.repeat(390)+' '+('word '.repeat(238)),'zh-Hans'),2);
+});
+test('remaining time follows the existing passage anchor and uses a single presented layer',async()=>{
+ const {fixture}=await import('./annotation-dom-fixture.mjs'),{createChapterEstimate}=await import('../app/reader-location.mjs');
+ const english='word '.repeat(238),chinese='讀'.repeat(780);
+ const {document}=fixture('<body><section id="chapter"><div class="passage source-chapter-heading" data-id="heading"><p data-reading-layer="original" lang="en">Chapter One</p></div><div class="passage" data-id="a"><p data-reading-layer="original" lang="en">'+english+'</p><p data-reading-layer="translation" lang="zh-Hant">'+chinese+'</p></div><div class="passage" data-id="b"><p data-reading-layer="translation" lang="zh-Hant">'+chinese+'</p></div></section></body>');
+ const root=document.getElementById('chapter'),index=createChapterEstimate(root);
+ assert.equal(index.remaining({passageId:'heading'}),3);
+ assert.equal(index.remaining({passageId:'a',withinParagraph:.5}),2.5);
+ assert.equal(index.remaining({passageId:'b',withinParagraph:.75}),.5);
+ assert.equal(index.remaining({passageId:'b',withinParagraph:1}),0);
+ assert.equal(index.remaining({passageId:'outside'}),null);
+ const primary=root.querySelector('[data-id="a"]').querySelector('p');
+ primary.getBoundingClientRect=()=>({top:-150,height:100});
+ assert.equal(index.remaining({passageId:'a',withinParagraph:.2},24),2,'the lower translation does not leave earlier original prose unread');
+ const para=root.querySelector('[data-id="b"]').querySelector('p');para.setAttribute('lang','und');
+ assert.equal(createChapterEstimate(root).remaining({passageId:'a'}),null,'unsupported future text does not generate a fabricated estimate');
+});
+test('scroll estimates look at the current text without measuring all earlier passages',async()=>{
+ const {createChapterEstimate}=await location();
+ let measurements=0;
+ const passages=Array.from({length:512},(_,index)=>{
+  const rect=()=>{measurements++;return {top:index*30,bottom:(index+1)*30,height:30};};
+  const prose={textContent:'word '.repeat(238),getAttribute:()=> 'en',getBoundingClientRect:rect};
+  return {querySelector:()=>prose,dataset:{id:'p'+index},classList:{contains:()=>false},getBoundingClientRect:rect};
+ });
+ const indexed=createChapterEstimate({querySelectorAll:()=>passages});
+ assert.equal(indexed.remainingAtScroll(500*30+15),11.5);
+ assert.ok(measurements<=11,'a distant passage must not measure the intervening text');
+});
+test('the location pill displays estimated minutes and the device choice preserves the existing progress',async()=>{
+ const {fixture}=await import('./annotation-dom-fixture.mjs'),{requestUiRoute}=await import('../app/ui-locale.mjs'),{mountReaderLocation}=await location();
+ await requestUiRoute('en');
+ const {document,win}=fixture('<body class="is-focused"><header id="reading-header"></header><span id="running-progress"></span><div id="reading-pages"><article id="chapter-text"><section data-chapter-id="a"><div class="passage" data-id="p"><p data-reading-layer="original" lang="en">'+('word '.repeat(714))+'</p></div></section></article></div><button id="reading-tools-trigger"></button><output id="page-position">Page 2 / 4</output><div id="reading-location-setting" hidden><select id="reading-location-display"><option value="time">Time</option><option value="progress">Progress</option></select></div></body>');
+ win.ResizeObserver=class{observe(){}disconnect(){}};
+ const saved=new Map();win.localStorage={getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
+ const book={chapters:[{id:'a',kind:'body',title:{en:'One'}}],sections:[{chapterId:'a',paragraphs:[{id:'p'}]}]},reader={getBook:()=>book,getChapterId:()=> 'a',getAnchor:()=>({chapterId:'a',passageId:'p',withinParagraph:part})};
+ let part=0;
+ const attach=()=>mountReaderLocation({document,tools:{toolbar:{reveal(){}}},getReader:()=>reader});
+ let locationHandle=attach();win.flushFrames();
+ const badge=()=>document.getElementById('reading-location').textContent,display=document.getElementById('reading-location-display');
+ assert.match(badge(),/About 3 min left/);
+ assert.equal(document.getElementById('reading-location-setting').hidden,false);
+ part=.8;document.body.dataset.paginated='true';document.dispatchEvent(new Event('reader:page'));win.flushFrames();
+ assert.match(badge(),/Under 1 min left/);assert.equal(document.getElementById('running-progress').textContent,'2 / 4');
+ display.value='progress';display.dispatchEvent(new Event('change'));win.flushFrames();
+ assert.doesNotMatch(badge(),/min left/);assert.match(badge(),/Page 2 \/ 4/);
+ locationHandle.unmount();locationHandle=attach();win.flushFrames();assert.equal(display.value,'progress');assert.doesNotMatch(badge(),/min left/);
+ display.value='time';display.dispatchEvent(new Event('change'));win.flushFrames();
+ document.body.dataset.paginated='false';part=0;
+ const replacement=document.createElement('p');replacement.setAttribute('data-reading-layer','translation');replacement.setAttribute('lang','zh-Hans');replacement.textContent='讀'.repeat(780);
+ document.querySelector('.passage').replaceChildren(replacement);document.dispatchEvent(new Event('reader:passage-layer'));win.flushFrames();
+ assert.match(badge(),/About 2 min left/,'switching a single passage refreshes the stored count');
+ book.sections[0].paragraphs[0].unloaded=true;document.dispatchEvent(new Event('reader:layout'));win.flushFrames();
+ assert.doesNotMatch(badge(),/min left|Page 2/);
+ locationHandle.unmount();assert.equal(document.getElementById('reading-location-setting').hidden,true);
+});
 test('unlaid out, empty, nonfinite or occluded geometry is unknown, never a fake zero',async()=>{
  const {chapterScrollProgress:progress}=await location();assert.equal(typeof progress,'function');
  for(const patch of [{bottom:80},{bottom:NaN},{top:Infinity},{viewport:0},{inset:800}])assert.equal(progress({top:80,bottom:2080,viewport:800,inset:80,...patch}),null);

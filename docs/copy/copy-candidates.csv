@@ -4211,10 +4211,10 @@ candidate:app/index.html:126:94,html-attribute,app/index.html,126,title,unknown,
 candidate:app/index.html:127:82,html-attribute,app/index.html,127,aria-label,unknown,reviewable,,System
 candidate:app/index.html:127:97,html-attribute,app/index.html,127,title,unknown,reviewable,,System
 candidate:app/index.html:155:166,html-attribute,app/index.html,155,aria-label,unknown,reviewable,,Parallel style preview
-candidate:app/index.html:169:353,html-attribute,app/index.html,169,aria-label,unknown,reviewable,,Interface language
-candidate:app/index.html:205:53,html-attribute,app/index.html,205,aria-label,unknown,reviewable,,Share image settings
-candidate:app/index.html:225:86,html-attribute,app/index.html,225,aria-label,unknown,reviewable,,Reading chat
-candidate:app/index.html:229:99,html-attribute,app/index.html,229,aria-label,unknown,reviewable,,Choose listening backup
+candidate:app/index.html:177:353,html-attribute,app/index.html,177,aria-label,unknown,reviewable,,Interface language
+candidate:app/index.html:213:53,html-attribute,app/index.html,213,aria-label,unknown,reviewable,,Share image settings
+candidate:app/index.html:233:86,html-attribute,app/index.html,233,aria-label,unknown,reviewable,,Reading chat
+candidate:app/index.html:237:99,html-attribute,app/index.html,237,aria-label,unknown,reviewable,,Choose listening backup
 candidate:app/index.html:3:240,html-text,app/index.html,3,,unknown,reviewable,,Leafhour · Read
 candidate:app/index.html:10:70,html-text,app/index.html,10,,unknown,reviewable,,Skip to text
 candidate:app/index.html:12:720,html-text,app/index.html,12,,unknown,reviewable,,Reading room
@@ -4420,110 +4420,113 @@ candidate:app/index.html:163:285,html-text,app/index.html,163,,unknown,reviewabl
 candidate:app/index.html:163:352,html-text,app/index.html,163,,unknown,reviewable,,Turn pages
 candidate:app/index.html:163:460,html-text,app/index.html,163,,unknown,reviewable,,Page navigation
 candidate:app/index.html:163:563,html-text,app/index.html,163,,unknown,reviewable,,Page mode shows two pages in wide windows and one in narrow windows. Use ← → or the buttons below.
-candidate:app/index.html:164:145,html-text,app/index.html,164,,unknown,reviewable,,Starting view
-candidate:app/index.html:165:96,html-text,app/index.html,165,,unknown,reviewable,,Reading purpose
-candidate:app/index.html:165:247,html-text,app/index.html,165,,unknown,reviewable,,Not set · Start with original
-candidate:app/index.html:165:340,html-text,app/index.html,165,,unknown,reviewable,,Deep understanding
-candidate:app/index.html:165:429,html-text,app/index.html,165,,unknown,reviewable,,Language learning
-candidate:app/index.html:166:91,html-text,app/index.html,166,,unknown,reviewable,,Deep-reading language
-candidate:app/index.html:166:228,html-text,app/index.html,166,,unknown,reviewable,,Original
-candidate:app/index.html:166:293,html-text,app/index.html,166,,unknown,reviewable,,Chinese
-candidate:app/index.html:167:96,html-text,app/index.html,167,,unknown,reviewable,,Language learning starts with the original; deep reading starts in your preferred language. You can change the view and translation separately. Only existing content is shown; nothing is translated automatically.
-candidate:app/index.html:169:141,html-text,app/index.html,169,,unknown,reviewable,,Interface language
-candidate:app/index.html:169:285,html-text,app/index.html,169,,unknown,reviewable,,Interface language
-candidate:app/index.html:169:480,html-text,app/index.html,169,,unknown,reviewable,,System
-candidate:app/index.html:169:546,html-text,app/index.html,169,,unknown,reviewable,,English
-candidate:app/index.html:169:623,html-text,app/index.html,169,,unknown,reviewable,,简体中文
-candidate:app/index.html:169:697,html-text,app/index.html,169,,unknown,reviewable,,繁體中文
-candidate:app/index.html:169:761,html-text,app/index.html,169,,unknown,reviewable,,日本語
-candidate:app/index.html:169:825,html-text,app/index.html,169,,unknown,reviewable,,Current interface language: English
-candidate:app/index.html:169:1006,html-text,app/index.html,169,,unknown,reviewable,,Retry
-candidate:app/index.html:169:1111,html-text,app/index.html,169,,unknown,reviewable,,Reload page
-candidate:app/index.html:170:120,html-text,app/index.html,170,,unknown,reviewable,,Source and translations
-candidate:app/index.html:170:218,html-text,app/index.html,170,,unknown,reviewable,,Literal and interpretive translations are saved separately. AI output is marked as draft. Untranslated passages keep the original for checking. Chinese chapter navigation titles are editorial additions.
-candidate:app/index.html:170:496,html-text,app/index.html,170,,unknown,reviewable,,Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.
-candidate:app/index.html:170:703,html-text,app/index.html,170,,unknown,reviewable,,Privacy details
-candidate:app/index.html:171:100,html-text,app/index.html,171,,unknown,reviewable,,Sound
-candidate:app/index.html:173:125,html-text,app/index.html,173,,unknown,reviewable,,Reading atmosphere
-candidate:app/index.html:173:239,html-text,app/index.html,173,,unknown,reviewable,,Play
-candidate:app/index.html:174:122,html-text,app/index.html,174,,unknown,reviewable,,No atmosphere selected
-candidate:app/index.html:175:127,html-text,app/index.html,175,,unknown,reviewable,,Choose a scene
-candidate:app/index.html:175:216,html-text,app/index.html,175,,unknown,reviewable,,"Forest, rain, hearth, sea"
-candidate:app/index.html:177:110,html-text,app/index.html,177,,unknown,reviewable,,Music
-candidate:app/index.html:177:280,html-text,app/index.html,177,,unknown,reviewable,,28%
-candidate:app/index.html:178:112,html-text,app/index.html,178,,unknown,reviewable,,Nature sounds
-candidate:app/index.html:178:293,html-text,app/index.html,178,,unknown,reviewable,,32%
-candidate:app/index.html:179:92,html-text,app/index.html,179,,unknown,reviewable,,Scene details
-candidate:app/index.html:179:215,html-text,app/index.html,179,,unknown,reviewable,,Scene motion
-candidate:app/index.html:179:413,html-text,app/index.html,179,,unknown,reviewable,,Respects the system’s reduced-motion preference.
-candidate:app/index.html:181:73,html-text,app/index.html,181,,unknown,reviewable,,Playback continues in other tabs or apps. Pause with the button above.
-candidate:app/index.html:183:153,html-text,app/index.html,183,,unknown,reviewable,,Listen to the text
-candidate:app/index.html:183:299,html-text,app/index.html,183,,unknown,reviewable,,Voice and speed
-candidate:app/index.html:183:393,html-text,app/index.html,183,,unknown,reviewable,,"Choose voice, speed and following"
-candidate:app/index.html:183:497,html-text,app/index.html,183,,unknown,reviewable,,Background sounds soften during narration.
-candidate:app/index.html:184:117,html-text,app/index.html,184,,unknown,reviewable,,Habits
-candidate:app/index.html:185:130,html-text,app/index.html,185,,unknown,reviewable,,Immersive reading
-candidate:app/index.html:185:290,html-text,app/index.html,185,,unknown,reviewable,,Hide the header; tools are always available. Enabled by default when opening a book.
-candidate:app/index.html:186:132,html-text,app/index.html,186,,unknown,reviewable,,Continuous reading
-candidate:app/index.html:186:367,html-text,app/index.html,186,,unknown,reviewable,,The next chapter follows naturally. You decide when it is read.
-candidate:app/index.html:187:138,html-text,app/index.html,187,,unknown,reviewable,,A question for each chapter
-candidate:app/index.html:187:308,html-text,app/index.html,187,,unknown,reviewable,,Offers prompts during ordinary reading; stays quiet in immersive mode.
-candidate:app/index.html:188:117,html-text,app/index.html,188,,unknown,reviewable,,New-book defaults
-candidate:app/index.html:188:202,html-text,app/index.html,188,,unknown,reviewable,,Use this book’s view and typography for new books. This book’s position and records stay unchanged; each book keeps its own choices.
-candidate:app/index.html:188:442,html-text,app/index.html,188,,unknown,reviewable,,Use for new books
-candidate:app/index.html:189:115,html-text,app/index.html,189,,unknown,reviewable,,Data
-candidate:app/index.html:190:80,html-text,app/index.html,190,,unknown,reviewable,,My records
-candidate:app/index.html:190:208,html-text,app/index.html,190,,unknown,reviewable,,"View highlights, thoughts and questions"
-candidate:app/index.html:190:298,html-text,app/index.html,190,,unknown,reviewable,,Filed by source
-candidate:app/index.html:191:84,html-text,app/index.html,191,,unknown,reviewable,,Reading backup
-candidate:app/index.html:191:253,html-text,app/index.html,191,,unknown,reviewable,,Export records and appearance
-candidate:app/index.html:191:375,html-text,app/index.html,191,,unknown,reviewable,,Import reading records
-candidate:app/index.html:191:529,html-text,app/index.html,191,,unknown,reviewable,,Backups keep reading position and appearance. Export listening records separately.
-candidate:app/index.html:192:86,html-text,app/index.html,192,,unknown,reviewable,,Listening backup
-candidate:app/index.html:192:238,html-text,app/index.html,192,,unknown,reviewable,,View saved listening
-candidate:app/index.html:192:360,html-text,app/index.html,192,,unknown,reviewable,,Export listening records
-candidate:app/index.html:192:487,html-text,app/index.html,192,,unknown,reviewable,,Restore listening records
-candidate:app/index.html:192:594,html-text,app/index.html,192,,unknown,reviewable,,"Includes scripts, audio and playback position. Atmosphere preferences stay in this browser."
-candidate:app/index.html:193:94,html-text,app/index.html,193,,unknown,reviewable,,Reading experience backup
-candidate:app/index.html:193:263,html-text,app/index.html,193,,unknown,reviewable,,"Keeps your choices, retellings and comparisons."
-candidate:app/index.html:198:112,html-text,app/index.html,198,,unknown,reviewable,,Book contents
-candidate:app/index.html:198:212,html-text,app/index.html,198,,unknown,reviewable,,Return to the page
-candidate:app/index.html:202:115,html-text,app/index.html,202,,unknown,reviewable,,Keep these words
-candidate:app/index.html:202:180,html-text,app/index.html,202,,unknown,reviewable,,Leafhour · Excerpt
-candidate:app/index.html:202:291,html-text,app/index.html,202,,unknown,reviewable,,Back to reading
-candidate:app/index.html:207:72,html-text,app/index.html,207,,unknown,reviewable,,Original
-candidate:app/index.html:207:108,html-text,app/index.html,207,,unknown,reviewable,,Translation
-candidate:app/index.html:207:214,html-text,app/index.html,207,,unknown,reviewable,,Stack
-candidate:app/index.html:207:329,html-text,app/index.html,207,,unknown,reviewable,,Interpretive
-candidate:app/index.html:207:374,html-text,app/index.html,207,,unknown,reviewable,,Literal
-candidate:app/index.html:208:68,html-text,app/index.html,208,,unknown,reviewable,,Only the words you selected. No private notes or reading history.
-candidate:app/index.html:209:92,html-text,app/index.html,209,,unknown,reviewable,,Paper
-candidate:app/index.html:209:180,html-text,app/index.html,209,,unknown,reviewable,,Paper
-candidate:app/index.html:209:242,html-text,app/index.html,209,,unknown,reviewable,,Warm
-candidate:app/index.html:209:309,html-text,app/index.html,209,,unknown,reviewable,,Ink
-candidate:app/index.html:210:92,html-text,app/index.html,210,,unknown,reviewable,,Aspect ratio
-candidate:app/index.html:210:162,html-text,app/index.html,210,,unknown,reviewable,,4 : 5
-candidate:app/index.html:210:199,html-text,app/index.html,210,,unknown,reviewable,,1 : 1
-candidate:app/index.html:210:235,html-text,app/index.html,210,,unknown,reviewable,,9 : 16
-candidate:app/index.html:212:73,html-text,app/index.html,212,,unknown,reviewable,,Typography and citation
-candidate:app/index.html:213:71,html-text,app/index.html,213,,unknown,reviewable,,Hide
-candidate:app/index.html:213:139,html-text,app/index.html,213,,unknown,reviewable,,Hide
-candidate:app/index.html:214:118,html-text,app/index.html,214,,unknown,reviewable,,Font size
-candidate:app/index.html:214:165,html-text,app/index.html,214,,unknown,reviewable,,48
-candidate:app/index.html:215:117,html-text,app/index.html,215,,unknown,reviewable,,Book source
-candidate:app/index.html:217:94,html-text,app/index.html,217,,unknown,reviewable,,Public-domain original · no account needed
-candidate:app/index.html:217:224,html-text,app/index.html,217,,unknown,reviewable,,Read from here ↗
-candidate:app/index.html:217:298,html-text,app/index.html,217,,unknown,reviewable,,Copy reading link
-candidate:app/index.html:218:121,html-text,app/index.html,218,,unknown,reviewable,,Save image
-candidate:app/index.html:218:197,html-text,app/index.html,218,,unknown,reviewable,,Copy image
-candidate:app/index.html:218:284,html-text,app/index.html,218,,unknown,reviewable,,System share
-candidate:app/index.html:224:124,html-text,app/index.html,224,,unknown,reviewable,,Your saved reading position is ready. Return there or keep reading here.
-candidate:app/index.html:224:276,html-text,app/index.html,224,,unknown,reviewable,,Return to saved position
-candidate:app/index.html:224:377,html-text,app/index.html,224,,unknown,reviewable,,Keep reading here
-candidate:app/index.html:227:92,html-text,app/index.html,227,,unknown,reviewable,,"On touch screens, press and hold to select text; tapping keeps reading quiet. With a mouse, click a passage or focus it and press Enter for original text, annotations and records. In page mode use ← → or the buttons below. Esc closes overlays. F toggles full-screen reading."
-candidate:app/index.html:230:187,html-text,app/index.html,230,,unknown,reviewable,,Retry
-candidate:app/index.html:230:258,html-text,app/index.html,230,,unknown,reviewable,,Reload page
-candidate:app/index.html:230:328,html-text,app/index.html,230,,unknown,reviewable,,Cancel
+candidate:app/index.html:165:85,html-text,app/index.html,165,,unknown,reviewable,,Reading toolbar
+candidate:app/index.html:167:71,html-text,app/index.html,167,,unknown,reviewable,,Estimated time left
+candidate:app/index.html:168:79,html-text,app/index.html,168,,unknown,reviewable,,Reading progress
+candidate:app/index.html:172:145,html-text,app/index.html,172,,unknown,reviewable,,Starting view
+candidate:app/index.html:173:96,html-text,app/index.html,173,,unknown,reviewable,,Reading purpose
+candidate:app/index.html:173:247,html-text,app/index.html,173,,unknown,reviewable,,Not set · Start with original
+candidate:app/index.html:173:340,html-text,app/index.html,173,,unknown,reviewable,,Deep understanding
+candidate:app/index.html:173:429,html-text,app/index.html,173,,unknown,reviewable,,Language learning
+candidate:app/index.html:174:91,html-text,app/index.html,174,,unknown,reviewable,,Deep-reading language
+candidate:app/index.html:174:228,html-text,app/index.html,174,,unknown,reviewable,,Original
+candidate:app/index.html:174:293,html-text,app/index.html,174,,unknown,reviewable,,Chinese
+candidate:app/index.html:175:96,html-text,app/index.html,175,,unknown,reviewable,,Language learning starts with the original; deep reading starts in your preferred language. You can change the view and translation separately. Only existing content is shown; nothing is translated automatically.
+candidate:app/index.html:177:141,html-text,app/index.html,177,,unknown,reviewable,,Interface language
+candidate:app/index.html:177:285,html-text,app/index.html,177,,unknown,reviewable,,Interface language
+candidate:app/index.html:177:480,html-text,app/index.html,177,,unknown,reviewable,,System
+candidate:app/index.html:177:546,html-text,app/index.html,177,,unknown,reviewable,,English
+candidate:app/index.html:177:623,html-text,app/index.html,177,,unknown,reviewable,,简体中文
+candidate:app/index.html:177:697,html-text,app/index.html,177,,unknown,reviewable,,繁體中文
+candidate:app/index.html:177:761,html-text,app/index.html,177,,unknown,reviewable,,日本語
+candidate:app/index.html:177:825,html-text,app/index.html,177,,unknown,reviewable,,Current interface language: English
+candidate:app/index.html:177:1006,html-text,app/index.html,177,,unknown,reviewable,,Retry
+candidate:app/index.html:177:1111,html-text,app/index.html,177,,unknown,reviewable,,Reload page
+candidate:app/index.html:178:120,html-text,app/index.html,178,,unknown,reviewable,,Source and translations
+candidate:app/index.html:178:218,html-text,app/index.html,178,,unknown,reviewable,,Literal and interpretive translations are saved separately. AI output is marked as draft. Untranslated passages keep the original for checking. Chinese chapter navigation titles are editorial additions.
+candidate:app/index.html:178:496,html-text,app/index.html,178,,unknown,reviewable,,Translating sends this paragraph and up to one paragraph before and after it to an AI. Your notes are not included.
+candidate:app/index.html:178:703,html-text,app/index.html,178,,unknown,reviewable,,Privacy details
+candidate:app/index.html:179:100,html-text,app/index.html,179,,unknown,reviewable,,Sound
+candidate:app/index.html:181:125,html-text,app/index.html,181,,unknown,reviewable,,Reading atmosphere
+candidate:app/index.html:181:239,html-text,app/index.html,181,,unknown,reviewable,,Play
+candidate:app/index.html:182:122,html-text,app/index.html,182,,unknown,reviewable,,No atmosphere selected
+candidate:app/index.html:183:127,html-text,app/index.html,183,,unknown,reviewable,,Choose a scene
+candidate:app/index.html:183:216,html-text,app/index.html,183,,unknown,reviewable,,"Forest, rain, hearth, sea"
+candidate:app/index.html:185:110,html-text,app/index.html,185,,unknown,reviewable,,Music
+candidate:app/index.html:185:280,html-text,app/index.html,185,,unknown,reviewable,,28%
+candidate:app/index.html:186:112,html-text,app/index.html,186,,unknown,reviewable,,Nature sounds
+candidate:app/index.html:186:293,html-text,app/index.html,186,,unknown,reviewable,,32%
+candidate:app/index.html:187:92,html-text,app/index.html,187,,unknown,reviewable,,Scene details
+candidate:app/index.html:187:215,html-text,app/index.html,187,,unknown,reviewable,,Scene motion
+candidate:app/index.html:187:413,html-text,app/index.html,187,,unknown,reviewable,,Respects the system’s reduced-motion preference.
+candidate:app/index.html:189:73,html-text,app/index.html,189,,unknown,reviewable,,Playback continues in other tabs or apps. Pause with the button above.
+candidate:app/index.html:191:153,html-text,app/index.html,191,,unknown,reviewable,,Listen to the text
+candidate:app/index.html:191:299,html-text,app/index.html,191,,unknown,reviewable,,Voice and speed
+candidate:app/index.html:191:393,html-text,app/index.html,191,,unknown,reviewable,,"Choose voice, speed and following"
+candidate:app/index.html:191:497,html-text,app/index.html,191,,unknown,reviewable,,Background sounds soften during narration.
+candidate:app/index.html:192:117,html-text,app/index.html,192,,unknown,reviewable,,Habits
+candidate:app/index.html:193:130,html-text,app/index.html,193,,unknown,reviewable,,Immersive reading
+candidate:app/index.html:193:290,html-text,app/index.html,193,,unknown,reviewable,,Hide the header; tools are always available. Enabled by default when opening a book.
+candidate:app/index.html:194:132,html-text,app/index.html,194,,unknown,reviewable,,Continuous reading
+candidate:app/index.html:194:367,html-text,app/index.html,194,,unknown,reviewable,,The next chapter follows naturally. You decide when it is read.
+candidate:app/index.html:195:138,html-text,app/index.html,195,,unknown,reviewable,,A question for each chapter
+candidate:app/index.html:195:308,html-text,app/index.html,195,,unknown,reviewable,,Offers prompts during ordinary reading; stays quiet in immersive mode.
+candidate:app/index.html:196:117,html-text,app/index.html,196,,unknown,reviewable,,New-book defaults
+candidate:app/index.html:196:202,html-text,app/index.html,196,,unknown,reviewable,,Use this book’s view and typography for new books. This book’s position and records stay unchanged; each book keeps its own choices.
+candidate:app/index.html:196:442,html-text,app/index.html,196,,unknown,reviewable,,Use for new books
+candidate:app/index.html:197:115,html-text,app/index.html,197,,unknown,reviewable,,Data
+candidate:app/index.html:198:80,html-text,app/index.html,198,,unknown,reviewable,,My records
+candidate:app/index.html:198:208,html-text,app/index.html,198,,unknown,reviewable,,"View highlights, thoughts and questions"
+candidate:app/index.html:198:298,html-text,app/index.html,198,,unknown,reviewable,,Filed by source
+candidate:app/index.html:199:84,html-text,app/index.html,199,,unknown,reviewable,,Reading backup
+candidate:app/index.html:199:253,html-text,app/index.html,199,,unknown,reviewable,,Export records and appearance
+candidate:app/index.html:199:375,html-text,app/index.html,199,,unknown,reviewable,,Import reading records
+candidate:app/index.html:199:529,html-text,app/index.html,199,,unknown,reviewable,,Backups keep reading position and appearance. Export listening records separately.
+candidate:app/index.html:200:86,html-text,app/index.html,200,,unknown,reviewable,,Listening backup
+candidate:app/index.html:200:238,html-text,app/index.html,200,,unknown,reviewable,,View saved listening
+candidate:app/index.html:200:360,html-text,app/index.html,200,,unknown,reviewable,,Export listening records
+candidate:app/index.html:200:487,html-text,app/index.html,200,,unknown,reviewable,,Restore listening records
+candidate:app/index.html:200:594,html-text,app/index.html,200,,unknown,reviewable,,"Includes scripts, audio and playback position. Atmosphere preferences stay in this browser."
+candidate:app/index.html:201:94,html-text,app/index.html,201,,unknown,reviewable,,Reading experience backup
+candidate:app/index.html:201:263,html-text,app/index.html,201,,unknown,reviewable,,"Keeps your choices, retellings and comparisons."
+candidate:app/index.html:206:112,html-text,app/index.html,206,,unknown,reviewable,,Book contents
+candidate:app/index.html:206:212,html-text,app/index.html,206,,unknown,reviewable,,Return to the page
+candidate:app/index.html:210:115,html-text,app/index.html,210,,unknown,reviewable,,Keep these words
+candidate:app/index.html:210:180,html-text,app/index.html,210,,unknown,reviewable,,Leafhour · Excerpt
+candidate:app/index.html:210:291,html-text,app/index.html,210,,unknown,reviewable,,Back to reading
+candidate:app/index.html:215:72,html-text,app/index.html,215,,unknown,reviewable,,Original
+candidate:app/index.html:215:108,html-text,app/index.html,215,,unknown,reviewable,,Translation
+candidate:app/index.html:215:214,html-text,app/index.html,215,,unknown,reviewable,,Stack
+candidate:app/index.html:215:329,html-text,app/index.html,215,,unknown,reviewable,,Interpretive
+candidate:app/index.html:215:374,html-text,app/index.html,215,,unknown,reviewable,,Literal
+candidate:app/index.html:216:68,html-text,app/index.html,216,,unknown,reviewable,,Only the words you selected. No private notes or reading history.
+candidate:app/index.html:217:92,html-text,app/index.html,217,,unknown,reviewable,,Paper
+candidate:app/index.html:217:180,html-text,app/index.html,217,,unknown,reviewable,,Paper
+candidate:app/index.html:217:242,html-text,app/index.html,217,,unknown,reviewable,,Warm
+candidate:app/index.html:217:309,html-text,app/index.html,217,,unknown,reviewable,,Ink
+candidate:app/index.html:218:92,html-text,app/index.html,218,,unknown,reviewable,,Aspect ratio
+candidate:app/index.html:218:162,html-text,app/index.html,218,,unknown,reviewable,,4 : 5
+candidate:app/index.html:218:199,html-text,app/index.html,218,,unknown,reviewable,,1 : 1
+candidate:app/index.html:218:235,html-text,app/index.html,218,,unknown,reviewable,,9 : 16
+candidate:app/index.html:220:73,html-text,app/index.html,220,,unknown,reviewable,,Typography and citation
+candidate:app/index.html:221:71,html-text,app/index.html,221,,unknown,reviewable,,Hide
+candidate:app/index.html:221:139,html-text,app/index.html,221,,unknown,reviewable,,Hide
+candidate:app/index.html:222:118,html-text,app/index.html,222,,unknown,reviewable,,Font size
+candidate:app/index.html:222:165,html-text,app/index.html,222,,unknown,reviewable,,48
+candidate:app/index.html:223:117,html-text,app/index.html,223,,unknown,reviewable,,Book source
+candidate:app/index.html:225:94,html-text,app/index.html,225,,unknown,reviewable,,Public-domain original · no account needed
+candidate:app/index.html:225:224,html-text,app/index.html,225,,unknown,reviewable,,Read from here ↗
+candidate:app/index.html:225:298,html-text,app/index.html,225,,unknown,reviewable,,Copy reading link
+candidate:app/index.html:226:121,html-text,app/index.html,226,,unknown,reviewable,,Save image
+candidate:app/index.html:226:197,html-text,app/index.html,226,,unknown,reviewable,,Copy image
+candidate:app/index.html:226:284,html-text,app/index.html,226,,unknown,reviewable,,System share
+candidate:app/index.html:232:124,html-text,app/index.html,232,,unknown,reviewable,,Your saved reading position is ready. Return there or keep reading here.
+candidate:app/index.html:232:276,html-text,app/index.html,232,,unknown,reviewable,,Return to saved position
+candidate:app/index.html:232:377,html-text,app/index.html,232,,unknown,reviewable,,Keep reading here
+candidate:app/index.html:235:92,html-text,app/index.html,235,,unknown,reviewable,,"On touch screens, press and hold to select text; tapping keeps reading quiet. With a mouse, click a passage or focus it and press Enter for original text, annotations and records. In page mode use ← → or the buttons below. Esc closes overlays. F toggles full-screen reading."
+candidate:app/index.html:238:187,html-text,app/index.html,238,,unknown,reviewable,,Retry
+candidate:app/index.html:238:258,html-text,app/index.html,238,,unknown,reviewable,,Reload page
+candidate:app/index.html:238:328,html-text,app/index.html,238,,unknown,reviewable,,Cancel
 candidate:app/ja/mcp.html:32:53,html-attribute,app/ja/mcp.html,32,aria-label,unknown,reviewable,,権限の表、横にスクロール
 candidate:app/ja/mcp.html:42:53,html-attribute,app/ja/mcp.html,42,aria-label,unknown,reviewable,,コマンド例、横にスクロール
 candidate:app/ja/mcp.html:59:215,html-attribute,app/ja/mcp.html,59,aria-label,unknown,reviewable,,表示言語
@@ -5695,7 +5698,7 @@ candidate:app/reader-close-reading.mjs:79:43,js-attribute,app/reader-close-readi
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
 candidate:app/reader-conversation.mjs:49:60,js-cjk-literal,app/reader-conversation.mjs,49,,unknown,reviewable,,对话暂时无法载入，请重试。
-candidate:app/reader-location.mjs:142:34,js-attribute,app/reader-location.mjs,142,aria-busy,unknown,reviewable,,true
+candidate:app/reader-location.mjs:231:34,js-attribute,app/reader-location.mjs,231,aria-busy,unknown,reviewable,,true
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "
 candidate:app/reader-navigation.mjs:17:191,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"第 "
 candidate:app/reader-navigation.mjs:17:211,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,," 章"

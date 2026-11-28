@@ -648,7 +648,7 @@ listen($('first-line-indent'),'change',e=>adjustAppearance({indent:e.target.chec
 listen($('reset-appearance'),'click',()=>{adjustAppearance({...appearanceDefaults,readingPurpose:state.readingPurpose,preferredLanguage:state.preferredLanguage});announceUi(READER_UI+'appearanceReset');});
 listen($('settings-chapters'),'click',()=>{$('settings-dialog').close();openContents($('settings-chapters'));});
 listen(matchMedia('(prefers-color-scheme:dark)'),'change',()=>applyAppearance());
-listen($('show-original'),'click',()=>{if(!selectedId)return;const a=closeReading?.progressAnchor||anchor(),p=paragraphMap.get(selectedId),v=passageView(p);closeReading?.clearLocation();overrides[selectedId]={...overrides[selectedId],mode:v.mode==='en'?'zh':'en'};fillPassage($('chapter-text').querySelector('[data-id="'+selectedId+'"]'),p);if(!$('note-panel').hidden)renderPanel();restoreAnchor(a);label($('show-original'),v.mode==='en'?'lo':READER_UI+'translation');positionTools();});
+listen($('show-original'),'click',()=>{if(!selectedId)return;const a=closeReading?.progressAnchor||anchor(),p=paragraphMap.get(selectedId),v=passageView(p);closeReading?.clearLocation();overrides[selectedId]={...overrides[selectedId],mode:v.mode==='en'?'zh':'en'};fillPassage($('chapter-text').querySelector('[data-id="'+selectedId+'"]'),p);if(!$('note-panel').hidden)renderPanel();restoreAnchor(a);label($('show-original'),v.mode==='en'?'lo':READER_UI+'translation');positionTools();dispatchReaderEvent('reader:passage-layer');});
 listen($('quote-to-ai'),'click',()=>readerConversation?.quoteSelection?.());
 function selectionComparisonReturn(){
   const saved=anchor(),part=selectedExcerpt?.parts[0],prose=part&&proseForPart(part);
@@ -679,7 +679,7 @@ listen($('selection-view-original'),'click',async()=>{
 listen($('selection-note'),'click',()=>openPanel('comment'));
 listen($('show-annotations'),'click',()=>openPanel('annotations'));listen($('show-comment'),'click',()=>openPanel('comment'));listen($('show-question'),'click',()=>openPanel('question'));
 listen($('more-actions'),'click',()=>{$('paragraph-more').hidden=!$('paragraph-more').hidden;$('more-actions').setAttribute('aria-expanded',String(!$('paragraph-more').hidden));positionTools();});
-for(const b of document.querySelectorAll('[data-passage-variant]'))listen(b,'click',()=>{if(!selectedId)return;overrides[selectedId]={mode:'zh',variant:b.dataset.passageVariant};const a=closeReading?.progressAnchor||anchor();closeReading?.clearLocation();fillPassage($('chapter-text').querySelector('[data-id="'+selectedId+'"]'),paragraphMap.get(selectedId));if(!$('note-panel').hidden)renderPanel();restoreAnchor(a);dismissTools();});
+for(const b of document.querySelectorAll('[data-passage-variant]'))listen(b,'click',()=>{if(!selectedId)return;overrides[selectedId]={mode:'zh',variant:b.dataset.passageVariant};const a=closeReading?.progressAnchor||anchor();closeReading?.clearLocation();fillPassage($('chapter-text').querySelector('[data-id="'+selectedId+'"]'),paragraphMap.get(selectedId));if(!$('note-panel').hidden)renderPanel();restoreAnchor(a);dismissTools();dispatchReaderEvent('reader:passage-layer');});
 for(const b of document.querySelectorAll('[data-panel-tab]')){
   const activate=()=>{panelTab=b.dataset.panelTab;allRecords=false;renderPanel();};
   listen(b,'click',activate);

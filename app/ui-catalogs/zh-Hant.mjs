@@ -2636,4 +2636,9 @@ export default Object.freeze({
   "chat.scope.selection": "僅使用選文",
   "chat.scope.recap": "本章開頭至選文末尾",
   "chat.quote.selectionRequired": "重新選一段文字，即可傳送這個問題。",
+  "reader.location.display": "閱讀工具列",
+  "reader.location.showTime": "預估剩餘時間",
+  "reader.location.showProgress": "閱讀進度",
+  "reader.location.minutesLeft": "約剩 {minutes} 分鐘",
+  "reader.location.underMinute": "剩不到 1 分鐘",
 });

@@ -410,7 +410,7 @@
       },
       {
         "file": "app/index.html",
-        "sha256": "851ba30069ef385a2f77d17beee40856a29e3c7b469cab0e5e2f0efb82031208"
+        "sha256": "a95c04e04573924d0a3baab10abae51eaf6ff5e00123ca9716c320bebfc2bc28"
       },
       {
         "file": "app/interaction-craft.mjs",
@@ -818,7 +818,7 @@
       },
       {
         "file": "app/reader-location.mjs",
-        "sha256": "985b11d3978d1823299e5cb22644dee239965ac80b3f1598e5659e4c2e9dffaa"
+        "sha256": "f2388c9c3b6aef579cfcaffd77f5bddbd4b23643f9d0cce83c4d98150b8c51cd"
       },
       {
         "file": "app/reader-login.mjs",
@@ -842,7 +842,7 @@
       },
       {
         "file": "app/reader-pagination.mjs",
-        "sha256": "88d96d6782968560ffded6183fcf96fa72ce2344844fb7998e0478c38273985e"
+        "sha256": "9da4ece5e0e2d53b24a578f97d8b05d3da9b4fbd61b5cf383cdfafb2bacc3a0b"
       },
       {
         "file": "app/reader-presence.mjs",
@@ -890,7 +890,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "0e6ea44ed967f32c3aef4b2c04ba646fc9c4e9c908ba022832e545d9059784b5"
+        "sha256": "e3c157279dd62371176e2c3aab69e0d659ed9104a67279b0983c467b86576f66"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1134,19 +1134,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "8a7b1ede4831b0dad85ff33a24850ab63b30b7ba5e6fc651435f8721ae7c9f3c"
+        "sha256": "e7c6918c2e12a58c89e9610d68eacfe5bc5dfd24dc02f171357f461306579fa5"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "5e4d1f01602d29241580847486c60a928832a16d8147061f8f17f7b805137676"
+        "sha256": "d5278fbbe81e898dc3d503b131b6c92a9ab37566136427badb07f5279dea4177"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "08c4f330578d21ebefd1f663ca24f473c5942f19d227ba842f67dd316e5162ae"
+        "sha256": "56376475cb347537faaf5b061a46a18d0bd15e2842177f85ae1ada03fa496ebe"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "2f64c93704d1e6744780a272db381dc0bbfd15fa77fe35506d9f4a57570d8145"
+        "sha256": "051e136418037f1ba85f933b736c9ec329b2da34fca7946ed8ba3400cd198ef6"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1781,7 +1781,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "aa8ea7e3eaebd01b2f1ef1fd7067fdeaaa73056d88caa474f4c9721a2dfb163e"
+    "inputDigest": "519848594e27d370df198fc87c12e7cfb74d35a2f8d122c0f74f45004f1f247f"
   },
   "locales": [
     "en",
@@ -1795,25 +1795,25 @@
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",
       "missing": false,
-      "entries": 2624
+      "entries": 2629
     },
     {
       "locale": "zh-Hans",
       "file": "app/ui-catalogs/zh-Hans.mjs",
       "missing": false,
-      "entries": 2624
+      "entries": 2629
     },
     {
       "locale": "zh-Hant",
       "file": "app/ui-catalogs/zh-Hant.mjs",
       "missing": false,
-      "entries": 2624
+      "entries": 2629
     },
     {
       "locale": "ja",
       "file": "app/ui-catalogs/ja.mjs",
       "missing": false,
-      "entries": 2624
+      "entries": 2629
     }
   ],
   "items": [
@@ -4722,7 +4722,7 @@
       "consumers": [
         {
           "file": "app/reader-location.mjs",
-          "line": 46,
+          "line": 133,
           "column": 382
         }
       ],
@@ -4881,7 +4881,7 @@
       "consumers": [
         {
           "file": "app/reader-location.mjs",
-          "line": 46,
+          "line": 133,
           "column": 416
         }
       ],
@@ -80560,7 +80560,7 @@
         },
         {
           "file": "app/reader-location.mjs",
-          "line": 148,
+          "line": 237,
           "column": 14
         }
       ],
@@ -95866,12 +95866,12 @@
       "consumers": [
         {
           "file": "app/reader-location.mjs",
-          "line": 60,
+          "line": 149,
           "column": 153
         },
         {
           "file": "app/reader-location.mjs",
-          "line": 89,
+          "line": 178,
           "column": 92
         }
       ],
@@ -96852,7 +96852,7 @@
       "consumers": [
         {
           "file": "app/reader-location.mjs",
-          "line": 60,
+          "line": 149,
           "column": 125
         }
       ],
@@ -99614,7 +99614,7 @@
       "consumers": [
         {
           "file": "app/reader-location.mjs",
-          "line": 144,
+          "line": 233,
           "column": 48
         }
       ],
@@ -154438,6 +154438,273 @@
         {
           "kind": "key-namespace",
           "evidence": "key-namespace:chat",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.location.display",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2640,
+          "column": 3,
+          "value": "Reading toolbar",
+          "sha256": "25af926d4ce87bf4718926f9a731b169783d3811209926c9d72ab3f52b0963ea"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2639,
+          "column": 3,
+          "value": "阅读工具栏",
+          "sha256": "426dc5aa11983d6109c326c1120f463b09363452111fa4b2964a7dc475c85504"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2639,
+          "column": 3,
+          "value": "閱讀工具列",
+          "sha256": "92ee80d3e471a2862eea0d2f232ae2dc54759d4c91300f0bdad16a4cbabcdd24"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2639,
+          "column": 3,
+          "value": "読書ツールバー",
+          "sha256": "ef6b326c2bce466bc1226f8fb53fed65e9dc6da251d3d7f41086a8750add9cf1"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.location.showTime",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2641,
+          "column": 3,
+          "value": "Estimated time left",
+          "sha256": "35f87a0e2955f2d732cb01b6a6d52e9a4a257dc422b8307ab5cc274ea6fc75ce"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2640,
+          "column": 3,
+          "value": "预计剩余时间",
+          "sha256": "e5d7be9e559e629a6615139ce0309c8c2e5ef9c15b20b20711c3f7f11eb5eb2e"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2640,
+          "column": 3,
+          "value": "預估剩餘時間",
+          "sha256": "56577f4b6da24991982f72da58acb81bb6eaf86310e2f7c8091176021707ab0a"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2640,
+          "column": 3,
+          "value": "残り時間の目安",
+          "sha256": "30b5de25fd56bcb7432454c25e713e5820348f78693d59b41b785cf7b47684b1"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.location.showProgress",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2642,
+          "column": 3,
+          "value": "Reading progress",
+          "sha256": "3cd8929748f2cc219c3c3d520a3f360550c96b96b0115dcac8d36e99093df1cf"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2641,
+          "column": 3,
+          "value": "阅读进度",
+          "sha256": "8bf1d0b762783fbfdb899fc580267981d3f813664df5ee4ca4cb904463ddc591"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2641,
+          "column": 3,
+          "value": "閱讀進度",
+          "sha256": "9fcf9a76bc707498d1524f51ee01bdf9da80464fd5dcc2a02892a051a4468bce"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2641,
+          "column": 3,
+          "value": "読書の進み具合",
+          "sha256": "71ed0729609a860a7a91365ccf291d961952bd307bd02741e9d78968edba938f"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.location.minutesLeft",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2643,
+          "column": 3,
+          "value": "About {minutes} min left",
+          "sha256": "17d24cdf964ba5a323e1cd8e277bb369c7384dca8fb122188ebd1de4d0f99aec"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2642,
+          "column": 3,
+          "value": "约剩 {minutes} 分钟",
+          "sha256": "9563646e4fe724275b3ea04088390e4820c347fba5cf320cbf40d3f2c8181a93"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2642,
+          "column": 3,
+          "value": "約剩 {minutes} 分鐘",
+          "sha256": "91c9b432e981d7c678f9f192dd928a42946358c8527aa205979ad09f3558b409"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2642,
+          "column": 3,
+          "value": "残り約{minutes}分",
+          "sha256": "21093e47d0c673d9db15ec9a86735e3a9864329ec8f457753b800be82d3776a5"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [
+        {
+          "file": "app/reader-location.mjs",
+          "line": 123,
+          "column": 23
+        }
+      ],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.location.underMinute",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2644,
+          "column": 3,
+          "value": "Under 1 min left",
+          "sha256": "52d6e6ce72f4cc6afff8399d1bb5fddae232cd74390087b7ff555f5c3d7a2083"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2643,
+          "column": 3,
+          "value": "剩不到 1 分钟",
+          "sha256": "49220ec69daf6283992157615041875173d8c790f93bbd1dd6743167014fb242"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2643,
+          "column": 3,
+          "value": "剩不到 1 分鐘",
+          "sha256": "13f3faf95fab6a913ed28aa2acb4ca2e6139a98baa4f21d2322b46f69f9482ba"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2643,
+          "column": 3,
+          "value": "残り1分未満",
+          "sha256": "24b2bf8a1c2c96083a074e3901698805ab06c48d12b25cad47ea1c29c3520b54"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [
+        {
+          "file": "app/reader-location.mjs",
+          "line": 123,
+          "column": 95
+        }
+      ],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
           "confidence": "low"
         }
       ],
@@ -242303,9 +242570,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:353",
+      "id": "candidate:app/index.html:177:353",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 353,
       "kind": "html-attribute",
       "property": "aria-label",
@@ -242329,9 +242596,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:205:53",
+      "id": "candidate:app/index.html:213:53",
       "file": "app/index.html",
-      "line": 205,
+      "line": 213,
       "column": 53,
       "kind": "html-attribute",
       "property": "aria-label",
@@ -242355,9 +242622,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:225:86",
+      "id": "candidate:app/index.html:233:86",
       "file": "app/index.html",
-      "line": 225,
+      "line": 233,
       "column": 86,
       "kind": "html-attribute",
       "property": "aria-label",
@@ -242381,9 +242648,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:229:99",
+      "id": "candidate:app/index.html:237:99",
       "file": "app/index.html",
-      "line": 229,
+      "line": 237,
       "column": 99,
       "kind": "html-attribute",
       "property": "aria-label",
@@ -247737,9 +248004,87 @@
       }
     },
     {
-      "id": "candidate:app/index.html:164:145",
+      "id": "candidate:app/index.html:165:85",
       "file": "app/index.html",
-      "line": 164,
+      "line": 165,
+      "column": 85,
+      "kind": "html-text",
+      "property": null,
+      "value": "Reading toolbar",
+      "sha256": "25af926d4ce87bf4718926f9a731b169783d3811209926c9d72ab3f52b0963ea",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-text",
+          "evidence": "html-text-node",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:167:71",
+      "file": "app/index.html",
+      "line": 167,
+      "column": 71,
+      "kind": "html-text",
+      "property": null,
+      "value": "Estimated time left",
+      "sha256": "35f87a0e2955f2d732cb01b6a6d52e9a4a257dc422b8307ab5cc274ea6fc75ce",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-text",
+          "evidence": "html-text-node",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:168:79",
+      "file": "app/index.html",
+      "line": 168,
+      "column": 79,
+      "kind": "html-text",
+      "property": null,
+      "value": "Reading progress",
+      "sha256": "3cd8929748f2cc219c3c3d520a3f360550c96b96b0115dcac8d36e99093df1cf",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-text",
+          "evidence": "html-text-node",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:172:145",
+      "file": "app/index.html",
+      "line": 172,
       "column": 145,
       "kind": "html-text",
       "property": null,
@@ -247763,9 +248108,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:165:96",
+      "id": "candidate:app/index.html:173:96",
       "file": "app/index.html",
-      "line": 165,
+      "line": 173,
       "column": 96,
       "kind": "html-text",
       "property": null,
@@ -247789,9 +248134,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:165:247",
+      "id": "candidate:app/index.html:173:247",
       "file": "app/index.html",
-      "line": 165,
+      "line": 173,
       "column": 247,
       "kind": "html-text",
       "property": null,
@@ -247815,9 +248160,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:165:340",
+      "id": "candidate:app/index.html:173:340",
       "file": "app/index.html",
-      "line": 165,
+      "line": 173,
       "column": 340,
       "kind": "html-text",
       "property": null,
@@ -247841,9 +248186,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:165:429",
+      "id": "candidate:app/index.html:173:429",
       "file": "app/index.html",
-      "line": 165,
+      "line": 173,
       "column": 429,
       "kind": "html-text",
       "property": null,
@@ -247867,9 +248212,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:166:91",
+      "id": "candidate:app/index.html:174:91",
       "file": "app/index.html",
-      "line": 166,
+      "line": 174,
       "column": 91,
       "kind": "html-text",
       "property": null,
@@ -247893,9 +248238,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:166:228",
+      "id": "candidate:app/index.html:174:228",
       "file": "app/index.html",
-      "line": 166,
+      "line": 174,
       "column": 228,
       "kind": "html-text",
       "property": null,
@@ -247919,9 +248264,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:166:293",
+      "id": "candidate:app/index.html:174:293",
       "file": "app/index.html",
-      "line": 166,
+      "line": 174,
       "column": 293,
       "kind": "html-text",
       "property": null,
@@ -247945,9 +248290,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:167:96",
+      "id": "candidate:app/index.html:175:96",
       "file": "app/index.html",
-      "line": 167,
+      "line": 175,
       "column": 96,
       "kind": "html-text",
       "property": null,
@@ -247971,9 +248316,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:141",
+      "id": "candidate:app/index.html:177:141",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 141,
       "kind": "html-text",
       "property": null,
@@ -247997,9 +248342,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:285",
+      "id": "candidate:app/index.html:177:285",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 285,
       "kind": "html-text",
       "property": null,
@@ -248023,9 +248368,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:480",
+      "id": "candidate:app/index.html:177:480",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 480,
       "kind": "html-text",
       "property": null,
@@ -248049,9 +248394,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:546",
+      "id": "candidate:app/index.html:177:546",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 546,
       "kind": "html-text",
       "property": null,
@@ -248075,9 +248420,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:623",
+      "id": "candidate:app/index.html:177:623",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 623,
       "kind": "html-text",
       "property": null,
@@ -248101,9 +248446,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:697",
+      "id": "candidate:app/index.html:177:697",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 697,
       "kind": "html-text",
       "property": null,
@@ -248127,9 +248472,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:761",
+      "id": "candidate:app/index.html:177:761",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 761,
       "kind": "html-text",
       "property": null,
@@ -248153,9 +248498,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:825",
+      "id": "candidate:app/index.html:177:825",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 825,
       "kind": "html-text",
       "property": null,
@@ -248179,9 +248524,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:1006",
+      "id": "candidate:app/index.html:177:1006",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 1006,
       "kind": "html-text",
       "property": null,
@@ -248205,9 +248550,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:169:1111",
+      "id": "candidate:app/index.html:177:1111",
       "file": "app/index.html",
-      "line": 169,
+      "line": 177,
       "column": 1111,
       "kind": "html-text",
       "property": null,
@@ -248231,9 +248576,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:170:120",
+      "id": "candidate:app/index.html:178:120",
       "file": "app/index.html",
-      "line": 170,
+      "line": 178,
       "column": 120,
       "kind": "html-text",
       "property": null,
@@ -248257,9 +248602,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:170:218",
+      "id": "candidate:app/index.html:178:218",
       "file": "app/index.html",
-      "line": 170,
+      "line": 178,
       "column": 218,
       "kind": "html-text",
       "property": null,
@@ -248283,9 +248628,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:170:496",
+      "id": "candidate:app/index.html:178:496",
       "file": "app/index.html",
-      "line": 170,
+      "line": 178,
       "column": 496,
       "kind": "html-text",
       "property": null,
@@ -248309,9 +248654,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:170:703",
+      "id": "candidate:app/index.html:178:703",
       "file": "app/index.html",
-      "line": 170,
+      "line": 178,
       "column": 703,
       "kind": "html-text",
       "property": null,
@@ -248335,9 +248680,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:171:100",
+      "id": "candidate:app/index.html:179:100",
       "file": "app/index.html",
-      "line": 171,
+      "line": 179,
       "column": 100,
       "kind": "html-text",
       "property": null,
@@ -248361,9 +248706,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:173:125",
+      "id": "candidate:app/index.html:181:125",
       "file": "app/index.html",
-      "line": 173,
+      "line": 181,
       "column": 125,
       "kind": "html-text",
       "property": null,
@@ -248387,9 +248732,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:173:239",
+      "id": "candidate:app/index.html:181:239",
       "file": "app/index.html",
-      "line": 173,
+      "line": 181,
       "column": 239,
       "kind": "html-text",
       "property": null,
@@ -248413,9 +248758,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:174:122",
+      "id": "candidate:app/index.html:182:122",
       "file": "app/index.html",
-      "line": 174,
+      "line": 182,
       "column": 122,
       "kind": "html-text",
       "property": null,
@@ -248439,9 +248784,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:175:127",
+      "id": "candidate:app/index.html:183:127",
       "file": "app/index.html",
-      "line": 175,
+      "line": 183,
       "column": 127,
       "kind": "html-text",
       "property": null,
@@ -248465,9 +248810,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:175:216",
+      "id": "candidate:app/index.html:183:216",
       "file": "app/index.html",
-      "line": 175,
+      "line": 183,
       "column": 216,
       "kind": "html-text",
       "property": null,
@@ -248491,9 +248836,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:177:110",
+      "id": "candidate:app/index.html:185:110",
       "file": "app/index.html",
-      "line": 177,
+      "line": 185,
       "column": 110,
       "kind": "html-text",
       "property": null,
@@ -248517,9 +248862,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:177:280",
+      "id": "candidate:app/index.html:185:280",
       "file": "app/index.html",
-      "line": 177,
+      "line": 185,
       "column": 280,
       "kind": "html-text",
       "property": null,
@@ -248543,9 +248888,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:178:112",
+      "id": "candidate:app/index.html:186:112",
       "file": "app/index.html",
-      "line": 178,
+      "line": 186,
       "column": 112,
       "kind": "html-text",
       "property": null,
@@ -248569,9 +248914,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:178:293",
+      "id": "candidate:app/index.html:186:293",
       "file": "app/index.html",
-      "line": 178,
+      "line": 186,
       "column": 293,
       "kind": "html-text",
       "property": null,
@@ -248595,9 +248940,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:179:92",
+      "id": "candidate:app/index.html:187:92",
       "file": "app/index.html",
-      "line": 179,
+      "line": 187,
       "column": 92,
       "kind": "html-text",
       "property": null,
@@ -248621,9 +248966,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:179:215",
+      "id": "candidate:app/index.html:187:215",
       "file": "app/index.html",
-      "line": 179,
+      "line": 187,
       "column": 215,
       "kind": "html-text",
       "property": null,
@@ -248647,9 +248992,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:179:413",
+      "id": "candidate:app/index.html:187:413",
       "file": "app/index.html",
-      "line": 179,
+      "line": 187,
       "column": 413,
       "kind": "html-text",
       "property": null,
@@ -248673,9 +249018,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:181:73",
+      "id": "candidate:app/index.html:189:73",
       "file": "app/index.html",
-      "line": 181,
+      "line": 189,
       "column": 73,
       "kind": "html-text",
       "property": null,
@@ -248699,9 +249044,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:183:153",
+      "id": "candidate:app/index.html:191:153",
       "file": "app/index.html",
-      "line": 183,
+      "line": 191,
       "column": 153,
       "kind": "html-text",
       "property": null,
@@ -248725,9 +249070,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:183:299",
+      "id": "candidate:app/index.html:191:299",
       "file": "app/index.html",
-      "line": 183,
+      "line": 191,
       "column": 299,
       "kind": "html-text",
       "property": null,
@@ -248751,9 +249096,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:183:393",
+      "id": "candidate:app/index.html:191:393",
       "file": "app/index.html",
-      "line": 183,
+      "line": 191,
       "column": 393,
       "kind": "html-text",
       "property": null,
@@ -248777,9 +249122,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:183:497",
+      "id": "candidate:app/index.html:191:497",
       "file": "app/index.html",
-      "line": 183,
+      "line": 191,
       "column": 497,
       "kind": "html-text",
       "property": null,
@@ -248803,9 +249148,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:184:117",
+      "id": "candidate:app/index.html:192:117",
       "file": "app/index.html",
-      "line": 184,
+      "line": 192,
       "column": 117,
       "kind": "html-text",
       "property": null,
@@ -248829,9 +249174,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:185:130",
+      "id": "candidate:app/index.html:193:130",
       "file": "app/index.html",
-      "line": 185,
+      "line": 193,
       "column": 130,
       "kind": "html-text",
       "property": null,
@@ -248855,9 +249200,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:185:290",
+      "id": "candidate:app/index.html:193:290",
       "file": "app/index.html",
-      "line": 185,
+      "line": 193,
       "column": 290,
       "kind": "html-text",
       "property": null,
@@ -248881,9 +249226,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:186:132",
+      "id": "candidate:app/index.html:194:132",
       "file": "app/index.html",
-      "line": 186,
+      "line": 194,
       "column": 132,
       "kind": "html-text",
       "property": null,
@@ -248907,9 +249252,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:186:367",
+      "id": "candidate:app/index.html:194:367",
       "file": "app/index.html",
-      "line": 186,
+      "line": 194,
       "column": 367,
       "kind": "html-text",
       "property": null,
@@ -248933,9 +249278,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:187:138",
+      "id": "candidate:app/index.html:195:138",
       "file": "app/index.html",
-      "line": 187,
+      "line": 195,
       "column": 138,
       "kind": "html-text",
       "property": null,
@@ -248959,9 +249304,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:187:308",
+      "id": "candidate:app/index.html:195:308",
       "file": "app/index.html",
-      "line": 187,
+      "line": 195,
       "column": 308,
       "kind": "html-text",
       "property": null,
@@ -248985,9 +249330,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:188:117",
+      "id": "candidate:app/index.html:196:117",
       "file": "app/index.html",
-      "line": 188,
+      "line": 196,
       "column": 117,
       "kind": "html-text",
       "property": null,
@@ -249011,9 +249356,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:188:202",
+      "id": "candidate:app/index.html:196:202",
       "file": "app/index.html",
-      "line": 188,
+      "line": 196,
       "column": 202,
       "kind": "html-text",
       "property": null,
@@ -249037,9 +249382,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:188:442",
+      "id": "candidate:app/index.html:196:442",
       "file": "app/index.html",
-      "line": 188,
+      "line": 196,
       "column": 442,
       "kind": "html-text",
       "property": null,
@@ -249063,9 +249408,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:189:115",
+      "id": "candidate:app/index.html:197:115",
       "file": "app/index.html",
-      "line": 189,
+      "line": 197,
       "column": 115,
       "kind": "html-text",
       "property": null,
@@ -249089,9 +249434,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:190:80",
+      "id": "candidate:app/index.html:198:80",
       "file": "app/index.html",
-      "line": 190,
+      "line": 198,
       "column": 80,
       "kind": "html-text",
       "property": null,
@@ -249115,9 +249460,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:190:208",
+      "id": "candidate:app/index.html:198:208",
       "file": "app/index.html",
-      "line": 190,
+      "line": 198,
       "column": 208,
       "kind": "html-text",
       "property": null,
@@ -249141,9 +249486,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:190:298",
+      "id": "candidate:app/index.html:198:298",
       "file": "app/index.html",
-      "line": 190,
+      "line": 198,
       "column": 298,
       "kind": "html-text",
       "property": null,
@@ -249167,9 +249512,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:191:84",
+      "id": "candidate:app/index.html:199:84",
       "file": "app/index.html",
-      "line": 191,
+      "line": 199,
       "column": 84,
       "kind": "html-text",
       "property": null,
@@ -249193,9 +249538,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:191:253",
+      "id": "candidate:app/index.html:199:253",
       "file": "app/index.html",
-      "line": 191,
+      "line": 199,
       "column": 253,
       "kind": "html-text",
       "property": null,
@@ -249219,9 +249564,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:191:375",
+      "id": "candidate:app/index.html:199:375",
       "file": "app/index.html",
-      "line": 191,
+      "line": 199,
       "column": 375,
       "kind": "html-text",
       "property": null,
@@ -249245,9 +249590,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:191:529",
+      "id": "candidate:app/index.html:199:529",
       "file": "app/index.html",
-      "line": 191,
+      "line": 199,
       "column": 529,
       "kind": "html-text",
       "property": null,
@@ -249271,9 +249616,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:192:86",
+      "id": "candidate:app/index.html:200:86",
       "file": "app/index.html",
-      "line": 192,
+      "line": 200,
       "column": 86,
       "kind": "html-text",
       "property": null,
@@ -249297,9 +249642,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:192:238",
+      "id": "candidate:app/index.html:200:238",
       "file": "app/index.html",
-      "line": 192,
+      "line": 200,
       "column": 238,
       "kind": "html-text",
       "property": null,
@@ -249323,9 +249668,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:192:360",
+      "id": "candidate:app/index.html:200:360",
       "file": "app/index.html",
-      "line": 192,
+      "line": 200,
       "column": 360,
       "kind": "html-text",
       "property": null,
@@ -249349,9 +249694,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:192:487",
+      "id": "candidate:app/index.html:200:487",
       "file": "app/index.html",
-      "line": 192,
+      "line": 200,
       "column": 487,
       "kind": "html-text",
       "property": null,
@@ -249375,9 +249720,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:192:594",
+      "id": "candidate:app/index.html:200:594",
       "file": "app/index.html",
-      "line": 192,
+      "line": 200,
       "column": 594,
       "kind": "html-text",
       "property": null,
@@ -249401,9 +249746,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:193:94",
+      "id": "candidate:app/index.html:201:94",
       "file": "app/index.html",
-      "line": 193,
+      "line": 201,
       "column": 94,
       "kind": "html-text",
       "property": null,
@@ -249427,9 +249772,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:193:263",
+      "id": "candidate:app/index.html:201:263",
       "file": "app/index.html",
-      "line": 193,
+      "line": 201,
       "column": 263,
       "kind": "html-text",
       "property": null,
@@ -249453,9 +249798,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:198:112",
+      "id": "candidate:app/index.html:206:112",
       "file": "app/index.html",
-      "line": 198,
+      "line": 206,
       "column": 112,
       "kind": "html-text",
       "property": null,
@@ -249479,9 +249824,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:198:212",
+      "id": "candidate:app/index.html:206:212",
       "file": "app/index.html",
-      "line": 198,
+      "line": 206,
       "column": 212,
       "kind": "html-text",
       "property": null,
@@ -249505,9 +249850,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:202:115",
+      "id": "candidate:app/index.html:210:115",
       "file": "app/index.html",
-      "line": 202,
+      "line": 210,
       "column": 115,
       "kind": "html-text",
       "property": null,
@@ -249531,9 +249876,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:202:180",
+      "id": "candidate:app/index.html:210:180",
       "file": "app/index.html",
-      "line": 202,
+      "line": 210,
       "column": 180,
       "kind": "html-text",
       "property": null,
@@ -249557,9 +249902,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:202:291",
+      "id": "candidate:app/index.html:210:291",
       "file": "app/index.html",
-      "line": 202,
+      "line": 210,
       "column": 291,
       "kind": "html-text",
       "property": null,
@@ -249583,9 +249928,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:207:72",
+      "id": "candidate:app/index.html:215:72",
       "file": "app/index.html",
-      "line": 207,
+      "line": 215,
       "column": 72,
       "kind": "html-text",
       "property": null,
@@ -249609,9 +249954,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:207:108",
+      "id": "candidate:app/index.html:215:108",
       "file": "app/index.html",
-      "line": 207,
+      "line": 215,
       "column": 108,
       "kind": "html-text",
       "property": null,
@@ -249635,9 +249980,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:207:214",
+      "id": "candidate:app/index.html:215:214",
       "file": "app/index.html",
-      "line": 207,
+      "line": 215,
       "column": 214,
       "kind": "html-text",
       "property": null,
@@ -249661,9 +250006,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:207:329",
+      "id": "candidate:app/index.html:215:329",
       "file": "app/index.html",
-      "line": 207,
+      "line": 215,
       "column": 329,
       "kind": "html-text",
       "property": null,
@@ -249687,9 +250032,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:207:374",
+      "id": "candidate:app/index.html:215:374",
       "file": "app/index.html",
-      "line": 207,
+      "line": 215,
       "column": 374,
       "kind": "html-text",
       "property": null,
@@ -249713,9 +250058,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:208:68",
+      "id": "candidate:app/index.html:216:68",
       "file": "app/index.html",
-      "line": 208,
+      "line": 216,
       "column": 68,
       "kind": "html-text",
       "property": null,
@@ -249739,9 +250084,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:209:92",
+      "id": "candidate:app/index.html:217:92",
       "file": "app/index.html",
-      "line": 209,
+      "line": 217,
       "column": 92,
       "kind": "html-text",
       "property": null,
@@ -249765,9 +250110,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:209:180",
+      "id": "candidate:app/index.html:217:180",
       "file": "app/index.html",
-      "line": 209,
+      "line": 217,
       "column": 180,
       "kind": "html-text",
       "property": null,
@@ -249791,9 +250136,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:209:242",
+      "id": "candidate:app/index.html:217:242",
       "file": "app/index.html",
-      "line": 209,
+      "line": 217,
       "column": 242,
       "kind": "html-text",
       "property": null,
@@ -249817,9 +250162,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:209:309",
+      "id": "candidate:app/index.html:217:309",
       "file": "app/index.html",
-      "line": 209,
+      "line": 217,
       "column": 309,
       "kind": "html-text",
       "property": null,
@@ -249843,9 +250188,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:210:92",
+      "id": "candidate:app/index.html:218:92",
       "file": "app/index.html",
-      "line": 210,
+      "line": 218,
       "column": 92,
       "kind": "html-text",
       "property": null,
@@ -249869,9 +250214,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:210:162",
+      "id": "candidate:app/index.html:218:162",
       "file": "app/index.html",
-      "line": 210,
+      "line": 218,
       "column": 162,
       "kind": "html-text",
       "property": null,
@@ -249895,9 +250240,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:210:199",
+      "id": "candidate:app/index.html:218:199",
       "file": "app/index.html",
-      "line": 210,
+      "line": 218,
       "column": 199,
       "kind": "html-text",
       "property": null,
@@ -249921,9 +250266,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:210:235",
+      "id": "candidate:app/index.html:218:235",
       "file": "app/index.html",
-      "line": 210,
+      "line": 218,
       "column": 235,
       "kind": "html-text",
       "property": null,
@@ -249947,9 +250292,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:212:73",
+      "id": "candidate:app/index.html:220:73",
       "file": "app/index.html",
-      "line": 212,
+      "line": 220,
       "column": 73,
       "kind": "html-text",
       "property": null,
@@ -249973,9 +250318,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:213:71",
+      "id": "candidate:app/index.html:221:71",
       "file": "app/index.html",
-      "line": 213,
+      "line": 221,
       "column": 71,
       "kind": "html-text",
       "property": null,
@@ -249999,9 +250344,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:213:139",
+      "id": "candidate:app/index.html:221:139",
       "file": "app/index.html",
-      "line": 213,
+      "line": 221,
       "column": 139,
       "kind": "html-text",
       "property": null,
@@ -250025,9 +250370,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:214:118",
+      "id": "candidate:app/index.html:222:118",
       "file": "app/index.html",
-      "line": 214,
+      "line": 222,
       "column": 118,
       "kind": "html-text",
       "property": null,
@@ -250051,9 +250396,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:214:165",
+      "id": "candidate:app/index.html:222:165",
       "file": "app/index.html",
-      "line": 214,
+      "line": 222,
       "column": 165,
       "kind": "html-text",
       "property": null,
@@ -250077,9 +250422,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:215:117",
+      "id": "candidate:app/index.html:223:117",
       "file": "app/index.html",
-      "line": 215,
+      "line": 223,
       "column": 117,
       "kind": "html-text",
       "property": null,
@@ -250103,9 +250448,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:217:94",
+      "id": "candidate:app/index.html:225:94",
       "file": "app/index.html",
-      "line": 217,
+      "line": 225,
       "column": 94,
       "kind": "html-text",
       "property": null,
@@ -250129,9 +250474,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:217:224",
+      "id": "candidate:app/index.html:225:224",
       "file": "app/index.html",
-      "line": 217,
+      "line": 225,
       "column": 224,
       "kind": "html-text",
       "property": null,
@@ -250155,9 +250500,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:217:298",
+      "id": "candidate:app/index.html:225:298",
       "file": "app/index.html",
-      "line": 217,
+      "line": 225,
       "column": 298,
       "kind": "html-text",
       "property": null,
@@ -250181,9 +250526,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:218:121",
+      "id": "candidate:app/index.html:226:121",
       "file": "app/index.html",
-      "line": 218,
+      "line": 226,
       "column": 121,
       "kind": "html-text",
       "property": null,
@@ -250207,9 +250552,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:218:197",
+      "id": "candidate:app/index.html:226:197",
       "file": "app/index.html",
-      "line": 218,
+      "line": 226,
       "column": 197,
       "kind": "html-text",
       "property": null,
@@ -250233,9 +250578,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:218:284",
+      "id": "candidate:app/index.html:226:284",
       "file": "app/index.html",
-      "line": 218,
+      "line": 226,
       "column": 284,
       "kind": "html-text",
       "property": null,
@@ -250259,9 +250604,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:224:124",
+      "id": "candidate:app/index.html:232:124",
       "file": "app/index.html",
-      "line": 224,
+      "line": 232,
       "column": 124,
       "kind": "html-text",
       "property": null,
@@ -250285,9 +250630,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:224:276",
+      "id": "candidate:app/index.html:232:276",
       "file": "app/index.html",
-      "line": 224,
+      "line": 232,
       "column": 276,
       "kind": "html-text",
       "property": null,
@@ -250311,9 +250656,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:224:377",
+      "id": "candidate:app/index.html:232:377",
       "file": "app/index.html",
-      "line": 224,
+      "line": 232,
       "column": 377,
       "kind": "html-text",
       "property": null,
@@ -250337,9 +250682,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:227:92",
+      "id": "candidate:app/index.html:235:92",
       "file": "app/index.html",
-      "line": 227,
+      "line": 235,
       "column": 92,
       "kind": "html-text",
       "property": null,
@@ -250363,9 +250708,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:230:187",
+      "id": "candidate:app/index.html:238:187",
       "file": "app/index.html",
-      "line": 230,
+      "line": 238,
       "column": 187,
       "kind": "html-text",
       "property": null,
@@ -250389,9 +250734,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:230:258",
+      "id": "candidate:app/index.html:238:258",
       "file": "app/index.html",
-      "line": 230,
+      "line": 238,
       "column": 258,
       "kind": "html-text",
       "property": null,
@@ -250415,9 +250760,9 @@
       }
     },
     {
-      "id": "candidate:app/index.html:230:328",
+      "id": "candidate:app/index.html:238:328",
       "file": "app/index.html",
-      "line": 230,
+      "line": 238,
       "column": 328,
       "kind": "html-text",
       "property": null,
@@ -273773,9 +274118,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-location.mjs:142:34",
+      "id": "candidate:app/reader-location.mjs:231:34",
       "file": "app/reader-location.mjs",
-      "line": 142,
+      "line": 231,
       "column": 34,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -346818,9 +347163,49 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-location.mjs",
+      "line": 19,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-location.mjs",
+      "line": 26,
+      "expression": "language",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-location.mjs",
+      "line": 33,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-location.mjs",
+      "line": 64,
+      "expression": "middle",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-location.mjs",
+      "line": 67,
+      "expression": "first",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-location.mjs",
-      "line": 20,
+      "line": 84,
       "expression": "'reader.location.'+(grouped?'fragment':'chapter')",
       "fragments": [
         "reader.location."
@@ -346830,7 +347215,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-location.mjs",
-      "line": 45,
+      "line": 132,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -346838,7 +347223,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-location.mjs",
-      "line": 46,
+      "line": 133,
       "expression": "Math.round(fraction*100)+'%'",
       "fragments": [
         "%"
@@ -346848,8 +347233,8 @@
     {
       "kind": "concatenation",
       "file": "app/reader-location.mjs",
-      "line": 48,
-      "expression": "' · '+position",
+      "line": 136,
+      "expression": "' · '+badgePosition",
       "fragments": [
         " · "
       ],
@@ -346858,7 +347243,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-location.mjs",
-      "line": 86,
+      "line": 175,
       "expression": "current+1",
       "fragments": [],
       "unresolved": true
@@ -346866,7 +347251,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-location.mjs",
-      "line": 95,
+      "line": 184,
       "expression": "index+1",
       "fragments": [],
       "unresolved": true
@@ -346874,7 +347259,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-location.mjs",
-      "line": 102,
+      "line": 191,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -346882,7 +347267,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-location.mjs",
-      "line": 105,
+      "line": 194,
       "expression": "'/read?'+query",
       "fragments": [
         "/read?"
@@ -371247,22 +371632,22 @@
   },
   "counts": {
     "catalogueFiles": 4,
-    "catalogueKeys": 2624,
-    "localeValues": 10496,
-    "itemsComplete": 2624,
+    "catalogueKeys": 2629,
+    "localeValues": 10516,
+    "itemsComplete": 2629,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
     "reviewedItems": 11,
-    "unreviewedItems": 2613,
-    "candidates": 8123,
-    "candidatesUnreviewed": 8122,
+    "unreviewedItems": 2618,
+    "candidates": 8126,
+    "candidatesUnreviewed": 8125,
     "candidatesProtected": 156,
     "itemsProtected": 11,
-    "dynamicConsumers": 4899,
-    "consumerReferences": 2276,
-    "keysWithoutStaticConsumers": 1424,
+    "dynamicConsumers": 4904,
+    "consumerReferences": 2278,
+    "keysWithoutStaticConsumers": 1427,
     "reviewedLocaleValues": 99,
-    "unreviewedLocaleValues": 10397,
+    "unreviewedLocaleValues": 10417,
     "reviewedStaticItems": 1
   },
   "auditLedger": {

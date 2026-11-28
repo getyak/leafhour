@@ -2636,4 +2636,9 @@ export default Object.freeze({
   "chat.scope.selection": "選んだ文章のみ",
   "chat.scope.recap": "章の冒頭から選択箇所の末尾まで",
   "chat.quote.selectionRequired": "この質問を送るには、文章を選び直してください。",
+  "reader.location.display": "読書ツールバー",
+  "reader.location.showTime": "残り時間の目安",
+  "reader.location.showProgress": "読書の進み具合",
+  "reader.location.minutesLeft": "残り約{minutes}分",
+  "reader.location.underMinute": "残り1分未満",
 });

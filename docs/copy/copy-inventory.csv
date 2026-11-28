@@ -2667,3 +2667,8 @@ reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2636,unknown,unkno
 chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2637,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
 chat.scope.recap,catalogue,app/ui-catalogs/en.mjs,2638,unknown,unknown,unknown,unknown,unreviewed,This chapter through the selection,本章开头至选文末尾,本章開頭至選文末尾,章の冒頭から選択箇所の末尾まで
 chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2639,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。
+reader.location.display,catalogue,app/ui-catalogs/en.mjs,2640,unknown,unknown,unknown,unknown,unreviewed,Reading toolbar,阅读工具栏,閱讀工具列,読書ツールバー
+reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2641,unknown,unknown,unknown,unknown,unreviewed,Estimated time left,预计剩余时间,預估剩餘時間,残り時間の目安
+reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2642,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
+reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2643,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
+reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満
