@@ -4769,12 +4769,12 @@ candidate:app/library-chat.mjs:78:162,js-attribute,app/library-chat.mjs,78,aria-
 candidate:app/library-chat.mjs:78:210,js-attribute,app/library-chat.mjs,78,aria-relevant,unknown,reviewable,,additions text
 candidate:app/library-chat.mjs:79:155,js-attribute,app/library-chat.mjs,79,role,unknown,reviewable,,status
 candidate:app/library-chat.mjs:82:266,js-attribute,app/library-chat.mjs,82,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
-candidate:app/library-chat.mjs:190:113,js-attribute,app/library-chat.mjs,190,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:330:287,js-attribute,app/library-chat.mjs,330,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:330:347,js-attribute,app/library-chat.mjs,330,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:336:159,js-cjk-literal,app/library-chat.mjs,336,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:367:263,js-attribute,app/library-chat.mjs,367,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:394:376,js-attribute,app/library-chat.mjs,394,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:191:113,js-attribute,app/library-chat.mjs,191,aria-hidden,unknown,reviewable,,true
+candidate:app/library-chat.mjs:331:287,js-attribute,app/library-chat.mjs,331,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:331:347,js-attribute,app/library-chat.mjs,331,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:337:159,js-cjk-literal,app/library-chat.mjs,337,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:368:263,js-attribute,app/library-chat.mjs,368,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:395:376,js-attribute,app/library-chat.mjs,395,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
@@ -5691,9 +5691,9 @@ candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actio
 candidate:app/reader-character-context.mjs:27:43,js-attribute,app/reader-character-context.mjs,27,aria-labelledby,unknown,protected,identifier,reader-character-title
 candidate:app/reader-character-context.mjs:89:34,js-attribute,app/reader-character-context.mjs,89,role,unknown,reviewable,,status
 candidate:app/reader-character-context.mjs:141:38,js-attribute,app/reader-character-context.mjs,141,aria-busy,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:152:69,js-attribute,app/reader-chat-workspace.mjs,152,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:153:54,js-attribute,app/reader-chat-workspace.mjs,153,aria-modal,unknown,reviewable,,false
-candidate:app/reader-chat-workspace.mjs:206:82,js-attribute,app/reader-chat-workspace.mjs,206,role,unknown,reviewable,,group
+candidate:app/reader-chat-workspace.mjs:158:69,js-attribute,app/reader-chat-workspace.mjs,158,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:159:54,js-attribute,app/reader-chat-workspace.mjs,159,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:212:82,js-attribute,app/reader-chat-workspace.mjs,212,role,unknown,reviewable,,group
 candidate:app/reader-close-reading.mjs:6:20,js-cjk-literal,app/reader-close-reading.mjs,6,,unknown,reviewable,,她为什么直到看到怀表才觉得奇怪？
 candidate:app/reader-close-reading.mjs:6:44,js-cjk-literal,app/reader-close-reading.mjs,6,,unknown,reviewable,,兔子开口时，爱丽丝还觉得理所当然。直到它从背心口袋掏出怀表，这个太像人的动作才让她意识到，自己从没见过这样的兔子。她这才起身追了上去。
 candidate:app/reader-close-reading.mjs:7:20,js-cjk-literal,app/reader-close-reading.mjs,7,,unknown,reviewable,,她為什麼直到看到懷錶才覺得奇怪？
@@ -5703,7 +5703,7 @@ candidate:app/reader-close-reading.mjs:8:43,js-cjk-literal,app/reader-close-read
 candidate:app/reader-close-reading.mjs:84:43,js-attribute,app/reader-close-reading.mjs,84,aria-labelledby,unknown,protected,identifier,reader-close-reading-title
 candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,39,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
-candidate:app/reader-conversation.mjs:43:60,js-cjk-literal,app/reader-conversation.mjs,43,,unknown,reviewable,,对话暂时无法载入，请重试。
+candidate:app/reader-conversation.mjs:38:60,js-cjk-literal,app/reader-conversation.mjs,38,,unknown,reviewable,,对话暂时无法载入，请重试。
 candidate:app/reader-illustration.mjs:53:33,js-attribute,app/reader-illustration.mjs,53,role,unknown,reviewable,,status
 candidate:app/reader-location.mjs:232:34,js-attribute,app/reader-location.mjs,232,aria-busy,unknown,reviewable,,true
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "

@@ -1,19 +1,14 @@
 import {billingErrorDetails} from './owner-scope.mjs';
 import {readingChatQuoteFromExcerpt} from './reading-chat-quote.mjs';
 import {getUiLocale,getUiLinkLocale,t,uiHref,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderChatWorkspace,navigateReaderCitation,openAudioQuestion,openCharacterEvidenceQuote,openReaderQuote,readerConversationContext} from './reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation,openAudioQuestion,openCharacterEvidenceQuote,openReaderQuote,readerConversationContext,readerInteractionBlocked} from './reader-chat-workspace.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
-import {overlayOpen} from './popover-controls.mjs';
 import {readChatResponse} from './chat-stream.mjs';
 import {currentConsentRefusal} from './privacy-contract.mjs';
 
-export function readerInteractionBlocked(document,target){
-  return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
-}
-
-export {readerConversationContext};
+export {readerConversationContext,readerInteractionBlocked};
 
 export function mountReaderConversation({bookId,session,getReader,root,request=fetch,navigate=url=>location.assign(url),replace=url=>location.replace(url),mountChat=mountLibraryChat,mountCompanion=null,mountGuide=null,integration=null,openLogin=null,uploadController=null,mountUpload=null,renderMarkdown=null,announce=()=>{},window=globalThis.window}){
   if(!bookId||!root)return null;

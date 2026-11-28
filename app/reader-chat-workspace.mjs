@@ -1,3 +1,9 @@
+import {overlayOpen} from './popover-controls.mjs';
+
+export function readerInteractionBlocked(document,target){
+  return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
+}
+
 export function readerConversationContext(reader,bookId){
   const book=reader?.getBook?.();
   if(!book||book.bookId!==bookId)return null;

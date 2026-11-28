@@ -2666,4 +2666,6 @@ export default Object.freeze({
   "reader.illustration.alt": "白兔一手拿着怀表，另一手夹着一把伞。",
   "chat.editQuestion": "修改问题",
   "chat.failure.noEvidence": "这几处原文里没有找到可核对的答案。",
+  "chat.viewOriginalCitation": "查看原文出处",
+  "chat.returnToOriginalSelection": "回到你选的原文",
 });

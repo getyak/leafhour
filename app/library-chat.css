@@ -71,6 +71,7 @@ body:has(#reader-conversation + .library-chat-launcher) .reading-tools-panel{rig
 .library-chat-activity-details p{margin:3px 0}
 .library-chat-receipt{margin:10px 0}
 .library-chat-evidence>summary{min-height:44px;align-content:center;cursor:pointer}
+.library-chat-passage-action{display:inline-flex;align-items:center}
 .library-chat-recommendations{margin-top:18px}
 .library-chat-recommendation{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:7px;padding:9px 0;border-bottom:1px solid var(--line-hairline);color:inherit;text-decoration:none;font:12px/1.7 var(--chat-font)}
 .library-chat-recommendation small{flex-shrink:0;color:var(--chat-muted);font-size:12px}

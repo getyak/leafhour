@@ -2667,4 +2667,6 @@ export default Object.freeze({
   "reader.illustration.alt": "The White Rabbit holds a pocket watch and carries an umbrella.",
   "chat.editQuestion": "Edit question",
   "chat.failure.noEvidence": "No verifiable answer was found in these excerpts.",
+  "chat.viewOriginalCitation": "View source passage",
+  "chat.returnToOriginalSelection": "Return to your selection",
 });

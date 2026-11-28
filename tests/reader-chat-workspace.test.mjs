@@ -165,6 +165,69 @@ test('reference hydration verifies the actual text and keeps the narrow drawer o
  workspace.dispose();
 });
 
+test('returning to a selected source resolves the exact occurrence and rejects a mismatched range',async()=>{
+ const f=fixture(),errors=[],targets=[];
+ Object.assign(f.reader,{getBook:()=>({bookId:'one',contentVersion:'v1',sections:[{paragraphs:[{id:'p12',original:'Same. Then Same.'}]}]}),getLookup:()=>null,
+  goToPassage:async(id,{part,validate})=>{if(!validate())return false;targets.push({id,start:part.start,end:part.end});return true;}});
+ const navigate=(start,end,lookupOrigin)=>navigateReaderCitation({targetBook:'one',bookId:'one',passageId:'p12',reference:{layer:'original',contentVersion:'v1',quote:'Same',start,end},getReader:()=>f.reader,workspace:f.workspace,lookupOrigin,document:f.document,isCurrent:()=>true,onError:id=>errors.push(id)});
+ assert.equal(navigate(11,15),true);await Promise.resolve();
+ assert.deepEqual(targets,[{id:'p12',start:11,end:15}]);
+ assert.equal(navigate(3,7),true);
+ assert.deepEqual(errors,['reader.b1.citationInvalid']);
+ assert.equal(navigate(11,15,()=>null),true);
+ assert.deepEqual(errors,['reader.b1.citationInvalid','reader.b1.citationInvalid']);
+ assert.equal(targets.length,1);
+ f.workspace.dispose();
+});
+
+test('verifying an unloaded exact range keeps the conversation open when the text no longer matches',async()=>{
+ const f=fixture(),errors=[],row={id:'p12',unloaded:true};let closed=0,release;
+ Object.assign(f.reader,{getBook:()=>({bookId:'one',contentVersion:'v1',sections:[{paragraphs:[row]}]}),getLookup:()=>null,
+  ensurePassages:()=>new Promise(resolve=>{release=resolve;}),goToPassage:()=>assert.fail('invalid source must never navigate')});
+ const reference={layer:'original',contentVersion:'v1',quote:'Second',start:8,end:14};
+ assert.equal(navigateReaderCitation({targetBook:'one',bookId:'one',passageId:'p12',reference,getReader:()=>f.reader,workspace:f.workspace,chat:{close(){closed++;}},document:f.document,isCurrent:()=>true,onError:id=>errors.push(id)}),true);
+ assert.equal(closed,0);Object.assign(row,{unloaded:false,original:'It was different.'});release();
+ await Promise.resolve();await Promise.resolve();
+ assert.equal(closed,0);assert.deepEqual(errors,['reader.b1.citationInvalid']);
+ f.workspace.dispose();
+});
+
+test('delayed exact lookups are superseded by a newer citation, a reopened conversation, or chapter navigation',async()=>{
+ const f=fixture(),moves=[],errors=[],loads=new Map();let closed=0;
+ const ids=['older','reopened','latest','moved','superseded'],paragraphs=ids.map(id=>({id,unloaded:true}));
+ paragraphs.push({id:'invalid',original:'The passage has different text.'});
+ f.document.getElementById=id=>id==='reader-conversation'?f.root:null;
+ f.root.open=true;
+ Object.assign(f.reader,{getBook:()=>({bookId:'one',contentVersion:'v1',sections:[{paragraphs}]}),getLookup:()=>null,
+  ensurePassages:([id])=>new Promise(resolve=>loads.set(id,resolve)),goToPassage:async(id,{validate})=>{if(!validate())return false;moves.push(id);return true;}});
+ function request(passageId){
+  return navigateReaderCitation({targetBook:'one',bookId:'one',passageId,reference:{layer:'original',contentVersion:'v1',quote:'Exact',start:0,end:5},getReader:()=>f.reader,workspace:f.workspace,chat:{close(){closed++;f.root.open=false;}},document:f.document,isCurrent:()=>true,onError:id=>errors.push(id)});
+ }
+ async function complete(id){
+  Object.assign(paragraphs.find(row=>row.id===id),{unloaded:false,original:'Exact original.'});
+  loads.get(id)();await new Promise(setImmediate);
+ }
+ assert.equal(request('older'),true);
+ f.root.open=false;f.root.dispatchEvent(new Event('reading-chat-open'));f.root.open=true;
+ assert.equal(request('reopened'),true);
+ assert.equal(request('latest'),true);
+ await complete('older');await complete('reopened');
+ assert.equal(f.root.open,true);assert.equal(closed,0);
+ await complete('latest');
+ assert.deepEqual(moves,['latest']);assert.equal(closed,1);
+ f.root.open=true;
+ assert.equal(request('moved'),true);
+ f.document.dispatchEvent(new Event('reader:chapter'));
+ await complete('moved');
+ assert.deepEqual(moves,['latest']);assert.equal(closed,1);assert.deepEqual(errors,[]);
+ assert.equal(request('superseded'),true);
+ assert.equal(request('invalid'),true);
+ await complete('superseded');
+ assert.equal(f.root.open,true);assert.equal(closed,1);
+ assert.deepEqual(errors,['reader.b1.citationInvalid']);
+ f.workspace.dispose();
+});
+
 test('stale same-edition translations are consumed and later reading movement defeats deferred navigation',async()=>{
  const f=fixture();const passage={id:'p12',translations:{literal:{text:'新版'}},unloaded:false};
  const errors=[];let finish,moves=0;

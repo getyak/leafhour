@@ -32,7 +32,7 @@ class Element extends EventTarget {
   querySelectorAll(selector){const visit=n=>[...n.children.flatMap(visit),n];const all=visit(this).slice(0,-1);if(selector==='details')return all.filter(n=>n.tagName==='DETAILS');const keys=selector.split(',').map(part=>part.trim().replace(/^\[|\]$/g,''));return all.filter(n=>keys.some(key=>n.getAttribute&&n.getAttribute(key)!==undefined));}
 }
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
-function setup(t,{handler,storageEntries,billing=false,accountDefault=false,navigate,onViewChange,uploadController,uploadOptions,loadUpload,uploadPlacement,renderMarkdown=renderChatMarkdown,loadMarkdown,books=[{bookId:'one',title:{zh:'书名'}}]}={}){
+function setup(t,{handler,storageEntries,billing=false,accountDefault=false,navigate,onViewChange,uploadController,uploadOptions,loadUpload,uploadPlacement,renderMarkdown=renderChatMarkdown,loadMarkdown,books=[{bookId:'one',contentVersion:'v1',title:{zh:'书名'}}]}={}){
  const doc=new EventTarget();doc.createElement=tag=>new Element(tag,doc);doc.createTextNode=text=>{const n=new Element('#text',doc);n.textContent=text;return n;};doc.body=doc.createElement('body');const all=()=>{const visit=n=>[n,...n.children.flatMap(visit)];return visit(doc.body);};doc.getElementById=id=>all().find(n=>n.id===id);doc.querySelectorAll=()=>[];
  const previous={document:globalThis.document,localStorage:globalThis.localStorage,window:globalThis.window};const storage=new Map(storageEntries);globalThis.document=doc;globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const viewport=new EventTarget();viewport.height=800;viewport.offsetTop=0;globalThis.window={matchMedia:()=>({matches:false}),visualViewport:viewport};t.after(()=>Object.assign(globalThis,previous));
  const root=doc.createElement('dialog');root.id='chat';doc.body.append(root);const external=doc.createElement('button');doc.body.append(external);external.focus();let owner='alice',passage='p1',turns=[],bookReads=0;const calls=[];
@@ -214,6 +214,55 @@ test('one quiet disclosure reveals ordered lookup objects, empty results and dir
  const url=new URL(source.href,'https://leafhour.example');assert.equal(url.searchParams.get('contentVersion'),'v1');assert.equal(url.searchParams.get('layer'),'original');
  type(s.input(),'Retained draft');const click=new Event('click',{cancelable:true});source.dispatchEvent(click);assert.equal(click.defaultPrevented,true);assert.deepEqual(navigations.at(-1),['one','p1',ref]);
  s.chat.open();await flush();assert.equal(s.input().value,'Retained draft');assert.equal(s.calls.filter(c=>c.payload).length,0);
+});
+
+test('a scoped original answer exposes its verified quote directly while preserving the source in the audit',async t=>{
+ const moves=[],s=setup(t,{navigate:(...args)=>{moves.push(args);s.chat.close();return true;}});
+ s.root.classList.add('reader-chat-workspace');
+ const quote=uiQuote(),ref={bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'urc'};
+ s.setTurns([{id:'direct-source',status:'completed',selectionOnly:true,text:'Explain this.',quote,answer:{summary:'Here is the meaning.',sourceRefs:[ref]}}]);
+ s.chat.open();await flush();
+ const direct=s.find('library-chat-passage-action'),audit=s.find('library-chat-evidence');
+ assert.equal(direct.parentElement,s.find('library-chat-answer'));
+ assert.equal(direct.tagName,'BUTTON');
+ assert.equal(direct.textContent,uiText('chat.viewOriginalCitation'));
+ assert.equal(audit.open,false);
+ assert.ok(plain(audit).includes(ref.quote));
+ assert.equal(audit.children.flatMap(item=>item.children).some(item=>item.children.some(child=>child.tagName==='A')),false);
+ direct.click();
+ assert.deepEqual(moves,[['one','p1',{...ref,start:2,end:5}]]);
+ assert.equal(s.root.open,false);
+ assert.equal(s.calls.filter(call=>call.payload).length,0);
+});
+
+test('a scoped answer without verified sources can return to the submitted original range',async t=>{
+ const moves=[],s=setup(t,{navigate:(...args)=>{moves.push(args);return true;}});
+ s.root.classList.add('reader-chat-workspace');
+ const quote=uiQuote();quote.parts[0]={...quote.parts[0],start:8,end:14};
+ s.setTurns([{id:'direct-selection',status:'completed',selectionOnly:true,text:'Explain this.',quote,answer:{summary:'Here is the meaning.',sourceRefs:[]}}]);
+ s.chat.open();await flush();
+ const direct=s.find('library-chat-passage-action');
+ assert.equal(direct.textContent,uiText('chat.returnToOriginalSelection'));
+ assert.equal(s.find('library-chat-evidence'),undefined);
+ direct.click();
+ assert.deepEqual(moves,[['one','p1',{bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'Source',start:8,end:14}]]);
+});
+
+test('legacy editions and nonunique or unattributed citations stay in the full evidence disclosure',async t=>{
+ const s=setup(t);
+ s.root.classList.add('reader-chat-workspace');
+ const ref={bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'Source'};
+ const current=uiQuote(),legacy={...current,contentVersion:'v0'},duplicate={...current,parts:[{...current.parts[0],end:13,text:'Source Source'}]};
+ s.setTurns([
+  {id:'old',status:'completed',selectionOnly:true,text:'Old.',quote:legacy,answer:{summary:'Old.',sourceRefs:[{...ref,contentVersion:'v0'}]}},
+  {id:'duplicate',status:'completed',selectionOnly:true,text:'Repeated.',quote:duplicate,answer:{summary:'Repeated.',sourceRefs:[ref]}},
+  {id:'unattributed',status:'completed',selectionOnly:true,text:'Unattributed.',quote:current,answer:{summary:'Unattributed.',sourceRefs:[{...ref,bookId:undefined}]}},
+ ]);
+ s.chat.open();await flush();
+ assert.equal(s.find('library-chat-passage-action'),undefined);
+ const evidence=s.all().filter(n=>n.className==='library-chat-evidence');
+ assert.equal(evidence.length,3);
+ assert.ok(evidence.every(item=>item.open===false&&plain(item).includes('Source')));
 });
 
 test('partial failures stay inside collapsed evidence and legacy receipts do not invent targets',async t=>{

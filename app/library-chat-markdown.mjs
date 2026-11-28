@@ -170,7 +170,7 @@ function renderChatActivity({parent,turn,completed,ownerRow,node,ui,t,paintFor,c
  parent.append(details);
 }
 
-function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,paintFor,ownerRow,bookId,disclosed=false,turn}){
+function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,paintFor,ownerRow,bookId,disclosed=false,turn,directRef}){
  if(!refs?.length)return;
  const references=node(disclosed?'section':'details','library-chat-references'),summary=node(disclosed?'p':'summary','library-chat-evidence-heading'),refsMsg=createUiMessage(text=>{summary.textContent=text;});
  refsMsg.set('chat.referencesCount',{count:refs.length});paintFor(ownerRow,()=>refsMsg.refresh());references.append(summary);
@@ -180,13 +180,35 @@ function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,pa
   const target=[title(ref.bookTitle)||title(receipt?.bookTitle),title(ref.chapterTitle)].filter(Boolean).join(' · ');
   if(target)quote.append(node('p','library-chat-source-label library-chat-source-target',target));
   label.append(ui('span','',({original:'lo',literal:'ll',interpretive:'li'})[ref.layer]||'lo'));if(ref.translationStatus==='draft')label.append(ui('span','','ds'));
-  quote.append(label,sourceLink('backToQuote',ref.passageId,ref.bookId||bookId,ref));references.append(quote);
+  quote.append(label);if(ref!==directRef)quote.append(sourceLink('backToQuote',ref.passageId,ref.bookId||bookId,ref));references.append(quote);
  }
  parent.append(references);
 }
 
+function selectedOriginalAction(turn,bookId,sourceVersion){
+ const quote=turn.quote,refs=turn.answer.sourceRefs||[];
+ if(turn.status!=='completed'||!turn.selectionOnly||!quote||quote.purpose||quote.bookId!==bookId||quote.contentVersion!==sourceVersion||quote.parts?.length!==1)return null;
+ const part=quote.parts[0];
+ if(part.layer!=='original'||typeof part.text!=='string'||!part.text.trim()||!Number.isSafeInteger(part.start)||part.start<0||part.end!==part.start+part.text.length)return null;
+ const selection={bookId,passageId:part.passageId,contentVersion:quote.contentVersion,layer:'original',quote:part.text,start:part.start,end:part.end};
+ if(!refs.length)return {label:'chat.returnToOriginalSelection',reference:selection};
+ const ref=refs[0];
+ if(refs.length!==1||ref.layer!==selection.layer||ref.passageId!==selection.passageId||ref.contentVersion!==selection.contentVersion||ref.bookId!==bookId||typeof ref.quote!=='string'||!ref.quote.trim())return null;
+ const offset=part.text.indexOf(ref.quote);
+ if(offset<0||part.text.indexOf(ref.quote,offset+1)!==-1)return null;
+ const start=part.start+offset;
+ return {label:'chat.viewOriginalCitation',reference:{...ref,start,end:start+ref.quote.length},ref};
+}
+
 function renderChatEvidence(options){
- const {parent,turn,node,ui}=options;
+ const {parent,turn,node,ui,bookId,sourceVersion,navigateSource,live}=options;
+ const direct=sourceVersion?selectedOriginalAction(turn,bookId,sourceVersion):null;
+ if(direct){
+  const action=ui('button','library-chat-source-link library-chat-text-button library-chat-passage-action',direct.label);
+  action.type='button';
+  live(action,'click',()=>navigateSource(bookId,direct.reference.passageId,direct.reference));
+  parent.append(action);
+ }
  if(!turn.answer?.sourceRefs?.length&&!turn.activity?.length)return;
  if(turn.quote?.purpose){
   renderChatActivity({...options,completed:true});
@@ -194,5 +216,5 @@ function renderChatEvidence(options){
  }
  const evidence=node('details','library-chat-evidence');evidence.append(ui('summary','','chat.evidence'));
  renderChatActivity({...options,parent:evidence,completed:true,disclosed:true});
- renderChatReferences({...options,parent:evidence,refs:turn.answer?.sourceRefs,disclosed:true});parent.append(evidence);
+ renderChatReferences({...options,parent:evidence,refs:turn.answer?.sourceRefs,disclosed:true,directRef:direct?.ref});parent.append(evidence);
 }

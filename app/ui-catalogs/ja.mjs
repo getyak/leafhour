@@ -2666,4 +2666,6 @@ export default Object.freeze({
   "reader.illustration.alt": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
   "chat.editQuestion": "質問を編集",
   "chat.failure.noEvidence": "この抜粋から確認できる答えは見つかりませんでした。",
+  "chat.viewOriginalCitation": "出典の原文を読む",
+  "chat.returnToOriginalSelection": "選択した原文に戻る",
 });
