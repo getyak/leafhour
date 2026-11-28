@@ -65,3 +65,47 @@ body.has-reader-dock .reading-session{bottom:var(--reader-controls-clearance,80p
 body[data-reading-immersive=true]{--reader-controls-clearance:0px}
 @media(max-width:600px){.reader-dock{width:calc(100vw - 24px);border-radius:16px}.reader-dock .audio-player{padding:12px 14px}.reader-dock .reader-dock-settings>span:last-child{font-size:12px}}
 @media(max-height:600px){.reader-dock{max-height:calc(100dvh - 28px);overflow:auto}#audio-quote{max-height:70px}}
+
+/* Temporary source visits share the normal toolbar and its measured clearance. */
+#reader-dock #reader-lookup-actions:not([hidden]){
+ position:static;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:stretch;
+ gap:5px;
+ max-width:none;
+ padding:5px 8px;
+ border:0;
+ border-bottom:1px solid var(--line-control);
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+}
+body.has-margin-note #reader-dock #reader-lookup-actions:not([hidden]){
+ visibility:hidden;
+}
+#reader-dock #reader-lookup-actions button{
+ min-width:44px;
+ min-height:44px;
+ padding:5px 8px;
+ border:0;
+ border-radius:8px;
+ font:500 12px/1.35 var(--interface);
+ overflow-wrap:anywhere;
+}
+#reader-dock #reader-lookup-actions button:first-child{
+ background:var(--wash);
+ color:var(--accent);
+}
+#reader-dock #reader-lookup-actions button:first-child::before{
+ content:'←';
+ margin-inline-end:6px;
+}
+#reader-dock #reader-lookup-actions button:last-child{
+ background:transparent;
+ color:var(--ink);
+}
+#reader-dock #reader-lookup-actions button:focus-visible{
+ outline:2px solid var(--focus-ring);
+ outline-offset:-2px;
+}
