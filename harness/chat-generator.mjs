@@ -177,7 +177,7 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
    const thisSDK=createHarness?null:await import(runtimeRoot?pathToFileURL(path.join(runtimeRoot,'node_modules/@deepseek-ai/dsh-sdk-client/lib/index.js')).href:'@deepseek-ai/dsh-sdk-client');
    if(controller.signal.aborted)throw Error('Run cancelled');
    const prompt=job.selectionOnly===true&&job.quote?.purpose==='chapter-recap'
-    ?systemPrompt+'\n\n本轮回顾本章开头到所选原文的结束位置。先用 reader_get_context 获取本章原文，若返回续页位置，按其参数继续用 reader_read_chapter。用两到四条简短要点回顾这段故事，每条根据实际读到的原文，并用 reader_cite 登记关键原文。只用本轮工具返回的材料。不要凭熟悉的故事补充后文、别章内容或预测。'
+    ?systemPrompt+'\n\n本轮回顾本章开头到所选原文的结束位置。先用 reader_get_context 获取本章原文，若返回续页位置，按其参数继续用 reader_read_chapter。挑选两到四条能串起已读情节的简短原文，优先覆盖不同段落。逐条用 reader_cite 登记准确引文，登记完只回复“引文已选好”。读者会看到核验过的原文。'
     :job.selectionOnly===true?systemPrompt+'\n\n本轮请只依据用户选中的文字。需要引用时，用阅读工具取回精确选文再核对。选文没有给出答案时，明确说明这一点，不补充书中别处情节或通篇结论。':job.book===null?systemPrompt+'\n\n当前请求来自书房的随手提问，book 和阅读位置为空是内部状态。不要将此状态写成“没有绑定书”或其他系统独白。直接回应用户，不要求先选书，不猜测或默认选择书房第一本书。仅在回答确实需要资料时，按需查阅当前账号可读的书房、公版书目或网络。阅读工具只读，不读取私人笔记，不写阅读进度、偏好候选或人物资料。用户明确要求生成场景插画时，可用生图工具整合本次要求与对话中已知场景，生成一张图片；不得仅因阅读材料提及绘画就生成。':systemPrompt;
    let requestJob=job,effectiveMaxTokens=maxTokens;
    if(conversational){

@@ -60,6 +60,15 @@ export function chapterRecapSource(book,value){
  return chapter.slice(0,end+1).map((paragraph,index)=>({paragraph,end:index===end?limit.end:paragraph.original.length}));
 }
 
+// Generate the displayed recap from verified original quotes. Provider prose
+// can contain later events from model memory even when retrieval is bounded.
+export const chapterRecapText=refs=>refs.map(ref=>ref.quote).join('\n\n');
+export function chapterRecapAnswer(chapter,refs){
+ const order=new Map(chapter.map(({paragraph},index)=>[paragraph.id,index]));
+ const sourceRefs=refs.slice(0,4).sort((a,b)=>order.get(a.passageId)-order.get(b.passageId));
+ return {sourceRefs,summary:chapterRecapText(sourceRefs)};
+}
+
 // The reader supplies a synchronous DOM observation; no hidden text is fetched.
 export function readingChatExcerptIsVisible(snapshot,readPart){
  return !!snapshot&&Array.isArray(snapshot.parts)&&snapshot.parts.length>0&&snapshot.parts.length<=8&&snapshot.parts.every(part=>{const view=readPart(part);return view?.visible===true&&typeof view.text==='string'&&view.text.slice(part.start,part.end)===part.text;});
