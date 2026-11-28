@@ -2660,6 +2660,9 @@ reader.selection.selectedTranslation,catalogue,app/ui-catalogs/en.mjs,2629,unkno
 reader.selection.paragraphTranslations,catalogue,app/ui-catalogs/en.mjs,2630,unknown,unknown,unknown,unknown,unreviewed,Saved translations for this paragraph,本段已保存的译文,本段已儲存的譯文,この段落の保存済みの翻訳
 reader.selection.noTranslation,catalogue,app/ui-catalogs/en.mjs,2631,unknown,unknown,unknown,unknown,unreviewed,This translation hasn’t been saved yet.,这版译文尚未保存。,這份譯文尚未儲存。,この翻訳はまだ保存されていません。
 reader.selection.askOnly,catalogue,app/ui-catalogs/en.mjs,2632,unknown,unknown,unknown,unknown,unreviewed,Ask about this selection,只问所选文字,只問選取的文字,選んだ文章についてだけ質問
-reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2633,unknown,unknown,unknown,unknown,unreviewed,"Sign in from the reading toolbar, then select this text again to ask about it.",请从阅读工具栏登录，再选中这段文字提问。,請從閱讀工具列登入，再選取這段文字提問。,読書ツールバーからログインし、文章を選び直して質問してください。
-chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2634,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
-chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2635,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。
+reader.selection.recapHere,catalogue,app/ui-catalogs/en.mjs,2633,unknown,unknown,unknown,unknown,unreviewed,Recap this chapter to here,回顾本章到这里,回顧本章到這裡,この章をここまで振り返る
+reader.selection.recapPrompt,catalogue,app/ui-catalogs/en.mjs,2634,unknown,unknown,unknown,unknown,unreviewed,Help me recall this chapter through the end of this selection.,请帮我回顾本章开头到这处选文结束的情节。,請幫我回顧本章開頭到這處選文結束的情節。,この章の冒頭から選択した文章の末尾までを振り返りたいです。
+reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2635,unknown,unknown,unknown,unknown,unreviewed,"Sign in from the reading toolbar, then select this text again to ask about it.",请从阅读工具栏登录，再选中这段文字提问。,請從閱讀工具列登入，再選取這段文字提問。,読書ツールバーからログインし、文章を選び直して質問してください。
+chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2636,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
+chat.scope.recap,catalogue,app/ui-catalogs/en.mjs,2637,unknown,unknown,unknown,unknown,unreviewed,This chapter through the selection,本章开头至选文末尾,本章開頭至選文末尾,章の冒頭から選択箇所の末尾まで
+chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2638,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。

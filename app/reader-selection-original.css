@@ -18,11 +18,15 @@
 }
 .selection-comparison-actions {
   flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
   padding-top: 8px;
   border-top: 1px solid var(--line-hairline);
 }
 .selection-comparison-actions button { color: var(--accent); }
 #selection-ask-status {
+  flex-basis: 100%;
   margin: 4px 0 0;
   color: var(--muted);
   font: 13px/1.45 var(--interface);

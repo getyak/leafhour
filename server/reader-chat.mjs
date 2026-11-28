@@ -210,7 +210,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       if(old){if(!!old.selectionOnly!==!!input.selectionOnly||!!old.peopleWrites!==!!input.peopleWrites||!!old.preferenceWrites!==!!input.preferenceWrites||old.passageId!==input.passageId||old.text!==input.text||old.contentVersion!==input.contentVersion||(old.scopeRevision??0)!==(input.scopeRevision??0)||!valueEqual(old.quote??null,input.quote??null)||!valueEqual(old.guideContext?chatGuideTarget(old.guideContext):null,input.guideContext??null)||!valueEqual(old.voice??null,input.voice??null)||!valueEqual(old.reactionTargets??[],input.reactions??[])||!valueEqual(old.replyTo?normalizeChatReplyTarget(old.replyTo):null,input.replyTo??null))throw invalid('重复提交标识与原提问或查阅范围不一致',409);if(old.status==='running')throw invalid('这次提问正在回答，请稍后查看',409);return {created:false,turn:publicTurn(old)};}
       if(book&&!index.byId.has(input.passageId))throw invalid('这段原文不存在');
       if(input.contentVersion!==contentVersion)throw invalid('原文版本已变化，请重新打开这一段',input.quote?422:409);
-      if(input.quote!==undefined){try{validateCurrentReadingChatQuote(input.quote,book,{bounded:false});if(input.quote.parts[0].passageId!==input.passageId)throw Error('context');}catch{throw invalid('所选文字已变化，请移除或重新选择后再提问。',422);}}
+      if(input.quote!==undefined){try{validateCurrentReadingChatQuote(input.quote,book,{bounded:input.selectionOnly===true});if(input.quote.parts[0].passageId!==input.passageId)throw Error('context');}catch{throw invalid('所选文字已变化，请移除或重新选择后再提问。',422);}}
       const scope=libraryChat?{mode:'library',revision:0}:readChatScope(data.scope);checkChatScopeRevision(scope,input);
       const replyTo=input.replyTo?resolveChatReplyReference(input.replyTo,data.turns.find(t=>t.id===input.replyTo.turnId)||await historyFor(bookId).find(user,input.replyTo.turnId),contentVersion):undefined;
       const reactions=input.reactions?.length?await resolveChatReactions(input.reactions,async id=>data.turns.find(t=>t.id===id)||await historyFor(bookId).find(user,id),contentVersion):undefined;
@@ -273,7 +273,8 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       };
       const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:input.selectionOnly?'book':claimed.scope.mode,excerpt:input.selectionOnly?input.quote:null,readOnly:libraryChat||input.selectionOnly===true,allowPreferenceWrites:input.preferenceWrites===true,signal:controller.signal,onActivity});
       let sequence=0;
-      const progress=typeof onProgress==='function'?async value=>{
+      const recap=input.quote?.purpose==='chapter-recap';
+      const progress=!recap&&typeof onProgress==='function'?async value=>{
         if(controller.signal.aborted||!Number.isSafeInteger(value?.sequence)||value.sequence<=sequence||typeof value.text!=='string'||!value.text.isWellFormed())return;
         // watchRun checks shared cancellation every 500ms. Token delivery must
         // not add a cloud-storage read per chunk or persist provisional text.
@@ -284,10 +285,11 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       if(candidate?.kind!=='conversation'||!text(candidate.summary,Number.MAX_SAFE_INTEGER))throw invalid('回答内容无效');
       await tools.verify();
       const answer={kind:'conversation',summary:candidate.summary,sourceRefs:tools.sources(),recommendations:tools.recommendations(),...(tools.images?.().length?{images:tools.images()}:{}),...(tools.peopleSources?.().length?{personSources:tools.peopleSources()}:{}),origin:'ai'};
+      if(recap&&!answer.sourceRefs.length)throw invalid('回顾需要可核对的原文引用');
       if(bytes(answer.sourceRefs)>32000)throw invalid('回答引用过长');
       phase='verify-version';if(book){const fresh=await bookFor(user,bookId);
       if(fresh.contentVersion!==book.contentVersion||sourceIndex(fresh).byId.get(input.passageId)?.original!==index.byId.get(input.passageId)?.original)throw invalid('原文版本已变化',409);
-      if(input.quote)validateCurrentReadingChatQuote(input.quote,fresh,{bounded:false});}
+      if(input.quote)validateCurrentReadingChatQuote(input.quote,fresh,{bounded:input.selectionOnly===true});}
       if(controller.signal.aborted)throw invalid('回答已取消',408);
       phase='save-answer';return await withCandidateDelivery(candidate,()=>finish(user,bookId,input.id,runId,{status:'completed',answer}),{accept:value=>value?.status==='completed'});
     }catch(error){

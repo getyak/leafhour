@@ -2629,7 +2629,10 @@ export default Object.freeze({
   "reader.selection.paragraphTranslations": "この段落の保存済みの翻訳",
   "reader.selection.noTranslation": "この翻訳はまだ保存されていません。",
   "reader.selection.askOnly": "選んだ文章についてだけ質問",
+  "reader.selection.recapHere": "この章をここまで振り返る",
+  "reader.selection.recapPrompt": "この章の冒頭から選択した文章の末尾までを振り返りたいです。",
   "reader.selection.signInFirst": "読書ツールバーからログインし、文章を選び直して質問してください。",
   "chat.scope.selection": "選んだ文章のみ",
+  "chat.scope.recap": "章の冒頭から選択箇所の末尾まで",
   "chat.quote.selectionRequired": "この質問を送るには、文章を選び直してください。",
 });

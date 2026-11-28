@@ -622,7 +622,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function addAgentHighlight(user,id,input,{authorize=async()=>false}={}){
     requireUser(user);
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['bookId','id','quote'].includes(k))||input.bookId!==id)throw fail('高亮请求格式不正确');
-    const quote=normalizeReadingChatQuote(input.quote);
+    const quote=normalizeReadingChatQuote(input.quote,{allowRecap:false});
     if(quote.bookId!==id)throw fail('所选文字不属于这本书',409);
     const check=async()=>{if((await authorize())?.id!==user.id)throw fail('Agent 授权无效或范围不足',403);};
     await check();const initial=await getBook(user,id);

@@ -21,15 +21,20 @@ export function loadSelectionComparisonStyles(document){
  });
 }
 
-export function mountReaderSelectionOriginal({document,dialog,content,listen,write,getBook,getExcerpt,isVisible,onOpen,askButton,askStatus,onAsk,getTranslationTarget=()=> 'zh',getReturnToReading=()=>null}){
+export function mountReaderSelectionOriginal({document,dialog,content,listen,write,getBook,getExcerpt,isVisible,onOpen,askButton,recapButton,askStatus,onAsk,getTranslationTarget=()=> 'zh',getReturnToReading=()=>null}){
  let returnToReading,openedExcerpt;
  const close=()=>{returnToReading=openedExcerpt=null;if(dialog.open)dialog.close();content.replaceChildren();};
  listen(dialog,'close',()=>{
   if(dialog.open)return;
   const restore=returnToReading;returnToReading=openedExcerpt=null;content.replaceChildren();restore?.();
  });
+ const report=message=>{if(askStatus)askStatus.textContent=message;};
  if(askButton&&onAsk)listen(askButton,'click',()=>{
-  if(dialog.open&&openedExcerpt)onAsk(openedExcerpt,close,message=>{if(askStatus)askStatus.textContent=message;});
+  if(dialog.open&&openedExcerpt)onAsk(openedExcerpt,close,report);
+ });
+ if(recapButton&&onAsk)listen(recapButton,'click',()=>{
+  const last=openedExcerpt?.parts.at(-1);
+  if(dialog.open&&last?.language==='en')onAsk({...openedExcerpt,parts:[last]},close,report,'chapter-recap');
  });
  for(const event of ['reader:chapter','reader:jump','reader:page','reader:layout','reader:session-changed'])listen(document,event,close);
 
@@ -74,7 +79,9 @@ export function mountReaderSelectionOriginal({document,dialog,content,listen,wri
     group.append(section,renderTranslations(passage,target,passages.length===1));
     return group;
    });
-   returnToReading=getReturnToReading();openedExcerpt=snapshot;if(askStatus)askStatus.textContent='';
+   returnToReading=getReturnToReading();openedExcerpt=snapshot;
+   if(askStatus)askStatus.textContent='';
+   if(recapButton)recapButton.hidden=snapshot.parts.at(-1).language!=='en';
    content.replaceChildren(...sections);
    if(!dialog.open)dialog.showModal();
    content.scrollTop=0;onOpen();

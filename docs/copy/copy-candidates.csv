@@ -4341,6 +4341,7 @@ candidate:app/index.html:93:253,html-text,app/index.html,93,,unknown,reviewable,
 candidate:app/index.html:95:211,html-text,app/index.html,95,,unknown,reviewable,,Compare source
 candidate:app/index.html:95:371,html-text,app/index.html,95,,unknown,reviewable,,×
 candidate:app/index.html:95:583,html-text,app/index.html,95,,unknown,reviewable,,Ask about this selection
+candidate:app/index.html:95:724,html-text,app/index.html,95,,unknown,reviewable,,Recap to here
 candidate:app/index.html:96:148,html-text,app/index.html,96,,unknown,reviewable,,Leafhour
 candidate:app/index.html:96:222,html-text,app/index.html,96,,unknown,reviewable,,Book contents
 candidate:app/index.html:98:101,html-text,app/index.html,98,,unknown,reviewable,,Your reading style
@@ -4753,22 +4754,22 @@ candidate:app/library-chat-markdown.mjs:103:204,js-attribute,app/library-chat-ma
 candidate:app/library-chat-markdown.mjs:109:275,js-attribute,app/library-chat-markdown.mjs,109,aria-expanded,unknown,reviewable,,true
 candidate:app/library-chat-markdown.mjs:132:374,js-attribute,app/library-chat-markdown.mjs,132,aria-busy,unknown,reviewable,,true
 candidate:app/library-chat-markdown.mjs:132:414,js-attribute,app/library-chat-markdown.mjs,132,aria-live,unknown,reviewable,,off
-candidate:app/library-chat.mjs:50:81,js-attribute,app/library-chat.mjs,50,aria-labelledby,unknown,protected,identifier,library-chat-title
-candidate:app/library-chat.mjs:51:34,js-attribute,app/library-chat.mjs,51,aria-modal,unknown,reviewable,,false
-candidate:app/library-chat.mjs:64:157,js-attribute,app/library-chat.mjs,64,aria-haspopup,unknown,reviewable,,dialog
-candidate:app/library-chat.mjs:64:250,js-attribute,app/library-chat.mjs,64,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:68:171,js-attribute,app/library-chat.mjs,68,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:76:83,js-attribute,app/library-chat.mjs,76,role,unknown,reviewable,,log
-candidate:app/library-chat.mjs:76:162,js-attribute,app/library-chat.mjs,76,aria-live,unknown,reviewable,,polite
-candidate:app/library-chat.mjs:76:210,js-attribute,app/library-chat.mjs,76,aria-relevant,unknown,reviewable,,additions text
-candidate:app/library-chat.mjs:77:155,js-attribute,app/library-chat.mjs,77,role,unknown,reviewable,,status
-candidate:app/library-chat.mjs:80:266,js-attribute,app/library-chat.mjs,80,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
-candidate:app/library-chat.mjs:188:113,js-attribute,app/library-chat.mjs,188,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:317:234,js-attribute,app/library-chat.mjs,317,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:317:294,js-attribute,app/library-chat.mjs,317,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:323:159,js-cjk-literal,app/library-chat.mjs,323,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:354:263,js-attribute,app/library-chat.mjs,354,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:381:309,js-attribute,app/library-chat.mjs,381,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:52:81,js-attribute,app/library-chat.mjs,52,aria-labelledby,unknown,protected,identifier,library-chat-title
+candidate:app/library-chat.mjs:53:34,js-attribute,app/library-chat.mjs,53,aria-modal,unknown,reviewable,,false
+candidate:app/library-chat.mjs:66:157,js-attribute,app/library-chat.mjs,66,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/library-chat.mjs:66:250,js-attribute,app/library-chat.mjs,66,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:70:171,js-attribute,app/library-chat.mjs,70,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:78:83,js-attribute,app/library-chat.mjs,78,role,unknown,reviewable,,log
+candidate:app/library-chat.mjs:78:162,js-attribute,app/library-chat.mjs,78,aria-live,unknown,reviewable,,polite
+candidate:app/library-chat.mjs:78:210,js-attribute,app/library-chat.mjs,78,aria-relevant,unknown,reviewable,,additions text
+candidate:app/library-chat.mjs:79:155,js-attribute,app/library-chat.mjs,79,role,unknown,reviewable,,status
+candidate:app/library-chat.mjs:82:266,js-attribute,app/library-chat.mjs,82,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
+candidate:app/library-chat.mjs:190:113,js-attribute,app/library-chat.mjs,190,aria-hidden,unknown,reviewable,,true
+candidate:app/library-chat.mjs:328:234,js-attribute,app/library-chat.mjs,328,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:328:294,js-attribute,app/library-chat.mjs,328,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:334:159,js-cjk-literal,app/library-chat.mjs,334,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:365:263,js-attribute,app/library-chat.mjs,365,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:392:309,js-attribute,app/library-chat.mjs,392,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto
@@ -5484,15 +5485,16 @@ candidate:app/portable-chat.mjs:79:238,js-cjk-literal,app/portable-chat.mjs,79,,
 candidate:app/portable-chat.mjs:80:100,js-cjk-literal,app/portable-chat.mjs,80,,unknown,reviewable,,备份对话范围版本不正确
 candidate:app/portable-chat.mjs:82:282,js-cjk-literal,app/portable-chat.mjs,82,,unknown,reviewable,,备份 AI 回答不完整
 candidate:app/portable-chat.mjs:83:107,js-cjk-literal,app/portable-chat.mjs,83,,unknown,reviewable,,备份选文问答包含额外资料
-candidate:app/portable-chat.mjs:85:184,js-cjk-literal,app/portable-chat.mjs,85,,unknown,reviewable,,备份选文问答的引用超出所选文字
-candidate:app/portable-chat.mjs:90:172,js-cjk-literal,app/portable-chat.mjs,90,,unknown,reviewable,,已保存的对话引用不完整
-candidate:app/portable-chat.mjs:93:346,js-cjk-literal,app/portable-chat.mjs,93,,unknown,reviewable,,备份对话引用无法对应来源原文
-candidate:app/portable-chat.mjs:96:80,js-cjk-literal,app/portable-chat.mjs,96,,unknown,reviewable,,备份 AI 回答超过容量限制
-candidate:app/portable-chat.mjs:97:55,js-cjk-literal,app/portable-chat.mjs,97,,unknown,reviewable,,未完成对话不能携带回答
-candidate:app/portable-chat.mjs:98:986,js-cjk-literal,app/portable-chat.mjs,98,,unknown,reviewable,,导入前的回答已中断，未恢复生成。
-candidate:app/portable-chat.mjs:103:53,js-cjk-literal,app/portable-chat.mjs,103,,unknown,reviewable,,备份消息表情归属不一致
-candidate:app/portable-chat.mjs:104:306,js-cjk-literal,app/portable-chat.mjs,104,,unknown,reviewable,,备份消息表情无法对应原对话
-candidate:app/portable-chat.mjs:108:116,js-cjk-literal,app/portable-chat.mjs,108,,unknown,reviewable,,备份引用消息无法对应原对话
+candidate:app/portable-chat.mjs:85:40,js-cjk-literal,app/portable-chat.mjs,85,,unknown,reviewable,,备份回顾缺少原文引用
+candidate:app/portable-chat.mjs:89:23,js-cjk-literal,app/portable-chat.mjs,89,,unknown,reviewable,,备份问答的引用超出所选范围
+candidate:app/portable-chat.mjs:95:172,js-cjk-literal,app/portable-chat.mjs,95,,unknown,reviewable,,已保存的对话引用不完整
+candidate:app/portable-chat.mjs:98:346,js-cjk-literal,app/portable-chat.mjs,98,,unknown,reviewable,,备份对话引用无法对应来源原文
+candidate:app/portable-chat.mjs:101:80,js-cjk-literal,app/portable-chat.mjs,101,,unknown,reviewable,,备份 AI 回答超过容量限制
+candidate:app/portable-chat.mjs:102:55,js-cjk-literal,app/portable-chat.mjs,102,,unknown,reviewable,,未完成对话不能携带回答
+candidate:app/portable-chat.mjs:103:986,js-cjk-literal,app/portable-chat.mjs,103,,unknown,reviewable,,导入前的回答已中断，未恢复生成。
+candidate:app/portable-chat.mjs:108:53,js-cjk-literal,app/portable-chat.mjs,108,,unknown,reviewable,,备份消息表情归属不一致
+candidate:app/portable-chat.mjs:109:306,js-cjk-literal,app/portable-chat.mjs,109,,unknown,reviewable,,备份消息表情无法对应原对话
+candidate:app/portable-chat.mjs:113:116,js-cjk-literal,app/portable-chat.mjs,113,,unknown,reviewable,,备份引用消息无法对应原对话
 candidate:app/portal.js:98:646,js-cjk-literal,app/portal.js,98,,unknown,reviewable,,网络暂时无法连接，请稍后重试。
 candidate:app/portal.js:123:230,js-attribute,app/portal.js,123,role,unknown,reviewable,,status
 candidate:app/portal.js:217:111,js-attribute,app/portal.js,217,aria-hidden,unknown,reviewable,,true
@@ -5765,7 +5767,7 @@ candidate:app/reading-calendar.mjs:4:195,js-cjk-literal,app/reading-calendar.mjs
 candidate:app/reading-calendar.mjs:8:131,js-cjk-literal,app/reading-calendar.mjs,8,,unknown,reviewable,,不足 1 分钟
 candidate:app/reading-calendar.mjs:8:141,js-cjk-literal,app/reading-calendar.mjs,8,,unknown,reviewable,,0 分钟
 candidate:app/reading-calendar.mjs:8:171,js-cjk-literal,app/reading-calendar.mjs,8,,unknown,reviewable,," 分钟"
-candidate:app/reading-chat-input.mjs:5:56,js-cjk-literal,app/reading-chat-input.mjs,5,,unknown,reviewable,,读者这次说：
+candidate:app/reading-chat-input.mjs:9:56,js-cjk-literal,app/reading-chat-input.mjs,9,,unknown,reviewable,,读者这次说：
 candidate:app/reading-chat-scope.mjs:6:207,js-cjk-literal,app/reading-chat-scope.mjs,6,,unknown,reviewable,,查阅范围设置暂时无法安全读取，请先保留已有对话。
 candidate:app/reading-chat-scope.mjs:11:34,js-cjk-literal,app/reading-chat-scope.mjs,11,,unknown,reviewable,,请先读取当前查阅范围，再发送问题。
 candidate:app/reading-chat-scope.mjs:12:94,js-cjk-literal,app/reading-chat-scope.mjs,12,,unknown,reviewable,,查阅范围已在另一处改变，请重新读取并确认当前范围；你的问题仍保留。
@@ -6876,7 +6878,7 @@ candidate:server/continuous-translation.mjs:62:35,js-cjk-literal,server/continuo
 candidate:server/continuous-translation.mjs:88:36,js-cjk-literal,server/continuous-translation.mjs,88,,unknown,reviewable,,找不到翻译任务
 candidate:server/credit-gate.mjs:18:161,js-cjk-literal,server/credit-gate.mjs,18,,unknown,reviewable,,收费请求格式不正确
 candidate:server/credit-gate.mjs:19:96,js-cjk-literal,server/credit-gate.mjs,19,,unknown,reviewable,,收费请求格式不正确
-candidate:server/credit-gate.mjs:20:101,js-cjk-literal,server/credit-gate.mjs,20,,unknown,reviewable,,收费请求格式不正确
+candidate:server/credit-gate.mjs:20:171,js-cjk-literal,server/credit-gate.mjs,20,,unknown,reviewable,,收费请求格式不正确
 candidate:server/credit-gate.mjs:21:111,js-cjk-literal,server/credit-gate.mjs,21,,unknown,reviewable,,收费请求格式不正确
 candidate:server/credit-gate.mjs:22:119,js-cjk-literal,server/credit-gate.mjs,22,,unknown,reviewable,,收费请求格式不正确
 candidate:server/credit-gate.mjs:33:352,js-cjk-literal,server/credit-gate.mjs,33,,unknown,reviewable,,书房对话只允许按需查阅资料，不接受书籍锚点或修改授权
@@ -7911,39 +7913,40 @@ candidate:server/reader-chat.mjs:210:658,js-cjk-literal,server/reader-chat.mjs,2
 candidate:server/reader-chat.mjs:210:724,js-cjk-literal,server/reader-chat.mjs,210,,unknown,reviewable,,这次提问正在回答，请稍后查看
 candidate:server/reader-chat.mjs:211:63,js-cjk-literal,server/reader-chat.mjs,211,,unknown,reviewable,,这段原文不存在
 candidate:server/reader-chat.mjs:212:62,js-cjk-literal,server/reader-chat.mjs,212,,unknown,reviewable,,原文版本已变化，请重新打开这一段
-candidate:server/reader-chat.mjs:213:201,js-cjk-literal,server/reader-chat.mjs,213,,unknown,reviewable,,所选文字已变化，请移除或重新选择后再提问。
+candidate:server/reader-chat.mjs:213:222,js-cjk-literal,server/reader-chat.mjs,213,,unknown,reviewable,,所选文字已变化，请移除或重新选择后再提问。
 candidate:server/reader-chat.mjs:217:186,js-cjk-literal,server/reader-chat.mjs,217,,unknown,reviewable,,阅读前导引用暂不可核验
 candidate:server/reader-chat.mjs:222:62,js-cjk-literal,server/reader-chat.mjs,222,,unknown,reviewable,,阅读对话服务尚未配置
 candidate:server/reader-chat.mjs:223:99,js-cjk-literal,server/reader-chat.mjs,223,,unknown,reviewable,,还有一条消息正在回答
 candidate:server/reader-chat.mjs:223:112,js-cjk-literal,server/reader-chat.mjs,223,,unknown,reviewable,,这本书还有一条提问正在回答
 candidate:server/reader-chat.mjs:225:86,js-cjk-literal,server/reader-chat.mjs,225,,unknown,reviewable,,语音服务尚未配置
 candidate:server/reader-chat.mjs:256:71,js-cjk-literal,server/reader-chat.mjs,256,,unknown,reviewable,,回答已取消或超时
-candidate:server/reader-chat.mjs:284:107,js-cjk-literal,server/reader-chat.mjs,284,,unknown,reviewable,,回答内容无效
-candidate:server/reader-chat.mjs:287:55,js-cjk-literal,server/reader-chat.mjs,287,,unknown,reviewable,,回答引用过长
-candidate:server/reader-chat.mjs:289:167,js-cjk-literal,server/reader-chat.mjs,289,,unknown,reviewable,,原文版本已变化
-candidate:server/reader-chat.mjs:291:50,js-cjk-literal,server/reader-chat.mjs,291,,unknown,reviewable,,回答已取消
-candidate:server/reader-chat.mjs:302:91,js-cjk-literal,server/reader-chat.mjs,302,,unknown,reviewable,,找不到这本书
-candidate:server/reader-chat.mjs:308:49,js-cjk-literal,server/reader-chat.mjs,308,,unknown,reviewable,,提问标识不正确
-candidate:server/reader-chat.mjs:309:205,js-cjk-literal,server/reader-chat.mjs,309,,unknown,reviewable,,找不到这次提问
-candidate:server/reader-chat.mjs:328:56,js-cjk-literal,server/reader-chat.mjs,328,,unknown,reviewable,,语音导出服务尚未配置，请保留原记录
-candidate:server/reader-chat.mjs:331:92,js-cjk-literal,server/reader-chat.mjs,331,,unknown,reviewable,,语音导出无法核对
-candidate:server/reader-chat.mjs:338:56,js-cjk-literal,server/reader-chat.mjs,338,,unknown,reviewable,,图片导出服务尚未配置，请保留原记录
-candidate:server/reader-chat.mjs:341:92,js-cjk-literal,server/reader-chat.mjs,341,,unknown,reviewable,,图片导出无法核对
-candidate:server/reader-chat.mjs:352:64,js-cjk-literal,server/reader-chat.mjs,352,,unknown,reviewable,,图片回执与对话不一致
-candidate:server/reader-chat.mjs:359:91,js-cjk-literal,server/reader-chat.mjs,359,,unknown,reviewable,,语音备份格式不正确
-candidate:server/reader-chat.mjs:362:57,js-cjk-literal,server/reader-chat.mjs,362,,unknown,reviewable,,语音恢复服务尚未配置，原记录未覆盖
-candidate:server/reader-chat.mjs:365:92,js-cjk-literal,server/reader-chat.mjs,365,,unknown,reviewable,,语音备份与对话不一致
-candidate:server/reader-chat.mjs:367:55,js-cjk-literal,server/reader-chat.mjs,367,,unknown,reviewable,,语音备份校验失败
-candidate:server/reader-chat.mjs:369:48,js-cjk-literal,server/reader-chat.mjs,369,,unknown,reviewable,,语音备份缺少原始音频，原记录未覆盖
-candidate:server/reader-chat.mjs:372:91,js-cjk-literal,server/reader-chat.mjs,372,,unknown,reviewable,,图片备份格式不正确
-candidate:server/reader-chat.mjs:375:57,js-cjk-literal,server/reader-chat.mjs,375,,unknown,reviewable,,图片恢复服务尚未配置，原记录未覆盖
-candidate:server/reader-chat.mjs:378:97,js-cjk-literal,server/reader-chat.mjs,378,,unknown,reviewable,,图片备份与对话不一致
-candidate:server/reader-chat.mjs:380:55,js-cjk-literal,server/reader-chat.mjs,380,,unknown,reviewable,,图片备份校验失败
-candidate:server/reader-chat.mjs:382:53,js-cjk-literal,server/reader-chat.mjs,382,,unknown,reviewable,,图片备份缺少原始图片，原记录未覆盖
-candidate:server/reader-chat.mjs:394:115,js-cjk-literal,server/reader-chat.mjs,394,,unknown,reviewable,,对话归档与已有记录不一致，未覆盖记录
-candidate:server/reader-chat.mjs:399:860,js-cjk-literal,server/reader-chat.mjs,399,,unknown,reviewable,,备份对话标识与已有历史冲突，未覆盖记录
-candidate:server/reader-chat.mjs:410:169,js-cjk-literal,server/reader-chat.mjs,410,,unknown,reviewable,,语音恢复校验失败
-candidate:server/reader-chat.mjs:411:169,js-cjk-literal,server/reader-chat.mjs,411,,unknown,reviewable,,图片恢复校验失败
+candidate:server/reader-chat.mjs:285:107,js-cjk-literal,server/reader-chat.mjs,285,,unknown,reviewable,,回答内容无效
+candidate:server/reader-chat.mjs:288:57,js-cjk-literal,server/reader-chat.mjs,288,,unknown,reviewable,,回顾需要可核对的原文引用
+candidate:server/reader-chat.mjs:289:55,js-cjk-literal,server/reader-chat.mjs,289,,unknown,reviewable,,回答引用过长
+candidate:server/reader-chat.mjs:291:167,js-cjk-literal,server/reader-chat.mjs,291,,unknown,reviewable,,原文版本已变化
+candidate:server/reader-chat.mjs:293:50,js-cjk-literal,server/reader-chat.mjs,293,,unknown,reviewable,,回答已取消
+candidate:server/reader-chat.mjs:304:91,js-cjk-literal,server/reader-chat.mjs,304,,unknown,reviewable,,找不到这本书
+candidate:server/reader-chat.mjs:310:49,js-cjk-literal,server/reader-chat.mjs,310,,unknown,reviewable,,提问标识不正确
+candidate:server/reader-chat.mjs:311:205,js-cjk-literal,server/reader-chat.mjs,311,,unknown,reviewable,,找不到这次提问
+candidate:server/reader-chat.mjs:330:56,js-cjk-literal,server/reader-chat.mjs,330,,unknown,reviewable,,语音导出服务尚未配置，请保留原记录
+candidate:server/reader-chat.mjs:333:92,js-cjk-literal,server/reader-chat.mjs,333,,unknown,reviewable,,语音导出无法核对
+candidate:server/reader-chat.mjs:340:56,js-cjk-literal,server/reader-chat.mjs,340,,unknown,reviewable,,图片导出服务尚未配置，请保留原记录
+candidate:server/reader-chat.mjs:343:92,js-cjk-literal,server/reader-chat.mjs,343,,unknown,reviewable,,图片导出无法核对
+candidate:server/reader-chat.mjs:354:64,js-cjk-literal,server/reader-chat.mjs,354,,unknown,reviewable,,图片回执与对话不一致
+candidate:server/reader-chat.mjs:361:91,js-cjk-literal,server/reader-chat.mjs,361,,unknown,reviewable,,语音备份格式不正确
+candidate:server/reader-chat.mjs:364:57,js-cjk-literal,server/reader-chat.mjs,364,,unknown,reviewable,,语音恢复服务尚未配置，原记录未覆盖
+candidate:server/reader-chat.mjs:367:92,js-cjk-literal,server/reader-chat.mjs,367,,unknown,reviewable,,语音备份与对话不一致
+candidate:server/reader-chat.mjs:369:55,js-cjk-literal,server/reader-chat.mjs,369,,unknown,reviewable,,语音备份校验失败
+candidate:server/reader-chat.mjs:371:48,js-cjk-literal,server/reader-chat.mjs,371,,unknown,reviewable,,语音备份缺少原始音频，原记录未覆盖
+candidate:server/reader-chat.mjs:374:91,js-cjk-literal,server/reader-chat.mjs,374,,unknown,reviewable,,图片备份格式不正确
+candidate:server/reader-chat.mjs:377:57,js-cjk-literal,server/reader-chat.mjs,377,,unknown,reviewable,,图片恢复服务尚未配置，原记录未覆盖
+candidate:server/reader-chat.mjs:380:97,js-cjk-literal,server/reader-chat.mjs,380,,unknown,reviewable,,图片备份与对话不一致
+candidate:server/reader-chat.mjs:382:55,js-cjk-literal,server/reader-chat.mjs,382,,unknown,reviewable,,图片备份校验失败
+candidate:server/reader-chat.mjs:384:53,js-cjk-literal,server/reader-chat.mjs,384,,unknown,reviewable,,图片备份缺少原始图片，原记录未覆盖
+candidate:server/reader-chat.mjs:396:115,js-cjk-literal,server/reader-chat.mjs,396,,unknown,reviewable,,对话归档与已有记录不一致，未覆盖记录
+candidate:server/reader-chat.mjs:401:860,js-cjk-literal,server/reader-chat.mjs,401,,unknown,reviewable,,备份对话标识与已有历史冲突，未覆盖记录
+candidate:server/reader-chat.mjs:412:169,js-cjk-literal,server/reader-chat.mjs,412,,unknown,reviewable,,语音恢复校验失败
+candidate:server/reader-chat.mjs:413:169,js-cjk-literal,server/reader-chat.mjs,413,,unknown,reviewable,,图片恢复校验失败
 candidate:server/reader-companion.mjs:20:159,js-cjk-literal,server/reader-companion.mjs,20,,unknown,reviewable,,陪读状态已变化，请重新读取设置
 candidate:server/reader-companion.mjs:22:109,js-cjk-literal,server/reader-companion.mjs,22,,unknown,reviewable,,找不到可陪读的正文段落
 candidate:server/reader-companion.mjs:29:138,js-cjk-literal,server/reader-companion.mjs,29,,unknown,reviewable,,请确认当前书籍与陪读设置
@@ -7979,37 +7982,42 @@ candidate:server/reading-agent-tools.mjs:28:27,js-cjk-literal,server/reading-age
 candidate:server/reading-agent-tools.mjs:29:17,js-cjk-literal,server/reading-agent-tools.mjs,29,,unknown,reviewable,,登记已经读到的精确引文
 candidate:server/reading-agent-tools.mjs:32:43,js-cjk-literal,server/reading-agent-tools.mjs,32,,unknown,reviewable,,无法读取这项资料
 candidate:server/reading-agent-tools.mjs:35:258,js-cjk-literal,server/reading-agent-tools.mjs,35,,unknown,reviewable,,；仅查阅当前设备当前版本，结果来自设备，不能授予云端访问或写入权限。
-candidate:server/reading-agent-tools.mjs:51:544,js-cjk-literal,server/reading-agent-tools.mjs,51,,unknown,reviewable,,；限于用户选中的文字。
-candidate:server/reading-agent-tools.mjs:51:558,js-cjk-literal,server/reading-agent-tools.mjs,51,,unknown,reviewable,,；仅限当前书，不能读取其他书籍或网络。
-candidate:server/reading-agent-tools.mjs:95:75,js-cjk-literal,server/reading-agent-tools.mjs,95,,unknown,reviewable,,当前对话只允许读取资料
-candidate:server/reading-agent-tools.mjs:96:69,js-cjk-literal,server/reading-agent-tools.mjs,96,,unknown,reviewable,,当前工具无权访问阅读偏好
-candidate:server/reading-agent-tools.mjs:98:116,js-cjk-literal,server/reading-agent-tools.mjs,98,,unknown,reviewable,,请先开启本次提问的阅读偏好修改权限，或将推测留待确认
-candidate:server/reading-agent-tools.mjs:107:208,js-cjk-literal,server/reading-agent-tools.mjs,107,,unknown,reviewable,,引用必须精确对应本轮已读文字
-candidate:server/reading-agent-tools.mjs:108:643,js-cjk-literal,server/reading-agent-tools.mjs,108,,unknown,reviewable,,外部书目暂时无法检索
-candidate:server/reading-agent-tools.mjs:109:156,js-cjk-literal,server/reading-agent-tools.mjs,109,,unknown,reviewable,,AI 生成的场景插画，非原书图片。图片已保存在当前账号，可直接展示，不要伪造额外图片链接。
-candidate:server/reading-agent-tools.mjs:112:167,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,本次只允许查阅选中的文字
-candidate:server/reading-agent-tools.mjs:112:280,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,当前只允许查阅本书
-candidate:server/reading-agent-tools.mjs:112:375,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,人物搜索参数不正确
-candidate:server/reading-agent-tools.mjs:112:545,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,人物访问已撤销
-candidate:server/reading-agent-tools.mjs:112:893,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,人物资料未开放
-candidate:server/reading-agent-tools.mjs:112:1000,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在查阅人物资料
-candidate:server/reading-agent-tools.mjs:112:1155,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在查阅人物资料
-candidate:server/reading-agent-tools.mjs:112:1595,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,工具参数无效
-candidate:server/reading-agent-tools.mjs:112:1802,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,当前只允许查阅本书；请先明确选择书房与网络范围。
-candidate:server/reading-agent-tools.mjs:112:1955,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在读取阅读偏好
-candidate:server/reading-agent-tools.mjs:112:1984,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在记录阅读偏好
-candidate:server/reading-agent-tools.mjs:112:2013,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在删除阅读偏好
-candidate:server/reading-agent-tools.mjs:112:2043,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在阅读当前位置
-candidate:server/reading-agent-tools.mjs:112:2074,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在阅读章节
-candidate:server/reading-agent-tools.mjs:112:2102,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在查看目录
-candidate:server/reading-agent-tools.mjs:112:2140,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在搜索本书
-candidate:server/reading-agent-tools.mjs:112:2149,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在搜索书房
-candidate:server/reading-agent-tools.mjs:112:2191,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在查看本书
-candidate:server/reading-agent-tools.mjs:112:2200,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在查看书房
-candidate:server/reading-agent-tools.mjs:112:2232,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在查找书目
-candidate:server/reading-agent-tools.mjs:112:2259,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在搜索网络
-candidate:server/reading-agent-tools.mjs:112:2280,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在核对引文
-candidate:server/reading-agent-tools.mjs:112:2311,js-cjk-literal,server/reading-agent-tools.mjs,112,,unknown,reviewable,,正在生成场景插画
+candidate:server/reading-agent-tools.mjs:53:543,js-cjk-literal,server/reading-agent-tools.mjs,53,,unknown,reviewable,,；只允许读取当前章节从开头到所选原文结束位置，按需接续工具返回的游标。
+candidate:server/reading-agent-tools.mjs:53:589,js-cjk-literal,server/reading-agent-tools.mjs,53,,unknown,reviewable,,；限于用户选中的文字。
+candidate:server/reading-agent-tools.mjs:53:603,js-cjk-literal,server/reading-agent-tools.mjs,53,,unknown,reviewable,,；仅限当前书，不能读取其他书籍或网络。
+candidate:server/reading-agent-tools.mjs:95:126,js-cjk-literal,server/reading-agent-tools.mjs,95,,unknown,reviewable,,只能读取本章截至选文末尾的原文
+candidate:server/reading-agent-tools.mjs:98:47,js-cjk-literal,server/reading-agent-tools.mjs,98,,unknown,reviewable,,只能读取本章截至选文末尾的原文
+candidate:server/reading-agent-tools.mjs:104:59,js-cjk-literal,server/reading-agent-tools.mjs,104,,unknown,reviewable,,只能读取本章截至选文末尾的原文
+candidate:server/reading-agent-tools.mjs:129:75,js-cjk-literal,server/reading-agent-tools.mjs,129,,unknown,reviewable,,当前对话只允许读取资料
+candidate:server/reading-agent-tools.mjs:130:69,js-cjk-literal,server/reading-agent-tools.mjs,130,,unknown,reviewable,,当前工具无权访问阅读偏好
+candidate:server/reading-agent-tools.mjs:132:116,js-cjk-literal,server/reading-agent-tools.mjs,132,,unknown,reviewable,,请先开启本次提问的阅读偏好修改权限，或将推测留待确认
+candidate:server/reading-agent-tools.mjs:141:208,js-cjk-literal,server/reading-agent-tools.mjs,141,,unknown,reviewable,,引用必须精确对应本轮已读文字
+candidate:server/reading-agent-tools.mjs:142:643,js-cjk-literal,server/reading-agent-tools.mjs,142,,unknown,reviewable,,外部书目暂时无法检索
+candidate:server/reading-agent-tools.mjs:143:156,js-cjk-literal,server/reading-agent-tools.mjs,143,,unknown,reviewable,,AI 生成的场景插画，非原书图片。图片已保存在当前账号，可直接展示，不要伪造额外图片链接。
+candidate:server/reading-agent-tools.mjs:146:174,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,本次只允许回顾本章已选位置之前的原文
+candidate:server/reading-agent-tools.mjs:146:195,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,本次只允许查阅选中的文字
+candidate:server/reading-agent-tools.mjs:146:308,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,当前只允许查阅本书
+candidate:server/reading-agent-tools.mjs:146:403,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,人物搜索参数不正确
+candidate:server/reading-agent-tools.mjs:146:573,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,人物访问已撤销
+candidate:server/reading-agent-tools.mjs:146:921,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,人物资料未开放
+candidate:server/reading-agent-tools.mjs:146:1028,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在查阅人物资料
+candidate:server/reading-agent-tools.mjs:146:1183,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在查阅人物资料
+candidate:server/reading-agent-tools.mjs:146:1623,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,工具参数无效
+candidate:server/reading-agent-tools.mjs:146:1830,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,当前只允许查阅本书；请先明确选择书房与网络范围。
+candidate:server/reading-agent-tools.mjs:146:1983,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在读取阅读偏好
+candidate:server/reading-agent-tools.mjs:146:2012,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在记录阅读偏好
+candidate:server/reading-agent-tools.mjs:146:2041,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在删除阅读偏好
+candidate:server/reading-agent-tools.mjs:146:2071,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在阅读当前位置
+candidate:server/reading-agent-tools.mjs:146:2102,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在阅读章节
+candidate:server/reading-agent-tools.mjs:146:2130,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在查看目录
+candidate:server/reading-agent-tools.mjs:146:2168,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在搜索本书
+candidate:server/reading-agent-tools.mjs:146:2177,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在搜索书房
+candidate:server/reading-agent-tools.mjs:146:2219,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在查看本书
+candidate:server/reading-agent-tools.mjs:146:2228,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在查看书房
+candidate:server/reading-agent-tools.mjs:146:2260,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在查找书目
+candidate:server/reading-agent-tools.mjs:146:2287,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在搜索网络
+candidate:server/reading-agent-tools.mjs:146:2308,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在核对引文
+candidate:server/reading-agent-tools.mjs:146:2339,js-cjk-literal,server/reading-agent-tools.mjs,146,,unknown,reviewable,,正在生成场景插画
 candidate:server/reading-guide-copy.mjs:25:14,js-cjk-literal,server/reading-guide-copy.mjs,25,,unknown,reviewable,,AI 时代，怎么深度读完一本书？
 candidate:server/reading-guide-copy.mjs:26:20,js-cjk-literal,server/reading-guide-copy.mjs,26,,unknown,reviewable,,从自己想读的一本书开始，每次读几页，卡住时对着原文问 AI，读完后用书中的段落回看自己的理解。
 candidate:server/reading-guide-copy.mjs:27:21,js-cjk-literal,server/reading-guide-copy.mjs,27,,unknown,reviewable,,挑一本你想在一个月后还聊得起来的书。先读几页，遇到让你停下来的句子，用自己的话写下读到的意思。重读之后还有疑问，再请 AI 帮你看那一段。

@@ -17,7 +17,7 @@ const operationId=(user,action,bookId,id)=>'credit-'+hash([user.id,action,bookId
 function cleanInput(input,action){
  if(!input||typeof input!=='object'||Array.isArray(input)||!allowed[action]||Object.keys(input).some(k=>k!=='billing'&&!allowed[action].includes(k)))throw fail('收费请求格式不正确',400);
  if(action==='translation'&&input.fillMissing!==undefined&&input.fillMissing!==true)throw fail('收费请求格式不正确',400);
- if(action==='conversation'&&input.selectionOnly!==undefined&&input.selectionOnly!==true)throw fail('收费请求格式不正确',400);
+ if(action==='conversation'&&(input.selectionOnly!==undefined&&input.selectionOnly!==true||input.quote?.purpose==='chapter-recap'&&input.selectionOnly!==true))throw fail('收费请求格式不正确',400);
  if(action==='conversation'&&input.peopleWrites!==undefined&&typeof input.peopleWrites!=='boolean')throw fail('收费请求格式不正确',400);
  if(action==='conversation'&&input.preferenceWrites!==undefined&&typeof input.preferenceWrites!=='boolean')throw fail('收费请求格式不正确',400);
  const {billing,...body}=input;return {...body,...(action==='conversation'&&body.guideContext!==undefined?{guideContext:normalizeChatGuideTarget(body.guideContext)}:{}),...(action==='conversation'&&body.reactions!==undefined?{reactions:normalizeChatReactionTargets(body.reactions)}:{}),...(action==='conversation'&&body.replyTo!==undefined?{replyTo:normalizeChatReplyTarget(body.replyTo)}:{})};

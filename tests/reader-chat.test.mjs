@@ -546,3 +546,33 @@ test('an excerpt-only question has no previous turns or additional book tools in
  await assert.rejects(service.send(alice,'chat-book',input({id:'new-bad-question',selectionOnly:true})),status(400));
  await assert.rejects(service.send(alice,'chat-book',input({id:'bounded-question',quote})),status(409));
 });
+
+test('chapter recap uses a separate grounded prompt and validates the reference boundary on restore',async t=>{
+ let generated,releaseCount=0;
+ const quote={kind:'leafhour-reading-quote',schemaVersion:1,purpose:'chapter-recap',bookId:'chat-book',contentVersion:'edition-1',chapterId:'ch1',parts:[{passageId:'p2',layer:'original',start:0,end:6,text:'Second'}]};
+ const {service,book}=await fixture(t,{generator:async job=>{
+  if(job.requestId==='recap-unreferenced')return validAnswer();
+  const context=await job.tools.execute('reader_get_context');
+  generated={history:job.history,quote:job.quote,context,progress:job.onProgress};
+  await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',quote:'First source sentence.'});
+  await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p2',quote:'Second'});
+  return validAnswer();
+ }});
+ const payload=input({id:'recap-selected',passageId:'p2',text:'Recap the chapter through this point.',selectionOnly:true,quote});
+ await assert.rejects(service.send(alice,'chat-book',{...payload,selectionOnly:undefined}),status(400));
+ const turn=await service.send(alice,'chat-book',payload,{onProgress:async()=>{releaseCount++;}});
+ assert.equal(turn.status,'completed');
+ assert.equal(releaseCount,0);
+ assert.deepEqual(generated.history,[]);
+ assert.deepEqual(generated.quote,quote);
+ assert.equal(generated.progress,undefined);
+ assert.deepEqual(generated.context.passages.map(row=>row.original),['First source sentence.','Second']);
+ assert.deepEqual(turn.answer.sourceRefs.map(row=>row.passageId),['p1','p2']);
+ const pending=await service.send(alice,'chat-book',{...payload,id:'recap-unreferenced'});
+ assert.equal(pending.status,'failed');
+ const backup=await service.exportHistory(alice,'chat-book');
+ assert.ok((await service.validateHistory(alice,book,backup,[book])).some(row=>row.quote?.purpose==='chapter-recap'));
+ const altered=backup.turns.find(row=>row.id===turn.id);
+ altered.answer.sourceRefs[1].quote='source sentence.';
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(400));
+});

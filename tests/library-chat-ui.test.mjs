@@ -12,7 +12,7 @@ class Element extends EventTarget {
   get textContent(){return this.textNode?.textContent||'';}
   set textContent(value){if(this.textNode)this.textNode.parentNode=null;this.textNode={nodeType:3,textContent:String(value??''),parentNode:this,get isConnected(){return !!this.parentNode?.isConnected;},appendData(value){this.textContent+=value;}};}
   get firstChild(){return this.textNode||this.children[0]||null;}
-  append(...nodes){for(const n of nodes){n.parentElement=this;this.children.push(n);}}
+  append(...nodes){for(let n of nodes){if(typeof n==='string')n=this.doc.createTextNode(n);n.parentElement=this;this.children.push(n);}}
   replaceChildren(...nodes){this.replacements=(this.replacements||0)+1;this.children=[];this.append(...nodes);}
   remove(){if(this.parentElement){const p=this.parentElement;p.children=p.children.filter(n=>n!==this);this.parentElement=null;}}
   insertBefore(n,before){n.remove();const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,n);n.parentElement=this;}
@@ -32,9 +32,9 @@ class Element extends EventTarget {
   querySelectorAll(selector){const visit=n=>[...n.children.flatMap(visit),n];const all=visit(this).slice(0,-1);if(selector==='details')return all.filter(n=>n.tagName==='DETAILS');const keys=selector.split(',').map(part=>part.trim().replace(/^\[|\]$/g,''));return all.filter(n=>keys.some(key=>n.getAttribute&&n.getAttribute(key)!==undefined));}
 }
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
-function setup(t,{handler,billing=false,accountDefault=false,navigate,onViewChange,uploadController,uploadOptions,loadUpload,uploadPlacement,renderMarkdown=renderChatMarkdown,loadMarkdown,books=[{bookId:'one',title:{zh:'书名'}}]}={}){
+function setup(t,{handler,storageEntries,billing=false,accountDefault=false,navigate,onViewChange,uploadController,uploadOptions,loadUpload,uploadPlacement,renderMarkdown=renderChatMarkdown,loadMarkdown,books=[{bookId:'one',title:{zh:'书名'}}]}={}){
  const doc=new EventTarget();doc.createElement=tag=>new Element(tag,doc);doc.createTextNode=text=>{const n=new Element('#text',doc);n.textContent=text;return n;};doc.body=doc.createElement('body');const all=()=>{const visit=n=>[n,...n.children.flatMap(visit)];return visit(doc.body);};doc.getElementById=id=>all().find(n=>n.id===id);doc.querySelectorAll=()=>[];
- const previous={document:globalThis.document,localStorage:globalThis.localStorage,window:globalThis.window};const storage=new Map();globalThis.document=doc;globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const viewport=new EventTarget();viewport.height=800;viewport.offsetTop=0;globalThis.window={matchMedia:()=>({matches:false}),visualViewport:viewport};t.after(()=>Object.assign(globalThis,previous));
+ const previous={document:globalThis.document,localStorage:globalThis.localStorage,window:globalThis.window};const storage=new Map(storageEntries);globalThis.document=doc;globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const viewport=new EventTarget();viewport.height=800;viewport.offsetTop=0;globalThis.window={matchMedia:()=>({matches:false}),visualViewport:viewport};t.after(()=>Object.assign(globalThis,previous));
  const root=doc.createElement('dialog');root.id='chat';doc.body.append(root);const external=doc.createElement('button');doc.body.append(external);external.focus();let owner='alice',passage='p1',turns=[],bookReads=0;const calls=[];
  const api=async(url,payload,options)=>{calls.push({url,payload});if(handler)return handler(url,payload,{turns,setTurns:v=>turns=v,options});if(payload){const turn={...payload,status:'running',answer:null};turns=[...turns,turn];return turn;}return {bookId:'one',available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:new URL(url,'http://local').searchParams.get('passageId')||'p1',chapterTitle:'章节',original:'Source'},turns};};
  const chat=mountLibraryChat({root,api,accountDefault,uploadController,mountUpload:uploadController?mountChatBookUpload:null,uploadOptions,loadUpload,uploadPlacement,renderMarkdown,loadMarkdown,getSession:()=>owner?{user:{id:owner},...(billing?{billing:{enabled:true}}:{})}:null,getOwner:()=>owner,getBooks:()=>{bookReads++;return books;},openAuth(){},getCurrentBook:()=> 'one',getCurrentPassage:()=>passage,onNavigateToPassage:navigate||(()=>true),onViewChange});t.after(()=>chat.close());t.after(()=>chat.dispose?.());
@@ -692,4 +692,28 @@ test('signed-out upload hands focus and containment back before opening authenti
  // The uploader receives this same auth callback through the mounted chat seam.
  const fresh=mountLibraryChat({root:s.root,api:async()=>response([]),getSession:()=>null,getOwner:()=>null,getBooks:()=>[],uploadController:controller,mountUpload:mountChatBookUpload,renderMarkdown:renderChatMarkdown,onViewChange:opened=>changes.push(opened),openAuth(){assert.equal(s.root.open,false);assert.equal(changes.at(-1),false);authenticated=true;}});s.chat.dispose();t.after(()=>fresh.dispose());
  fresh.open();await flush();const attach=s.find('chat-book-attach');assert.ok(attach);attach.click();await flush();assert.equal(authenticated,true);assert.equal(s.root.open,false);
+});
+
+
+test('uncertain recap recovery presents the same frozen source scope and question that retry sends',async t=>{
+ await requestUiRoute('en');
+ const current={kind:'leafhour-reading-quote',schemaVersion:1,bookId:'one',contentVersion:'v1',chapterId:'c1',parts:[{passageId:'p1',layer:'original',start:0,end:6,text:'Source'}]};
+ const recap={...current,purpose:'chapter-recap',parts:[{...current.parts[0],end:3,text:'Sou'}]};
+ const payload={id:'recover-recap',passageId:'p1',contentVersion:'v1',scopeRevision:0,text:'Recap to the old place',quote:recap,selectionOnly:true};
+ const newer='A newer question that will stay in the draft';
+ const json=object=>JSON.stringify({schemaVersion:1,owner:'alice',bookId:'one',...object});
+ const s=setup(t,{handler:async (url,body)=>body?{...body,status:'completed',answer:{summary:'Earlier events',sourceRefs:[]}}:response([]),storageEntries:[
+  ['marginalia:chat-draft:alice:one:v2',JSON.stringify({text:newer,selectionOnly:true,quoteRevision:'new-quote'})],
+  ['marginalia:chat-quote:alice:one',json({revision:'new-quote',quote:current,selectionOnly:true})],
+  ['marginalia:chat-pending:alice:one',json({payload,draftText:payload.text,quoteRevision:'old-quote'})],
+ ]});
+ s.chat.open();await flush();
+ assert.equal(s.input().value,payload.text);
+ assert.equal(s.find('library-chat-quote-text').textContent,'Sou');
+ const meta=s.find('library-chat-quote-meta');
+ assert.ok(meta.children.some(node=>node.textContent===uiText('chat.scope.recap')));
+ assert.equal(s.find('library-chat-send').disabled,false);
+ s.find('library-chat-composer').dispatchEvent(new Event('submit',{cancelable:true}));await flush();
+ assert.deepEqual(s.calls.find(call=>call.payload?.id===payload.id)?.payload,payload);
+ assert.equal(s.input().value,newer);
 });

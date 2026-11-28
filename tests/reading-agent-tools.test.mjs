@@ -116,3 +116,36 @@ test('excerpt-only tools register the exact delivered Unicode range and reject o
  assert.ok((await scoped.execute('reader_cite',{bookId:'one',passageId:'p1',layer:'literal',quote:'直译匹配'})).error);
  await scoped.verify();
 });
+
+test('a chapter recap pages only original evidence through the exact selected endpoint',async()=>{
+ const earlier='中😀'.repeat(2300),b=book('one',earlier);
+ b.sections[0].paragraphs.push({id:'p3',original:'The rabbit took a watch. Later it revealed FUTURE-TAIL.',translations:{literal:{text:'TRANSLATED-TAIL',status:'draft'}}},{id:'p4',original:'FUTURE-PARAGRAPH'});
+ b.chapters.push({id:'c2',title:'FUTURE-CHAPTER-TITLE'});
+ b.sections.push({chapterId:'c2',paragraphs:[{id:'p5',original:'FUTURE-CHAPTER'}]});
+ const s=setup([b]),selected='took a watch.',start=b.sections[0].paragraphs[2].original.indexOf(selected);
+ const excerpt={kind:'leafhour-reading-quote',schemaVersion:1,purpose:'chapter-recap',bookId:'one',chapterId:'c1',contentVersion:'v1',parts:[{passageId:'p3',layer:'original',start,end:start+selected.length,text:selected}]};
+ const tools=createReadingAgentTools({...s,scope:'book',bookId:'one',excerpt});
+ assert.deepEqual(tools.definitions.map(tool=>tool.name),['reader_get_context','reader_read_chapter','reader_cite']);
+ for(const args of [{chapterId:'c2'},{chapterId:'c1',passageId:'p4',layer:'original',charOffset:0},{chapterId:'c1',passageId:'p3',layer:'literal',charOffset:0},{chapterId:'c1',passageId:'p3',layer:'original',charOffset:40}]){
+   assert.ok((await tools.execute('reader_read_chapter',{bookId:'one',...args})).error);
+ }
+ const requested={bookId:'one',passageId:'p3',quote:selected,layer:'original'};
+ assert.equal((await tools.execute('reader_cite',requested)).error.code,'UNREAD_SOURCE');
+ let page=await tools.execute('reader_get_context'),visited=[],steps=0;
+ do{
+   assert.ok(++steps<20);
+   assert.doesNotMatch(JSON.stringify(page),/FUTURE|TRANSLATED|chapterTitle/);
+   visited.push(...page.passages);
+   if(page.nextCursor)page=await tools.execute('reader_read_chapter',page.nextCursor);
+   else if(page.nextOffset!==null)page=await tools.execute('reader_read_chapter',{bookId:'one',chapterId:'c1',offset:page.nextOffset});
+   else break;
+ }while(true);
+ assert.equal(visited.filter(p=>p.passageId==='p1').map(p=>p.original).join(''),earlier);
+ assert.equal(visited.at(-1).original,'The rabbit took a watch.');
+ assert.equal(visited.at(-1).visibleRanges.original.totalChars,'The rabbit took a watch.'.length);
+ assert.equal((await tools.execute('reader_cite',requested)).quote,selected);
+ assert.equal((await tools.execute('reader_cite',{...requested,quote:'Later'})).error.code,'UNREAD_SOURCE');
+ assert.ok((await tools.execute('reader_get_outline',{bookId:'one'})).error);
+ assert.ok((await tools.execute('reader_search',{query:'FUTURE'})).error);
+ await tools.verify();
+});

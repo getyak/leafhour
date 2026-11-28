@@ -22,6 +22,8 @@ const draftRecordKey=(owner,book)=>draftKey(owner,book)+':v2';
 const quoteHeadKey=(owner,book)=>'marginalia:chat-quote:'+encodeURIComponent(owner)+':'+encodeURIComponent(book);
 const quoteAckKey=(owner,book,revision)=>'marginalia:chat-quote-ack:'+encodeURIComponent(owner)+':'+encodeURIComponent(book)+':'+encodeURIComponent(revision);
 const pendingKey=(owner,book)=>'marginalia:chat-pending:'+encodeURIComponent(owner)+':'+encodeURIComponent(book);
+const frozenRequest=view=>view.pending?.payload||(view.retry?.uncertain?view.retry.payload:null);
+const boundedLabel=quote=>quote?.purpose?'chat.scope.recap':'chat.scope.selection';
 export const chatRetryMatchesDraft=view=>{
  const old=view.retry?.payload;if(!old)return false;if(view.retry.uncertain)return true;
  return view.draft.trim()===old.text&&view.data?.context?.passageId===old.passageId&&view.data?.contentVersion===old.contentVersion&&JSON.stringify(view.quote??null)===JSON.stringify(old.quote??null)&&(view.data?.scope?.revision??0)===(old.scopeRevision??0);
@@ -95,7 +97,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   // Composed scope hints repaint from cached state on business renders and on
   // language commits alike; the wording itself lives in the catalogues.
   function paintHint(){
-    const view=currentView,scope=confirmedScope(view);if(view.selectionOnly){hint.textContent=t('chat.scope.selection');menuHint.textContent='';return;}const base=!scope||view.scopeUnconfirmed?'sc.ns':(scope.mode==='book'?'sc.p':'sc.w');
+    const view=currentView,shown=frozenRequest(view)||view,scope=confirmedScope(view);if(shown.selectionOnly){hint.textContent=t(boundedLabel(shown.quote));menuHint.textContent='';return;}const base=!scope||view.scopeUnconfirmed?'sc.ns':(scope.mode==='book'?'sc.p':'sc.w');
     hint.textContent=[t(base),t('sc.mod'),...(view.retry?.uncertain?[t('sc.pn')]:[])].join(' ');menuHint.textContent=view.pending?t('sn'):t('sc.chg');
   }
   // Parameterized/status chrome keeps stable cached descriptors.
@@ -143,8 +145,8 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   function finishSourceNavigation(){close();}
   const navigateSource=(bookId,passageId,reference)=>reference?.contentVersion||reference?.layer?onNavigateToPassage?.(bookId,passageId,reference):onNavigateToPassage?.(bookId,passageId);
   function sourceLink(id,passageId,bookId=selectedBook,reference){const link=ui('a','library-chat-source-link',id);sourceHref(link,readUrl(bookId,passageId,reference));live(link,'click',event=>{if(event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;if(bookId===currentBookId()&&navigateSource(bookId,passageId,reference)===true){event.preventDefault();finishSourceNavigation();}});return link;}
-  function renderContext(view){
-    const item=accountChat()?null:view.data?.context;contextItem=item;contextBook=identityBook;paintContextChapter();context.hidden=!item||!!view.quote;const signature=JSON.stringify([owner,selectedBook,item]);if(signature===contextSignature)return;contextSignature=signature;
+  function renderContext(view,quote){
+    const item=accountChat()?null:view.data?.context;contextItem=item;contextBook=identityBook;paintContextChapter();context.hidden=!item||!!quote;const signature=JSON.stringify([owner,selectedBook,item]);if(signature===contextSignature)return;contextSignature=signature;
     if(!item){contextBody.replaceChildren();return;}
     decorations.renderContext({item,contextBody,sourceLink,node,ui,uiAttr,live});
   }
@@ -245,16 +247,25 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   }
   function render(){
     applyFollowedQuote();
-    const view=currentView=state.view();title.setAttribute('data-ui',accountChat()?'chat.companion':'dg');title.textContent=t(accountChat()?'chat.companion':'dg');const list=books(),visibleDraft=view.pending?'':view.draft;if(input.value!==visibleDraft)input.value=visibleDraft;
+    const view=currentView=state.view(),inFlight=frozenRequest(view),{quote,selectionOnly}=inFlight||view;
+    title.setAttribute('data-ui',accountChat()?'chat.companion':'dg');title.textContent=t(accountChat()?'chat.companion':'dg');const list=books(),visibleDraft=view.pending?'':inFlight?.text??view.draft;if(input.value!==visibleDraft)input.value=visibleDraft;
     const listSignature=JSON.stringify(list.map(book=>[book.bookId,book.visibility,book.title,book.author]));if(listSignature!==booksSignature){booksSignature=listSignature;bookOptions.clear();const companion=ui('option','','chat.noBook');companion.value=LIBRARY_CHAT_ID;chooser.replaceChildren(companion,...list.map(book=>{const option=node('option','',bookTitle(book));option.value=book.bookId;bookOptions.set(option,book);return option;}));}identityBook=list.find(book=>book.bookId===selectedBook)||null;chooser.value=selectedBook||'';chooser.hidden=!accountDefault&&list.length<2;singleBookTitle.hidden=!chooser.hidden;paintBookLabels();chooser.disabled=!!view.pending||!!view.retry?.uncertain||!!view.scopePending;bookRow.hidden=!signedIn()||!selectedBook;
-    const inFlight=view.pending?.payload||(view.retry?.uncertain?view.retry.payload:null),selectionOnly=(inFlight||view).selectionOnly,scopeHidden=selectionOnly||accountChat();
-    quoteChip.hidden=!view.quote&&!selectionOnly;
-    const nextQuoteSignature=JSON.stringify(view.quote);if(nextQuoteSignature!==quoteSignature){quoteSignature=nextQuoteSignature;quoteText.textContent=view.quote?.parts.map(part=>part.text).join('\n\n')||'';}
-    quoteRemove.hidden=!view.quote;quoteRemove.disabled=!view.canChangeQuote;quoteStale.hidden=!view.quoteStale&&(!!view.quote||!selectionOnly);const quoteNotice=view.quote?'chat.quote.stale':'chat.quote.selectionRequired';quoteStale.setAttribute('data-ui',quoteNotice);quoteStale.textContent=t(quoteNotice);quoteLocal.hidden=!view.quoteLocalOnly;
-    if(view.quote){quoteMeta.replaceChildren(ui('span','',({original:'lo',literal:'ll',interpretive:'li'})[view.quote.parts[0].layer]));if(view.quote.parts.some(part=>part.translationStatus==='draft'))quoteMeta.append(' · ',ui('span','','ds'));if(selectionOnly)quoteMeta.append(' · ',ui('span','','chat.scope.selection'));}else quoteMeta.replaceChildren(ui('span','','chat.scope.selection'));
-    renderContext(view);renderMessages(view);if(targetMessageId){const target=[...messages.children].find(n=>n.getAttribute('data-message-id')===targetMessageId);if(target){messages.scrollTop+=target.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;targetMessageId=null;}}paintComposer(view);
+    const scopeHidden=selectionOnly||accountChat();
+    quoteChip.hidden=!quote&&!selectionOnly;
+    const nextQuoteSignature=JSON.stringify(quote);
+    if(nextQuoteSignature!==quoteSignature){quoteSignature=nextQuoteSignature;quoteText.textContent=quote?.parts.map(part=>part.text).join('\n\n')||'';}
+    quoteRemove.hidden=!quote;quoteRemove.disabled=!view.canChangeQuote;
+    quoteStale.hidden=!!inFlight||!view.quoteStale&&(!!quote||!selectionOnly);
+    const quoteNotice=quote?'chat.quote.stale':'chat.quote.selectionRequired';
+    quoteStale.setAttribute('data-ui',quoteNotice);quoteStale.textContent=t(quoteNotice);quoteLocal.hidden=!!inFlight||!view.quoteLocalOnly;
+    if(quote){
+      quoteMeta.replaceChildren(ui('span','',({original:'lo',literal:'ll',interpretive:'li'})[quote.parts[0].layer]));
+      if(quote.parts.some(part=>part.translationStatus==='draft'))quoteMeta.append(' · ',ui('span','','ds'));
+      if(selectionOnly)quoteMeta.append(' · ',ui('span','',boundedLabel(quote)));
+    }else quoteMeta.replaceChildren(ui('span','','chat.scope.selection'));
+    renderContext(view,quote);renderMessages(view);if(targetMessageId){const target=[...messages.children].find(n=>n.getAttribute('data-message-id')===targetMessageId);if(target){messages.scrollTop+=target.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;targetMessageId=null;}}paintComposer(view);
     input.style.setProperty('height','auto');input.style.setProperty('height',Math.min(128,Math.max(36,input.scrollHeight||36))+'px');fitViewport();
-    const length=view.draft.length;count.classList.toggle('is-over-limit',length>CHAT_TEXT_LIMIT);input.setAttribute('aria-invalid',String(length>CHAT_TEXT_LIMIT));
+    const length=visibleDraft.length;count.classList.toggle('is-over-limit',length>CHAT_TEXT_LIMIT);input.setAttribute('aria-invalid',String(length>CHAT_TEXT_LIMIT));
     if(length>=1800)countMsg.set(length>CHAT_TEXT_LIMIT?'chat.count.over':'chat.count.left',{count:length>CHAT_TEXT_LIMIT?length-CHAT_TEXT_LIMIT:CHAT_TEXT_LIMIT-length});else countMsg.clear();
     peopleConsent.hidden=scopeHidden||confirmedScope(view)?.mode!=='library';peopleCheckbox.disabled=peopleConsent.hidden||!!view.pending||!!view.retry?.uncertain||!!view.scopePending;if(peopleConsent.hidden)peopleCheckbox.checked=false;
     preferenceConsent.hidden=scopeHidden;preferenceCheckbox.disabled=preferenceConsent.hidden||!!view.pending||!!view.retry?.uncertain||!!view.scopePending;if(preferenceConsent.hidden)preferenceCheckbox.checked=false;

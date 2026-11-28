@@ -2629,7 +2629,10 @@ export default Object.freeze({
   "reader.selection.paragraphTranslations": "本段已儲存的譯文",
   "reader.selection.noTranslation": "這份譯文尚未儲存。",
   "reader.selection.askOnly": "只問選取的文字",
+  "reader.selection.recapHere": "回顧本章到這裡",
+  "reader.selection.recapPrompt": "請幫我回顧本章開頭到這處選文結束的情節。",
   "reader.selection.signInFirst": "請從閱讀工具列登入，再選取這段文字提問。",
   "chat.scope.selection": "僅使用選文",
+  "chat.scope.recap": "本章開頭至選文末尾",
   "chat.quote.selectionRequired": "重新選一段文字，即可傳送這個問題。",
 });

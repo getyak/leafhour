@@ -1,6 +1,6 @@
 import {normalizeChatGuideContext} from './chat-guide-context.mjs';
 import {normalizeChatReactionTargets,normalizeResolvedChatReactions} from './chat-reactions.mjs';
-import {validateHistoricalReadingChatQuote} from './reading-chat-quote.mjs';
+import {chapterRecapSource,validateHistoricalReadingChatQuote} from './reading-chat-quote.mjs';
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 const id=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v);
 const text=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n&&v.isWellFormed();
@@ -81,8 +81,13 @@ export function portableChatTurns(chat,book,books=[book],{recordedCitations=fals
   if(t.status==='completed'){
    const a=t.answer;if(!plain(a)||a.kind!==(companion?'companion':'conversation')||a.origin!=='ai'||!text(a.summary,companion?12000:Number.MAX_SAFE_INTEGER)||!Array.isArray(a.sourceRefs)||a.sourceRefs.length>100||!Array.isArray(a.recommendations)||a.recommendations.length>20)fail('备份 AI 回答不完整');
    if(t.selectionOnly&&(a.recommendations.length||a.personSources!==undefined||a.images!==undefined))fail('备份选文问答包含额外资料');
+   const recap=quote?.purpose==='chapter-recap'?new Map(chapterRecapSource(book,quote).map(({paragraph,end})=>[paragraph.id,paragraph.original.slice(0,end)])):null;
+   if(recap&&!a.sourceRefs.length)fail('备份回顾缺少原文引用');
    const refs=a.sourceRefs.map(r=>{
-    if(t.selectionOnly&&(r?.bookId!==book.bookId||!text(r.quote,12000)||!quote.parts.some(part=>part.passageId===r.passageId&&part.layer===r.layer&&part.text.includes(r.quote))))fail('备份选文问答的引用超出所选文字');
+    if(t.selectionOnly){
+     const inScope=text(r?.quote,12000)&&r.bookId===book.bookId&&(recap?r.layer==='original'&&recap.get(r.passageId)?.includes(r.quote):quote.parts.some(part=>part.passageId===r.passageId&&part.layer===r.layer&&part.text.includes(r.quote)));
+     if(!inScope)fail('备份问答的引用超出所选范围');
+    }
     const source=sources.get(r?.bookId),section=source?.sections.find(s=>s.paragraphs.some(p=>p.id===r.passageId)),p=section?.paragraphs.find(p=>p.id===r.passageId),layer=r?.layer;
     // A selected-record export includes the citation metadata saved with the answer.
     // ZIP validation uses the source books to verify each reference.

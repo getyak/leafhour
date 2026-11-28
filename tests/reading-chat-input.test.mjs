@@ -38,3 +38,12 @@ test('selected-excerpt input contains only the selected evidence and new questio
  assert.equal(encoded.endsWith('\nMy question'),true);
  assert.throws(()=>encodeReadingChatInput({...request,quote:undefined}));
 });
+
+
+test('normal questions can follow a recap without inheriting its source scope',()=>{
+ const recap={...quote(),purpose:'chapter-recap'},later=job();
+ assert.equal(decode(encodeReadingChatInput({...later,quote:recap,selectionOnly:true})).scope,'chapter-through-selection');
+ later.history[1].quote=recap;
+ assert.deepEqual(decode(encodeReadingChatInput(later)).history[1].selectedQuote,quote());
+ assert.throws(()=>encodeReadingChatInput({...later,quote:recap}));
+});
