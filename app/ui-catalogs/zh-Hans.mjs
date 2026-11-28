@@ -1594,6 +1594,7 @@ export default Object.freeze({
   "reader.atmosphere.rain.nature": "细雨敲窗",
   "reader.atmosphere.sea.caption": "潮声很远，清晨很长。",
   "reader.b1.chapterEndNumber": "第 {number} 章 · 章末",
+  "reader.b1.continueSection": "继续阅读",
   "reader.highlight.error": "批注操作暂未完成，选中文字与记录仍保留。",
   "reader.shell.onePage": "一页，再一页。",
   "reader.highlight.saved": "批注已保存。",

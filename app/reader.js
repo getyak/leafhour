@@ -122,7 +122,8 @@ syncLocaleChoice=()=>settingsUI.choices['reader-ui-choice']?.sync();
 let readerToolsHandle=null;
 const immersion=mountReaderImmersion({document,announce,beforeLayout:anchor,afterLayout:a=>{restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();dispatchReaderEvent('reader:layout');},onToolsLayout:()=>{if(!$('paragraph-tools').hidden)positionTools();},focusReturn:()=>readerToolsHandle?.toolFocusTarget,onToolsCloseRequest:target=>readerToolsHandle?.closeRequest?.(target)});
 const readerTools=readerToolsHandle=mountReaderTools({sessionRoot:$('reading-session'),immersion,document});
-void import('./reader-location.mjs').then(m=>!readerDisposed&&m.mountReaderLocation({document,tools:readerTools})).catch(()=>{});
+const continueFromFooter=(link,report,validate)=>changeChapter(link.dataset.chapterContinue,null,{validate,onError:error=>report(readerOffline.chapterError(error))});
+void import('./reader-location.mjs').then(module=>!readerDisposed&&module.mountReaderLocation({document,tools:readerTools,setContinuationLabel:label,onContinue:continueFromFooter})).catch(()=>{});
 // GET-178 page adapter: reader appearance actions run through the existing
 // appearance API so paragraph position and progress stay preserved.
 window.marginaliaPaletteAdapter={getOwner:readerOwner,appearance:{setTheme:theme=>adjustAppearance({theme}),adjustFont:d=>adjustAppearance({font:state.font+d})},fullscreen:immersion.toggleFullscreen,
@@ -288,8 +289,9 @@ function buildChapter(chapter){
       if(p.id===book.chineseSample?.endPassageId){const end=el('aside','sample-boundary');end.append(fixed('strong','',READER_UI+'sampleEnd'),fixed('p','',READER_UI+'sampleHelp',{count:book.chineseSample.paragraphs}));section.append(end);}
     }wrapper.append(section);
   }
-  const ending=el('div','flow-chapter-end');ending.append(fixed('span','',READER_UI+'chapterEndNumber',{number:chapter.number}));
-  if(!chapter.kind||chapter.kind==='body'){const mark=button(t(READER_UI+'markChapter'),()=>document.dispatchEvent(new CustomEvent('reader:mark-chapter',{detail:{chapterId:chapter.id}})));mark.dataset.markChapter=chapter.id;mark.hidden=true;ending.append(mark);}
+  const ending=el('footer','flow-chapter-end'),status=el('div');
+  status.append(fixed('span','',READER_UI+'chapterEndNumber',{number:chapter.number}));ending.append(status);
+  if(!chapter.kind||chapter.kind==='body'){const mark=button(t(READER_UI+'markChapter'),()=>document.dispatchEvent(new CustomEvent('reader:mark-chapter',{detail:{chapterId:chapter.id}})));mark.dataset.markChapter=chapter.id;mark.hidden=true;status.append(mark);}
   wrapper.append(ending);return wrapper;
 }
 function updateChapterNavigation(){
@@ -592,7 +594,7 @@ function touchPassageClick(event){
   return false;
 }
 listen(document,'click',e=>{
-  if(e.isTrusted&&!document.hidden&&!restoringProgress&&e.target?.closest?.('#toc-list button,#previous-chapter,#next-chapter,[data-page-turn]'))progressActivity.interact(e);
+  if(e.isTrusted&&!document.hidden&&!restoringProgress&&e.target?.closest?.('#toc-list button,#previous-chapter,#next-chapter,[data-chapter-continue],[data-page-turn]'))progressActivity.interact(e);
   if(e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#audio-import-input,#reading-session,.reader-dock,dialog,.library-chat-launcher,.reading-header,.focus-actions,.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-return'))return;
   const selection=getSelection();if(selection?.toString().trim()&&selectedExcerpt&&$('paragraph-tools').dataset.excerpt==='true')return;
   const node=e.target.closest('.passage');if(node){if(!touchPassageClick(e)&&!getSelection()?.toString()){const prose=e.target.closest('p');if(prose?.dataset.alternateTranslation)return;const layer=prose?.dataset.readingLayer;choosePassage(node.dataset.id,e.clientY,'',layer==='original'?'en':layer==='translation'?'zh':null);}return;}

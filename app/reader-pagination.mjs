@@ -30,7 +30,9 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
     if(!active){inputs.sync();return;}
     text.style.setProperty?.('--paper-page-height',viewport.clientHeight+'px');
     const {step,count,columns}=geometry();end.style.left=((count-1)*step+viewport.clientWidth-1)+'px';page=Math.max(0,Math.min(count-1,Math.round(viewport.scrollLeft/step)));
-    previous.disabled=page===0&&!hasBoundary(-1);next.disabled=page===count-1&&!hasBoundary(1);
+    const chapterEnd=page===count-1;
+    controls.dataset.chapterEnd=String(chapterEnd);
+    previous.disabled=page===0&&!hasBoundary(-1);next.disabled=chapterEnd&&!hasBoundary(1);
     inputs.sync();
     pageLabel={id:columns===2?'reader.pages.spread':'reader.pages.single',params:{page:page+1,count}};updateLabels();
   }
@@ -72,6 +74,7 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
   }
   listen(previous,'click',event=>turn(-1,{trusted:event.isTrusted===true}));listen(next,'click',event=>turn(1,{trusted:event.isTrusted===true}));
   listen(viewport,'scroll',()=>{if(active)sync();},{passive:true});
+  listen(document,'reader:layout',sync);
   listen(text,'pointerdown',event=>{if(active){pointerFocus=true;try{event.target.closest('.passage')?.focus({preventScroll:true});}finally{pointerFocus=false;}}});
   listen(text,'focusin',event=>{
     if(!active||pointerFocus||!event.target.matches('.passage'))return;

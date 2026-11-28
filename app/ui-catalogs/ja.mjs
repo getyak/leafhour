@@ -1594,6 +1594,7 @@ export default Object.freeze({
   "reader.atmosphere.rain.nature": "窓を打つ小雨",
   "reader.atmosphere.sea.caption": "遠い潮騒、ゆっくり流れる朝。",
   "reader.b1.chapterEndNumber": "第 {number} 章 · 終わり",
+  "reader.b1.continueSection": "続きを読む",
   "reader.highlight.error": "ハイライトの操作を完了できません。選択と記録は保持します。",
   "reader.shell.onePage": "一ページ、また一ページ。",
   "reader.highlight.saved": "ハイライトを保存しました。",
