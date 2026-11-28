@@ -2668,4 +2668,7 @@ export default Object.freeze({
   "chat.failure.noEvidence": "この抜粋から確認できる答えは見つかりませんでした。",
   "chat.viewOriginalCitation": "出典の原文を読む",
   "chat.returnToOriginalSelection": "選択した原文に戻る",
+  "audio.clipTimePosition": "この区間 {current} / {total}",
+  "audio.clipTimeRemaining": "この区間は残り {remaining}",
+  "audio.clipTimeToggle": "区間の時間表示を切り替える",
 });

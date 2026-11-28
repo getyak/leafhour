@@ -30,8 +30,20 @@ test('actual output and buffering have separate labels; time belongs only to a l
  const f=await restored(t);f.$('audio-toggle').click();await flush();f.media.dispatchEvent(new Event('playing'));
  assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.playing'));
  f.media.dispatchEvent(new Event('waiting'));assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.buffering'));
- f.$('audio-expand').click();f.media.duration=120;f.media.currentTime=30;f.media.dispatchEvent(new Event('timeupdate'));
- assert.equal(f.$('audio-clock').textContent,'0:30 / 2:00');assert.equal(f.$('audio-player-line').hidden,false);
+ f.$('audio-expand').click();
+ const speed=f.$('audio-speed');speed.value='1';speed.onchange({target:speed});
+ f.media.duration=120;f.media.currentTime=30;f.media.dispatchEvent(new Event('timeupdate'));
+ const clock=f.$('audio-clock');
+ assert.equal(clock.tagName,'BUTTON');
+ assert.equal(clock.textContent,locale.t('audio.clipTimePosition',{current:'0:30',total:'2:00'}));
+ assert.equal(f.$('audio-player-line').hidden,false);
+ clock.click();
+ assert.equal(clock.textContent,locale.t('audio.clipTimeRemaining',{remaining:'1:30'}));
+ speed.value='1.5';speed.onchange({target:speed});
+ assert.equal(clock.textContent,locale.t('audio.clipTimeRemaining',{remaining:'1:00'}));
+ clock.click();
+ assert.equal(clock.textContent,locale.t('audio.clipTimePosition',{current:'0:30',total:'2:00'}));
+ assert.equal(f.media.currentTime,30);assert.equal(f.media.paused,false);
  f.media.duration=NaN;f.media.dispatchEvent(new Event('durationchange'));assert.equal(f.$('audio-player-line').hidden,true);
 });
 test('return to the actual spoken passage preserves playback and collapses controls',async t=>{

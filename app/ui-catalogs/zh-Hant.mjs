@@ -2668,4 +2668,7 @@ export default Object.freeze({
   "chat.failure.noEvidence": "這幾處原文中找不到可核對的答案。",
   "chat.viewOriginalCitation": "查看原文出處",
   "chat.returnToOriginalSelection": "回到你選的原文",
+  "audio.clipTimePosition": "本段 {current} / {total}",
+  "audio.clipTimeRemaining": "本段還剩 {remaining}",
+  "audio.clipTimeToggle": "切換片段時間顯示",
 });

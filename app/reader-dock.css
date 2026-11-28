@@ -48,7 +48,7 @@ body.has-reader-chat .reader-dock{--dock-right:calc(var(--reader-chat-width) + 2
 .audio-player[data-output=resume] .audio-player-status{display:none}
 .audio-player-line{grid-row:3;margin:4px 0 0;flex-wrap:wrap;gap:0}
 .audio-player-line input[type=range]{min-height:44px;flex:1 1 100%;margin:0}
-.audio-clock{font-size:12px;width:100%;text-align:right}
+.audio-clock{margin-inline-start:auto;border-radius:6px}
 .audio-player-details{grid-row:5;margin-top:0;border:0;padding:0;gap:2px 6px;justify-content:center}
 .audio-player-details>button,.audio-player-details>select{padding:6px;min-height:44px}
 .audio-player-status{grid-row:6;margin:0}

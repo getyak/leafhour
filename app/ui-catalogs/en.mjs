@@ -2669,4 +2669,7 @@ export default Object.freeze({
   "chat.failure.noEvidence": "No verifiable answer was found in these excerpts.",
   "chat.viewOriginalCitation": "View source passage",
   "chat.returnToOriginalSelection": "Return to your selection",
+  "audio.clipTimePosition": "Clip {current} / {total}",
+  "audio.clipTimeRemaining": "{remaining} left in this clip",
+  "audio.clipTimeToggle": "Switch clip time display",
 });

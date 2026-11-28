@@ -2699,3 +2699,6 @@ chat.editQuestion,catalogue,app/ui-catalogs/en.mjs,2668,unknown,unknown,unknown,
 chat.failure.noEvidence,catalogue,app/ui-catalogs/en.mjs,2669,unknown,unknown,unknown,unknown,unreviewed,No verifiable answer was found in these excerpts.,这几处原文里没有找到可核对的答案。,這幾處原文中找不到可核對的答案。,この抜粋から確認できる答えは見つかりませんでした。
 chat.viewOriginalCitation,catalogue,app/ui-catalogs/en.mjs,2670,unknown,unknown,unknown,unknown,unreviewed,View source passage,查看原文出处,查看原文出處,出典の原文を読む
 chat.returnToOriginalSelection,catalogue,app/ui-catalogs/en.mjs,2671,unknown,unknown,unknown,unknown,unreviewed,Return to your selection,回到你选的原文,回到你選的原文,選択した原文に戻る
+audio.clipTimePosition,catalogue,app/ui-catalogs/en.mjs,2672,unknown,unknown,unknown,unknown,unreviewed,Clip {current} / {total},本段 {current} / {total},本段 {current} / {total},この区間 {current} / {total}
+audio.clipTimeRemaining,catalogue,app/ui-catalogs/en.mjs,2673,unknown,unknown,unknown,unknown,unreviewed,{remaining} left in this clip,本段还剩 {remaining},本段還剩 {remaining},この区間は残り {remaining}
+audio.clipTimeToggle,catalogue,app/ui-catalogs/en.mjs,2674,unknown,unknown,unknown,unknown,unreviewed,Switch clip time display,切换片段时间显示,切換片段時間顯示,区間の時間表示を切り替える
