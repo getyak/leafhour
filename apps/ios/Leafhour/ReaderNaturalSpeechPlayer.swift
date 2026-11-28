@@ -22,6 +22,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     }
     private(set) var errorNotice: String?
     private(set) var failureStatusBeforeAudio: Int?
+    private(set) var fallbackSpokenOffset: Int?
     var client: (any NaturalSpeechLoading)?
     var selection: NaturalNarrationSelection?
     var voiceID = "natural-auto"
@@ -52,6 +53,8 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     @MainActor private final class Window {
         let selection: NaturalNarrationSelection
         let voice: String, layer: String
+        var usesGemini: Bool { NaturalNarrationVoice.isGemini(voice) }
+        var playedLength = 0
         var task: Task<Void, Never>?
         var loadingID = UUID()
         var clips: [AudioClip] = []
@@ -112,14 +115,18 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             _ = stopSpeaking(at: .immediate)
         }
         lookaheadAllowed = allowsLookahead
-        self.utterance = utterance; errorNotice = nil; failureStatusBeforeAudio = nil
+        self.utterance = utterance; errorNotice = nil; failureStatusBeforeAudio = nil; fallbackSpokenOffset = nil
         guard let client, let selection, selection.expectedText == utterance.speechString else {
             fail(L("请先同步这本书，再使用自然朗读；系统声音可离线使用。")); return
         }
         if active == nil { active = Window(selection: selection, voice: voiceID, layer: layer) }
         guard let active else { return }
-        if let error = active.error { fail(error.notice, status: error.status); return }
-        if active.task == nil, !active.finished { startLoading(active, client: client) }
+        if active.usesGemini, continuing, active.clips.isEmpty, !active.finished {
+            failAtGeminiBoundary(active)
+            return
+        }
+        if let error = active.error, !active.usesGemini { fail(error.notice, status: error.status); return }
+        if active.task == nil, !active.finished, active.error == nil { startLoading(active, client: client) }
         publishPreparedWindow(active)
         scheduleAvailable(); finishIfNeeded()
     }
@@ -142,10 +149,26 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         prepareNextIfPossible()
     }
     func cancelPreparedNext() { lookaheadAllowed = false; clearPreparedWindows() }
+
+    /// Keep the verified prefix. A changed window also invalidates its queued
+    /// successors because their playback order and offsets were derived from it.
+    func revalidatePreparedWindows(_ isCurrent: (NaturalNarrationSelection, String) -> Bool) {
+        if let stale = preparedWindows.firstIndex(where: { !isCurrent($0.selection, $0.layer) }) {
+            retirePreparedWindows(from: stale)
+        }
+        lookaheadExhausted = false
+        prepareNextIfPossible()
+    }
+
+    private func retirePreparedWindows(from index: Int) {
+        for window in preparedWindows[index...] { retire(window) }
+        preparedWindows.removeSubrange(index...)
+    }
+
     private func clearPreparedWindows() {
         prefetchMonitor?.cancel(); prefetchMonitor = nil
-        for window in preparedWindows { retire(window) }
-        preparedWindows = []; refilling = false; lookaheadExhausted = false
+        retirePreparedWindows(from: 0)
+        refilling = false; lookaheadExhausted = false
     }
 
     private func startLoading(_ window: Window, client: any NaturalSpeechLoading) {
@@ -173,7 +196,10 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 window.task = nil; self.loadTasks[requestID] = nil
                 let failure = (notice: error.localizedDescription, status: (error as? CloudRequestError)?.status)
                 window.error = failure
-                if self.active === window { self.fail(failure.notice, status: failure.status) }
+                if self.active === window {
+                    if window.usesGemini { self.finishIfNeeded() }
+                    else { self.fail(failure.notice, status: failure.status) }
+                }
             }
         }
         loadTasks[requestID] = window.task
@@ -200,16 +226,18 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     }
     private func prepareNextIfPossible() {
         guard !paused, lookaheadAllowed, utterance != nil, let active, active.finished, active.task == nil, let client else { return }
+        let refillThreshold = active.usesGemini ? 45.0 : 120.0
+        let bufferTarget = active.usesGemini ? 60.0 : 180.0
         let adaptive = nextEditionSelection != nil && (active.selection.editionSourceText != nil || active.selection.sourceFingerprint != nil)
         if !adaptive {
             guard let next, next.task == nil, !next.finished, next.error == nil else { return }
-            if bufferedPlaybackSeconds > 120 { monitorPrefetch(); return }
+            if bufferedPlaybackSeconds > refillThreshold { monitorPrefetch(); return }
             prefetchMonitor?.cancel(); prefetchMonitor = nil
             startLoading(next, client: client)
             return
         }
-        if bufferedPlaybackSeconds < 120 { refilling = true }
-        if bufferedPlaybackSeconds >= 180 { refilling = false }
+        if bufferedPlaybackSeconds < refillThreshold { refilling = true }
+        if bufferedPlaybackSeconds >= bufferTarget { refilling = false }
         if lookaheadExhausted { prefetchMonitor?.cancel(); prefetchMonitor = nil; return }
         monitorPrefetch()
         guard refilling, !preparedWindows.contains(where: { $0.task != nil }),
@@ -286,13 +314,19 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     @discardableResult func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool {
         guard utterance != nil else { return false }
         paused = true; player.pause(); engine.pause(); isOutputPlaying = false
-        retire(active); cancelPreparedNext()
+        retire(active)
+        lookaheadAllowed = false
+        prefetchMonitor?.cancel(); prefetchMonitor = nil
+        if let unfinished = preparedWindows.firstIndex(where: { !$0.finished }) {
+            retirePreparedWindows(from: unfinished)
+            lookaheadExhausted = false
+        }
         return true
     }
     func continueSpeaking() -> Bool {
         guard utterance != nil, paused else { return false }
         paused = false; lookaheadAllowed = true
-        if let active, !active.finished, active.task == nil, let client { startLoading(active, client: client) }
+        if let active, !active.finished, active.error == nil, active.task == nil, let client { startLoading(active, client: client) }
         do {
             if !scheduled.isEmpty {
                 try engine.start(); player.play()
@@ -340,6 +374,11 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
                 player.scheduleSegment(item.file, startingFrame: 1, frameCount: AVAudioFrameCount(item.file.length - 1), at: nil, completionCallbackType: .dataPlayedBack) { [weak self, weak item] _ in
                     Task { @MainActor [weak self, weak item] in
                         guard let self, let item, self.generation == marker else { return }
+                        if let window = self.active, window.usesGemini {
+                            // The output node plays these queued clips in order.
+                            // A played-back end also confirms all earlier frames.
+                            window.playedLength = max(window.playedLength, NSMaxRange(item.clip.range))
+                        }
                         self.scheduled.removeAll { $0 === item }
                         if self.outputClip === item { self.outputClip = nil }
                         if self.scheduled.isEmpty { self.isOutputPlaying = false }
@@ -357,17 +396,30 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         delegate?.speechSynthesizer?(callbackSynth, willSpeakRangeOfSpeechString: item.clip.range, utterance: utterance)
     }
     private func finishIfNeeded() {
-        guard let active, active.finished, active.clips.isEmpty, scheduled.isEmpty, !paused, let utterance else { return }
+        guard let active, active.clips.isEmpty, scheduled.isEmpty, !paused, let utterance else { return }
+        if active.usesGemini, active.error != nil || (!active.finished && active.playedLength > 0
+            && active.playedLength < active.selection.sourceRange.length) {
+            failAtGeminiBoundary(active)
+            return
+        }
+        guard active.finished else { return }
         // Preserve the graph and bounded prepared queue for automatic advance.
         // Manual commands still stop both generation and queued output.
         self.active = nil; self.utterance = nil; outputClip = nil; isOutputPlaying = false
         delegate?.speechSynthesizer?(callbackSynth, didFinish: utterance)
     }
-    private func fail(_ message: String, status: Int? = nil) {
+    private func failAtGeminiBoundary(_ window: Window) {
+        let offset = window.selection.sourceRange.location + window.playedLength
+        fail(window.error?.notice ?? L("自然朗读已中断，可重试或切换系统声音。"),
+             status: window.error?.status, fallbackOffset: offset)
+    }
+
+    private func fail(_ message: String, status: Int? = nil, fallbackOffset: Int? = nil) {
         guard let utterance else { return }
         let failedBeforeReceivingAudio = active?.receivedRanges.isEmpty == true
         _ = stopSpeaking(at: .immediate)
         errorNotice = message
+        fallbackSpokenOffset = fallbackOffset
         failureStatusBeforeAudio = failedBeforeReceivingAudio ? status : nil
         delegate?.speechSynthesizer?(callbackSynth, didCancel: utterance)
     }

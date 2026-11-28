@@ -1488,3 +1488,4 @@
 "本页有译文待核对。可以先读原文，或在翻译设置中重试。" = "A translation on this page still needs to be checked. Keep reading the original or retry in translation settings.";
 "这段已有翻译待核对，请在阅读翻译中重试。" = "This paragraph has a translation to check. Retry it from Reading translation.";
 "开启随读翻译并重试" = "Enable reading translation and retry";
+"云端朗读暂不可用，已改用系统声音。" = "Cloud narration is temporarily unavailable. Continuing with a system voice.";

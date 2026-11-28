@@ -5,9 +5,10 @@ import {encodeGeminiWave,geminiAudioEncoding} from './audio-encoding.mjs';
 // Official schema: https://ai.google.dev/gemini-api/docs/speech-generation
 const endpoint='https://generativelanguage.googleapis.com/v1beta/interactions';
 const invalidAudio=()=>audioError('声音格式无效，没有开始播放。',502,'invalid_audio');
+export const geminiSpeechCacheFingerprint=model=>JSON.stringify([model,geminiAudioEncoding]);
 export function createSpeechProvider({env=process.env,fetcher=fetch}={}){
  const config=mediaConfiguration(env),key=config.credentials.geminiKey;
- return {available:!!key,model:config.public.speechModel,cacheFingerprint:JSON.stringify([config.public.speechModel,geminiAudioEncoding]),async synthesize({turns,signal}){
+ return {available:!!key,model:config.public.speechModel,cacheFingerprint:geminiSpeechCacheFingerprint(config.public.speechModel),async synthesize({turns,signal}){
   if(!key)throw audioError('声音服务尚未配置，请填写 GEMINI_API_KEY。',503,'not_configured');
   if(!Array.isArray(turns)||!turns.length||turns.length>24||turns.reduce((n,t)=>n+(t?.text?.length||0),0)>4000||turns.some(t=>typeof t?.text!=='string'||!t.text.trim()||!config.public.voices.some(v=>v.id===t.voice&&!v.id.startsWith('natural-'))||t.instructions!==undefined&&(typeof t.instructions!=='string'||t.instructions.length>500)))throw audioError('朗读文字或声音无效。');
   const voices=[...new Set(turns.map(t=>t.voice))];if(voices.length>2)throw audioError('一次最多使用两个声音。');

@@ -70,6 +70,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private var cloudNarrationClient: CloudLibraryClient?
     @ObservationIgnored private let naturalPlayer = ReaderNaturalSpeechPlayer()
     @ObservationIgnored private var cloudPlaybackActive = false
+    private var usingSystemFallback = false
+    @ObservationIgnored private var pendingGeminiFallback: (position: Int, offset: Int)?
     @ObservationIgnored private var allowsAutomaticSystemVoiceFallback = false
     @ObservationIgnored private var naturalIdentity: CloudBookIdentity?
     @ObservationIgnored private var naturalConfiguration = UUID()
@@ -77,6 +79,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private var outputSynthesizer: any ReaderSpeechSynthesizing { cloudPlaybackActive ? naturalPlayer : synthesizer }
     var usesBookAudioEdition: Bool { voiceID == "natural-auto" && naturalVoices.first(where: { $0.id == voiceID })?.usesBookAudioEdition == true }
     var voiceLabel: String {
+        if usingSystemFallback { return L("系统声音") }
         if voiceID == "natural-auto", let activeNaturalProvider {
             return naturalVoices.first(where: { $0.provider == activeNaturalProvider })?.displayLabel ?? activeNaturalProvider
         }
@@ -85,7 +88,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
     func chooseVoice(_ id: String) {
         voiceChoiceMade = true
-        guard voiceID != id else { return }
+        guard voiceID != id || usingSystemFallback else { return }
+        usingSystemFallback = false; pendingGeminiFallback = nil
         voiceID = id; restartVoice()
     }
 
@@ -394,7 +398,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
     func updateVisible(_ location: ReaderSpeechLocation) { visible = location }
     func userNavigated() {
-        playbackCommandRevision &+= 1; manuallyMoved = true; naturalPlayer.cancelPreparedNext()
+        // Browsing changes the viewport, not the source selected for playback.
+        playbackCommandRevision &+= 1; manuallyMoved = true
         if playing || paused { following = false }
     }
 
@@ -467,11 +472,18 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         playbackCommandRevision &+= 1
         if playing { pause(); return }
         guard paused, self.session === session else { start(session, independentPosition: prefersIndependentListeningResume); return }
+        if let pending = pendingGeminiFallback, pending.position == position, let content,
+           matchingSystemVoice(for: narrationLanguage(for: session, current: content)) != nil {
+            resumeGeminiWithSystemVoice(at: pending.offset, content: content)
+            return
+        }
         if voiceChangePending { speakCurrent(sourceOffset: content?.sourceOffset(at: spokenOffset) ?? 0); return }
         do {
             claimAudioSession()
             try audioSession.setActive(true, options: [])
-            if outputSynthesizer.continueSpeaking() { playing = true; paused = false; message = nil; isOutputPlaying = outputSynthesizer.isOutputPlaying; refreshNowPlaying() }
+            // Cloud resume can ask for the next source window synchronously.
+            playing = true; paused = false
+            if outputSynthesizer.continueSpeaking() { message = nil; isOutputPlaying = outputSynthesizer.isOutputPlaying; refreshNowPlaying() }
             else { speakCurrent(sourceOffset: content?.sourceOffset(at: spokenOffset) ?? 0) }
         } catch { deactivateAudioSession(); message = L("声音暂时无法继续，请检查音频设备后重试。") }
     }
@@ -479,6 +491,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         playbackCommandRevision &+= 1
         endSpeedBoost()
         guard playing else { return }
+        if cloudPlaybackActive, let offset = naturalPlayer.fallbackSpokenOffset, let content {
+            pendingGeminiFallback = (position, offset)
+            spokenOffset = min(offset, content.text.utf16.count)
+        }
         checkpoint(force: true); paused = true; playing = false
         if !outputSynthesizer.pauseSpeaking(at: .immediate) {
             utterance = nil; outputSynthesizer.stopSpeaking(at: .immediate); voiceChangePending = true
@@ -493,6 +509,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         utterance = nil; voiceChangePending = false
         playing = false; paused = false; isOutputPlaying = false; highlight = nil; spokenWordRange = nil
         outputSynthesizer.stopSpeaking(at: .immediate)
+        usingSystemFallback = false; pendingGeminiFallback = nil
         nowPlaying?.clear(); nowPlaying = nil
         deactivateAudioSession()
     }
@@ -519,6 +536,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
               let chapter = session.book.chapters.firstIndex(where: { $0.id == chapterID }),
               let next = chapterStart(chapter) else { return false }
         let continuesPlayback = playing
+        pendingGeminiFallback = nil
         checkpoint(force: true); position = next; content = nil; following = true
         if continuesPlayback { speakCurrent(sourceOffset: 0); return playing }
         // A paused destination owns no audio output. Discard the previous
@@ -581,10 +599,20 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         else if paused { voiceChangePending = true }
     }
     func contentChanged() {
-        naturalPlayer.cancelPreparedNext()
         markdown = nil; probeMarkdown = [:]; chapterStarts = [:]; unavailableChapters = []
-        guard playing || paused, let current = content, let fresh = makeContent(), current.source != fresh.source || current.layer != fresh.layer || current.text != fresh.text else { return }
-        stop(); message = L("当前正文或译文已更新，已暂停听书。可以从当前书页重新开始。")
+        guard playing || paused, let current = content else { return }
+        guard let fresh = makeContent(), current.source == fresh.source,
+              current.layer == fresh.layer, current.text == fresh.text else {
+            stop(); message = L("当前正文或译文已更新，已暂停听书。可以从当前书页重新开始。")
+            return
+        }
+        guard cloudPlaybackActive, let session, let identity = session.book.cloud else { return }
+        naturalPlayer.revalidatePreparedWindows { selection, layer in
+            guard let index = self.narrationPosition(of: selection, in: session),
+                  let latest = self.makeContent(at: index) else { return false }
+            return self.matchesNaturalSelection(selection, identity: identity, content: latest, layer: layer,
+                end: NSMaxRange(selection.sourceRange), targetLanguage: session.translationSettings.targetLanguage.rawValue)
+        }
     }
     private func makeContent(at requestedPosition: Int? = nil) -> ReaderSpeechContent? {
         let position = requestedPosition ?? self.position
@@ -608,6 +636,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             canonicalMarkdownAudio: usesBookAudioEdition && session.book.rendersMarkdown)
     }
     private func speakCurrent(sourceOffset: Int, exactSpokenOffset: Int? = nil, continuing: Bool = false) {
+        pendingGeminiFallback = nil
         guard session?.packageVerificationError == nil else { stop(); return }
         let naturalContinuation = continuing && cloudPlaybackActive && NaturalNarrationVoice.isNatural(voiceID)
         utterance = nil; isOutputPlaying = false
@@ -625,7 +654,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             try audioSession.setCategory(.playback, mode: .spokenAudio, options: [])
             try audioSession.setActive(true, options: [])
         } catch { message = L("声音暂时无法播放，请检查当前音频设备后重试。"); playing = false; paused = false; nowPlaying?.clear(); nowPlaying = nil; deactivateAudioSession(); return }
-        cloudPlaybackActive = NaturalNarrationVoice.isNatural(voiceID)
+        cloudPlaybackActive = !usingSystemFallback && NaturalNarrationVoice.isNatural(voiceID)
         // A fresh request starts at a sentence anchor. Automatic continuation
         // can begin inside a sentence and must retain the existing recovery UI.
         allowsAutomaticSystemVoiceFallback = !continuing && usesBookAudioEdition && !voiceChoiceMade
@@ -663,7 +692,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         outputSynthesizer.playbackRate = Float(speed)
         if !cloudPlaybackActive {
             let language = session.map { narrationLanguage(for: $0, current: content) } ?? Self.detectedLanguage(value.speechString)
-            let voice = voiceID.isEmpty ? matchingSystemVoice(for: language) : AVSpeechSynthesisVoice(identifier: voiceID)
+            let voice = usingSystemFallback || voiceID.isEmpty
+                ? matchingSystemVoice(for: language) : AVSpeechSynthesisVoice(identifier: voiceID)
             guard let voice, Self.voiceLanguage(voice.language, matches: language) else {
                 message = voiceID.isEmpty ? L("此设备没有与正文语言匹配的系统声音。")
                     : L("请选择与当前正文语言匹配的声音。")
@@ -712,18 +742,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private func naturalEditionSuccessor(after previous: NaturalNarrationSelection, end: Int, layer: String) -> (selection: NaturalNarrationSelection, layer: String)? {
         guard playing, !paused, let session, let identity = session.book.cloud,
               identity == naturalIdentity, identity == previous.identity,
-              let index = passages.firstIndex(where: { ref in
-                  let chapter = session.book.chapters[ref.chapter]
-                  return chapter.id == previous.chapterID && chapter.passages[ref.passage].id == previous.passageID
-              }), let current = makeContent(at: index), current.layer == layer,
-              end > previous.sourceRange.location, end <= current.text.utf16.count else { return nil }
+              let index = narrationPosition(of: previous, in: session), let current = makeContent(at: index),
+              matchesNaturalSelection(previous, identity: identity, content: current, layer: layer,
+                end: end, targetLanguage: session.translationSettings.targetLanguage.rawValue) else { return nil }
         let edition = usesBookAudioEdition
-        if edition {
-            guard current.source == previous.editionSourceText, current.text == previous.expectedText else { return nil }
-        } else {
-            guard Self.naturalSelectionMatches(previous, identity: identity, content: current, layer: layer, end: end,
-                targetLanguage: current.layer == "original" ? nil : session.translationSettings.targetLanguage.rawValue) else { return nil }
-        }
         let upcoming: ReaderSpeechContent, start: Int
         if let offset = Self.naturalContinuation(in: current.text, after: end) { upcoming = current; start = offset }
         else {
@@ -745,6 +767,25 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             editionModel: previous.editionModel, editionVoiceID: previous.editionVoiceID,
             sourceFingerprint: upcoming.fingerprint), upcoming.layer)
     }
+    private func narrationPosition(of selection: NaturalNarrationSelection, in session: ReaderSession) -> Int? {
+        passages.firstIndex { reference in
+            let chapter = session.book.chapters[reference.chapter]
+            return chapter.id == selection.chapterID && chapter.passages[reference.passage].id == selection.passageID
+        }
+    }
+
+    private func matchesNaturalSelection(_ selection: NaturalNarrationSelection, identity: CloudBookIdentity,
+                                         content: ReaderSpeechContent, layer: String, end: Int, targetLanguage: String) -> Bool {
+        let language = layer == "original" ? nil : targetLanguage
+        if usesBookAudioEdition {
+            return selection.identity == identity && selection.chapterID == content.chapterID && selection.passageID == content.passageID
+                && content.layer == layer && selection.targetLanguage == language
+                && end > selection.sourceRange.location && end <= content.text.utf16.count
+                && selection.editionSourceText == content.source && selection.expectedText == content.text
+        }
+        return Self.naturalSelectionMatches(selection, identity: identity, content: content, layer: layer, end: end, targetLanguage: language)
+    }
+
     static func naturalSelectionMatches(_ previous: NaturalNarrationSelection, identity: CloudBookIdentity,
                                         content: ReaderSpeechContent, layer: String, end: Int, targetLanguage: String?) -> Bool {
         let range = previous.sourceRange, length = content.text.utf16.count
@@ -945,6 +986,12 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         Task { @MainActor [weak self] in
             guard let self, self.utterance === utterance, self.playing else { return }
+            if self.cloudPlaybackActive, let exactOffset = self.naturalPlayer.fallbackSpokenOffset,
+               let session = self.session, let content = self.content,
+               self.matchingSystemVoice(for: self.narrationLanguage(for: session, current: content)) != nil {
+                self.resumeGeminiWithSystemVoice(at: exactOffset, content: content)
+                return
+            }
             if self.cloudPlaybackActive, self.allowsAutomaticSystemVoiceFallback,
                self.naturalPlayer.failureStatusBeforeAudio == 402,
                let session = self.session, let content = self.content,
@@ -961,6 +1008,23 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             self.deactivateAudioSession()
         }
     }
+    private func resumeGeminiWithSystemVoice(at offset: Int, content: ReaderSpeechContent) {
+        pendingGeminiFallback = nil
+        usingSystemFallback = true
+        if let unread = Self.naturalContinuation(in: content.text, after: offset) {
+            speakCurrent(sourceOffset: 0, exactSpokenOffset: unread)
+        } else if canNext {
+            spokenOffset = min(offset, content.text.utf16.count)
+            checkpoint(force: true)
+            position += 1; self.content = nil
+            speakCurrent(sourceOffset: 0)
+        } else {
+            spokenOffset = min(offset, content.text.utf16.count)
+            stop()
+        }
+        if playing { message = L("云端朗读暂不可用，已改用系统声音。") }
+    }
+
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor [weak self] in
             guard let self, self.utterance === utterance else { return }

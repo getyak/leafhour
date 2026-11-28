@@ -852,6 +852,159 @@ final class ReaderInteractionTests: XCTestCase {
     }
 
 
+    func testGeminiCrossesReadyParagraphAtOneAndAHalfSpeedAndContinuesWithSystemVoice() async throws {
+        let imported = try await session(source: "The first morning was quiet.\n\nThe second morning was bright.\n\nThe third morning was windy.")
+        let owner = "00000000-0000-4000-8000-000000000685"
+        var book = imported.book
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "gemini-fallback", contentVersion: "v1", sourceFormat: "txt")
+        let session = ReaderSession(book: book, state: imported.state, original: imported.original, directory: imported.directory, library: SpeechStateStoreProbe())
+        var preferences = session.state.preferences; preferences.viewMode = .source; session.changePreferences(preferences)
+        let passages = session.chapter.passages
+        let supported = try XCTUnwrap(passages.last)
+        let texts = Dictionary(uniqueKeysWithValues: passages.map { ($0.id, $0.text) })
+        let bytes = try NaturalSpeechContinuityTests.wave(seconds: 1.8)
+        let sha = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        StandardMarkdownAudioProtocol.handler = { request in
+            let path = request.url!.path
+            if path.hasSuffix("/capabilities") {
+                return Data(#"{"speechAvailable":true,"naturalVoices":[{"id":"Kore","label":"Gemini","provider":"gemini","model":"gemini-3.8-flash-lite-tts"}]}"#.utf8)
+            }
+            if path.hasSuffix("book-audio-preferences") { return Data(#"{"autoPrepareFirstChapter":false}"#.utf8) }
+            if path.hasSuffix("/cancel") {
+                return try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!])
+            }
+            if path.contains("/clips/") { return bytes }
+            let requestJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: StandardMarkdownAudioProtocol.body(request)) as? [String: Any])
+            let parts = try XCTUnwrap(requestJSON["parts"] as? [[String: Any]])
+            let part = try XCTUnwrap(parts.first)
+            let id = try XCTUnwrap(part["passageId"] as? String)
+            let source = try XCTUnwrap(texts[id])
+            let start = try XCTUnwrap(part["start"] as? Int), end = try XCTUnwrap(part["end"] as? Int)
+            let blocked = id == supported.id
+            let clip: [String: Any] = ["id": "clip-" + id, "passageId": id, "start": start, "end": end,
+                "text": (source as NSString).substring(with: NSRange(location: start, length: end - start)), "sourceHash": id,
+                "voice": "Kore", "status": blocked ? "pending" : "ready", "mimeType": "audio/wav", "bytes": bytes.count,
+                "sha256": sha, "provider": "gemini", "model": "gemini-3.8-flash-lite-tts"]
+            if path.hasSuffix("/prepare") { return try JSONSerialization.data(withJSONObject: ["clips": [clip]]) }
+            return try JSONSerialization.data(withJSONObject: ["id": "job-" + id, "idempotencyKey": requestJSON["idempotencyKey"]!,
+                "bookId": "gemini-fallback", "contentVersion": "v1", "status": blocked ? "failed" : "ready", "clips": [clip],
+                "error": ["code": "rate_limited", "message": "fixture 429"]])
+        }
+        defer { StandardMarkdownAudioProtocol.handler = nil }
+        let configuration = URLSessionConfiguration.ephemeral; configuration.protocolClasses = [StandardMarkdownAudioProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://standard-markdown.test")!,
+            credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "fixture-only"), configuration: configuration)
+        let engine = SpeechSynthesizerProbe()
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
+        try XCTSkipIf(speech.systemVoices(for: session).isEmpty, "Requires an installed English system voice")
+        await speech.prepareNaturalVoices(session, cloud: cloud)
+        speech.chooseVoice("Kore"); speech.speed = 1.5
+        speech.start(session)
+        defer { speech.stop() }
+        var audibleCloudPassages: [String] = []
+        for _ in 0..<250 {
+            if let id = speech.highlight?.location.passageID, audibleCloudPassages.last != id { audibleCloudPassages.append(id) }
+            if !engine.spoken.isEmpty { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(audibleCloudPassages, passages.dropLast().map(\.id))
+        XCTAssertEqual(engine.spoken.map(\.speechString), [supported.text])
+        XCTAssertEqual(engine.playbackRate, 1.5)
+        XCTAssertEqual(speech.voiceID, "Kore")
+        XCTAssertEqual(speech.passageID, supported.id)
+        XCTAssertTrue(speech.playing)
+    }
+
+    func testBrowsingAheadKeepsPreparingAudioFromTheListeningPosition() async throws {
+        try await verifyAudioLookaheadSurvives(.browse)
+    }
+
+    func testUnrelatedTranslationArrivalKeepsPreparingOriginalAudio() async throws {
+        try await verifyAudioLookaheadSurvives(.translation)
+    }
+
+    func testResumingAReaderContinuesPrefetchPastCompletedWindows() async throws {
+        try await verifyAudioLookaheadSurvives(.resume)
+    }
+
+    private enum BufferInteraction { case browse, translation, resume }
+
+    private func verifyAudioLookaheadSurvives(_ interaction: BufferInteraction) async throws {
+        let imported = try await session(source: "The first short paragraph.\n\nThe next short paragraph.\n\nA third short paragraph.")
+        let owner = "00000000-0000-4000-8000-000000000684"
+        var book = imported.book
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "prefetch-test", contentVersion: "v1", sourceFormat: "txt")
+        let session = ReaderSession(book: book, state: imported.state, original: imported.original, directory: imported.directory, library: SpeechStateStoreProbe())
+        var preferences = session.state.preferences; preferences.viewMode = .source; session.changePreferences(preferences)
+        let passages = session.chapter.passages
+        let first = try XCTUnwrap(passages.first), next = try XCTUnwrap(passages.dropFirst().first)
+        let third = try XCTUnwrap(passages.dropFirst(2).first)
+        let texts = Dictionary(uniqueKeysWithValues: passages.map { ($0.id, $0.text) })
+        let chapterID = session.chapter.id
+        let bytes = try NaturalSpeechContinuityTests.wave(seconds: 6)
+        let checksum = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let prefetched = expectation(description: "Second passage audio requested before the first ends")
+        prefetched.assertForOverFulfill = true
+        let pending = interaction == .resume ? expectation(description: "Third window pending before pause") : nil
+        let refilled = interaction == .resume ? expectation(description: "Third window downloaded after resume") : nil
+        let pendingResponse = ListeningBufferPendingResponse()
+        StandardMarkdownAudioProtocol.handler = { request in
+            let path = request.url!.path
+            if path.hasSuffix("/capabilities") { return Data(#"{"speechAvailable":false,"bookAudio":{"available":true,"model":"fixture","voice":"fixture"}}"#.utf8) }
+            if path.hasSuffix("book-audio-preferences") { return Data(#"{"autoPrepareFirstChapter":false}"#.utf8) }
+            if path.hasSuffix("/cancel") { return try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!]) }
+            if path.contains("/clips/") {
+                if path.hasSuffix("/clip-" + next.id) { prefetched.fulfill() }
+                if path.hasSuffix("/clip-" + third.id) { refilled?.fulfill() }
+                return bytes
+            }
+            if path.contains("/jobs/"), let previous = pendingResponse.current { return previous }
+            let input = try JSONSerialization.jsonObject(with: StandardMarkdownAudioProtocol.body(request)) as! [String: Any]
+            let id = (input["from"] as! [String: Any])["passageId"] as! String
+            let text = texts[id]!
+            let sourceHash = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+            let shouldWait = pending != nil && id == third.id && pendingResponse.current == nil
+            let status = shouldWait ? "pending" : "ready"
+            let clip: [String: Any] = ["id": "clip-" + id, "chapterId": chapterID, "passageId": id, "start": 0, "end": text.utf16.count,
+                "text": text, "sourceHash": sourceHash, "textRepresentation": "native-plain-v1", "status": status, "mimeType": "audio/wav", "bytes": bytes.count, "sha256": checksum]
+            let response = try JSONSerialization.data(withJSONObject: ["id": "job-" + id, "idempotencyKey": input["idempotencyKey"]!,
+                "editionId": "edition", "bookId": "prefetch-test", "contentVersion": "v1", "variant": "original",
+                "model": "fixture", "voice": "fixture", "status": shouldWait ? "generating" : "ready",
+                "clips": [clip], "continuation": NSNull()])
+            if shouldWait { pendingResponse.store(response); pending?.fulfill() }
+            return response
+        }
+        defer { StandardMarkdownAudioProtocol.handler = nil }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StandardMarkdownAudioProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://standard-markdown.test")!,
+            credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-listening-fixture"), configuration: configuration)
+        let speech = ReaderSpeech(synthesizer: SpeechSynthesizerProbe(), audioSession: SpeechAudioSessionProbe())
+        await speech.prepareNaturalVoices(session, cloud: cloud)
+        speech.start(session)
+        defer { speech.stop() }
+        XCTAssertEqual(speech.passageID, first.id)
+
+        switch interaction {
+        case .browse:
+            speech.userNavigated()
+            XCTAssertFalse(speech.following)
+        case .translation:
+            session.updateTranslations([next.id: ReadingTranslation(original: next.text, literal: "下一段", interpretive: "接下来的这一段")])
+            speech.contentChanged()
+        case .resume:
+            await fulfillment(of: [try XCTUnwrap(pending)], timeout: 3)
+            speech.pause()
+            XCTAssertTrue(speech.paused)
+            speech.toggle(session)
+        }
+        await fulfillment(of: [prefetched], timeout: 3)
+        if let refilled { await fulfillment(of: [refilled], timeout: 3) }
+        XCTAssertTrue(speech.playing)
+        XCTAssertEqual(speech.passageID, first.id)
+        XCTAssertNil(speech.message)
+    }
+
     func testNaturalAdvanceCrossesAChapterWithoutReenablingManualFollow() async throws {
         let data = Data(#"{"id":"speech-fixture","title":"Book","author":"","kind":"txt","sourceVersion":"v1","originalFilename":"speech.txt","importedAt":0,"chapters":[{"id":"c1","title":"One","sourcePath":"1","passages":[{"id":"p1","text":"First chapter.","heading":false}]},{"id":"c2","title":"Two","sourcePath":"2","passages":[{"id":"p2","text":"Second chapter.","heading":false}]}]}"#.utf8)
         let book = try JSONDecoder().decode(LocalBook.self, from: data)
@@ -1113,6 +1266,13 @@ private actor SpeechStateStoreProbe: ReaderStateStore {
         await withCheckedContinuation { pending = $0; started?.fulfill() }
     }
     func complete(_ image: UIImage?) { let continuation = pending; pending = nil; continuation?.resume(returning: image) }
+}
+
+private final class ListeningBufferPendingResponse: @unchecked Sendable {
+    private let lock = NSLock()
+    private var bytes: Data?
+    var current: Data? { lock.withLock { bytes } }
+    func store(_ value: Data) { lock.withLock { bytes = value } }
 }
 
 private final class StandardMarkdownAudioProtocol: URLProtocol {
