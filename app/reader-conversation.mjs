@@ -1,7 +1,7 @@
 import {billingErrorDetails} from './owner-scope.mjs';
 import {readingChatQuoteFromExcerpt} from './reading-chat-quote.mjs';
 import {getUiLocale,getUiLinkLocale,t,uiHref,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderChatWorkspace} from './reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation} from './reader-chat-workspace.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
@@ -54,18 +54,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     openAuth,dismissOnOutside:()=>false,onViewChange:opened=>{
       if(opened)getReader()?.dismissTools?.({preserveSelection:true});workspace?.setOpen(opened);
     },
-    onNavigateToPassage:(targetBook,passageId,reference={})=>{
-      const current=context();if(targetBook!==bookId||!current?.passages.has(passageId))return false;
-      if(reference.contentVersion&&reference.contentVersion!==current.book.contentVersion)return false;
-      if(reference.layer){
-        const passage=current.book.sections.flatMap(section=>section.paragraphs).find(p=>p.id===passageId),value=reference.layer==='original'?passage?.original:passage?.translations?.[reference.layer]?.text;
-        const start=typeof value==='string'&&typeof reference.quote==='string'&&reference.quote?value.indexOf(reference.quote):-1;
-        if(start<0||getReader()?.isQuoteVisible?.({parts:[{passageId,language:reference.layer==='original'?'en':'zh',variant:reference.layer,start,end:start+reference.quote.length,text:reference.quote}]})!==true)return false;
-      }
-      const reader=getReader();chat.close();reader.dismissTools?.();
-      const navigationCurrent=()=>!disposed&&getReader()===reader,focusAtStart=events.activeElement;
-      Promise.resolve(reader.goToPassage(passageId,{validate:navigationCurrent})).then(changed=>{if(changed&&navigationCurrent()&&events.activeElement===focusAtStart)events.getElementById?.(passageId)?.focus({preventScroll:true});}).catch(()=>{if(navigationCurrent())announce(t('reader.b1.chapterFailed'));});return true;
-    }
+    onNavigateToPassage:(targetBook,passageId,reference={})=>navigateReaderCitation({targetBook,passageId,reference,bookId,getReader,workspace,chat,document:events,isCurrent:()=>!disposed,onError:(id='reader.b1.chapterFailed')=>announce(t(id))})
   });
   function openQuote(readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose}={}){
     if(disposed)return false;
@@ -111,9 +100,9 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     queueMicrotask(()=>{if(!disposed&&revision===followSelection)followCandidate(candidate);});
   };
   root.addEventListener?.('reading-chat-open',followOnOpen);listeners.push(()=>root.removeEventListener?.('reading-chat-open',followOnOpen));
-  workspace=mountReaderChatWorkspace({root,window,getReader,chat,bookId,isCurrent:()=>!disposed,onBack:()=>chat.close(),desktopSidebar:true,labels:{resize:t('chat.resize')}});
+  workspace=mountReaderChatWorkspace({root,window,getReader,chat,bookId,isCurrent:()=>!disposed,onBack:()=>chat.close(),desktopSidebar:true,translate:t,announce});
   chat.setImmersive=workspace.setImmersive;
-  listeners.push(onUiLocaleChange(()=>workspace.setLabels({resize:t('chat.resize')})));
+  listeners.push(onUiLocaleChange(()=>workspace.setLabels()));
   if(typeof chat.surface==='function'){const options={bookId,getOwner:()=>session?.user?.id||null,getReader,api,chat,openAuth,integration:integration?{anchor:integration.companionAnchor,onUnread:integration.onUnread,onFocusReturn:integration.focusReturn}:null};if(mountCompanion)companion=mountCompanion(options);else chat.companionReady=import('./reader-companion-loader.mjs').then(m=>{if(!disposed)companion=m.mountReaderCompanion(options);}).catch(()=>{});}
   if(typeof chat.surface==='function'){
     const options={surface:chat.surface(),api,getTarget:()=>{const book=getReader()?.getBook?.(),ownerId=session?.user?.id;return ownerId&&book?.bookId===bookId&&book.contentVersion?{ownerId,bookId,contentVersion:book.contentVersion,sourceKind:'cloud',locale:getUiLocale()}:null;},storage:taskStorage,verifyOwner:async owner=>{const identity=await api('/api/auth/session');if(identity.user?.id!==owner)sessionChanged();return true;}};

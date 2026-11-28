@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mountReaderChatWorkspace} from '../app/reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation} from '../app/reader-chat-workspace.mjs';
 import {mountReaderConversation} from '../app/reader-conversation.mjs';
 
 class Element extends EventTarget{
@@ -15,7 +15,7 @@ class Element extends EventTarget{
  getBoundingClientRect(){return {width:440,left:1000,top:0,bottom:1000,height:1000};}
 }
 function fixture(width=1440,stored){
- const document=new EventTarget();document.createElement=()=>new Element(document);document.body=new Element(document);document.documentElement=new Element(document);document.activeElement=document.body;
+ const document=new EventTarget();document.createElement=()=>new Element(document);document.body=new Element(document);document.head=new Element(document);document.documentElement=new Element(document);document.activeElement=document.body;
  const root=new Element(document),book=new Element(document),header=new Element(document);header.inert=true;root.setAttribute('aria-modal','false');document.body.append(book,header,root);
  const window=new EventTarget(),frames=new Map();let id=0,currentBook={bookId:'one',contentVersion:'v1'};Object.assign(window,{innerWidth:width,requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
  const observers=[];window.MutationObserver=class{constructor(callback){this.callback=callback;observers.push(this);}observe(target,options){this.target=target;this.options=options;this.active=true;}disconnect(){this.active=false;}};
@@ -141,4 +141,37 @@ test('closing desktop notes preserves a later chapter navigation instead of the 
 });
 test('automatic expansion does not insert a browser Back destination',()=>{
  const f=fixture();let pushes=0;f.window.history={state:{reader:true},pushState(){pushes++;}};f.workspace.setOpen(true,{history:false});assert.equal(pushes,0);f.workspace.setOpen(false);f.workspace.dispose();
+});
+
+test('reference hydration verifies the actual text and keeps the narrow drawer origin on subsequent lookups',async()=>{
+ const f=fixture(390);f.workspace.dispose();
+ const original={passageId:'p12',offset:-45,withinParagraph:.4},first={id:'p21',unloaded:true},next={id:'p35',original:'A second quotation.'};
+ let anchor=original,active=null,pending,trigger=f.document.body;
+ const book={bookId:'one',contentVersion:'v1',sections:[{paragraphs:[first,next]}]};
+ f.document.getElementById=id=>({focus(){trigger=id;}});
+ Object.assign(f.reader,{getBook:()=>book,getOwner:()=> 'owner',getAnchor:()=>anchor,getLookup:()=>active,
+  goToPassage(id,details){return new Promise(resolve=>{pending=()=>{const valid=details.validate();if(valid){if(details.anchor)anchor=details.anchor;active=details.lookup??null;f.document.dispatchEvent(new Event('reader:jump'));}resolve(valid);};});}});
+ const workspace=mountReaderChatWorkspace({root:f.root,document:f.document,window:f.window,getReader:()=>f.reader,desktopSidebar:true,isCurrent:()=>true,translate:id=>id});
+ const errors=[],navigate=(passageId,quote)=>navigateReaderCitation({targetBook:'one',bookId:'one',passageId,reference:{layer:'original',contentVersion:'v1',quote},getReader:()=>f.reader,workspace,chat:{close:()=>workspace.setOpen(false,{history:false})},document:f.document,isCurrent:()=>true,onError:id=>errors.push(id)});
+ workspace.setOpen(true,{history:false});anchor={passageId:'p14',offset:84};assert.equal(navigate('p21','sample'),true);
+ Object.assign(first,{unloaded:false,original:'This has a sample.'});pending();await Promise.resolve();
+ assert.deepEqual(active.origin,original);assert.equal(trigger,'p21');
+ assert.equal(navigate('p35','second'),true);pending();await Promise.resolve();
+ assert.deepEqual(active.origin,original);
+ const group=f.document.body.children.find(x=>x.id==='reader-lookup-actions');
+ assert.equal(group.hidden,false);group.children[0].dispatchEvent(new Event('click'));pending();await Promise.resolve();await Promise.resolve();
+ assert.deepEqual(anchor,original);assert.equal(group.hidden,true);assert.equal(trigger,'p12');assert.deepEqual(errors,[]);
+ workspace.dispose();
+});
+
+test('stale same-edition translations are consumed and later reading movement defeats deferred navigation',async()=>{
+ const f=fixture();const passage={id:'p12',translations:{literal:{text:'新版'}},unloaded:false};
+ const errors=[];let finish,moves=0;
+ Object.assign(f.reader,{getBook:()=>({bookId:'one',contentVersion:'v1',sections:[{paragraphs:[passage]}]}),getLookup:()=>null,goToPassage:(id,{validate})=>new Promise(resolve=>{finish=()=>{const valid=validate();if(valid)moves++;resolve(valid);};})});
+ const navigate=()=>navigateReaderCitation({targetBook:'one',bookId:'one',passageId:'p12',reference:{layer:'literal',contentVersion:'v1',quote:'旧版'},getReader:()=>f.reader,workspace:f.workspace,chat:{close(){}},document:f.document,isCurrent:()=>true,onError:id=>errors.push(id)});
+ assert.equal(navigate(),true);assert.equal(finish,undefined);assert.deepEqual(errors,['reader.b1.citationInvalid']);
+ passage.unloaded=true;assert.equal(navigate(),true);passage.unloaded=false;finish();await Promise.resolve();
+ assert.equal(moves,0);assert.deepEqual(errors,['reader.b1.citationInvalid','reader.b1.citationInvalid']);
+ passage.unloaded=true;assert.equal(navigate(),true);f.document.dispatchEvent(new Event('reader:page'));passage.translations.literal.text='旧版';finish();await Promise.resolve();
+ assert.equal(moves,0);f.workspace.dispose();
 });

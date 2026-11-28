@@ -2642,4 +2642,7 @@ export default Object.freeze({
   "reader.location.showProgress": "Reading progress",
   "reader.location.minutesLeft": "About {minutes} min left",
   "reader.location.underMinute": "Under 1 min left",
+  "reader.lookup.label": "Citation lookup",
+  "reader.lookup.back": "Back to where I was",
+  "reader.lookup.stay": "Keep reading here",
 });

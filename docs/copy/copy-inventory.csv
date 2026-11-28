@@ -2672,3 +2672,6 @@ reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2641,unknown,unknown,u
 reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2642,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
 reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2643,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
 reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満
+reader.lookup.label,catalogue,app/ui-catalogs/en.mjs,2645,unknown,unknown,unknown,unknown,unreviewed,Citation lookup,引用查看,引文檢視,引用の確認
+reader.lookup.back,catalogue,app/ui-catalogs/en.mjs,2646,unknown,unknown,unknown,unknown,unreviewed,Back to where I was,回到原位,回到原位,元の読書位置へ
+reader.lookup.stay,catalogue,app/ui-catalogs/en.mjs,2647,unknown,unknown,unknown,unknown,unreviewed,Keep reading here,在这里继续读,在這裡繼續讀,ここから読み続ける

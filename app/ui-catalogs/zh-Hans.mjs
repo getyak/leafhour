@@ -2641,4 +2641,7 @@ export default Object.freeze({
   "reader.location.showProgress": "阅读进度",
   "reader.location.minutesLeft": "约剩 {minutes} 分钟",
   "reader.location.underMinute": "剩不到 1 分钟",
+  "reader.lookup.label": "引用查看",
+  "reader.lookup.back": "回到原位",
+  "reader.lookup.stay": "在这里继续读",
 });

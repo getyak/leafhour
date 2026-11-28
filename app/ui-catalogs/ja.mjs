@@ -2641,4 +2641,7 @@ export default Object.freeze({
   "reader.location.showProgress": "読書の進み具合",
   "reader.location.minutesLeft": "残り約{minutes}分",
   "reader.location.underMinute": "残り1分未満",
+  "reader.lookup.label": "引用の確認",
+  "reader.lookup.back": "元の読書位置へ",
+  "reader.lookup.stay": "ここから読み続ける",
 });

@@ -312,6 +312,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     files['/reading-tool-focus.mjs']='reading-tool-focus.mjs';
     for(const file of ['library-notebook.mjs', 'library-notebook-state.mjs', 'library-notebook.css', 'reading-journal.mjs', 'reading-journal.css', 'paper-companion.mjs', 'reading-hub.mjs', 'reading-hub.css', 'reader-style-ready.mjs', 'reader-loading.mjs'])files['/'+file]=file;
     files['/reader-tools.mjs']='reader-tools.mjs';
+    files['/reader-lookup-return.css']='reader-lookup-return.css';
     files['/reading-flow.mjs']='reading-flow.mjs';files['/reading-load.mjs']='reading-load.mjs';files['/personal-records.mjs']='personal-records.mjs';files['/reading-chat-scope.mjs']='reading-chat-scope.mjs';files['/personal-record-editor.mjs']='personal-record-editor.mjs';
     for(const file of ['reader-touch-selection.mjs','reader-selection-original.mjs','highlights.mjs','reader-highlights.mjs','reader-annotations.mjs','reader-annotation-margins.mjs','reader-annotation-pending.mjs','reader-annotation-records.mjs','reader-annotations.css','book-introduction.mjs','note-drafts.mjs','reading-preferences.mjs'])files['/'+file]=file;
     files['/reading-flow.css']='reading-flow.css';
