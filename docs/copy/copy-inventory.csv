@@ -2655,3 +2655,7 @@ reader.closeReading.back,catalogue,app/ui-catalogs/en.mjs,2624,unknown,unknown,u
 reader.closeReading.compare,catalogue,app/ui-catalogs/en.mjs,2625,unknown,unknown,unknown,unknown,unreviewed,Compare Chinese translations,对照中文译文,對照中文譯文,中国語訳を比較
 reader.closeReading.unavailable,catalogue,app/ui-catalogs/en.mjs,2626,unknown,unknown,unknown,unknown,unreviewed,This translation is unavailable.,这版译文尚未准备好。,這版譯文尚未準備好。,この翻訳はまだありません。
 reader.closeReading.ask,catalogue,app/ui-catalogs/en.mjs,2627,unknown,unknown,unknown,unknown,unreviewed,Ask AI about this passage,带本段问 AI,帶本段問 AI,この段落についてAIに聞く
+reader.selection.compare,catalogue,app/ui-catalogs/en.mjs,2628,unknown,unknown,unknown,unknown,unreviewed,Compare source,原文对照,原文對照,原文と見比べる
+reader.selection.selectedTranslation,catalogue,app/ui-catalogs/en.mjs,2629,unknown,unknown,unknown,unknown,unreviewed,Selected translation,选中的译文,選取的譯文,選択した翻訳
+reader.selection.paragraphTranslations,catalogue,app/ui-catalogs/en.mjs,2630,unknown,unknown,unknown,unknown,unreviewed,Saved translations for this paragraph,本段已保存的译文,本段已儲存的譯文,この段落の保存済みの翻訳
+reader.selection.noTranslation,catalogue,app/ui-catalogs/en.mjs,2631,unknown,unknown,unknown,unknown,unreviewed,This translation hasn’t been saved yet.,这版译文尚未保存。,這份譯文尚未儲存。,この翻訳はまだ保存されていません。

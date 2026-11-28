@@ -38,7 +38,6 @@ import {personalRecordRevision} from './personal-records.mjs';
 import {activeHighlights,highlightKey} from './highlights.mjs';
 import {mountReaderHighlights,textRange} from './reader-highlights.mjs';
 import {mountReaderTouchSelection} from './reader-touch-selection.mjs';
-import {mountReaderSelectionOriginal} from './reader-selection-original.mjs';
 import {getUiLinkLocale,getUiLocale,t,uiReady,bindUi,onUiLocaleChange,uiHref,getUiLocaleState,setUiLocale,retryUiLocale,onUiLocaleStateChange,createUiLabels} from './ui-locale.mjs';
 import {mountNativeUiLocaleControl} from './ui-locale-controls.mjs';
 await prepareReaderStyles(document);
@@ -600,7 +599,7 @@ listen(document,'click',e=>{
   dismissTools();closePanel();
 });
 function captureExcerpt(y){
-  try{const input=touchSelection.capture();if(!input.accept)return;const excerpt=captureDOMSelection(getSelection(),paragraphMap,book);if(!excerpt){if(getSelection()?.toString().trim()){selectedExcerpt=null;dismissTools();}return;}if(selectionKind==='excerpt'&&!$('paragraph-tools').hidden&&selectedExcerpt&&highlightKey(selectedExcerpt)===highlightKey(excerpt))return;const first=excerpt.parts[0];choosePassage(first.passageId,y,excerpt.parts.map(part=>part.text).join('\n\n'),first.language);selectedExcerpt=excerpt;selectionKind='excerpt';for(const part of excerpt.parts)document.getElementById(part.passageId)?.classList.add('is-selected');$('show-share').hidden=false;$('paragraph-tools').dataset.excerpt='true';$('paragraph-tools').dataset.touch=String(input.touch);$('touch-selection-actions').hidden=!input.touch;highlights.updateTools(excerpt);positionTools();}
+  try{const input=touchSelection.capture();if(!input.accept)return;const excerpt=captureDOMSelection(getSelection(),paragraphMap,book);if(!excerpt){if(getSelection()?.toString().trim()){selectedExcerpt=null;dismissTools();}return;}if(selectionKind==='excerpt'&&!$('paragraph-tools').hidden&&selectedExcerpt&&highlightKey(selectedExcerpt)===highlightKey(excerpt))return;const first=excerpt.parts[0];choosePassage(first.passageId,y,excerpt.parts.map(part=>part.text).join('\n\n'),first.language);selectedExcerpt=excerpt;selectionKind='excerpt';for(const part of excerpt.parts)document.getElementById(part.passageId)?.classList.add('is-selected');$('show-share').hidden=false;$('paragraph-tools').dataset.excerpt='true';$('paragraph-tools').dataset.touch=String(input.touch);$('selection-explain').hidden=$('selection-note').hidden=!input.touch;$('touch-selection-actions').hidden=false;highlights.updateTools(excerpt);positionTools();}
   catch(error){selectedExcerpt=null;dismissTools();announceUi(READER_UI+'selectAgain');}
 }
 // Native long press/handle changes report selectionchange. Touch release can
@@ -649,9 +648,32 @@ listen($('settings-chapters'),'click',()=>{$('settings-dialog').close();openCont
 listen(matchMedia('(prefers-color-scheme:dark)'),'change',()=>applyAppearance());
 listen($('show-original'),'click',()=>{if(!selectedId)return;const a=closeReading?.progressAnchor||anchor(),p=paragraphMap.get(selectedId),v=passageView(p);closeReading?.clearLocation();overrides[selectedId]={...overrides[selectedId],mode:v.mode==='en'?'zh':'en'};fillPassage($('chapter-text').querySelector('[data-id="'+selectedId+'"]'),p);if(!$('note-panel').hidden)renderPanel();restoreAnchor(a);label($('show-original'),v.mode==='en'?'lo':READER_UI+'translation');positionTools();});
 listen($('quote-to-ai'),'click',()=>readerConversation?.quoteSelection?.());
-const selectionOriginal=mountReaderSelectionOriginal({document,dialog:$('selection-original'),content:$('selection-original-content'),listen,write:label,getBook:()=>book,getExcerpt:()=>selectedExcerpt,isVisible:snapshot=>window.marginaliaReader?.isQuoteVisible(snapshot),onOpen:()=>dismissTools({preserveSelection:true})});
+function selectionComparisonReturn(){
+  const saved=anchor(),part=selectedExcerpt?.parts[0],prose=part&&proseForPart(part);
+  return ()=>{
+    if(readerDisposed)return;
+    if(prose?.isConnected){
+      prose.tabIndex=-1;
+      prose.addEventListener('blur',()=>prose.removeAttribute('tabindex'),{once:true});
+      prose.focus({preventScroll:true});
+    }else $('book-page').focus({preventScroll:true});
+    restoreAnchor(saved);
+  };
+}
+let selectionOriginal,selectionOriginalLoad;
 listen($('selection-explain'),'click',()=>readerConversation?.quoteSelection?.({draft:t('reader.selection.explainPrompt')}));
-listen($('selection-view-original'),'click',()=>{try{selectionOriginal.open();}catch{announceUi(READER_UI+'selectAgain');}});
+listen($('selection-view-original'),'click',async()=>{
+  const excerpt=selectedExcerpt,intent=fontLayoutSequence;
+  if(!excerpt||selectionKind!=='excerpt')return;
+  if(!selectionOriginal){
+    try{
+      const module=await (selectionOriginalLoad??=import('./reader-selection-original.mjs').catch(()=>import('./reader-selection-original.mjs?retry=1')).then(async module=>{await module.loadSelectionComparisonStyles(document);return module;}));
+      if(readerDisposed||intent!==fontLayoutSequence||selectedExcerpt!==excerpt||$('paragraph-tools').hidden||document.querySelector('dialog[open]'))return;
+      selectionOriginal??=module.mountReaderSelectionOriginal({document,dialog:$('selection-original'),content:$('selection-original-content'),listen,write:label,getBook:()=>book,getExcerpt:()=>selectedExcerpt,getTranslationTarget:()=>activeTranslationTarget,isVisible:snapshot=>window.marginaliaReader?.isQuoteVisible(snapshot),onOpen:()=>dismissTools({preserveSelection:true}),getReturnToReading:selectionComparisonReturn});
+    }catch{selectionOriginalLoad=null;if(!readerDisposed)announceUi('ui.generic.error');return;}
+  }
+  try{selectionOriginal.open();}catch{announceUi(READER_UI+'selectAgain');}
+});
 listen($('selection-note'),'click',()=>openPanel('comment'));
 listen($('show-annotations'),'click',()=>openPanel('annotations'));listen($('show-comment'),'click',()=>openPanel('comment'));listen($('show-question'),'click',()=>openPanel('question'));
 listen($('more-actions'),'click',()=>{$('paragraph-more').hidden=!$('paragraph-more').hidden;$('more-actions').setAttribute('aria-expanded',String(!$('paragraph-more').hidden));positionTools();});

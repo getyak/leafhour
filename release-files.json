@@ -472,6 +472,7 @@
   "app/reader-reading-guide.css",
   "app/reader-entry.mjs",
   "app/reader-highlights.mjs",
+  "app/reader-selection-original.css",
   "app/reader-selection-original.mjs",
   "app/reader-touch-selection.mjs",
   "app/reader-immersion.mjs",

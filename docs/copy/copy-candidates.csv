@@ -4311,7 +4311,7 @@ candidate:app/index.html:76:623,html-text,app/index.html,76,,unknown,reviewable,
 candidate:app/index.html:76:700,html-text,app/index.html,76,,unknown,reviewable,,Thought
 candidate:app/index.html:76:872,html-text,app/index.html,76,,unknown,reviewable,,More
 candidate:app/index.html:77:149,html-text,app/index.html,77,,unknown,reviewable,,Explain this sentence
-candidate:app/index.html:77:324,html-text,app/index.html,77,,unknown,reviewable,,View original
+candidate:app/index.html:77:323,html-text,app/index.html,77,,unknown,reviewable,,Compare source
 candidate:app/index.html:77:420,html-text,app/index.html,77,,unknown,reviewable,,Write a note
 candidate:app/index.html:78:123,html-text,app/index.html,78,,unknown,reviewable,,Share this passage
 candidate:app/index.html:78:218,html-text,app/index.html,78,,unknown,reviewable,,Listen from here
@@ -4338,7 +4338,7 @@ candidate:app/index.html:92:594,html-text,app/index.html,92,,unknown,reviewable,
 candidate:app/index.html:92:704,html-text,app/index.html,92,,unknown,reviewable,,Reload introduction and sharing
 candidate:app/index.html:93:205,html-text,app/index.html,93,,unknown,reviewable,,Original source
 candidate:app/index.html:93:253,html-text,app/index.html,93,,unknown,reviewable,,↗
-candidate:app/index.html:95:212,html-text,app/index.html,95,,unknown,reviewable,,View original
+candidate:app/index.html:95:211,html-text,app/index.html,95,,unknown,reviewable,,Compare source
 candidate:app/index.html:95:371,html-text,app/index.html,95,,unknown,reviewable,,×
 candidate:app/index.html:96:148,html-text,app/index.html,96,,unknown,reviewable,,Leafhour
 candidate:app/index.html:96:222,html-text,app/index.html,96,,unknown,reviewable,,Book contents
@@ -5716,30 +5716,30 @@ candidate:app/reader-settings.mjs:57:132,js-attribute,app/reader-settings.mjs,57
 candidate:app/reader-tools.mjs:49:36,js-attribute,app/reader-tools.mjs,49,role,unknown,reviewable,,group
 candidate:app/reader-translation.js:16:115,js-attribute,app/reader-translation.js,16,role,unknown,reviewable,,status
 candidate:app/reader-translation.js:80:220,js-attribute,app/reader-translation.js,80,role,unknown,reviewable,,status
-candidate:app/reader.js:187:36,js-attribute,app/reader.js,187,aria-busy,unknown,reviewable,,true
-candidate:app/reader.js:251:50,js-cjk-literal,app/reader.js,251,,unknown,reviewable,,永
-candidate:app/reader.js:277:62,js-attribute,app/reader.js,277,aria-haspopup,unknown,reviewable,,dialog
-candidate:app/reader.js:288:282,js-attribute,app/reader.js,288,aria-describedby,unknown,protected,identifier,reading-instructions
-candidate:app/reader.js:346:272,js-attribute,app/reader.js,346,aria-expanded,unknown,reviewable,,false
-candidate:app/reader.js:431:395,js-attribute,app/reader.js,431,role,unknown,reviewable,,status
-candidate:app/reader.js:436:197,js-cjk-literal,app/reader.js,436,,unknown,reviewable,,记录格式不完整
-candidate:app/reader.js:477:139,js-attribute,app/reader.js,477,aria-live,unknown,reviewable,,polite
-candidate:app/reader.js:487:153,js-cjk-literal,app/reader.js,487,,unknown,reviewable,,服务尚未确认这次提交。
-candidate:app/reader.js:487:350,js-attribute,app/reader.js,487,role,unknown,reviewable,,status
-candidate:app/reader.js:488:85,js-attribute,app/reader.js,488,role,unknown,reviewable,,alert
-candidate:app/reader.js:624:168,js-attribute,app/reader.js,624,aria-expanded,unknown,reviewable,,false
-candidate:app/reader.js:672:129,js-attribute,app/reader.js,672,aria-busy,unknown,reviewable,,true
-candidate:app/reader.js:673:41,js-cjk-literal,app/reader.js,673,,unknown,reviewable,,请先重新读取个人记录，再导出。
-candidate:app/reader.js:673:122,js-cjk-literal,app/reader.js,673,,unknown,reviewable,,请先选择从哪里继续，再导出当前阅读记录。
-candidate:app/reader.js:673:323,js-cjk-literal,app/reader.js,673,,unknown,reviewable,,阅读位置正在确认，请确认后再导出。
-candidate:app/reader.js:673:681,js-attribute,app/reader.js,673,role,unknown,reviewable,,status
-candidate:app/reader.js:674:106,js-attribute,app/reader.js,674,role,unknown,reviewable,,alert
-candidate:app/reader.js:679:122,js-attribute,app/reader.js,679,role,unknown,reviewable,,alert
-candidate:app/reader.js:683:42,js-cjk-literal,app/reader.js,683,,unknown,reviewable,,记录包过大
-candidate:app/reader.js:687:84,js-cjk-literal,app/reader.js,687,,unknown,reviewable,,记录格式不完整
-candidate:app/reader.js:690:44,js-attribute,app/reader.js,690,role,unknown,reviewable,,status
-candidate:app/reader.js:697:44,js-attribute,app/reader.js,697,role,unknown,reviewable,,alert
-candidate:app/reader.js:725:41,js-cjk-literal,app/reader.js,725,,unknown,reviewable,,较新的位置暂时无法对应原文，请继续读这里。
+candidate:app/reader.js:186:36,js-attribute,app/reader.js,186,aria-busy,unknown,reviewable,,true
+candidate:app/reader.js:250:50,js-cjk-literal,app/reader.js,250,,unknown,reviewable,,永
+candidate:app/reader.js:276:62,js-attribute,app/reader.js,276,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/reader.js:287:282,js-attribute,app/reader.js,287,aria-describedby,unknown,protected,identifier,reading-instructions
+candidate:app/reader.js:345:272,js-attribute,app/reader.js,345,aria-expanded,unknown,reviewable,,false
+candidate:app/reader.js:430:395,js-attribute,app/reader.js,430,role,unknown,reviewable,,status
+candidate:app/reader.js:435:197,js-cjk-literal,app/reader.js,435,,unknown,reviewable,,记录格式不完整
+candidate:app/reader.js:476:139,js-attribute,app/reader.js,476,aria-live,unknown,reviewable,,polite
+candidate:app/reader.js:486:153,js-cjk-literal,app/reader.js,486,,unknown,reviewable,,服务尚未确认这次提交。
+candidate:app/reader.js:486:350,js-attribute,app/reader.js,486,role,unknown,reviewable,,status
+candidate:app/reader.js:487:85,js-attribute,app/reader.js,487,role,unknown,reviewable,,alert
+candidate:app/reader.js:623:168,js-attribute,app/reader.js,623,aria-expanded,unknown,reviewable,,false
+candidate:app/reader.js:694:129,js-attribute,app/reader.js,694,aria-busy,unknown,reviewable,,true
+candidate:app/reader.js:695:41,js-cjk-literal,app/reader.js,695,,unknown,reviewable,,请先重新读取个人记录，再导出。
+candidate:app/reader.js:695:122,js-cjk-literal,app/reader.js,695,,unknown,reviewable,,请先选择从哪里继续，再导出当前阅读记录。
+candidate:app/reader.js:695:323,js-cjk-literal,app/reader.js,695,,unknown,reviewable,,阅读位置正在确认，请确认后再导出。
+candidate:app/reader.js:695:681,js-attribute,app/reader.js,695,role,unknown,reviewable,,status
+candidate:app/reader.js:696:106,js-attribute,app/reader.js,696,role,unknown,reviewable,,alert
+candidate:app/reader.js:701:122,js-attribute,app/reader.js,701,role,unknown,reviewable,,alert
+candidate:app/reader.js:705:42,js-cjk-literal,app/reader.js,705,,unknown,reviewable,,记录包过大
+candidate:app/reader.js:709:84,js-cjk-literal,app/reader.js,709,,unknown,reviewable,,记录格式不完整
+candidate:app/reader.js:712:44,js-attribute,app/reader.js,712,role,unknown,reviewable,,status
+candidate:app/reader.js:719:44,js-attribute,app/reader.js,719,role,unknown,reviewable,,alert
+candidate:app/reader.js:747:41,js-cjk-literal,app/reader.js,747,,unknown,reviewable,,较新的位置暂时无法对应原文，请继续读这里。
 candidate:app/reading-arrival.mjs:10:36,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,瓦尔登湖
 candidate:app/reading-arrival.mjs:10:50,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,亨利·戴维·梭罗
 candidate:app/reading-arrival.mjs:10:69,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,经济篇

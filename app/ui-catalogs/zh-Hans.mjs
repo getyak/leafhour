@@ -2624,4 +2624,8 @@ export default Object.freeze({
   "reader.closeReading.compare": "对照中文译文",
   "reader.closeReading.unavailable": "这版译文尚未准备好。",
   "reader.closeReading.ask": "带本段问 AI",
+  "reader.selection.compare": "原文对照",
+  "reader.selection.selectedTranslation": "选中的译文",
+  "reader.selection.paragraphTranslations": "本段已保存的译文",
+  "reader.selection.noTranslation": "这版译文尚未保存。",
 });
