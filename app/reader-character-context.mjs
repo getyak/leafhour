@@ -2,7 +2,7 @@ import {navigateReaderCitation} from './reader-citation-navigation.mjs';
 import {rabbitReadingContext,rabbitSourcePassages,uniqueQuoteRange,watchQuote} from './reader-close-reading-source.mjs';
 
 const ui='reader.character.';
-export function mountReaderCharacterContext({document,getReader,getBook,getPassage,getOrigin,translate,beforeOpen,onClose,announce,closeContents}){
+export function mountReaderCharacterContext({document,getReader,getBook,getPassage,getOrigin,translate,beforeOpen,onClose,announce,closeContents,askEvidence}){
   let dialog,active,pending;
   function make(tag,className,text){
     const node=document.createElement(tag);
@@ -29,10 +29,28 @@ export function mountReaderCharacterContext({document,getReader,getBook,getPassa
     dialog.addEventListener('close',onClose);
     document.body.append(dialog);
   }
-  function cite(fact){
-    const {reader,book,origin,parent}=active;
+  function dismissForAction(parent){
     close(false);
     if(parent)closeContents();
+  }
+
+  function askAboutEvidence(status){
+    const card=active,{book,facts,reader,parent}=card;
+    const chapter=book.sections.find(section=>section.paragraphs.some(passage=>passage.id===facts[0].passageId));
+    const parts=facts.map(({passageId,start,end,quote})=>({passageId,start,end,text:quote,language:'en',variant:'original'}));
+    const snapshot={bookId:book.bookId,contentVersion:book.contentVersion,chapterId:chapter?.chapterId,parts};
+    askEvidence(snapshot,{
+      checkVisibility:(current,excerpt)=>current===reader&&active===card&&dialog.open&&excerpt.parts.every(part=>{
+        const node=dialog.querySelector('[data-character-evidence="'+part.passageId+'"]');
+        return node?.getClientRects().length&&node.textContent===part.text;
+      }),
+      beforeOpen:()=>dismissForAction(parent),
+      report:message=>{status.textContent=message;status.hidden=false;}
+    });
+  }
+  function cite(fact){
+    const {reader,book,origin,parent}=active;
+    dismissForAction(parent);
     navigateReaderCitation({targetBook:book.bookId,bookId:book.bookId,passageId:fact.passageId,
       reference:{layer:'original',quote:fact.quote,contentVersion:book.contentVersion},
       getReader,document,lookupOrigin:()=>origin,
@@ -57,12 +75,23 @@ export function mountReaderCharacterContext({document,getReader,getBook,getPassa
       source.dataset.characterFocus=fact.key;
       const quote=make('span','',fact.quote);
       quote.lang='en';
+      quote.dataset.characterEvidence=fact.passageId;
       source.append(make('span','sr-only',translate(ui+'source')),quote);
       source.addEventListener('click',()=>cite(fact));
       item.append(label,description,source);
       entries.append(item);
     }
     dialog.replaceChildren(header,title,entries);
+    if(askEvidence){
+      const actions=make('footer','reader-character-actions'),button=make('button','close-reading-ask',translate(ui+'ask'));
+      const status=make('p','reader-character-ask-status');
+      status.hidden=true;
+      status.setAttribute('role','status');
+      button.dataset.characterFocus='ask';
+      button.addEventListener('click',()=>askAboutEvidence(status));
+      actions.append(button,status);
+      dialog.append(actions);
+    }
     if(dialog.open)(dialog.querySelector('[data-character-focus="'+focusKey+'"]')||dismiss).focus({preventScroll:true});
   }
 

@@ -1,7 +1,7 @@
 import {billingErrorDetails} from './owner-scope.mjs';
 import {readingChatQuoteFromExcerpt} from './reading-chat-quote.mjs';
 import {getUiLocale,getUiLinkLocale,t,uiHref,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderChatWorkspace,navigateReaderCitation,openReaderQuote,readerConversationContext} from './reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation,openCharacterEvidenceQuote,openReaderQuote,readerConversationContext} from './reader-chat-workspace.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
@@ -53,6 +53,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
   const quoteContext={isCurrent:()=>!disposed,isSignedIn:()=>!!session?.user,getReader,chat,openAuth,announce,translate:t,makeQuote:readingChatQuoteFromExcerpt};
   chat.quoteSelection=options=>openReaderQuote(quoteContext,reader=>reader?.isSelectionActive?.()&&(reader.getExcerpt?.()||reader.getAudioSelection?.()),options);
   chat.quoteExcerpt=(snapshot,options)=>openReaderQuote(quoteContext,()=>snapshot,{...options,selectionOnly:true});
+  chat.quoteCharacterEvidence=(snapshot,options)=>openCharacterEvidenceQuote(quoteContext,snapshot,options);
   // Selection notifications precede the reader's final excerpt assignment.
   // Follow after that synchronous edit, without reopening the workspace,
   // dismissing the passage tools or taking focus away from selected text.

@@ -6,7 +6,7 @@ export function readerConversationContext(reader,bookId){
   return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
 }
 
-export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,announce,translate,makeQuote},readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose}={}){
+export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,announce,translate,makeQuote,checkVisibility=(reader,snapshot)=>!reader.isQuoteVisible||reader.isQuoteVisible(snapshot)},readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose}={}){
  if(!isCurrent())return false;
  if(!isSignedIn()){
   if(selectionOnly)report(translate('reader.selection.signInFirst'));else openAuth();
@@ -16,7 +16,7 @@ export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,an
  let snapshot;
  try{
   snapshot=readExcerpt(reader);
-  if(!snapshot||reader.isQuoteVisible&&!reader.isQuoteVisible(snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
+  if(!snapshot||!checkVisibility(reader,snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
   const quote=makeQuote(snapshot,book,purpose);
   if(!chat.quote?.(quote,selectionOnly?{draft,selectionOnly,beforeOpen}:{draft})){report(translate('chat.quote.busy'));return false;}
   reader.dismissTools?.();
@@ -26,6 +26,10 @@ export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,an
   report(translate(length>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));
   return false;
  }
+}
+
+export function openCharacterEvidenceQuote(context,snapshot,{checkVisibility,...options}){
+ return openReaderQuote({...context,checkVisibility},()=>snapshot,{...options,selectionOnly:true,purpose:'character-evidence'});
 }
 
 // Suspend the current conversation while temporarily reading alone.

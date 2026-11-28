@@ -7,10 +7,13 @@ function record(value,keys){
  if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))fail();
  const names=Reflect.ownKeys(value);if(names.length!==keys.length||names.some(key=>!keys.includes(key)||!Object.getOwnPropertyDescriptor(value,key)?.enumerable||!Object.hasOwn(Object.getOwnPropertyDescriptor(value,key),'value')))fail();
 }
+const extractivePurposes=['chapter-recap','character-evidence'];
+export const isExtractiveReadingQuote=quote=>extractivePurposes.includes(quote?.purpose);
+
 export function normalizeReadingChatQuote(value,{bounded=true,allowRecap=bounded}={}){
  const purpose=value&&Object.getOwnPropertyDescriptor(value,'purpose');
  record(value,['kind','schemaVersion','bookId','contentVersion','chapterId','parts',...(purpose?['purpose']:[])]);
- if(purpose&&(!allowRecap||purpose.value!=='chapter-recap'))fail();
+ if(purpose&&(!allowRecap||!extractivePurposes.includes(purpose.value)))fail();
  if(value.kind!=='leafhour-reading-quote'||value.schemaVersion!==1||!id(value.bookId)||!id(value.chapterId)||!text(value.contentVersion,256)||!Array.isArray(value.parts)||Object.getPrototypeOf(value.parts)!==Array.prototype||value.parts.length<1||bounded&&value.parts.length>8)fail();
  const keys=Reflect.ownKeys(value.parts),expected=Array.from({length:value.parts.length},(_,i)=>String(i));if(keys.length!==expected.length+1||expected.some(key=>!Object.hasOwn(value.parts,key))||keys.some(key=>key!=='length'&&(!expected.includes(key)||!Object.hasOwn(Object.getOwnPropertyDescriptor(value.parts,key),'value'))))fail();
  let total=0,layer;const seen=new Set();
@@ -31,7 +34,7 @@ function validate(value,book,current,options){
  for(const part of quote.parts){
   const position=rows.findIndex(row=>row.paragraph.id===part.passageId),row=rows[position];
   if(!row||position<=previous||row.chapterId!==quote.chapterId)fail(409);previous=position;
-  if(!current)continue;
+  if(!current&&quote.purpose!=='character-evidence')continue;
   const translation=row.paragraph.translations?.[part.layer],source=part.layer==='original'?row.paragraph.original:translation?.text;
   if(typeof source!=='string'||!source.isWellFormed()||part.end>source.length||!boundary(source,part.start)||!boundary(source,part.end)||source.slice(part.start,part.end)!==part.text||part.layer!=='original'&&translation?.status!==part.translationStatus)fail(409);
  }
@@ -63,11 +66,13 @@ export function chapterRecapSource(book,value){
 // Generate the displayed recap from verified original quotes. Provider prose
 // can contain later events from model memory even when retrieval is bounded.
 export const chapterRecapText=refs=>refs.map(ref=>ref.quote).join('\n\n');
-export function chapterRecapAnswer(chapter,refs){
- const order=new Map(chapter.map(({paragraph},index)=>[paragraph.id,index]));
+export function extractiveReadingAnswer(passageIds,refs){
+ const order=new Map(passageIds.map((id,index)=>[id,index]));
  const sourceRefs=refs.slice(0,4).sort((a,b)=>order.get(a.passageId)-order.get(b.passageId));
  return {sourceRefs,summary:chapterRecapText(sourceRefs)};
 }
+export const chapterRecapAnswer=(chapter,refs)=>extractiveReadingAnswer(chapter.map(({paragraph})=>paragraph.id),refs);
+export const characterEvidenceAnswer=(quote,refs)=>extractiveReadingAnswer(quote.parts.map(part=>part.passageId),refs);
 
 // The reader supplies a synchronous DOM observation; no hidden text is fetched.
 export function readingChatExcerptIsVisible(snapshot,readPart){

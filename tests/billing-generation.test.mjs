@@ -32,6 +32,12 @@ test('only persisted successful results may settle and financial metadata stays 
  assert.equal(result.answer.summary,'Saved answer');assert.ok(!('billing' in received));
  await assert.rejects(f.gate.run({user:{id:'account-a'},action:'conversation',bookId:'book-a',input:{id:'request-b',text:'Question',passageId:'p1',contentVersion:'version-a',billing:{quoteId:'quote-b',idempotencyKey:'request-b'}},execute:async()=>({id:'request-b',status:'failed',answer:null})}),{status:502});
 });
+test('character evidence requires the bounded selection scope before a paid quote',async()=>{
+ const f=fixture();
+ const input={id:'character-evidence',text:'Question',passageId:'p1',contentVersion:'version-a',quote:{purpose:'character-evidence'}};
+ await assert.rejects(f.gate.quote({id:'account-a'},{action:'conversation',bookId:'book-a',input}),{status:400});
+ assert.deepEqual(f.calls,[]);
+});
 test('stale and oversized source requests cannot submit paid generation',async()=>{
  const f=fixture();
  await assert.rejects(f.gate.quote({id:'account-a'},{action:'translation',bookId:'book-a',input:{id:'t-a',passageId:'p1',contentVersion:'old'}}),{status:409});

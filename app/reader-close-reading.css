@@ -238,3 +238,14 @@ dialog.reader-illustration {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.reader-character-actions {
+  border-block-start: 1px solid var(--line-hairline);
+  margin-block-start: 6px;
+}
+
+.reader-character-ask-status {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--interface);
+}

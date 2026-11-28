@@ -112,6 +112,7 @@ async function openCloseReading(marker,id,kind){
       closeReading??=mountCloseReading({document,getBook:()=>book,getLocale:getUiLocale,getPassage:id=>paragraphMap.get(id),translate:t,
         beforeOpen:()=>{if(!$('note-panel').hidden)closePanel();dismissTools();},
         captureAnchor:anchor,restoreAnchor,textRange,pagination,onClose:queueReadingFlow,announce:announceUi,closeContents:()=>contents.close({restoreFocus:false}),
+        askEvidence:(snapshot,options)=>readerConversation?.quoteCharacterEvidence(snapshot,options),
         ask:(id,draft)=>{choosePassage(id);readerConversation?.quoteSelection?.({draft});}});
     }
     closeReading[kind](id,marker);

@@ -27,12 +27,12 @@ export function loadCloseReadingStyles(document){
   });
 }
 
-export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce,closeContents}){
+export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce,closeContents,askEvidence}){
   const view=document.defaultView;
   const illustration=mountReaderIllustration({document,getBook,getPassage,translate});
   let activeId,location,dialog,returnButton;
   const character=mountReaderCharacterContext({document,getReader:()=>view.marginaliaReader,getBook,getPassage,
-    getOrigin:()=>location?.anchor,translate,beforeOpen,onClose,announce,closeContents});
+    getOrigin:()=>location?.anchor,translate,beforeOpen,onClose,announce,closeContents,askEvidence});
   const getNote=passage=>closeReadingFor(getBook(),passage,getLocale());
   const make=(tag,className,text)=>{
     const node=document.createElement(tag);

@@ -22,6 +22,26 @@ export function visiblePageAnchor(text,viewport){
   return null;
 }
 
+export function measurePageGeometry(view,text,viewport){
+  const style=view.getComputedStyle(text),gap=parseFloat(style.columnGap)||0,columns=Number(style.columnCount)||1;
+  return {...pageGeometry({width:viewport.clientWidth,scrollWidth:text.scrollWidth,gap}),gap,columns};
+}
+
+export function visiblePageRect(viewport,node){
+  const bounds=viewport.getBoundingClientRect();
+  return [...node.getClientRects()].find(rect=>overlapsPage(rect,bounds))||null;
+}
+
+export function pageRestorePoint(node,viewport,position,geometry){
+  const rects=[...node.getClientRects()],rect=rects[fragmentIndex(rects,position.withinParagraph)];
+  if(!rect)return null;
+  const {step,count}=geometry(),left=rect.left-viewport.getBoundingClientRect().left+viewport.scrollLeft;
+  return {
+    left:Math.max(0,Math.min(count-1,Math.floor((left+.5)/step)))*step,
+    anchor:{passageId:position.passageId,offset:Number.isFinite(position.offset)?position.offset:rect.top,...(position.withinParagraph!==undefined?{withinParagraph:position.withinParagraph}:{})}
+  };
+}
+
 export function pageKeyDirection(event,{blocked=false,selection=''}={}){
   if(blocked||selection||event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,a,.source-preformatted,[role=tab],[role=menu],[contenteditable=true]'))return 0;
   return event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;

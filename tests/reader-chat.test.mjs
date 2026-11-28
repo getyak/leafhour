@@ -582,3 +582,42 @@ test('chapter recap uses a separate grounded prompt and validates the reference 
  altered.answer.sourceRefs[1].quote='source sentence.';
  await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(400));
 });
+
+test('character questions only publish exact evidence that had been shown in the card',async t=>{
+ const quote={kind:'leafhour-reading-quote',schemaVersion:1,purpose:'character-evidence',bookId:'chat-book',contentVersion:'edition-1',chapterId:'ch1',parts:[
+  {passageId:'p1',layer:'original',start:0,end:5,text:'First'},
+  {passageId:'p2',layer:'original',start:0,end:6,text:'Second'}
+ ]};
+ let releases=0;
+ const {service,book}=await fixture(t,{generator:async job=>{
+  assert.deepEqual(job.history,[]);
+  assert.equal(job.onProgress,undefined);
+  const context=await job.tools.execute('reader_get_context');
+  assert.deepEqual(context.passages.map(({original})=>original),['First','Second']);
+  assert.equal((await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',layer:'original',quote:'source sentence.'})).error.code,'UNREAD_SOURCE');
+  if(job.requestId!=='character-no-evidence'){
+   await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p2',layer:'original',quote:'Second'});
+   await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',layer:'original',quote:'First'});
+  }
+  return {...validAnswer(),summary:'A model could recall events from much later.'};
+ }});
+ const payload=input({id:'character-evidence',passageId:'p1',text:'What does the text say about this character?',selectionOnly:true,quote});
+ const turn=await service.send(alice,'chat-book',payload,{onProgress:async()=>{releases++;}});
+ assert.equal(turn.status,'completed',turn.error);
+ assert.equal(releases,0);
+ assert.equal(turn.answer.summary,'First\n\nSecond');
+ assert.deepEqual(turn.answer.sourceRefs.map(ref=>ref.passageId),['p1','p2']);
+ assert.equal((await service.send(alice,'chat-book',{...payload,id:'character-no-evidence'})).status,'failed');
+ const backup=await service.exportHistory(alice,'chat-book');
+ const saved=backup.turns.find(row=>row.id===turn.id);
+ saved.answer.summary='An unsupported later event.';
+ const restored=(await service.validateHistory(alice,book,backup,[book])).find(row=>row.id===turn.id);
+ assert.equal(restored.answer.summary,turn.answer.summary);
+ saved.answer.sourceRefs[0].quote='source sentence.';
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(400));
+ saved.quote.parts[0]={passageId:'p1',layer:'original',start:0,end:16,text:'source sentence.'};
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(409));
+ saved.status='failed';
+ saved.answer=null;
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(409));
+});

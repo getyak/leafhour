@@ -446,7 +446,7 @@
       },
       {
         "file": "app/library-chat-markdown.mjs",
-        "sha256": "7a11c261da030adbb87fc2af9b671e7e3a78ca02573231bdb78eb0c282ca5eec"
+        "sha256": "222b4f8582adccd90232a2d1444c258ee3e6717f154e4b349b71395b9e59a650"
       },
       {
         "file": "app/library-chat-state.mjs",
@@ -454,7 +454,7 @@
       },
       {
         "file": "app/library-chat.mjs",
-        "sha256": "d0a4f72c3dc94ff6357a18d6dafeb17510c42752163ed53b035563709589cc60"
+        "sha256": "31374c08303d3a6d76530392e00684c0ce9517bb612f8c81b9f5a60dcd5dcc6a"
       },
       {
         "file": "app/library-daily-reading.mjs",
@@ -670,7 +670,7 @@
       },
       {
         "file": "app/portable-chat.mjs",
-        "sha256": "7b049bc369d09fd1d8cb1489b28d26f9a51869417196370338ac4715c5dc6b3e"
+        "sha256": "65c348ed96aa4e71e304f8fe74efcde22d3c8406994f906442b184aa57b10420"
       },
       {
         "file": "app/portal.js",
@@ -766,11 +766,11 @@
       },
       {
         "file": "app/reader-character-context.mjs",
-        "sha256": "350ec42f1d4bdaf7ebd2ee47894483fdd073704d85474e68935a0fabb530815b"
+        "sha256": "160b2807aee49f55ecfe6aa66098a987c9ccc5ae7726cbcb1f218e5b2be34a4b"
       },
       {
         "file": "app/reader-chat-workspace.mjs",
-        "sha256": "2c92fb02cd8c580e6ed13a796ceb5cb47a8085c876f732c381c11997e6258b35"
+        "sha256": "c00245e26ef53da66acec16915397c25f5de1cddaf15e83682177eae3efc8d3d"
       },
       {
         "file": "app/reader-citation-navigation.mjs",
@@ -782,7 +782,7 @@
       },
       {
         "file": "app/reader-close-reading.mjs",
-        "sha256": "671f28b59543c9a95454c1c0fb52be5a18c2eecfc939751cf33ce3edcb7ce283"
+        "sha256": "2950a83ba0b5835cd449b0edafbf200e41bb336f7d8fcf3576ad31665c227f33"
       },
       {
         "file": "app/reader-companion-loader.mjs",
@@ -802,7 +802,7 @@
       },
       {
         "file": "app/reader-conversation.mjs",
-        "sha256": "ff46862a3037b8bd2c7b225b2237a3f09ef9b067214e0044f2836804b9c503c8"
+        "sha256": "6761af53a1203ef1378d25ff5debb3e731f98fa7a2245a27418eef0e2773b887"
       },
       {
         "file": "app/reader-dock.mjs",
@@ -842,7 +842,7 @@
       },
       {
         "file": "app/reader-page-inputs.mjs",
-        "sha256": "ee9333ac23a27e4329deecec2ea60580dafec5d74b3b0e2aa27f78b8c1367cf4"
+        "sha256": "8feeb04791b16f2b74e383002d175960dea794e585323f86c25877e192abac18"
       },
       {
         "file": "app/reader-page-surface.mjs",
@@ -854,7 +854,7 @@
       },
       {
         "file": "app/reader-pagination.mjs",
-        "sha256": "bc160d7d1eee0150e55167375281eb264a927b7d0df67f5fc4976e2bfd72ac10"
+        "sha256": "160135c6b2595f1de15920f74406b9c670d4f74d90ae21b185221ecc0e670e67"
       },
       {
         "file": "app/reader-presence.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "f5c7f42a37a296e2d71ec211a71ab96425c8e7892836257ea8713decd1508a3f"
+        "sha256": "1aef60b67f7fbf109f923a5fddb7e9f91bfc805b769788e6a37c8608ea3e5ce9"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -922,11 +922,11 @@
       },
       {
         "file": "app/reading-chat-input.mjs",
-        "sha256": "c4b0f88e147f6295bb5b254370a67aee7a6912cd93215b4fda5a5127fe937d2e"
+        "sha256": "a94902381c46083959722f719d04d7f0169fc7c6e07ed4ecbe302356590a3d57"
       },
       {
         "file": "app/reading-chat-quote.mjs",
-        "sha256": "1a021b59611e3e760ee20b429afecab467805d34e662768eb9cdd0d845c78df3"
+        "sha256": "3413a03ebacedb2e83b7468db34fc8f84745bbc5b84b20fbe990ec95857b2db4"
       },
       {
         "file": "app/reading-chat-scope.mjs",
@@ -1146,19 +1146,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "2df10762bb7f905ec3d8a855bd4b16629be53727d675e8b59e769932e5642b25"
+        "sha256": "d50adafa43113f048c5daed5a54ae9fc017551c9df6f94ddf23054240f143dc6"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "ed8eb0a0c08c26ef36225fdebc7b873d837b157af8f04bda8342d15bc199b62d"
+        "sha256": "3a472431ffafe8133c327114e23a23b982c9dafdfb1daaf6ab31486c99bacc18"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "abba7ea574e05b129c70d26b3b67633f4a61c49949c8ee2b1e2a471beeb16aeb"
+        "sha256": "1342e0bd73b8cc4b92665c6a67c636ba7707d017172a26bd3ffed3bbbdd2d8a4"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "ed86d9436eb7d35b19d28275a199cdeb3711dcd276f41898b563b9ef7991125e"
+        "sha256": "a98eab2a1801d0ba4d79212b9aed8b8539ceecebea4561aa475b22d153eefb14"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1406,7 +1406,7 @@
       },
       {
         "file": "server/credit-gate.mjs",
-        "sha256": "c70ffa5170e83d3008854379df6675541099ac14cbad56aac52b6b8096a3bcb7"
+        "sha256": "e5e7da22bbbcb0483672fd0260b7ebf4b022167aa3edcbfc5920a051408e2a31"
       },
       {
         "file": "server/creem.mjs",
@@ -1686,7 +1686,7 @@
       },
       {
         "file": "server/reader-chat.mjs",
-        "sha256": "82365706891721d255fbcd575b35ab7607a1e8f888e76c39994c34ae6143bbe3"
+        "sha256": "fcfbb12fc62f971096269c4ef038671786e33e50fe641c47e74b01be45876b76"
       },
       {
         "file": "server/reader-companion.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "51b309fc0ae0271fead74df6ed926dfa934d1f62cf6e2306bbb76345c13a73a5"
+    "inputDigest": "b3aeaf2a26953345e276548f4a56c5f289f6d790f5e5d23ec19db6aafb1ebc3d"
   },
   "locales": [
     "en",
@@ -1807,25 +1807,25 @@
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",
       "missing": false,
-      "entries": 2649
+      "entries": 2652
     },
     {
       "locale": "zh-Hans",
       "file": "app/ui-catalogs/zh-Hans.mjs",
       "missing": false,
-      "entries": 2649
+      "entries": 2652
     },
     {
       "locale": "zh-Hant",
       "file": "app/ui-catalogs/zh-Hant.mjs",
       "missing": false,
-      "entries": 2649
+      "entries": 2652
     },
     {
       "locale": "ja",
       "file": "app/ui-catalogs/ja.mjs",
       "missing": false,
-      "entries": 2649
+      "entries": 2652
     }
   ],
   "items": [
@@ -10336,7 +10336,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 420
+          "column": 490
         }
       ],
       "hints": [
@@ -10583,7 +10583,7 @@
         },
         {
           "file": "app/reader-conversation.mjs",
-          "line": 75,
+          "line": 76,
           "column": 113
         }
       ],
@@ -10645,7 +10645,7 @@
         },
         {
           "file": "app/reader-conversation.mjs",
-          "line": 75,
+          "line": 76,
           "column": 92
         }
       ],
@@ -15743,22 +15743,22 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 39,
+          "line": 57,
           "column": 87
         },
         {
           "file": "app/reader.js",
-          "line": 118,
+          "line": 119,
           "column": 62
         },
         {
           "file": "app/reader.js",
-          "line": 194,
+          "line": 195,
           "column": 58
         },
         {
           "file": "app/reader.js",
-          "line": 701,
+          "line": 702,
           "column": 69
         },
         {
@@ -18161,7 +18161,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 281,
-          "column": 169
+          "column": 243
         }
       ],
       "hints": [
@@ -18906,7 +18906,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 281,
-          "column": 176
+          "column": 250
         }
       ],
       "hints": [
@@ -20214,7 +20214,7 @@
         },
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 85,
+          "line": 89,
           "column": 90
         },
         {
@@ -20551,17 +20551,17 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 45,
+          "line": 63,
           "column": 36
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 91,
+          "line": 120,
           "column": 36
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 110,
+          "line": 139,
           "column": 29
         },
         {
@@ -20616,7 +20616,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 787,
+          "line": 788,
           "column": 121
         },
         {
@@ -22986,7 +22986,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 501,
+          "line": 502,
           "column": 297
         },
         {
@@ -23804,7 +23804,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 208,
-          "column": 768
+          "column": 752
         }
       ],
       "hints": [
@@ -23861,7 +23861,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 761
+          "column": 831
         },
         {
           "file": "app/library-chat-markdown.mjs",
@@ -30289,7 +30289,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 492
+          "column": 562
         },
         {
           "file": "app/library-chat-markdown.mjs",
@@ -30313,17 +30313,17 @@
         },
         {
           "file": "app/reader.js",
-          "line": 392,
+          "line": 393,
           "column": 327
         },
         {
           "file": "app/reader.js",
-          "line": 557,
+          "line": 558,
           "column": 373
         },
         {
           "file": "app/reader.js",
-          "line": 677,
+          "line": 678,
           "column": 439
         }
       ],
@@ -30391,7 +30391,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 505
+          "column": 575
         },
         {
           "file": "app/library-chat-markdown.mjs",
@@ -30493,7 +30493,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 523
+          "column": 593
         },
         {
           "file": "app/library-chat-markdown.mjs",
@@ -30522,7 +30522,7 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 53,
+          "line": 71,
           "column": 23
         },
         {
@@ -30605,7 +30605,7 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 668
+          "column": 738
         },
         {
           "file": "app/library-chat-markdown.mjs",
@@ -31585,7 +31585,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 208,
-          "column": 1000
+          "column": 984
         }
       ],
       "hints": [
@@ -52200,12 +52200,12 @@
         },
         {
           "file": "app/reader.js",
-          "line": 503,
+          "line": 504,
           "column": 180
         },
         {
           "file": "app/reader.js",
-          "line": 511,
+          "line": 512,
           "column": 438
         },
         {
@@ -52272,7 +52272,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 503,
+          "line": 504,
           "column": 204
         },
         {
@@ -53112,7 +53112,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 511,
+          "line": 512,
           "column": 454
         }
       ],
@@ -55786,7 +55786,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 173,
+          "line": 174,
           "column": 104
         }
       ],
@@ -58558,7 +58558,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 826,
+          "line": 827,
           "column": 46
         },
         {
@@ -58747,7 +58747,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 826,
+          "line": 827,
           "column": 20
         },
         {
@@ -76976,7 +76976,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 830,
+          "line": 831,
           "column": 746
         }
       ],
@@ -77043,7 +77043,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 830,
+          "line": 831,
           "column": 783
         }
       ],
@@ -80597,7 +80597,7 @@
         },
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 224,
+          "line": 228,
           "column": 46
         },
         {
@@ -92426,7 +92426,7 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 46,
+          "line": 64,
           "column": 49
         },
         {
@@ -99370,7 +99370,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 149,
+          "line": 150,
           "column": 183
         }
       ],
@@ -141666,17 +141666,17 @@
         },
         {
           "file": "app/reader.js",
-          "line": 161,
+          "line": 162,
           "column": 13
         },
         {
           "file": "app/reader.js",
-          "line": 459,
+          "line": 460,
           "column": 141
         },
         {
           "file": "app/reader.js",
-          "line": 766,
+          "line": 767,
           "column": 141
         }
       ],
@@ -141738,12 +141738,12 @@
         },
         {
           "file": "app/reader.js",
-          "line": 459,
+          "line": 460,
           "column": 166
         },
         {
           "file": "app/reader.js",
-          "line": 766,
+          "line": 767,
           "column": 166
         }
       ],
@@ -141800,12 +141800,12 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 480,
+          "line": 481,
           "column": 65
         },
         {
           "file": "app/reader.js",
-          "line": 483,
+          "line": 484,
           "column": 88
         }
       ],
@@ -149347,16 +149347,16 @@
         {
           "file": "app/library-chat.mjs",
           "line": 281,
-          "column": 112
+          "column": 185
         },
         {
           "file": "app/reader.js",
-          "line": 692,
+          "line": 693,
           "column": 89
         },
         {
           "file": "app/reader.js",
-          "line": 700,
+          "line": 701,
           "column": 663
         }
       ],
@@ -153312,7 +153312,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 803,
+          "line": 804,
           "column": 53
         }
       ],
@@ -153369,7 +153369,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 804,
+          "line": 805,
           "column": 57
         }
       ],
@@ -154260,7 +154260,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 700,
+          "line": 701,
           "column": 632
         }
       ],
@@ -154375,7 +154375,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 26,
-          "column": 61
+          "column": 132
         },
         {
           "file": "app/library-chat.mjs",
@@ -154437,12 +154437,12 @@
         {
           "file": "app/library-chat-markdown.mjs",
           "line": 76,
-          "column": 401
+          "column": 471
         },
         {
           "file": "app/library-chat.mjs",
           "line": 26,
-          "column": 42
+          "column": 113
         }
       ],
       "hints": [
@@ -154822,7 +154822,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 213,
+          "line": 217,
           "column": 46
         }
       ],
@@ -154879,7 +154879,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 214,
+          "line": 218,
           "column": 30
         }
       ],
@@ -154936,7 +154936,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 215,
+          "line": 219,
           "column": 30
         }
       ],
@@ -155160,33 +155160,203 @@
       }
     },
     {
-      "id": "reader.character.rabbit",
+      "id": "reader.character.ask",
       "kind": "catalogue",
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
           "line": 2652,
           "column": 3,
+          "value": "Ask about these passages",
+          "sha256": "200c8ab313e22670288f44a1449dd4b64bcdcd7f20d98bd96d1aed60c9a1fa86"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2651,
+          "column": 3,
+          "value": "根据原文提问",
+          "sha256": "ebf403d80a9e28e41502bb3b7fd276cad2a98f732869b34b61ce6a6bc8cc3ce8"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2651,
+          "column": 3,
+          "value": "根據原文提問",
+          "sha256": "5ee0d739dfba7adbd8ec591e5e41c4cbdd29e72d2f004a4064549a55b67442b9"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2651,
+          "column": 3,
+          "value": "この原文について質問する",
+          "sha256": "225c81f1a328faa909ea89ee3cbb64b9e74bb444aaf833f0050294e01aaaa2ba"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.evidenceScope",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2653,
+          "column": 3,
+          "value": "Character evidence",
+          "sha256": "3718dd16567bdf9f48e9ae8ab09d60457330710f2419a6dcb0157765695d77fa"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2652,
+          "column": 3,
+          "value": "人物卡原文",
+          "sha256": "e7d19b39bc4ddfaa7bc3d5fea646628161718aea9fc73853af8edef35de4b94e"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2652,
+          "column": 3,
+          "value": "人物卡原文",
+          "sha256": "e7d19b39bc4ddfaa7bc3d5fea646628161718aea9fc73853af8edef35de4b94e"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2652,
+          "column": 3,
+          "value": "登場人物カードの原文",
+          "sha256": "642107f171684646b237a986d19cca042a455995c169d7348ace7c84cc2a2260"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [
+        {
+          "file": "app/library-chat-markdown.mjs",
+          "line": 76,
+          "column": 424
+        },
+        {
+          "file": "app/library-chat.mjs",
+          "line": 26,
+          "column": 65
+        }
+      ],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.askPlaceholder",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2654,
+          "column": 3,
+          "value": "What do you want to know about these passages?",
+          "sha256": "61504793196fa5fcddb5303b330f4e77752fe2aa944dade698c509192962318d"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2653,
+          "column": 3,
+          "value": "想从这些原句了解什么？",
+          "sha256": "c5c6cabd9d7fb54cbf91cdf717fad5060622b6e838c4331fdccf34fcdc62f452"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2653,
+          "column": 3,
+          "value": "想從這些原句了解什麼？",
+          "sha256": "8e46e0636fd7bbfa85601a51167bc47f6a132ca4ed657fbd50e828a1342938a1"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2653,
+          "column": 3,
+          "value": "この原文について何を知りたいですか？",
+          "sha256": "300961734344cc901dbddc8c392f0eed873613d6149973ce7374c614b804b0b7"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [
+        {
+          "file": "app/library-chat.mjs",
+          "line": 281,
+          "column": 151
+        }
+      ],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.rabbit",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2655,
+          "column": 3,
           "value": "White Rabbit",
           "sha256": "e0326baa7f8163baa0d192107dfd44b09d4ecdf1a6876e91356fe96fe0b57cea"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2651,
+          "line": 2654,
           "column": 3,
           "value": "白兔",
           "sha256": "519285e2df000741cb19a5b811c92082b3925c49467a88013846961fb1f7a26e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2651,
+          "line": 2654,
           "column": 3,
           "value": "白兔",
           "sha256": "519285e2df000741cb19a5b811c92082b3925c49467a88013846961fb1f7a26e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2651,
+          "line": 2654,
           "column": 3,
           "value": "白ウサギ",
           "sha256": "873476cfd3a61003f903150a50e1f66ad73c25e47e9982948f1f5d8ba04ee8be"
@@ -155222,28 +155392,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2653,
+          "line": 2656,
           "column": 3,
           "value": "As far as you’ve read",
           "sha256": "fb84b985f4eb8429d1fcdc1ec84f925353bfe6c797cd850086379c300bf9ceed"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2652,
+          "line": 2655,
           "column": 3,
           "value": "读到这里",
           "sha256": "662aaa4e8db48cc742898004538bdc834d0b7ef7ce36059e46485120d129ec2e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2652,
+          "line": 2655,
           "column": 3,
           "value": "讀到這裡",
           "sha256": "98f2922c500056e3393aa25d518fb43e7dd36b04a3515c9effc8d1a0a5ef6225"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2652,
+          "line": 2655,
           "column": 3,
           "value": "ここまでの登場人物",
           "sha256": "278cebec21dd8cd86fb2f376223b9aeb00d00b8c705e6c425340e314dc10ffae"
@@ -155273,28 +155443,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2654,
+          "line": 2657,
           "column": 3,
           "value": "First appearance",
           "sha256": "737974882e92357818603ebc2f84e3bc0a92a973ba4e82ba4805c0080a01da96"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2653,
+          "line": 2656,
           "column": 3,
           "value": "第一次出现",
           "sha256": "5811343e707bbe509a144bca0b18e13ca2e89f422f4834c02835eb1131af95d8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2653,
+          "line": 2656,
           "column": 3,
           "value": "第一次出現",
           "sha256": "9cc0427d467fef2c05d2a88526692c92f2bdd18f83752b91cddfab2b9fc567ac"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2653,
+          "line": 2656,
           "column": 3,
           "value": "初登場",
           "sha256": "066fc2301482228df0cf772d7ed1e4b952a11a6d49c3b2e1b3dd9f91de821b74"
@@ -155324,28 +155494,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2655,
+          "line": 2658,
           "column": 3,
           "value": "A white rabbit with pink eyes runs past Alice.",
           "sha256": "1785b691dc78b3c78c835f53da0699db970b1d9ad5359a0137fb4355280c97f9"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2654,
+          "line": 2657,
           "column": 3,
           "value": "一只长着粉红眼睛的白兔从爱丽丝身边跑过。",
           "sha256": "3f3bc9437cfdab35ac5548d0aabc33c5c285caf41d6680d5a0724c9855f33bc0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2654,
+          "line": 2657,
           "column": 3,
           "value": "一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。",
           "sha256": "9aa48209023ae7ac6ff9a26434f94c054bb9bc1c1bc6744ee500211ca519db85"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2654,
+          "line": 2657,
           "column": 3,
           "value": "ピンクの目をした白ウサギがアリスのそばを駆け抜けます。",
           "sha256": "16814bf7a6947c42ddbfffbe0ea4def80467877e821f32ec3de0bae29cb72e9e"
@@ -155375,28 +155545,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2656,
+          "line": 2659,
           "column": 3,
           "value": "The pocket watch",
           "sha256": "511e08b4f302c7ff79ea6680eaf98b8989958f5d12987ed2fcfa342c962cfb8f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2655,
+          "line": 2658,
           "column": 3,
           "value": "掏出怀表",
           "sha256": "f99362f4a6a8c766af328f67346ff93bf84709afa2f29d636cc030a985099f22"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2655,
+          "line": 2658,
           "column": 3,
           "value": "掏出懷錶",
           "sha256": "d59d4573c5a021b553c34af44c25d48242304a194101834f735b8d1ed947af87"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2655,
+          "line": 2658,
           "column": 3,
           "value": "懐中時計",
           "sha256": "790927503ff90d8732818eadbbbc054c0d1d963efbd1659222a18c9a450b32df"
@@ -155426,28 +155596,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2657,
+          "line": 2660,
           "column": 3,
           "value": "The Rabbit takes a watch out of its waistcoat pocket.",
           "sha256": "8be4c0ef41bc57dd183fe4a3589ea5f20c5e8064c9ee84a5f4a18e9ab7fa63e3"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2656,
+          "line": 2659,
           "column": 3,
           "value": "白兔从背心口袋里掏出一只怀表。",
           "sha256": "84afcb764bf7726a70109d20ed20dd9ab8829ed68554b789c5492e5aac4afcf0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2656,
+          "line": 2659,
           "column": 3,
           "value": "白兔從背心口袋裡掏出一隻懷錶。",
           "sha256": "3d81680ec3aced3a8706f49b02b04358feb64c329ad839b2e43ac85bffa6990e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2656,
+          "line": 2659,
           "column": 3,
           "value": "ウサギはチョッキのポケットから懐中時計を取り出します。",
           "sha256": "278d6c7b7611352e9d39ef7accd603337846b02ae5dc403af0b43e686d28145d"
@@ -155477,28 +155647,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2658,
+          "line": 2661,
           "column": 3,
           "value": "Find in the original:",
           "sha256": "9288b44de40c28cb5f65657771e0235fb472eb82c07057a43dcac511b83e2f1d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2657,
+          "line": 2660,
           "column": 3,
           "value": "查看原文",
           "sha256": "e8952ea03f9173f3114bbfc8fe5bdacab7fb2ff46cf8297979a5e87919875e1c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2657,
+          "line": 2660,
           "column": 3,
           "value": "查看原文",
           "sha256": "e8952ea03f9173f3114bbfc8fe5bdacab7fb2ff46cf8297979a5e87919875e1c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2657,
+          "line": 2660,
           "column": 3,
           "value": "原文を読む",
           "sha256": "8336007a96f48d123c679d6cbaeadb0a747ed8838980315509d0f60be9bd9172"
@@ -155528,28 +155698,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2659,
+          "line": 2662,
           "column": 3,
           "value": "View original illustration",
           "sha256": "c926368209fcd2b9aba3bbb79207a3c5f3481f35e6c7464d3272ed74540dc8e8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2658,
+          "line": 2661,
           "column": 3,
           "value": "原版插图",
           "sha256": "32520164d034cf8797575d2a8050711f103b6033b4a346f0c1127da4956b6a0b"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2658,
+          "line": 2661,
           "column": 3,
           "value": "原版插圖",
           "sha256": "3294b31be99f23b1002f1ebbc997b1cc8357888630162591f75f874894be3af4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2658,
+          "line": 2661,
           "column": 3,
           "value": "原版の挿絵",
           "sha256": "505c5540077f5ed2264255b118437239993e5ccab881659d396e43caeb7c1ee1"
@@ -155585,28 +155755,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2660,
+          "line": 2663,
           "column": 3,
           "value": "The White Rabbit looks at his watch",
           "sha256": "2f83c3b681cbb61013600956d4d0073631d6851e96163df34a570a468be4a729"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2659,
+          "line": 2662,
           "column": 3,
           "value": "白兔看怀表",
           "sha256": "78c4d947f0136689c8c23bd7173b39cc242de8f480e703cdb94b5393e3f9142d"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2659,
+          "line": 2662,
           "column": 3,
           "value": "白兔看懷錶",
           "sha256": "acd36b4a53a95d451bbef9d0089c98ef90e830185adde412d8e5c97d180284b6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2659,
+          "line": 2662,
           "column": 3,
           "value": "懐中時計を見る白ウサギ",
           "sha256": "6c5cb2f59f50af2ca49c65637fa0aa1f9570311fde01fcf086f6a9b7113a0e67"
@@ -155642,28 +155812,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2661,
+          "line": 2664,
           "column": 3,
           "value": "John Tenniel, c. 1865",
           "sha256": "583825fb0b8430bb5e21f7590b25f4f65b9ac69039e35f71cd37f61a66498179"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2660,
+          "line": 2663,
           "column": 3,
           "value": "约翰·坦尼尔，约 1865 年",
           "sha256": "b183d03a39da7fea7758d18d98f41ec49b0a119cf59585807422668d6c4a49be"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2660,
+          "line": 2663,
           "column": 3,
           "value": "約翰・坦尼爾，約 1865 年",
           "sha256": "6d99f36db2a736fa0514576757964017ccbadded8a5f5188a3626a7a1c163694"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2660,
+          "line": 2663,
           "column": 3,
           "value": "ジョン・テニエル、1865年頃",
           "sha256": "f8e57ed663122e6c843f110801c4358201c0ff0642d8eaff619c7d3a25235eb9"
@@ -155699,28 +155869,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2662,
+          "line": 2665,
           "column": 3,
           "value": "Image source",
           "sha256": "671ab39386a9ffe7719d72b74406095db09a0f7e804580416b897ac46216238d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2661,
+          "line": 2664,
           "column": 3,
           "value": "图版来源",
           "sha256": "373563af93ce5f4685039c9961f76202c0b2beaf4e72a7cc86d0de0783b22388"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2661,
+          "line": 2664,
           "column": 3,
           "value": "圖版來源",
           "sha256": "766e987c5aeed9bc2a2e4ffb0705f2991209a9e55e6ee5c6e34258f766e08555"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2661,
+          "line": 2664,
           "column": 3,
           "value": "画像の出典",
           "sha256": "1612e1cfe3dc233fb19bbae6b7ccb13c1deeb51b89d5969a4cb7fb133eb3bb0e"
@@ -155756,28 +155926,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2663,
+          "line": 2666,
           "column": 3,
           "value": "The illustration could not load.",
           "sha256": "b9ef42c263a021048217548556f9c6db7a29795e7ddec51ba135a259e7d657ba"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2662,
+          "line": 2665,
           "column": 3,
           "value": "插图未能加载。",
           "sha256": "84abf64048466cabf71f0a7812f4b6c11ebd3b751b0814c4db970117ba7e92b7"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2662,
+          "line": 2665,
           "column": 3,
           "value": "插圖未能載入。",
           "sha256": "f61ff9a633f5573dc184729e2e1631d62c3f7210f1a2724e57ccca7153cf1d9d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2662,
+          "line": 2665,
           "column": 3,
           "value": "挿絵を読み込めませんでした。",
           "sha256": "7094ef0fc4858ff13ec8de8bd7f9d6e2d73569ef9075abd8b7b63a06923a55cb"
@@ -155813,28 +155983,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2664,
+          "line": 2667,
           "column": 3,
           "value": "The White Rabbit holds a pocket watch and carries an umbrella.",
           "sha256": "f0de6571fdc1fefc69ffa9d29f63f5e6eaa6daad2c20edc0e2c0f384f0e33de5"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2663,
+          "line": 2666,
           "column": 3,
           "value": "白兔一手拿着怀表，另一手夹着一把伞。",
           "sha256": "91c26da38b8e7ba2d9a432b9821a187b5e4419476625b9a60a7986759e7c353f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2663,
+          "line": 2666,
           "column": 3,
           "value": "白兔一手拿著懷錶，另一手夾著一把傘。",
           "sha256": "4150268c8131726317aa60a5990497bfd39b5e0c91030dfcfaf2b3361a7a51ff"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2663,
+          "line": 2666,
           "column": 3,
           "value": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
           "sha256": "e51e0d96f7071ea00ffe84dee18a6a5885e52eeb6919c1e9388dd1b077fe1e8e"
@@ -272018,14 +272188,14 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:86:40",
+      "id": "candidate:app/portable-chat.mjs:87:45",
       "file": "app/portable-chat.mjs",
-      "line": 86,
-      "column": 40,
+      "line": 87,
+      "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "备份回顾缺少原文引用",
-      "sha256": "a172e9b4f8946024f7dc1a26a33854883818d55d0b88212d4f51202b24526820",
+      "value": "备份回答缺少原文引用",
+      "sha256": "90a742b0857e4bb66bfb65fd1dc9782c2618aca6cbfa289c2e872e9c668aee07",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -272038,9 +272208,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:90:23",
+      "id": "candidate:app/portable-chat.mjs:91:23",
       "file": "app/portable-chat.mjs",
-      "line": 90,
+      "line": 91,
       "column": 23,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272058,9 +272228,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:96:172",
+      "id": "candidate:app/portable-chat.mjs:97:172",
       "file": "app/portable-chat.mjs",
-      "line": 96,
+      "line": 97,
       "column": 172,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272078,9 +272248,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:99:346",
+      "id": "candidate:app/portable-chat.mjs:100:346",
       "file": "app/portable-chat.mjs",
-      "line": 99,
+      "line": 100,
       "column": 346,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272098,9 +272268,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:103:80",
+      "id": "candidate:app/portable-chat.mjs:104:80",
       "file": "app/portable-chat.mjs",
-      "line": 103,
+      "line": 104,
       "column": 80,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272118,9 +272288,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:104:55",
+      "id": "candidate:app/portable-chat.mjs:105:55",
       "file": "app/portable-chat.mjs",
-      "line": 104,
+      "line": 105,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272138,9 +272308,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:105:986",
+      "id": "candidate:app/portable-chat.mjs:106:986",
       "file": "app/portable-chat.mjs",
-      "line": 105,
+      "line": 106,
       "column": 986,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272158,9 +272328,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:110:53",
+      "id": "candidate:app/portable-chat.mjs:111:53",
       "file": "app/portable-chat.mjs",
-      "line": 110,
+      "line": 111,
       "column": 53,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272178,9 +272348,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:111:306",
+      "id": "candidate:app/portable-chat.mjs:112:306",
       "file": "app/portable-chat.mjs",
-      "line": 111,
+      "line": 112,
       "column": 306,
       "kind": "js-cjk-literal",
       "property": null,
@@ -272198,9 +272368,9 @@
       }
     },
     {
-      "id": "candidate:app/portable-chat.mjs:115:116",
+      "id": "candidate:app/portable-chat.mjs:116:116",
       "file": "app/portable-chat.mjs",
-      "line": 115,
+      "line": 116,
       "column": 116,
       "kind": "js-cjk-literal",
       "property": null,
@@ -275098,9 +275268,29 @@
       }
     },
     {
-      "id": "candidate:app/reader-character-context.mjs:112:38",
+      "id": "candidate:app/reader-character-context.mjs:89:34",
       "file": "app/reader-character-context.mjs",
-      "line": 112,
+      "line": 89,
+      "column": 34,
+      "kind": "js-attribute",
+      "property": "role",
+      "value": "status",
+      "sha256": "073c1634c496cdb649d1afe0a312bbb4b7e1741b271542e4a436c3b8824b1761",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/reader-character-context.mjs:141:38",
+      "file": "app/reader-character-context.mjs",
+      "line": 141,
       "column": 38,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -275118,9 +275308,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:131:69",
+      "id": "candidate:app/reader-chat-workspace.mjs:135:69",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 131,
+      "line": 135,
       "column": 69,
       "kind": "js-attribute",
       "property": "aria-modal",
@@ -275138,9 +275328,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:132:54",
+      "id": "candidate:app/reader-chat-workspace.mjs:136:54",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 132,
+      "line": 136,
       "column": 54,
       "kind": "js-attribute",
       "property": "aria-modal",
@@ -275158,9 +275348,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:185:82",
+      "id": "candidate:app/reader-chat-workspace.mjs:189:82",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 185,
+      "line": 189,
       "column": 82,
       "kind": "js-attribute",
       "property": "role",
@@ -275958,9 +276148,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:188:36",
+      "id": "candidate:app/reader.js:189:36",
       "file": "app/reader.js",
-      "line": 188,
+      "line": 189,
       "column": 36,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -275978,9 +276168,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:252:50",
+      "id": "candidate:app/reader.js:253:50",
       "file": "app/reader.js",
-      "line": 252,
+      "line": 253,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -275998,9 +276188,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:284:64",
+      "id": "candidate:app/reader.js:285:64",
       "file": "app/reader.js",
-      "line": 284,
+      "line": 285,
       "column": 64,
       "kind": "js-attribute",
       "property": "aria-haspopup",
@@ -276018,9 +276208,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:297:282",
+      "id": "candidate:app/reader.js:298:282",
       "file": "app/reader.js",
-      "line": 297,
+      "line": 298,
       "column": 282,
       "kind": "js-attribute",
       "property": "aria-describedby",
@@ -276038,9 +276228,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:367:272",
+      "id": "candidate:app/reader.js:368:272",
       "file": "app/reader.js",
-      "line": 367,
+      "line": 368,
       "column": 272,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -276058,9 +276248,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:456:395",
+      "id": "candidate:app/reader.js:457:395",
       "file": "app/reader.js",
-      "line": 456,
+      "line": 457,
       "column": 395,
       "kind": "js-attribute",
       "property": "role",
@@ -276078,9 +276268,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:461:197",
+      "id": "candidate:app/reader.js:462:197",
       "file": "app/reader.js",
-      "line": 461,
+      "line": 462,
       "column": 197,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276098,9 +276288,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:502:139",
+      "id": "candidate:app/reader.js:503:139",
       "file": "app/reader.js",
-      "line": 502,
+      "line": 503,
       "column": 139,
       "kind": "js-attribute",
       "property": "aria-live",
@@ -276118,9 +276308,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:512:153",
+      "id": "candidate:app/reader.js:513:153",
       "file": "app/reader.js",
-      "line": 512,
+      "line": 513,
       "column": 153,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276138,9 +276328,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:512:350",
+      "id": "candidate:app/reader.js:513:350",
       "file": "app/reader.js",
-      "line": 512,
+      "line": 513,
       "column": 350,
       "kind": "js-attribute",
       "property": "role",
@@ -276158,9 +276348,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:513:85",
+      "id": "candidate:app/reader.js:514:85",
       "file": "app/reader.js",
-      "line": 513,
+      "line": 514,
       "column": 85,
       "kind": "js-attribute",
       "property": "role",
@@ -276178,9 +276368,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:650:168",
+      "id": "candidate:app/reader.js:651:168",
       "file": "app/reader.js",
-      "line": 650,
+      "line": 651,
       "column": 168,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -276198,9 +276388,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:722:129",
+      "id": "candidate:app/reader.js:723:129",
       "file": "app/reader.js",
-      "line": 722,
+      "line": 723,
       "column": 129,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -276218,9 +276408,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:723:41",
+      "id": "candidate:app/reader.js:724:41",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276238,9 +276428,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:723:122",
+      "id": "candidate:app/reader.js:724:122",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "column": 122,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276258,9 +276448,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:723:323",
+      "id": "candidate:app/reader.js:724:323",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "column": 323,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276278,9 +276468,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:723:681",
+      "id": "candidate:app/reader.js:724:681",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "column": 681,
       "kind": "js-attribute",
       "property": "role",
@@ -276298,9 +276488,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:724:106",
+      "id": "candidate:app/reader.js:725:106",
       "file": "app/reader.js",
-      "line": 724,
+      "line": 725,
       "column": 106,
       "kind": "js-attribute",
       "property": "role",
@@ -276318,9 +276508,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:729:122",
+      "id": "candidate:app/reader.js:730:122",
       "file": "app/reader.js",
-      "line": 729,
+      "line": 730,
       "column": 122,
       "kind": "js-attribute",
       "property": "role",
@@ -276338,9 +276528,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:733:42",
+      "id": "candidate:app/reader.js:734:42",
       "file": "app/reader.js",
-      "line": 733,
+      "line": 734,
       "column": 42,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276358,9 +276548,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:737:84",
+      "id": "candidate:app/reader.js:738:84",
       "file": "app/reader.js",
-      "line": 737,
+      "line": 738,
       "column": 84,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276378,9 +276568,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:740:44",
+      "id": "candidate:app/reader.js:741:44",
       "file": "app/reader.js",
-      "line": 740,
+      "line": 741,
       "column": 44,
       "kind": "js-attribute",
       "property": "role",
@@ -276398,9 +276588,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:747:44",
+      "id": "candidate:app/reader.js:748:44",
       "file": "app/reader.js",
-      "line": 747,
+      "line": 748,
       "column": 44,
       "kind": "js-attribute",
       "property": "role",
@@ -276418,9 +276608,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:775:41",
+      "id": "candidate:app/reader.js:776:41",
       "file": "app/reader.js",
-      "line": 775,
+      "line": 776,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301010,9 +301200,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:18:161",
+      "id": "candidate:server/credit-gate.mjs:19:161",
       "file": "server/credit-gate.mjs",
-      "line": 18,
+      "line": 19,
       "column": 161,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301030,9 +301220,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:19:96",
+      "id": "candidate:server/credit-gate.mjs:20:96",
       "file": "server/credit-gate.mjs",
-      "line": 19,
+      "line": 20,
       "column": 96,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301050,10 +301240,10 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:20:171",
+      "id": "candidate:server/credit-gate.mjs:21:170",
       "file": "server/credit-gate.mjs",
-      "line": 20,
-      "column": 171,
+      "line": 21,
+      "column": 170,
       "kind": "js-cjk-literal",
       "property": null,
       "value": "收费请求格式不正确",
@@ -301070,9 +301260,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:21:111",
+      "id": "candidate:server/credit-gate.mjs:22:111",
       "file": "server/credit-gate.mjs",
-      "line": 21,
+      "line": 22,
       "column": 111,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301090,9 +301280,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:22:119",
+      "id": "candidate:server/credit-gate.mjs:23:119",
       "file": "server/credit-gate.mjs",
-      "line": 22,
+      "line": 23,
       "column": 119,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301110,9 +301300,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:33:352",
+      "id": "candidate:server/credit-gate.mjs:34:352",
       "file": "server/credit-gate.mjs",
-      "line": 33,
+      "line": 34,
       "column": 352,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301130,9 +301320,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:37:46",
+      "id": "candidate:server/credit-gate.mjs:38:46",
       "file": "server/credit-gate.mjs",
-      "line": 37,
+      "line": 38,
       "column": 46,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301150,9 +301340,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:41:74",
+      "id": "candidate:server/credit-gate.mjs:42:74",
       "file": "server/credit-gate.mjs",
-      "line": 41,
+      "line": 42,
       "column": 74,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301170,9 +301360,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:48:69",
+      "id": "candidate:server/credit-gate.mjs:49:69",
       "file": "server/credit-gate.mjs",
-      "line": 48,
+      "line": 49,
       "column": 69,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301190,9 +301380,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:50:58",
+      "id": "candidate:server/credit-gate.mjs:51:58",
       "file": "server/credit-gate.mjs",
-      "line": 50,
+      "line": 51,
       "column": 58,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301210,9 +301400,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:51:73",
+      "id": "candidate:server/credit-gate.mjs:52:73",
       "file": "server/credit-gate.mjs",
-      "line": 51,
+      "line": 52,
       "column": 73,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301230,9 +301420,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:55:101",
+      "id": "candidate:server/credit-gate.mjs:56:101",
       "file": "server/credit-gate.mjs",
-      "line": 55,
+      "line": 56,
       "column": 101,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301250,9 +301440,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:69:112",
+      "id": "candidate:server/credit-gate.mjs:70:112",
       "file": "server/credit-gate.mjs",
-      "line": 69,
+      "line": 70,
       "column": 112,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301270,9 +301460,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:98:28",
+      "id": "candidate:server/credit-gate.mjs:99:28",
       "file": "server/credit-gate.mjs",
-      "line": 98,
+      "line": 99,
       "column": 28,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301290,9 +301480,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:103:47",
+      "id": "candidate:server/credit-gate.mjs:104:47",
       "file": "server/credit-gate.mjs",
-      "line": 103,
+      "line": 104,
       "column": 47,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301310,9 +301500,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:107:45",
+      "id": "candidate:server/credit-gate.mjs:108:45",
       "file": "server/credit-gate.mjs",
-      "line": 107,
+      "line": 108,
       "column": 45,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301330,9 +301520,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:114:78",
+      "id": "candidate:server/credit-gate.mjs:115:78",
       "file": "server/credit-gate.mjs",
-      "line": 114,
+      "line": 115,
       "column": 78,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301350,9 +301540,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:115:706",
+      "id": "candidate:server/credit-gate.mjs:116:706",
       "file": "server/credit-gate.mjs",
-      "line": 115,
+      "line": 116,
       "column": 706,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301370,9 +301560,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:118:53",
+      "id": "candidate:server/credit-gate.mjs:119:53",
       "file": "server/credit-gate.mjs",
-      "line": 118,
+      "line": 119,
       "column": 53,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301390,9 +301580,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:128:164",
+      "id": "candidate:server/credit-gate.mjs:129:164",
       "file": "server/credit-gate.mjs",
-      "line": 128,
+      "line": 129,
       "column": 164,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301410,9 +301600,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:144:22",
+      "id": "candidate:server/credit-gate.mjs:145:22",
       "file": "server/credit-gate.mjs",
-      "line": 144,
+      "line": 145,
       "column": 22,
       "kind": "js-cjk-literal",
       "property": null,
@@ -301430,9 +301620,9 @@
       }
     },
     {
-      "id": "candidate:server/credit-gate.mjs:160:22",
+      "id": "candidate:server/credit-gate.mjs:161:22",
       "file": "server/credit-gate.mjs",
-      "line": 160,
+      "line": 161,
       "column": 22,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321910,14 +322100,14 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:289:44",
+      "id": "candidate:server/reader-chat.mjs:289:49",
       "file": "server/reader-chat.mjs",
       "line": 289,
-      "column": 44,
+      "column": 49,
       "kind": "js-cjk-literal",
       "property": null,
-      "value": "回顾需要可核对的原文引用",
-      "sha256": "e6e2eb983a7b2a5c6a29b83e92d9438fced7c54e69ac0d998e433bfe54b40c5a",
+      "value": "回答需要可核对的原文引用",
+      "sha256": "ae88a13bcebcad497e57d02a83a5a9e490323d636670db2adbca54230a104a1d",
       "protected": false,
       "protectionReason": null,
       "hints": [],
@@ -321950,9 +322140,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:294:167",
+      "id": "candidate:server/reader-chat.mjs:295:167",
       "file": "server/reader-chat.mjs",
-      "line": 294,
+      "line": 295,
       "column": 167,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321970,9 +322160,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:296:50",
+      "id": "candidate:server/reader-chat.mjs:297:50",
       "file": "server/reader-chat.mjs",
-      "line": 296,
+      "line": 297,
       "column": 50,
       "kind": "js-cjk-literal",
       "property": null,
@@ -321990,9 +322180,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:307:91",
+      "id": "candidate:server/reader-chat.mjs:308:91",
       "file": "server/reader-chat.mjs",
-      "line": 307,
+      "line": 308,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322010,9 +322200,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:313:49",
+      "id": "candidate:server/reader-chat.mjs:314:49",
       "file": "server/reader-chat.mjs",
-      "line": 313,
+      "line": 314,
       "column": 49,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322030,9 +322220,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:314:205",
+      "id": "candidate:server/reader-chat.mjs:315:205",
       "file": "server/reader-chat.mjs",
-      "line": 314,
+      "line": 315,
       "column": 205,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322050,9 +322240,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:333:56",
+      "id": "candidate:server/reader-chat.mjs:334:56",
       "file": "server/reader-chat.mjs",
-      "line": 333,
+      "line": 334,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322070,9 +322260,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:336:92",
+      "id": "candidate:server/reader-chat.mjs:337:92",
       "file": "server/reader-chat.mjs",
-      "line": 336,
+      "line": 337,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322090,9 +322280,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:343:56",
+      "id": "candidate:server/reader-chat.mjs:344:56",
       "file": "server/reader-chat.mjs",
-      "line": 343,
+      "line": 344,
       "column": 56,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322110,9 +322300,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:346:92",
+      "id": "candidate:server/reader-chat.mjs:347:92",
       "file": "server/reader-chat.mjs",
-      "line": 346,
+      "line": 347,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322130,9 +322320,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:357:64",
+      "id": "candidate:server/reader-chat.mjs:358:64",
       "file": "server/reader-chat.mjs",
-      "line": 357,
+      "line": 358,
       "column": 64,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322150,9 +322340,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:364:91",
+      "id": "candidate:server/reader-chat.mjs:365:91",
       "file": "server/reader-chat.mjs",
-      "line": 364,
+      "line": 365,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322170,9 +322360,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:367:57",
+      "id": "candidate:server/reader-chat.mjs:368:57",
       "file": "server/reader-chat.mjs",
-      "line": 367,
+      "line": 368,
       "column": 57,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322190,9 +322380,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:370:92",
+      "id": "candidate:server/reader-chat.mjs:371:92",
       "file": "server/reader-chat.mjs",
-      "line": 370,
+      "line": 371,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322210,9 +322400,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:372:55",
+      "id": "candidate:server/reader-chat.mjs:373:55",
       "file": "server/reader-chat.mjs",
-      "line": 372,
+      "line": 373,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322230,9 +322420,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:374:48",
+      "id": "candidate:server/reader-chat.mjs:375:48",
       "file": "server/reader-chat.mjs",
-      "line": 374,
+      "line": 375,
       "column": 48,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322250,9 +322440,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:377:91",
+      "id": "candidate:server/reader-chat.mjs:378:91",
       "file": "server/reader-chat.mjs",
-      "line": 377,
+      "line": 378,
       "column": 91,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322270,9 +322460,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:380:57",
+      "id": "candidate:server/reader-chat.mjs:381:57",
       "file": "server/reader-chat.mjs",
-      "line": 380,
+      "line": 381,
       "column": 57,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322290,9 +322480,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:383:97",
+      "id": "candidate:server/reader-chat.mjs:384:97",
       "file": "server/reader-chat.mjs",
-      "line": 383,
+      "line": 384,
       "column": 97,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322310,9 +322500,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:385:55",
+      "id": "candidate:server/reader-chat.mjs:386:55",
       "file": "server/reader-chat.mjs",
-      "line": 385,
+      "line": 386,
       "column": 55,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322330,9 +322520,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:387:53",
+      "id": "candidate:server/reader-chat.mjs:388:53",
       "file": "server/reader-chat.mjs",
-      "line": 387,
+      "line": 388,
       "column": 53,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322350,9 +322540,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:399:115",
+      "id": "candidate:server/reader-chat.mjs:400:115",
       "file": "server/reader-chat.mjs",
-      "line": 399,
+      "line": 400,
       "column": 115,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322370,9 +322560,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:404:860",
+      "id": "candidate:server/reader-chat.mjs:405:860",
       "file": "server/reader-chat.mjs",
-      "line": 404,
+      "line": 405,
       "column": 860,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322390,9 +322580,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:415:169",
+      "id": "candidate:server/reader-chat.mjs:416:169",
       "file": "server/reader-chat.mjs",
-      "line": 415,
+      "line": 416,
       "column": 169,
       "kind": "js-cjk-literal",
       "property": null,
@@ -322410,9 +322600,9 @@
       }
     },
     {
-      "id": "candidate:server/reader-chat.mjs:416:169",
+      "id": "candidate:server/reader-chat.mjs:417:169",
       "file": "server/reader-chat.mjs",
-      "line": 416,
+      "line": 417,
       "column": 169,
       "kind": "js-cjk-literal",
       "property": null,
@@ -344908,7 +345098,7 @@
     {
       "kind": "computed-member",
       "file": "app/portable-chat.mjs",
-      "line": 99,
+      "line": 100,
       "expression": "layer",
       "fragments": [],
       "unresolved": true
@@ -344916,7 +345106,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 101,
+      "line": 102,
       "expression": "'/read?book='+encodeURIComponent(r.bookId)+'&passage='",
       "fragments": [
         "/read?book=",
@@ -344927,7 +345117,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 101,
+      "line": 102,
       "expression": "'/read?book='+encodeURIComponent(r.bookId)",
       "fragments": [
         "/read?book="
@@ -344937,7 +345127,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 101,
+      "line": 102,
       "expression": "base+'&contentVersion='+encodeURIComponent(source.contentVersion)+'&layer='",
       "fragments": [
         "&contentVersion=",
@@ -344948,7 +345138,7 @@
     {
       "kind": "concatenation",
       "file": "app/portable-chat.mjs",
-      "line": 101,
+      "line": 102,
       "expression": "base+'&contentVersion='",
       "fragments": [
         "&contentVersion="
@@ -344958,7 +345148,7 @@
     {
       "kind": "computed-member",
       "file": "app/portable-chat.mjs",
-      "line": 101,
+      "line": 102,
       "expression": "layer",
       "fragments": [],
       "unresolved": true
@@ -347786,9 +347976,38 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-character-context.mjs",
+      "line": 39,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 49,
+      "line": 44,
+      "expression": "'[data-character-evidence=\"'+part.passageId+'\"]'",
+      "fragments": [
+        "[data-character-evidence=\"",
+        "\"]"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-character-context.mjs",
+      "line": 44,
+      "expression": "'[data-character-evidence=\"'+part.passageId",
+      "fragments": [
+        "[data-character-evidence=\""
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-character-context.mjs",
+      "line": 67,
       "expression": "ui+'rabbit'",
       "fragments": [
         "rabbit"
@@ -347798,7 +348017,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 54,
+      "line": 72,
       "expression": "ui+fact.key+'Title'",
       "fragments": [
         "Title"
@@ -347808,7 +348027,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 55,
+      "line": 73,
       "expression": "ui+fact.key+'Body'",
       "fragments": [
         "Body"
@@ -347818,7 +348037,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 60,
+      "line": 79,
       "expression": "ui+'source'",
       "fragments": [
         "source"
@@ -347828,7 +348047,17 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 66,
+      "line": 86,
+      "expression": "ui+'ask'",
+      "fragments": [
+        "ask"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-character-context.mjs",
+      "line": 95,
       "expression": "'[data-character-focus=\"'+focusKey+'\"]'",
       "fragments": [
         "[data-character-focus=\"",
@@ -347839,7 +348068,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 66,
+      "line": 95,
       "expression": "'[data-character-focus=\"'+focusKey",
       "fragments": [
         "[data-character-focus=\""
@@ -347849,7 +348078,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 54,
+      "line": 58,
       "expression": "'leafhour-chat-'+Math.random().toString(36).slice(2)",
       "fragments": [
         "leafhour-chat-"
@@ -347859,7 +348088,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 138,
+      "line": 142,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -347867,7 +348096,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 155,
+      "line": 159,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -347875,7 +348104,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 167,
+      "line": 171,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -347883,7 +348112,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 176,
+      "line": 180,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -347891,7 +348120,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 176,
+      "line": 180,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -348801,6 +349030,14 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 36,
+      "expression": "fragmentIndex(rects,position.withinParagraph)",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-page-surface.mjs",
       "line": 28,
@@ -349000,14 +349237,6 @@
       "fragments": [
         "px"
       ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-pagination.mjs",
-      "line": 49,
-      "expression": "fragmentIndex(rects,position.withinParagraph)",
-      "fragments": [],
       "unresolved": true
     },
     {
@@ -349349,7 +349578,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 117,
+      "line": 118,
       "expression": "kind",
       "fragments": [],
       "unresolved": true
@@ -349357,7 +349586,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 136,
+      "line": 137,
       "expression": "READER_UI+'unknownError'",
       "fragments": [
         "unknownError"
@@ -349367,7 +349596,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 139,
+      "line": 140,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349375,7 +349604,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 139,
+      "line": 140,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349383,7 +349612,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 139,
+      "line": 140,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349391,7 +349620,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 139,
+      "line": 140,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349399,7 +349628,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 139,
+      "line": 140,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349407,7 +349636,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 149,
+      "line": 150,
       "expression": "READER_SHELL+'backupPending'",
       "fragments": [
         "backupPending"
@@ -349417,7 +349646,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 168,
+      "line": 169,
       "expression": "READER_UI+'progressConflict'",
       "fragments": [
         "progressConflict"
@@ -349427,7 +349656,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 169,
+      "line": 170,
       "expression": "READER_UI+'progressLocal'",
       "fragments": [
         "progressLocal"
@@ -349437,7 +349666,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 169,
+      "line": 170,
       "expression": "READER_UI+'progressMemory'",
       "fragments": [
         "progressMemory"
@@ -349447,7 +349676,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 173,
+      "line": 174,
       "expression": "READER_UI+'fragment'",
       "fragments": [
         "fragment"
@@ -349457,7 +349686,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 206,
+      "line": 207,
       "expression": "'[data-id=\"'+a.passageId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -349468,7 +349697,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 206,
+      "line": 207,
       "expression": "'[data-id=\"'+a.passageId",
       "fragments": [
         "[data-id=\""
@@ -349478,7 +349707,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 230,
+      "line": 231,
       "expression": "state.font+'px'",
       "fragments": [
         "px"
@@ -349488,7 +349717,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 230,
+      "line": 231,
       "expression": "state.fontFamily",
       "fragments": [],
       "unresolved": true
@@ -349496,7 +349725,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 232,
+      "line": 233,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349504,7 +349733,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 239,
+      "line": 240,
       "expression": "'setting-'+key",
       "fragments": [
         "setting-"
@@ -349514,7 +349743,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 239,
+      "line": 240,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349522,7 +349751,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 239,
+      "line": 240,
       "expression": "'range-'+key",
       "fragments": [
         "range-"
@@ -349532,7 +349761,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 239,
+      "line": 240,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349540,7 +349769,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 260,
+      "line": 261,
       "expression": "READER_UI+'type.'",
       "fragments": [
         "type."
@@ -349550,7 +349779,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 260,
+      "line": 261,
       "expression": "'label-'+key",
       "fragments": [
         "label-"
@@ -349560,24 +349789,6 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 260,
-      "expression": "'range-'+key",
-      "fragments": [
-        "range-"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader.js",
-      "line": 261,
-      "expression": "key",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "concatenation",
-      "file": "app/reader.js",
       "line": 261,
       "expression": "'range-'+key",
       "fragments": [
@@ -349588,7 +349799,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 261,
+      "line": 262,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349597,6 +349808,24 @@
       "kind": "concatenation",
       "file": "app/reader.js",
       "line": 262,
+      "expression": "'range-'+key",
+      "fragments": [
+        "range-"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader.js",
+      "line": 262,
+      "expression": "key",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader.js",
+      "line": 263,
       "expression": "'setting-'+key",
       "fragments": [
         "setting-"
@@ -349606,7 +349835,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 265,
+      "line": 266,
       "expression": "p.id",
       "fragments": [],
       "unresolved": true
@@ -349614,7 +349843,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 265,
+      "line": 266,
       "expression": "p.id",
       "fragments": [],
       "unresolved": true
@@ -349622,7 +349851,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 275,
+      "line": 276,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349630,7 +349859,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 292,
+      "line": 293,
       "expression": "READER_UI+'chapterName'",
       "fragments": [
         "chapterName"
@@ -349640,7 +349869,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 295,
+      "line": 296,
       "expression": "'section-'+s.number",
       "fragments": [
         "section-"
@@ -349650,7 +349879,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 295,
+      "line": 296,
       "expression": "'§'+s.number",
       "fragments": [
         "§"
@@ -349660,7 +349889,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 298,
+      "line": 299,
       "expression": "READER_UI+'sampleEnd'",
       "fragments": [
         "sampleEnd"
@@ -349670,7 +349899,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 298,
+      "line": 299,
       "expression": "READER_UI+'sampleHelp'",
       "fragments": [
         "sampleHelp"
@@ -349680,7 +349909,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 302,
+      "line": 303,
       "expression": "READER_UI+'chapterEndNumber'",
       "fragments": [
         "chapterEndNumber"
@@ -349690,7 +349919,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 303,
+      "line": 304,
       "expression": "READER_UI+'markChapter'",
       "fragments": [
         "markChapter"
@@ -349700,7 +349929,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 308,
+      "line": 309,
       "expression": "chapterDisplayTitle(book,chapter,getUiLocale())+' · Leafhour'",
       "fragments": [
         " · Leafhour"
@@ -349710,7 +349939,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 309,
+      "line": 310,
       "expression": "chapter.number+' / '",
       "fragments": [
         " / "
@@ -349720,7 +349949,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 309,
+      "line": 310,
       "expression": "(index+1)+' / '",
       "fragments": [
         " / "
@@ -349730,7 +349959,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 358,
+      "line": 359,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349738,7 +349967,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 374,
+      "line": 375,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349746,7 +349975,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 383,
+      "line": 384,
       "expression": "Math.min(nodeRect.width,innerWidth-24)+'px'",
       "fragments": [
         "px"
@@ -349756,7 +349985,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 387,
+      "line": 388,
       "expression": "placement.left+'px'",
       "fragments": [
         "px"
@@ -349766,7 +349995,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 387,
+      "line": 388,
       "expression": "placement.top+'px'",
       "fragments": [
         "px"
@@ -349776,7 +350005,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 388,
+      "line": 389,
       "expression": "(at.left-tools.getBoundingClientRect().left)+'px'",
       "fragments": [
         "px"
@@ -349786,7 +350015,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 388,
+      "line": 389,
       "expression": "(at.top-tools.getBoundingClientRect().top)+'px'",
       "fragments": [
         "px"
@@ -349796,7 +350025,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 388,
+      "line": 389,
       "expression": "at.maxHeight+'px'",
       "fragments": [
         "px"
@@ -349806,7 +350035,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 391,
+      "line": 392,
       "expression": "id+':'",
       "fragments": [
         ":"
@@ -349816,7 +350045,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 391,
+      "line": 392,
       "expression": "'[data-id=\"'+id+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -349827,7 +350056,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 391,
+      "line": 392,
       "expression": "'[data-id=\"'+id",
       "fragments": [
         "[data-id=\""
@@ -349837,7 +350066,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 392,
+      "line": 393,
       "expression": "READER_UI+'translation'",
       "fragments": [
         "translation"
@@ -349847,7 +350076,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 397,
+      "line": 398,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349855,7 +350084,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 403,
+      "line": 404,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349863,7 +350092,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 409,
+      "line": 410,
       "expression": "part.variant",
       "fragments": [],
       "unresolved": true
@@ -349871,7 +350100,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 409,
+      "line": 410,
       "expression": "READER_UI+'highlightChanged'",
       "fragments": [
         "highlightChanged"
@@ -349881,7 +350110,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 413,
+      "line": 414,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -349892,7 +350121,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 413,
+      "line": 414,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -349902,7 +350131,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 429,
+      "line": 430,
       "expression": "'[data-id=\"'+part.passageId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -349913,7 +350142,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 429,
+      "line": 430,
       "expression": "'[data-id=\"'+part.passageId",
       "fragments": [
         "[data-id=\""
@@ -349923,7 +350152,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 434,
+      "line": 435,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349931,7 +350160,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 434,
+      "line": 435,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349939,7 +350168,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 435,
+      "line": 436,
       "expression": "READER_UI+'sourceLabel.'+(excerpt?'excerpt':'passage')+'.'",
       "fragments": [
         "sourceLabel.",
@@ -349950,7 +350179,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 435,
+      "line": 436,
       "expression": "READER_UI+'sourceLabel.'",
       "fragments": [
         "sourceLabel."
@@ -349960,7 +350189,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 440,
+      "line": 441,
       "expression": "variant",
       "fragments": [],
       "unresolved": true
@@ -349968,7 +350197,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 440,
+      "line": 441,
       "expression": "READER_UI+'missing.'",
       "fragments": [
         "missing."
@@ -349978,7 +350207,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 444,
+      "line": 445,
       "expression": "READER_UI+'returnQuote'",
       "fragments": [
         "returnQuote"
@@ -349988,7 +350217,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 447,
+      "line": 448,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349996,7 +350225,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 447,
+      "line": 448,
       "expression": "'[data-id=\"'+id+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350007,7 +350236,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 447,
+      "line": 448,
       "expression": "'[data-id=\"'+id",
       "fragments": [
         "[data-id=\""
@@ -350017,7 +350246,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 452,
+      "line": 453,
       "expression": "READER_UI+'loginPreparing'",
       "fragments": [
         "loginPreparing"
@@ -350027,7 +350256,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 453,
+      "line": 454,
       "expression": "READER_UI+'loginNotes'",
       "fragments": [
         "loginNotes"
@@ -350037,7 +350266,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 453,
+      "line": 454,
       "expression": "READER_UI+'loginPassage'",
       "fragments": [
         "loginPassage"
@@ -350047,7 +350276,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 455,
+      "line": 456,
       "expression": "READER_UI+'recordsLoading'",
       "fragments": [
         "recordsLoading"
@@ -350057,7 +350286,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 456,
+      "line": 457,
       "expression": "READER_UI+'recordsUnavailable'",
       "fragments": [
         "recordsUnavailable"
@@ -350067,7 +350296,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 456,
+      "line": 457,
       "expression": "READER_UI+'recordsReading'",
       "fragments": [
         "recordsReading"
@@ -350077,7 +350306,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 456,
+      "line": 457,
       "expression": "READER_UI+'recordsRetry'",
       "fragments": [
         "recordsRetry"
@@ -350087,7 +350316,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 456,
+      "line": 457,
       "expression": "READER_UI+'recordsFailed'",
       "fragments": [
         "recordsFailed"
@@ -350097,7 +350326,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 462,
+      "line": 463,
       "expression": "READER_UI+'progressConflict'",
       "fragments": [
         "progressConflict"
@@ -350107,7 +350336,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 463,
+      "line": 464,
       "expression": "READER_UI+'recordsFailed'",
       "fragments": [
         "recordsFailed"
@@ -350117,7 +350346,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 464,
+      "line": 465,
       "expression": "'[data-panel-tab=\"'+panelTab+'\"]'",
       "fragments": [
         "[data-panel-tab=\"",
@@ -350128,7 +350357,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 464,
+      "line": 465,
       "expression": "'[data-panel-tab=\"'+panelTab",
       "fragments": [
         "[data-panel-tab=\""
@@ -350138,7 +350367,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 469,
+      "line": 470,
       "expression": "READER_SHELL+'myRecords'",
       "fragments": [
         "myRecords"
@@ -350148,7 +350377,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 469,
+      "line": 470,
       "expression": "READER_UI+'annotationTitle'",
       "fragments": [
         "annotationTitle"
@@ -350158,7 +350387,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 469,
+      "line": 470,
       "expression": "READER_SHELL+'leaveQuestion'",
       "fragments": [
         "leaveQuestion"
@@ -350168,7 +350397,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 469,
+      "line": 470,
       "expression": "READER_UI+'writeThought'",
       "fragments": [
         "writeThought"
@@ -350178,7 +350407,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 474,
+      "line": 475,
       "expression": "'panel-tab-'+panelTab",
       "fragments": [
         "panel-tab-"
@@ -350188,7 +350417,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 481,
+      "line": 482,
       "expression": "panelTab==='question'?'questions':'comments'",
       "fragments": [],
       "unresolved": true
@@ -350196,7 +350425,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 485,
+      "line": 486,
       "expression": "READER_SHELL+'myRecords'",
       "fragments": [
         "myRecords"
@@ -350206,7 +350435,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 488,
+      "line": 489,
       "expression": "READER_UI+'noRecords'",
       "fragments": [
         "noRecords"
@@ -350216,7 +350445,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 492,
+      "line": 493,
       "expression": "READER_UI+'annotation.'+(['difficulty','paradox','example','context','cross_reference','term'].includes(n.kind)?n.kind:'note')+'.'",
       "fragments": [
         "annotation.",
@@ -350227,7 +350456,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 492,
+      "line": 493,
       "expression": "READER_UI+'annotation.'",
       "fragments": [
         "annotation."
@@ -350237,7 +350466,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 493,
+      "line": 494,
       "expression": "READER_UI+'keyTerms'",
       "fragments": [
         "keyTerms"
@@ -350247,7 +350476,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 493,
+      "line": 494,
       "expression": "t.zh+' · '",
       "fragments": [
         " · "
@@ -350257,7 +350486,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 494,
+      "line": 495,
       "expression": "READER_UI+'noAnnotations'",
       "fragments": [
         "noAnnotations"
@@ -350267,7 +350496,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 496,
+      "line": 497,
       "expression": "type+':'",
       "fragments": [
         ":"
@@ -350277,7 +350506,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 500,
+      "line": 501,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -350285,7 +350514,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 501,
+      "line": 502,
       "expression": "READER_UI+'questionLabel'",
       "fragments": [
         "questionLabel"
@@ -350295,7 +350524,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 501,
+      "line": 502,
       "expression": "READER_UI+'thoughtLabel'",
       "fragments": [
         "thoughtLabel"
@@ -350305,7 +350534,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 501,
+      "line": 502,
       "expression": "READER_UI+'questionPlaceholder'",
       "fragments": [
         "questionPlaceholder"
@@ -350315,7 +350544,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 501,
+      "line": 502,
       "expression": "READER_UI+'thoughtPlaceholder'",
       "fragments": [
         "thoughtPlaceholder"
@@ -350325,7 +350554,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 503,
+      "line": 504,
       "expression": "READER_SHELL+'saveQuestion'",
       "fragments": [
         "saveQuestion"
@@ -350335,7 +350564,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 503,
+      "line": 504,
       "expression": "READER_UI+'saveThought'",
       "fragments": [
         "saveThought"
@@ -350345,7 +350574,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 503,
+      "line": 504,
       "expression": "READER_UI+'pendingNote'",
       "fragments": [
         "pendingNote"
@@ -350355,7 +350584,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 503,
+      "line": 504,
       "expression": "READER_UI+'empty'",
       "fragments": [
         "empty"
@@ -350365,7 +350594,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 505,
+      "line": 506,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -350373,7 +350602,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 512,
+      "line": 513,
       "expression": "'/api/'+key",
       "fragments": [
         "/api/"
@@ -350383,7 +350612,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 512,
+      "line": 513,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -350391,7 +350620,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 512,
+      "line": 513,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -350399,7 +350628,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 516,
+      "line": 517,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -350407,7 +350636,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 519,
+      "line": 520,
       "expression": "'[data-panel-tab=\"'+tab+'\"]'",
       "fragments": [
         "[data-panel-tab=\"",
@@ -350418,7 +350647,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 519,
+      "line": 520,
       "expression": "'[data-panel-tab=\"'+tab",
       "fragments": [
         "[data-panel-tab=\""
@@ -350428,7 +350657,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 531,
+      "line": 532,
       "expression": "'/api/reading?'+query",
       "fragments": [
         "/api/reading?"
@@ -350438,7 +350667,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 539,
+      "line": 540,
       "expression": "READER_UI+'draftUnavailable'",
       "fragments": [
         "draftUnavailable"
@@ -350448,7 +350677,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 539,
+      "line": 540,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350456,7 +350685,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 540,
+      "line": 541,
       "expression": "'/api/chapters/'+encodeURIComponent(id)+'?contentVersion='",
       "fragments": [
         "/api/chapters/",
@@ -350467,7 +350696,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 540,
+      "line": 541,
       "expression": "'/api/chapters/'+encodeURIComponent(id)",
       "fragments": [
         "/api/chapters/"
@@ -350477,7 +350706,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 541,
+      "line": 542,
       "expression": "READER_UI+'chapterLoading'",
       "fragments": [
         "chapterLoading"
@@ -350487,7 +350716,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 556,
+      "line": 557,
       "expression": "location.pathname+'?'",
       "fragments": [
         "?"
@@ -350497,7 +350726,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 557,
+      "line": 558,
       "expression": "READER_UI+'chineseOriginal'",
       "fragments": [
         "chineseOriginal"
@@ -350507,7 +350736,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 557,
+      "line": 558,
       "expression": "READER_SHELL+'englishOriginal'",
       "fragments": [
         "englishOriginal"
@@ -350517,7 +350746,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 557,
+      "line": 558,
       "expression": "READER_SHELL+'chineseTranslation'",
       "fragments": [
         "chineseTranslation"
@@ -350527,7 +350756,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 557,
+      "line": 558,
       "expression": "READER_SHELL+'bilingual'",
       "fragments": [
         "bilingual"
@@ -350537,7 +350766,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 557,
+      "line": 558,
       "expression": "READER_UI+'sourceAndTranslation'",
       "fragments": [
         "sourceAndTranslation"
@@ -350547,7 +350776,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 559,
+      "line": 560,
       "expression": "location.pathname+'?'",
       "fragments": [
         "?"
@@ -350557,7 +350786,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 560,
+      "line": 561,
       "expression": "READER_UI+'citationInvalid'",
       "fragments": [
         "citationInvalid"
@@ -350567,7 +350796,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 560,
+      "line": 561,
       "expression": "READER_SHELL+'loadError'",
       "fragments": [
         "loadError"
@@ -350577,7 +350806,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 560,
+      "line": 561,
       "expression": "READER_UI+'loginCitation'",
       "fragments": [
         "loginCitation"
@@ -350587,7 +350816,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 577,
+      "line": 578,
       "expression": "READER_UI+'savedSourceFailed'",
       "fragments": [
         "savedSourceFailed"
@@ -350597,7 +350826,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 580,
+      "line": 581,
       "expression": "READER_UI+'savedPositionReady'",
       "fragments": [
         "savedPositionReady"
@@ -350607,7 +350836,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 629,
+      "line": 630,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350615,7 +350844,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 630,
+      "line": 631,
       "expression": "READER_UI+'selectAgain'",
       "fragments": [
         "selectAgain"
@@ -350625,7 +350854,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 650,
+      "line": 651,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350636,7 +350865,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 650,
+      "line": 651,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350646,7 +350875,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 674,
+      "line": 675,
       "expression": "READER_UI+'appearanceReset'",
       "fragments": [
         "appearanceReset"
@@ -350656,7 +350885,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 677,
+      "line": 678,
       "expression": "selectedId",
       "fragments": [],
       "unresolved": true
@@ -350664,7 +350893,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 677,
+      "line": 678,
       "expression": "selectedId",
       "fragments": [],
       "unresolved": true
@@ -350672,7 +350901,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 677,
+      "line": 678,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350683,7 +350912,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 677,
+      "line": 678,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350693,7 +350922,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 677,
+      "line": 678,
       "expression": "READER_UI+'translation'",
       "fragments": [
         "translation"
@@ -350703,7 +350932,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 680,
+      "line": 681,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350711,7 +350940,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 703,
+      "line": 704,
       "expression": "READER_UI+'selectAgain'",
       "fragments": [
         "selectAgain"
@@ -350721,7 +350950,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 708,
+      "line": 709,
       "expression": "selectedId",
       "fragments": [],
       "unresolved": true
@@ -350729,7 +350958,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 708,
+      "line": 709,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350740,7 +350969,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 708,
+      "line": 709,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350750,7 +350979,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 715,
+      "line": 716,
       "expression": "next",
       "fragments": [],
       "unresolved": true
@@ -350758,7 +350987,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 715,
+      "line": 716,
       "expression": "next",
       "fragments": [],
       "unresolved": true
@@ -350766,7 +350995,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 719,
+      "line": 720,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350777,7 +351006,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 719,
+      "line": 720,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350787,7 +351016,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 720,
+      "line": 721,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350795,7 +351024,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 720,
+      "line": 721,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350803,7 +351032,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "expression": "READER_UI+'exported'",
       "fragments": [
         "exported"
@@ -350813,7 +351042,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 724,
+      "line": 725,
       "expression": "READER_UI+'exportFailed'",
       "fragments": [
         "exportFailed"
@@ -350823,7 +351052,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 729,
+      "line": 730,
       "expression": "READER_UI+'recordsUnavailable'",
       "fragments": [
         "recordsUnavailable"
@@ -350833,7 +351062,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 740,
+      "line": 741,
       "expression": "READER_UI+'imported'",
       "fragments": [
         "imported"
@@ -350843,7 +351072,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 744,
+      "line": 745,
       "expression": "READER_UI+'importFailed'",
       "fragments": [
         "importFailed"
@@ -350853,7 +351082,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 745,
+      "line": 746,
       "expression": "READER_UI+'importUnconfirmed'",
       "fragments": [
         "importUnconfirmed"
@@ -350863,7 +351092,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 746,
+      "line": 747,
       "expression": "READER_UI+'importRefreshFailed'",
       "fragments": [
         "importRefreshFailed"
@@ -350873,7 +351102,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 751,
+      "line": 752,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350881,7 +351110,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 752,
+      "line": 753,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350889,7 +351118,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 752,
+      "line": 753,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350897,7 +351126,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 752,
+      "line": 753,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350905,7 +351134,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 752,
+      "line": 753,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350913,7 +351142,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 780,
+      "line": 781,
       "expression": "READER_UI+'positionReturned'",
       "fragments": [
         "positionReturned"
@@ -350923,7 +351152,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 781,
+      "line": 782,
       "expression": "READER_UI+'positionKept'",
       "fragments": [
         "positionKept"
@@ -350933,7 +351162,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 783,
+      "line": 784,
       "expression": "READER_UI+'progressConflict'",
       "fragments": [
         "progressConflict"
@@ -350943,7 +351172,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 790,
+      "line": 791,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350951,7 +351180,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 790,
+      "line": 791,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350959,7 +351188,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 805,
+      "line": 806,
       "expression": "READER_UI+'sourceAndTranslation'",
       "fragments": [
         "sourceAndTranslation"
@@ -350969,7 +351198,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 840,
+      "line": 841,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -350977,7 +351206,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 840,
+      "line": 841,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -351223,8 +351452,8 @@
     {
       "kind": "concatenation",
       "file": "app/reading-chat-input.mjs",
-      "line": 12,
-      "expression": "JSON.stringify({scope:selectedQuote.purpose==='chapter-recap'?'chapter-through-selection':'selected-excerpt',selectedQuote})+'\\n\\n'+inputLabel+'\\n'",
+      "line": 13,
+      "expression": "JSON.stringify({scope,selectedQuote})+'\\n\\n'+inputLabel+'\\n'",
       "fragments": [
         "\n\n",
         "\n"
@@ -351234,8 +351463,8 @@
     {
       "kind": "concatenation",
       "file": "app/reading-chat-input.mjs",
-      "line": 12,
-      "expression": "JSON.stringify({scope:selectedQuote.purpose==='chapter-recap'?'chapter-through-selection':'selected-excerpt',selectedQuote})+'\\n\\n'",
+      "line": 13,
+      "expression": "JSON.stringify({scope,selectedQuote})+'\\n\\n'",
       "fragments": [
         "\n\n"
       ],
@@ -351244,7 +351473,7 @@
     {
       "kind": "concatenation",
       "file": "app/reading-chat-input.mjs",
-      "line": 15,
+      "line": 16,
       "expression": "JSON.stringify(payload)+'\\n\\n'+inputLabel+'\\n'",
       "fragments": [
         "\n\n",
@@ -351255,7 +351484,7 @@
     {
       "kind": "concatenation",
       "file": "app/reading-chat-input.mjs",
-      "line": 15,
+      "line": 16,
       "expression": "JSON.stringify(payload)+'\\n\\n'",
       "fragments": [
         "\n\n"
@@ -351265,7 +351494,7 @@
     {
       "kind": "computed-member",
       "file": "app/reading-chat-input.mjs",
-      "line": 19,
+      "line": 20,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -351273,7 +351502,7 @@
     {
       "kind": "computed-member",
       "file": "app/reading-chat-quote.mjs",
-      "line": 32,
+      "line": 35,
       "expression": "position",
       "fragments": [],
       "unresolved": true
@@ -351281,7 +351510,7 @@
     {
       "kind": "computed-member",
       "file": "app/reading-chat-quote.mjs",
-      "line": 35,
+      "line": 38,
       "expression": "part.layer",
       "fragments": [],
       "unresolved": true
@@ -351289,7 +351518,7 @@
     {
       "kind": "computed-member",
       "file": "app/reading-chat-quote.mjs",
-      "line": 47,
+      "line": 50,
       "expression": "layer",
       "fragments": [],
       "unresolved": true
@@ -361359,7 +361588,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 13,
+      "line": 14,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361367,7 +361596,7 @@
     {
       "kind": "concatenation",
       "file": "server/credit-gate.mjs",
-      "line": 16,
+      "line": 17,
       "expression": "'credit-'+hash([user.id,action,bookId,id])",
       "fragments": [
         "credit-"
@@ -361377,7 +361606,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 18,
+      "line": 19,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -361385,7 +361614,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 18,
+      "line": 19,
       "expression": "action",
       "fragments": [],
       "unresolved": true
@@ -361393,7 +361622,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 47,
+      "line": 48,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -361401,7 +361630,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361409,7 +361638,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361417,7 +361646,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361425,7 +361654,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361433,7 +361662,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361441,7 +361670,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -361449,7 +361678,7 @@
     {
       "kind": "computed-member",
       "file": "server/credit-gate.mjs",
-      "line": 82,
+      "line": 83,
       "expression": "k",
       "fragments": [],
       "unresolved": true
@@ -369625,7 +369854,7 @@
     {
       "kind": "computed-member",
       "file": "server/reader-chat.mjs",
-      "line": 404,
+      "line": 405,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -373015,22 +373244,22 @@
   },
   "counts": {
     "catalogueFiles": 4,
-    "catalogueKeys": 2649,
-    "localeValues": 10596,
-    "itemsComplete": 2649,
+    "catalogueKeys": 2652,
+    "localeValues": 10608,
+    "itemsComplete": 2652,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
     "reviewedItems": 11,
-    "unreviewedItems": 2638,
-    "candidates": 8132,
-    "candidatesUnreviewed": 8131,
+    "unreviewedItems": 2641,
+    "candidates": 8133,
+    "candidatesUnreviewed": 8132,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4915,
-    "consumerReferences": 2299,
-    "keysWithoutStaticConsumers": 1436,
+    "dynamicConsumers": 4919,
+    "consumerReferences": 2302,
+    "keysWithoutStaticConsumers": 1437,
     "reviewedLocaleValues": 99,
-    "unreviewedLocaleValues": 10497,
+    "unreviewedLocaleValues": 10509,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
