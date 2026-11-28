@@ -9,10 +9,18 @@ export function safeChatUrl(value,{sourceRefs=[],recommendations=[],allowRecomme
   }
   try{const url=new URL(value);if(url.username||url.password)return null;if(origin&&url.origin===origin)return safeChatUrl(url.pathname+url.search+url.hash,{sourceRefs,recommendations,allowRecommendations,origin});return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}
 }
-export function renderChatMarkdown(document,text,{sourceRefs=[],onInternalLink,onInternalLinkCreated,plainExcerpts=false}={}){
+export function renderChatMarkdown(document,text,{sourceRefs=[],onInternalLink,onInternalLinkCreated,plainExcerpts=false,excerptLink}={}){
   const root=document.createElement('div');root.className='library-chat-text library-chat-markdown';
   const literal=(parent,value)=>parent.append(document.createTextNode(value));
-  if(plainExcerpts){for(const ref of sourceRefs){const excerpt=document.createElement('blockquote');literal(excerpt,ref.quote);root.append(excerpt);}return root;}
+  if(plainExcerpts){
+    for(const ref of sourceRefs){
+      const excerpt=document.createElement('blockquote');
+      literal(excerpt,ref.quote);
+      if(excerptLink)excerpt.append(excerptLink(ref));
+      root.append(excerpt);
+    }
+    return root;
+  }
   function inline(parent,value,depth=0){
     if(depth>8){literal(parent,value);return;}
     const token=/(`+)([^`\n]+)\1|\[([^\]\n]+)\]\(([^\s)]+)\)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_/g;let start=0,match;
@@ -180,6 +188,10 @@ function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,pa
 function renderChatEvidence(options){
  const {parent,turn,node,ui}=options;
  if(!turn.answer?.sourceRefs?.length&&!turn.activity?.length)return;
+ if(turn.quote?.purpose){
+  renderChatActivity({...options,completed:true});
+  return;
+ }
  const evidence=node('details','library-chat-evidence');evidence.append(ui('summary','','chat.evidence'));
  renderChatActivity({...options,parent:evidence,completed:true,disclosed:true});
  renderChatReferences({...options,parent:evidence,refs:turn.answer?.sourceRefs,disclosed:true});parent.append(evidence);

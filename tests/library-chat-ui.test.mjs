@@ -523,6 +523,32 @@ test('review chat R2 pure Markdown registers only validated internal links befor
  const unowned=renderChatMarkdown(s.doc,'[safe]('+sourceRefs[0].url+')',{sourceRefs});assert.equal(visit(unowned).find(n=>n.tagName==='A').href,sourceRefs[0].url);
 });
 
+test('verified excerpt answers link directly from each quoted passage',async t=>{
+ const navigated=[],s=setup(t,{navigate:(...args)=>{navigated.push(args);return true;}});
+ const sourceRefs=['p1','p2'].map(passageId=>({bookId:'one',passageId,contentVersion:'v1',layer:'original',quote:'Literal '+passageId}));
+ s.setTurns([{id:'grounded',status:'completed',text:'Show the evidence.',quote:{...uiQuote(),purpose:'character-evidence'},selectionOnly:true,
+   answer:{summary:'Ignored model text',sourceRefs},activity:[{tool:'reader_cite',status:'completed'}]}]);
+ s.chat.open();
+ await flush();
+ const answer=s.find('library-chat-markdown');
+ assert.deepEqual(answer.children.map(node=>node.tagName),['BLOCKQUOTE','BLOCKQUOTE']);
+ const links=answer.children.map((quote,index)=>{
+   assert.equal(quote.children[0].textContent,sourceRefs[index].quote);
+   return quote.children[1];
+ });
+ assert.equal(s.find('library-chat-evidence'),undefined);
+ assert.equal(s.find('library-chat-activity-details').open,false);
+ assert.equal(links[1].href,'/read?book=one&passage=p2&contentVersion=v1&layer=original');
+ const modified=new Event('click',{cancelable:true});
+ Object.assign(modified,{metaKey:true});
+ links[1].dispatchEvent(modified);
+ assert.equal(modified.defaultPrevented,false);
+ assert.deepEqual(navigated,[]);
+ links[1].click();
+ assert.deepEqual(navigated,[['one','p2',sourceRefs[1]]]);
+ assert.equal(s.root.open,false);
+});
+
 test('review chat R3 missing context translation relabels in place while real prose stays literal',async t=>{
  await requestUiRoute('en');t.after(async()=>{await requestUiRoute('en');});const translated=uiText('t.nr');
  const context={passageId:'p1',chapterTitle:'Literal chapter',original:'Original author prose',literal:null,interpretive:translated};

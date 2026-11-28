@@ -4755,10 +4755,10 @@ candidate:app/library-book-actions.mjs:60:483,js-cjk-literal,app/library-book-ac
 candidate:app/library-book-actions.mjs:94:154,js-attribute,app/library-book-actions.mjs,94,role,unknown,reviewable,,menuitem
 candidate:app/library-book-actions.mjs:98:220,js-attribute,app/library-book-actions.mjs,98,aria-haspopup,unknown,reviewable,,menu
 candidate:app/library-book-actions.mjs:98:265,js-attribute,app/library-book-actions.mjs,98,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat-markdown.mjs:104:204,js-attribute,app/library-chat-markdown.mjs,104,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat-markdown.mjs:110:275,js-attribute,app/library-chat-markdown.mjs,110,aria-expanded,unknown,reviewable,,true
-candidate:app/library-chat-markdown.mjs:133:374,js-attribute,app/library-chat-markdown.mjs,133,aria-busy,unknown,reviewable,,true
-candidate:app/library-chat-markdown.mjs:133:414,js-attribute,app/library-chat-markdown.mjs,133,aria-live,unknown,reviewable,,off
+candidate:app/library-chat-markdown.mjs:112:204,js-attribute,app/library-chat-markdown.mjs,112,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat-markdown.mjs:118:275,js-attribute,app/library-chat-markdown.mjs,118,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat-markdown.mjs:141:374,js-attribute,app/library-chat-markdown.mjs,141,aria-busy,unknown,reviewable,,true
+candidate:app/library-chat-markdown.mjs:141:414,js-attribute,app/library-chat-markdown.mjs,141,aria-live,unknown,reviewable,,off
 candidate:app/library-chat.mjs:52:81,js-attribute,app/library-chat.mjs,52,aria-labelledby,unknown,protected,identifier,library-chat-title
 candidate:app/library-chat.mjs:53:34,js-attribute,app/library-chat.mjs,53,aria-modal,unknown,reviewable,,false
 candidate:app/library-chat.mjs:66:157,js-attribute,app/library-chat.mjs,66,aria-haspopup,unknown,reviewable,,dialog
