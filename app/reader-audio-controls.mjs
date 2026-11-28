@@ -2,7 +2,7 @@ import {audioQuotePreview} from './listening-guide-state.mjs';
 
 // Presentation belongs to the existing document audio owner. This module never
 // fetches, generates, restores or creates media, and never owns chat state.
-export function mountAudioControls({document,player,media,put,M,toggle,source,updateClock}){
+export function mountAudioControls({document,player,media,put,M,toggle,source,updateClock,getLocale}){
  const $=id=>document.getElementById(id),removers=[],leaves=new WeakMap();
  const show=(target,message,attribute)=>{const key=attribute||'text',values=leaves.get(target)||new Map(),value=JSON.stringify(message);if(values.get(key)===value)return;values.set(key,value);leaves.set(target,values);put(target,message,attribute);};
  const on=(target,type,fn)=>{target.addEventListener(type,fn);removers.push(()=>target.removeEventListener(type,fn));};
@@ -24,11 +24,16 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
   const chat=$('reader-conversation'),narrow=!!chat?.open&&document.defaultView.innerWidth<1100,header=chat?.querySelector('.library-chat-header');
   const target=narrow&&header?header:document.body;if(immersive.parentElement!==target)target.append(immersive);
  }
+ function refreshTitle(){
+  if(disposed||!snapshot)return;
+  const {active,book,chapterId,formatChapterTitle}=snapshot,chapter=book?.chapters?.find(c=>c.id===chapterId),title=chapter?.title;
+  const heading=typeof title==='string'?title:formatChapterTitle?.(book,chapter,getLocale())||title?.zh||title?.en;
+  show($('audio-now-title'),active?.mode==='dialogue'?M(active.dialogueSnapshot?.intent==='intro'?'introTitle':active.dialogueSnapshot?.intent==='book'?'bookTitle':'aiTitle'):active?.mode==='preview'?M('previewTitle'):heading||book?.title?.zh||book?.title?.en||M('listen'));
+ }
  function refresh(){
   if(disposed||!snapshot)return;
-  const {active,flow,loading,busy,book,chapterId,voice,layer,error}=snapshot,clip=active?.clips?.[snapshot.index];
-  const chapter=book?.chapters?.find(c=>c.id===chapterId),title=chapter?.title;
-  show($('audio-now-title'),active?.mode==='dialogue'?M(active.dialogueSnapshot?.intent==='intro'?'introTitle':active.dialogueSnapshot?.intent==='book'?'bookTitle':'aiTitle'):active?.mode==='preview'?M('previewTitle'):typeof title==='string'?title:title?.zh||title?.en||book?.title?.zh||book?.title?.en||M('listen'));
+  const {active,flow,loading,busy,voice,layer,error}=snapshot,clip=active?.clips?.[snapshot.index];
+  refreshTitle();
   const requested=!!flow?.desired||!!loading?.play;
   const key=snapshot.uncertain&&media.paused?'unknown':error&&media.paused?'failed':output==='waiting'&&!media.paused?'buffering':output==='playing'&&!media.paused?'playing':requested?'preparing':media.getAttribute('src')?'paused':'resume';
   show(state,M('controls.'+key));show($('audio-now-meta'),M('controls.identity',{layer,voice,state:M('controls.'+key)}));
@@ -55,5 +60,5 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
  for(const event of ['loadedmetadata','durationchange'])on(media,event,()=>{updateClock();refresh();});
  on(document,'reader:chat-layout',chatLayout);on(document.defaultView,'resize',chatLayout);
  expand(false);
- return {update(value){snapshot=value;if(value.flow?.desired||value.loading?.play)engaged=true;refresh();},expand,reset(){engaged=false;output='idle';expand(false);immersive.hidden=true;},dispose(){disposed=true;for(const off of removers)off();immersive.remove();}};
+ return {update(value){snapshot=value;if(value.flow?.desired||value.loading?.play)engaged=true;refresh();},expand,refreshTitle,reset(){engaged=false;output='idle';expand(false);immersive.hidden=true;},dispose(){disposed=true;for(const off of removers)off();immersive.remove();}};
 }

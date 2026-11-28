@@ -746,7 +746,7 @@
       },
       {
         "file": "app/reader-audio-controls.mjs",
-        "sha256": "c5d3b5b9c56dbb6f59c21dfcd743bfdda2d72c704090463455d605e2e7d2fe09"
+        "sha256": "ad1da34d9b6bdb0cde25ab7316cc5a17081b070a90185aedc5b1498d98d9959c"
       },
       {
         "file": "app/reader-audio-metadata.mjs",
@@ -754,7 +754,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "20df3b7ed971cc1786d66219cf1ca948dace9c38cc303a9470259b4f3d10bdbd"
+        "sha256": "d2f6636fec1e55b8ceead2ed887a731ea7a4684bde684711a012b5e74d36a17c"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "9c5c89ec8ff752dcc0c036ee2a4d5efd700981cdcf9ac7ddf779acb98079ebe1"
+        "sha256": "b95e10311ed4266cefe90fff56fffe0635c855b84dc12ac41bed39ae3b33db77"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "946eafd14621b7afab9c8576fb38eb9954059121973c6dc85fbe44cc73200125"
+    "inputDigest": "846254cd7244f8e693e0d9c1dfb03b03e284f3944d64a66b612c54d3756bd451"
   },
   "locales": [
     "en",
@@ -347412,7 +347412,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-controls.mjs",
-      "line": 29,
+      "line": 35,
       "expression": "snapshot.index",
       "fragments": [],
       "unresolved": true
@@ -347420,7 +347420,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 34,
+      "line": 39,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347430,7 +347430,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 34,
+      "line": 39,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."

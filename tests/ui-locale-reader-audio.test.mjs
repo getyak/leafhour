@@ -7,6 +7,7 @@ import * as locale from '../app/ui-locale.mjs';
 import {fixture,Element,syntheticBook} from './reader-audio-fixture.mjs';
 import {createGuideRunner} from '../app/listening-guide-state.mjs';
 import {readAudioMetadata} from '../app/reader-audio-metadata.mjs';
+import {chapterDisplayTitle} from '../app/book-presentation.mjs';
 const source=await readFile(new URL('../app/reader-audio.js',import.meta.url),'utf8');
 const ast=parse(source,{ecmaVersion:'latest',sourceType:'module'});
 const flush=async()=>{await new Promise(setImmediate);await new Promise(setImmediate);};
@@ -21,7 +22,7 @@ async function audioFixture({request=()=>Response.json({}),saved,preferenceReque
  const media=f.document.createElement('audio');Object.assign(media,{paused:true,currentTime:0,duration:120,playbackRate:1,volume:1,pause(){counts.media++;this.paused=true;this.dispatchEvent(new Event('pause'));},async play(){counts.media++;this.paused=false;this.dispatchEvent(new Event('play'));},load(){counts.media++;}});Object.defineProperty(media,'src',{set(value){counts.media++;this.setAttribute('src',value);},get(){return this.getAttribute('src');}});
  for(const key of ['paused','currentTime','duration','playbackRate','volume']){let value=media[key];Object.defineProperty(media,key,{get(){if(f.document.trap){counts.media++;throw Error('locale read media '+key);}return value;},set(next){if(f.document.trap){counts.media++;throw Error('locale wrote media '+key);}value=next;}});}
  const createElement=f.document.createElement;f.document.createElement=tag=>tag==='audio'?media:createElement(tag);f.document.fonts={get ready(){counts.font++;return Promise.resolve();}};
- f.win.marginaliaReader={getBook(){counts.book++;return currentBook;},getChapterId:()=> 'ch01',getState:()=>({mode:'en',variant:'literal',chapterId:'ch01'}),getAnchor:()=>({passageId:'p1'}),getSelectedId:()=> 'p1',getExcerpt:()=>({chapterId:'ch01',parts:[{passageId:'p1',language:'en'}]}),dismissTools(){},ensurePassages:async()=>{},goToPassage(){}};
+ f.win.marginaliaReader={formatChapterTitle:chapterDisplayTitle,getBook(){counts.book++;return currentBook;},getChapterId:()=> 'ch01',getState:()=>({mode:'en',variant:'literal',chapterId:'ch01'}),getAnchor:()=>({passageId:'p1'}),getSelectedId:()=> 'p1',getExcerpt:()=>({chapterId:'ch01',parts:[{passageId:'p1',language:'en'}]}),dismissTools(){},ensurePassages:async()=>{},goToPassage(){}};
  const readerDescriptor=Object.getOwnPropertyDescriptor(f.win,'marginaliaReader');Object.defineProperty(f.win,'marginaliaReader',{get(){counts.reader++;return readerDescriptor.value;}});
  const setTimer=(fn,ms)=>{counts.timer++;timers.set(++timer,{fn,ms});return timer;},clearTimer=id=>{counts.clear++;timers.delete(id);};
  const overrides={'./ui-locale.mjs':initialLocale,'./reader-api.mjs':{readerStorageKey:s=>s,readerSession:{user:{id:'synthetic-owner'}},readerFetch:async(url,options={})=>{calls.push({url,options});if(url==='/api/audio/capabilities')return Response.json({speechAvailable:true,dialogueAvailable:true,local:true,voices});if(url==='/api/audio/preferences')return preferenceRequest?preferenceRequest():Response.json({});return request(url,options);}},'./listening-guide-state.mjs':{...await import('../app/listening-guide-state.mjs'),createGuideRunner:options=>createGuideRunner({setTimer,clearTimer,...options})}};
@@ -48,6 +49,22 @@ test('actual audio owner preserves playing media, cached business state and acce
  await locale.requestUiRoute('en');const f=await audioFixture({request:()=>new Response(new Blob(['audio']))});cleanup(t,f);f.handle.setActive(session());await f.handle.loadClip(0,true);f.media.currentTime=31;f.media.playbackRate=1.25;const state=f.handle.state(),media=f.media;const controls=['audio-toggle','audio-seek','audio-speed','audio-source','audio-ask'].map(f.$);
  await commitAll(f,()=>{assert.equal(f.media,media);assert.equal(media.src,'blob:synthetic');assert.equal(media.currentTime,31);assert.equal(media.playbackRate,1.25);assert.equal(media.paused,false);assert.equal(f.handle.state().active,state.active);assert.equal(f.handle.state().index,state.index);assert.equal(f.handle.state().epoch,state.epoch);assert.equal(f.handle.state().panelRevision,state.panelRevision);assert.deepEqual(['audio-toggle','audio-seek','audio-speed','audio-source','audio-ask'].map(f.$),controls);assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));assert.equal(f.$('audio-now-meta').textContent,locale.t('audio.controls.identity',{layer:locale.t('audio.original'),state:locale.t('audio.controls.paused'),voice:'Literal Voice 来源'}));assert.equal(f.$('settings-listening-summary').isConnected,true);assert.equal(f.$('settings-listening-summary').getAttribute('lang'),null);assert.equal(f.$('show-audio').getAttribute('lang'),null);});
 });
+test('audio chapter labels use the same public editorial language while preserving the loaded track',async t=>{
+ await locale.requestUiRoute('en');
+ const f=await audioFixture({request:()=>new Response(new Blob(['audio']))});cleanup(t,f);
+ f.book.visibility='public';f.book.chapters[0].titleAttribution='editorial_navigation';
+ f.handle.setActive(session());await f.handle.loadClip(0,true);
+ const media=f.media;media.currentTime=17;
+ const expected={en:'Real chapter',ja:'Real chapter','zh-Hans':'真实章名','zh-Hant':'真实章名'};
+ assert.equal(f.$('audio-now-title').textContent,expected.en);
+ await commitAll(f,code=>{
+  assert.equal(f.$('audio-now-title').textContent,expected[code]);
+  assert.equal(f.media,media);
+  assert.equal(media.currentTime,17);
+  assert.equal(media.paused,false);
+ });
+});
+
 for(const outcome of ['success','unknown','typed','wrongStatus'])test('pending preparation '+outcome+' settles in effective language without automatic fallback',async t=>{
  await locale.requestUiRoute('en');const pending=deferred(),f=await audioFixture({request:()=>pending.promise});cleanup(t,f);const input={language:'zh',variant:'literal',parts:[{passageId:'p1',language:'zh'}]};const task=f.handle.prepare(input);await flush();const dialog=f.$('audio-dialog'),revision=f.handle.state().panelRevision;
  await commitAll(f,()=>{assert.equal(f.$('audio-dialog'),dialog);assert.equal(dialog.open,true);assert.equal(f.handle.state().panelRevision,revision);assert.equal(f.handle.state().preparedInput,input);assert.equal(dialog.querySelector('.audio-status').textContent,locale.t('audio.checking'));});await locale.requestUiRoute('ja');

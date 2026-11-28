@@ -1,7 +1,7 @@
 import {mountAudioControls} from './reader-audio-controls.mjs';
 import {createBookAudioPlayback,bookAudioInput,bookAudioResumeInput,validateBookAudioClips} from './book-audio-playback.mjs';
 import {audioVoiceUi,sourceNarrationPreferenceKey,sourceNarrationVoiceName,sourceNarrationVoices} from './reader-audio-metadata.mjs';
-import {getUiLinkLocale,t,uiReady,onUiLocaleChange,createUiLabels} from './ui-locale.mjs';
+import {getUiLocale,getUiLinkLocale,t,uiReady,onUiLocaleChange,createUiLabels} from './ui-locale.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {createPlaybackState,createReadyClipBuffer} from './audio-state.mjs';
 import {audioFailureCode} from './audio-errors.mjs';
@@ -52,7 +52,7 @@ for(const [id,key,attr] of [
 
 for(const option of $('audio-speed').options)put(option,M('speedValue',{speed:option.value}));
 for(const id of ['show-audio','listen-from-here','settings-listening-records','export-listening','import-listening']){$(id)?.removeAttribute('data-ui');$(id)?.removeAttribute('lang');}
-const unsubscribeLabels=onUiLocaleChange(()=>{ownedLabels.refresh({pruneDetached:true});});cleanup.push(()=>{unsubscribeLabels();ownedLabels.clear();});
+const unsubscribeLabels=onUiLocaleChange(()=>{ownedLabels.refresh({pruneDetached:true});controls?.refreshTitle();});cleanup.push(()=>{unsubscribeLabels();ownedLabels.clear();});
 let metadataError=false,capabilities=null,prefs={narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true},sourceVoice=null,active=null,index=0,blobUrl=null,epoch=0,pollTimer=null,panelRevision=0,started=false,lastPosition=0,preparedInput=null,currentDialogue=null,currentGuideCandidate=null,busy=false,autoScrollUntil=0,waitingPlay=null;
 const sourceVoiceKey=sourceNarrationPreferenceKey(readerSession?.user?.id);
 const voiceUi=(voice,field='label')=>sourceNarrationVoiceName(voice?.id)?field==='label'?sourceNarrationVoiceName(voice.id):M('narrateHint'):audioVoiceUi(voice,field);
@@ -402,7 +402,7 @@ async function reconcileUncertain(){
 listen(media,'playing',()=>{retainedVoice=null;if(controls)syncView();});
 function syncView(){
  const clip=active?.clips[index],book=reader()?.getBook(),voice=retainedVoice||(active?.mode==='book-edition'?M('narration'):voiceUi(capabilities?.voices?.find(v=>v.id===clip?.voice))||M('listening')),layer=M(active?.mode==='book-edition'?(active.variant==='original'?'original':active.variant==='literal'?'literalName':'interpretiveName'):active?.language==='en'?'original':active?.variant==='literal'?'literalName':'interpretiveName');
- controls.update({active,flow:narration,loading:loadingClip||waitingPlay,index,busy,book,chapterId:clip?.chapterId||active?.chapterId||narration?.input?.chapterId||reader()?.getChapterId(),voice,layer,error:presentationError,uncertain:unknownBlocked(),blocked:unknownBlocked()||!!narration?.failed||!!narration?.retrying||!media.getAttribute('src')&&['queued','generating'].includes(active?.status)});
+ controls.update({active,formatChapterTitle:reader()?.formatChapterTitle,flow:narration,loading:loadingClip||waitingPlay,index,busy,book,chapterId:clip?.chapterId||active?.chapterId||narration?.input?.chapterId||reader()?.getChapterId(),voice,layer,error:presentationError,uncertain:unknownBlocked(),blocked:unknownBlocked()||!!narration?.failed||!!narration?.retrying||!media.getAttribute('src')&&['queued','generating'].includes(active?.status)});
 }
 async function returnToAudio(){
  if(active?.mode==='dialogue')return showAudioSources();
@@ -411,7 +411,7 @@ async function returnToAudio(){
  try{await reader()?.ensurePassages?.([id]);if(!valid())return;autoScrollUntil=Date.now()+700;audioNavigation++;try{await reader()?.goToPassage(id,{validate:valid});}finally{audioNavigation--;}if(valid()){controls.expand(false);document.getElementById(id)?.focus?.({preventScroll:true});}}
  catch{if(valid())playerStatus(M('failure'));}
 }
-controls=mountAudioControls({document,player,media,put,M,toggle:()=>$('audio-toggle').click(),source:returnToAudio,updateClock});cleanup.push(()=>controls.dispose());
+controls=mountAudioControls({document,player,media,put,M,toggle:()=>$('audio-toggle').click(),source:returnToAudio,updateClock,getLocale:getUiLocale});cleanup.push(()=>controls.dispose());
 syncView();
 async function dispatch(action,intent={}){
  assertScope();if(intent.valid&&!intent.valid())return;const prior=entryIntent;entryIntent=intent.valid?intent:null;try{
