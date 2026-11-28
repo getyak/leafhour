@@ -3,6 +3,10 @@ import {normalizeResolvedChatReactions} from './chat-reactions.mjs';
 import {normalizeReadingChatQuote} from './reading-chat-quote.mjs';
 import {normalizeChatReplyReference} from './portable-chat.mjs';
 export function encodeReadingChatInput(job,{inputLabel='读者这次说：',bounded=false}={}){
+ if(job.selectionOnly===true){
+  const selectedQuote=normalizeReadingChatQuote(job.quote);
+  return JSON.stringify({scope:'selected-excerpt',selectedQuote})+'\n\n'+inputLabel+'\n'+job.text;
+ }
  const payload={...(job.guideContext?{readingGuideContext:normalizeChatGuideContext(job.guideContext)}:{}),...(job.reactions?.length?{readerReactions:normalizeResolvedChatReactions(job.reactions)}:{}),location:job.book===null?{scope:'library',currentBook:null}:{bookId:job.book.bookId,contentVersion:job.book.contentVersion,title:job.book.title,passageId:job.passageId,...(job.chapterId?{chapterId:job.chapterId}:{}),...(job.chapterTitle?{chapterTitle:job.chapterTitle}:{})},history:[],...(job.quote!==undefined?{selectedQuote:normalizeReadingChatQuote(job.quote,{bounded})}:{}),...(job.replyTo!==undefined?{replyTo:normalizeChatReplyReference(job.replyTo)}:{})};
  const encode=()=>JSON.stringify(payload)+'\n\n'+inputLabel+'\n'+job.text;
  const groups=[];

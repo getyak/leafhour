@@ -78,3 +78,13 @@ test('statistics-only AI still rejects an unauthenticated caller before dispatch
  await assert.rejects(gate.run({user:null,action:'translation',bookId:'public',input:{passageId:'p'},execute:async()=>{executed=true;}}),error=>error.status===401);
  assert.equal(executed,false);
 });
+
+test('a paid-mode cached conversation cannot change its selected-excerpt scope',async()=>{
+ const user={id:'owner'},quote={kind:'leafhour-reading-quote',schemaVersion:1,bookId:'private',contentVersion:'v',chapterId:'c',parts:[{passageId:'p',layer:'original',start:7,end:15,text:'SELECTED'}]};
+ const input={id:'request',passageId:'p',contentVersion:'v',text:'question',quote};
+ const cached={...input,selectionOnly:true,status:'completed'};
+ const gate=createCreditGate({billing:{enabled:true,operation:async()=>null},chat:{findTurn:async()=>cached}});
+ const run=value=>gate.run({user,action:'conversation',bookId:'private',input:value,execute:async()=>assert.fail('must not generate a duplicate')});
+ await assert.rejects(run(input),error=>error.status===409);
+ assert.equal(await run({...input,selectionOnly:true}),cached);
+});

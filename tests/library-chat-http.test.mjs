@@ -40,6 +40,11 @@ test('the reading window uses authenticated chat routes, real source references 
   const quote={kind:'leafhour-reading-quote',schemaVersion:1,bookId:'gutenberg-alice',contentVersion:view.contentVersion,chapterId:view.context.chapterId,parts:[{passageId:view.context.passageId,layer:'original',start:0,end:5,text:view.context.original.slice(0,5)}]};
   const quoted=await fetch(url,{method:'POST',headers,body:JSON.stringify({...input,id:'window-quoted-2',quote})});assert.equal(quoted.status,200);assert.deepEqual((await quoted.json()).quote,quote);assert.equal(calls,2);
 
+  const scopedInput={...input,id:'window-excerpt-3',quote,selectionOnly:true};
+  const scoped=await fetch(url,{method:'POST',headers,body:JSON.stringify(scopedInput)});assert.equal(scoped.status,200);
+  const receipt=await scoped.json();assert.equal(receipt.selectionOnly,true);assert.equal(receipt.answer.sourceRefs[0].quote,quote.parts[0].text);assert.equal(calls,3);
+  const retry=await fetch(url,{method:'POST',headers,body:JSON.stringify({...scopedInput,selectionOnly:undefined})});assert.equal(retry.status,409);assert.equal(calls,3);
+
   const assets=await fetch(base+'/library-shell.mjs');assert.equal(assets.status,200);assert.match(assets.headers.get('content-type'),/javascript/);
 });
 

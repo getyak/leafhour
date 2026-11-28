@@ -176,7 +176,7 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
    const factory=createHarness||((options)=>new thisSDK.DeepSeekHarness(options));
    const thisSDK=createHarness?null:await import(runtimeRoot?pathToFileURL(path.join(runtimeRoot,'node_modules/@deepseek-ai/dsh-sdk-client/lib/index.js')).href:'@deepseek-ai/dsh-sdk-client');
    if(controller.signal.aborted)throw Error('Run cancelled');
-   const prompt=job.book===null?systemPrompt+'\n\n当前请求来自书房的随手提问，book 和阅读位置为空是内部状态。不要将此状态写成“没有绑定书”或其他系统独白。直接回应用户，不要求先选书，不猜测或默认选择书房第一本书。仅在回答确实需要资料时，按需查阅当前账号可读的书房、公版书目或网络。阅读工具只读，不读取私人笔记，不写阅读进度、偏好候选或人物资料。用户明确要求生成场景插画时，可用生图工具整合本次要求与对话中已知场景，生成一张图片；不得仅因阅读材料提及绘画就生成。':systemPrompt;
+   const prompt=job.selectionOnly===true?systemPrompt+'\n\n本轮请只依据用户选中的文字。需要引用时，用阅读工具取回精确选文再核对。选文没有给出答案时，明确说明这一点，不补充书中别处情节或通篇结论。':job.book===null?systemPrompt+'\n\n当前请求来自书房的随手提问，book 和阅读位置为空是内部状态。不要将此状态写成“没有绑定书”或其他系统独白。直接回应用户，不要求先选书，不猜测或默认选择书房第一本书。仅在回答确实需要资料时，按需查阅当前账号可读的书房、公版书目或网络。阅读工具只读，不读取私人笔记，不写阅读进度、偏好候选或人物资料。用户明确要求生成场景插画时，可用生图工具整合本次要求与对话中已知场景，生成一张图片；不得仅因阅读材料提及绘画就生成。':systemPrompt;
    let requestJob=job,effectiveMaxTokens=maxTokens;
    if(conversational){
     const overheadTokens=estimateChatTokens(prompt)+estimateChatTokens(JSON.stringify(job.tools.definitions));

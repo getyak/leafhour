@@ -96,3 +96,23 @@ test('an unaffordable legacy standalone tool fee rejects before any auxiliary HT
   assert.equal(calls,0);assert.equal(budget.snapshot().requests,0);assert.equal(budget.snapshot().reservedCostCny,0);
  }finally{globalThis.fetch=previous;}
 });
+
+test('excerpt-only tools register the exact delivered Unicode range and reject other evidence',async()=>{
+ const original='旁白 🌱选句。接下来会发生的事。';
+ const s=setup([book('one',original),book('two','Other book.')]);
+ const selected='🌱选句。',start=original.indexOf(selected);
+ const excerpt={kind:'leafhour-reading-quote',schemaVersion:1,bookId:'one',contentVersion:'v1',chapterId:'c1',parts:[{passageId:'p1',layer:'original',start,end:start+selected.length,text:selected}]};
+ const scoped=createReadingAgentTools({...s,scope:'book',bookId:'one',passageId:'p1',excerpt});
+ assert.deepEqual(scoped.definitions.map(definition=>definition.name),['reader_get_context','reader_cite']);
+ const delivered=await scoped.execute('reader_get_context');
+ assert.equal(delivered.passages[0].original,selected);
+ assert.equal(delivered.passages[0].visibleRanges.original.charEnd,Array.from('旁白 '+selected).length);
+ assert.doesNotMatch(JSON.stringify(delivered),/旁白|接下来|直译匹配|Second passage/);
+ for(const [name,params] of [['reader_read_chapter',{bookId:'one',chapterId:'c1'}],['reader_search',{query:'接下来'}],['reader_get_outline',{bookId:'one'}],['reader_list_books',{}],['get_preferences',{}]])assert.ok((await scoped.execute(name,params)).error,name);
+ const citation=await scoped.execute('reader_cite',{bookId:'one',passageId:'p1',layer:'original',quote:selected});
+ assert.equal(citation.quote,selected);assert.equal(citation.chapterTitle,undefined);
+ assert.equal(scoped.sources()[0].chapterTitle,'Chapter');
+ assert.ok((await scoped.execute('reader_cite',{bookId:'one',passageId:'p1',layer:'original',quote:'接下来'})).error);
+ assert.ok((await scoped.execute('reader_cite',{bookId:'one',passageId:'p1',layer:'literal',quote:'直译匹配'})).error);
+ await scoped.verify();
+});

@@ -519,3 +519,30 @@ test('book-chat questions retain explicit client provenance in the notebook mirr
  assert.equal(records.questions.find(row=>row.id==='chat-platform-web').clientPlatform,'web');
  assert.equal(records.questions.find(row=>row.id==='chat-platform-ios').clientPlatform,'ios');
 });
+
+test('an excerpt-only question has no previous turns or additional book tools in the model job',async t=>{
+ let boundedJob;
+ const quote={kind:'leafhour-reading-quote',schemaVersion:1,bookId:'chat-book',contentVersion:'edition-1',chapterId:'ch1',parts:[{passageId:'p1',layer:'original',start:0,end:5,text:'First'}]};
+ const {service,book}=await fixture(t,{generator:async job=>{
+  if(job.requestId==='bounded-question'){
+   boundedJob={selectionOnly:job.selectionOnly,history:job.history,bookTitle:job.book.title,chapterTitle:job.chapterTitle,quote:job.quote,definitions:job.tools.definitions.map(d=>d.name),context:await job.tools.execute('reader_get_context'),wholePage:await job.tools.execute('reader_read_chapter',{bookId:'chat-book',chapterId:'ch1'})};
+   await job.tools.execute('reader_cite',{bookId:'chat-book',passageId:'p1',quote:'First'});
+  }
+  return validAnswer();
+ }});
+ await service.send(alice,'chat-book',input({id:'earlier-question',text:'EARLIER CONVERSATION'}));
+ const question=input({id:'bounded-question',selectionOnly:true,quote});
+ const turn=await service.send(alice,'chat-book',question);
+ assert.equal(turn.status,'completed');assert.equal(turn.selectionOnly,true);assert.deepEqual(boundedJob.history,[]);
+ assert.deepEqual(boundedJob.definitions,['reader_get_context','reader_cite']);
+ assert.equal(boundedJob.context.passages[0].original,'First');assert.ok(boundedJob.wholePage.error);
+ assert.equal(turn.answer.sourceRefs[0].quote,'First');
+ assert.equal(boundedJob.bookTitle,undefined);assert.equal(boundedJob.chapterTitle,undefined);
+ const backup=await service.exportHistory(alice,'chat-book'),saved=backup.turns.find(row=>row.id===turn.id);
+ assert.equal(saved.selectionOnly,true);assert.deepEqual(saved.quote,quote);
+ const checked=await service.validateHistory(alice,book,backup,[book]);assert.equal(checked.find(row=>row.id===turn.id).selectionOnly,true);
+ delete saved.selectionOnly;
+ await assert.rejects(service.validateHistory(alice,book,backup,[book]),status(409));
+ await assert.rejects(service.send(alice,'chat-book',input({id:'new-bad-question',selectionOnly:true})),status(400));
+ await assert.rejects(service.send(alice,'chat-book',input({id:'bounded-question',quote})),status(409));
+});
