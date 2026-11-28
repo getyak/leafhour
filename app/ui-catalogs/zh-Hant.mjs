@@ -2617,4 +2617,11 @@ export default Object.freeze({
   "translation.run.login": "登入後翻譯",
   "translation.run.showingOriginal": "這段還沒有譯文，目前顯示原文。",
   "translation.run.awaitingTranslation": "翻譯正在進行，譯文準備好前繼續顯示原文。",
+  "reader.closeReading.label": "旁註",
+  "reader.closeReading.locate": "在正文定位原句",
+  "reader.closeReading.passage": "回到對應段落",
+  "reader.closeReading.back": "返回旁註",
+  "reader.closeReading.compare": "對照中文譯文",
+  "reader.closeReading.unavailable": "這版譯文尚未準備好。",
+  "reader.closeReading.ask": "帶本段問 AI",
 });

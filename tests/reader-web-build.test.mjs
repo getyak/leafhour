@@ -58,6 +58,9 @@ test('the bookplate enhancement and gift composer remain allowed public modules 
   for(const file of ['command-palette.mjs','palette-library.mjs'])assert.ok(!result.inputs.includes('app/'+file),file+' must wait for the palette trigger');
   assert.match(js,/import\(["']\/share\.js["']\)/,'share implementation waits for its bootstrap');
   assert.match(js,/import\(["']\/reader-settings-choices\.mjs["']\)/);
+  assert.match(js,/import\(["']\/reader-close-reading\.mjs["']\)/,'the optional editorial note loads on open');
+  assert.match(js,/import\(["']\/reader-close-reading\.mjs\?retry=1["']\)/,'the optional note can recover from a failed module request');
+  for(const file of ['reader-close-reading.mjs','reader-close-reading.css'])assert.ok(!result.inputs.includes('app/'+file),file+' stays outside the initial reader bundle');
   for(const file of ['reader-book-actions.mjs','book-introduction-controller.mjs','gift-compose.mjs','gift-compose-state.mjs','gift-preview.mjs','book-cover-ui.mjs','book-binding.mjs','book-cover-labels.mjs','book-cover-artwork.mjs'])assert.ok(!result.inputs.includes('app/'+file),file+' must wait for the explicit user gesture');
   assert.match(await readFile(path.join(root,'app/share.js'),'utf8'),/import\(["']\.\/share-fonts\.mjs["']\)/);assert.ok(!js.includes('normal 48px'),'on-demand font loader bodies must be tree-shaken from initial JS, even though the compatibility re-export is parsed');
   assert.match(await readFile(path.join(root,'app/share.js'),'utf8'),/import\(["']\.\/share-model\.mjs["']\)/,'pure canvas layout waits for the actual Share gesture');
