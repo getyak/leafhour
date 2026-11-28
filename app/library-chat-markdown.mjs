@@ -109,7 +109,30 @@ function addAnswerFold({answer,heading,copy,summary,ui,live,t,marginal=false}){
           const content=[...answer.children].filter(n=>n!==heading&&n!==copy&&!n.classList.contains('library-chat-evidence')),fold=ui('button','library-chat-text-button library-chat-answer-toggle','chat.answer.collapse');fold.type='button';fold.setAttribute('aria-expanded','true');
           live(fold,'click',()=>{const collapsed=fold.getAttribute('aria-expanded')==='true';for(const n of content)n.hidden=collapsed;fold.setAttribute('aria-expanded',String(!collapsed));const id=collapsed?'chat.answer.expand':'chat.answer.collapse';fold.setAttribute('data-ui',id);fold.textContent=t(id);});answer.append(fold);
         }
-renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,activityLabel:(tool,t)=>t('chat.activity.'+activityKey(tool)),renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
+function pendingText(turn,view,t){
+    if(turn.status==='failed'){const kind=({not_submitted:'notSubmitted',request_rejected:'rejected',generation_failed:'generation',pricing_unavailable:'pricing',save_failed:'save',result_invalid:'validation',context_changed:'context'})[turn.failureCode];return t(kind?'chat.failure.'+kind:turn.failureCode==='interrupted'?'cs.noAnswerContinue':'cs.noAnswer');}
+    if(turn.status==='cancelled')return t('chat.stopped');
+    if(view.pending?.status==='stopping')return t('stopping');
+    if(view.retry?.uncertain&&view.retry.payload.id===turn.id)return view.retry.checked?t('n.cont'):t('n.cf');
+    if(turn.partial?.text)return t('chat.streaming');
+    const activity=Array.isArray(turn.activity)?turn.activity:[];
+    const active=activity.findLast(item=>item.status==='running');return active?t('chat.activity.'+activityKey(active.tool))+' · '+t('chat.activity.running'):t('th');
+  }
+
+function renderGeneratedImage(row,turn,node){
+  for(const image of (turn.images||turn.answer?.images||[]).slice(0,1)){
+    if(typeof image.id!=='string'||!/^[-a-f0-9]{36}$/.test(image.id)||image.url!=='/api/library/chat-images/'+image.id)continue;
+    const figure=node('figure','library-chat-generated-image'),picture=node('img');picture.src=image.url;picture.alt=String(image.title||'AI');picture.loading='lazy';picture.referrerPolicy='no-referrer';figure.append(picture,node('figcaption','','AI · '+String(image.title||'')));row.append(figure);
+  }
+}
+
+function updatePrefix(row,turn,node,marginal){
+    let answer=[...row.children].find(child=>child.className.split(' ').includes('library-chat-stream'));
+    if(!answer&&turn.partial?.text){answer=node('div','library-chat-answer library-chat-stream');const heading=node('div','library-chat-answer-heading'+(marginal?' sr-only':''));heading.append(node('p','library-chat-attribution','AI'));answer.append(heading,node('div','library-chat-stream-text'));row.insertBefore(answer,[...row.children].find(child=>child.className.includes('library-chat-turn-status'))||null);}
+    if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy','true');answer.setAttribute('aria-live','off');}
+  }
+
+renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
 
 // This module is loaded with answer Markdown, outside reader startup.
 const activityKey=tool=>({reader_get_context:'context',reader_read_chapter:'chapter',reader_list_books:'library',reader_get_outline:'outline',reader_search:'search',reader_recommend_books:'books',reader_search_web:'web',reader_cite:'cite',get_preferences:'preferences',update_preference:'preferences',delete_preference:'preferences'})[tool]||'other';

@@ -64,3 +64,117 @@ test('definite quote rejection marks only the rejected revision stale and never 
 test('reload can detect a changed first quoted slice or translation status from actual GET context',()=>{
  const f=fixture(),s=f.create();s.setDraft('Question');s.setQuote(quote());const next=f.create();next.resolveLoad(next.beginLoad(),{...content,context:{passageId:'p1',original:'Changed source'}});assert.equal(next.view().quoteStale,true);assert.equal(next.beginSend(),null);assert.equal(next.view().canChangeQuote,true);
 });
+
+test('selected-excerpt scope follows the quote revision through reload, pending recovery and acknowledgement',()=>{
+ const f=fixture(),state=f.create();state.setDraft('What does this mean?');
+ assert.equal(state.setQuote(quote(),{selectionOnly:true}),true);
+ const reloaded=f.create();assert.equal(reloaded.view().selectionOnly,true);assert.equal(reloaded.view().pending,null);
+ const sent=reloaded.beginSend({peopleWrites:true,preferenceWrites:true});
+ assert.equal(sent.payload.selectionOnly,true);assert.equal(sent.payload.peopleWrites,undefined);assert.equal(sent.payload.preferenceWrites,undefined);
+ assert.equal(reloaded.resolveSend(sent.ticket,receipt({...sent.payload,selectionOnly:undefined})),false);
+ reloaded.rejectSend(sent.ticket,Error('offline'),{uncertain:true});
+ const recovered=f.create(),retry=recovered.beginSend();assert.deepEqual(retry.payload,sent.payload);
+ assert.equal(recovered.resolveSend(retry.ticket,receipt(retry.payload)),true);
+ assert.equal(recovered.view().quote,null);assert.equal(recovered.view().selectionOnly,false);
+});
+
+test('a newer explicit quote revision owns its own scope after an older reply',()=>{
+ const f=fixture(),state=f.create();state.setDraft('Question');state.setQuote(quote(),{selectionOnly:true});
+ const other=f.create(),sent=state.beginSend();assert.equal(other.setQuote(quote('Other')),true);
+ assert.equal(state.resolveSend(sent.ticket,receipt(sent.payload)),true);
+ assert.equal(state.view().selectionOnly,true);assert.deepEqual(state.view().quote,quote('Other'));
+});
+
+
+test('ordinary quote actions keep a restricted draft bounded and block sending after quote removal',()=>{
+ const f=fixture(),s=f.create();
+ assert.equal(s.setQuote(quote(),{selectionOnly:true}),true);s.setDraft('A restricted question');
+ assert.equal(s.setQuote(quote('Other')),true);assert.equal(s.view().selectionOnly,true);
+ assert.equal(s.setQuote(null),true);
+ const reloaded=f.create();
+ assert.equal(reloaded.view().draft,'A restricted question');assert.equal(reloaded.view().selectionOnly,true);
+ assert.equal(reloaded.beginSend(),null);
+ reloaded.setDraft('');
+ assert.equal(f.create().view().selectionOnly,false);
+});
+
+test('storage failure rejects a restricted quote before its question can be saved with ordinary scope',()=>{
+ const f=fixture(),s=f.create();f.denyWrites();
+ assert.equal(s.setQuote(quote(),{selectionOnly:true}),false);
+ assert.equal(s.view().selectionOnly,false);assert.equal(f.create().view().draft,'');
+});
+
+
+test('editing an accepted excerpt in a second tab renews the restricted draft before reload',()=>{
+ const f=fixture(),first=f.create();
+ first.setQuote(quote(),{selectionOnly:true});first.setDraft('The first question');
+ const second=f.create(),sending=first.beginSend();first.resolveSend(sending.ticket,receipt(sending.payload));
+ second.setDraft('A second question about the same excerpt');
+ const reloaded=f.create(),request=reloaded.beginSend();
+ assert.equal(request.payload.selectionOnly,true);assert.deepEqual(request.payload.quote,quote());
+});
+
+test('a reply for a restricted excerpt keeps the scope of a newer draft in another tab',()=>{
+ const f=fixture(),first=f.create();
+ first.setQuote(quote(),{selectionOnly:true});first.setDraft('The first question');
+ const second=f.create(),sending=first.beginSend();second.setDraft('A newer draft');
+ first.resolveSend(sending.ticket,receipt(sending.payload));
+ const reloaded=f.create();
+ assert.equal(reloaded.view().draft,'A newer draft');assert.equal(reloaded.beginSend().payload.selectionOnly,true);
+});
+
+
+test('a saved restricted draft cannot fall back to the ordinary scope without its quote head',()=>{
+ const f=fixture(),s=f.create();
+ s.setQuote(quote(),{selectionOnly:true});s.setDraft('Do not send beyond this excerpt');
+ f.heads.delete('alice/one');
+ const reloaded=f.create();
+ assert.equal(reloaded.view().selectionOnly,true);
+ assert.equal(reloaded.view().draft,'Do not send beyond this excerpt');
+ assert.equal(reloaded.beginSend(),null);
+});
+
+
+test('an existing ordinary draft becomes restricted when explicitly attached to the selected text',()=>{
+ const f=fixture(),s=f.create();s.setDraft('An earlier question left in the composer');
+ assert.equal(s.setQuote(quote(),{selectionOnly:true}),true);
+ f.heads.delete('alice/one');
+ const reloaded=f.create();
+ assert.equal(reloaded.view().draft,'An earlier question left in the composer');
+ assert.equal(reloaded.view().selectionOnly,true);
+ assert.equal(reloaded.beginSend(),null);
+});
+
+test('a restricted draft does not pick up a different revision written without its question',()=>{
+ const f=fixture(),s=f.create();s.setQuote(quote(),{selectionOnly:true});s.setDraft('A question about Source');
+ const other=f.create(),key='alice/one',draft=f.drafts.get(key);other.setQuote(quote('Other'));
+ f.drafts.set(key,draft); // The previous draft survived a concurrent head change.
+ const reloaded=f.create();
+ assert.equal(reloaded.view().draft,'A question about Source');
+ assert.equal(reloaded.view().selectionOnly,true);
+ assert.equal(reloaded.beginSend(),null);
+});
+
+
+test('an earlier answer cannot clear the same question saved for a new quote revision',()=>{
+ const f=fixture(),first=f.create();
+ first.setQuote(quote(),{selectionOnly:true});first.setDraft('What does this mean?');
+ const other=f.create(),sent=first.beginSend();other.setQuote(quote('Other'));other.setDraft('What does this mean?');
+ first.resolveSend(sent.ticket,receipt(sent.payload));
+ const reloaded=f.create();
+ assert.equal(reloaded.view().draft,'What does this mean?');assert.deepEqual(reloaded.view().quote,quote('Other'));
+});
+
+
+test('an ordinary receipt cannot release another tab’s restricted draft after a failed head write',()=>{
+ const f=fixture(),first=f.create();
+ first.setDraft('Earlier question');first.setQuote(quote());
+ const other=f.create(),sent=first.beginSend();
+ other.setDraft('Only send this with the excerpt');
+ f.denyWrites();
+ assert.equal(other.setQuote(quote('Other'),{selectionOnly:true}),false);
+ first.resolveSend(sent.ticket,receipt(sent.payload));
+ assert.equal(first.view().draft,'Only send this with the excerpt');
+ assert.equal(first.view().selectionOnly,true);
+ assert.equal(first.beginSend(),null);
+});

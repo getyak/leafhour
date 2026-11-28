@@ -67,18 +67,20 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
       Promise.resolve(reader.goToPassage(passageId,{validate:navigationCurrent})).then(changed=>{if(changed&&navigationCurrent()&&events.activeElement===focusAtStart)events.getElementById?.(passageId)?.focus({preventScroll:true});}).catch(()=>{if(navigationCurrent())announce(t('reader.b1.chapterFailed'));});return true;
     }
   });
-  chat.quoteSelection=({draft}={})=>{
-    if(disposed)return false;if(!session?.user){openAuth();return false;}
+  function openQuote(readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce}={}){
+    if(disposed)return false;
+    if(!session?.user){if(selectionOnly)report(t('reader.selection.signInFirst'));else openAuth();return false;}
     const reader=getReader(),book=reader?.getBook?.();let snapshot;
     try{
-      if(!reader?.isSelectionActive?.())throw Error('missing');
-      snapshot=reader.getExcerpt?.()||reader.getAudioSelection?.();
-      if(!snapshot||reader.isQuoteVisible&&!reader.isQuoteVisible(snapshot)||snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
+      snapshot=readExcerpt(reader);
+      if(!snapshot||reader.isQuoteVisible&&!reader.isQuoteVisible(snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
       const quote=readingChatQuoteFromExcerpt(snapshot,book);
-      if(!chat.quote?.(quote,{draft})){announce(t('chat.quote.busy'));return false;}
+      if(!chat.quote?.(quote,selectionOnly?{draft,selectionOnly,beforeOpen}:{draft})){report(t('chat.quote.busy'));return false;}
       reader.dismissTools?.();return true;
-    }catch{announce(t(snapshot?.parts?.reduce((n,part)=>n+(part.text?.length||0),0)>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));return false;}
-  };
+    }catch{report(t(snapshot?.parts?.reduce((n,part)=>n+(part.text?.length||0),0)>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));return false;}
+  }
+  chat.quoteSelection=options=>openQuote(reader=>reader?.isSelectionActive?.()&&(reader.getExcerpt?.()||reader.getAudioSelection?.()),options);
+  chat.quoteExcerpt=(snapshot,options)=>openQuote(()=>snapshot,{...options,selectionOnly:true});
   // Selection notifications precede the reader's final excerpt assignment.
   // Follow after that synchronous edit, without reopening the workspace,
   // dismissing the passage tools or taking focus away from selected text.

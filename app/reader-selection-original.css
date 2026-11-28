@@ -5,9 +5,29 @@
   max-height: 86dvh;
   margin: 0;
   padding: 18px 22px 24px;
+  overflow: hidden;
+}
+#selection-original[open] {
+  display: flex;
+  flex-direction: column;
+}
+#selection-original-content {
+  min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
+.selection-comparison-actions {
+  flex: none;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-hairline);
+}
+.selection-comparison-actions button { color: var(--accent); }
+#selection-ask-status {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font: 13px/1.45 var(--interface);
+}
+#selection-ask-status:empty { margin: 0; }
 #selection-original::backdrop {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   backdrop-filter: none;

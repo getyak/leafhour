@@ -2629,4 +2629,8 @@ export default Object.freeze({
   "reader.selection.selectedTranslation": "Selected translation",
   "reader.selection.paragraphTranslations": "Saved translations for this paragraph",
   "reader.selection.noTranslation": "This translation hasn’t been saved yet.",
+  "reader.selection.askOnly": "Ask about this selection",
+  "reader.selection.signInFirst": "Sign in from the reading toolbar, then select this text again to ask about it.",
+  "chat.scope.selection": "Only the selected text",
+  "chat.quote.selectionRequired": "Select text again to send this question.",
 });

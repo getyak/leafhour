@@ -2628,4 +2628,8 @@ export default Object.freeze({
   "reader.selection.selectedTranslation": "選択した翻訳",
   "reader.selection.paragraphTranslations": "この段落の保存済みの翻訳",
   "reader.selection.noTranslation": "この翻訳はまだ保存されていません。",
+  "reader.selection.askOnly": "選んだ文章についてだけ質問",
+  "reader.selection.signInFirst": "読書ツールバーからログインし、文章を選び直して質問してください。",
+  "chat.scope.selection": "選んだ文章のみ",
+  "chat.quote.selectionRequired": "この質問を送るには、文章を選び直してください。",
 });

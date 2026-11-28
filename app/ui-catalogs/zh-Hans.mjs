@@ -2628,4 +2628,8 @@ export default Object.freeze({
   "reader.selection.selectedTranslation": "选中的译文",
   "reader.selection.paragraphTranslations": "本段已保存的译文",
   "reader.selection.noTranslation": "这版译文尚未保存。",
+  "reader.selection.askOnly": "只问所选文字",
+  "reader.selection.signInFirst": "请从阅读工具栏登录，再选中这段文字提问。",
+  "chat.scope.selection": "仅使用选文",
+  "chat.quote.selectionRequired": "重新选一段文字，即可发送这个问题。",
 });

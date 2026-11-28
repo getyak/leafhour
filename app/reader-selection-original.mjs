@@ -21,12 +21,15 @@ export function loadSelectionComparisonStyles(document){
  });
 }
 
-export function mountReaderSelectionOriginal({document,dialog,content,listen,write,getBook,getExcerpt,isVisible,onOpen,getTranslationTarget=()=> 'zh',getReturnToReading=()=>null}){
- let returnToReading;
- const close=()=>{returnToReading=null;if(dialog.open)dialog.close();content.replaceChildren();};
+export function mountReaderSelectionOriginal({document,dialog,content,listen,write,getBook,getExcerpt,isVisible,onOpen,askButton,askStatus,onAsk,getTranslationTarget=()=> 'zh',getReturnToReading=()=>null}){
+ let returnToReading,openedExcerpt;
+ const close=()=>{returnToReading=openedExcerpt=null;if(dialog.open)dialog.close();content.replaceChildren();};
  listen(dialog,'close',()=>{
   if(dialog.open)return;
-  const restore=returnToReading;returnToReading=null;content.replaceChildren();restore?.();
+  const restore=returnToReading;returnToReading=openedExcerpt=null;content.replaceChildren();restore?.();
+ });
+ if(askButton&&onAsk)listen(askButton,'click',()=>{
+  if(dialog.open&&openedExcerpt)onAsk(openedExcerpt,close,message=>{if(askStatus)askStatus.textContent=message;});
  });
  for(const event of ['reader:chapter','reader:jump','reader:page','reader:layout','reader:session-changed'])listen(document,event,close);
 
@@ -71,10 +74,10 @@ export function mountReaderSelectionOriginal({document,dialog,content,listen,wri
     group.append(section,renderTranslations(passage,target,passages.length===1));
     return group;
    });
-   returnToReading=getReturnToReading();
+   returnToReading=getReturnToReading();openedExcerpt=snapshot;if(askStatus)askStatus.textContent='';
    content.replaceChildren(...sections);
    if(!dialog.open)dialog.showModal();
-   dialog.scrollTop=0;onOpen();
+   content.scrollTop=0;onOpen();
   },
   dispose:close
  };
