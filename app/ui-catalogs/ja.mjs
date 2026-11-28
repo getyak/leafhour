@@ -2627,4 +2627,11 @@ export default Object.freeze({
   "reader.lookup.label": "引用の確認",
   "reader.lookup.back": "元の読書位置へ",
   "reader.lookup.stay": "ここから読み続ける",
+  "reader.character.rabbit": "白ウサギ",
+  "reader.character.scope": "ここまでの登場人物",
+  "reader.character.firstTitle": "初登場",
+  "reader.character.firstBody": "ピンクの目をした白ウサギがアリスのそばを駆け抜けます。",
+  "reader.character.watchTitle": "懐中時計",
+  "reader.character.watchBody": "ウサギはチョッキのポケットから懐中時計を取り出します。",
+  "reader.character.source": "原文を読む",
 });

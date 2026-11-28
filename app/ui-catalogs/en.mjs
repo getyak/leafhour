@@ -2628,4 +2628,11 @@ export default Object.freeze({
   "reader.lookup.label": "Citation lookup",
   "reader.lookup.back": "Back to where I was",
   "reader.lookup.stay": "Keep reading here",
+  "reader.character.rabbit": "White Rabbit",
+  "reader.character.scope": "As far as you’ve read",
+  "reader.character.firstTitle": "First appearance",
+  "reader.character.firstBody": "A white rabbit with pink eyes runs past Alice.",
+  "reader.character.watchTitle": "The pocket watch",
+  "reader.character.watchBody": "The Rabbit takes a watch out of its waistcoat pocket.",
+  "reader.character.source": "Find in the original:",
 });

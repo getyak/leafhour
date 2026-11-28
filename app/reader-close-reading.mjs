@@ -1,3 +1,4 @@
+import {mountReaderCharacterContext} from './reader-character-context.mjs';
 import {hasCloseReading,uniqueQuoteRange,watchQuote} from './reader-close-reading-source.mjs';
 const watchNote={
   en:{title:'Why is Alice only surprised when she sees the watch?',body:'The Rabbit’s voice seems ordinary to Alice at first. It is the familiar gesture of taking a watch from a pocket that makes her realise she has never seen a rabbit do this. Then she gets up and follows it.'},
@@ -25,9 +26,11 @@ export function loadCloseReadingStyles(document){
   });
 }
 
-export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose}){
+export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce}){
   const view=document.defaultView;
   let activeId,location,dialog,returnButton;
+  const character=mountReaderCharacterContext({document,getReader:()=>view.marginaliaReader,getBook,getPassage,
+    getOrigin:()=>location?.anchor,translate,beforeOpen,onClose,announce});
   const getNote=passage=>closeReadingFor(getBook(),passage,getLocale());
   const make=(tag,className,text)=>{
     const node=document.createElement(tag);
@@ -165,6 +168,7 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   function refresh(){
+    character.refresh();
     if(dialog?.open){
       const passage=getPassage(activeId),note=getNote(passage);
       if(note)render(note,passage);else close();
@@ -173,10 +177,10 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   return {
-    open,refresh,clearLocation,
+    open,openCharacter:character.open,refresh,clearLocation,
     onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)clearLocation();},
     get progressAnchor(){return location?.anchor;},
-    reset(){close({focus:false});clearLocation();},
-    dispose(){this.reset();dialog?.remove();returnButton?.remove();},
+    reset(){character.reset();close({focus:false});clearLocation();},
+    dispose(){this.reset();character.dispose();dialog?.remove();returnButton?.remove();},
   };
 }

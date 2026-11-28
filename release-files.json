@@ -460,6 +460,8 @@
   "app/reader-book-actions.mjs",
   "app/reader-chat-workspace.css",
   "app/reader-chat-workspace.mjs",
+  "app/reader-character-context.mjs",
+  "app/reader-citation-navigation.mjs",
   "app/reader-companion-loader.mjs",
   "app/reader-companion-state.mjs",
   "app/reader-close-reading-source.mjs",

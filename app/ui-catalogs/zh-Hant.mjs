@@ -2627,4 +2627,11 @@ export default Object.freeze({
   "reader.lookup.label": "引文檢視",
   "reader.lookup.back": "回到原位",
   "reader.lookup.stay": "在這裡繼續讀",
+  "reader.character.rabbit": "白兔",
+  "reader.character.scope": "讀到這裡",
+  "reader.character.firstTitle": "第一次出現",
+  "reader.character.firstBody": "一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。",
+  "reader.character.watchTitle": "掏出懷錶",
+  "reader.character.watchBody": "白兔從背心口袋裡掏出一隻懷錶。",
+  "reader.character.source": "查看原文",
 });

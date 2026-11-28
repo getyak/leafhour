@@ -99,3 +99,59 @@ dialog.reader-close-reading {
     padding: 10px 22px max(16px, env(safe-area-inset-bottom));
   }
 }
+
+.reader-character-facts {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.reader-character-fact {
+  border-block-start: 1px solid var(--line-hairline);
+  padding: 14px 0 10px;
+}
+
+.reader-character-fact h3 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font: 570 13px/1.5 var(--interface);
+}
+
+.reader-character-fact p {
+  margin: 0;
+  color: var(--ink);
+  font: 400 15px/1.65 var(--interface);
+}
+
+.reader-character-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-block-start: 5px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: start;
+  font: italic 400 17px/1.45 var(--font-latin);
+}
+
+.reader-character-source::before {
+  content: '↗';
+  font: 500 12px/1 var(--interface);
+}
+
+.reader-character-source:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader-character-source .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

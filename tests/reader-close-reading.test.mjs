@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
 import {closeReadingFor} from '../app/reader-close-reading.mjs';
-import {uniqueQuoteRange} from '../app/reader-close-reading-source.mjs';
+import {passageReadingCues,rabbitReadingContext,uniqueQuoteRange,watchQuote} from '../app/reader-close-reading-source.mjs';
 
 test('the editorial note resolves to one exact passage in the public Alice edition',async t=>{
   const dataDir=await mkdtemp(path.join(tmpdir(),'leafhour-close-reading-'));
@@ -27,4 +27,34 @@ test('the editorial note resolves to one exact passage in the public Alice editi
   assert.equal(closeReadingFor(book,{...passage,chapterId:'ch02'},'en'),null);
   assert.equal(closeReadingFor(book,{...passage,original:note.quote+' '+passage.original},'en'),null);
   assert.equal(closeReadingFor(book,{...passage,original:'Revised paragraph'},'en'),null);
+});
+
+test('the White Rabbit facts stop at the exact original character boundary',async t=>{
+  const dataDir=await mkdtemp(path.join(tmpdir(),'leafhour-character-context-'));
+  t.after(()=>rm(dataDir,{recursive:true,force:true}));
+  const library=await createLibraryService({dataDir});
+  const book=await library.getBook(null,'gutenberg-alice');
+  const chapter=book.sections.find(section=>section.chapterId==='ch01');
+  const lookup=id=>chapter.paragraphs.find(passage=>passage.id.endsWith(id));
+  const first=lookup('p00009'),watch=lookup('p00010');
+  const firstRange=uniqueQuoteRange(first.original,'a White Rabbit with pink eyes ran close by her.');
+  const watchRange=uniqueQuoteRange(watch.original,watchQuote);
+  const facts=(passage,end)=>rabbitReadingContext(book,{passageId:passage.id,end});
+  assert.deepEqual(facts(first,firstRange.end-1),[]);
+  assert.deepEqual(facts(first,firstRange.end).map(fact=>fact.key),['first']);
+  assert.deepEqual(facts(watch,watchRange.end-1).map(fact=>fact.key),['first']);
+  assert.deepEqual(facts(watch,watchRange.end).map(fact=>fact.key),['first','watch']);
+  assert.deepEqual(facts(watch,watch.original.length+1),[]);
+  assert.deepEqual(facts({id:'no-such-passage'},3),[]);
+  for(const fact of facts(watch,watchRange.end)){
+    const source=chapter.paragraphs.find(passage=>passage.id===fact.passageId);
+    assert.equal(source.original.slice(fact.start,fact.end),fact.quote);
+  }
+  const later=book.sections.find(section=>section.chapterId==='ch02').paragraphs[2];
+  assert.deepEqual(facts(later,later.original.length),[]);
+  assert.deepEqual(rabbitReadingContext({...book,contentVersion:'another-edition'},{passageId:watch.id,end:watchRange.end}),[]);
+  assert.deepEqual(rabbitReadingContext({...book,visibility:'private'},{passageId:watch.id,end:watchRange.end}),[]);
+  assert.deepEqual(passageReadingCues(book,{...first,chapterId:'ch01'}).map(cue=>cue[2]),['openCharacter']);
+  assert.deepEqual(passageReadingCues(book,{...watch,chapterId:'ch01'}).map(cue=>cue[2]),['open','openCharacter']);
+  assert.equal(passageReadingCues(book,{...watch,chapterId:'ch01',original:'No source here'}),null);
 });

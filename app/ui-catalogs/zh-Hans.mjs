@@ -2627,4 +2627,11 @@ export default Object.freeze({
   "reader.lookup.label": "引用查看",
   "reader.lookup.back": "回到原位",
   "reader.lookup.stay": "在这里继续读",
+  "reader.character.rabbit": "白兔",
+  "reader.character.scope": "读到这里",
+  "reader.character.firstTitle": "第一次出现",
+  "reader.character.firstBody": "一只长着粉红眼睛的白兔从爱丽丝身边跑过。",
+  "reader.character.watchTitle": "掏出怀表",
+  "reader.character.watchBody": "白兔从背心口袋里掏出一只怀表。",
+  "reader.character.source": "查看原文",
 });
