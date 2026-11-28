@@ -2,26 +2,41 @@ import {captureParagraphAnchor,paragraphScrollDelta} from './paragraph-anchor.mj
 export {captureParagraphAnchor,paragraphScrollDelta};
 
 const scrollPassage=(text,anchor)=>text.querySelector('[data-id="'+anchor.passageId+'"]');
-const readingLayers=passage=>[...(passage?.querySelectorAll('p[data-reading-layer]')||[])];
+const readingLayers=passage=>[...(passage?.querySelectorAll('p[data-reading-layer]')||[])].filter(node=>!node.closest('[hidden]'));
+const requestedLayers=(passage,mode)=>{
+  const required=mode==='en'?'original':mode==='zh'?'translation':null;
+  return readingLayers(passage).filter(node=>!required||node.dataset.readingLayer===required);
+};
+const withReadingLayer=(anchor,node,position)=>({...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,position}});
+const matchingLayer=(passage,layer)=>layer&&readingLayers(passage).find(node=>node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
+  (layer.kind==='original'||node.dataset.variant===layer.variant)&&node.getBoundingClientRect().height>0);
 
 export function captureReadingLayerAnchor(text,anchor,threshold,mode){
   if(!anchor)return anchor;
-  const required=mode==='en'?'original':mode==='zh'?'translation':null;
-  for(const node of readingLayers(scrollPassage(text,anchor))){
-    const kind=node.dataset.readingLayer;
-    if(required&&kind!==required||node.closest('[hidden]'))continue;
+  for(const node of requestedLayers(scrollPassage(text,anchor),mode)){
     const bounds=node.getBoundingClientRect();
-    if(bounds.height>0&&bounds.top<=threshold&&bounds.bottom>threshold){
-      return {...anchor,readingLayer:{kind,lang:node.lang,variant:node.dataset.variant,position:captureParagraphAnchor(bounds,threshold)}};
-    }
+    if(bounds.height>0&&bounds.top<=threshold&&bounds.bottom>threshold)return withReadingLayer(anchor,node,captureParagraphAnchor(bounds,threshold));
+  }
+  return anchor;
+}
+
+export function capturePagedReadingLayerAnchor(text,viewport,anchor,mode){
+  if(!anchor)return anchor;
+  const bounds=viewport.getBoundingClientRect(),passage=scrollPassage(text,anchor);
+  const fragments=[...(passage?.getClientRects()||[])],preferred=fragments[fragmentIndex(fragments,anchor.withinParagraph)];
+  const visible=rect=>overlapsPage(rect,bounds)&&rect.bottom>bounds.top&&rect.top<bounds.bottom;
+  for(const node of requestedLayers(passage,mode)){
+    const rects=[...node.getClientRects()];
+    let index=preferred?rects.findIndex(rect=>visible(rect)&&overlapsPage(rect,preferred)):-1;
+    if(index<0)index=rects.findIndex(visible);
+    if(index>=0)return withReadingLayer(anchor,node,{offset:rects[index].top,withinParagraph:fragmentProgress(rects,index)});
   }
   return anchor;
 }
 
 export function scrollAnchorTarget(text,anchor){
   const passage=scrollPassage(text,anchor),layer=anchor.readingLayer;
-  const shared=layer&&readingLayers(passage).find(node=>node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
-    (layer.kind==='original'||node.dataset.variant===layer.variant)&&!node.closest('[hidden]')&&node.getBoundingClientRect().height>0);
+  const shared=matchingLayer(passage,layer);
   return shared?{node:shared,position:layer.position}:{node:passage,position:anchor};
 }
 
@@ -60,13 +75,22 @@ export function visiblePageRect(viewport,node){
 }
 
 export function pageRestorePoint(node,viewport,position,geometry){
-  const rects=[...node.getClientRects()],rect=rects[fragmentIndex(rects,position.withinParagraph)];
+  const layer=matchingLayer(node,position.readingLayer),projected=layer?position.readingLayer.position:position;
+  const rects=[...(layer||node).getClientRects()],rect=rects[fragmentIndex(rects,projected.withinParagraph)];
   if(!rect)return null;
   const {step,count}=geometry(),left=rect.left-viewport.getBoundingClientRect().left+viewport.scrollLeft;
-  return {
-    left:Math.max(0,Math.min(count-1,Math.floor((left+.5)/step)))*step,
-    anchor:{passageId:position.passageId,offset:Number.isFinite(position.offset)?position.offset:rect.top,...(position.withinParagraph!==undefined?{withinParagraph:position.withinParagraph}:{})}
-  };
+  const anchor={passageId:position.passageId,offset:Number.isFinite(position.offset)?position.offset:rect.top,...(position.withinParagraph!==undefined?{withinParagraph:position.withinParagraph}:{})};
+  if(layer){
+    // The layer only chooses a column. Save the paragraph’s own fragment so a
+    // later resume reaches the same page without an ephemeral layer descriptor.
+    const fragments=[...node.getClientRects()],index=fragments.findIndex(candidate=>overlapsPage(candidate,rect));
+    if(index>=0){
+      anchor.offset=fragments[index].top;
+      if(index)anchor.withinParagraph=fragmentProgress(fragments,index);
+      else delete anchor.withinParagraph;
+    }
+  }
+  return {left:Math.max(0,Math.min(count-1,Math.floor((left+.5)/step)))*step,anchor};
 }
 
 export function pageKeyDirection(event,{blocked=false,selection=''}={}){

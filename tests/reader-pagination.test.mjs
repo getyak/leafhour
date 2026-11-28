@@ -29,6 +29,32 @@ test('a reading view switch retains the same displayed layer and falls back acro
  assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
 });
 
+test('a paper fragment carries its displayed layer into a reflow and persists a plain page anchor on return',async()=>{
+ const {capturePagedReadingLayerAnchor,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
+ const r=(left,top,height)=>({left,right:left+420,top,bottom:top+height,height});
+ const bounds={left:0,right:500,top:0,bottom:650};
+ const original={lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getClientRects:()=>[r(-540,460,100),r(0,32,500)],getBoundingClientRect:()=>({height:500})};
+ const passage={querySelectorAll:()=>[original],getClientRects:()=>[r(-540,430,140),r(0,25,560)]};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>bounds,scrollLeft:540};
+ const paper={passageId:'p1',offset:25,withinParagraph:.2};
+ const layer=capturePagedReadingLayerAnchor(text,viewport,paper,'parallel');
+ assert.deepEqual(layer.readingLayer,{kind:'original',lang:'en',variant:undefined,position:{offset:32,withinParagraph:1/6}});
+ assert.equal(capturePagedReadingLayerAnchor(text,viewport,paper,'zh'),paper);
+ const returned=pageRestorePoint(passage,viewport,{...layer,offset:-150,withinParagraph:.1},()=>({step:540,count:5}));
+ assert.equal(returned.left,540);
+ assert.deepEqual(returned.anchor,{passageId:'p1',offset:25,withinParagraph:.2});
+});
+
+test('a right-column reading position takes precedence when both fragments of the paragraph are visible',async()=>{
+ const {capturePagedReadingLayerAnchor}=await import('../app/reader-page-inputs.mjs');
+ const rect=(left,top,height)=>({left,right:left+420,top,bottom:top+height,height});
+ const original={lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getClientRects:()=>[rect(0,350,180),rect(540,40,500)]};
+ const passage={querySelectorAll:()=>[original],getClientRects:()=>[rect(0,325,220),rect(540,32,500)]};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>({left:0,right:1040,top:0,bottom:660})};
+ const paper={passageId:'p1',offset:32,withinParagraph:220/720};
+ assert.equal(capturePagedReadingLayerAnchor(text,viewport,paper,'parallel').readingLayer.position.withinParagraph,180/680);
+});
+
 test('turning spreads includes the gutter and never creates a blank final spread',async()=>{
   const {pageGeometry}=await pagination();assert.equal(typeof pageGeometry,'function');
   assert.deepEqual(pageGeometry({width:1000,scrollWidth:2600,gap:40,columns:2}),{step:1040,count:3});
@@ -66,8 +92,8 @@ test('restoring a later page moves the viewport and retains only the reading anc
   const ids=['reading-pages','chapter-text','page-end','page-turner','page-previous','page-next','page-position','page-layout','page-layout-setting','page-layout-hint','book-page'];
   const nodes=new Map(ids.map(id=>[id,new Element()])),viewport=nodes.get('reading-pages'),text=nodes.get('chapter-text');
   viewport.getBoundingClientRect=()=>({left:0,right:viewport.clientWidth,top:100,bottom:600});text.scrollWidth=5160;
-  let gap=40,pitch=1040,geometryReads=0;const passages=Array.from({length:5},(_,i)=>{const node=new Element();node.dataset.id='p'+i;node.getClientRects=()=>[{left:i*pitch-viewport.scrollLeft,right:i*pitch-viewport.scrollLeft+450,top:100,bottom:400,height:300}];nodes.set('p'+i,node);return node;});
-  text.querySelectorAll=()=>passages;text.contains=node=>passages.includes(node);
+  let gap=40,pitch=1040,geometryReads=0;const passages=Array.from({length:5},(_,i)=>{const node=new Element();node.dataset.id='p'+i;node.querySelectorAll=()=>[];node.getClientRects=()=>[{left:i*pitch-viewport.scrollLeft,right:i*pitch-viewport.scrollLeft+450,top:100,bottom:400,height:300}];nodes.set('p'+i,node);return node;});
+  text.querySelectorAll=()=>passages;text.querySelector=selector=>passages.find(node=>selector.includes('"'+node.dataset.id+'"'));text.contains=node=>passages.includes(node);
   let resized,frame;const document=Object.assign(new EventTarget(),{body:{dataset:{}},activeElement:null,getElementById:id=>nodes.get(id),defaultView:{getComputedStyle:()=>{geometryReads++;return {columnGap:String(gap),columnCount:'2'};},getSelection:()=>'',scrollTo(){},cancelAnimationFrame(){},requestAnimationFrame:callback=>{frame=callback;},ResizeObserver:class{constructor(callback){resized=callback;}observe(){}}}});
   let turns=0;const pages=mountReaderPagination({document,onTurn:()=>turns++});pages.update({pageLayout:'spread',mode:'en'});
   pages.restore({passageId:'p2',offset:100,font:18,mode:'zh'});
@@ -95,7 +121,9 @@ test('restoring a later page moves the viewport and retains only the reading anc
   await requestUiRoute('zh-Hant');assert.equal(nodes.get('page-position').textContent,'雙頁 · 3 / 5');
   assert.equal(geometryReads,reads,'locale must not measure or reflow the chapter');assert.equal(turns,turnCount);
   assert.deepEqual(pages.anchor(),anchor);assert.equal(viewport.scrollLeft,1080);assert.equal(nodes.get('page-layout').value,layout);
-  viewport.scrollLeft=1620;document.dispatchEvent(new Event('reader:layout'));viewport.dispatchEvent(new Event('scroll'));
+  viewport.scrollLeft=1620;
+  assert.equal(pages.captureLayer(pages.anchor(),'parallel').passageId,'p3','layout uses the visible anchor before a pending scroll event');
+  document.dispatchEvent(new Event('reader:layout'));viewport.dispatchEvent(new Event('scroll'));
   assert.equal(nodes.get('page-position').textContent,'雙頁 · 4 / 5');
   assert.equal(pages.anchor().passageId,'p3','native scrolling refreshes the visible anchor');
   resized();frame();assert.equal(viewport.scrollLeft,1620,'layout and resize preserve the native scroll decision');

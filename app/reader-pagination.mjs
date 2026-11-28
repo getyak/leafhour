@@ -1,5 +1,5 @@
 import {t,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderPageInputs,fragmentProgress,visiblePageAnchor,measurePageGeometry,visiblePageRect,pageRestorePoint} from './reader-page-inputs.mjs';
+import {mountReaderPageInputs,fragmentProgress,visiblePageAnchor,measurePageGeometry,visiblePageRect,pageRestorePoint,capturePagedReadingLayerAnchor} from './reader-page-inputs.mjs';
 export {pageKeyDirection,pageGeometry,fragmentProgress,fragmentIndex} from './reader-page-inputs.mjs';
 export {captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget} from './reader-page-inputs.mjs';
 export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{},onBoundary=()=>false,hasBoundary=()=>false}){
@@ -90,6 +90,10 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
   for(const event of ['reader:jump','reader:chapter','reader:ready','reader:session-changed','reader:page'])listen(document,event,cancelResize);
   return {
     get active(){return active;},anchor,restore,sync,visibleRect,revealRect,
+    captureLayer(position,mode){
+      const current=Math.abs(viewport.scrollLeft-acceptedScrollLeft)>.5?visibleAnchor()||position:position;
+      return capturePagedReadingLayerAnchor(text,viewport,current,mode);
+    },
     update(state){
       if(disposed)return;
       cancelResize();

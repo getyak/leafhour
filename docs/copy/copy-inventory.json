@@ -842,7 +842,7 @@
       },
       {
         "file": "app/reader-page-inputs.mjs",
-        "sha256": "6f68fe4efe02572cbabfbfa5738df37e2512eb97827fecf5b99e7a87af57c02a"
+        "sha256": "6cdfa5904508846e3acf4426a924ece9ceb5305637e5eca019d1f8768a3abeda"
       },
       {
         "file": "app/reader-page-surface.mjs",
@@ -854,7 +854,7 @@
       },
       {
         "file": "app/reader-pagination.mjs",
-        "sha256": "54dd0c34ae25d2b757045d665daf36cb829d7caf51823194b87934cae34e01e5"
+        "sha256": "768851ad6b6c0f619543f1af3b8c2e5dd617f0830e84d986e99c147f56f14dbf"
       },
       {
         "file": "app/reader-presence.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "b95e10311ed4266cefe90fff56fffe0635c855b84dc12ac41bed39ae3b33db77"
+        "sha256": "483b1cfaedcb9f58d0951392dc40ebe852868ab16e6e9ba53b58e66fd305134e"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "dcbe6cbf4ebb26507fe7eefbb96c667cea73256a41d5d087ce43e97c13c14b75"
+    "inputDigest": "f08bd7cb7cadf7b542901687b2710a3ba01197881171a0daf6f595308c436f9f"
   },
   "locales": [
     "en",
@@ -349481,15 +349481,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 38,
-      "expression": "i",
+      "line": 26,
+      "expression": "fragmentIndex(fragments,anchor.withinParagraph)",
       "fragments": [],
       "unresolved": true
     },
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 47,
+      "line": 32,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349497,8 +349497,32 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 63,
-      "expression": "fragmentIndex(rects,position.withinParagraph)",
+      "line": 53,
+      "expression": "i",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 62,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 79,
+      "expression": "fragmentIndex(rects,projected.withinParagraph)",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 88,
+      "expression": "index",
       "fragments": [],
       "unresolved": true
     },
@@ -373699,7 +373723,7 @@
     "candidatesUnreviewed": 8133,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4924,
+    "dynamicConsumers": 4927,
     "consumerReferences": 2307,
     "keysWithoutStaticConsumers": 1440,
     "reviewedLocaleValues": 99,
