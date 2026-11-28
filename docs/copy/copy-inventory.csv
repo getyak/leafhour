@@ -2655,3 +2655,8 @@ reader.closeReading.back,catalogue,app/ui-catalogs/en.mjs,2624,unknown,unknown,u
 reader.closeReading.compare,catalogue,app/ui-catalogs/en.mjs,2625,unknown,unknown,unknown,unknown,unreviewed,Compare Chinese translations,对照中文译文,對照中文譯文,中国語訳を比較
 reader.closeReading.unavailable,catalogue,app/ui-catalogs/en.mjs,2626,unknown,unknown,unknown,unknown,unreviewed,This translation is unavailable.,这版译文尚未准备好。,這版譯文尚未準備好。,この翻訳はまだありません。
 reader.closeReading.ask,catalogue,app/ui-catalogs/en.mjs,2627,unknown,unknown,unknown,unknown,unreviewed,Ask AI about this passage,带本段问 AI,帶本段問 AI,この段落についてAIに聞く
+reader.location.display,catalogue,app/ui-catalogs/en.mjs,2628,unknown,unknown,unknown,unknown,unreviewed,Reading toolbar,阅读工具栏,閱讀工具列,読書ツールバー
+reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2629,unknown,unknown,unknown,unknown,unreviewed,Estimated time left,预计剩余时间,預估剩餘時間,残り時間の目安
+reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2630,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
+reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2631,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
+reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2632,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満

@@ -2624,4 +2624,9 @@ export default Object.freeze({
   "reader.closeReading.compare": "對照中文譯文",
   "reader.closeReading.unavailable": "這版譯文尚未準備好。",
   "reader.closeReading.ask": "帶本段問 AI",
+  "reader.location.display": "閱讀工具列",
+  "reader.location.showTime": "預估剩餘時間",
+  "reader.location.showProgress": "閱讀進度",
+  "reader.location.minutesLeft": "約剩 {minutes} 分鐘",
+  "reader.location.underMinute": "剩不到 1 分鐘",
 });

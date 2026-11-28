@@ -71,7 +71,12 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
     onTurn({trusted:source.trusted===true});return true;
   }
   listen(previous,'click',event=>turn(-1,{trusted:event.isTrusted===true}));listen(next,'click',event=>turn(1,{trusted:event.isTrusted===true}));
-  listen(viewport,'scroll',()=>{if(active)sync();},{passive:true});
+  listen(viewport,'scroll',()=>{
+    if(!active)return;
+    const previousPage=page;sync();
+    // Browser find and native scrolling can move columns without a page action.
+    if(page!==previousPage)lastAnchor=visibleAnchor();
+  },{passive:true});
   listen(text,'pointerdown',event=>{if(active){pointerFocus=true;try{event.target.closest('.passage')?.focus({preventScroll:true});}finally{pointerFocus=false;}}});
   listen(text,'focusin',event=>{
     if(!active||pointerFocus||!event.target.matches('.passage'))return;
@@ -79,8 +84,16 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
     restore({passageId:event.target.dataset.id,...(visible?{offset:visible.top,withinParagraph:fragmentProgress(rects,index)}:{})});onTurn({trusted:false});
   });
   const observer=new view.ResizeObserver(()=>{
-    if(!active||disposed)return;cancelResize();const position=lastAnchor,epoch=resizeEpoch;
-    resizeFrame=view.requestAnimationFrame(()=>{if(disposed||!active||epoch!==resizeEpoch)return;restore(position);sync();});
+    if(!active||disposed)return;
+    cancelResize();
+    const position=lastAnchor,epoch=resizeEpoch,offset=viewport.scrollLeft;
+    resizeFrame=view.requestAnimationFrame(()=>{
+      if(disposed||!active||epoch!==resizeEpoch)return;
+      if(Math.abs(viewport.scrollLeft-offset)>.5){
+        sync();lastAnchor=visibleAnchor();return;
+      }
+      restore(position);sync();
+    });
   });observer.observe(viewport);
   for(const event of ['reader:jump','reader:chapter','reader:ready','reader:session-changed','reader:page'])listen(document,event,cancelResize);
   return {

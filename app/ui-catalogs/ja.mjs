@@ -2624,4 +2624,9 @@ export default Object.freeze({
   "reader.closeReading.compare": "中国語訳を比較",
   "reader.closeReading.unavailable": "この翻訳はまだありません。",
   "reader.closeReading.ask": "この段落についてAIに聞く",
+  "reader.location.display": "読書ツールバー",
+  "reader.location.showTime": "残り時間の目安",
+  "reader.location.showProgress": "読書の進み具合",
+  "reader.location.minutesLeft": "残り約{minutes}分",
+  "reader.location.underMinute": "残り1分未満",
 });

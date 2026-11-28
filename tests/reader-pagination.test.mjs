@@ -71,6 +71,15 @@ test('restoring a later page moves the viewport and retains only the reading anc
   await requestUiRoute('zh-Hant');assert.equal(nodes.get('page-position').textContent,'雙頁 · 3 / 5');
   assert.equal(geometryReads,reads,'locale must not measure or reflow the chapter');assert.equal(turns,turnCount);
   assert.deepEqual(pages.anchor(),anchor);assert.equal(viewport.scrollLeft,1080);assert.equal(nodes.get('page-layout').value,layout);
+  viewport.scrollLeft=1620;viewport.dispatchEvent(new Event('scroll'));
+  assert.equal(nodes.get('page-position').textContent,'雙頁 · 4 / 5');
+  assert.equal(pages.anchor().passageId,'p3','native scrolling refreshes the visible anchor');
+  assert.equal(turns,turnCount,'native movement does not claim a trusted page turn');
+  resized();const resizeBeforeNativeScroll=frame;
+  viewport.scrollLeft=2160;viewport.dispatchEvent(new Event('scroll'));
+  resizeBeforeNativeScroll();
+  assert.equal(viewport.scrollLeft,2160,'a queued resize does not undo newer native movement');
+  assert.equal(pages.anchor().passageId,'p4');
   pages.unmount();const label=nodes.get('page-position').textContent;await requestUiRoute('en');assert.equal(nodes.get('page-position').textContent,label);
   const beforeRemount=turns;let replacementTurns=0;
   const replacement=mountReaderPagination({document,onTurn:()=>replacementTurns++});replacement.update({pageLayout:'spread',mode:'en'});
