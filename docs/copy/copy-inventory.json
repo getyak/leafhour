@@ -754,7 +754,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "74ff57b082c66e48209ac908d0e4100841a1d5e1ab412ced8e5e751b96b1bb1a"
+        "sha256": "20df3b7ed971cc1786d66219cf1ca948dace9c38cc303a9470259b4f3d10bdbd"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "fdcce9bc97a9a8bd5a552638cea300cd29a0c998b16e45e9b37b3ed772ab40c0"
+    "inputDigest": "946eafd14621b7afab9c8576fb38eb9954059121973c6dc85fbe44cc73200125"
   },
   "locales": [
     "en",

@@ -50,6 +50,9 @@ test('the expanded player offers a question beside the spoken passage return',as
  assert.equal(f.$('audio-source').parentElement,f.$('audio-passage-actions'));
  assert.equal(f.$('audio-more').open,false);
  f.$('audio-ask').click();await flush();
+ assert.equal(f.$('audio-player').dataset.expanded,'false');
+ assert.equal(f.$('audio-details').hidden,true);
+ assert.equal(f.$('audio-player-status').textContent,'');
  assert.equal(f.media.paused,true);
  assert.equal(f.media.src,source);
  assert.equal(f.media.currentTime,23);

@@ -258,7 +258,7 @@ async function askAudioScene(){
  try{question=await loadedSceneQuestion(ticket);}
  catch(error){if(acceptAudioScene(ticket))playerStatus(error.ui||M('failure'));return;}
  if(!acceptAudioScene(ticket)||!question)return;
- pauseReading();remember();playerStatus(M('pausedAsk'));
+ pauseReading();remember();controls.expand(false);playerStatus('');
  const focusOnClose=()=>{
   const play=$('audio-toggle');
   if(!acceptAudioScene(ticket)||player.hidden||!play||play.disabled||play.hidden)return false;
