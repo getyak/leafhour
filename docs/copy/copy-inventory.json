@@ -754,7 +754,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "2ed8d8d7cc652dee2236b5abf6112237eb661723e71e1159e1d9b01c03bfb032"
+        "sha256": "74ff57b082c66e48209ac908d0e4100841a1d5e1ab412ced8e5e751b96b1bb1a"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "c9ba8e652cf0ee6b771dc6c6eb18aabacfe7e4d1f7cb3af09be5d83cfa572536"
+        "sha256": "9c5c89ec8ff752dcc0c036ee2a4d5efd700981cdcf9ac7ddf779acb98079ebe1"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "d24244709575c9cffaa02d74919e43c4a5663468dd7fb9993c1db47eb3a9b3ff"
+    "inputDigest": "38f5046ea849f561f17738fd98ed284fed09bc8cc53469ff030e48f9227f56c7"
   },
   "locales": [
     "en",
@@ -23103,7 +23103,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 353,
+          "line": 354,
           "column": 255
         },
         {
@@ -58558,7 +58558,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 827,
+          "line": 834,
           "column": 46
         },
         {
@@ -58747,7 +58747,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 827,
+          "line": 834,
           "column": 20
         },
         {
@@ -76976,7 +76976,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 831,
+          "line": 838,
           "column": 746
         }
       ],
@@ -77043,7 +77043,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 831,
+          "line": 838,
           "column": 783
         }
       ],
@@ -130460,7 +130460,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 348,
+          "line": 349,
           "column": 184
         }
       ],
@@ -153312,7 +153312,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 804,
+          "line": 811,
           "column": 53
         }
       ],
@@ -153369,7 +153369,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 805,
+          "line": 812,
           "column": 57
         }
       ],
@@ -275182,10 +275182,10 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:90:95",
+      "id": "candidate:app/reader-audio.js:84:152",
       "file": "app/reader-audio.js",
-      "line": 90,
-      "column": 95,
+      "line": 84,
+      "column": 152,
       "kind": "js-attribute",
       "property": "aria-current",
       "value": "true",
@@ -275202,9 +275202,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:149:141",
+      "id": "candidate:app/reader-audio.js:150:141",
       "file": "app/reader-audio.js",
-      "line": 149,
+      "line": 150,
       "column": 141,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -275222,9 +275222,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:150:681",
+      "id": "candidate:app/reader-audio.js:151:681",
       "file": "app/reader-audio.js",
-      "line": 150,
+      "line": 151,
       "column": 681,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -275242,9 +275242,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:212:225",
+      "id": "candidate:app/reader-audio.js:213:225",
       "file": "app/reader-audio.js",
-      "line": 212,
+      "line": 213,
       "column": 225,
       "kind": "js-attribute",
       "property": "aria-hidden",
@@ -275262,9 +275262,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:350:285",
+      "id": "candidate:app/reader-audio.js:351:285",
       "file": "app/reader-audio.js",
-      "line": 350,
+      "line": 351,
       "column": 285,
       "kind": "js-cjk-literal",
       "property": null,
@@ -347493,15 +347493,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 86,
-      "expression": "index",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 88,
+      "line": 87,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347517,7 +347509,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 92,
+      "line": 90,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 93,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347525,7 +347525,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 94,
+      "line": 95,
       "expression": "'edition:'+saved.editionId",
       "fragments": [
         "edition:"
@@ -347535,7 +347535,7 @@
     {
       "kind": "template",
       "file": "app/reader-audio.js",
-      "line": 97,
+      "line": 98,
       "expression": "`${epoch}:${active.id}:${clip.id}:${clip.sha256||''}`",
       "fragments": [
         ":",
@@ -347547,7 +347547,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 100,
+      "line": 101,
       "expression": "index+1",
       "fragments": [],
       "unresolved": true
@@ -347555,7 +347555,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 103,
+      "line": 104,
       "expression": "'/api/audio/clips/'+clip.id",
       "fragments": [
         "/api/audio/clips/"
@@ -347565,7 +347565,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 116,
+      "line": 117,
       "expression": "next",
       "fragments": [],
       "unresolved": true
@@ -347573,7 +347573,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 120,
+      "line": 121,
       "expression": "'/api/audio/clips/'+clip.id",
       "fragments": [
         "/api/audio/clips/"
@@ -347583,7 +347583,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 123,
+      "line": 124,
       "expression": "index+1",
       "fragments": [],
       "unresolved": true
@@ -347591,7 +347591,7 @@
     {
       "kind": "template",
       "file": "app/reader-audio.js",
-      "line": 143,
+      "line": 144,
       "expression": "`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`",
       "fragments": [
         ":"
@@ -347601,7 +347601,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 143,
+      "line": 144,
       "expression": "time(media.currentTime)+' / '",
       "fragments": [
         " / "
@@ -347611,7 +347611,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 146,
+      "line": 147,
       "expression": "'sessions/'+sessionId",
       "fragments": [
         "sessions/"
@@ -347621,7 +347621,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 146,
+      "line": 147,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347629,7 +347629,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 194,
+      "line": 195,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347637,7 +347637,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 198,
+      "line": 199,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347645,7 +347645,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 198,
+      "line": 199,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347653,7 +347653,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 200,
+      "line": 201,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347661,7 +347661,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 205,
+      "line": 206,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -347669,15 +347669,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 205,
-      "expression": "0",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 210,
+      "line": 206,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -347686,6 +347678,14 @@
       "kind": "computed-member",
       "file": "app/reader-audio.js",
       "line": 211,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 212,
       "expression": "at",
       "fragments": [],
       "unresolved": true
@@ -347693,7 +347693,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 211,
+      "line": 212,
       "expression": "active.variant",
       "fragments": [],
       "unresolved": true
@@ -347701,7 +347701,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 211,
+      "line": 212,
       "expression": "at+1",
       "fragments": [],
       "unresolved": true
@@ -347709,7 +347709,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 211,
+      "line": 212,
       "expression": "at+1",
       "fragments": [],
       "unresolved": true
@@ -347717,7 +347717,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 214,
+      "line": 215,
       "expression": "'dialogues/'+lastGuideJob.dialogueId",
       "fragments": [
         "dialogues/"
@@ -347727,7 +347727,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 214,
+      "line": 215,
       "expression": "'sessions/'+job.sessionId",
       "fragments": [
         "sessions/"
@@ -347737,7 +347737,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 214,
+      "line": 215,
       "expression": "'sessions/'+s.id+'/cancel'",
       "fragments": [
         "sessions/",
@@ -347748,7 +347748,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 214,
+      "line": 215,
       "expression": "'sessions/'+s.id",
       "fragments": [
         "sessions/"
@@ -347758,7 +347758,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 227,
+      "line": 228,
       "expression": "'–'+time.max",
       "fragments": [
         "–"
@@ -347768,7 +347768,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 233,
+      "line": 234,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347776,7 +347776,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 238,
+      "line": 239,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347784,7 +347784,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 285,
+      "line": 286,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -347794,7 +347794,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 285,
+      "line": 286,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -347802,7 +347802,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 285,
+      "line": 286,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -347810,7 +347810,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 285,
+      "line": 286,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -347820,7 +347820,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 298,
+      "line": 299,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347828,7 +347828,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 298,
+      "line": 299,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347836,7 +347836,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 298,
+      "line": 299,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347844,7 +347844,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 302,
+      "line": 303,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347852,7 +347852,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 305,
+      "line": 306,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347860,7 +347860,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 313,
+      "line": 314,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347868,15 +347868,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 329,
-      "expression": "index",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-audio.js",
-      "line": 335,
+      "line": 330,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347890,9 +347882,17 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 337,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 354,
+      "line": 355,
       "expression": "'sessions/'+id",
       "fragments": [
         "sessions/"
@@ -347902,7 +347902,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 354,
+      "line": 355,
       "expression": "s.position?.clipIndex||0",
       "fragments": [],
       "unresolved": true
@@ -347910,7 +347910,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 355,
+      "line": 356,
       "expression": "'guides/'+job.id",
       "fragments": [
         "guides/"
@@ -347920,7 +347920,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 355,
+      "line": 356,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -347930,7 +347930,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 374,
+      "line": 375,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347938,7 +347938,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 379,
+      "line": 380,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347946,7 +347946,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 379,
+      "line": 380,
       "expression": "'/api/audio/clips/'+active.clips[index].id",
       "fragments": [
         "/api/audio/clips/"
@@ -347956,7 +347956,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 379,
+      "line": 380,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347964,7 +347964,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 379,
+      "line": 380,
       "expression": "'leafhour-'+(index+1)",
       "fragments": [
         "leafhour-"
@@ -347974,7 +347974,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 379,
+      "line": 380,
       "expression": "'dialogues/'+active.dialogueId",
       "fragments": [
         "dialogues/"
@@ -347984,7 +347984,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 403,
+      "line": 404,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347992,7 +347992,23 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 408,
+      "line": 409,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 436,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-audio.js",
+      "line": 444,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -348000,7 +348016,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 437,
+      "line": 457,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -348010,7 +348026,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 437,
+      "line": 457,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -351338,7 +351354,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 806,
+      "line": 813,
       "expression": "READER_UI+'sourceAndTranslation'",
       "fragments": [
         "sourceAndTranslation"
@@ -351348,7 +351364,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 841,
+      "line": 848,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -351356,7 +351372,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 841,
+      "line": 848,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -373405,7 +373421,7 @@
     "candidatesUnreviewed": 8133,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4921,
+    "dynamicConsumers": 4923,
     "consumerReferences": 2304,
     "keysWithoutStaticConsumers": 1437,
     "reviewedLocaleValues": 99,
