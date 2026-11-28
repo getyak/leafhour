@@ -4181,7 +4181,7 @@ candidate:app/index.html:85:56,html-attribute,app/index.html,85,aria-label,unkno
 candidate:app/index.html:89:157,html-attribute,app/index.html,89,aria-label,unknown,reviewable,,Close book information
 candidate:app/index.html:96:324,html-attribute,app/index.html,96,aria-label,unknown,reviewable,,Close
 candidate:app/index.html:97:326,html-attribute,app/index.html,97,aria-label,unknown,reviewable,,Close contents
-candidate:app/index.html:97:519,html-attribute,app/index.html,97,aria-label,unknown,reviewable,,Book contents
+candidate:app/index.html:97:784,html-attribute,app/index.html,97,aria-label,unknown,reviewable,,Book contents
 candidate:app/index.html:99:207,html-attribute,app/index.html,99,aria-label,unknown,reviewable,,Close reading settings
 candidate:app/index.html:100:59,html-attribute,app/index.html,100,aria-label,unknown,reviewable,,Reading settings categories
 candidate:app/index.html:109:84,html-attribute,app/index.html,109,aria-label,unknown,reviewable,,Body font
@@ -4344,6 +4344,8 @@ candidate:app/index.html:96:583,html-text,app/index.html,96,,unknown,reviewable,
 candidate:app/index.html:96:724,html-text,app/index.html,96,,unknown,reviewable,,Recap to here
 candidate:app/index.html:97:148,html-text,app/index.html,97,,unknown,reviewable,,Leafhour
 candidate:app/index.html:97:222,html-text,app/index.html,97,,unknown,reviewable,,Book contents
+candidate:app/index.html:97:694,html-text,app/index.html,97,,unknown,reviewable,,Characters
+candidate:app/index.html:97:736,html-text,app/index.html,97,,unknown,reviewable,,›
 candidate:app/index.html:99:101,html-text,app/index.html,99,,unknown,reviewable,,Your reading style
 candidate:app/index.html:99:308,html-text,app/index.html,99,,unknown,reviewable,,Close
 candidate:app/index.html:101:156,html-text,app/index.html,101,,unknown,reviewable,,Text
@@ -5686,7 +5688,8 @@ candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-action
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
 candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actions.mjs,131,role,unknown,reviewable,,status
-candidate:app/reader-character-context.mjs:26:43,js-attribute,app/reader-character-context.mjs,26,aria-labelledby,unknown,protected,identifier,reader-character-title
+candidate:app/reader-character-context.mjs:27:43,js-attribute,app/reader-character-context.mjs,27,aria-labelledby,unknown,protected,identifier,reader-character-title
+candidate:app/reader-character-context.mjs:112:38,js-attribute,app/reader-character-context.mjs,112,aria-busy,unknown,reviewable,,true
 candidate:app/reader-chat-workspace.mjs:131:69,js-attribute,app/reader-chat-workspace.mjs,131,aria-modal,unknown,reviewable,,true
 candidate:app/reader-chat-workspace.mjs:132:54,js-attribute,app/reader-chat-workspace.mjs,132,aria-modal,unknown,reviewable,,false
 candidate:app/reader-chat-workspace.mjs:185:82,js-attribute,app/reader-chat-workspace.mjs,185,role,unknown,reviewable,,group
@@ -5717,7 +5720,7 @@ candidate:app/reader-navigation.mjs:43:144,js-cjk-literal,app/reader-navigation.
 candidate:app/reader-navigation.mjs:45:134,js-cjk-literal,app/reader-navigation.mjs,45,,unknown,reviewable,,自动分段 · 原文未逐段校对
 candidate:app/reader-navigation.mjs:45:308,js-cjk-literal,app/reader-navigation.mjs,45,,unknown,reviewable,," · 小节 "
 candidate:app/reader-navigation.mjs:151:68,js-attribute,app/reader-navigation.mjs,151,aria-expanded,unknown,reviewable,,false
-candidate:app/reader-navigation.mjs:162:586,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
+candidate:app/reader-navigation.mjs:162:637,js-attribute,app/reader-navigation.mjs,162,aria-expanded,unknown,reviewable,,false
 candidate:app/reader-page-surface.mjs:50:128,js-attribute,app/reader-page-surface.mjs,50,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-page-surface.mjs:87:118,js-attribute,app/reader-page-surface.mjs,87,aria-controls,unknown,protected,identifier,chapter-text
 candidate:app/reader-reading-guide.mjs:64:196,js-attribute,app/reader-reading-guide.mjs,64,role,unknown,reviewable,,status
@@ -5741,18 +5744,18 @@ candidate:app/reader.js:512:153,js-cjk-literal,app/reader.js,512,,unknown,review
 candidate:app/reader.js:512:350,js-attribute,app/reader.js,512,role,unknown,reviewable,,status
 candidate:app/reader.js:513:85,js-attribute,app/reader.js,513,role,unknown,reviewable,,alert
 candidate:app/reader.js:650:168,js-attribute,app/reader.js,650,aria-expanded,unknown,reviewable,,false
-candidate:app/reader.js:721:129,js-attribute,app/reader.js,721,aria-busy,unknown,reviewable,,true
-candidate:app/reader.js:722:41,js-cjk-literal,app/reader.js,722,,unknown,reviewable,,请先重新读取个人记录，再导出。
-candidate:app/reader.js:722:122,js-cjk-literal,app/reader.js,722,,unknown,reviewable,,请先选择从哪里继续，再导出当前阅读记录。
-candidate:app/reader.js:722:323,js-cjk-literal,app/reader.js,722,,unknown,reviewable,,阅读位置正在确认，请确认后再导出。
-candidate:app/reader.js:722:681,js-attribute,app/reader.js,722,role,unknown,reviewable,,status
-candidate:app/reader.js:723:106,js-attribute,app/reader.js,723,role,unknown,reviewable,,alert
-candidate:app/reader.js:728:122,js-attribute,app/reader.js,728,role,unknown,reviewable,,alert
-candidate:app/reader.js:732:42,js-cjk-literal,app/reader.js,732,,unknown,reviewable,,记录包过大
-candidate:app/reader.js:736:84,js-cjk-literal,app/reader.js,736,,unknown,reviewable,,记录格式不完整
-candidate:app/reader.js:739:44,js-attribute,app/reader.js,739,role,unknown,reviewable,,status
-candidate:app/reader.js:746:44,js-attribute,app/reader.js,746,role,unknown,reviewable,,alert
-candidate:app/reader.js:774:41,js-cjk-literal,app/reader.js,774,,unknown,reviewable,,较新的位置暂时无法对应原文，请继续读这里。
+candidate:app/reader.js:722:129,js-attribute,app/reader.js,722,aria-busy,unknown,reviewable,,true
+candidate:app/reader.js:723:41,js-cjk-literal,app/reader.js,723,,unknown,reviewable,,请先重新读取个人记录，再导出。
+candidate:app/reader.js:723:122,js-cjk-literal,app/reader.js,723,,unknown,reviewable,,请先选择从哪里继续，再导出当前阅读记录。
+candidate:app/reader.js:723:323,js-cjk-literal,app/reader.js,723,,unknown,reviewable,,阅读位置正在确认，请确认后再导出。
+candidate:app/reader.js:723:681,js-attribute,app/reader.js,723,role,unknown,reviewable,,status
+candidate:app/reader.js:724:106,js-attribute,app/reader.js,724,role,unknown,reviewable,,alert
+candidate:app/reader.js:729:122,js-attribute,app/reader.js,729,role,unknown,reviewable,,alert
+candidate:app/reader.js:733:42,js-cjk-literal,app/reader.js,733,,unknown,reviewable,,记录包过大
+candidate:app/reader.js:737:84,js-cjk-literal,app/reader.js,737,,unknown,reviewable,,记录格式不完整
+candidate:app/reader.js:740:44,js-attribute,app/reader.js,740,role,unknown,reviewable,,status
+candidate:app/reader.js:747:44,js-attribute,app/reader.js,747,role,unknown,reviewable,,alert
+candidate:app/reader.js:775:41,js-cjk-literal,app/reader.js,775,,unknown,reviewable,,较新的位置暂时无法对应原文，请继续读这里。
 candidate:app/reading-arrival.mjs:10:36,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,瓦尔登湖
 candidate:app/reading-arrival.mjs:10:50,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,亨利·戴维·梭罗
 candidate:app/reading-arrival.mjs:10:69,js-cjk-literal,app/reading-arrival.mjs,10,,unknown,reviewable,,经济篇

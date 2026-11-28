@@ -27,12 +27,12 @@ export function loadCloseReadingStyles(document){
   });
 }
 
-export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce}){
+export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce,closeContents}){
   const view=document.defaultView;
   const illustration=mountReaderIllustration({document,getBook,getPassage,translate});
   let activeId,location,dialog,returnButton;
   const character=mountReaderCharacterContext({document,getReader:()=>view.marginaliaReader,getBook,getPassage,
-    getOrigin:()=>location?.anchor,translate,beforeOpen,onClose,announce});
+    getOrigin:()=>location?.anchor,translate,beforeOpen,onClose,announce,closeContents});
   const getNote=passage=>closeReadingFor(getBook(),passage,getLocale());
   const make=(tag,className,text)=>{
     const node=document.createElement(tag);
@@ -179,7 +179,7 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   return {
-    open,openIllustration:illustration.open,openCharacter:character.open,refresh,clearLocation,
+    open,openIllustration:illustration.open,openCharacter:character.open,openEncountered:character.openEncountered,refresh,clearLocation,
     onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)clearLocation();},
     get progressAnchor(){return location?.anchor;},
     reset(){illustration.reset();character.reset();close({focus:false});clearLocation();},

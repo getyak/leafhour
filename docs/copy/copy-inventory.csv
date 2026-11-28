@@ -2675,16 +2675,20 @@ reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknow
 reader.lookup.label,catalogue,app/ui-catalogs/en.mjs,2645,unknown,unknown,unknown,unknown,unreviewed,Citation lookup,引用查看,引文檢視,引用の確認
 reader.lookup.back,catalogue,app/ui-catalogs/en.mjs,2646,unknown,unknown,unknown,unknown,unreviewed,Back to where I was,回到原位,回到原位,元の読書位置へ
 reader.lookup.stay,catalogue,app/ui-catalogs/en.mjs,2647,unknown,unknown,unknown,unknown,unreviewed,Keep reading here,在这里继续读,在這裡繼續讀,ここから読み続ける
-reader.character.rabbit,catalogue,app/ui-catalogs/en.mjs,2648,unknown,unknown,unknown,unknown,unreviewed,White Rabbit,白兔,白兔,白ウサギ
-reader.character.scope,catalogue,app/ui-catalogs/en.mjs,2649,unknown,unknown,unknown,unknown,unreviewed,As far as you’ve read,读到这里,讀到這裡,ここまでの登場人物
-reader.character.firstTitle,catalogue,app/ui-catalogs/en.mjs,2650,unknown,unknown,unknown,unknown,unreviewed,First appearance,第一次出现,第一次出現,初登場
-reader.character.firstBody,catalogue,app/ui-catalogs/en.mjs,2651,unknown,unknown,unknown,unknown,unreviewed,A white rabbit with pink eyes runs past Alice.,一只长着粉红眼睛的白兔从爱丽丝身边跑过。,一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。,ピンクの目をした白ウサギがアリスのそばを駆け抜けます。
-reader.character.watchTitle,catalogue,app/ui-catalogs/en.mjs,2652,unknown,unknown,unknown,unknown,unreviewed,The pocket watch,掏出怀表,掏出懷錶,懐中時計
-reader.character.watchBody,catalogue,app/ui-catalogs/en.mjs,2653,unknown,unknown,unknown,unknown,unreviewed,The Rabbit takes a watch out of its waistcoat pocket.,白兔从背心口袋里掏出一只怀表。,白兔從背心口袋裡掏出一隻懷錶。,ウサギはチョッキのポケットから懐中時計を取り出します。
-reader.character.source,catalogue,app/ui-catalogs/en.mjs,2654,unknown,unknown,unknown,unknown,unreviewed,Find in the original:,查看原文,查看原文,原文を読む
-reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2655,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
-reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2656,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
-reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2657,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
-reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2658,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
-reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2659,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
-reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2660,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。
+reader.character.index,catalogue,app/ui-catalogs/en.mjs,2648,unknown,unknown,unknown,unknown,unreviewed,Characters so far,读到这里的人物,讀到這裡的人物,ここまでの登場人物
+reader.character.priorScope,catalogue,app/ui-catalogs/en.mjs,2649,unknown,unknown,unknown,unknown,unreviewed,Before this paragraph,当前段落之前,目前段落之前,この段落より前
+reader.character.loading,catalogue,app/ui-catalogs/en.mjs,2650,unknown,unknown,unknown,unknown,unreviewed,Finding passages…,正在查找原文…,正在尋找原文…,原文を探しています…
+reader.character.retry,catalogue,app/ui-catalogs/en.mjs,2651,unknown,unknown,unknown,unknown,unreviewed,Retry character lookup,重试人物查阅,重試人物查閱,登場人物をもう一度探す
+reader.character.rabbit,catalogue,app/ui-catalogs/en.mjs,2652,unknown,unknown,unknown,unknown,unreviewed,White Rabbit,白兔,白兔,白ウサギ
+reader.character.scope,catalogue,app/ui-catalogs/en.mjs,2653,unknown,unknown,unknown,unknown,unreviewed,As far as you’ve read,读到这里,讀到這裡,ここまでの登場人物
+reader.character.firstTitle,catalogue,app/ui-catalogs/en.mjs,2654,unknown,unknown,unknown,unknown,unreviewed,First appearance,第一次出现,第一次出現,初登場
+reader.character.firstBody,catalogue,app/ui-catalogs/en.mjs,2655,unknown,unknown,unknown,unknown,unreviewed,A white rabbit with pink eyes runs past Alice.,一只长着粉红眼睛的白兔从爱丽丝身边跑过。,一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。,ピンクの目をした白ウサギがアリスのそばを駆け抜けます。
+reader.character.watchTitle,catalogue,app/ui-catalogs/en.mjs,2656,unknown,unknown,unknown,unknown,unreviewed,The pocket watch,掏出怀表,掏出懷錶,懐中時計
+reader.character.watchBody,catalogue,app/ui-catalogs/en.mjs,2657,unknown,unknown,unknown,unknown,unreviewed,The Rabbit takes a watch out of its waistcoat pocket.,白兔从背心口袋里掏出一只怀表。,白兔從背心口袋裡掏出一隻懷錶。,ウサギはチョッキのポケットから懐中時計を取り出します。
+reader.character.source,catalogue,app/ui-catalogs/en.mjs,2658,unknown,unknown,unknown,unknown,unreviewed,Find in the original:,查看原文,查看原文,原文を読む
+reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2659,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
+reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2660,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
+reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2661,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
+reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2662,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
+reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2663,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
+reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2664,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。

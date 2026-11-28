@@ -95,3 +95,7 @@ body[data-paginated=true][data-continuation-ready=true] #book-page {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.toc-dialog .toc-character-entry{width:auto;min-height:44px;margin:0 12px 8px;grid-template-columns:1fr auto;border-block-end:1px solid var(--line-hairline)}
+
+.toc-dialog .toc-character-entry>span:first-child{display:none}

@@ -1,3 +1,27 @@
+// Columns fragment the existing, selectable text. Paragraph IDs and content stay intact.
+export function pageGeometry({width,scrollWidth,gap}){
+  const step=width+gap;
+  return {step,count:Math.max(1,Math.ceil((scrollWidth-width-.5)/step)+1)};
+}
+const totalHeight=rects=>rects.reduce((sum,r)=>sum+r.height,0);
+export const overlapsPage=(rect,bounds)=>rect.right>bounds.left+1&&rect.left<bounds.right-1;
+export function fragmentProgress(rects,index){const total=totalHeight(rects);return total?totalHeight(rects.slice(0,index))/total:0;}
+export function fragmentIndex(rects,progress=0){
+  const target=totalHeight(rects)*progress;let height=0;
+  for(let i=0;i<rects.length;i++){height+=rects[i].height;if(height>target+.5)return i;}
+  return Math.max(0,rects.length-1);
+}
+
+export function visiblePageAnchor(text,viewport){
+  const bounds=viewport.getBoundingClientRect();
+  for(const node of text.querySelectorAll('.passage')){
+    const rects=[...node.getClientRects()],index=rects.findIndex(r=>overlapsPage(r,bounds)&&r.bottom>bounds.top&&r.top<bounds.bottom);
+    if(index<0)continue;
+    return {passageId:node.dataset.id,offset:rects[index].top,...(index?{withinParagraph:fragmentProgress(rects,index)}:{})};
+  }
+  return null;
+}
+
 export function pageKeyDirection(event,{blocked=false,selection=''}={}){
   if(blocked||selection||event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,a,.source-preformatted,[role=tab],[role=menu],[contenteditable=true]'))return 0;
   return event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;

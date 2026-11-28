@@ -1,5 +1,5 @@
 import {prepareReaderStyles} from './reader-style-ready.mjs';
-import {passageReadingCues} from './reader-close-reading-source.mjs';
+import {hasEncounteredRabbit,passageReadingCues} from './reader-close-reading-source.mjs';
 import {readingChatExcerptIsVisible} from './reading-chat-quote.mjs';
 import {mountReaderPresence} from './reader-presence.mjs';
 import {createReadingBook,createReadingNavigation} from './reading-book.mjs';
@@ -108,10 +108,10 @@ async function openCloseReading(marker,id,kind){
   try{
     if(!closeReading){
       const {mountCloseReading}=await (closeReadingLoad??=import('./reader-close-reading.mjs').catch(()=>import('./reader-close-reading.mjs?retry=1')).then(async module=>{await module.loadCloseReadingStyles(document);return module;}));
-      if(readerDisposed||intent!==fontLayoutSequence||!marker.isConnected||document.activeElement!==marker||document.querySelector('dialog[open]'))return;
+      if(readerDisposed||intent!==fontLayoutSequence||!marker.isConnected||document.activeElement!==marker||document.querySelector('dialog[open]')!==marker.closest('dialog'))return;
       closeReading??=mountCloseReading({document,getBook:()=>book,getLocale:getUiLocale,getPassage:id=>paragraphMap.get(id),translate:t,
         beforeOpen:()=>{if(!$('note-panel').hidden)closePanel();dismissTools();},
-        captureAnchor:anchor,restoreAnchor,textRange,pagination,onClose:queueReadingFlow,announce:announceUi,
+        captureAnchor:anchor,restoreAnchor,textRange,pagination,onClose:queueReadingFlow,announce:announceUi,closeContents:()=>contents.close({restoreFocus:false}),
         ask:(id,draft)=>{choosePassage(id);readerConversation?.quoteSelection?.({draft});}});
     }
     closeReading[kind](id,marker);
@@ -173,7 +173,7 @@ const activeSections=()=>book.sections.filter(s=>s.chapterId===state.chapterId);
 const chapterDescriptor=chapter=>({id:book.source?.structure==='automatic_groups'?READER_UI+'fragment':'navigation.chapter',params:{number:chapter.number}});
 const chapterLabel=chapter=>chapter.kind&&chapter.kind!=='body'?chapterDisplayTitle(book,chapter,getUiLocale()):t(chapterDescriptor(chapter).id,chapterDescriptor(chapter).params);
 const chapterChrome=(node,chapter)=>{if(chapter.kind&&chapter.kind!=='body'){ownedLabels.forget(node);return bookLabel(node,()=>chapterDisplayTitle(book,chapter,getUiLocale()));}bookLabels.delete(node);const d=chapterDescriptor(chapter);return label(node,d.id,d.params);};
-const contents=mountContentsDialog({document,getBook:()=>book,getChapterId:()=>state.chapterId,onNavigate:changeChapter,onBeforeOpen:dismissTools});
+const contents=mountContentsDialog({document,getBook:()=>book,getChapterId:()=>state.chapterId,onNavigate:changeChapter,onBeforeOpen:()=>{dismissTools();$('toc-characters').hidden=!hasEncounteredRabbit(book,(lookup?.origin||closeReading?.progressAnchor||anchor())?.passageId);}});
 const chapterEntry=mountChapterEntry({document,getBook:()=>book,getChapter:()=>book&&currentChapter(),onOpen:openContents});
 // GET-173: the bookplate's one shared popover handle is injected into the
 // real user-open lazy enhancement; the optional AI introduction and gifting
@@ -656,6 +656,7 @@ listen(document,'keydown',e=>{
 });
 function openContents(trigger){if(!book)return;$('open-toc').disabled=false;$('settings-chapters').disabled=false;if(!contents.open(trigger))return;const list=$('toc-list'),active=list.querySelector('[aria-current=location]');if(active){const top=active.offsetTop-list.offsetTop;if(top<list.scrollTop||top+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,top-list.clientHeight/3);}}
 function openReaderSettings(){readerTools.prepareOverlay('settings-dialog');dismissTools();settingsUI.enhance();$('settings-dialog').showModal();}
+listen($('toc-characters'),'click',event=>openCloseReading(event.currentTarget,null,'openEncountered'));
 listen($('open-toc'),'click',event=>openContents(event.currentTarget));listen($('open-settings'),'click',openReaderSettings);
 for(const b of document.querySelectorAll('[data-close-dialog]'))listen(b,'click',()=>$(b.dataset.closeDialog).close());
 for(const dialog of document.querySelectorAll('dialog'))listen(dialog,'click',e=>{if(e.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();});

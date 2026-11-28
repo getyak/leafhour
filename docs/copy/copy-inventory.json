@@ -410,7 +410,7 @@
       },
       {
         "file": "app/index.html",
-        "sha256": "a95c04e04573924d0a3baab10abae51eaf6ff5e00123ca9716c320bebfc2bc28"
+        "sha256": "2d8f3d6249eee6352342e8922e7fb2255d5b748c8b4531506ee44d6ef8f88bf6"
       },
       {
         "file": "app/interaction-craft.mjs",
@@ -766,7 +766,7 @@
       },
       {
         "file": "app/reader-character-context.mjs",
-        "sha256": "2dd600cda4e83341bfd6e3cb6746c08d807929174a6b6364af6770cb362e1230"
+        "sha256": "350ec42f1d4bdaf7ebd2ee47894483fdd073704d85474e68935a0fabb530815b"
       },
       {
         "file": "app/reader-chat-workspace.mjs",
@@ -778,11 +778,11 @@
       },
       {
         "file": "app/reader-close-reading-source.mjs",
-        "sha256": "0f5947a20a6ee8324f1eeb51ef152423f3c174610693e800e29000c052377ed0"
+        "sha256": "9383a67040ac88b8bee26aad8fa8eca573291baca546cc1122b4455cb6449a7e"
       },
       {
         "file": "app/reader-close-reading.mjs",
-        "sha256": "f0b9cfb39ad3c25c3b9eb168948c904da556913f47bcc73dd42a91019cc3cabf"
+        "sha256": "671f28b59543c9a95454c1c0fb52be5a18c2eecfc939751cf33ce3edcb7ce283"
       },
       {
         "file": "app/reader-companion-loader.mjs",
@@ -838,11 +838,11 @@
       },
       {
         "file": "app/reader-navigation.mjs",
-        "sha256": "890f798851bfc4ce90812d5e3243e924397f8b88044aa4410dd24850a59d27b8"
+        "sha256": "508076858d5262adbb6c2d6adc993b3015107b7b14f732112d8d419e9b2a8102"
       },
       {
         "file": "app/reader-page-inputs.mjs",
-        "sha256": "51f27e8a9854ac008b73f3b6ce0c6911e54fbbab6c1b6b07edaeb52e978910e4"
+        "sha256": "ee9333ac23a27e4329deecec2ea60580dafec5d74b3b0e2aa27f78b8c1367cf4"
       },
       {
         "file": "app/reader-page-surface.mjs",
@@ -854,7 +854,7 @@
       },
       {
         "file": "app/reader-pagination.mjs",
-        "sha256": "2e6a34df0daa51cb1fc2067ef8ea39daff896d88d0848c796ce374d17d3f797c"
+        "sha256": "bc160d7d1eee0150e55167375281eb264a927b7d0df67f5fc4976e2bfd72ac10"
       },
       {
         "file": "app/reader-presence.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "bef0fdf5aac64ec502a8e6b4fcd472ab41b3099d4d3e1682afff82d274d2be7a"
+        "sha256": "f5c7f42a37a296e2d71ec211a71ab96425c8e7892836257ea8713decd1508a3f"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1146,19 +1146,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "a4eab62e12c0c3c24ca6125faebb2165645f7f6dfc0298f5cf33b7ae3d09b1b7"
+        "sha256": "2df10762bb7f905ec3d8a855bd4b16629be53727d675e8b59e769932e5642b25"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "2b96bad82568d0ce324a95e48cfaab54caa8895f75c2220f64c2d4bf3fdd361b"
+        "sha256": "ed8eb0a0c08c26ef36225fdebc7b873d837b157af8f04bda8342d15bc199b62d"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "bffd7298c5fc8a8c3c8b2874791ae039502c91b51687fa2a29dcaf041551c5a1"
+        "sha256": "abba7ea574e05b129c70d26b3b67633f4a61c49949c8ee2b1e2a471beeb16aeb"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "7709ba80176f03acd08fdb004cfa3e84339609aeb31c5de4069a00add2d35894"
+        "sha256": "ed86d9436eb7d35b19d28275a199cdeb3711dcd276f41898b563b9ef7991125e"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "51504399cdf1cb1f821681764ced7943c5e439519a59aa24ac6ad36cfb8ddf7e"
+    "inputDigest": "51b309fc0ae0271fead74df6ed926dfa934d1f62cf6e2306bbb76345c13a73a5"
   },
   "locales": [
     "en",
@@ -1807,25 +1807,25 @@
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",
       "missing": false,
-      "entries": 2645
+      "entries": 2649
     },
     {
       "locale": "zh-Hans",
       "file": "app/ui-catalogs/zh-Hans.mjs",
       "missing": false,
-      "entries": 2645
+      "entries": 2649
     },
     {
       "locale": "zh-Hant",
       "file": "app/ui-catalogs/zh-Hant.mjs",
       "missing": false,
-      "entries": 2645
+      "entries": 2649
     },
     {
       "locale": "ja",
       "file": "app/ui-catalogs/ja.mjs",
       "missing": false,
-      "entries": 2645
+      "entries": 2649
     }
   ],
   "items": [
@@ -15743,7 +15743,7 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 37,
+          "line": 39,
           "column": 87
         },
         {
@@ -15758,7 +15758,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 700,
+          "line": 701,
           "column": 69
         },
         {
@@ -20546,13 +20546,23 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 28,
+          "line": 29,
           "column": 29
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 43,
+          "line": 45,
           "column": 36
+        },
+        {
+          "file": "app/reader-character-context.mjs",
+          "line": 91,
+          "column": 36
+        },
+        {
+          "file": "app/reader-character-context.mjs",
+          "line": 110,
+          "column": 29
         },
         {
           "file": "app/reader-close-reading.mjs",
@@ -20597,7 +20607,7 @@
         {
           "file": "app/reader-navigation.mjs",
           "line": 162,
-          "column": 270
+          "column": 321
         },
         {
           "file": "app/reader-selection-original.mjs",
@@ -20606,7 +20616,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 786,
+          "line": 787,
           "column": 121
         },
         {
@@ -30313,7 +30323,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 676,
+          "line": 677,
           "column": 439
         }
       ],
@@ -30512,7 +30522,7 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 51,
+          "line": 53,
           "column": 23
         },
         {
@@ -50209,7 +50219,7 @@
       "consumers": [
         {
           "file": "app/reader-pagination.mjs",
-          "line": 37,
+          "line": 24,
           "column": 31
         }
       ],
@@ -50266,7 +50276,7 @@
       "consumers": [
         {
           "file": "app/reader-pagination.mjs",
-          "line": 37,
+          "line": 24,
           "column": 53
         }
       ],
@@ -58548,7 +58558,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 825,
+          "line": 826,
           "column": 46
         },
         {
@@ -58737,7 +58747,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 825,
+          "line": 826,
           "column": 20
         },
         {
@@ -76966,7 +76976,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 829,
+          "line": 830,
           "column": 746
         }
       ],
@@ -77033,7 +77043,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 829,
+          "line": 830,
           "column": 783
         }
       ],
@@ -92416,7 +92426,7 @@
         },
         {
           "file": "app/reader-character-context.mjs",
-          "line": 44,
+          "line": 46,
           "column": 49
         },
         {
@@ -141666,7 +141676,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 765,
+          "line": 766,
           "column": 141
         }
       ],
@@ -141733,7 +141743,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 765,
+          "line": 766,
           "column": 166
         }
       ],
@@ -149341,12 +149351,12 @@
         },
         {
           "file": "app/reader.js",
-          "line": 691,
+          "line": 692,
           "column": 89
         },
         {
           "file": "app/reader.js",
-          "line": 699,
+          "line": 700,
           "column": 663
         }
       ],
@@ -153302,7 +153312,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 802,
+          "line": 803,
           "column": 53
         }
       ],
@@ -153359,7 +153369,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 803,
+          "line": 804,
           "column": 57
         }
       ],
@@ -154250,7 +154260,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 699,
+          "line": 700,
           "column": 632
         }
       ],
@@ -154946,33 +154956,237 @@
       }
     },
     {
-      "id": "reader.character.rabbit",
+      "id": "reader.character.index",
       "kind": "catalogue",
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
           "line": 2648,
           "column": 3,
+          "value": "Characters so far",
+          "sha256": "b69684b2839dc81025dac2afc12ece2942c01f5df02f347b6797aea247ced50f"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2647,
+          "column": 3,
+          "value": "读到这里的人物",
+          "sha256": "ed7a1026c2180d939d544d34341c10bb319ad0457160ffde11372aba5ff8a181"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2647,
+          "column": 3,
+          "value": "讀到這裡的人物",
+          "sha256": "0995a708d25a476a01665be75c93d0eaad2f260bcecfb86db997553e4d11231c"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2647,
+          "column": 3,
+          "value": "ここまでの登場人物",
+          "sha256": "278cebec21dd8cd86fb2f376223b9aeb00d00b8c705e6c425340e314dc10ffae"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.priorScope",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2649,
+          "column": 3,
+          "value": "Before this paragraph",
+          "sha256": "bcdf175582a744ced277e36ddb5f20bae493ae64ece62b8bf15649b880857001"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2648,
+          "column": 3,
+          "value": "当前段落之前",
+          "sha256": "5b23ce57ae4a1d8015953ca22889a8b829b3eeeea041679c7779b21b99f1b41a"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2648,
+          "column": 3,
+          "value": "目前段落之前",
+          "sha256": "83e47ec4efceb23dd623d84a296e58e777cc666a3d0f2b34b01894c45bb6a8ad"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2648,
+          "column": 3,
+          "value": "この段落より前",
+          "sha256": "324e876057045c106c4ee51c6332f75cf04e1b946278673aef1a7b3c6de12941"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.loading",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2650,
+          "column": 3,
+          "value": "Finding passages…",
+          "sha256": "2215a37a4c0b1869ecab6484bfd3089f9fa5133ec09a88e5e11b466b38857de8"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2649,
+          "column": 3,
+          "value": "正在查找原文…",
+          "sha256": "67cba853fb9c2c98eddf98dc2034cd9c32053f26dbcc09ede8d277f0ed9c563e"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2649,
+          "column": 3,
+          "value": "正在尋找原文…",
+          "sha256": "7368043fe803aaad155395fcb2c4b68e958a5e1560381d4c7490cd81ed4f4b28"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2649,
+          "column": 3,
+          "value": "原文を探しています…",
+          "sha256": "a6b037497a1b941a7bf4cf7e78d81e760245dfa21853fa9151a9b02caba392d1"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.retry",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2651,
+          "column": 3,
+          "value": "Retry character lookup",
+          "sha256": "81e72688176f5128f3761616420faf131598868622ffacac6e628ffcf7ab317f"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2650,
+          "column": 3,
+          "value": "重试人物查阅",
+          "sha256": "8676b08e0ff52886413deb85c7cbde2ee9a56c32bea092a52a1494bfdf6b6db8"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2650,
+          "column": 3,
+          "value": "重試人物查閱",
+          "sha256": "d49324e165cdb1ef11fb422a7f377b317d3cb5dc2504c97c872c8e0aabec421d"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2650,
+          "column": 3,
+          "value": "登場人物をもう一度探す",
+          "sha256": "0e038fda94eca2211998eea8aeac6562f0565fa4644b75a642e0da02f1db550d"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:reader",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "reader.character.rabbit",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2652,
+          "column": 3,
           "value": "White Rabbit",
           "sha256": "e0326baa7f8163baa0d192107dfd44b09d4ecdf1a6876e91356fe96fe0b57cea"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2647,
+          "line": 2651,
           "column": 3,
           "value": "白兔",
           "sha256": "519285e2df000741cb19a5b811c92082b3925c49467a88013846961fb1f7a26e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2647,
+          "line": 2651,
           "column": 3,
           "value": "白兔",
           "sha256": "519285e2df000741cb19a5b811c92082b3925c49467a88013846961fb1f7a26e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2647,
+          "line": 2651,
           "column": 3,
           "value": "白ウサギ",
           "sha256": "873476cfd3a61003f903150a50e1f66ad73c25e47e9982948f1f5d8ba04ee8be"
@@ -155008,28 +155222,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2649,
+          "line": 2653,
           "column": 3,
           "value": "As far as you’ve read",
           "sha256": "fb84b985f4eb8429d1fcdc1ec84f925353bfe6c797cd850086379c300bf9ceed"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2648,
+          "line": 2652,
           "column": 3,
           "value": "读到这里",
           "sha256": "662aaa4e8db48cc742898004538bdc834d0b7ef7ce36059e46485120d129ec2e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2648,
+          "line": 2652,
           "column": 3,
           "value": "讀到這裡",
           "sha256": "98f2922c500056e3393aa25d518fb43e7dd36b04a3515c9effc8d1a0a5ef6225"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2648,
+          "line": 2652,
           "column": 3,
           "value": "ここまでの登場人物",
           "sha256": "278cebec21dd8cd86fb2f376223b9aeb00d00b8c705e6c425340e314dc10ffae"
@@ -155059,28 +155273,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2650,
+          "line": 2654,
           "column": 3,
           "value": "First appearance",
           "sha256": "737974882e92357818603ebc2f84e3bc0a92a973ba4e82ba4805c0080a01da96"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2649,
+          "line": 2653,
           "column": 3,
           "value": "第一次出现",
           "sha256": "5811343e707bbe509a144bca0b18e13ca2e89f422f4834c02835eb1131af95d8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2649,
+          "line": 2653,
           "column": 3,
           "value": "第一次出現",
           "sha256": "9cc0427d467fef2c05d2a88526692c92f2bdd18f83752b91cddfab2b9fc567ac"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2649,
+          "line": 2653,
           "column": 3,
           "value": "初登場",
           "sha256": "066fc2301482228df0cf772d7ed1e4b952a11a6d49c3b2e1b3dd9f91de821b74"
@@ -155110,28 +155324,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2651,
+          "line": 2655,
           "column": 3,
           "value": "A white rabbit with pink eyes runs past Alice.",
           "sha256": "1785b691dc78b3c78c835f53da0699db970b1d9ad5359a0137fb4355280c97f9"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2650,
+          "line": 2654,
           "column": 3,
           "value": "一只长着粉红眼睛的白兔从爱丽丝身边跑过。",
           "sha256": "3f3bc9437cfdab35ac5548d0aabc33c5c285caf41d6680d5a0724c9855f33bc0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2650,
+          "line": 2654,
           "column": 3,
           "value": "一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。",
           "sha256": "9aa48209023ae7ac6ff9a26434f94c054bb9bc1c1bc6744ee500211ca519db85"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2650,
+          "line": 2654,
           "column": 3,
           "value": "ピンクの目をした白ウサギがアリスのそばを駆け抜けます。",
           "sha256": "16814bf7a6947c42ddbfffbe0ea4def80467877e821f32ec3de0bae29cb72e9e"
@@ -155161,28 +155375,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2652,
+          "line": 2656,
           "column": 3,
           "value": "The pocket watch",
           "sha256": "511e08b4f302c7ff79ea6680eaf98b8989958f5d12987ed2fcfa342c962cfb8f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2651,
+          "line": 2655,
           "column": 3,
           "value": "掏出怀表",
           "sha256": "f99362f4a6a8c766af328f67346ff93bf84709afa2f29d636cc030a985099f22"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2651,
+          "line": 2655,
           "column": 3,
           "value": "掏出懷錶",
           "sha256": "d59d4573c5a021b553c34af44c25d48242304a194101834f735b8d1ed947af87"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2651,
+          "line": 2655,
           "column": 3,
           "value": "懐中時計",
           "sha256": "790927503ff90d8732818eadbbbc054c0d1d963efbd1659222a18c9a450b32df"
@@ -155212,28 +155426,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2653,
+          "line": 2657,
           "column": 3,
           "value": "The Rabbit takes a watch out of its waistcoat pocket.",
           "sha256": "8be4c0ef41bc57dd183fe4a3589ea5f20c5e8064c9ee84a5f4a18e9ab7fa63e3"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2652,
+          "line": 2656,
           "column": 3,
           "value": "白兔从背心口袋里掏出一只怀表。",
           "sha256": "84afcb764bf7726a70109d20ed20dd9ab8829ed68554b789c5492e5aac4afcf0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2652,
+          "line": 2656,
           "column": 3,
           "value": "白兔從背心口袋裡掏出一隻懷錶。",
           "sha256": "3d81680ec3aced3a8706f49b02b04358feb64c329ad839b2e43ac85bffa6990e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2652,
+          "line": 2656,
           "column": 3,
           "value": "ウサギはチョッキのポケットから懐中時計を取り出します。",
           "sha256": "278d6c7b7611352e9d39ef7accd603337846b02ae5dc403af0b43e686d28145d"
@@ -155263,28 +155477,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2654,
+          "line": 2658,
           "column": 3,
           "value": "Find in the original:",
           "sha256": "9288b44de40c28cb5f65657771e0235fb472eb82c07057a43dcac511b83e2f1d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2653,
+          "line": 2657,
           "column": 3,
           "value": "查看原文",
           "sha256": "e8952ea03f9173f3114bbfc8fe5bdacab7fb2ff46cf8297979a5e87919875e1c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2653,
+          "line": 2657,
           "column": 3,
           "value": "查看原文",
           "sha256": "e8952ea03f9173f3114bbfc8fe5bdacab7fb2ff46cf8297979a5e87919875e1c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2653,
+          "line": 2657,
           "column": 3,
           "value": "原文を読む",
           "sha256": "8336007a96f48d123c679d6cbaeadb0a747ed8838980315509d0f60be9bd9172"
@@ -155314,28 +155528,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2655,
+          "line": 2659,
           "column": 3,
           "value": "View original illustration",
           "sha256": "c926368209fcd2b9aba3bbb79207a3c5f3481f35e6c7464d3272ed74540dc8e8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2654,
+          "line": 2658,
           "column": 3,
           "value": "原版插图",
           "sha256": "32520164d034cf8797575d2a8050711f103b6033b4a346f0c1127da4956b6a0b"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2654,
+          "line": 2658,
           "column": 3,
           "value": "原版插圖",
           "sha256": "3294b31be99f23b1002f1ebbc997b1cc8357888630162591f75f874894be3af4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2654,
+          "line": 2658,
           "column": 3,
           "value": "原版の挿絵",
           "sha256": "505c5540077f5ed2264255b118437239993e5ccab881659d396e43caeb7c1ee1"
@@ -155371,28 +155585,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2656,
+          "line": 2660,
           "column": 3,
           "value": "The White Rabbit looks at his watch",
           "sha256": "2f83c3b681cbb61013600956d4d0073631d6851e96163df34a570a468be4a729"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2655,
+          "line": 2659,
           "column": 3,
           "value": "白兔看怀表",
           "sha256": "78c4d947f0136689c8c23bd7173b39cc242de8f480e703cdb94b5393e3f9142d"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2655,
+          "line": 2659,
           "column": 3,
           "value": "白兔看懷錶",
           "sha256": "acd36b4a53a95d451bbef9d0089c98ef90e830185adde412d8e5c97d180284b6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2655,
+          "line": 2659,
           "column": 3,
           "value": "懐中時計を見る白ウサギ",
           "sha256": "6c5cb2f59f50af2ca49c65637fa0aa1f9570311fde01fcf086f6a9b7113a0e67"
@@ -155428,28 +155642,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2657,
+          "line": 2661,
           "column": 3,
           "value": "John Tenniel, c. 1865",
           "sha256": "583825fb0b8430bb5e21f7590b25f4f65b9ac69039e35f71cd37f61a66498179"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2656,
+          "line": 2660,
           "column": 3,
           "value": "约翰·坦尼尔，约 1865 年",
           "sha256": "b183d03a39da7fea7758d18d98f41ec49b0a119cf59585807422668d6c4a49be"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2656,
+          "line": 2660,
           "column": 3,
           "value": "約翰・坦尼爾，約 1865 年",
           "sha256": "6d99f36db2a736fa0514576757964017ccbadded8a5f5188a3626a7a1c163694"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2656,
+          "line": 2660,
           "column": 3,
           "value": "ジョン・テニエル、1865年頃",
           "sha256": "f8e57ed663122e6c843f110801c4358201c0ff0642d8eaff619c7d3a25235eb9"
@@ -155485,28 +155699,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2658,
+          "line": 2662,
           "column": 3,
           "value": "Image source",
           "sha256": "671ab39386a9ffe7719d72b74406095db09a0f7e804580416b897ac46216238d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2657,
+          "line": 2661,
           "column": 3,
           "value": "图版来源",
           "sha256": "373563af93ce5f4685039c9961f76202c0b2beaf4e72a7cc86d0de0783b22388"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2657,
+          "line": 2661,
           "column": 3,
           "value": "圖版來源",
           "sha256": "766e987c5aeed9bc2a2e4ffb0705f2991209a9e55e6ee5c6e34258f766e08555"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2657,
+          "line": 2661,
           "column": 3,
           "value": "画像の出典",
           "sha256": "1612e1cfe3dc233fb19bbae6b7ccb13c1deeb51b89d5969a4cb7fb133eb3bb0e"
@@ -155542,28 +155756,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2659,
+          "line": 2663,
           "column": 3,
           "value": "The illustration could not load.",
           "sha256": "b9ef42c263a021048217548556f9c6db7a29795e7ddec51ba135a259e7d657ba"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2658,
+          "line": 2662,
           "column": 3,
           "value": "插图未能加载。",
           "sha256": "84abf64048466cabf71f0a7812f4b6c11ebd3b751b0814c4db970117ba7e92b7"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2658,
+          "line": 2662,
           "column": 3,
           "value": "插圖未能載入。",
           "sha256": "f61ff9a633f5573dc184729e2e1631d62c3f7210f1a2724e57ccca7153cf1d9d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2658,
+          "line": 2662,
           "column": 3,
           "value": "挿絵を読み込めませんでした。",
           "sha256": "7094ef0fc4858ff13ec8de8bd7f9d6e2d73569ef9075abd8b7b63a06923a55cb"
@@ -155599,28 +155813,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2660,
+          "line": 2664,
           "column": 3,
           "value": "The White Rabbit holds a pocket watch and carries an umbrella.",
           "sha256": "f0de6571fdc1fefc69ffa9d29f63f5e6eaa6daad2c20edc0e2c0f384f0e33de5"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2659,
+          "line": 2663,
           "column": 3,
           "value": "白兔一手拿着怀表，另一手夹着一把伞。",
           "sha256": "91c26da38b8e7ba2d9a432b9821a187b5e4419476625b9a60a7986759e7c353f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2659,
+          "line": 2663,
           "column": 3,
           "value": "白兔一手拿著懷錶，另一手夾著一把傘。",
           "sha256": "4150268c8131726317aa60a5990497bfd39b5e0c91030dfcfaf2b3361a7a51ff"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2659,
+          "line": 2663,
           "column": 3,
           "value": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
           "sha256": "e51e0d96f7071ea00ffe84dee18a6a5885e52eeb6919c1e9388dd1b077fe1e8e"
@@ -242724,10 +242938,10 @@
       }
     },
     {
-      "id": "candidate:app/index.html:97:519",
+      "id": "candidate:app/index.html:97:784",
       "file": "app/index.html",
       "line": 97,
-      "column": 519,
+      "column": 784,
       "kind": "html-attribute",
       "property": "aria-label",
       "value": "Book contents",
@@ -246944,6 +247158,58 @@
       "property": null,
       "value": "Book contents",
       "sha256": "c8e5758cffa93be030b3609bd74ed377044798fa819899af0bcc22a216964132",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-text",
+          "evidence": "html-text-node",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:97:694",
+      "file": "app/index.html",
+      "line": 97,
+      "column": 694,
+      "kind": "html-text",
+      "property": null,
+      "value": "Characters",
+      "sha256": "6fac39e2845bb81253124d4d6b5e8c475020dac1851c68cd92129432e9e7de92",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [
+        {
+          "kind": "dom-text",
+          "evidence": "html-text-node",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/index.html:97:736",
+      "file": "app/index.html",
+      "line": 97,
+      "column": 736,
+      "kind": "html-text",
+      "property": null,
+      "value": "›",
+      "sha256": "7bb37df5cb369f1856c1ea4e6052dda69d72ab0558c852fda36e9a4380abdefe",
       "protected": false,
       "protectionReason": null,
       "hints": [
@@ -274812,9 +275078,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-character-context.mjs:26:43",
+      "id": "candidate:app/reader-character-context.mjs:27:43",
       "file": "app/reader-character-context.mjs",
-      "line": 26,
+      "line": 27,
       "column": 43,
       "kind": "js-attribute",
       "property": "aria-labelledby",
@@ -274822,6 +275088,26 @@
       "sha256": "98b7be4e439f1ab111277d4a91e4e1e7438df6f0c13e67858ee2a8d635eb840a",
       "protected": true,
       "protectionReason": "identifier",
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "candidate:app/reader-character-context.mjs:112:38",
+      "file": "app/reader-character-context.mjs",
+      "line": 112,
+      "column": 38,
+      "kind": "js-attribute",
+      "property": "aria-busy",
+      "value": "true",
+      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "protected": false,
+      "protectionReason": null,
       "hints": [],
       "review": {
         "state": "unknown",
@@ -275432,10 +275718,10 @@
       }
     },
     {
-      "id": "candidate:app/reader-navigation.mjs:162:586",
+      "id": "candidate:app/reader-navigation.mjs:162:637",
       "file": "app/reader-navigation.mjs",
       "line": 162,
-      "column": 586,
+      "column": 637,
       "kind": "js-attribute",
       "property": "aria-expanded",
       "value": "false",
@@ -275912,9 +276198,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:721:129",
+      "id": "candidate:app/reader.js:722:129",
       "file": "app/reader.js",
-      "line": 721,
+      "line": 722,
       "column": 129,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -275932,9 +276218,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:722:41",
+      "id": "candidate:app/reader.js:723:41",
       "file": "app/reader.js",
-      "line": 722,
+      "line": 723,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -275952,9 +276238,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:722:122",
+      "id": "candidate:app/reader.js:723:122",
       "file": "app/reader.js",
-      "line": 722,
+      "line": 723,
       "column": 122,
       "kind": "js-cjk-literal",
       "property": null,
@@ -275972,9 +276258,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:722:323",
+      "id": "candidate:app/reader.js:723:323",
       "file": "app/reader.js",
-      "line": 722,
+      "line": 723,
       "column": 323,
       "kind": "js-cjk-literal",
       "property": null,
@@ -275992,9 +276278,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:722:681",
+      "id": "candidate:app/reader.js:723:681",
       "file": "app/reader.js",
-      "line": 722,
+      "line": 723,
       "column": 681,
       "kind": "js-attribute",
       "property": "role",
@@ -276012,9 +276298,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:723:106",
+      "id": "candidate:app/reader.js:724:106",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "column": 106,
       "kind": "js-attribute",
       "property": "role",
@@ -276032,9 +276318,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:728:122",
+      "id": "candidate:app/reader.js:729:122",
       "file": "app/reader.js",
-      "line": 728,
+      "line": 729,
       "column": 122,
       "kind": "js-attribute",
       "property": "role",
@@ -276052,9 +276338,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:732:42",
+      "id": "candidate:app/reader.js:733:42",
       "file": "app/reader.js",
-      "line": 732,
+      "line": 733,
       "column": 42,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276072,9 +276358,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:736:84",
+      "id": "candidate:app/reader.js:737:84",
       "file": "app/reader.js",
-      "line": 736,
+      "line": 737,
       "column": 84,
       "kind": "js-cjk-literal",
       "property": null,
@@ -276092,9 +276378,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:739:44",
+      "id": "candidate:app/reader.js:740:44",
       "file": "app/reader.js",
-      "line": 739,
+      "line": 740,
       "column": 44,
       "kind": "js-attribute",
       "property": "role",
@@ -276112,9 +276398,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:746:44",
+      "id": "candidate:app/reader.js:747:44",
       "file": "app/reader.js",
-      "line": 746,
+      "line": 747,
       "column": 44,
       "kind": "js-attribute",
       "property": "role",
@@ -276132,9 +276418,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:774:41",
+      "id": "candidate:app/reader.js:775:41",
       "file": "app/reader.js",
-      "line": 774,
+      "line": 775,
       "column": 41,
       "kind": "js-cjk-literal",
       "property": null,
@@ -347502,17 +347788,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 46,
-      "expression": "ui+'scope'",
-      "fragments": [
-        "scope"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "concatenation",
-      "file": "app/reader-character-context.mjs",
-      "line": 47,
+      "line": 49,
       "expression": "ui+'rabbit'",
       "fragments": [
         "rabbit"
@@ -347522,7 +347798,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 52,
+      "line": 54,
       "expression": "ui+fact.key+'Title'",
       "fragments": [
         "Title"
@@ -347532,7 +347808,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 53,
+      "line": 55,
       "expression": "ui+fact.key+'Body'",
       "fragments": [
         "Body"
@@ -347542,7 +347818,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 58,
+      "line": 60,
       "expression": "ui+'source'",
       "fragments": [
         "source"
@@ -347552,7 +347828,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 64,
+      "line": 66,
       "expression": "'[data-character-focus=\"'+focusKey+'\"]'",
       "fragments": [
         "[data-character-focus=\"",
@@ -347563,7 +347839,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-character-context.mjs",
-      "line": 64,
+      "line": 66,
       "expression": "'[data-character-focus=\"'+focusKey",
       "fragments": [
         "[data-character-focus=\""
@@ -347631,7 +347907,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-close-reading-source.mjs",
-      "line": 37,
+      "line": 49,
       "expression": "through",
       "fragments": [],
       "unresolved": true
@@ -347639,7 +347915,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-close-reading-source.mjs",
-      "line": 42,
+      "line": 54,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -348509,6 +348785,22 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 11,
+      "expression": "i",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 20,
+      "expression": "index",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-page-surface.mjs",
       "line": 28,
@@ -348691,17 +348983,9 @@
       "unresolved": true
     },
     {
-      "kind": "computed-member",
-      "file": "app/reader-pagination.mjs",
-      "line": 14,
-      "expression": "i",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
       "kind": "concatenation",
       "file": "app/reader-pagination.mjs",
-      "line": 31,
+      "line": 18,
       "expression": "viewport.clientHeight+'px'",
       "fragments": [
         "px"
@@ -348711,7 +348995,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-pagination.mjs",
-      "line": 32,
+      "line": 19,
       "expression": "((count-1)*step+viewport.clientWidth-1)+'px'",
       "fragments": [
         "px"
@@ -348721,15 +349005,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-pagination.mjs",
-      "line": 44,
-      "expression": "index",
-      "fragments": [],
-      "unresolved": true
-    },
-    {
-      "kind": "computed-member",
-      "file": "app/reader-pagination.mjs",
-      "line": 70,
+      "line": 49,
       "expression": "fragmentIndex(rects,position.withinParagraph)",
       "fragments": [],
       "unresolved": true
@@ -350370,7 +350646,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 673,
+      "line": 674,
       "expression": "READER_UI+'appearanceReset'",
       "fragments": [
         "appearanceReset"
@@ -350380,7 +350656,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 676,
+      "line": 677,
       "expression": "selectedId",
       "fragments": [],
       "unresolved": true
@@ -350388,7 +350664,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 676,
+      "line": 677,
       "expression": "selectedId",
       "fragments": [],
       "unresolved": true
@@ -350396,7 +350672,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 676,
+      "line": 677,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350407,7 +350683,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 676,
+      "line": 677,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350417,7 +350693,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 676,
+      "line": 677,
       "expression": "READER_UI+'translation'",
       "fragments": [
         "translation"
@@ -350427,7 +350703,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 679,
+      "line": 680,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350435,7 +350711,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 702,
+      "line": 703,
       "expression": "READER_UI+'selectAgain'",
       "fragments": [
         "selectAgain"
@@ -350445,7 +350721,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 707,
+      "line": 708,
       "expression": "selectedId",
       "fragments": [],
       "unresolved": true
@@ -350453,7 +350729,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 707,
+      "line": 708,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350464,7 +350740,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 707,
+      "line": 708,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350474,7 +350750,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 714,
+      "line": 715,
       "expression": "next",
       "fragments": [],
       "unresolved": true
@@ -350482,7 +350758,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 714,
+      "line": 715,
       "expression": "next",
       "fragments": [],
       "unresolved": true
@@ -350490,7 +350766,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 718,
+      "line": 719,
       "expression": "'[data-id=\"'+selectedId+'\"]'",
       "fragments": [
         "[data-id=\"",
@@ -350501,7 +350777,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 718,
+      "line": 719,
       "expression": "'[data-id=\"'+selectedId",
       "fragments": [
         "[data-id=\""
@@ -350511,7 +350787,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 719,
+      "line": 720,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350519,7 +350795,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 719,
+      "line": 720,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350527,7 +350803,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 722,
+      "line": 723,
       "expression": "READER_UI+'exported'",
       "fragments": [
         "exported"
@@ -350537,7 +350813,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 723,
+      "line": 724,
       "expression": "READER_UI+'exportFailed'",
       "fragments": [
         "exportFailed"
@@ -350547,7 +350823,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 728,
+      "line": 729,
       "expression": "READER_UI+'recordsUnavailable'",
       "fragments": [
         "recordsUnavailable"
@@ -350557,7 +350833,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 739,
+      "line": 740,
       "expression": "READER_UI+'imported'",
       "fragments": [
         "imported"
@@ -350567,7 +350843,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 743,
+      "line": 744,
       "expression": "READER_UI+'importFailed'",
       "fragments": [
         "importFailed"
@@ -350577,7 +350853,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 744,
+      "line": 745,
       "expression": "READER_UI+'importUnconfirmed'",
       "fragments": [
         "importUnconfirmed"
@@ -350587,7 +350863,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 745,
+      "line": 746,
       "expression": "READER_UI+'importRefreshFailed'",
       "fragments": [
         "importRefreshFailed"
@@ -350597,7 +350873,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 750,
+      "line": 751,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350605,7 +350881,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 751,
+      "line": 752,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350613,7 +350889,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 751,
+      "line": 752,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350621,7 +350897,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 751,
+      "line": 752,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350629,7 +350905,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 751,
+      "line": 752,
       "expression": "n",
       "fragments": [],
       "unresolved": true
@@ -350637,7 +350913,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 779,
+      "line": 780,
       "expression": "READER_UI+'positionReturned'",
       "fragments": [
         "positionReturned"
@@ -350647,7 +350923,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 780,
+      "line": 781,
       "expression": "READER_UI+'positionKept'",
       "fragments": [
         "positionKept"
@@ -350657,7 +350933,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 782,
+      "line": 783,
       "expression": "READER_UI+'progressConflict'",
       "fragments": [
         "progressConflict"
@@ -350667,7 +350943,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 789,
+      "line": 790,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350675,7 +350951,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 789,
+      "line": 790,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -350683,7 +350959,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 804,
+      "line": 805,
       "expression": "READER_UI+'sourceAndTranslation'",
       "fragments": [
         "sourceAndTranslation"
@@ -350693,7 +350969,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 839,
+      "line": 840,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -350701,7 +350977,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 839,
+      "line": 840,
       "expression": "field",
       "fragments": [],
       "unresolved": true
@@ -372739,22 +373015,22 @@
   },
   "counts": {
     "catalogueFiles": 4,
-    "catalogueKeys": 2645,
-    "localeValues": 10580,
-    "itemsComplete": 2645,
+    "catalogueKeys": 2649,
+    "localeValues": 10596,
+    "itemsComplete": 2649,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
     "reviewedItems": 11,
-    "unreviewedItems": 2634,
-    "candidates": 8129,
-    "candidatesUnreviewed": 8128,
+    "unreviewedItems": 2638,
+    "candidates": 8132,
+    "candidatesUnreviewed": 8131,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4916,
-    "consumerReferences": 2297,
-    "keysWithoutStaticConsumers": 1432,
+    "dynamicConsumers": 4915,
+    "consumerReferences": 2299,
+    "keysWithoutStaticConsumers": 1436,
     "reviewedLocaleValues": 99,
-    "unreviewedLocaleValues": 10481,
+    "unreviewedLocaleValues": 10497,
     "reviewedStaticItems": 1
   },
   "auditLedger": {

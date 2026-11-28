@@ -31,15 +31,37 @@ const rabbitFacts=[
   {passageId:watchId,key:'watch',quote:watchQuote},
 ];
 
-export function rabbitReadingContext(book,limit={}){
-  const chapter=book?.sections?.find(section=>section.chapterId==='ch01');
-  const through=chapter?.paragraphs.findIndex(passage=>passage.id===limit.passageId)??-1;
-  const current=chapter?.paragraphs[through];
-  if(!aliceEditionMatches(book)||typeof current?.original!=='string'||!Number.isSafeInteger(limit.end)||limit.end<1||limit.end>current.original.length)return [];
+export function hasEncounteredRabbit(book,passageId){
+  if(!aliceEditionMatches(book))return false;
+  let seen=false;
+  for(const {paragraphs} of book.sections||[])for(const {id} of paragraphs){
+    if(id===passageId)return seen;
+    if(id===firstRabbitId)seen=true;
+  }
+  return false;
+}
+
+function rabbitSources(book,{passageId,end}={}){
+  if(!aliceEditionMatches(book))return [];
+  const passages=(book.sections||[]).flatMap(section=>section.paragraphs);
+  const through=passages.findIndex(passage=>passage.id===passageId);
+  if(through<0)return [];
+  const current=passages[through];
+  if(end!==undefined&&(typeof current.original!=='string'||!Number.isSafeInteger(end)||end<1||end>current.original.length))return [];
   return rabbitFacts.flatMap(fact=>{
-    const index=chapter.paragraphs.findIndex(passage=>passage.id===fact.passageId);
-    if(index<0||index>through)return [];
-    const range=uniqueQuoteRange(chapter.paragraphs[index].original,fact.quote);
-    return range&&(index<through||range.end<=limit.end)?[{...fact,...range}]:[];
+    const index=passages.findIndex(passage=>passage.id===fact.passageId);
+    if(index<0||index>through||index===through&&end===undefined)return [];
+    return [{fact,passage:passages[index],end:index===through?end:undefined}];
+  });
+}
+
+export function rabbitSourcePassages(book,limit){
+  return rabbitSources(book,limit).map(({fact})=>fact.passageId);
+}
+
+export function rabbitReadingContext(book,limit){
+  return rabbitSources(book,limit).flatMap(({fact,passage,end})=>{
+    const range=uniqueQuoteRange(passage.original,fact.quote);
+    return range&&(end===undefined||range.end<=end)?[{...fact,...range}]:[];
   });
 }
