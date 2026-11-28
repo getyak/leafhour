@@ -2625,4 +2625,7 @@ export default Object.freeze({
   "reader.closeReading.compare": "Compare Chinese translations",
   "reader.closeReading.unavailable": "This translation is unavailable.",
   "reader.closeReading.ask": "Ask AI about this passage",
+  "reader.lookup.label": "Citation lookup",
+  "reader.lookup.back": "Back to where I was",
+  "reader.lookup.stay": "Keep reading here",
 });

@@ -59,6 +59,7 @@ for(const file of ['paper-companion.mjs','reader-style-ready.mjs','reader-loadin
 assets.set('/reader-immersion.mjs',['app/reader-immersion.mjs','text/javascript']);
 assets.set('/reader-quiet.css',['app/reader-quiet.css','text/css']);
 assets.set('/reader-location.mjs',['app/reader-location.mjs','text/javascript']);
+assets.set('/reader-lookup-return.css',['app/reader-lookup-return.css','text/css']);
 assets.set('/reader-tools.mjs',['app/reader-tools.mjs','text/javascript']);
 assets.set('/reader-settings.mjs',['app/reader-settings.mjs','text/javascript']);
 assets.set('/reader-settings-choices.mjs',['app/reader-settings-choices.mjs','text/javascript']);

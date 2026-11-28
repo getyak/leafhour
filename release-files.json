@@ -477,6 +477,7 @@
   "app/reader-immersion.mjs",
   "app/reader-loading.mjs",
   "app/reader-location.mjs",
+  "app/reader-lookup-return.css",
   "app/reader-navigation.css",
   "app/reader-navigation.mjs",
   "app/reader-page-inputs.mjs",
