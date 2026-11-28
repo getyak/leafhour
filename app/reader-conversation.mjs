@@ -1,7 +1,7 @@
 import {billingErrorDetails} from './owner-scope.mjs';
 import {readingChatQuoteFromExcerpt} from './reading-chat-quote.mjs';
 import {getUiLocale,getUiLinkLocale,t,uiHref,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderChatWorkspace,navigateReaderCitation} from './reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation,openReaderQuote,readerConversationContext} from './reader-chat-workspace.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
@@ -13,13 +13,7 @@ export function readerInteractionBlocked(document,target){
   return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
 }
 
-export function readerConversationContext(reader,bookId){
-  const book=reader?.getBook?.();
-  if(!book||book.bookId!==bookId)return null;
-  const passages=new Set(book.sections.flatMap(section=>section.paragraphs.map(paragraph=>paragraph.id)));
-  const selected=reader.isSelectionActive?.()?reader.getSelectedId?.():null,anchor=reader.getAnchor?.()?.passageId;
-  return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
-}
+export {readerConversationContext};
 
 export function mountReaderConversation({bookId,session,getReader,root,request=fetch,navigate=url=>location.assign(url),replace=url=>location.replace(url),mountChat=mountLibraryChat,mountCompanion=null,mountGuide=null,integration=null,openLogin=null,uploadController=null,mountUpload=null,renderMarkdown=null,announce=()=>{},window=globalThis.window}){
   if(!bookId||!root)return null;
@@ -56,20 +50,9 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     },
     onNavigateToPassage:(targetBook,passageId,reference={})=>navigateReaderCitation({targetBook,passageId,reference,bookId,getReader,workspace,chat,document:events,isCurrent:()=>!disposed,onError:(id='reader.b1.chapterFailed')=>announce(t(id))})
   });
-  function openQuote(readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose}={}){
-    if(disposed)return false;
-    if(!session?.user){if(selectionOnly)report(t('reader.selection.signInFirst'));else openAuth();return false;}
-    const reader=getReader(),book=reader?.getBook?.();let snapshot;
-    try{
-      snapshot=readExcerpt(reader);
-      if(!snapshot||reader.isQuoteVisible&&!reader.isQuoteVisible(snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
-      const quote=readingChatQuoteFromExcerpt(snapshot,book,purpose);
-      if(!chat.quote?.(quote,selectionOnly?{draft,selectionOnly,beforeOpen}:{draft})){report(t('chat.quote.busy'));return false;}
-      reader.dismissTools?.();return true;
-    }catch{report(t(snapshot?.parts?.reduce((n,part)=>n+(part.text?.length||0),0)>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));return false;}
-  }
-  chat.quoteSelection=options=>openQuote(reader=>reader?.isSelectionActive?.()&&(reader.getExcerpt?.()||reader.getAudioSelection?.()),options);
-  chat.quoteExcerpt=(snapshot,options)=>openQuote(()=>snapshot,{...options,selectionOnly:true});
+  const quoteContext={isCurrent:()=>!disposed,isSignedIn:()=>!!session?.user,getReader,chat,openAuth,announce,translate:t,makeQuote:readingChatQuoteFromExcerpt};
+  chat.quoteSelection=options=>openReaderQuote(quoteContext,reader=>reader?.isSelectionActive?.()&&(reader.getExcerpt?.()||reader.getAudioSelection?.()),options);
+  chat.quoteExcerpt=(snapshot,options)=>openReaderQuote(quoteContext,()=>snapshot,{...options,selectionOnly:true});
   // Selection notifications precede the reader's final excerpt assignment.
   // Follow after that synchronous edit, without reopening the workspace,
   // dismissing the passage tools or taking focus away from selected text.

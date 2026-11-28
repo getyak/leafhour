@@ -30,4 +30,7 @@
   left:max(12px,env(safe-area-inset-left));
   bottom:calc(var(--reader-controls-clearance,80px) + 54px);
  }
+ body[data-paginated=true]:has(#page-chapter-footer:not([hidden])) #reader-lookup-actions{
+  bottom:calc(var(--chapter-footer-bottom,0px) + 82px);
+ }
 }

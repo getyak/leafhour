@@ -97,7 +97,8 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
    if(onContinue){
      pageFooterReady=true;
      document.body.dataset.continuationReady='true';
-     document.dispatchEvent(new Event('reader:layout'));
+     document.dispatchEvent(new Event('reader:continuation-ready'));
+     schedule();
    }
  });
  const listen=(target,name,fn,options)=>{const owned=e=>{if(!disposed)fn(e);};target.addEventListener(name,owned,options);listeners.push(()=>target.removeEventListener(name,owned,options));};
@@ -232,7 +233,7 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
    delete link.dataset.continuationError;
    setContinuationLabel(link.firstElementChild,'reader.b1.chapterLoading');
    try{
-     if(await onContinue(link,id=>{failure=id;},validate))focus.restore(document.getElementById(passage)||document.getElementById('book-page'));
+     if(await onContinue(link,id=>{failure=id;},validate))focus.restore((document.body.dataset.paginated==='true'?null:document.getElementById(passage))||document.getElementById('book-page'));
    }catch{
      failure='reader.b1.chapterFailed';
    }finally{

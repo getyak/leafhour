@@ -1,3 +1,33 @@
+export function readerConversationContext(reader,bookId){
+  const book=reader?.getBook?.();
+  if(!book||book.bookId!==bookId)return null;
+  const passages=new Set(book.sections.flatMap(section=>section.paragraphs.map(paragraph=>paragraph.id)));
+  const selected=reader.isSelectionActive?.()?reader.getSelectedId?.():null,anchor=reader.getAnchor?.()?.passageId;
+  return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
+}
+
+export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,announce,translate,makeQuote},readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose}={}){
+ if(!isCurrent())return false;
+ if(!isSignedIn()){
+  if(selectionOnly)report(translate('reader.selection.signInFirst'));else openAuth();
+  return false;
+ }
+ const reader=getReader(),book=reader?.getBook?.();
+ let snapshot;
+ try{
+  snapshot=readExcerpt(reader);
+  if(!snapshot||reader.isQuoteVisible&&!reader.isQuoteVisible(snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
+  const quote=makeQuote(snapshot,book,purpose);
+  if(!chat.quote?.(quote,selectionOnly?{draft,selectionOnly,beforeOpen}:{draft})){report(translate('chat.quote.busy'));return false;}
+  reader.dismissTools?.();
+  return true;
+ }catch{
+  const length=snapshot?.parts?.reduce((n,part)=>n+(part.text?.length||0),0);
+  report(translate(length>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));
+  return false;
+ }
+}
+
 // Suspend the current conversation while temporarily reading alone.
 export function mountImmersiveConversation({chat,root,getReader,bookId,isCurrent}){
  let active=false,saved=null;

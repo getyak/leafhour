@@ -71,9 +71,10 @@ test('restoring a later page moves the viewport and retains only the reading anc
   await requestUiRoute('zh-Hant');assert.equal(nodes.get('page-position').textContent,'雙頁 · 3 / 5');
   assert.equal(geometryReads,reads,'locale must not measure or reflow the chapter');assert.equal(turns,turnCount);
   assert.deepEqual(pages.anchor(),anchor);assert.equal(viewport.scrollLeft,1080);assert.equal(nodes.get('page-layout').value,layout);
-  viewport.scrollLeft=1620;viewport.dispatchEvent(new Event('scroll'));
+  viewport.scrollLeft=1620;document.dispatchEvent(new Event('reader:layout'));viewport.dispatchEvent(new Event('scroll'));
   assert.equal(nodes.get('page-position').textContent,'雙頁 · 4 / 5');
   assert.equal(pages.anchor().passageId,'p3','native scrolling refreshes the visible anchor');
+  resized();frame();assert.equal(viewport.scrollLeft,1620,'layout and resize preserve the native scroll decision');
   assert.equal(turns,turnCount,'native movement does not claim a trusted page turn');
   resized();const resizeBeforeNativeScroll=frame;
   viewport.scrollLeft=2160;viewport.dispatchEvent(new Event('scroll'));
