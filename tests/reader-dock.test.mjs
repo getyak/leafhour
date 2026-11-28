@@ -62,3 +62,48 @@ test('a restored dock position stays inside the reading area beside an expanded 
  const point=config.resolvePosition({left:1280,top:800,width:280,height:50,bounds:{left:12,top:12,width:1376,height:876}});
  assert.ok(point.left+280<=988,'the sidebar must not cover the settings or conversation buttons');dock.unmount();
 });
+
+test('the dock reserves changed lookup controls before restoring the reader anchor',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ const node=document.getElementById('reader-dock');
+ win.innerHeight=800;
+ let top=736;node.getBoundingClientRect=()=>({top,bottom:790,height:790-top,width:296});
+ const clearance=()=>document.body.style.getPropertyValue('--reader-controls-clearance');
+ const anchor={passageId:'p12',withinParagraph:.25},checks=[];
+ const dock=mountReaderDock({document,window:win,
+  beforeLayout(){checks.push(['capture',clearance()]);return anchor;},
+  afterLayout(position){checks.push(['restore',clearance(),position]);},
+  mountPosition:()=>({layout(){},dispose(){}})
+ });
+ assert.equal(clearance(),'76px');
+ top=682;document.dispatchEvent(new Event('reader:lookup-dock'));
+ assert.deepEqual(checks,[['capture','76px'],['restore','130px',anchor]]);
+ checks.length=0;document.dispatchEvent(new Event('reader:lookup-dock'));
+ assert.deepEqual(checks,[['capture','130px']]);
+ dock.unmount();
+});
+
+test('opening a keyboard inside the conversation keeps the page reservation stable',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ win.innerWidth=320;win.innerHeight=800;win.visualViewport={height:800,offsetTop:0};
+ let top=513,position;
+ const node=document.getElementById('reader-dock'),drawer=document.getElementById('reader-conversation');
+ node.getBoundingClientRect=()=>({top,bottom:top+108,height:108,width:296});
+ const dock=mountReaderDock({document,window:win,mountPosition:options=>{position=options;return {layout(){},dispose(){}};}});
+ const clearance=()=>document.body.style.getPropertyValue('--reader-controls-clearance');
+ assert.equal(clearance(),'299px');
+ drawer.open=true;drawer.classList.add('is-reader-chat-mobile');
+ position.onLayout();
+ win.visualViewport.height=490;
+ position.onLayout();
+ top=280;position.onLayout();
+ assert.equal(clearance(),'299px');
+ drawer.open=false;drawer.classList.remove('is-reader-chat-mobile');
+ position.onLayout();
+ assert.equal(clearance(),'299px','a dragged dock keeps its keyboard-free reservation');
+ win.visualViewport.height=800;top=513;position.onLayout();
+ assert.equal(clearance(),'299px');
+ dock.unmount();
+});

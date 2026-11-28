@@ -5,9 +5,10 @@ import {mountReaderConversation} from '../app/reader-conversation.mjs';
 
 class Element extends EventTarget{
  constructor(doc){super();this.doc=doc;this.children=[];this.dataset={};this.attrs=new Map();this.values=new Map();this.inert=false;this.hidden=false;this.isConnected=true;this.style={setProperty:(k,v)=>this.values.set(k,v),getPropertyValue:k=>this.values.get(k)||'',removeProperty:k=>this.values.delete(k)};const classes=new Set();this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)};}
- append(...nodes){for(const n of nodes){n.parentElement=this;this.children.push(n);}}
+ append(...nodes){for(const n of nodes){n.remove();n.parentElement=this;this.children.push(n);}}
+ insertBefore(node,reference){node.remove();node.parentElement=this;this.children.splice(this.children.indexOf(reference),0,node);}
  prepend(n){n.parentElement=this;this.children.unshift(n);}
- remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);}
+ remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);this.parentElement=null;}
  setAttribute(k,v){this.attrs.set(k,String(v));}getAttribute(k){return this.attrs.get(k)??null;}removeAttribute(k){this.attrs.delete(k);}
  contains(n){return this===n||this.children.some(c=>c.contains(n));}
  querySelectorAll(){return [];}querySelector(){return null;}
@@ -174,4 +175,57 @@ test('stale same-edition translations are consumed and later reading movement de
  assert.equal(moves,0);assert.deepEqual(errors,['reader.b1.citationInvalid','reader.b1.citationInvalid']);
  passage.unloaded=true;assert.equal(navigate(),true);f.document.dispatchEvent(new Event('reader:page'));passage.translations.literal.text='旧版';finish();await Promise.resolve();
  assert.equal(moves,0);f.workspace.dispose();
+});
+
+test('one set of lookup controls follows the available narrow reader dock and preserves focus',()=>{
+ const f=fixture(390);
+ f.workspace.dispose();
+ const {document,window,reader}=f;
+ const dock=new Element(document),toolbar=new Element(document);
+ dock.id='reader-dock';toolbar.id='reader-dock-toolbar';dock.append(toolbar);document.body.append(dock);
+ document.getElementById=id=>id==='reader-dock-toolbar'?toolbar:null;
+ let active=null;
+ reader.getLookup=()=>active;
+ let changed=0;
+ document.addEventListener('reader:lookup-dock',()=>changed++);
+ const workspace=mountReaderChatWorkspace({root:f.root,document,window,getReader:()=>reader,translate:id=>id,isCurrent:()=>true});
+ const holder=document.body.children.find(node=>node.id==='reader-lookup-actions');
+ active={origin:{passageId:'p12'}};
+ document.body.classList.add('has-reader-dock');
+ document.dispatchEvent(new Event('reader:dock-availability'));
+ assert.deepEqual(dock.children,[holder,toolbar]);
+ assert.equal(holder.hidden,false);
+ assert.equal(document.head.children.length,0,'the dock supplies the styles');
+ assert.equal(changed,1);
+
+ holder.children[0].focus();
+ window.innerWidth=1440;window.dispatchEvent(new Event('resize'));
+ assert.equal(holder.parentElement,document.body);
+ assert.equal(document.activeElement,holder.children[0]);
+ assert.equal(document.head.children.length,1,'an undocked visit has fallback styles');
+ const failed=document.head.children[0];failed.dispatchEvent(new Event('error'));
+ assert.equal(document.head.children.length,0);
+ window.dispatchEvent(new Event('online'));
+ assert.equal(document.head.children.length,1);
+ assert.notEqual(document.head.children[0],failed,'the failed fallback stylesheet can be retried');
+ assert.equal(changed,2);
+
+ window.innerWidth=390;window.dispatchEvent(new Event('resize'));
+ assert.equal(holder.parentElement,dock);assert.equal(changed,3);
+ workspace.setOpen(true,{history:false});
+ assert.equal(holder.parentElement,dock);
+ assert.equal(changed,3,'reopening the drawer keeps the same dock reservation');
+ workspace.setOpen(false,{history:false});
+
+ document.body.dataset.readingImmersive='true';
+ document.dispatchEvent(new Event('reader:layout'));
+ assert.equal(holder.parentElement,document.body);assert.equal(changed,4);
+ document.body.dataset.readingImmersive='false';
+ document.dispatchEvent(new Event('reader:layout'));
+ assert.equal(holder.parentElement,dock);assert.equal(changed,5);
+ active=null;document.dispatchEvent(new Event('reader:jump'));
+ assert.equal(holder.hidden,true);assert.equal(changed,6);
+ workspace.dispose();
+ assert.equal(holder.parentElement,null);
+ assert.equal(changed,6);
 });

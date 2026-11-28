@@ -137,7 +137,7 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
   if(returnAnchor?.reader===reader&&returnAnchor.book===reader.getBook()&&returnAnchor.valid())return returnAnchor.anchor;
   return reader.getAnchor?.();
  }
- const lookup=translate?mountLookupActions({document,getReader,translate,isCurrent,listen,announce}):null;
+ const lookup=translate?mountLookupActions({document,window,getReader,translate,isCurrent,listen,announce}):null;
  function restore(whileOpen=false){
   const saved=returnAnchor;returnAnchor=null;
   if(!saved)return;
@@ -221,32 +221,58 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
  };
 }
 
-function mountLookupActions({document,getReader,translate,isCurrent,listen,announce}){
+function mountLookupActions({document,window,getReader,translate,isCurrent,listen,announce}){
  const holder=document.createElement('div'),back=document.createElement('button'),stay=document.createElement('button');
- let styles,returning=false;
+ let styles,stylesFailed=false,returning=false;
  holder.id='reader-lookup-actions';holder.hidden=true;holder.setAttribute('role','group');
  back.type=stay.type='button';holder.append(back,stay);document.body.append(holder);
  function paint(){
-  const active=isCurrent()&&!!getReader()?.getLookup?.();
-  if(active&&!styles){
-   styles=document.createElement('link');styles.rel='stylesheet';styles.href='/reader-lookup-return.css';document.head.append(styles);
+  const body=document.body,active=isCurrent()&&!!getReader()?.getLookup?.();
+  const wasDocked=!holder.hidden&&holder.parentElement?.id==='reader-dock';
+  const toolbar=window.innerWidth<768&&body.classList.contains('has-reader-dock')&&body.dataset.readingImmersive!=='true'
+   ?document.getElementById?.('reader-dock-toolbar'):null;
+  const dock=toolbar?.parentElement,target=dock||body;
+  if(!active||dock)stylesFailed=false;
+  if(active&&!dock&&!styles&&!stylesFailed){
+   const sheet=document.createElement('link');
+   sheet.rel='stylesheet';sheet.href='/reader-lookup-return.css';
+   sheet.addEventListener('error',()=>{
+    if(styles!==sheet)return;
+    styles=null;stylesFailed=true;sheet.remove();
+   },{once:true});
+   styles=sheet;document.head.append(sheet);
   }
-  holder.hidden=!active;back.disabled=stay.disabled=returning;
+  const hidden=!active;
+  if(holder.hidden!==hidden)holder.hidden=hidden;
+  const focused=active&&holder.contains(document.activeElement)?document.activeElement:null;
+  if(holder.parentElement!==target){
+   if(dock)dock.insertBefore(holder,toolbar);
+   else body.append(holder);
+   focused?.focus({preventScroll:true});
+  }
+  if(wasDocked!==!!(active&&dock))document.dispatchEvent(new Event('reader:lookup-dock'));
+  back.disabled=stay.disabled=returning;
   holder.setAttribute('aria-label',translate('reader.lookup.label'));
   back.textContent=translate('reader.lookup.back');
   stay.textContent=translate('reader.lookup.stay');
  }
- async function finish(useOrigin){
+ async function finish(useOrigin,event){
   const reader=getReader(),active=reader?.getLookup?.(),anchor=useOrigin?active?.origin:reader?.getAnchor?.();
   if(returning||!active||!anchor||!isCurrent())return;
   returning=true;paint();const initial=document.activeElement;
   try{
-   const moved=await reader.goToPassage(anchor.passageId,{anchor,validate:()=>isCurrent()&&reader===getReader()&&reader.getLookup()===active});
+   const moved=await reader.goToPassage(anchor.passageId,{anchor,readingEvent:useOrigin?null:event,validate:()=>isCurrent()&&reader===getReader()&&reader.getLookup()===active});
    if(moved&&isCurrent()&&reader===getReader()&&(document.activeElement===initial||document.activeElement===document.body))document.getElementById(document.body.dataset.paginated==='true'?'book-page':anchor.passageId)?.focus({preventScroll:true});
   }catch{if(isCurrent())announce?.(translate('reader.b1.chapterFailed'));}
   finally{returning=false;paint();}
  }
- listen(back,'click',()=>void finish(true));listen(stay,'click',()=>void finish(false));
- for(const type of ['reader:jump','reader:chapter','reader:ready','reader:failed','reader:session-changed'])listen(document,type,paint);
- paint();return {paint,dispose(){holder.remove();styles?.remove();}};
+ listen(back,'click',event=>void finish(true,event));listen(stay,'click',event=>void finish(false,event));
+ for(const type of ['reader:jump','reader:chapter','reader:ready','reader:failed','reader:session-changed','reader:layout','reader:dock-availability','fullscreenchange'])listen(document,type,paint);
+ listen(window,'resize',paint);
+ listen(window,'online',()=>{stylesFailed=false;paint();});
+ paint();return {paint,dispose(){
+  const wasDocked=!holder.hidden&&holder.parentElement?.id==='reader-dock';
+  holder.remove();styles?.remove();
+  if(wasDocked)document.dispatchEvent(new Event('reader:lookup-dock'));
+ }};
 }
