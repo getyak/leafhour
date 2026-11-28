@@ -204,6 +204,67 @@ import LeafhourCore
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2, "The single-paragraph confirmation must not send a duplicate")
     }
 
+    func testBacktrackingRechecksALateSavedTranslationWithoutResubmittingIt() async throws {
+        try await verifyLateSavedTranslation(metered: false)
+    }
+
+    func testBacktrackingDisplaysALateSavedTranslationWithoutRetiringItsBillingIntent() async throws {
+        try await verifyLateSavedTranslation(metered: true)
+    }
+
+    private func verifyLateSavedTranslation(metered: Bool) async throws {
+        let (session, cloud, library) = try await fixture()
+        let reading = ReaderReadingContent(), layout = ReaderVisiblePageLayout()
+        defer { reading.stopFollowing(session) }
+        let start = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p1"], layout: layout))
+        await reading.startFollowing(session, cloud: cloud, library: library, page: start, userNavigationID: UUID())
+        for _ in 0..<200 {
+            if TranslationFollowingProtocol.pendingBody != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1)
+
+        reading.suspendForUserNavigation(); layout.invalidate(); session.go(to: 1)
+        TranslationFollowingProtocol.setImmediateReplies(true)
+        let forward = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "next", passageIDs: ["p3"], layout: layout))
+        await reading.follow(session, cloud: cloud, library: library, page: forward, userNavigationID: UUID())
+        for _ in 0..<200 {
+            if !reading.running { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertNotNil(session.translations["p3"])
+        if metered {
+            var interrupted = try await ReaderReadingContent.interruptedTranslations(bookID: session.book.id, library: library, language: .en)
+            XCTAssertEqual(interrupted.count, 1)
+            let original = try XCTUnwrap(interrupted.first?.pending)
+            var input = try XCTUnwrap(JSONSerialization.jsonObject(with: original.body) as? [String: Any])
+            input["billing"] = ["quoteId": "synthetic-unconfirmed-quote"]
+            interrupted[0].pending = ReaderGenerationConsent(id: original.id, title: original.title, explanation: original.explanation,
+                path: original.path, ownerID: original.ownerID, body: try JSONSerialization.data(withJSONObject: input),
+                action: original.action, passageID: original.passageID)
+            try await library.savePendingReadingTranslation(JSONEncoder().encode(interrupted), bookID: session.book.id, targetLanguage: .en, journal: .interrupted)
+        }
+
+        reading.suspendForUserNavigation(); layout.invalidate(); session.go(to: 0)
+        let back = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p1"], layout: layout))
+        await reading.follow(session, cloud: cloud, library: library, page: back, userNavigationID: UUID())
+        XCTAssertNil(session.translations["p1"], "The server has not saved the first result at the time of the back turn")
+        XCTAssertTrue(reading.visibleTranslationNeedsCheck)
+        TranslationFollowingProtocol.setSavedPassages(["p1"])
+        for _ in 0..<200 {
+            if session.translations["p1"] != nil && !reading.running { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(session.translations["p1"]?.literal, "Literal English.")
+        XCTAssertEqual(session.translations["p1"]?.interpretive, "Interpretive English.")
+        XCTAssertEqual(reading.visibleTranslationNeedsCheck, metered)
+        let unresolved = try await ReaderReadingContent.interruptedTranslations(bookID: session.book.id, library: library, language: .en)
+        XCTAssertEqual(unresolved.compactMap { $0.pending?.passageID }, metered ? ["p1"] : [],
+                       "Reading saved text cannot settle a billing receipt")
+        XCTAssertNotNil(session.translations["p2"], "The unrelated missing paragraph still generates")
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 3, "Each of p1, p2 and p3 is submitted exactly once")
+    }
+
     func testUserNavigationCancelsPendingAuthorizationBeforeNewViewportExists() async throws {
         let (session, cloud, library) = try await fixture()
         TranslationFollowingProtocol.setAuthPaused(true)

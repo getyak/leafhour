@@ -34,6 +34,7 @@ final class ReaderReadingContent {
     @ObservationIgnored var requestPassagePreparation: (() -> Void)?
     @ObservationIgnored var confirmPreparation: ((ReaderTranslationRun) -> Void)?
     private var task: Task<Void, Never>?
+    @ObservationIgnored private var visibleCheckTask: Task<Void, Never>?
     private var refreshID = UUID()
     private var generation = UUID()
     private var taskID: UUID?
@@ -222,7 +223,7 @@ final class ReaderReadingContent {
 
     private func reconcileInterruptedTranslations(
         _ previous: ReaderTranslationRun?, session: ReaderSession, cloud: CloudLibraryClient,
-        library: OfflineLibrary, visiblePassageIDs: [String], validate: () throws -> Void
+        library: OfflineLibrary, visiblePassageIDs: [String], validate: @MainActor () throws -> Void
     ) async throws -> ([ReaderTranslationRun], [CloudJSON]) {
         let language = session.translationSettings.targetLanguage
         let bookID = session.book.id
@@ -242,16 +243,14 @@ final class ReaderReadingContent {
         for run in compatible { try Self.validate(run, session: session) }
         // A missing result does not prove provider cancellation. Only check
         // stored output automatically, then hold the old intent apart from new windows.
-        let unmetered = try compatible.compactMap { run -> ReaderGenerationConsent? in
-            guard let intent = run.pending,
-                  try CloudJSON.decode(intent.body)["billing"].object.isEmpty else { return nil }
-            return intent
+        let pending = compatible.compactMap(\.pending)
+        let unmetered = try pending.filter { try CloudJSON.decode($0.body)["billing"].object.isEmpty }
+        let unmeteredIDs = Set(unmetered.map(\.id))
+        var resolved = Set(unmetered.filter { Self.hasCompleteTranslation(session.translations[$0.passageID]) }.map(\.id))
+        let unresolved = pending.filter {
+            !Self.hasCompleteTranslation(session.translations[$0.passageID])
+                && (unmeteredIDs.contains($0.id) || visiblePassageIDs.contains($0.passageID))
         }
-        func complete(_ translation: ReadingTranslation?) -> Bool {
-            translation?.text(.literal) != nil && translation?.text(.interpretive) != nil
-        }
-        var resolved = Set(unmetered.filter { complete(session.translations[$0.passageID]) }.map(\.id))
-        let unresolved = unmetered.filter { !resolved.contains($0.id) }
         var verified: [CloudJSON] = []
         if let identity = session.book.cloud,
            let lookup = unresolved.first(where: { $0.id == previous?.pending?.id || visiblePassageIDs.contains($0.passageID) }),
@@ -262,10 +261,10 @@ final class ReaderReadingContent {
             let wanted = Set(unresolved.map(\.passageID))
             verified = rows.filter { row in
                 guard let id = row["id"].string, wanted.contains(id) else { return false }
-                return complete(ReadingTranslation(row, targetLanguage: language))
+                return Self.hasCompleteTranslation(ReadingTranslation(row, targetLanguage: language))
             }
             let verifiedIDs = Set(verified.compactMap { $0["id"].string })
-            resolved.formUnion(unresolved.filter { verifiedIDs.contains($0.passageID) }.map(\.id))
+            resolved.formUnion(unmetered.filter { verifiedIDs.contains($0.passageID) }.map(\.id))
             try await library.cacheCloudPassages(verified, bookID: bookID, targetLanguage: language)
         }
         try validate()
@@ -286,6 +285,10 @@ final class ReaderReadingContent {
             try validate()
         }
         return (interrupted.filter { Self.matchesTranslationScope($0, session: session) }, verified)
+    }
+
+    private static func hasCompleteTranslation(_ translation: ReadingTranslation?) -> Bool {
+        translation?.text(.literal) != nil && translation?.text(.interpretive) != nil
     }
 
     private static func matchesTranslationScope(_ run: ReaderTranslationRun, session: ReaderSession) -> Bool {
@@ -399,7 +402,7 @@ final class ReaderReadingContent {
     /// userNavigationID changes only on navigation. Ordinary translation reflow
     /// does not get a new budget. Explicit recovery may resume that same window once.
     func follow(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?, page: ReaderVisiblePage?, userNavigationID: UUID) async {
-        guard foreground, let page, page.isCurrent(session), cloud != nil, library != nil,
+        guard foreground, let page, page.isCurrent(session), let cloud, let library,
               session.state.preferences.viewMode != .source, !session.packageVerificationPending,
               session.packageVerificationError == nil else { return }
         if !isFollowing, (!running || task?.isCancelled == true), proposed == nil, session.followingTranslationEnabled { restoreFollowing(session) }
@@ -412,17 +415,61 @@ final class ReaderReadingContent {
         do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
         guard observedGeneration == generation, foreground, isFollowing, !loading, !refreshing, page.isCurrent(session) else { return }
         let marker = UUID(); generation = marker
+        visibleCheckTask?.cancel()
         let previous = task; previous?.cancel()
         await previous?.value
         guard generation == marker, isFollowing, foreground, !loading, !refreshing, page.isCurrent(session) else { return }
         followNavigationID = userNavigationID; revokedNavigationID = nil
         await prepare(session, cloud: cloud, library: library, scope: .following, page: page)
         guard generation == marker, isFollowing else { return }
-        guard let run = proposed else {
-            if followNavigationID == userNavigationID && !page.isCurrent(session) { continueFollowing() }
-            return
+        let run = proposed
+        if let run {
+            confirm(run, session: session, cloud: cloud, library: library)
+        } else if followNavigationID == userNavigationID && !page.isCurrent(session) {
+            continueFollowing()
         }
-        confirm(run, session: session, cloud: cloud, library: library)
+        if visibleTranslationNeedsCheck, error == nil, run?.recoverPendingOnly != true, page.isCurrent(session) {
+            recheckVisibleTranslations(session, cloud: cloud, library: library, passageIDs: page.passageIDs, generation: generation)
+        }
+    }
+
+    private func recheckVisibleTranslations(
+        _ session: ReaderSession, cloud: CloudLibraryClient, library: OfflineLibrary, passageIDs: [String], generation: UUID
+    ) {
+        let navigation = session.navigationID
+        let language = session.translationSettings.targetLanguage
+        visibleCheckTask = Task { @MainActor [weak self] in
+            // A quick return may beat the server commit. Recheck stored results
+            // for this viewport and keep unresolved intents out of generation.
+            for delay in [Duration.milliseconds(500), .seconds(1), .seconds(2)] {
+                do {
+                    try await Task.sleep(for: delay)
+                    guard let self, self.visibleTranslationNeedsCheck else { return }
+                    @MainActor func validate() throws {
+                        try Task.checkCancellation()
+                        guard self.generation == generation, self.isFollowing, self.foreground,
+                              session.navigationID == navigation, session.state.preferences.viewMode != .source,
+                              self.followIdentity == session.book.cloud, self.followSourceVersion == session.book.sourceVersion,
+                              self.followLanguages == session.translationSettings,
+                              !session.packageVerificationPending, session.packageVerificationError == nil else { throw CancellationError() }
+                    }
+                    try validate()
+                    let (interrupted, rows) = try await self.reconcileInterruptedTranslations(
+                        nil, session: session, cloud: cloud, library: library, visiblePassageIDs: passageIDs, validate: validate
+                    )
+                    try validate()
+                    session.updateTranslations(Self.translations(rows, targetLanguage: language))
+                    let visiblePendingIDs = interrupted.compactMap { $0.pending?.passageID }.filter { passageIDs.contains($0) }
+                    self.visibleTranslationNeedsCheck = !visiblePendingIDs.isEmpty
+                    // The saved text may be available while a billed receipt is still pending.
+                    if visiblePendingIDs.allSatisfy({ Self.hasCompleteTranslation(session.translations[$0]) }) { return }
+                } catch is CancellationError {
+                    return
+                } catch {
+                    // The original intent remains available for explicit recovery.
+                }
+            }
+        }
     }
 
     func translationSettingsChanged(_ session: ReaderSession) {
@@ -439,7 +486,7 @@ final class ReaderReadingContent {
     func stop() {
         generation = UUID(); isFollowing = false; followNavigationID = nil; revokedNavigationID = nil; proposed = nil; proposedPage = nil
         retryInterrupted = false; visibleTranslationNeedsCheck = false
-        task?.cancel()
+        task?.cancel(); visibleCheckTask?.cancel()
         if loading { loading = false }
         if running { status = L("已停止后续翻译，当前请求的停止结果待核对。") }
     }
@@ -450,7 +497,7 @@ final class ReaderReadingContent {
     func suspendForUserNavigation() {
         guard isFollowing else { if running { stop() }; return }
         generation = UUID(); revokedNavigationID = followNavigationID ?? revokedNavigationID; followNavigationID = nil
-        task?.cancel(); proposed = nil; proposedPage = nil; loading = false; visibleTranslationNeedsCheck = false
+        task?.cancel(); visibleCheckTask?.cancel(); proposed = nil; proposedPage = nil; loading = false; visibleTranslationNeedsCheck = false
         status = L("旧范围翻译已停止，等待新的当前页。")
     }
 
