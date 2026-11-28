@@ -1,3 +1,5 @@
+import {audioQuotePreview} from './listening-guide-state.mjs';
+
 // Presentation belongs to the existing document audio owner. This module never
 // fetches, generates, restores or creates media, and never owns chat state.
 export function mountAudioControls({document,player,media,put,M,toggle,source,updateClock}){
@@ -30,7 +32,7 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
   const requested=!!flow?.desired||!!loading?.play;
   const key=snapshot.uncertain&&media.paused?'unknown':error&&media.paused?'failed':output==='waiting'&&!media.paused?'buffering':output==='playing'&&!media.paused?'playing':requested?'preparing':media.getAttribute('src')?'paused':'resume';
   show(state,M('controls.'+key));show($('audio-now-meta'),M('controls.identity',{layer,voice,state:M('controls.'+key)}));
-  show(quote,clip?.text?.slice(0,220)||'');
+  show(quote,audioQuotePreview(clip));
   player.dataset.output=key;
   // A silent restore must not introduce a playback command in immersion.
   immersive.hidden=player.hidden||!engaged;

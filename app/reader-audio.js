@@ -6,7 +6,7 @@ import {readerLoginUrl} from './reader-return.mjs';
 import {createPlaybackState,createReadyClipBuffer} from './audio-state.mjs';
 import {audioFailureCode} from './audio-errors.mjs';
 import {trackActionFocus} from './action-focus.mjs';
-import {guideRequest,sceneQuestion,sceneSourceIds,createGuideRunner} from './listening-guide-state.mjs';
+import {guideRequest,sceneQuestion,sceneSourceIds,createGuideRunner,originalAudioExcerpt} from './listening-guide-state.mjs';
 
 const mounts=new WeakMap();
 export function mountReaderAudio({document=globalThis.document,window=document.defaultView,readerFetch,readerStorageKey,readerSession,metadata,importInput,openImport=()=>importInput.click(),validScope=()=>true,localStorage=globalThis.localStorage,navigator=globalThis.navigator,ResizeObserver=globalThis.ResizeObserver,location=globalThis.location,URL=globalThis.URL,crypto=globalThis.crypto,setTimeout=globalThis.setTimeout,clearTimeout=globalThis.clearTimeout}={}){
@@ -248,7 +248,9 @@ async function loadedSceneQuestion(ticket){
  // Canonical spoken offsets do not address retained Markdown. A book audio
  // question cites its real passage and carries the exact spoken block separately.
  const clip=active?.mode==='book-edition'&&typeof raw==='string'?{...ticket.clip,sourceRefs:[{passageId:ticket.clip.passageId,quote:raw.slice(0,500)}]}:ticket.clip;
- return sceneQuestion({book,clip,formatter:(id,params)=>t(id,params)});
+ const question=sceneQuestion({book,clip,formatter:(id,params)=>t(id,params)});
+ const excerpt=active?.mode==='book-edition'&&active.variant==='original'&&originalAudioExcerpt(book,clip);
+ return question&&excerpt?{...question,excerpt}:question;
 }
 async function askAudioScene(){
  const ticket=captureAudioScene();let question;

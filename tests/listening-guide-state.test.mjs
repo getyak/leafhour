@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {guideRequest,sceneQuestion,createGuideRunner} from '../app/listening-guide-state.mjs';
+import {audioQuotePreview,guideRequest,originalAudioExcerpt,sceneQuestion,createGuideRunner} from '../app/listening-guide-state.mjs';
 const book={bookId:'b',contentVersion:'v',sections:[{chapterId:'c',paragraphs:[{id:'p1',original:'First source.'},{id:'p2',original:'Second source.'}]}]};
 const reader={getBook:()=>book,getChapterId:()=> 'c',getAnchor:()=>({passageId:'p2'}),getSelectedId:()=>null};
 test('guide explanation defaults to a real current passage and explicit whole chapter changes only its scope',()=>{
@@ -18,6 +18,17 @@ test('ask-here draft contains bounded actual scene sources and keeps their sourc
  const result=sceneQuestion({book,clip:scene});assert.deepEqual(result.passageIds,['p1','p2']);assert.match(result.draft,/An explanation/);assert.match(result.draft,/First/);assert.ok(result.draft.length<=2000);
  assert.equal(sceneQuestion({book,clip:{text:'Unreferenced'}}),null);
  assert.equal(sceneQuestion({book,clip:{sourceRefs:[{passageId:'missing',quote:'Fake'}]}}),null);
+});
+test('the displayed audio preview becomes a quote only at a unique exact original range',()=>{
+ const clip={passageId:'p1',text:'  source.\n',start:0,end:10};
+ assert.deepEqual(originalAudioExcerpt(book,clip),{bookId:'b',contentVersion:'v',chapterId:'c',parts:[
+   {passageId:'p1',language:'en',variant:'original',text:'source.',start:6,end:13}
+ ]});
+ const ambiguous={...book,sections:[{chapterId:'c',paragraphs:[{id:'p1',original:'source. source.'}]}]};
+ assert.equal(originalAudioExcerpt(ambiguous,clip),null);
+ assert.equal(originalAudioExcerpt(book,{...clip,text:'First canonical source.'}),null);
+ assert.equal(originalAudioExcerpt(book,{...clip,passageId:'unknown'}),null);
+ assert.equal(audioQuotePreview({text:'a'.repeat(300)}).length,220);
 });
 test('cancelled guide polling cannot start stale audio or schedule more work',async()=>{
  let resolve;const pending=new Promise(r=>resolve=r),ready=[],calls=[];

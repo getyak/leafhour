@@ -32,6 +32,20 @@ export function openCharacterEvidenceQuote(context,snapshot,{checkVisibility,...
  return openReaderQuote({...context,checkVisibility},()=>snapshot,{...options,selectionOnly:true,purpose:'character-evidence'});
 }
 
+export function openAudioQuestion(detail,{bookId,ownerId,current,quoteContext}){
+ if(!current||detail?.ownerId!==ownerId||detail.bookId!==bookId||!current.passages.has(detail.passageId))return false;
+ const {excerpt,draft}=detail;
+ if(excerpt&&ownerId){
+  if(excerpt.parts?.length!==1||excerpt.parts[0]?.passageId!==detail.passageId||excerpt.parts[0].language!=='en')return false;
+  // The expanded player supplied the current clip's displayed text.
+  const checkVisibility=(reader,snapshot)=>reader?.getBook?.()?.contentVersion===snapshot.contentVersion;
+  return openReaderQuote({...quoteContext,checkVisibility},()=>excerpt,{selectionOnly:true});
+ }
+ if(typeof draft!=='string'||!draft.trim()||draft.length>2000)return false;
+ quoteContext.chat.open?.({bookId,passageId:detail.passageId,draft});
+ return true;
+}
+
 // Suspend the current conversation while temporarily reading alone.
 export function mountImmersiveConversation({chat,root,getReader,bookId,isCurrent}){
  let active=false,saved=null;

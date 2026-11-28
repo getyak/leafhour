@@ -4865,18 +4865,18 @@ candidate:app/library-view-state.mjs:56:65,js-cjk-literal,app/library-view-state
 candidate:app/library-workspace.mjs:58:43,js-cjk-literal,app/library-workspace.mjs,58,,unknown,reviewable,,找不到这段原文，请重新选择段落。
 candidate:app/library-workspace.mjs:88:52,js-cjk-literal,app/library-workspace.mjs,88,,unknown,reviewable,,日期不正确。
 candidate:app/library-workspace.mjs:90:88,js-cjk-literal,app/library-workspace.mjs,90,,unknown,reviewable,,日期不正确。
-candidate:app/listening-guide-state.mjs:3:100,js-cjk-literal,app/listening-guide-state.mjs,3,,unknown,reviewable,,请先打开一本书。
-candidate:app/listening-guide-state.mjs:6:30,js-cjk-literal,app/listening-guide-state.mjs,6,,unknown,reviewable,,请先选择一个章节。
-candidate:app/listening-guide-state.mjs:8:92,js-cjk-literal,app/listening-guide-state.mjs,8,,unknown,reviewable,,请先选择讲到哪一段。
-candidate:app/listening-guide-state.mjs:25:17,js-cjk-literal,app/listening-guide-state.mjs,25,,unknown,reviewable,,"请结合原文解释我刚听到的这一小段，保留作者的重要限定。
+candidate:app/listening-guide-state.mjs:17:100,js-cjk-literal,app/listening-guide-state.mjs,17,,unknown,reviewable,,请先打开一本书。
+candidate:app/listening-guide-state.mjs:20:30,js-cjk-literal,app/listening-guide-state.mjs,20,,unknown,reviewable,,请先选择一个章节。
+candidate:app/listening-guide-state.mjs:22:92,js-cjk-literal,app/listening-guide-state.mjs,22,,unknown,reviewable,,请先选择讲到哪一段。
+candidate:app/listening-guide-state.mjs:39:17,js-cjk-literal,app/listening-guide-state.mjs,39,,unknown,reviewable,,"请结合原文解释我刚听到的这一小段，保留作者的重要限定。
 
 听读内容（AI 讲解或朗读）：
 "
-candidate:app/listening-guide-state.mjs:25:79,js-cjk-literal,app/listening-guide-state.mjs,25,,unknown,reviewable,,"
+candidate:app/listening-guide-state.mjs:39:79,js-cjk-literal,app/listening-guide-state.mjs,39,,unknown,reviewable,,"
 
 原文定位：
 "
-candidate:app/listening-guide-state.mjs:35:130,js-cjk-literal,app/listening-guide-state.mjs,35,,unknown,reviewable,,讲解未完成，已保存的内容仍可查看。
+candidate:app/listening-guide-state.mjs:49:130,js-cjk-literal,app/listening-guide-state.mjs,49,,unknown,reviewable,,讲解未完成，已保存的内容仍可查看。
 candidate:app/mcp-config.mjs:4:72,js-cjk-literal,app/mcp-config.mjs,4,,unknown,reviewable,,线上书房地址无效。
 candidate:app/mcp-config.mjs:5:132,js-cjk-literal,app/mcp-config.mjs,5,,unknown,reviewable,,线上配置需要完整的 HTTPS 书房地址。
 candidate:app/mcp-config.mjs:6:59,js-cjk-literal,app/mcp-config.mjs,6,,unknown,reviewable,,请先创建仍有效的授权。
@@ -5663,9 +5663,9 @@ candidate:app/reader-atmosphere.js:72:77,js-dom-literal,app/reader-atmosphere.js
 candidate:app/reader-atmosphere.js:72:114,js-attribute,app/reader-atmosphere.js,72,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-atmosphere.js:149:231,js-attribute,app/reader-atmosphere.js,149,aria-expanded,unknown,reviewable,,true
 candidate:app/reader-atmosphere.js:153:78,js-attribute,app/reader-atmosphere.js,153,aria-expanded,unknown,reviewable,,false
-candidate:app/reader-audio-controls.mjs:9:132,js-dom-literal,app/reader-audio-controls.mjs,9,textContent,unknown,reviewable,,⌄
-candidate:app/reader-audio-controls.mjs:10:140,js-attribute,app/reader-audio-controls.mjs,10,role,unknown,reviewable,,status
-candidate:app/reader-audio-controls.mjs:10:181,js-attribute,app/reader-audio-controls.mjs,10,aria-live,unknown,reviewable,,polite
+candidate:app/reader-audio-controls.mjs:11:132,js-dom-literal,app/reader-audio-controls.mjs,11,textContent,unknown,reviewable,,⌄
+candidate:app/reader-audio-controls.mjs:12:140,js-attribute,app/reader-audio-controls.mjs,12,role,unknown,reviewable,,status
+candidate:app/reader-audio-controls.mjs:12:181,js-attribute,app/reader-audio-controls.mjs,12,aria-live,unknown,reviewable,,polite
 candidate:app/reader-audio-metadata.mjs:32:17,js-cjk-literal,app/reader-audio-metadata.mjs,32,,unknown,reviewable,,温暖
 candidate:app/reader-audio-metadata.mjs:32:34,js-cjk-literal,app/reader-audio-metadata.mjs,32,,unknown,reviewable,,平静地读，适合长一些的段落
 candidate:app/reader-audio-metadata.mjs:33:16,js-cjk-literal,app/reader-audio-metadata.mjs,33,,unknown,reviewable,,清晰
@@ -5683,7 +5683,7 @@ candidate:app/reader-audio.js:90:95,js-attribute,app/reader-audio.js,90,aria-cur
 candidate:app/reader-audio.js:149:141,js-attribute,app/reader-audio.js,149,aria-busy,unknown,reviewable,,true
 candidate:app/reader-audio.js:150:681,js-attribute,app/reader-audio.js,150,aria-busy,unknown,reviewable,,false
 candidate:app/reader-audio.js:212:225,js-attribute,app/reader-audio.js,212,aria-hidden,unknown,reviewable,,true
-candidate:app/reader-audio.js:342:285,js-cjk-literal,app/reader-audio.js,342,,unknown,reviewable,,读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。
+candidate:app/reader-audio.js:344:285,js-cjk-literal,app/reader-audio.js,344,,unknown,reviewable,,读到这里，可以停一会儿。把一句话听完整，再回到原文，慢慢想。
 candidate:app/reader-book-actions.mjs:60:123,js-attribute,app/reader-book-actions.mjs,60,aria-describedby,unknown,protected,identifier,book-intro-scope
 candidate:app/reader-book-actions.mjs:75:93,js-attribute,app/reader-book-actions.mjs,75,aria-hidden,unknown,reviewable,,true
 candidate:app/reader-book-actions.mjs:129:136,js-attribute,app/reader-book-actions.mjs,129,aria-labelledby,unknown,protected,identifier,reader-gift-title
@@ -5691,9 +5691,9 @@ candidate:app/reader-book-actions.mjs:131:120,js-attribute,app/reader-book-actio
 candidate:app/reader-character-context.mjs:27:43,js-attribute,app/reader-character-context.mjs,27,aria-labelledby,unknown,protected,identifier,reader-character-title
 candidate:app/reader-character-context.mjs:89:34,js-attribute,app/reader-character-context.mjs,89,role,unknown,reviewable,,status
 candidate:app/reader-character-context.mjs:141:38,js-attribute,app/reader-character-context.mjs,141,aria-busy,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:135:69,js-attribute,app/reader-chat-workspace.mjs,135,aria-modal,unknown,reviewable,,true
-candidate:app/reader-chat-workspace.mjs:136:54,js-attribute,app/reader-chat-workspace.mjs,136,aria-modal,unknown,reviewable,,false
-candidate:app/reader-chat-workspace.mjs:189:82,js-attribute,app/reader-chat-workspace.mjs,189,role,unknown,reviewable,,group
+candidate:app/reader-chat-workspace.mjs:149:69,js-attribute,app/reader-chat-workspace.mjs,149,aria-modal,unknown,reviewable,,true
+candidate:app/reader-chat-workspace.mjs:150:54,js-attribute,app/reader-chat-workspace.mjs,150,aria-modal,unknown,reviewable,,false
+candidate:app/reader-chat-workspace.mjs:203:82,js-attribute,app/reader-chat-workspace.mjs,203,role,unknown,reviewable,,group
 candidate:app/reader-close-reading.mjs:6:20,js-cjk-literal,app/reader-close-reading.mjs,6,,unknown,reviewable,,她为什么直到看到怀表才觉得奇怪？
 candidate:app/reader-close-reading.mjs:6:44,js-cjk-literal,app/reader-close-reading.mjs,6,,unknown,reviewable,,兔子开口时，爱丽丝还觉得理所当然。直到它从背心口袋掏出怀表，这个太像人的动作才让她意识到，自己从没见过这样的兔子。她这才起身追了上去。
 candidate:app/reader-close-reading.mjs:7:20,js-cjk-literal,app/reader-close-reading.mjs,7,,unknown,reviewable,,她為什麼直到看到懷錶才覺得奇怪？

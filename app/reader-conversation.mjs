@@ -1,7 +1,7 @@
 import {billingErrorDetails} from './owner-scope.mjs';
 import {readingChatQuoteFromExcerpt} from './reading-chat-quote.mjs';
 import {getUiLocale,getUiLinkLocale,t,uiHref,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderChatWorkspace,navigateReaderCitation,openCharacterEvidenceQuote,openReaderQuote,readerConversationContext} from './reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation,openAudioQuestion,openCharacterEvidenceQuote,openReaderQuote,readerConversationContext} from './reader-chat-workspace.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
@@ -98,9 +98,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
   on('reader:ready',()=>{if(!disposed){chat.update();guide?.update?.();void restorePerson();}});
   on('reader:audio-question',event=>{
     if(disposed||workspace.isImmersive())return;
-    const detail=event.detail,current=context();
-    if(!current||detail?.ownerId!==(session?.user?.id||null)||detail.bookId!==bookId||!current.passages.has(detail.passageId)||typeof detail.draft!=='string'||!detail.draft.trim()||detail.draft.length>2000)return;
-    chat.open?.({bookId,passageId:detail.passageId,draft:detail.draft});
+    openAudioQuestion(event.detail,{bookId,ownerId:session?.user?.id||null,current:context(),quoteContext});
   });
   disposeChat=chat.dispose?.bind(chat);chat.dispose=dispose;
   if(context()){chat.update();guide?.update?.();void restorePerson();}

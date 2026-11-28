@@ -518,7 +518,7 @@
       },
       {
         "file": "app/listening-guide-state.mjs",
-        "sha256": "3d4a4c04c75b5f20001952106c84238012c8c438cc191d2001b6bdd12ba07b10"
+        "sha256": "e313fe321f0b3283514fd22a5877e8532ccae64bbf36d51d19ecc2633bc70eda"
       },
       {
         "file": "app/mcp-config.mjs",
@@ -746,7 +746,7 @@
       },
       {
         "file": "app/reader-audio-controls.mjs",
-        "sha256": "c8765c9e50d323a4e15720094c118a9f95a80d3ae36eb1885f7493078ad682ab"
+        "sha256": "c5d3b5b9c56dbb6f59c21dfcd743bfdda2d72c704090463455d605e2e7d2fe09"
       },
       {
         "file": "app/reader-audio-metadata.mjs",
@@ -754,7 +754,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "23ae78d647926958740ae2ac9b21ff7f95fbbdf6c58eb19254ffbe002ae6899b"
+        "sha256": "71401ade9c205c422c24356974f9249f5741d6669b5a87cda55977e3d9d83ea1"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -770,7 +770,7 @@
       },
       {
         "file": "app/reader-chat-workspace.mjs",
-        "sha256": "c00245e26ef53da66acec16915397c25f5de1cddaf15e83682177eae3efc8d3d"
+        "sha256": "a909f2b58af3dcba7bced2ac3cd51a70e6ab901d0791a76a422a82683aa342a8"
       },
       {
         "file": "app/reader-citation-navigation.mjs",
@@ -802,7 +802,7 @@
       },
       {
         "file": "app/reader-conversation.mjs",
-        "sha256": "6761af53a1203ef1378d25ff5debb3e731f98fa7a2245a27418eef0e2773b887"
+        "sha256": "90c303e6066db4398bef474a999170f74b6eb1882c2e0cab0791cbbdb032356b"
       },
       {
         "file": "app/reader-dock.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "8fbb4d125af14d584babb61ea664e6b443cfd53602f457cb534de0efbc9a85fc"
+    "inputDigest": "f91385cbe9adf2ab6ac89835a5833d8aadcaababe08d145ba4499037e607de59"
   },
   "locales": [
     "en",
@@ -20214,7 +20214,7 @@
         },
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 89,
+          "line": 103,
           "column": 90
         },
         {
@@ -23103,7 +23103,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 345,
+          "line": 347,
           "column": 255
         },
         {
@@ -80597,7 +80597,7 @@
         },
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 228,
+          "line": 242,
           "column": 46
         },
         {
@@ -119280,7 +119280,7 @@
       "consumers": [
         {
           "file": "app/listening-guide-state.mjs",
-          "line": 26,
+          "line": 40,
           "column": 34
         }
       ],
@@ -130460,7 +130460,7 @@
         },
         {
           "file": "app/reader-audio.js",
-          "line": 340,
+          "line": 342,
           "column": 184
         }
       ],
@@ -154822,7 +154822,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 217,
+          "line": 231,
           "column": 46
         }
       ],
@@ -154879,7 +154879,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 218,
+          "line": 232,
           "column": 30
         }
       ],
@@ -154936,7 +154936,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 219,
+          "line": 233,
           "column": 30
         }
       ],
@@ -259862,9 +259862,9 @@
       }
     },
     {
-      "id": "candidate:app/listening-guide-state.mjs:3:100",
+      "id": "candidate:app/listening-guide-state.mjs:17:100",
       "file": "app/listening-guide-state.mjs",
-      "line": 3,
+      "line": 17,
       "column": 100,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259882,9 +259882,9 @@
       }
     },
     {
-      "id": "candidate:app/listening-guide-state.mjs:6:30",
+      "id": "candidate:app/listening-guide-state.mjs:20:30",
       "file": "app/listening-guide-state.mjs",
-      "line": 6,
+      "line": 20,
       "column": 30,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259902,9 +259902,9 @@
       }
     },
     {
-      "id": "candidate:app/listening-guide-state.mjs:8:92",
+      "id": "candidate:app/listening-guide-state.mjs:22:92",
       "file": "app/listening-guide-state.mjs",
-      "line": 8,
+      "line": 22,
       "column": 92,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259922,9 +259922,9 @@
       }
     },
     {
-      "id": "candidate:app/listening-guide-state.mjs:25:17",
+      "id": "candidate:app/listening-guide-state.mjs:39:17",
       "file": "app/listening-guide-state.mjs",
-      "line": 25,
+      "line": 39,
       "column": 17,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259942,9 +259942,9 @@
       }
     },
     {
-      "id": "candidate:app/listening-guide-state.mjs:25:79",
+      "id": "candidate:app/listening-guide-state.mjs:39:79",
       "file": "app/listening-guide-state.mjs",
-      "line": 25,
+      "line": 39,
       "column": 79,
       "kind": "js-cjk-literal",
       "property": null,
@@ -259962,9 +259962,9 @@
       }
     },
     {
-      "id": "candidate:app/listening-guide-state.mjs:35:130",
+      "id": "candidate:app/listening-guide-state.mjs:49:130",
       "file": "app/listening-guide-state.mjs",
-      "line": 35,
+      "line": 49,
       "column": 130,
       "kind": "js-cjk-literal",
       "property": null,
@@ -274862,9 +274862,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-controls.mjs:9:132",
+      "id": "candidate:app/reader-audio-controls.mjs:11:132",
       "file": "app/reader-audio-controls.mjs",
-      "line": 9,
+      "line": 11,
       "column": 132,
       "kind": "js-dom-literal",
       "property": "textContent",
@@ -274882,9 +274882,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-controls.mjs:10:140",
+      "id": "candidate:app/reader-audio-controls.mjs:12:140",
       "file": "app/reader-audio-controls.mjs",
-      "line": 10,
+      "line": 12,
       "column": 140,
       "kind": "js-attribute",
       "property": "role",
@@ -274902,9 +274902,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio-controls.mjs:10:181",
+      "id": "candidate:app/reader-audio-controls.mjs:12:181",
       "file": "app/reader-audio-controls.mjs",
-      "line": 10,
+      "line": 12,
       "column": 181,
       "kind": "js-attribute",
       "property": "aria-live",
@@ -275262,9 +275262,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-audio.js:342:285",
+      "id": "candidate:app/reader-audio.js:344:285",
       "file": "app/reader-audio.js",
-      "line": 342,
+      "line": 344,
       "column": 285,
       "kind": "js-cjk-literal",
       "property": null,
@@ -275422,9 +275422,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:135:69",
+      "id": "candidate:app/reader-chat-workspace.mjs:149:69",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 135,
+      "line": 149,
       "column": 69,
       "kind": "js-attribute",
       "property": "aria-modal",
@@ -275442,9 +275442,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:136:54",
+      "id": "candidate:app/reader-chat-workspace.mjs:150:54",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 136,
+      "line": 150,
       "column": 54,
       "kind": "js-attribute",
       "property": "aria-modal",
@@ -275462,9 +275462,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:189:82",
+      "id": "candidate:app/reader-chat-workspace.mjs:203:82",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 189,
+      "line": 203,
       "column": 82,
       "kind": "js-attribute",
       "property": "role",
@@ -341692,7 +341692,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 24,
+      "line": 38,
       "expression": "r.passageId+'：'",
       "fragments": [
         "："
@@ -341702,7 +341702,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 25,
+      "line": 39,
       "expression": "'请结合原文解释我刚听到的这一小段，保留作者的重要限定。\\n\\n听读内容（AI 讲解或朗读）：\\n'+transcript+'\\n\\n原文定位：\\n'",
       "fragments": [
         "请结合原文解释我刚听到的这一小段，保留作者的重要限定。\n\n听读内容（AI 讲解或朗读）：\n",
@@ -341713,7 +341713,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 25,
+      "line": 39,
       "expression": "'请结合原文解释我刚听到的这一小段，保留作者的重要限定。\\n\\n听读内容（AI 讲解或朗读）：\\n'+transcript",
       "fragments": [
         "请结合原文解释我刚听到的这一小段，保留作者的重要限定。\n\n听读内容（AI 讲解或朗读）：\n"
@@ -341723,7 +341723,7 @@
     {
       "kind": "computed-member",
       "file": "app/listening-guide-state.mjs",
-      "line": 27,
+      "line": 41,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -341731,7 +341731,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 32,
+      "line": 46,
       "expression": "'guides/'+value.id+'/cancel'",
       "fragments": [
         "guides/",
@@ -341742,7 +341742,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 32,
+      "line": 46,
       "expression": "'guides/'+value.id",
       "fragments": [
         "guides/"
@@ -341752,7 +341752,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 38,
+      "line": 52,
       "expression": "'guides/'+job.id",
       "fragments": [
         "guides/"
@@ -341762,7 +341762,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 39,
+      "line": 53,
       "expression": "'guides/'+prior.id+'/cancel'",
       "fragments": [
         "guides/",
@@ -341773,7 +341773,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 39,
+      "line": 53,
       "expression": "'guides/'+prior.id",
       "fragments": [
         "guides/"
@@ -341783,7 +341783,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 39,
+      "line": 53,
       "expression": "'guides/requests/'+encodeURIComponent(priorInput.idempotencyKey)+'/cancel'",
       "fragments": [
         "guides/requests/",
@@ -341794,7 +341794,7 @@
     {
       "kind": "concatenation",
       "file": "app/listening-guide-state.mjs",
-      "line": 39,
+      "line": 53,
       "expression": "'guides/requests/'+encodeURIComponent(priorInput.idempotencyKey)",
       "fragments": [
         "guides/requests/"
@@ -347272,7 +347272,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 7,
+      "line": 9,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347282,7 +347282,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-controls.mjs",
-      "line": 27,
+      "line": 29,
       "expression": "snapshot.index",
       "fragments": [],
       "unresolved": true
@@ -347290,7 +347290,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 32,
+      "line": 34,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347300,7 +347300,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 32,
+      "line": 34,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347784,7 +347784,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 277,
+      "line": 279,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -347794,7 +347794,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 277,
+      "line": 279,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -347802,7 +347802,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 277,
+      "line": 279,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -347810,7 +347810,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 277,
+      "line": 279,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -347820,7 +347820,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 292,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347828,7 +347828,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 292,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347836,7 +347836,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 290,
+      "line": 292,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347844,7 +347844,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 294,
+      "line": 296,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347852,7 +347852,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 297,
+      "line": 299,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347860,7 +347860,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 305,
+      "line": 307,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -347868,7 +347868,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 321,
+      "line": 323,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347876,7 +347876,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 327,
+      "line": 329,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347884,7 +347884,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 328,
+      "line": 330,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347892,7 +347892,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 346,
+      "line": 348,
       "expression": "'sessions/'+id",
       "fragments": [
         "sessions/"
@@ -347902,7 +347902,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 346,
+      "line": 348,
       "expression": "s.position?.clipIndex||0",
       "fragments": [],
       "unresolved": true
@@ -347910,7 +347910,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 347,
+      "line": 349,
       "expression": "'guides/'+job.id",
       "fragments": [
         "guides/"
@@ -347920,7 +347920,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 347,
+      "line": 349,
       "expression": "'dialogues/'+d.id",
       "fragments": [
         "dialogues/"
@@ -347930,7 +347930,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 366,
+      "line": 368,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347938,7 +347938,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 371,
+      "line": 373,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347946,7 +347946,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 371,
+      "line": 373,
       "expression": "'/api/audio/clips/'+active.clips[index].id",
       "fragments": [
         "/api/audio/clips/"
@@ -347956,7 +347956,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 371,
+      "line": 373,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347964,7 +347964,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 371,
+      "line": 373,
       "expression": "'leafhour-'+(index+1)",
       "fragments": [
         "leafhour-"
@@ -347974,7 +347974,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 371,
+      "line": 373,
       "expression": "'dialogues/'+active.dialogueId",
       "fragments": [
         "dialogues/"
@@ -347984,7 +347984,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 395,
+      "line": 397,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -347992,7 +347992,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio.js",
-      "line": 400,
+      "line": 402,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -348000,7 +348000,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 429,
+      "line": 431,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -348010,7 +348010,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio.js",
-      "line": 429,
+      "line": 431,
       "expression": "'sessions/'+saved.sessionId",
       "fragments": [
         "sessions/"
@@ -348210,9 +348210,25 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-chat-workspace.mjs",
+      "line": 39,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-chat-workspace.mjs",
+      "line": 39,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 58,
+      "line": 72,
       "expression": "'leafhour-chat-'+Math.random().toString(36).slice(2)",
       "fragments": [
         "leafhour-chat-"
@@ -348222,7 +348238,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 142,
+      "line": 156,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -348230,7 +348246,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 159,
+      "line": 173,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -348238,7 +348254,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 171,
+      "line": 185,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -348246,7 +348262,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 180,
+      "line": 194,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -348254,7 +348270,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 180,
+      "line": 194,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -373389,7 +373405,7 @@
     "candidatesUnreviewed": 8133,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4919,
+    "dynamicConsumers": 4921,
     "consumerReferences": 2304,
     "keysWithoutStaticConsumers": 1437,
     "reviewedLocaleValues": 99,
