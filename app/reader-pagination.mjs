@@ -1,6 +1,7 @@
 import {t,onUiLocaleChange} from './ui-locale.mjs';
 import {mountReaderPageInputs,fragmentProgress,visiblePageAnchor,measurePageGeometry,visiblePageRect,pageRestorePoint} from './reader-page-inputs.mjs';
 export {pageKeyDirection,pageGeometry,fragmentProgress,fragmentIndex} from './reader-page-inputs.mjs';
+export {captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget} from './reader-page-inputs.mjs';
 export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{},onBoundary=()=>false,hasBoundary=()=>false}){
   const view=document.defaultView,viewport=document.getElementById('reading-pages'),text=document.getElementById('chapter-text'),end=document.getElementById('page-end'),controls=document.getElementById('page-turner'),previous=document.getElementById('page-previous'),next=document.getElementById('page-next'),label=document.getElementById('page-position');
   let active=false,page=0,acceptedScrollLeft=0,lastAnchor,resizeFrame,resizeEpoch=0,pointerFocus=false,pageLabel,disposed=false;

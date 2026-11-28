@@ -1,3 +1,30 @@
+import {captureParagraphAnchor,paragraphScrollDelta} from './paragraph-anchor.mjs';
+export {captureParagraphAnchor,paragraphScrollDelta};
+
+const scrollPassage=(text,anchor)=>text.querySelector('[data-id="'+anchor.passageId+'"]');
+const readingLayers=passage=>[...(passage?.querySelectorAll('p[data-reading-layer]')||[])];
+
+export function captureReadingLayerAnchor(text,anchor,threshold,mode){
+  if(!anchor)return anchor;
+  const required=mode==='en'?'original':mode==='zh'?'translation':null;
+  for(const node of readingLayers(scrollPassage(text,anchor))){
+    const kind=node.dataset.readingLayer;
+    if(required&&kind!==required||node.closest('[hidden]'))continue;
+    const bounds=node.getBoundingClientRect();
+    if(bounds.height>0&&bounds.top<=threshold&&bounds.bottom>threshold){
+      return {...anchor,readingLayer:{kind,lang:node.lang,variant:node.dataset.variant,position:captureParagraphAnchor(bounds,threshold)}};
+    }
+  }
+  return anchor;
+}
+
+export function scrollAnchorTarget(text,anchor){
+  const passage=scrollPassage(text,anchor),layer=anchor.readingLayer;
+  const shared=layer&&readingLayers(passage).find(node=>node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
+    (layer.kind==='original'||node.dataset.variant===layer.variant)&&!node.closest('[hidden]')&&node.getBoundingClientRect().height>0);
+  return shared?{node:shared,position:layer.position}:{node:passage,position:anchor};
+}
+
 // Columns fragment the existing, selectable text. Paragraph IDs and content stay intact.
 export function pageGeometry({width,scrollWidth,gap}){
   const step=width+gap;

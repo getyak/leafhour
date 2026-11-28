@@ -2,8 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeAppearance,openingReadingPreferences} from '../app/reading-preferences.mjs';
 import {requestUiRoute} from '../app/ui-locale.mjs';
+import {captureReadingLayerAnchor,scrollAnchorTarget} from '../app/reader-page-inputs.mjs';
 const pagination=()=>import('../app/reader-pagination.mjs').catch(()=>({}));
 test.beforeEach(async()=>{await requestUiRoute('zh-Hans');});
+
+test('a reading view switch retains the same displayed layer and falls back across different text',()=>{
+ const original={lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getBoundingClientRect:()=>({top:-100,bottom:500,height:600})};
+ const translation={...original,lang:'zh',dataset:{readingLayer:'translation',variant:'literal'}};
+ let shown=[original];
+ const passage={querySelectorAll:()=>shown};
+ const text={querySelector:()=>passage},position={passageId:'p1',offset:-128,withinParagraph:.2};
+ const shared=captureReadingLayerAnchor(text,position,80,'parallel');
+ assert.deepEqual(shared,{...position,readingLayer:{kind:'original',lang:'en',variant:undefined,position:{offset:-100,withinParagraph:.3}}});
+ assert.deepEqual(scrollAnchorTarget(text,shared),{node:original,position:shared.readingLayer.position});
+ assert.equal(captureReadingLayerAnchor(text,position,80,'zh'),position);
+ shown=[translation];
+ assert.deepEqual(scrollAnchorTarget(text,shared),{node:passage,position:shared});
+ const translated=captureReadingLayerAnchor(text,position,80,'parallel');
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:translation,position:translated.readingLayer.position});
+ assert.equal(captureReadingLayerAnchor(text,position,510,'parallel'),position);
+ shown=[{...translation,dataset:{...translation.dataset,variant:'interpretive'}}];
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
+ shown=[{...translation,lang:'ja'}];
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
+ shown=[{...translation,getBoundingClientRect:()=>({top:0,bottom:0,height:0})}];
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
+});
 
 test('turning spreads includes the gutter and never creates a blank final spread',async()=>{
   const {pageGeometry}=await pagination();assert.equal(typeof pageGeometry,'function');

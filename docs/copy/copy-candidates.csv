@@ -5733,7 +5733,7 @@ candidate:app/reader-settings.mjs:57:132,js-attribute,app/reader-settings.mjs,57
 candidate:app/reader-tools.mjs:49:36,js-attribute,app/reader-tools.mjs,49,role,unknown,reviewable,,group
 candidate:app/reader-translation.js:16:115,js-attribute,app/reader-translation.js,16,role,unknown,reviewable,,status
 candidate:app/reader-translation.js:80:220,js-attribute,app/reader-translation.js,80,role,unknown,reviewable,,status
-candidate:app/reader.js:189:36,js-attribute,app/reader.js,189,aria-busy,unknown,reviewable,,true
+candidate:app/reader.js:188:36,js-attribute,app/reader.js,188,aria-busy,unknown,reviewable,,true
 candidate:app/reader.js:253:50,js-cjk-literal,app/reader.js,253,,unknown,reviewable,,永
 candidate:app/reader.js:285:64,js-attribute,app/reader.js,285,aria-haspopup,unknown,reviewable,,dialog
 candidate:app/reader.js:298:282,js-attribute,app/reader.js,298,aria-describedby,unknown,protected,identifier,reading-instructions

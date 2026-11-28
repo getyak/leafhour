@@ -842,7 +842,7 @@
       },
       {
         "file": "app/reader-page-inputs.mjs",
-        "sha256": "8feeb04791b16f2b74e383002d175960dea794e585323f86c25877e192abac18"
+        "sha256": "6f68fe4efe02572cbabfbfa5738df37e2512eb97827fecf5b99e7a87af57c02a"
       },
       {
         "file": "app/reader-page-surface.mjs",
@@ -854,7 +854,7 @@
       },
       {
         "file": "app/reader-pagination.mjs",
-        "sha256": "160135c6b2595f1de15920f74406b9c670d4f74d90ae21b185221ecc0e670e67"
+        "sha256": "54dd0c34ae25d2b757045d665daf36cb829d7caf51823194b87934cae34e01e5"
       },
       {
         "file": "app/reader-presence.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "1aef60b67f7fbf109f923a5fddb7e9f91bfc805b769788e6a37c8608ea3e5ce9"
+        "sha256": "c9ba8e652cf0ee6b771dc6c6eb18aabacfe7e4d1f7cb3af09be5d83cfa572536"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "f484ec23a78416781a27cbf708efd1db9e8479331873f98e583c1865c7080c0d"
+    "inputDigest": "d24244709575c9cffaa02d74919e43c4a5663468dd7fb9993c1db47eb3a9b3ff"
   },
   "locales": [
     "en",
@@ -15748,12 +15748,12 @@
         },
         {
           "file": "app/reader.js",
-          "line": 119,
+          "line": 118,
           "column": 62
         },
         {
           "file": "app/reader.js",
-          "line": 195,
+          "line": 194,
           "column": 58
         },
         {
@@ -50219,7 +50219,7 @@
       "consumers": [
         {
           "file": "app/reader-pagination.mjs",
-          "line": 24,
+          "line": 25,
           "column": 31
         }
       ],
@@ -50276,7 +50276,7 @@
       "consumers": [
         {
           "file": "app/reader-pagination.mjs",
-          "line": 24,
+          "line": 25,
           "column": 53
         }
       ],
@@ -55786,7 +55786,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 174,
+          "line": 173,
           "column": 104
         }
       ],
@@ -99370,7 +99370,7 @@
       "consumers": [
         {
           "file": "app/reader.js",
-          "line": 150,
+          "line": 149,
           "column": 183
         }
       ],
@@ -141666,7 +141666,7 @@
         },
         {
           "file": "app/reader.js",
-          "line": 162,
+          "line": 161,
           "column": 13
         },
         {
@@ -276262,9 +276262,9 @@
       }
     },
     {
-      "id": "candidate:app/reader.js:189:36",
+      "id": "candidate:app/reader.js:188:36",
       "file": "app/reader.js",
-      "line": 189,
+      "line": 188,
       "column": 36,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -349164,9 +349164,30 @@
       "unresolved": true
     },
     {
+      "kind": "concatenation",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 4,
+      "expression": "'[data-id=\"'+anchor.passageId+'\"]'",
+      "fragments": [
+        "[data-id=\"",
+        "\"]"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 4,
+      "expression": "'[data-id=\"'+anchor.passageId",
+      "fragments": [
+        "[data-id=\""
+      ],
+      "unresolved": true
+    },
+    {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 11,
+      "line": 38,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -349174,7 +349195,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 20,
+      "line": 47,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349182,7 +349203,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 36,
+      "line": 63,
       "expression": "fragmentIndex(rects,position.withinParagraph)",
       "fragments": [],
       "unresolved": true
@@ -349372,7 +349393,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-pagination.mjs",
-      "line": 18,
+      "line": 19,
       "expression": "viewport.clientHeight+'px'",
       "fragments": [
         "px"
@@ -349382,7 +349403,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-pagination.mjs",
-      "line": 19,
+      "line": 20,
       "expression": "((count-1)*step+viewport.clientWidth-1)+'px'",
       "fragments": [
         "px"
@@ -349692,7 +349713,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 78,
+      "line": 77,
       "expression": "chapterDisplayTitle(book,chapter,getUiLocale())+' · Leafhour'",
       "fragments": [
         " · Leafhour"
@@ -349702,7 +349723,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 81,
+      "line": 80,
       "expression": "READER_SHELL+'bookText'",
       "fragments": [
         "bookText"
@@ -349712,7 +349733,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 103,
+      "line": 102,
       "expression": "book.chapters.findIndex(c=>c.id===state.chapterId)+direction",
       "fragments": [],
       "unresolved": true
@@ -349720,7 +349741,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 103,
+      "line": 102,
       "expression": "book.chapters.findIndex(c=>c.id===state.chapterId)+direction",
       "fragments": [],
       "unresolved": true
@@ -349728,7 +349749,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 118,
+      "line": 117,
       "expression": "kind",
       "fragments": [],
       "unresolved": true
@@ -349736,7 +349757,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 137,
+      "line": 136,
       "expression": "READER_UI+'unknownError'",
       "fragments": [
         "unknownError"
@@ -349746,7 +349767,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 140,
+      "line": 139,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349754,7 +349775,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 140,
+      "line": 139,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349762,7 +349783,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 140,
+      "line": 139,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349770,7 +349791,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 140,
+      "line": 139,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349778,7 +349799,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader.js",
-      "line": 140,
+      "line": 139,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -349786,7 +349807,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 150,
+      "line": 149,
       "expression": "READER_SHELL+'backupPending'",
       "fragments": [
         "backupPending"
@@ -349796,7 +349817,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 169,
+      "line": 168,
       "expression": "READER_UI+'progressConflict'",
       "fragments": [
         "progressConflict"
@@ -349806,7 +349827,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 170,
+      "line": 169,
       "expression": "READER_UI+'progressLocal'",
       "fragments": [
         "progressLocal"
@@ -349816,7 +349837,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 170,
+      "line": 169,
       "expression": "READER_UI+'progressMemory'",
       "fragments": [
         "progressMemory"
@@ -349826,31 +349847,10 @@
     {
       "kind": "concatenation",
       "file": "app/reader.js",
-      "line": 174,
+      "line": 173,
       "expression": "READER_UI+'fragment'",
       "fragments": [
         "fragment"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "concatenation",
-      "file": "app/reader.js",
-      "line": 207,
-      "expression": "'[data-id=\"'+a.passageId+'\"]'",
-      "fragments": [
-        "[data-id=\"",
-        "\"]"
-      ],
-      "unresolved": true
-    },
-    {
-      "kind": "concatenation",
-      "file": "app/reader.js",
-      "line": 207,
-      "expression": "'[data-id=\"'+a.passageId",
-      "fragments": [
-        "[data-id=\""
       ],
       "unresolved": true
     },
