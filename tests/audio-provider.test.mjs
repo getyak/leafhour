@@ -2,6 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createSpeechProvider} from '../server/audio-provider.mjs';import {createDialogueGenerator} from '../server/dialogue-generator.mjs';
 import {pcmWav,geminiSpeechResponse} from './audio-fixture.mjs';
 const env={GEMINI_API_KEY:'google-speech-secret',DEEPSEEK_API_KEY:'text-secret',OPENROUTER_API_KEY:'old-router-secret'},turns=[{text:'这一句。',voice:'Sulafat',instructions:'平静自然'}];
+test('new Gemini speech defaults to 3.8 Flash-Lite',()=>{
+ assert.equal(createSpeechProvider({env}).model,'gemini-3.8-flash-lite-tts');
+});
 test('speech uses Google official authentication and verbatim metadata, returning compact playable MP3',async()=>{
  let payload;const bytes=pcmWav(),provider=createSpeechProvider({env:{...env,READER_SPEECH_MODEL:'google/gemini-3.8-flash-tts'},fetcher:async(url,o)=>{
   assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/interactions');assert.equal(o.headers['x-goog-api-key'],env.GEMINI_API_KEY);assert.equal(o.headers.Authorization,undefined);assert.equal(o.redirect,'error');payload=JSON.parse(o.body);return Response.json(geminiSpeechResponse(bytes));
@@ -19,7 +22,7 @@ test('an explicit Flash-Lite choice preserves source, uses a distinct cache iden
  const provider=createSpeechProvider({env:configured,fetcher:async(url,o)=>{seen.push(JSON.parse(o.body));return Response.json(geminiSpeechResponse());}});
  const source=[{text:'学而时习之。',voice:'Kore'}],result=await provider.synthesize({turns:source});
  assert.equal(seen.length,1);assert.equal(seen[0].model,'gemini-3.8-flash-lite-tts');assert.equal(seen[0].input[0].content[0].text,source[0].text);
- assert.equal(result.mimeType,'audio/mpeg');assert.notEqual(provider.cacheFingerprint,createSpeechProvider({env}).cacheFingerprint);
+ assert.equal(result.mimeType,'audio/mpeg');assert.notEqual(provider.cacheFingerprint,createSpeechProvider({env:{...env,READER_SPEECH_MODEL:'gemini-3.8-flash-tts'}}).cacheFingerprint);
  let failures=0;const denied=createSpeechProvider({env:configured,fetcher:async(_,o)=>{failures++;assert.equal(JSON.parse(o.body).model,'gemini-3.8-flash-lite-tts');return new Response('',{status:403});}});
  await assert.rejects(denied.synthesize({turns:source}),{code:'provider_unavailable'});assert.equal(failures,1);
 });

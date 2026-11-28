@@ -4,6 +4,47 @@ import {createSpeechProvider} from '../server/audio-provider.mjs';
 const owner={id:'a'},other={id:'b'};const pause=()=>new Promise(r=>setTimeout(r,15));
 async function fixture(t,provider){const dir=await mkdtemp(path.join(tmpdir(),'reader-audio-'));let book=audioBook();const scheduled=[],services=[];const store=await createAudioStore({dataDir:dir});const options={store,schedule:promise=>scheduled.push(promise),getBook:async()=>structuredClone(book),speechProvider:provider||{available:true,model:'test-model',synthesize:async()=>({bytes:Buffer.from('test-audio'),mimeType:'audio/mpeg'})},dialogueGenerator:async()=>({turns:[{speaker:'guide',text:'认真读。',sourceRefs:[{passageId:'p1',quote:'Read'}]}]})};const instance=async(extra={})=>{const service=await createAudioService({...options,...extra});services.push(service);return service;};const audio=await instance();t.after(async()=>{await Promise.all(services.map(service=>service.close()));await Promise.allSettled(scheduled);await rm(dir,{recursive:true,force:true});});return {audio,store,instance,book,request:{...audioSelection,idempotencyKey:'one'}};}
 async function settled(audio,id){for(let i=0;i<80;i++){const s=await audio.getSession(owner,'audio-book',id);if(s.status!=='generating')return s;await pause();}throw Error('never settled');}
+test('first Gemini Lite selection reuses verified audio from the same owner and prior Flash model',async t=>{
+ const {audio,request,instance}=await fixture(t,{available:true,model:'gemini-3.8-flash-tts',
+  cacheFingerprint:JSON.stringify(['gemini-3.8-flash-tts','mp3-24000-mono-64kbps-v1']),
+  synthesize:async()=>({bytes:Buffer.from('previous-audio'),mimeType:'audio/mpeg',provider:'gemini',model:'gemini-3.8-flash-tts'})});
+ const prior=await settled(audio,(await audio.createSession(owner,'audio-book',{...request,voice:'Kore'})).id);
+ let newCalls=0;
+ const upgraded=await instance({speechProvider:{available:true,model:'gemini-3.8-flash-lite-tts',
+  cacheFingerprint:JSON.stringify(['gemini-3.8-flash-lite-tts','mp3-24000-mono-64kbps-v1']),
+  synthesize:async()=>{newCalls++;return {bytes:Buffer.from('new-audio'),mimeType:'audio/mpeg',provider:'gemini',model:'gemini-3.8-flash-lite-tts'};}}});
+ const reopened=await upgraded.createSession(owner,'audio-book',{...request,voice:'Kore',idempotencyKey:'new-request'});
+ assert.equal(reopened.status,'ready');
+ assert.equal(reopened.clips[0].model,'gemini-3.8-flash-tts');
+ assert.equal(reopened.clips[0].sha256,prior.clips[0].sha256);
+ assert.equal((await upgraded.getClip(owner,'audio-book',reopened.clips[0].id)).bytes.toString(),'previous-audio');
+ assert.equal(newCalls,0);
+ const otherAccount=await upgraded.createSession(other,'audio-book',{...request,voice:'Kore'});
+ assert.equal(otherAccount.status,'generating');
+ await assert.rejects(upgraded.getClip(other,'audio-book',reopened.clips[0].id),{status:404});
+ await upgraded.cancelSession(other,'audio-book',otherAccount.id);
+});
+
+test('a queued Flash session does not write Lite bytes under the old model key after a restart',async t=>{
+ const {audio,request,store,instance}=await fixture(t,{available:true,model:'gemini-3.8-flash-tts',
+  synthesize:async()=>({bytes:Buffer.from('old-audio'),mimeType:'audio/mpeg',provider:'gemini',model:'gemini-3.8-flash-tts'})});
+ const prior=await settled(audio,(await audio.createSession(owner,'audio-book',{...request,voice:'Kore'})).id);
+ await audio.close();
+ await store.mutate(owner.id,'audio-book',d=>{
+  const row=d.sessions.find(s=>s.id===prior.id);
+  row.status='generating';row.workerState='queued';row.lease=null;row.clips[0].status='pending';
+ });
+ let calls=0;
+ const lite=await instance({speechProvider:{available:true,model:'gemini-3.8-flash-lite-tts',
+  synthesize:async()=>{calls++;return {bytes:Buffer.from('new-audio'),mimeType:'audio/mpeg',provider:'gemini',model:'gemini-3.8-flash-lite-tts'};}}});
+ const interrupted=await settled(lite,prior.id);
+ assert.equal(interrupted.error?.code,'stale_source');
+ assert.equal(calls,0);
+ const next=await lite.createSession(owner,'audio-book',{...request,voice:'Kore',idempotencyKey:'retry-with-lite'});
+ assert.equal((await settled(lite,next.id)).clips[0].model,'gemini-3.8-flash-lite-tts');
+ assert.equal(calls,1);
+});
+
 test('request cancellation persists before creation and across service instances',async t=>{
  let calls=0;const {audio,request,instance}=await fixture(t,{available:true,model:'m',synthesize:async()=>{calls++;return {bytes:Buffer.from('unit'),mimeType:'audio/mpeg'};}});
  await audio.cancelRequest(owner,'audio-book',request.idempotencyKey);

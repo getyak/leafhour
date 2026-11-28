@@ -5,6 +5,7 @@ import {validateNativeAudioSelection} from './native-audio-text.mjs';
 import {prepareReading,dialogueScope,validateDialogue,clipCacheKey,audioHash,audioError,chunkAudio,audioValueEqual} from './audio-content.mjs';
 import {prepareDialogueScenes,sceneCacheKey} from './audio-scenes.mjs';
 import {mediaConfiguration} from './media-config.mjs';
+import {geminiSpeechCacheFingerprint} from './audio-provider.mjs';
 const defaults={narrator:'Sulafat',guide:'Charon',questioner:'Puck',speed:1,follow:true};
 const identity=owner=>{if(!owner?.id)throw audioError('请先进入自己的书房。',401,'authentication_required');return owner.id;};
 const hidden=()=>audioError('找不到这次听读。',404,'not_found');
@@ -58,6 +59,9 @@ export async function createAudioService({store,getBook,speechProvider,dialogueG
     const i=s.clips.findIndex(c=>c.status!=='ready');if(i<0){await mutate(owner,bookId,d=>{const s=d.sessions.find(s=>s.id===id);if(s.status==='generating'&&s.lease?.token===token){activeGuide(d,s.input);s.status='ready';s.lease=null;s.workerState='complete';}return null;});return;}
     if(durable&&processed>=1){await mutate(owner,bookId,d=>{const s=d.sessions.find(s=>s.id===id);if(s.status==='generating'&&s.lease?.token===token){s.lease=null;s.workerState='queued';return true;}return false;});continuing=true;return;}
     const clip=s.clips[i];
+    if(!clip.configFingerprint&&s.model==='gemini-3.8-flash-tts'&&speechProvider.model==='gemini-3.8-flash-lite-tts'){
+     throw audioError('声音配置已变化，请重新选择。',409,'stale_source');
+    }
     if(controller.signal.aborted)return;
     if(durable){if(typeof store.reserveGeneration!=='function')throw audioError('声音额度暂时无法核验。',503,'quota_unavailable');await store.reserveGeneration(owner.id,id+':'+clip.id);}
     await guards.get(id)?.();
@@ -88,7 +92,31 @@ export async function createAudioService({store,getBook,speechProvider,dialogueG
    if(d.sessionCancelledRequests?.length>=1000)throw audioError('取消请求记录较多，请在本机继续。',413,'record_limit');
    if(!durable&&ownerActive.has(owner.id)||d.sessions.some(s=>s.status==='generating'))throw audioError('已有声音正在准备，请先取消或等它完成。',429,'already_generating');if(d.sessions.length>=1000)throw audioError('听读记录较多，请先导出。',413);
    const voice=input.voice||prefs.narrator;if(!voices.includes(voice))throw audioError('请选择可用的声音。');
-   const clips=prepared.clips.map(c=>{const selected=c.speaker?prefs[c.speaker]:voice,turns=c.turns?.map(t=>({...t,voice:prefs[t.speaker]}));if(turns&&new Set(turns.map(t=>t.voice)).size>2)throw audioError('一次最多使用两个声音。');const resolved=speechProvider.resolve?.({voice:selected,text:c.text}),natural=selected.startsWith('natural-');if(natural&&!resolved?.configFingerprint)throw audioError('自然声音配置尚未准备好。',503,'not_configured');const voiced={...c,...(turns?{turns}:{}),...(natural?resolved:{})},cacheKey=turns?sceneCacheKey([owner.id,bookId],voiced,speechProvider.cacheFingerprint||speechProvider.model):clipCacheKey([owner.id,bookId],c,selected,natural?resolved.configFingerprint:(speechProvider.cacheFingerprint||speechProvider.model),'');const cached=d.sessions.flatMap(s=>s.clips).find(p=>p.cacheKey===cacheKey&&p.status==='ready'&&(!natural||p.sha256));return {...voiced,id:randomUUID(),voice:selected,cacheKey,status:cached?'ready':'pending',...(cached?{mimeType:cached.mimeType,bytes:cached.bytes,checksum:cached.checksum,generationId:cached.generationId,...(cached.sha256?{sha256:cached.sha256}:{}),...(cached.provider?{provider:cached.provider,model:cached.model,providerVoice:cached.providerVoice}: {})}:{})};});
+   const readyClips=new Map();
+   for(const past of d.sessions)for(const clip of past.clips){
+    const prior=readyClips.get(clip.cacheKey);
+    if(clip.status==='ready'&&(!prior||!prior.sha256&&clip.sha256))readyClips.set(clip.cacheKey,clip);
+   }
+   const canReuseFlash=speechProvider.model==='gemini-3.8-flash-lite-tts'&&(!input.mode||input.mode==='selection');
+   const clips=prepared.clips.map(c=>{
+    const selected=c.speaker?prefs[c.speaker]:voice,turns=c.turns?.map(t=>({...t,voice:prefs[t.speaker]}));
+    if(turns&&new Set(turns.map(t=>t.voice)).size>2)throw audioError('一次最多使用两个声音。');
+    const resolved=speechProvider.resolve?.({voice:selected,text:c.text}),natural=selected.startsWith('natural-');
+    if(natural&&!resolved?.configFingerprint)throw audioError('自然声音配置尚未准备好。',503,'not_configured');
+    const voiced={...c,...(turns?{turns}:{}),...(natural?resolved:{})};
+    const fingerprint=speechProvider.cacheFingerprint||speechProvider.model;
+    const key=turns?sceneCacheKey([owner.id,bookId],voiced,fingerprint)
+      :clipCacheKey([owner.id,bookId],c,selected,natural?resolved.configFingerprint:fingerprint,'');
+    let cached=readyClips.get(key);
+    if(natural&&!cached?.sha256)cached=undefined;
+    if(!cached&&canReuseFlash&&!natural&&!turns){
+     const prior=readyClips.get(clipCacheKey([owner.id,bookId],c,selected,geminiSpeechCacheFingerprint('gemini-3.8-flash-tts'),''));
+     if(prior?.provider==='gemini'&&prior.model==='gemini-3.8-flash-tts'&&prior.sha256)cached=prior;
+    }
+    return {...voiced,id:randomUUID(),voice:selected,cacheKey:cached?.cacheKey||key,status:cached?'ready':'pending',
+     ...(cached?{mimeType:cached.mimeType,bytes:cached.bytes,checksum:cached.checksum,generationId:cached.generationId,
+      ...(cached.sha256?{sha256:cached.sha256}:{}),...(cached.provider?{provider:cached.provider,model:cached.model,providerVoice:cached.providerVoice}:{})}:{})};
+   });
    const session={id:randomUUID(),...(authority.key?{authorityKey:authority.key}:{}),chunkingVersion:sceneVersion,workerState:'queued',lease:null,idempotencyKey:input.idempotencyKey,requestHash,input:structuredClone(input),...(input.mode==='dialogue'?{dialogueSnapshot:structuredClone(data.dialogues.find(x=>x.id===input.dialogueId))}:{}),contentHash:audioHash(prepared.clips),model:speechProvider.model,bookId,contentVersion:prepared.contentVersion,chapterId:prepared.chapterId,language:prepared.language,variant:prepared.variant,mode:input.mode||'selection',status:clips.every(c=>c.status==='ready')?'ready':'generating',clips,position:{clipIndex:0,seconds:0},createdAt:new Date().toISOString()};d.sessions.push(session);if(guide)guide.sessionId=session.id;if(session.status==='generating')ownerActive.set(owner.id,session.id);return session;
   });
   if(!s.id)return s;if(s.status==='generating'&&(!s.authorityKey||s.authorityKey===authority.key))enqueue(owner,bookId,s.id,authority);return publicSession(s);

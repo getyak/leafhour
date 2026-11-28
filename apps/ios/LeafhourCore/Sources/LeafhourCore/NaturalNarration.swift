@@ -40,8 +40,11 @@ public struct NaturalNarrationVoice: Codable, Equatable, Identifiable, Sendable 
         }
         return name + " · " + modelName
     }
+    public static func isGemini(_ id: String) -> Bool {
+        ["Sulafat", "Charon", "Puck", "Kore"].contains(id)
+    }
     public static func isNatural(_ id: String) -> Bool {
-        ["natural-auto", "natural-qwen", "natural-minimax", "natural-elevenlabs", "Sulafat", "Charon", "Puck", "Kore"].contains(id)
+        isGemini(id) || ["natural-auto", "natural-qwen", "natural-minimax", "natural-elevenlabs"].contains(id)
     }
 }
 

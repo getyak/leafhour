@@ -17,7 +17,7 @@ cp .env.example .env
 | 翻译、阅读对话、双人讲解稿 | `DEEPSEEK_API_KEY`，填写 DeepSeek 的 Key |
 | Gemini 语音 | `GEMINI_API_KEY`，填写 Google AI Studio 的 Key |
 
-语音直连 Google 官方 Gemini API，Key 从 [Google AI Studio](https://aistudio.google.com/api-keys) 获取；旧 OpenRouter Key 不能改名复用，也不会作为回退。默认模型为 `gemini-3.8-flash-tts`。
+语音直连 Google 官方 Gemini API，Key 从 [Google AI Studio](https://aistudio.google.com/api-keys) 获取；旧 OpenRouter Key 不能改名复用，也不会作为回退。默认模型为 `gemini-3.8-flash-lite-tts`。
 
 模型已默认选好，不需要另建语音配置文件。模板后面的托管与高级选项均已注释，可以跳过。
 

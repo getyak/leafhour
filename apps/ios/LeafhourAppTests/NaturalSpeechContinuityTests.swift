@@ -33,6 +33,45 @@ import AVFoundation
         XCTAssertEqual(outputStates, [true, false], "Ready audio must not enter preparation again at each clip boundary. " + report)
     }
 
+    func testGeminiAtOneAndAHalfSpeedFallsBackAtTheEndOfTheLastPlayedClip() async throws {
+        let fallback = expectation(description: "Playback handed back the first unread source offset")
+        let probe = GeminiHandoffProbe(fallback: fallback)
+        let player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = GeminiDelayedTailLoader(bytes: try Self.wave(seconds: 1))
+        player.voiceID = "Kore"
+        player.playbackRate = 1.5
+        player.selection = Self.selection("First. Second.", start: 20)
+        player.delegate = probe
+        player.speak(AVSpeechUtterance(string: "First. Second."))
+        await fulfillment(of: [fallback], timeout: 3)
+        XCTAssertEqual(probe.played, [NSRange(location: 0, length: 7)])
+        XCTAssertEqual(player.fallbackSpokenOffset, 27)
+    }
+
+    func testGeminiLookaheadTargetsSixtySecondsAtTheActualPlaybackRate() async throws {
+        let sources = (0..<5).map { Self.legacySelection(index: $0) }
+        let twoReady = expectation(description: "Two upcoming windows supply more than sixty playable seconds")
+        let extra = expectation(description: "Do not synthesize beyond the chosen buffer")
+        extra.isInverted = true
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 33), lastPassage: "p2", ready: twoReady,
+            forbiddenPassage: "p3", forbiddenStarted: extra)
+        let player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = loader; player.voiceID = "Kore"; player.playbackRate = 1.5
+        player.selection = sources[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = sources.firstIndex(where: { $0.passageID == previous.passageID }),
+                  index + 1 < sources.count else { return nil }
+            return (sources[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: sources[0].expectedText))
+        player.prepareNext(sources[1])
+        await fulfillment(of: [twoReady], timeout: 3)
+        await fulfillment(of: [extra], timeout: 0.5)
+        XCTAssertGreaterThan(player.bufferedPlaybackSeconds, 60)
+    }
+
     func testOneNextWindowIsPreparedBeforeCurrentOutputFinishesAndAdoptedOnce() async throws {
         let prepared = expectation(description: "Bounded next window prepared")
         let firstFinished = expectation(description: "First window output finished")
@@ -374,6 +413,75 @@ import AVFoundation
         _ = player.stopSpeaking(at: .immediate)
     }
 
+    func testChangedFutureSourceKeepsTheAudioPrefixAndReplacesOnlyTheStaleTail() async throws {
+        let outputStarted = expectation(description: "First window reaches the audio output")
+        let staleStarted = expectation(description: "Stale third window is in flight")
+        staleStarted.assertForOverFulfill = false
+        let staleCancelled = expectation(description: "Cancel the stale request")
+        let refilled = expectation(description: "Current fourth window prepares")
+        var rows = (0..<4).map { Self.editionSelection(index: $0) }
+        let stale = rows[2], replacement = "New source."
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p3", ready: refilled,
+            blockedPassage: "p2", blockedStarted: staleStarted, blockedCancelled: staleCancelled)
+        let player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = loader; player.selection = rows[0]
+        var observedFirstOutput = false
+        player.onOutputStateChange = { playing in
+            if playing, !observedFirstOutput { observedFirstOutput = true; outputStarted.fulfill() }
+        }
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }),
+                  index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText))
+        player.prepareNext(rows[1])
+        await fulfillment(of: [staleStarted, outputStarted], timeout: 3)
+        rows[2] = NaturalNarrationSelection(identity: stale.identity, chapterID: stale.chapterID,
+            passageID: stale.passageID, sourceRange: NSRange(location: 0, length: replacement.utf16.count),
+            expectedText: replacement, nativePlainText: false, editionSourceText: replacement,
+            editionModel: stale.editionModel, editionVoiceID: stale.editionVoiceID)
+        player.revalidatePreparedWindows { selection, _ in
+            selection.passageID != stale.passageID || selection.expectedText == replacement
+        }
+        await fulfillment(of: [staleCancelled], timeout: 2)
+        await loader.releaseBlockedPassage()
+        await fulfillment(of: [refilled], timeout: 2)
+        let requests = await loader.passageIDs
+        XCTAssertEqual(requests, ["p0", "p1", "p2", "p2", "p3"])
+        XCTAssertTrue(player.isOutputPlaying)
+    }
+
+    func testPauseKeepsCompletedLookaheadAndResumesFromItsTail() async throws {
+        let pending = expectation(description: "Fourth window is in flight")
+        pending.assertForOverFulfill = false
+        let cancelled = expectation(description: "Pause cancels the uncompleted request")
+        let refilled = expectation(description: "Playback refills after the retained windows")
+        let rows = (0..<5).map { Self.editionSelection(index: $0) }
+        let loader = BufferWindowLoader(bytes: try Self.wave(seconds: 4), lastPassage: "p4", ready: refilled,
+            blockedPassage: "p3", blockedStarted: pending, blockedCancelled: cancelled)
+        let player = ReaderNaturalSpeechPlayer()
+        defer { _ = player.stopSpeaking(at: .immediate) }
+        player.client = loader; player.selection = rows[0]
+        player.nextEditionSelection = { previous, _, _ in
+            guard let index = rows.firstIndex(where: { $0.passageID == previous.passageID }),
+                  index + 1 < rows.count else { return nil }
+            return (rows[index + 1], "original")
+        }
+        player.speak(AVSpeechUtterance(string: rows[0].expectedText))
+        player.prepareNext(rows[1])
+        await fulfillment(of: [pending], timeout: 2)
+        XCTAssertTrue(player.pauseSpeaking(at: .immediate))
+        await fulfillment(of: [cancelled], timeout: 2)
+        XCTAssertGreaterThan(player.bufferedPlaybackSeconds, 8, "Pause retains the two fully prepared future windows")
+        await loader.releaseBlockedPassage()
+        XCTAssertTrue(player.continueSpeaking())
+        await fulfillment(of: [refilled], timeout: 2)
+        let calls = await loader.passageIDs
+        XCTAssertEqual(calls, ["p0", "p1", "p2", "p3", "p3", "p4"], "Only unfinished work needs to be prepared again")
+    }
+
     func testPauseRetiresEveryPreparedAndInFlightSuccessor() async throws { try await assertBufferRetires(navigating: false) }
     func testNavigationRetiresLookaheadWithoutRestartingItsTimer() async throws { try await assertBufferRetires(navigating: true) }
     func testLegacyPauseCancelsTheOriginalInFlightSuccessorAndStopsRefilling() async throws {
@@ -439,6 +547,28 @@ import AVFoundation
             try file.write(from: buffer)
         }
         return try Data(contentsOf: url)
+    }
+}
+
+@MainActor private final class GeminiHandoffProbe: NSObject, AVSpeechSynthesizerDelegate {
+    let fallback: XCTestExpectation
+    var played: [NSRange] = []
+    init(fallback: XCTestExpectation) { self.fallback = fallback }
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.fallback.fulfill() }
+    }
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString range: NSRange, utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.played.append(range) }
+    }
+}
+
+private struct GeminiDelayedTailLoader: NaturalSpeechLoading {
+    let bytes: Data
+    func streamNaturalNarration(_ selection: NaturalNarrationSelection, voiceID: String, requestID: UUID, layer: String,
+                                onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void) async throws {
+        try await onClip(NaturalNarrationClip(bytes: bytes, mimeType: "audio/wav", range: NSRange(location: 0, length: 7),
+            text: "First. ", provider: "gemini", model: "gemini-3.8-flash-lite-tts"))
+        try await Task.sleep(for: .seconds(20))
     }
 }
 
