@@ -251,7 +251,9 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     title.setAttribute('data-ui',accountChat()?'chat.companion':'dg');title.textContent=t(accountChat()?'chat.companion':'dg');const list=books(),visibleDraft=view.pending?'':inFlight?.text??view.draft;if(input.value!==visibleDraft)input.value=visibleDraft;
     const listSignature=JSON.stringify(list.map(book=>[book.bookId,book.visibility,book.title,book.author]));if(listSignature!==booksSignature){booksSignature=listSignature;bookOptions.clear();const companion=ui('option','','chat.noBook');companion.value=LIBRARY_CHAT_ID;chooser.replaceChildren(companion,...list.map(book=>{const option=node('option','',bookTitle(book));option.value=book.bookId;bookOptions.set(option,book);return option;}));}identityBook=list.find(book=>book.bookId===selectedBook)||null;chooser.value=selectedBook||'';chooser.hidden=!accountDefault&&list.length<2;singleBookTitle.hidden=!chooser.hidden;paintBookLabels();chooser.disabled=!!view.pending||!!view.retry?.uncertain||!!view.scopePending;bookRow.hidden=!signedIn()||!selectedBook;
     const scopeHidden=selectionOnly||accountChat();
+    const characterEvidence=quote?.purpose==='character-evidence';
     quoteChip.hidden=!quote&&!selectionOnly;
+    quoteChip.classList.toggle('is-character-evidence',characterEvidence);
     const nextQuoteSignature=JSON.stringify(quote);
     if(nextQuoteSignature!==quoteSignature){quoteSignature=nextQuoteSignature;quoteText.textContent=quote?.parts.map(part=>part.text).join('\n\n')||'';}
     quoteRemove.hidden=!quote;quoteRemove.disabled=!view.canChangeQuote;
@@ -259,9 +261,9 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     const quoteNotice=quote?'chat.quote.stale':'chat.quote.selectionRequired';
     quoteStale.setAttribute('data-ui',quoteNotice);quoteStale.textContent=t(quoteNotice);quoteLocal.hidden=!!inFlight||!view.quoteLocalOnly;
     if(quote){
-      quoteMeta.replaceChildren(ui('span','',({original:'lo',literal:'ll',interpretive:'li'})[quote.parts[0].layer]));
+      quoteMeta.replaceChildren(ui('span','',characterEvidence?boundedLabel(quote):({original:'lo',literal:'ll',interpretive:'li'})[quote.parts[0].layer]));
       if(quote.parts.some(part=>part.translationStatus==='draft'))quoteMeta.append(' · ',ui('span','','ds'));
-      if(selectionOnly)quoteMeta.append(' · ',ui('span','',boundedLabel(quote)));
+      if(selectionOnly&&!characterEvidence)quoteMeta.append(' · ',ui('span','',boundedLabel(quote)));
     }else quoteMeta.replaceChildren(ui('span','','chat.scope.selection'));
     renderContext(view,quote);renderMessages(view);if(targetMessageId){const target=[...messages.children].find(n=>n.getAttribute('data-message-id')===targetMessageId);if(target){messages.scrollTop+=target.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;targetMessageId=null;}}paintComposer(view);
     input.style.setProperty('height','auto');input.style.setProperty('height',Math.min(128,Math.max(36,input.scrollHeight||36))+'px');fitViewport();

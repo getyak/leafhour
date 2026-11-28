@@ -4770,11 +4770,11 @@ candidate:app/library-chat.mjs:78:210,js-attribute,app/library-chat.mjs,78,aria-
 candidate:app/library-chat.mjs:79:155,js-attribute,app/library-chat.mjs,79,role,unknown,reviewable,,status
 candidate:app/library-chat.mjs:82:266,js-attribute,app/library-chat.mjs,82,aria-describedby,unknown,reviewable,,library-chat-status library-chat-count
 candidate:app/library-chat.mjs:190:113,js-attribute,app/library-chat.mjs,190,aria-hidden,unknown,reviewable,,true
-candidate:app/library-chat.mjs:328:234,js-attribute,app/library-chat.mjs,328,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:328:294,js-attribute,app/library-chat.mjs,328,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:334:159,js-cjk-literal,app/library-chat.mjs,334,,unknown,reviewable,,Leafhour-对话-
-candidate:app/library-chat.mjs:365:263,js-attribute,app/library-chat.mjs,365,aria-expanded,unknown,reviewable,,false
-candidate:app/library-chat.mjs:392:309,js-attribute,app/library-chat.mjs,392,aria-expanded,unknown,reviewable,,true
+candidate:app/library-chat.mjs:330:234,js-attribute,app/library-chat.mjs,330,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:330:294,js-attribute,app/library-chat.mjs,330,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:336:159,js-cjk-literal,app/library-chat.mjs,336,,unknown,reviewable,,Leafhour-对话-
+candidate:app/library-chat.mjs:367:263,js-attribute,app/library-chat.mjs,367,aria-expanded,unknown,reviewable,,false
+candidate:app/library-chat.mjs:394:309,js-attribute,app/library-chat.mjs,394,aria-expanded,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:13:27,js-cjk-literal,app/library-daily-reading.mjs,13,,unknown,reviewable,,每日陪读
 candidate:app/library-daily-reading.mjs:63:172,js-attribute,app/library-daily-reading.mjs,63,aria-hidden,unknown,reviewable,,true
 candidate:app/library-daily-reading.mjs:68:81,js-attribute,app/library-daily-reading.mjs,68,popover,unknown,reviewable,,auto

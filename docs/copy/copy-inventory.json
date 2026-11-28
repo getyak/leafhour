@@ -454,7 +454,7 @@
       },
       {
         "file": "app/library-chat.mjs",
-        "sha256": "0af47c38ad7e1d6872de1125c29320ba754643562533ba59e0b4d49d6ff49186"
+        "sha256": "06eaa3f0e04c357c3bac1b923df3a044de02a1bd8511f2da5803249f2b4203d5"
       },
       {
         "file": "app/library-daily-reading.mjs",
@@ -1406,7 +1406,7 @@
       },
       {
         "file": "server/credit-gate.mjs",
-        "sha256": "f368f57aeeb4a1397e59a712d15c9bb21ba10642d915f36d8110dbaa5f9daf56"
+        "sha256": "7e3482eb6e424e24f101aeeecb91c634bf7ff5aea7585c9ff85f611f62194352"
       },
       {
         "file": "server/creem.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "2db42695dd9a43e27ba40a69f073192ade28fa87e54d7e2d30d2f7779222781c"
+    "inputDigest": "0becc27ed7f7032d1eb513d74813965b1b3b24f355ac38b5f2e5feb8e80883af"
   },
   "locales": [
     "en",
@@ -3142,7 +3142,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 281,
+          "line": 283,
           "column": 79
         }
       ],
@@ -10397,7 +10397,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 259,
+          "line": 261,
           "column": 29
         }
       ],
@@ -17622,7 +17622,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 285,
+          "line": 287,
           "column": 73
         }
       ],
@@ -17679,7 +17679,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 285,
+          "line": 287,
           "column": 82
         }
       ],
@@ -17736,7 +17736,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 288,
+          "line": 290,
           "column": 56
         }
       ],
@@ -17798,7 +17798,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 289,
+          "line": 291,
           "column": 50
         }
       ],
@@ -17855,12 +17855,12 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 282,
+          "line": 284,
           "column": 49
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 290,
+          "line": 292,
           "column": 49
         }
       ],
@@ -17917,7 +17917,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 280,
+          "line": 282,
           "column": 348
         }
       ],
@@ -17974,7 +17974,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 280,
+          "line": 282,
           "column": 357
         }
       ],
@@ -18031,12 +18031,12 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 280,
+          "line": 282,
           "column": 527
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 367,
+          "line": 369,
           "column": 162
         }
       ],
@@ -18093,12 +18093,12 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 280,
+          "line": 282,
           "column": 520
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 367,
+          "line": 369,
           "column": 155
         }
       ],
@@ -18160,7 +18160,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 281,
+          "line": 283,
           "column": 243
         }
       ],
@@ -18838,12 +18838,12 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 275,
+          "line": 277,
           "column": 133
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 328,
+          "line": 330,
           "column": 353
         }
       ],
@@ -18905,7 +18905,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 281,
+          "line": 283,
           "column": 250
         }
       ],
@@ -19623,7 +19623,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 332,
+          "line": 334,
           "column": 322
         }
       ],
@@ -19980,7 +19980,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 287,
+          "line": 289,
           "column": 45
         }
       ],
@@ -20164,17 +20164,17 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 275,
+          "line": 277,
           "column": 138
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 328,
+          "line": 330,
           "column": 358
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 374,
+          "line": 376,
           "column": 83
         },
         {
@@ -20446,12 +20446,12 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 275,
+          "line": 277,
           "column": 112
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 365,
+          "line": 367,
           "column": 112
         },
         {
@@ -22884,7 +22884,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 282,
+          "line": 284,
           "column": 82
         }
       ],
@@ -22961,7 +22961,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 281,
+          "line": 283,
           "column": 51
         },
         {
@@ -23327,17 +23327,17 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 276,
+          "line": 278,
           "column": 80
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 280,
+          "line": 282,
           "column": 264
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 285,
+          "line": 287,
           "column": 62
         }
       ],
@@ -24024,7 +24024,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 274,
+          "line": 276,
           "column": 141
         }
       ],
@@ -30102,7 +30102,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 282,
+          "line": 284,
           "column": 98
         }
       ],
@@ -30303,8 +30303,8 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 262,
-          "column": 57
+          "line": 264,
+          "column": 95
         },
         {
           "file": "app/parallel-reading.mjs",
@@ -30400,8 +30400,8 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 262,
-          "column": 70
+          "line": 264,
+          "column": 108
         },
         {
           "file": "app/parallel-reading.mjs",
@@ -30502,8 +30502,8 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 262,
-          "column": 88
+          "line": 264,
+          "column": 126
         },
         {
           "file": "app/offline-shelf.mjs",
@@ -30614,7 +30614,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 263,
+          "line": 265,
           "column": 103
         }
       ],
@@ -31926,7 +31926,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 274,
+          "line": 276,
           "column": 157
         },
         {
@@ -31988,7 +31988,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 274,
+          "line": 276,
           "column": 162
         }
       ],
@@ -62879,7 +62879,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 269,
+          "line": 271,
           "column": 75
         }
       ],
@@ -62936,7 +62936,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 269,
+          "line": 271,
           "column": 57
         }
       ],
@@ -149346,7 +149346,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 281,
+          "line": 283,
           "column": 185
         },
         {
@@ -154379,7 +154379,7 @@
         },
         {
           "file": "app/library-chat.mjs",
-          "line": 265,
+          "line": 267,
           "column": 50
         }
       ],
@@ -154498,7 +154498,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 259,
+          "line": 261,
           "column": 48
         }
       ],
@@ -155310,7 +155310,7 @@
       "consumers": [
         {
           "file": "app/library-chat.mjs",
-          "line": 281,
+          "line": 283,
           "column": 151
         }
       ],
@@ -257962,9 +257962,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:328:234",
+      "id": "candidate:app/library-chat.mjs:330:234",
       "file": "app/library-chat.mjs",
-      "line": 328,
+      "line": 330,
       "column": 234,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -257982,9 +257982,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:328:294",
+      "id": "candidate:app/library-chat.mjs:330:294",
       "file": "app/library-chat.mjs",
-      "line": 328,
+      "line": 330,
       "column": 294,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -258002,9 +258002,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:334:159",
+      "id": "candidate:app/library-chat.mjs:336:159",
       "file": "app/library-chat.mjs",
-      "line": 334,
+      "line": 336,
       "column": 159,
       "kind": "js-cjk-literal",
       "property": null,
@@ -258022,9 +258022,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:365:263",
+      "id": "candidate:app/library-chat.mjs:367:263",
       "file": "app/library-chat.mjs",
-      "line": 365,
+      "line": 367,
       "column": 263,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -258042,9 +258042,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat.mjs:392:309",
+      "id": "candidate:app/library-chat.mjs:394:309",
       "file": "app/library-chat.mjs",
-      "line": 392,
+      "line": 394,
       "column": 309,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -339655,7 +339655,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 262,
+      "line": 264,
       "expression": "quote.parts[0].layer",
       "fragments": [],
       "unresolved": true
@@ -339663,7 +339663,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 262,
+      "line": 264,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339671,7 +339671,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 267,
+      "line": 269,
       "expression": "Math.min(128,Math.max(36,input.scrollHeight||36))+'px'",
       "fragments": [
         "px"
@@ -339681,7 +339681,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 302,
+      "line": 304,
       "expression": "'?passageId='+encodeURIComponent(passageId)",
       "fragments": [
         "?passageId="
@@ -339691,7 +339691,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 318,
+      "line": 320,
       "expression": "'/api/library/books/'+encodeURIComponent(bookId)+'/chat/scope'",
       "fragments": [
         "/api/library/books/",
@@ -339702,7 +339702,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 318,
+      "line": 320,
       "expression": "'/api/library/books/'+encodeURIComponent(bookId)",
       "fragments": [
         "/api/library/books/"
@@ -339712,7 +339712,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 324,
+      "line": 326,
       "expression": "chatEndpoint(bookId)+'/'+encodeURIComponent(ticket.id)+'/cancel'",
       "fragments": [
         "/",
@@ -339723,7 +339723,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 324,
+      "line": 326,
       "expression": "chatEndpoint(bookId)+'/'",
       "fragments": [
         "/"
@@ -339733,7 +339733,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 329,
+      "line": 331,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339741,7 +339741,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 334,
+      "line": 336,
       "expression": "'Leafhour-对话-'+selectedBook+'.json'",
       "fragments": [
         "Leafhour-对话-",
@@ -339752,7 +339752,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 334,
+      "line": 336,
       "expression": "'Leafhour-对话-'+selectedBook",
       "fragments": [
         "Leafhour-对话-"
@@ -339762,7 +339762,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 362,
+      "line": 364,
       "expression": "viewport.height+'px'",
       "fragments": [
         "px"
@@ -339772,7 +339772,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat.mjs",
-      "line": 362,
+      "line": 364,
       "expression": "viewport.offsetTop+'px'",
       "fragments": [
         "px"
@@ -339782,7 +339782,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 397,
+      "line": 399,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339790,7 +339790,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat.mjs",
-      "line": 397,
+      "line": 399,
       "expression": "0",
       "fragments": [],
       "unresolved": true
