@@ -4166,7 +4166,7 @@ candidate:app/index.html:35:59,html-attribute,app/index.html,35,aria-label,unkno
 candidate:app/index.html:35:204,html-attribute,app/index.html,35,aria-label,unknown,reviewable,,Previous page
 candidate:app/index.html:35:462,html-attribute,app/index.html,35,aria-label,unknown,reviewable,,Next page
 candidate:app/index.html:36:198,html-attribute,app/index.html,36,aria-label,unknown,reviewable,,Time recorded this session
-candidate:app/index.html:42:296,html-attribute,app/index.html,42,aria-label,unknown,reviewable,,More listening options
+candidate:app/index.html:42:315,html-attribute,app/index.html,42,aria-label,unknown,reviewable,,More listening options
 candidate:app/index.html:48:176,html-attribute,app/index.html,48,aria-label,unknown,reviewable,,Close manual entry
 candidate:app/index.html:59:172,html-attribute,app/index.html,59,aria-label,unknown,reviewable,,Close reading prompts
 candidate:app/index.html:66:168,html-attribute,app/index.html,66,aria-label,unknown,reviewable,,Close draft list
@@ -4257,7 +4257,7 @@ candidate:app/index.html:38:398,html-text,app/index.html,38,,unknown,reviewable,
 candidate:app/index.html:39:92,html-text,app/index.html,39,,unknown,reviewable,,"Focused reading allows time to think without scrolling. Hidden, unfocused or paused time is excluded."
 candidate:app/index.html:41:122,html-text,app/index.html,41,,unknown,reviewable,,Add reading time
 candidate:app/index.html:42:165,html-text,app/index.html,42,,unknown,reviewable,,Listen to this chapter
-candidate:app/index.html:42:355,html-text,app/index.html,42,,unknown,reviewable,,⋯
+candidate:app/index.html:42:374,html-text,app/index.html,42,,unknown,reviewable,,⋯
 candidate:app/index.html:43:109,html-text,app/index.html,43,,unknown,reviewable,,Sign in to record reading →
 candidate:app/index.html:43:245,html-text,app/index.html,43,,unknown,reviewable,,Reading prompts
 candidate:app/index.html:43:384,html-text,app/index.html,43,,unknown,reviewable,,Drafts

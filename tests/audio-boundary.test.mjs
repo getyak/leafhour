@@ -65,6 +65,26 @@ for(const kind of ['position','job','request'])test('authorized '+kind+' restora
  const pending={idempotencyKey:'original-id',intent:'intro',confirmProcessing:true,contentVersion:'a'.repeat(64),chapterId:'ch01'},markers=kind==='position'?{'marginalia-audio-position-v1':JSON.stringify({sessionId:'s',clipIndex:0,seconds:19})}:kind==='job'?{'leafhour-guide-job-v1':'j','leafhour-guide-request-v1':JSON.stringify(pending)}:{'leafhour-guide-request-v1':JSON.stringify(pending),'marginalia-audio-position-v1':JSON.stringify({sessionId:'s'})};
  const f=await audioBoundaryFixture({markers,request:url=>url.endsWith('/guides')||url.endsWith('/guides/j')?Response.json({id:'j',status:'preparing'}):url.endsWith('/sessions/s')?Response.json(syntheticSession):undefined});t.after(()=>f.close());await flush();assert.equal(f.counts.imports,1);assert.equal(f.counts.uuid,0);assert.equal(f.counts.play,0);assert.equal(f.$('audio-dialog').open,false);const business=f.calls.filter(c=>!c.url.endsWith('/capabilities')&&!c.url.endsWith('/preferences'));assert.equal(business.length,1);assert.equal(business[0].url,kind==='position'?'/api/audio/sessions/s':kind==='job'?'/api/audio/guides/j':'/api/audio/guides');if(kind==='request')assert.deepEqual(JSON.parse(business[0].options.body),pending);
 });
+for(const legacy of [false,true])test('a lazy audio dialog hands off focus after the loading status'+(legacy?' when the old toolbar has closed':''),async t=>{
+ const gate=deferred(),focusAtDispatch=[];
+ const f=await audioBoundaryFixture({loader:async(_,module)=>{
+  await gate.promise;
+  return {...module,mountReaderAudio(options){
+   const audio=module.mountReaderAudio(options);
+   return {...audio,dispatch(action,intent){focusAtDispatch.push(options.document.activeElement);return audio.dispatch(action,intent);}};
+  }};
+ }});
+ t.after(()=>f.close());await flush();
+ const opener=f.$(legacy?'listen-options':'reader-dock-listen');
+ f.$('reader-dock').removeAttribute('hidden');
+ opener.focus();click(f,'listen-options');await flush();
+ assert.equal(f.document.activeElement,f.$('audio-bootstrap-cancel'));
+ if(legacy)f.$('reading-tools-panel').setAttribute('inert','');
+ gate.resolve();await flush();
+ assert.deepEqual(focusAtDispatch,[f.$('reader-dock-listen')]);
+ assert.equal(f.$('audio-dialog').open,true);
+});
+
 test('locale while pending formats only cached loading/read-selection/summary leaves',async t=>{
  const gate=deferred(),f=await audioBoundaryFixture({loader:async(_,module)=>{await gate.promise;return module;}});t.after(()=>f.close());await flush();click(f,'show-audio');await flush();const reads=f.counts.reads,storage=f.counts.storage,calls=f.calls.length;await locale.requestUiRoute('ja');assert.equal(f.counts.reads,reads);assert.equal(f.counts.storage,storage);assert.equal(f.calls.length,calls);assert.equal(f.$('audio-bootstrap-message').textContent,locale.t('audioBootstrap.loading'));assert.equal(f.$('show-audio').textContent,locale.t('audio.readSelection'));gate.resolve();await flush();assert.equal(f.calls.filter(c=>/\/prepare(?:\/narration)?$/.test(c.url)).length,1);await locale.requestUiRoute('en');
 });
@@ -210,7 +230,7 @@ const readerEventSource=await readFile(new URL('../app/reader.js',import.meta.ur
 const readerEventAst=parse(readerEventSource,{ecmaVersion:'latest',sourceType:'module'});
 function readerRecoveryEvents(f){
  const effects={dismiss:0,closed:0,captured:0,fullscreen:0};
- const context=vm.createContext({clearTimeout,excerptTimer:undefined,document:f.document,$:f.$,book:f.book,getSelection:()=>null,selectedExcerpt:null,selectionKind:'passage',highlights:{updateTools(){effects.dismiss++;}},clearPanelTextHighlight(){},closePanel(){effects.closed++;},captureExcerpt(){effects.captured++;},readerInteractionBlocked:()=>false,readerTools:{toolbar:{conceal(){}}},immersion:{handleKeydown(){effects.fullscreen++;}},CustomEvent:class extends Event{constructor(name){super(name);}}});
+ const context=vm.createContext({clearTimeout,excerptTimer:undefined,document:f.document,$:f.$,chapterText:f.$('chapter-text'),book:f.book,getSelection:()=>null,selectedExcerpt:null,selectionKind:'passage',highlights:{updateTools(){effects.dismiss++;}},clearPanelTextHighlight(){},closePanel(){effects.closed++;},captureExcerpt(){effects.captured++;},readerInteractionBlocked:()=>false,readerTools:{toolbar:{conceal(){}}},immersion:{handleKeydown(){effects.fullscreen++;}},CustomEvent:class extends Event{constructor(name){super(name);}}});
  const dismiss=readerEventAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='dismissTools');
  const dispatch=readerEventAst.body.find(n=>n.type==='VariableDeclaration'&&n.declarations.some(d=>d.id.name==='dispatchReaderEvent'));
   vm.runInContext(readerEventSource.slice(dispatch.start,dispatch.end)+'\n'+readerEventSource.slice(dismiss.start,dismiss.end),context);f.reader.dismissTools=context.dismissTools;

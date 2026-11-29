@@ -43,7 +43,7 @@ export function loadReaderDockStyles(document){
 }
 
 // Presentation only: reuse the mounted conversation trigger and real settings.
-export function mountReaderDock({document=globalThis.document,window=document.defaultView,onSettings=()=>{},onLayout=()=>{},labels=()=>({}),getSession=()=>null,getLoginReturn,mountPosition=mountSquirrelPosition,immersion=null,beforeLayout,afterLayout,onReadingChange,translate,conversation,prepareReading=()=>{},closeNotes=()=>{}}={}){
+export function mountReaderDock({document=globalThis.document,window=document.defaultView,onSettings=()=>{},onListen=()=>{},onLayout=()=>{},labels=()=>({}),getSession=()=>null,getLoginReturn,mountPosition=mountSquirrelPosition,immersion=null,beforeLayout,afterLayout,onReadingChange,translate,conversation,prepareReading=()=>{},closeNotes=()=>{}}={}){
  const root=document.getElementById('reader-dock'),settings=document.getElementById('reader-dock-settings'),host=document.getElementById('reading-tools-chat-slot'),trigger=host?.querySelector('.library-chat-trigger');
  if(!root||!settings)return {unmount(){},updateLabels(){}};
  const reading=immersion?mountGlobalReading({document,immersion,beforeLayout,afterLayout,onReadingChange:onReadingChange||((active)=>{if(active){prepareReading();if(!document.getElementById('note-panel')?.hidden)closeNotes();}conversation?.setImmersive(active);}),translate}):null;
@@ -89,7 +89,16 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   if(anchor&&document.body.style.getPropertyValue(clearanceProperty)!==clearance)restoreReaderAnchor?.(anchor);
  });
  listen(settings,'click',()=>{if(!disposed)onSettings();});
- listen(document.getElementById('reader-dock-listen'),'click',()=>{if(disposed)return;const audio=document.getElementById('audio-player');document.getElementById(audio&&!audio.hidden?'audio-expand':'listen-options')?.click();});
+ const listenButton=document.getElementById('reader-dock-listen');
+ listen(listenButton,'click',()=>{
+  if(disposed)return;
+  const audio=document.getElementById('audio-player');
+  const action=document.getElementById(audio&&!audio.hidden?'audio-expand':'listen-options');
+  if(!action||action.disabled)return;
+  onListen();
+  listenButton.focus({preventScroll:true});
+  action.click();
+ });
  for(const type of ['reader:layout','reader:focus','reader:page','reader:chapter','reader:ready','reader:chat-layout','reader:tools-open'])listen(document,type,schedule);
  listen(window,'scroll',schedule,{passive:true});
  const page=document.getElementById('book-page');

@@ -36,6 +36,23 @@ test('the dock uses existing settings and chat, and disposal restores the origin
  document.getElementById('reader-dock-settings').dispatchEvent(new Event('click'));assert.equal(opened,1,'disposed dock cannot reopen settings');
 });
 
+test('listening hands off from the old tools before using the current player action',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ const listen=document.getElementById('reader-dock-listen'),options=document.getElementById('listen-options'),calls=[];
+ assert.equal(options.hasAttribute('data-tools-handoff'),true);
+ options.click=()=>{assert.equal(document.activeElement,listen);calls.push('options');};
+ const dock=mountReaderDock({document,window:win,onListen:()=>calls.push('conceal'),mountPosition:()=>({layout(){},dispose(){}})});
+ listen.dispatchEvent(new Event('click'));
+ const player=document.createElement('section'),expand=document.createElement('button');
+ player.id='audio-player';expand.id='audio-expand';player.append(expand);document.body.append(player);
+ expand.click=()=>{assert.equal(document.activeElement,listen);calls.push('expand');};
+ listen.dispatchEvent(new Event('click'));
+ expand.disabled=true;listen.dispatchEvent(new Event('click'));
+ assert.deepEqual(calls,['conceal','options','conceal','expand']);
+ dock.unmount();
+});
+
 test('conversation updates do not reposition the dock while reading obstacles still do',async()=>{
  const {mountReaderDock}=await import('../app/reader-dock.mjs');
  const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));

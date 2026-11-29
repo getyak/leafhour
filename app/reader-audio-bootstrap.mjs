@@ -1,6 +1,7 @@
 import {t,uiReady,createUiLabels,onUiLocaleChange} from './ui-locale.mjs';
 import {readerFetch,readerStorageKey,readerSession} from './reader-api.mjs';
 import {mountListenChapterEntry} from './reader-navigation.mjs';
+import {focusableTrigger} from './popover-controls.mjs';
 import {readAudioMetadata,audioVoiceUi,sourceNarrationVoiceName,sourceNarrationVoices} from './reader-audio-metadata.mjs';
 
 const loadAudio=retry=>retry?import('./reader-audio.js?retry=1'):import('./reader-audio.js');
@@ -23,7 +24,20 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
  const watchedOverlays=new WeakSet();
  const ownsOverlay=intent=>{const open=[...document.querySelectorAll('dialog[open]')];return !!intent&&open.length===intent.overlays.length&&open.every((node,i)=>node===intent.overlays[i]);};
  function watchOverlay(overlay){if(!overlay||watchedOverlays.has(overlay))return;watchedOverlays.add(overlay);listen(overlay,'close',()=>{if(pending?.overlay===overlay||picker?.overlay===overlay||restoration?.overlay===overlay)clearPending();});}
- function hideStatus(intent,restoreFocus=false){const focused=notice.contains(document.activeElement);notice.hidden=true;document.body.append(notice);if(restoreFocus&&focused&&ownsOverlay(intent)){const target=intent.focus;if(target?.isConnected&&(!intent.overlay||intent.overlay.contains(target)))target.focus({preventScroll:true});else intent.overlay?.querySelector('button')?.focus({preventScroll:true});}}
+ function hideStatus(intent,restoreFocus=false){
+  const focused=notice.contains(document.activeElement);
+  notice.hidden=true;document.body.append(notice);
+  if(!restoreFocus||!focused||!ownsOverlay(intent))return;
+  const target=intent.focus;
+  if(focusableTrigger(target)&&(!intent.overlay||intent.overlay.contains(target)))target.focus({preventScroll:true});
+  if(document.activeElement===target)return;
+  let fallback=intent.overlay?.querySelector('button');
+  if(!fallback&&target?.closest?.('#reading-tools-panel')){
+   const dock=$('reader-dock-listen');
+   fallback=focusableTrigger(dock)?dock:$('reading-tools-trigger');
+  }
+  fallback?.focus({preventScroll:true});
+ }
  // Cancel initialization locally; a ready player remains owned until its normal lifecycle ends.
  function clearPending({retainMount=false,restoreFocus=false}={}){const intent=pending||picker||restoration;if(pending)pending.canceled=true;if(restoration)restoration.canceled=true;restoration=null;pending=null;picker=null;hideStatus(intent,restoreFocus);input.value='';if(mounting&&!retainMount){controller?.dispose();controller=null;mounting=null;}}
  function status(id,intent=pending||restoration){if(!ownsOverlay(intent))return;const overlay=intent.overlay;const focus=!!intent?.action&&(notice.hidden||notice.contains(document.activeElement));watchOverlay(overlay);(overlay||document.body).append(notice);label(message,id);notice.setAttribute('role',id==='audioBootstrap.failed'?'alert':'status');notice.hidden=false;retry.hidden=id!=='audioBootstrap.failed'||attempt>=2;reload.hidden=id!=='audioBootstrap.failed'||attempt<2;cancel.hidden=false;if(focus)(id==='audioBootstrap.failed'?(attempt>=2?reload:retry):cancel).focus({preventScroll:true});}
@@ -69,7 +83,7 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
    const mounted=await ensure(intent.scope,intent.valid,manual);if(!mounted||!intent.valid()||pending!==intent)return;
    // A different overlay opened during loading owns its focus and close action.
    if(!ownsOverlay(intent)){clearPending();return;}
-   pending=null;hideStatus(intent);
+   pending=null;hideStatus(intent,true);
    await mounted.dispatch(intent.action,intent);
   }catch(error){if(intent.valid()&&pending===intent){if(!ownsOverlay(intent))clearPending();else status('audioBootstrap.failed');}}
  }
