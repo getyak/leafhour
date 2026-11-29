@@ -251,6 +251,7 @@ export function assertAudioBoundaryEdges({edges,release,sources=[]}){
 export const ANNOTATION_PUBLIC_FILES=Object.freeze([
  'app/reader-annotations.mjs','app/reader-annotation-pending.mjs','app/reader-annotation-margins.mjs','app/note-drafts.mjs','app/credit-labels.mjs',
  'app/reading-chat-quote.mjs','app/highlights.mjs','app/library-chat-markdown.mjs',
+ 'app/passage-layers.mjs','app/source-emphasis.mjs',
  'app/reader-annotations.css',...UI_LOCALE_RELEASE_ENTRIES
 ]);
 const annotationTarget=target=>['app/reader-annotations','app/reader-annotations.js','app/reader-annotations.mjs'].includes(target);

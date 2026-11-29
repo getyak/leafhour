@@ -1,3 +1,6 @@
+import {quotePanelSourceNodes} from './passage-layers.mjs';
+import {sourceEmphasisEligible} from './source-emphasis.mjs';
+
 // A small DOM-only Markdown subset. Raw HTML is always a text node.
 export function safeChatUrl(value,{sourceRefs=[],recommendations=[],allowRecommendations=false,origin=globalThis.location?.origin}={}){
   if(typeof value!=='string'||/[\u0000-\u0020\u007f\\]/.test(value))return null;
@@ -9,13 +12,66 @@ export function safeChatUrl(value,{sourceRefs=[],recommendations=[],allowRecomme
   }
   try{const url=new URL(value);if(url.username||url.password)return null;if(origin&&url.origin===origin)return safeChatUrl(url.pathname+url.search+url.hash,{sourceRefs,recommendations,allowRecommendations,origin});return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}
 }
-export function renderChatMarkdown(document,text,{sourceRefs=[],onInternalLink,onInternalLinkCreated,plainExcerpts=false,excerptLink}={}){
+const pendingExcerpts=new WeakMap();
+
+function citedParagraph(book,ref){
+  if(!sourceEmphasisEligible(book)||ref.layer!=='original'||ref.bookId!==book.bookId||ref.contentVersion!==book.contentVersion||typeof ref.quote!=='string'||!ref.quote)return null;
+  for(const section of book.sections||[]){
+    const paragraph=section.paragraphs.find(row=>row.id===ref.passageId);
+    if(paragraph)return paragraph;
+  }
+  return null;
+}
+
+function excerptNodes(document,book,ref,original){
+  const text=ref.quote;
+  const literal=()=>[document.createTextNode(text)];
+  if(typeof original!=='string')return literal();
+  const hasOffsets=ref.start!==undefined||ref.end!==undefined;
+  const start=hasOffsets?ref.start:original.indexOf(text);
+  const end=hasOffsets?ref.end:start+text.length;
+  if(!hasOffsets&&(start<0||start!==original.lastIndexOf(text)))return literal();
+  const {nodes}=quotePanelSourceNodes(document,{
+    book,parts:[{language:'en',text,start,end}],originalFor:()=>original
+  });
+  for(const node of nodes)if(node.className==='source-syntax')node.hidden=true;
+  return nodes;
+}
+
+function composeExcerpt(document,excerpt,book,ref){
+  const paragraph=citedParagraph(book,ref);
+  if(!paragraph?.unloaded){
+    excerpt.append(...excerptNodes(document,book,ref,paragraph?.original));
+    return;
+  }
+  const pending=document.createElement('span');
+  pending.setAttribute('data-excerpt-pending','');
+  pending.append(document.createTextNode(ref.quote));
+  pendingExcerpts.set(pending,{document,ref});
+  excerpt.append(pending);
+}
+
+function refreshExcerpts(container,book){
+  for(const node of container.querySelectorAll('[data-excerpt-pending]')){
+    const pending=pendingExcerpts.get(node);
+    if(!pending)continue;
+    const {document,ref}=pending,paragraph=citedParagraph(book,ref);
+    if(!paragraph||paragraph.unloaded)continue;
+    const selection=document.getSelection?.();
+    if(selection&&!selection.isCollapsed&&selection.containsNode?.(node,true))continue;
+    node.replaceChildren(...excerptNodes(document,book,ref,paragraph.original));
+    node.removeAttribute('data-excerpt-pending');
+    pendingExcerpts.delete(node);
+  }
+}
+
+export function renderChatMarkdown(document,text,{sourceRefs=[],onInternalLink,onInternalLinkCreated,plainExcerpts=false,excerptLink,sourceBook}={}){
   const root=document.createElement('div');root.className='library-chat-text library-chat-markdown';
   const literal=(parent,value)=>parent.append(document.createTextNode(value));
   if(plainExcerpts){
     for(const ref of sourceRefs){
       const excerpt=document.createElement('blockquote');
-      literal(excerpt,ref.quote);
+      composeExcerpt(document,excerpt,sourceBook,ref);
       if(excerptLink)excerpt.append(excerptLink(ref));
       root.append(excerpt);
     }
@@ -141,7 +197,7 @@ function updatePrefix(row,turn,node,marginal){
     if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy','true');answer.setAttribute('aria-live','off');}
   }
 
-renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
+renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,refreshExcerpts,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
 
 // This module is loaded with answer Markdown, outside reader startup.
 const activityKey=tool=>({reader_get_context:'context',reader_read_chapter:'chapter',reader_list_books:'library',reader_get_outline:'outline',reader_search:'search',reader_recommend_books:'books',reader_search_web:'web',reader_cite:'cite',get_preferences:'preferences',update_preference:'preferences',delete_preference:'preferences'})[tool]||'other';

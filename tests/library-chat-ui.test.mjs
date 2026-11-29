@@ -19,6 +19,7 @@ class Element extends EventTarget {
   after(n){this.parentElement.append(n);}
   setAttribute(k,v){this.attrs[k]=String(v);}
   getAttribute(k){return this.attrs[k];}
+  removeAttribute(k){delete this.attrs[k];}
   contains(n){return n===this||this.children.some(c=>c.contains(n));}
   focus(){this.doc.activeElement=this;}
   show(){this.open=true;this.mode='nonmodal';this.focus();}
@@ -610,6 +611,48 @@ test('review chat R2 pure Markdown registers only validated internal links befor
  const result=renderChatMarkdown(s.doc,prose,{sourceRefs,onInternalLinkCreated:(link,url)=>{registered.push(url);link.href=url+'&ui=ja';}}),visit=n=>[n,...n.children.flatMap(visit)],links=visit(result).filter(n=>n.tagName==='A');
  assert.deepEqual(registered,[sourceRefs[0].url]);assert.equal(links.length,2);assert.equal(links[0].href,sourceRefs[0].url+'&ui=ja');assert.equal(links[1].href,'https://example.org/a?signature=literal');assert.ok(plain(result).includes('[query]'));assert.ok(plain(result).includes('[api]'));
  const unowned=renderChatMarkdown(s.doc,'[safe]('+sourceRefs[0].url+')',{sourceRefs});assert.equal(visit(unowned).find(n=>n.tagName==='A').href,sourceRefs[0].url);
+});
+
+test('verified source typography preserves exact text and rejects stale or ambiguous excerpts',t=>{
+ const s=setup(t),original='Then _she opened_ the door. <tag> The end.';
+ const sourceBook={bookId:'one',contentVersion:'v1',visibility:'public',source:{format:'txt'},sections:[{paragraphs:[{id:'p1',original}]}]};
+ const expected='she opened_ the door. <tag>',start=original.indexOf(expected),ref={bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:expected};
+ const quote=(value,book=sourceBook)=>renderChatMarkdown(s.doc,'',{plainExcerpts:true,sourceBook:book,sourceRefs:[value]}).children[0];
+ for(const source of [ref,{...ref,start,end:start+expected.length}]){
+   const rendered=quote(source);
+   assert.equal(plain(rendered),expected);
+   assert.equal(plain(rendered.children.find(node=>node.tagName==='EM')),'she opened');
+   const marker=rendered.children.find(node=>node.className==='source-syntax');
+   assert.equal(marker.hidden,true);
+   assert.equal(marker.getAttribute('aria-hidden'),'true');
+   assert.ok(rendered.children.every(node=>node.tagName!=='TAG'));
+ }
+ const overlapping={...sourceBook,sections:[{paragraphs:[{id:'p1',original:original+' '+original}]}]};
+ for(const literal of [quote({...ref,contentVersion:'v0'}),quote({...ref,start:0,end:expected.length}),quote(ref,overlapping),quote(ref,{...sourceBook,visibility:'private'})]){
+   assert.equal(plain(literal),expected);
+   assert.ok(literal.children.every(node=>node.tagName!=='EM'));
+ }
+});
+
+test('chapter hydration formats only the pending excerpt and leaves its row and link in place',async t=>{
+ const book={bookId:'one',contentVersion:'v1',title:{en:'Book'},visibility:'public',source:{format:'txt'},sections:[{paragraphs:[{id:'p1',unloaded:true}]}]};
+ const s=setup(t,{books:[book]});
+ const raw='Then _she opened_ the door.',ref={bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:raw};
+ s.setTurns([{id:'recap',status:'completed',text:'Review.',quote:{...uiQuote(),purpose:'chapter-recap'},selectionOnly:true,answer:{summary:raw,sourceRefs:[ref]}}]);
+ s.chat.open();await flush();
+ const quote=s.find('library-chat-markdown').children[0],pending=quote.children[0],link=quote.children[1];
+ assert.equal(plain(pending),raw);
+ assert.equal(pending.getAttribute('data-excerpt-pending'),'');
+ book.sections=[{paragraphs:[{id:'p1',original:raw}]}];
+ s.doc.getSelection=()=>({isCollapsed:false,containsNode:node=>node===pending});
+ s.chat.update();
+ assert.equal(pending.getAttribute('data-excerpt-pending'),'');
+ s.doc.getSelection=()=>null;s.chat.update();
+ assert.equal(s.find('library-chat-markdown').children[0],quote);
+ assert.equal(quote.children[1],link);
+ assert.equal(pending.getAttribute('data-excerpt-pending'),undefined);
+ assert.equal(plain(pending.children.find(node=>node.tagName==='EM')),'she opened');
+ assert.equal(plain(pending),raw);
 });
 
 test('verified excerpt answers link directly from each quoted passage',async t=>{

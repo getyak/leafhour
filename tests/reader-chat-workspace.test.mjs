@@ -240,6 +240,19 @@ test('stale same-edition translations are consumed and later reading movement de
  assert.equal(moves,0);f.workspace.dispose();
 });
 
+test('chapter hydration updates the open conversation only while its workspace owns the handler',()=>{
+ const f=fixture();f.workspace.dispose();
+ f.root.querySelector=selector=>selector==='[data-excerpt-pending]'?{}:null;
+ f.document.getSelection=()=>({isCollapsed:true});
+ let updated=0;
+ const workspace=mountReaderChatWorkspace({root:f.root,document:f.document,window:f.window,getReader:()=>f.reader,chat:{update(){updated++;}},isCurrent:()=>true});
+ const hydrated=()=>f.document.dispatchEvent(new Event('reader:content'));
+ hydrated();assert.equal(updated,0);
+ f.root.open=true;hydrated();assert.equal(updated,1);
+ f.document.dispatchEvent(new Event('selectionchange'));assert.equal(updated,2);
+ workspace.dispose();hydrated();assert.equal(updated,2);
+});
+
 test('Escape returns from an active source visit only after other reader overlays release it',async()=>{
  const f=fixture(390);f.workspace.dispose();
  const {document,window,reader}=f,origin={passageId:'p0',offset:78},focus=document.createElement('p'),note=document.createElement('aside');

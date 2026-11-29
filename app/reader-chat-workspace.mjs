@@ -189,6 +189,9 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
  }
  listen(window,'resize',syncPresentation);
  listen(document,'reader:layout',syncPresentation);
+ const refreshExcerpts=()=>{if(root.open&&root.querySelector('[data-excerpt-pending]'))chat?.update?.();};
+ listen(document,'reader:content',refreshExcerpts);
+ listen(document,'selectionchange',()=>{if(document.getSelection?.()?.isCollapsed)refreshExcerpts();});
  for(const name of ['reader:page','reader:jump','reader:chapter','reader:session-changed'])listen(document,name,()=>{returnAnchor=null;if(restoreFrame!==null)window.cancelAnimationFrame?.(restoreFrame);restoreFrame=null;});
  listen(root,'keydown',event=>{
   if(!opened||!usesDrawer()||event.key!=='Tab')return;

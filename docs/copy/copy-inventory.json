@@ -446,7 +446,7 @@
       },
       {
         "file": "app/library-chat-markdown.mjs",
-        "sha256": "5fa1afc5d91ba510c4aedbb589c70c96a70bd69c91489521b1a43f8ae272f731"
+        "sha256": "e88e5bc8d6a658c37be6365676242e09d018ab3eb31d8edd68efa67145a73e96"
       },
       {
         "file": "app/library-chat-state.mjs",
@@ -454,7 +454,7 @@
       },
       {
         "file": "app/library-chat.mjs",
-        "sha256": "0b7448663a157d94e2d893520b9a2c943d2e4190b63f5c11a15ba3a2c177394a"
+        "sha256": "884c9017976e991626efeb63e70df21d9311d68c68d238777c973b070f6d02f3"
       },
       {
         "file": "app/library-daily-reading.mjs",
@@ -770,7 +770,7 @@
       },
       {
         "file": "app/reader-chat-workspace.mjs",
-        "sha256": "c4beaed5b50fb6948fd7d0eda8c279db99cec7fb6bac31d1271c7e06971ae3df"
+        "sha256": "b5844d5788d000b9a21b37bba5b992babfc3f9a4fc602cf01c71fff8363be3b8"
       },
       {
         "file": "app/reader-citation-navigation.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "bbbf90ef0cbd8c9d887f9ec02b6dd486cf3595b4dafebfe7305625659b9d5a1e"
+    "inputDigest": "3c957dff98befab2a2ec45b41c4f0563a386b5b25b2a26ec0592cbed776e35a2"
   },
   "locales": [
     "en",
@@ -6145,17 +6145,17 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 114,
+          "line": 170,
           "column": 196
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 118,
+          "line": 174,
           "column": 198
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 119,
+          "line": 175,
           "column": 230
         }
       ],
@@ -6212,17 +6212,17 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 112,
+          "line": 168,
           "column": 129
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 114,
+          "line": 170,
           "column": 219
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 119,
+          "line": 175,
           "column": 209
         }
       ],
@@ -6279,12 +6279,12 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 128,
+          "line": 184,
           "column": 134
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 158,
+          "line": 214,
           "column": 150
         }
       ],
@@ -6902,7 +6902,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 155,
+          "line": 211,
           "column": 72
         }
       ],
@@ -6959,7 +6959,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 155,
+          "line": 211,
           "column": 101
         }
       ],
@@ -7331,7 +7331,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 66,
+          "line": 122,
           "column": 88
         }
       ],
@@ -7388,7 +7388,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 65,
+          "line": 121,
           "column": 65
         }
       ],
@@ -10335,7 +10335,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 490
         }
       ],
@@ -18274,7 +18274,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 73,
+          "line": 129,
           "column": 75
         }
       ],
@@ -18331,7 +18331,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 125,
+          "line": 181,
           "column": 91
         }
       ],
@@ -18388,7 +18388,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 125,
+          "line": 181,
           "column": 103
         }
       ],
@@ -19556,7 +19556,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 122,
+          "line": 178,
           "column": 359
         },
         {
@@ -19965,7 +19965,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 122,
+          "line": 178,
           "column": 381
         },
         {
@@ -23297,17 +23297,17 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 97,
+          "line": 153,
           "column": 140
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 124,
+          "line": 180,
           "column": 31
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 124,
+          "line": 180,
           "column": 51
         },
         {
@@ -23809,7 +23809,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 210,
-          "column": 836
+          "column": 860
         }
       ],
       "hints": [
@@ -23865,12 +23865,12 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 831
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 183,
+          "line": 239,
           "column": 66
         }
       ],
@@ -24086,12 +24086,12 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 79,
+          "line": 135,
           "column": 244
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 79,
+          "line": 135,
           "column": 273
         }
       ],
@@ -30164,7 +30164,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 88,
+          "line": 144,
           "column": 211
         },
         {
@@ -30283,27 +30283,27 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 67,
+          "line": 123,
           "column": 41
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 71,
+          "line": 127,
           "column": 44
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 562
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 182,
+          "line": 238,
           "column": 40
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 182,
+          "line": 238,
           "column": 90
         },
         {
@@ -30385,22 +30385,22 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 67,
+          "line": 123,
           "column": 58
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 71,
+          "line": 127,
           "column": 57
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 575
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 182,
+          "line": 238,
           "column": 53
         },
         {
@@ -30482,27 +30482,27 @@
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 47,
+          "line": 103,
           "column": 303
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 67,
+          "line": 123,
           "column": 80
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 71,
+          "line": 127,
           "column": 75
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 593
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 182,
+          "line": 238,
           "column": 71
         },
         {
@@ -30604,17 +30604,17 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 71,
+          "line": 127,
           "column": 153
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 738
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 182,
+          "line": 238,
           "column": 158
         },
         {
@@ -30844,7 +30844,7 @@
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 158,
+          "line": 214,
           "column": 93
         },
         {
@@ -31051,7 +31051,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 158,
+          "line": 214,
           "column": 198
         }
       ],
@@ -31108,12 +31108,12 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 43,
+          "line": 99,
           "column": 264
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 128,
+          "line": 184,
           "column": 161
         },
         {
@@ -31190,7 +31190,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 57,
+          "line": 113,
           "column": 122
         }
       ],
@@ -31247,7 +31247,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 60,
+          "line": 116,
           "column": 71
         }
       ],
@@ -31304,7 +31304,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 60,
+          "line": 116,
           "column": 100
         }
       ],
@@ -31361,7 +31361,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 60,
+          "line": 116,
           "column": 105
         }
       ],
@@ -31590,7 +31590,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 210,
-          "column": 1068
+          "column": 1092
         }
       ],
       "hints": [
@@ -32050,12 +32050,12 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 78,
+          "line": 134,
           "column": 102
         },
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 78,
+          "line": 134,
           "column": 131
         }
       ],
@@ -63457,7 +63457,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 176,
+          "line": 232,
           "column": 14
         }
       ],
@@ -63718,7 +63718,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 123,
+          "line": 179,
           "column": 43
         },
         {
@@ -63780,7 +63780,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 126,
+          "line": 182,
           "column": 36
         }
       ],
@@ -80575,7 +80575,7 @@
         },
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 266,
+          "line": 269,
           "column": 46
         },
         {
@@ -135684,7 +135684,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 217,
+          "line": 273,
           "column": 89
         }
       ],
@@ -135741,7 +135741,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 155,
+          "line": 211,
           "column": 40
         }
       ],
@@ -135798,7 +135798,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 159,
+          "line": 215,
           "column": 100
         }
       ],
@@ -135855,7 +135855,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 162,
+          "line": 218,
           "column": 160
         }
       ],
@@ -136218,7 +136218,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 165,
+          "line": 221,
           "column": 62
         }
       ],
@@ -136275,7 +136275,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 166,
+          "line": 222,
           "column": 66
         }
       ],
@@ -136332,7 +136332,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 158,
+          "line": 214,
           "column": 63
         }
       ],
@@ -136389,7 +136389,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 158,
+          "line": 214,
           "column": 174
         }
       ],
@@ -148735,7 +148735,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 88,
+          "line": 144,
           "column": 124
         }
       ],
@@ -154200,7 +154200,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 471
         },
         {
@@ -154586,7 +154586,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 255,
+          "line": 258,
           "column": 46
         }
       ],
@@ -154643,7 +154643,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 256,
+          "line": 259,
           "column": 30
         }
       ],
@@ -154700,7 +154700,7 @@
       "consumers": [
         {
           "file": "app/reader-chat-workspace.mjs",
-          "line": 257,
+          "line": 260,
           "column": 30
         }
       ],
@@ -155012,7 +155012,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 84,
+          "line": 140,
           "column": 424
         },
         {
@@ -155444,7 +155444,7 @@
         {
           "file": "app/library-chat.mjs",
           "line": 210,
-          "column": 341
+          "column": 365
         }
       ],
       "hints": [
@@ -155950,7 +155950,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 200,
+          "line": 256,
           "column": 16
         }
       ],
@@ -156007,7 +156007,7 @@
       "consumers": [
         {
           "file": "app/library-chat-markdown.mjs",
-          "line": 194,
+          "line": 250,
           "column": 32
         }
       ],
@@ -257693,9 +257693,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat-markdown.mjs:112:204",
+      "id": "candidate:app/library-chat-markdown.mjs:168:204",
       "file": "app/library-chat-markdown.mjs",
-      "line": 112,
+      "line": 168,
       "column": 204,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -257713,9 +257713,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat-markdown.mjs:118:275",
+      "id": "candidate:app/library-chat-markdown.mjs:174:275",
       "file": "app/library-chat-markdown.mjs",
-      "line": 118,
+      "line": 174,
       "column": 275,
       "kind": "js-attribute",
       "property": "aria-expanded",
@@ -257733,9 +257733,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat-markdown.mjs:141:374",
+      "id": "candidate:app/library-chat-markdown.mjs:197:374",
       "file": "app/library-chat-markdown.mjs",
-      "line": 141,
+      "line": 197,
       "column": 374,
       "kind": "js-attribute",
       "property": "aria-busy",
@@ -257753,9 +257753,9 @@
       }
     },
     {
-      "id": "candidate:app/library-chat-markdown.mjs:141:414",
+      "id": "candidate:app/library-chat-markdown.mjs:197:414",
       "file": "app/library-chat-markdown.mjs",
-      "line": 141,
+      "line": 197,
       "column": 414,
       "kind": "js-attribute",
       "property": "aria-live",
@@ -275513,9 +275513,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:227:82",
+      "id": "candidate:app/reader-chat-workspace.mjs:230:82",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 227,
+      "line": 230,
       "column": 82,
       "kind": "js-attribute",
       "property": "role",
@@ -275533,9 +275533,9 @@
       }
     },
     {
-      "id": "candidate:app/reader-chat-workspace.mjs:228:69",
+      "id": "candidate:app/reader-chat-workspace.mjs:231:69",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 228,
+      "line": 231,
       "column": 69,
       "kind": "js-attribute",
       "property": "aria-keyshortcuts",
@@ -338928,7 +338928,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 8,
+      "line": 11,
       "expression": "'/read?book='+encodeURIComponent(ref.bookId)",
       "fragments": [
         "/read?book="
@@ -338938,7 +338938,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 8,
+      "line": 11,
       "expression": "'&passage='+encodeURIComponent(ref.passageId)",
       "fragments": [
         "&passage="
@@ -338948,7 +338948,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 8,
+      "line": 11,
       "expression": "base+'&contentVersion='+encodeURIComponent(ref.contentVersion)+'&layer='",
       "fragments": [
         "&contentVersion=",
@@ -338959,7 +338959,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 8,
+      "line": 11,
       "expression": "base+'&contentVersion='",
       "fragments": [
         "&contentVersion="
@@ -338969,7 +338969,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 28,
+      "line": 84,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -338977,7 +338977,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 28,
+      "line": 84,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -338985,7 +338985,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 29,
+      "line": 85,
       "expression": "3",
       "fragments": [],
       "unresolved": true
@@ -338993,7 +338993,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 29,
+      "line": 85,
       "expression": "4",
       "fragments": [],
       "unresolved": true
@@ -339001,7 +339001,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 29,
+      "line": 85,
       "expression": "3",
       "fragments": [],
       "unresolved": true
@@ -339009,7 +339009,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 29,
+      "line": 85,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339017,7 +339017,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 30,
+      "line": 86,
       "expression": "5",
       "fragments": [],
       "unresolved": true
@@ -339025,7 +339025,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 30,
+      "line": 86,
       "expression": "6",
       "fragments": [],
       "unresolved": true
@@ -339033,7 +339033,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 30,
+      "line": 86,
       "expression": "5",
       "fragments": [],
       "unresolved": true
@@ -339041,7 +339041,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 30,
+      "line": 86,
       "expression": "6",
       "fragments": [],
       "unresolved": true
@@ -339049,7 +339049,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 30,
+      "line": 86,
       "expression": "7",
       "fragments": [],
       "unresolved": true
@@ -339057,7 +339057,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 30,
+      "line": 86,
       "expression": "8",
       "fragments": [],
       "unresolved": true
@@ -339065,7 +339065,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 38,
+      "line": 94,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339073,7 +339073,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 40,
+      "line": 96,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339081,7 +339081,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 40,
+      "line": 96,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -339089,7 +339089,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 40,
+      "line": 96,
       "expression": "i++",
       "fragments": [],
       "unresolved": true
@@ -339097,7 +339097,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 41,
+      "line": 97,
       "expression": "'h'+heading[1].length",
       "fragments": [
         "h"
@@ -339107,7 +339107,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 41,
+      "line": 97,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -339115,7 +339115,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 41,
+      "line": 97,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -339123,7 +339123,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 42,
+      "line": 98,
       "expression": "i+1",
       "fragments": [],
       "unresolved": true
@@ -339131,7 +339131,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 44,
+      "line": 100,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339139,7 +339139,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 44,
+      "line": 100,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339147,7 +339147,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 44,
+      "line": 100,
       "expression": "i++",
       "fragments": [],
       "unresolved": true
@@ -339155,7 +339155,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 46,
+      "line": 102,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339163,7 +339163,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 46,
+      "line": 102,
       "expression": "i++",
       "fragments": [],
       "unresolved": true
@@ -339171,7 +339171,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 47,
+      "line": 103,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -339179,7 +339179,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 47,
+      "line": 103,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339187,7 +339187,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 47,
+      "line": 103,
       "expression": "1",
       "fragments": [],
       "unresolved": true
@@ -339195,7 +339195,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 47,
+      "line": 103,
       "expression": "2",
       "fragments": [],
       "unresolved": true
@@ -339203,7 +339203,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 48,
+      "line": 104,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339211,7 +339211,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 48,
+      "line": 104,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339219,7 +339219,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 48,
+      "line": 104,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -339227,7 +339227,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 48,
+      "line": 104,
       "expression": "i+1",
       "fragments": [],
       "unresolved": true
@@ -339235,7 +339235,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 48,
+      "line": 104,
       "expression": "i++",
       "fragments": [],
       "unresolved": true
@@ -339243,7 +339243,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 70,
+      "line": 126,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339251,7 +339251,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 70,
+      "line": 126,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339259,7 +339259,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 71,
+      "line": 127,
       "expression": "key",
       "fragments": [],
       "unresolved": true
@@ -339267,7 +339267,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 84,
+      "line": 140,
       "expression": "'library-chat-selected-snapshot'+(marginal?' library-chat-references':'')",
       "fragments": [
         "library-chat-selected-snapshot"
@@ -339277,7 +339277,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 84,
+      "line": 140,
       "expression": "quote.parts[0].layer",
       "fragments": [],
       "unresolved": true
@@ -339285,7 +339285,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 84,
+      "line": 140,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339293,7 +339293,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 84,
+      "line": 140,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339301,7 +339301,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 109,
+      "line": 165,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339309,7 +339309,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 109,
+      "line": 165,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339317,7 +339317,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 122,
+      "line": 178,
       "expression": "turn.failureCode",
       "fragments": [],
       "unresolved": true
@@ -339325,7 +339325,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 122,
+      "line": 178,
       "expression": "'chat.failure.'+kind",
       "fragments": [
         "chat.failure."
@@ -339335,7 +339335,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 128,
+      "line": 184,
       "expression": "t('chat.activity.'+activityKey(active.tool))+' · '",
       "fragments": [
         " · "
@@ -339345,7 +339345,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 128,
+      "line": 184,
       "expression": "'chat.activity.'+activityKey(active.tool)",
       "fragments": [
         "chat.activity."
@@ -339355,7 +339355,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 133,
+      "line": 189,
       "expression": "'/api/library/chat-images/'+image.id",
       "fragments": [
         "/api/library/chat-images/"
@@ -339365,7 +339365,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 134,
+      "line": 190,
       "expression": "'AI · '+String(image.title||'')",
       "fragments": [
         "AI · "
@@ -339375,7 +339375,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 140,
+      "line": 196,
       "expression": "'library-chat-answer-heading'+(marginal?' sr-only':'')",
       "fragments": [
         "library-chat-answer-heading"
@@ -339385,7 +339385,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 147,
+      "line": 203,
       "expression": "tool",
       "fragments": [],
       "unresolved": true
@@ -339393,7 +339393,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 159,
+      "line": 215,
       "expression": "'chat.activity.'+activityKey(item.tool)",
       "fragments": [
         "chat.activity."
@@ -339403,7 +339403,7 @@
     {
       "kind": "concatenation",
       "file": "app/library-chat-markdown.mjs",
-      "line": 165,
+      "line": 221,
       "expression": "'chat.receipt.'+item.resultKind",
       "fragments": [
         "chat.receipt."
@@ -339413,7 +339413,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 182,
+      "line": 238,
       "expression": "ref.layer",
       "fragments": [],
       "unresolved": true
@@ -339421,7 +339421,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 191,
+      "line": 247,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -339429,7 +339429,7 @@
     {
       "kind": "computed-member",
       "file": "app/library-chat-markdown.mjs",
-      "line": 195,
+      "line": 251,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -348379,7 +348379,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 197,
+      "line": 200,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -348387,7 +348387,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 209,
+      "line": 212,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -348395,7 +348395,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 218,
+      "line": 221,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
@@ -348403,7 +348403,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-chat-workspace.mjs",
-      "line": 218,
+      "line": 221,
       "expression": "historyKey",
       "fragments": [],
       "unresolved": true
