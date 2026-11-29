@@ -2596,109 +2596,110 @@ audio.controls.collapse,catalogue,app/ui-catalogs/en.mjs,2565,unknown,unknown,un
 audio.controls.more,catalogue,app/ui-catalogs/en.mjs,2566,unknown,unknown,unknown,unknown,unreviewed,More,更多,更多,その他
 audio.controls.end,catalogue,app/ui-catalogs/en.mjs,2567,unknown,unknown,unknown,unknown,unreviewed,End listening,结束听书,結束聽書,音声を終了
 audio.controls.return,catalogue,app/ui-catalogs/en.mjs,2568,unknown,unknown,unknown,unknown,unreviewed,Return to this passage,回到这一段,回到這一段,この箇所に戻る
-audio.controls.identity,catalogue,app/ui-catalogs/en.mjs,2569,unknown,unknown,unknown,unknown,unreviewed,{layer} · {state} · {voice},{layer} · {state} · {voice},{layer} · {state} · {voice},{layer} · {state} · {voice}
-audio.controls.currentVoice,catalogue,app/ui-catalogs/en.mjs,2570,unknown,unknown,unknown,unknown,unreviewed,Current voice: {voice},当前声音：{voice},目前聲音：{voice},現在の音声：{voice}
-audio.controls.nextVoice,catalogue,app/ui-catalogs/en.mjs,2571,unknown,unknown,unknown,unknown,unreviewed,Use this voice next time. Resuming keeps the current voice.,选择的声音用于下次开始听书。继续播放仍使用当前声音。,選擇的聲音用於下次開始聽書。繼續播放仍使用目前聲音。,選択した音声は次回の開始時に使います。再開時は現在の音声を使います。
-audio.controls.useNext,catalogue,app/ui-catalogs/en.mjs,2572,unknown,unknown,unknown,unknown,unreviewed,Use next time,下次使用,下次使用,次回から使う
-audio.controls.changeHere,catalogue,app/ui-catalogs/en.mjs,2573,unknown,unknown,unknown,unknown,unreviewed,Change voice here,从本段换声,從本段換聲,この箇所から音声を変更
-audio.controls.unknown,catalogue,app/ui-catalogs/en.mjs,2574,unknown,unknown,unknown,unknown,unreviewed,Awaiting confirmation,等待核对,等待核對,結果を確認中
-audio.controls.unknownHint,catalogue,app/ui-catalogs/en.mjs,2575,unknown,unknown,unknown,unknown,unreviewed,Check the earlier audio before starting again.,正在核对上次的声音，完成后可以重新开始听书。,正在核對上次的聲音，完成後可以重新開始聽書。,前の音声の結果を確認してから、新しい音声を開始してください。
-audio.controls.reconcile,catalogue,app/ui-catalogs/en.mjs,2576,unknown,unknown,unknown,unknown,unreviewed,Check audio,核对声音状态,核對聲音狀態,音声を確認
-audio.controls.checked,catalogue,app/ui-catalogs/en.mjs,2577,unknown,unknown,unknown,unknown,unreviewed,Audio checked. You can start listening again.,已核对声音状态，可以重新开始听书。,已核對聲音狀態，可以重新開始聽書。,確認できました。音声を開始できます。
-data.backupChoose,catalogue,app/ui-catalogs/en.mjs,2578,unknown,unknown,unknown,unknown,unreviewed,"There are {count} books, including archived books. Choose a ZIP to download.",书房共有 {count} 本书，包含已归档书籍。请选择要下载的 ZIP。,書房共有 {count} 本書，包含已封存書籍。請選擇要下載的 ZIP。,アーカイブ済みを含めて {count} 冊あります。保存する ZIP を選んでください。
-data.batchHelp,catalogue,app/ui-catalogs/en.mjs,2579,unknown,unknown,unknown,unknown,unreviewed,Download and restore each ZIP separately. Each file can hold up to 100 books and has a size limit of about 537 MB. A ZIP may also include books cited in its conversations.,每份 ZIP 单独下载和恢复。每份最多 100 本书，大小上限约为 537 MB。ZIP 也可能包含对话引用的书。,每份 ZIP 分別下載和還原。每份最多 100 本書，大小上限約為 537 MB。ZIP 也可能包含對話引用的書。,ZIP は一つずつ保存・復元します。各ファイルは 100 冊までで、サイズの上限は約 537 MB です。会話で引用した本が同じ ZIP に含まれる場合があります。
-data.batchSize,catalogue,app/ui-catalogs/en.mjs,2580,unknown,unknown,unknown,unknown,unreviewed,Books per part,每份书籍数量,每份書籍數量,分割ファイルごとの冊数
-data.batchSizeOption,catalogue,app/ui-catalogs/en.mjs,2581,unknown,unknown,unknown,unknown,unreviewed,Up to {count} selected books per part,每份最多选 {count} 本,每份最多選 {count} 本,各ファイルで最大 {count} 冊を選択
-data.batch,catalogue,app/ui-catalogs/en.mjs,2582,unknown,unknown,unknown,unknown,unreviewed,Backup part,备份分卷,備份分卷,分割バックアップ
-data.batchOption,catalogue,app/ui-catalogs/en.mjs,2583,unknown,unknown,unknown,unknown,unreviewed,Part {part} of {parts} · books {first}–{last} of {total},第 {part} 份，共 {parts} 份 · 第 {first} 至 {last} 本，共 {total} 本,第 {part} 份，共 {parts} 份 · 第 {first} 至 {last} 本，共 {total} 本,{parts} 個中 {part} 個目 · 全 {total} 冊のうち {first}〜{last} 冊目
-data.downloadPart,catalogue,app/ui-catalogs/en.mjs,2584,unknown,unknown,unknown,unknown,unreviewed,Download selected ZIP,下载所选 ZIP,下載所選 ZIP,選択した ZIP を保存
-data.partReady,catalogue,app/ui-catalogs/en.mjs,2585,unknown,unknown,unknown,unknown,unreviewed,Part {part} of {parts} is ready. It contains {books} selected books and {related} additional cited books.,第 {part} 份 ZIP 已生成，共 {parts} 份。本份有 {books} 本所选书籍和 {related} 本额外引用书籍。,第 {part} 份 ZIP 已產生，共 {parts} 份。本份包含 {books} 本所選書籍和 {related} 本額外引用書籍。,{parts} 個中 {part} 個目の ZIP ができました。選んだ {books} 冊と、引用した本 {related} 冊が含まれます。
-data.partTooLarge,catalogue,app/ui-catalogs/en.mjs,2586,unknown,unknown,unknown,unknown,unreviewed,"This ZIP is too large. Select fewer books per part or turn off source files, then try again.",这份 ZIP 太大了。减少每份的书籍数量，或取消包含原文件，然后重试。,這份 ZIP 太大了。減少每份的書籍數量，或取消包含原始檔案，再試一次。,この ZIP はサイズの上限を超えています。冊数を減らすか、元ファイルを含める設定をオフにして再試行してください。
-data.relatedTooMany,catalogue,app/ui-catalogs/en.mjs,2587,unknown,unknown,unknown,unknown,unreviewed,This ZIP would exceed 100 books with its cited sources. Choose fewer books per part. A single book with too many sources cannot be archived here.,加入引用书籍后会超过 100 本，请减少每份书籍数量。单本书的引用超过上限时，无法在这里归档。,加入引用書籍後會超過 100 本，請減少每份書籍數量。單本書的引用超過上限時，無法在這裡封存。,引用した本を含めると 100 冊を超えます。各ファイルの冊数を減らしてください。1 冊で上限を超える場合はここから保存できません。
-data.relatedMissing,catalogue,app/ui-catalogs/en.mjs,2588,unknown,unknown,unknown,unknown,unreviewed,A book cited in this selection is missing from the reading room. The complete export could not be verified.,所选内容引用的某本书已不在书房，无法核验完整导出。,所選內容引用的某本書已不在書房，無法驗證完整匯出。,引用した本が書斎に見つかりません。エクスポートの内容をすべて検証できませんでした。
-data.loadBook,catalogue,app/ui-catalogs/en.mjs,2589,unknown,unknown,unknown,unknown,unreviewed,Load records for this book,读取这本书的记录,讀取這本書的記錄,この本の記録を読み込む
-data.selectBook,catalogue,app/ui-catalogs/en.mjs,2590,unknown,unknown,unknown,unknown,unreviewed,"Choose a book, then load its records.",请选择一本书，再读取它的记录。,請選擇一本書，再讀取它的記錄。,本を選んで、その本の記録を読み込んでください。
-data.emptyBook,catalogue,app/ui-catalogs/en.mjs,2591,unknown,unknown,unknown,unknown,unreviewed,This book has no synced personal records yet.,还没有找到这本书的个人记录。,還沒有找到這本書的個人記錄。,この本には同期済みの個人記録がありません。
-data.archivedBook,catalogue,app/ui-catalogs/en.mjs,2592,unknown,unknown,unknown,unknown,unreviewed,{title} (archived),{title}（已归档）,{title}（已封存）,{title}（アーカイブ済み）
-translation.run.target,catalogue,app/ui-catalogs/en.mjs,2593,unknown,unknown,unknown,unknown,unreviewed,Translate to,译入语言,譯入語言,翻訳先の言語
-translation.run.start,catalogue,app/ui-catalogs/en.mjs,2594,unknown,unknown,unknown,unknown,unreviewed,Translate from here,从这里开始翻译,從這裡開始翻譯,ここから翻訳
-translation.run.show,catalogue,app/ui-catalogs/en.mjs,2595,unknown,unknown,unknown,unknown,unreviewed,Show saved translations,显示已有译文,顯示已有譯文,保存済みの訳文を表示
-translation.run.shortcut,catalogue,app/ui-catalogs/en.mjs,2596,unknown,unknown,unknown,unknown,unreviewed,Translation…,翻译此处…,翻譯此處…,ここを翻訳…
-translation.run.manage,catalogue,app/ui-catalogs/en.mjs,2597,unknown,unknown,unknown,unknown,unreviewed,Translation progress,翻译进度,翻譯進度,翻訳の進捗
-translation.run.targetHint,catalogue,app/ui-catalogs/en.mjs,2598,unknown,unknown,unknown,unknown,unreviewed,Choose a language or type its name.,可选择常用语言，也可直接输入语言名。,可選擇常用語言，也可直接輸入語言名稱。,言語を選ぶか、言語名を入力してください。
-translation.run.sameLanguage,catalogue,app/ui-catalogs/en.mjs,2599,unknown,unknown,unknown,unknown,unreviewed,This is the original language. Choose a different language to translate.,这就是原文语言。请选择另一种语言。,這就是原文語言。請選擇另一種語言。,原文と同じ言語です。別の言語を選んでください。
-translation.run.conflict,catalogue,app/ui-catalogs/en.mjs,2600,unknown,unknown,unknown,unknown,unreviewed,"Another translation may already be active, or this reading position has changed.",可能已有翻译任务，或阅读位置已更新。,可能已有翻譯任務，或閱讀位置已更新。,別の翻訳が進行中か、読書位置が変わりました。
-translation.run.pause,catalogue,app/ui-catalogs/en.mjs,2601,unknown,unknown,unknown,unknown,unreviewed,Pause,暂停,暫停,一時停止
-translation.run.resume,catalogue,app/ui-catalogs/en.mjs,2602,unknown,unknown,unknown,unknown,unreviewed,Resume,继续,繼續,再開
-translation.run.stop,catalogue,app/ui-catalogs/en.mjs,2603,unknown,unknown,unknown,unknown,unreviewed,Stop,停止,停止,停止
-translation.run.hint,catalogue,app/ui-catalogs/en.mjs,2604,unknown,unknown,unknown,unknown,unreviewed,"Continues to the end of the book, even if you close the page.",翻译会持续到书末，关闭页面也会继续。,翻譯會持續到書末，關閉頁面也會繼續。,ページを閉じても、本の最後まで翻訳が続きます。
-translation.run.confirm,catalogue,app/ui-catalogs/en.mjs,2605,unknown,unknown,unknown,unknown,unreviewed,Continue from this passage to the end for up to {points} reading points?,从这段翻译到书末，最多使用 {points} 阅读点？,從這段翻譯到書末，最多使用 {points} 閱讀點？,この段落から本の最後まで、最大 {points} 読書ポイントで翻訳しますか？
-translation.run.running,catalogue,app/ui-catalogs/en.mjs,2606,unknown,unknown,unknown,unknown,unreviewed,Translating · {finished}/{total} passages processed,翻译中 · 已处理 {finished}/{total} 段,翻譯中 · 已處理 {finished}/{total} 段,翻訳中 · {finished}/{total} 段落を処理
-translation.run.paused,catalogue,app/ui-catalogs/en.mjs,2607,unknown,unknown,unknown,unknown,unreviewed,Paused · {finished}/{total} passages processed,已暂停 · 已处理 {finished}/{total} 段,已暫停 · 已處理 {finished}/{total} 段,一時停止中 · {finished}/{total} 段落を処理
-translation.run.stopped,catalogue,app/ui-catalogs/en.mjs,2608,unknown,unknown,unknown,unknown,unreviewed,Stopped · {finished}/{total} passages processed,已停止 · 已处理 {finished}/{total} 段,已停止 · 已處理 {finished}/{total} 段,停止済み · {finished}/{total} 段落を処理
-translation.run.done,catalogue,app/ui-catalogs/en.mjs,2609,unknown,unknown,unknown,unknown,unreviewed,Finished · {finished}/{total} passages processed,已完成 · 已处理 {finished}/{total} 段,已完成 · 已處理 {finished}/{total} 段,完了 · {finished}/{total} 段落を処理
-translation.run.skipped,catalogue,app/ui-catalogs/en.mjs,2610,unknown,unknown,unknown,unknown,unreviewed,{skipped} passages need individual review.,其中 {skipped} 段需要单独处理。,其中 {skipped} 段需要單獨處理。,{skipped} 段落は個別の確認が必要です。
-translation.run.credit_required,catalogue,app/ui-catalogs/en.mjs,2611,unknown,unknown,unknown,unknown,unreviewed,"Add reading points, then resume.",请补充阅读点后继续。,請補充閱讀點後繼續。,読書ポイントを補充してから再開してください。
-translation.run.permission_required,catalogue,app/ui-catalogs/en.mjs,2612,unknown,unknown,unknown,unknown,unreviewed,"Review AI permissions, then resume.",请检查 AI 授权后继续。,請檢查 AI 授權後繼續。,AI の利用許可を確認して再開してください。
-translation.run.provider_unavailable,catalogue,app/ui-catalogs/en.mjs,2613,unknown,unknown,unknown,unknown,unreviewed,The translation service is temporarily unavailable. You can resume.,翻译服务暂时不可用，可以继续重试。,翻譯服務暫時無法使用，可以繼續重試。,翻訳サービスは一時的に利用できません。再開できます。
-translation.run.source_changed,catalogue,app/ui-catalogs/en.mjs,2614,unknown,unknown,unknown,unknown,unreviewed,The source changed. Reload the book before starting again.,原文已变化，请重载书籍后重新开始。,原文已變更，請重新載入書籍後再開始。,原文が更新されました。本を再読み込みしてから始めてください。
-translation.run.outcome_unknown,catalogue,app/ui-catalogs/en.mjs,2615,unknown,unknown,unknown,unknown,unreviewed,The last result could not be verified. Saved translations are still available.,暂时无法核实上一段的结果，已保存的译文仍可阅读。,暫時無法核實上一段的結果，已儲存的譯文仍可閱讀。,直前の結果を確認できませんでした。保存済みの訳文は読めます。
-translation.run.unavailable,catalogue,app/ui-catalogs/en.mjs,2616,unknown,unknown,unknown,unknown,unreviewed,Translation is temporarily unavailable.,翻译暂时不可用。,翻譯暫時無法使用。,翻訳は一時的に利用できません。
-translation.run.view,catalogue,app/ui-catalogs/en.mjs,2617,unknown,unknown,unknown,unknown,unreviewed,Translation,译文,譯文,訳文
-translation.run.style,catalogue,app/ui-catalogs/en.mjs,2618,unknown,unknown,unknown,unknown,unreviewed,Translation style,译文风格,譯文風格,翻訳スタイル
-translation.run.login,catalogue,app/ui-catalogs/en.mjs,2619,unknown,unknown,unknown,unknown,unreviewed,Sign in to translate,登录后翻译,登入後翻譯,ログインして翻訳
-translation.run.showingOriginal,catalogue,app/ui-catalogs/en.mjs,2620,unknown,unknown,unknown,unknown,unreviewed,No translation is saved for this passage. You’re seeing the original.,这段还没有译文，当前显示原文。,這段還沒有譯文，目前顯示原文。,この段落の訳文はまだありません。原文を表示しています。
-translation.run.awaitingTranslation,catalogue,app/ui-catalogs/en.mjs,2621,unknown,unknown,unknown,unknown,unreviewed,Translation is running. The original stays visible until the translation is ready.,翻译正在进行，译文准备好前继续显示原文。,翻譯正在進行，譯文準備好前繼續顯示原文。,翻訳中です。訳文ができるまで原文を表示します。
-reader.closeReading.label,catalogue,app/ui-catalogs/en.mjs,2622,unknown,unknown,unknown,unknown,unreviewed,Close reading,旁注,旁註,読書ノート
-reader.closeReading.locate,catalogue,app/ui-catalogs/en.mjs,2623,unknown,unknown,unknown,unknown,unreviewed,Find this quote in the text,在正文定位原句,在正文定位原句,原文の引用箇所を表示
-reader.closeReading.passage,catalogue,app/ui-catalogs/en.mjs,2624,unknown,unknown,unknown,unknown,unreviewed,Find the corresponding paragraph,回到对应段落,回到對應段落,対応する段落に戻る
-reader.closeReading.back,catalogue,app/ui-catalogs/en.mjs,2625,unknown,unknown,unknown,unknown,unreviewed,Back to the note,返回旁注,返回旁註,ノートに戻る
-reader.closeReading.compare,catalogue,app/ui-catalogs/en.mjs,2626,unknown,unknown,unknown,unknown,unreviewed,Compare Chinese translations,对照中文译文,對照中文譯文,中国語訳を比較
-reader.closeReading.unavailable,catalogue,app/ui-catalogs/en.mjs,2627,unknown,unknown,unknown,unknown,unreviewed,This translation is unavailable.,这版译文尚未准备好。,這版譯文尚未準備好。,この翻訳はまだありません。
-reader.closeReading.ask,catalogue,app/ui-catalogs/en.mjs,2628,unknown,unknown,unknown,unknown,unreviewed,Ask AI about this passage,带本段问 AI,帶本段問 AI,この段落についてAIに聞く
-reader.selection.compare,catalogue,app/ui-catalogs/en.mjs,2629,unknown,unknown,unknown,unknown,unreviewed,Compare source,原文对照,原文對照,原文と見比べる
-reader.selection.selectedTranslation,catalogue,app/ui-catalogs/en.mjs,2630,unknown,unknown,unknown,unknown,unreviewed,Selected translation,选中的译文,選取的譯文,選択した翻訳
-reader.selection.paragraphTranslations,catalogue,app/ui-catalogs/en.mjs,2631,unknown,unknown,unknown,unknown,unreviewed,Saved translations for this paragraph,本段已保存的译文,本段已儲存的譯文,この段落の保存済みの翻訳
-reader.selection.noTranslation,catalogue,app/ui-catalogs/en.mjs,2632,unknown,unknown,unknown,unknown,unreviewed,This translation hasn’t been saved yet.,这版译文尚未保存。,這份譯文尚未儲存。,この翻訳はまだ保存されていません。
-reader.selection.askOnly,catalogue,app/ui-catalogs/en.mjs,2633,unknown,unknown,unknown,unknown,unreviewed,Ask about this selection,只问所选文字,只問選取的文字,選んだ文章についてだけ質問
-reader.selection.recapHere,catalogue,app/ui-catalogs/en.mjs,2634,unknown,unknown,unknown,unknown,unreviewed,Recap this chapter to here,回顾本章到这里,回顧本章到這裡,この章をここまで振り返る
-reader.selection.recapPrompt,catalogue,app/ui-catalogs/en.mjs,2635,unknown,unknown,unknown,unknown,unreviewed,Help me recall this chapter through the end of this selection.,请帮我回顾本章开头到这处选文结束的情节。,請幫我回顧本章開頭到這處選文結束的情節。,この章の冒頭から選択した文章の末尾までを振り返りたいです。
-reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2636,unknown,unknown,unknown,unknown,unreviewed,"Sign in from the reading toolbar, then select this text again to ask about it.",请从阅读工具栏登录，再选中这段文字提问。,請從閱讀工具列登入，再選取這段文字提問。,読書ツールバーからログインし、文章を選び直して質問してください。
-chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2637,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
-chat.scope.recap,catalogue,app/ui-catalogs/en.mjs,2638,unknown,unknown,unknown,unknown,unreviewed,This chapter through the selection,本章开头至选文末尾,本章開頭至選文末尾,章の冒頭から選択箇所の末尾まで
-chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2639,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。
-reader.location.display,catalogue,app/ui-catalogs/en.mjs,2640,unknown,unknown,unknown,unknown,unreviewed,Reading toolbar,阅读工具栏,閱讀工具列,読書ツールバー
-reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2641,unknown,unknown,unknown,unknown,unreviewed,Estimated time left,预计剩余时间,預估剩餘時間,残り時間の目安
-reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2642,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
-reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2643,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
-reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満
-reader.lookup.label,catalogue,app/ui-catalogs/en.mjs,2645,unknown,unknown,unknown,unknown,unreviewed,Citation lookup,引用查看,引文檢視,引用の確認
-reader.lookup.back,catalogue,app/ui-catalogs/en.mjs,2646,unknown,unknown,unknown,unknown,unreviewed,Back to where I was,回到原位,回到原位,元の読書位置へ
-reader.lookup.stay,catalogue,app/ui-catalogs/en.mjs,2647,unknown,unknown,unknown,unknown,unreviewed,Keep reading here,在这里继续读,在這裡繼續讀,ここから読み続ける
-reader.character.index,catalogue,app/ui-catalogs/en.mjs,2648,unknown,unknown,unknown,unknown,unreviewed,Characters so far,读到这里的人物,讀到這裡的人物,ここまでの登場人物
-reader.character.priorScope,catalogue,app/ui-catalogs/en.mjs,2649,unknown,unknown,unknown,unknown,unreviewed,Before this paragraph,当前段落之前,目前段落之前,この段落より前
-reader.character.loading,catalogue,app/ui-catalogs/en.mjs,2650,unknown,unknown,unknown,unknown,unreviewed,Finding passages…,正在查找原文…,正在尋找原文…,原文を探しています…
-reader.character.retry,catalogue,app/ui-catalogs/en.mjs,2651,unknown,unknown,unknown,unknown,unreviewed,Retry character lookup,重试人物查阅,重試人物查閱,登場人物をもう一度探す
-reader.character.ask,catalogue,app/ui-catalogs/en.mjs,2652,unknown,unknown,unknown,unknown,unreviewed,Ask about these passages,根据原文提问,根據原文提問,この原文について質問する
-reader.character.evidenceScope,catalogue,app/ui-catalogs/en.mjs,2653,unknown,unknown,unknown,unknown,unreviewed,Character evidence,人物卡原文,人物卡原文,登場人物カードの原文
-reader.character.askPlaceholder,catalogue,app/ui-catalogs/en.mjs,2654,unknown,unknown,unknown,unknown,unreviewed,What do you want to know about these passages?,想从这些原句了解什么？,想從這些原句了解什麼？,この原文について何を知りたいですか？
-reader.character.rabbit,catalogue,app/ui-catalogs/en.mjs,2655,unknown,unknown,unknown,unknown,unreviewed,White Rabbit,白兔,白兔,白ウサギ
-reader.character.scope,catalogue,app/ui-catalogs/en.mjs,2656,unknown,unknown,unknown,unknown,unreviewed,As far as you’ve read,读到这里,讀到這裡,ここまでの登場人物
-reader.character.firstTitle,catalogue,app/ui-catalogs/en.mjs,2657,unknown,unknown,unknown,unknown,unreviewed,First appearance,第一次出现,第一次出現,初登場
-reader.character.firstBody,catalogue,app/ui-catalogs/en.mjs,2658,unknown,unknown,unknown,unknown,unreviewed,A white rabbit with pink eyes runs past Alice.,一只长着粉红眼睛的白兔从爱丽丝身边跑过。,一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。,ピンクの目をした白ウサギがアリスのそばを駆け抜けます。
-reader.character.watchTitle,catalogue,app/ui-catalogs/en.mjs,2659,unknown,unknown,unknown,unknown,unreviewed,The pocket watch,掏出怀表,掏出懷錶,懐中時計
-reader.character.watchBody,catalogue,app/ui-catalogs/en.mjs,2660,unknown,unknown,unknown,unknown,unreviewed,The Rabbit takes a watch out of its waistcoat pocket.,白兔从背心口袋里掏出一只怀表。,白兔從背心口袋裡掏出一隻懷錶。,ウサギはチョッキのポケットから懐中時計を取り出します。
-reader.character.source,catalogue,app/ui-catalogs/en.mjs,2661,unknown,unknown,unknown,unknown,unreviewed,Find in the original:,查看原文,查看原文,原文を読む
-reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2662,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
-reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2663,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
-reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2664,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
-reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2665,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
-reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2666,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
-reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2667,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。
-chat.editQuestion,catalogue,app/ui-catalogs/en.mjs,2668,unknown,unknown,unknown,unknown,unreviewed,Edit question,修改问题,修改問題,質問を編集
-chat.failure.noEvidence,catalogue,app/ui-catalogs/en.mjs,2669,unknown,unknown,unknown,unknown,unreviewed,No verifiable answer was found in these excerpts.,这几处原文里没有找到可核对的答案。,這幾處原文中找不到可核對的答案。,この抜粋から確認できる答えは見つかりませんでした。
-chat.viewOriginalCitation,catalogue,app/ui-catalogs/en.mjs,2670,unknown,unknown,unknown,unknown,unreviewed,View source passage,查看原文出处,查看原文出處,出典の原文を読む
-chat.returnToOriginalSelection,catalogue,app/ui-catalogs/en.mjs,2671,unknown,unknown,unknown,unknown,unreviewed,Return to your selection,回到你选的原文,回到你選的原文,選択した原文に戻る
-audio.clipTimePosition,catalogue,app/ui-catalogs/en.mjs,2672,unknown,unknown,unknown,unknown,unreviewed,Clip {current} / {total},本段 {current} / {total},本段 {current} / {total},この区間 {current} / {total}
-audio.clipTimeRemaining,catalogue,app/ui-catalogs/en.mjs,2673,unknown,unknown,unknown,unknown,unreviewed,{remaining} left in this clip,本段还剩 {remaining},本段還剩 {remaining},この区間は残り {remaining}
-audio.clipTimeToggle,catalogue,app/ui-catalogs/en.mjs,2674,unknown,unknown,unknown,unknown,unreviewed,Switch clip time display,切换片段时间显示,切換片段時間顯示,区間の時間表示を切り替える
+audio.controls.transcript,catalogue,app/ui-catalogs/en.mjs,2569,unknown,unknown,unknown,unknown,unreviewed,Large transcript,大字听读,大字聽讀,大きな文字
+audio.controls.identity,catalogue,app/ui-catalogs/en.mjs,2570,unknown,unknown,unknown,unknown,unreviewed,{layer} · {state} · {voice},{layer} · {state} · {voice},{layer} · {state} · {voice},{layer} · {state} · {voice}
+audio.controls.currentVoice,catalogue,app/ui-catalogs/en.mjs,2571,unknown,unknown,unknown,unknown,unreviewed,Current voice: {voice},当前声音：{voice},目前聲音：{voice},現在の音声：{voice}
+audio.controls.nextVoice,catalogue,app/ui-catalogs/en.mjs,2572,unknown,unknown,unknown,unknown,unreviewed,Use this voice next time. Resuming keeps the current voice.,选择的声音用于下次开始听书。继续播放仍使用当前声音。,選擇的聲音用於下次開始聽書。繼續播放仍使用目前聲音。,選択した音声は次回の開始時に使います。再開時は現在の音声を使います。
+audio.controls.useNext,catalogue,app/ui-catalogs/en.mjs,2573,unknown,unknown,unknown,unknown,unreviewed,Use next time,下次使用,下次使用,次回から使う
+audio.controls.changeHere,catalogue,app/ui-catalogs/en.mjs,2574,unknown,unknown,unknown,unknown,unreviewed,Change voice here,从本段换声,從本段換聲,この箇所から音声を変更
+audio.controls.unknown,catalogue,app/ui-catalogs/en.mjs,2575,unknown,unknown,unknown,unknown,unreviewed,Awaiting confirmation,等待核对,等待核對,結果を確認中
+audio.controls.unknownHint,catalogue,app/ui-catalogs/en.mjs,2576,unknown,unknown,unknown,unknown,unreviewed,Check the earlier audio before starting again.,正在核对上次的声音，完成后可以重新开始听书。,正在核對上次的聲音，完成後可以重新開始聽書。,前の音声の結果を確認してから、新しい音声を開始してください。
+audio.controls.reconcile,catalogue,app/ui-catalogs/en.mjs,2577,unknown,unknown,unknown,unknown,unreviewed,Check audio,核对声音状态,核對聲音狀態,音声を確認
+audio.controls.checked,catalogue,app/ui-catalogs/en.mjs,2578,unknown,unknown,unknown,unknown,unreviewed,Audio checked. You can start listening again.,已核对声音状态，可以重新开始听书。,已核對聲音狀態，可以重新開始聽書。,確認できました。音声を開始できます。
+data.backupChoose,catalogue,app/ui-catalogs/en.mjs,2579,unknown,unknown,unknown,unknown,unreviewed,"There are {count} books, including archived books. Choose a ZIP to download.",书房共有 {count} 本书，包含已归档书籍。请选择要下载的 ZIP。,書房共有 {count} 本書，包含已封存書籍。請選擇要下載的 ZIP。,アーカイブ済みを含めて {count} 冊あります。保存する ZIP を選んでください。
+data.batchHelp,catalogue,app/ui-catalogs/en.mjs,2580,unknown,unknown,unknown,unknown,unreviewed,Download and restore each ZIP separately. Each file can hold up to 100 books and has a size limit of about 537 MB. A ZIP may also include books cited in its conversations.,每份 ZIP 单独下载和恢复。每份最多 100 本书，大小上限约为 537 MB。ZIP 也可能包含对话引用的书。,每份 ZIP 分別下載和還原。每份最多 100 本書，大小上限約為 537 MB。ZIP 也可能包含對話引用的書。,ZIP は一つずつ保存・復元します。各ファイルは 100 冊までで、サイズの上限は約 537 MB です。会話で引用した本が同じ ZIP に含まれる場合があります。
+data.batchSize,catalogue,app/ui-catalogs/en.mjs,2581,unknown,unknown,unknown,unknown,unreviewed,Books per part,每份书籍数量,每份書籍數量,分割ファイルごとの冊数
+data.batchSizeOption,catalogue,app/ui-catalogs/en.mjs,2582,unknown,unknown,unknown,unknown,unreviewed,Up to {count} selected books per part,每份最多选 {count} 本,每份最多選 {count} 本,各ファイルで最大 {count} 冊を選択
+data.batch,catalogue,app/ui-catalogs/en.mjs,2583,unknown,unknown,unknown,unknown,unreviewed,Backup part,备份分卷,備份分卷,分割バックアップ
+data.batchOption,catalogue,app/ui-catalogs/en.mjs,2584,unknown,unknown,unknown,unknown,unreviewed,Part {part} of {parts} · books {first}–{last} of {total},第 {part} 份，共 {parts} 份 · 第 {first} 至 {last} 本，共 {total} 本,第 {part} 份，共 {parts} 份 · 第 {first} 至 {last} 本，共 {total} 本,{parts} 個中 {part} 個目 · 全 {total} 冊のうち {first}〜{last} 冊目
+data.downloadPart,catalogue,app/ui-catalogs/en.mjs,2585,unknown,unknown,unknown,unknown,unreviewed,Download selected ZIP,下载所选 ZIP,下載所選 ZIP,選択した ZIP を保存
+data.partReady,catalogue,app/ui-catalogs/en.mjs,2586,unknown,unknown,unknown,unknown,unreviewed,Part {part} of {parts} is ready. It contains {books} selected books and {related} additional cited books.,第 {part} 份 ZIP 已生成，共 {parts} 份。本份有 {books} 本所选书籍和 {related} 本额外引用书籍。,第 {part} 份 ZIP 已產生，共 {parts} 份。本份包含 {books} 本所選書籍和 {related} 本額外引用書籍。,{parts} 個中 {part} 個目の ZIP ができました。選んだ {books} 冊と、引用した本 {related} 冊が含まれます。
+data.partTooLarge,catalogue,app/ui-catalogs/en.mjs,2587,unknown,unknown,unknown,unknown,unreviewed,"This ZIP is too large. Select fewer books per part or turn off source files, then try again.",这份 ZIP 太大了。减少每份的书籍数量，或取消包含原文件，然后重试。,這份 ZIP 太大了。減少每份的書籍數量，或取消包含原始檔案，再試一次。,この ZIP はサイズの上限を超えています。冊数を減らすか、元ファイルを含める設定をオフにして再試行してください。
+data.relatedTooMany,catalogue,app/ui-catalogs/en.mjs,2588,unknown,unknown,unknown,unknown,unreviewed,This ZIP would exceed 100 books with its cited sources. Choose fewer books per part. A single book with too many sources cannot be archived here.,加入引用书籍后会超过 100 本，请减少每份书籍数量。单本书的引用超过上限时，无法在这里归档。,加入引用書籍後會超過 100 本，請減少每份書籍數量。單本書的引用超過上限時，無法在這裡封存。,引用した本を含めると 100 冊を超えます。各ファイルの冊数を減らしてください。1 冊で上限を超える場合はここから保存できません。
+data.relatedMissing,catalogue,app/ui-catalogs/en.mjs,2589,unknown,unknown,unknown,unknown,unreviewed,A book cited in this selection is missing from the reading room. The complete export could not be verified.,所选内容引用的某本书已不在书房，无法核验完整导出。,所選內容引用的某本書已不在書房，無法驗證完整匯出。,引用した本が書斎に見つかりません。エクスポートの内容をすべて検証できませんでした。
+data.loadBook,catalogue,app/ui-catalogs/en.mjs,2590,unknown,unknown,unknown,unknown,unreviewed,Load records for this book,读取这本书的记录,讀取這本書的記錄,この本の記録を読み込む
+data.selectBook,catalogue,app/ui-catalogs/en.mjs,2591,unknown,unknown,unknown,unknown,unreviewed,"Choose a book, then load its records.",请选择一本书，再读取它的记录。,請選擇一本書，再讀取它的記錄。,本を選んで、その本の記録を読み込んでください。
+data.emptyBook,catalogue,app/ui-catalogs/en.mjs,2592,unknown,unknown,unknown,unknown,unreviewed,This book has no synced personal records yet.,还没有找到这本书的个人记录。,還沒有找到這本書的個人記錄。,この本には同期済みの個人記録がありません。
+data.archivedBook,catalogue,app/ui-catalogs/en.mjs,2593,unknown,unknown,unknown,unknown,unreviewed,{title} (archived),{title}（已归档）,{title}（已封存）,{title}（アーカイブ済み）
+translation.run.target,catalogue,app/ui-catalogs/en.mjs,2594,unknown,unknown,unknown,unknown,unreviewed,Translate to,译入语言,譯入語言,翻訳先の言語
+translation.run.start,catalogue,app/ui-catalogs/en.mjs,2595,unknown,unknown,unknown,unknown,unreviewed,Translate from here,从这里开始翻译,從這裡開始翻譯,ここから翻訳
+translation.run.show,catalogue,app/ui-catalogs/en.mjs,2596,unknown,unknown,unknown,unknown,unreviewed,Show saved translations,显示已有译文,顯示已有譯文,保存済みの訳文を表示
+translation.run.shortcut,catalogue,app/ui-catalogs/en.mjs,2597,unknown,unknown,unknown,unknown,unreviewed,Translation…,翻译此处…,翻譯此處…,ここを翻訳…
+translation.run.manage,catalogue,app/ui-catalogs/en.mjs,2598,unknown,unknown,unknown,unknown,unreviewed,Translation progress,翻译进度,翻譯進度,翻訳の進捗
+translation.run.targetHint,catalogue,app/ui-catalogs/en.mjs,2599,unknown,unknown,unknown,unknown,unreviewed,Choose a language or type its name.,可选择常用语言，也可直接输入语言名。,可選擇常用語言，也可直接輸入語言名稱。,言語を選ぶか、言語名を入力してください。
+translation.run.sameLanguage,catalogue,app/ui-catalogs/en.mjs,2600,unknown,unknown,unknown,unknown,unreviewed,This is the original language. Choose a different language to translate.,这就是原文语言。请选择另一种语言。,這就是原文語言。請選擇另一種語言。,原文と同じ言語です。別の言語を選んでください。
+translation.run.conflict,catalogue,app/ui-catalogs/en.mjs,2601,unknown,unknown,unknown,unknown,unreviewed,"Another translation may already be active, or this reading position has changed.",可能已有翻译任务，或阅读位置已更新。,可能已有翻譯任務，或閱讀位置已更新。,別の翻訳が進行中か、読書位置が変わりました。
+translation.run.pause,catalogue,app/ui-catalogs/en.mjs,2602,unknown,unknown,unknown,unknown,unreviewed,Pause,暂停,暫停,一時停止
+translation.run.resume,catalogue,app/ui-catalogs/en.mjs,2603,unknown,unknown,unknown,unknown,unreviewed,Resume,继续,繼續,再開
+translation.run.stop,catalogue,app/ui-catalogs/en.mjs,2604,unknown,unknown,unknown,unknown,unreviewed,Stop,停止,停止,停止
+translation.run.hint,catalogue,app/ui-catalogs/en.mjs,2605,unknown,unknown,unknown,unknown,unreviewed,"Continues to the end of the book, even if you close the page.",翻译会持续到书末，关闭页面也会继续。,翻譯會持續到書末，關閉頁面也會繼續。,ページを閉じても、本の最後まで翻訳が続きます。
+translation.run.confirm,catalogue,app/ui-catalogs/en.mjs,2606,unknown,unknown,unknown,unknown,unreviewed,Continue from this passage to the end for up to {points} reading points?,从这段翻译到书末，最多使用 {points} 阅读点？,從這段翻譯到書末，最多使用 {points} 閱讀點？,この段落から本の最後まで、最大 {points} 読書ポイントで翻訳しますか？
+translation.run.running,catalogue,app/ui-catalogs/en.mjs,2607,unknown,unknown,unknown,unknown,unreviewed,Translating · {finished}/{total} passages processed,翻译中 · 已处理 {finished}/{total} 段,翻譯中 · 已處理 {finished}/{total} 段,翻訳中 · {finished}/{total} 段落を処理
+translation.run.paused,catalogue,app/ui-catalogs/en.mjs,2608,unknown,unknown,unknown,unknown,unreviewed,Paused · {finished}/{total} passages processed,已暂停 · 已处理 {finished}/{total} 段,已暫停 · 已處理 {finished}/{total} 段,一時停止中 · {finished}/{total} 段落を処理
+translation.run.stopped,catalogue,app/ui-catalogs/en.mjs,2609,unknown,unknown,unknown,unknown,unreviewed,Stopped · {finished}/{total} passages processed,已停止 · 已处理 {finished}/{total} 段,已停止 · 已處理 {finished}/{total} 段,停止済み · {finished}/{total} 段落を処理
+translation.run.done,catalogue,app/ui-catalogs/en.mjs,2610,unknown,unknown,unknown,unknown,unreviewed,Finished · {finished}/{total} passages processed,已完成 · 已处理 {finished}/{total} 段,已完成 · 已處理 {finished}/{total} 段,完了 · {finished}/{total} 段落を処理
+translation.run.skipped,catalogue,app/ui-catalogs/en.mjs,2611,unknown,unknown,unknown,unknown,unreviewed,{skipped} passages need individual review.,其中 {skipped} 段需要单独处理。,其中 {skipped} 段需要單獨處理。,{skipped} 段落は個別の確認が必要です。
+translation.run.credit_required,catalogue,app/ui-catalogs/en.mjs,2612,unknown,unknown,unknown,unknown,unreviewed,"Add reading points, then resume.",请补充阅读点后继续。,請補充閱讀點後繼續。,読書ポイントを補充してから再開してください。
+translation.run.permission_required,catalogue,app/ui-catalogs/en.mjs,2613,unknown,unknown,unknown,unknown,unreviewed,"Review AI permissions, then resume.",请检查 AI 授权后继续。,請檢查 AI 授權後繼續。,AI の利用許可を確認して再開してください。
+translation.run.provider_unavailable,catalogue,app/ui-catalogs/en.mjs,2614,unknown,unknown,unknown,unknown,unreviewed,The translation service is temporarily unavailable. You can resume.,翻译服务暂时不可用，可以继续重试。,翻譯服務暫時無法使用，可以繼續重試。,翻訳サービスは一時的に利用できません。再開できます。
+translation.run.source_changed,catalogue,app/ui-catalogs/en.mjs,2615,unknown,unknown,unknown,unknown,unreviewed,The source changed. Reload the book before starting again.,原文已变化，请重载书籍后重新开始。,原文已變更，請重新載入書籍後再開始。,原文が更新されました。本を再読み込みしてから始めてください。
+translation.run.outcome_unknown,catalogue,app/ui-catalogs/en.mjs,2616,unknown,unknown,unknown,unknown,unreviewed,The last result could not be verified. Saved translations are still available.,暂时无法核实上一段的结果，已保存的译文仍可阅读。,暫時無法核實上一段的結果，已儲存的譯文仍可閱讀。,直前の結果を確認できませんでした。保存済みの訳文は読めます。
+translation.run.unavailable,catalogue,app/ui-catalogs/en.mjs,2617,unknown,unknown,unknown,unknown,unreviewed,Translation is temporarily unavailable.,翻译暂时不可用。,翻譯暫時無法使用。,翻訳は一時的に利用できません。
+translation.run.view,catalogue,app/ui-catalogs/en.mjs,2618,unknown,unknown,unknown,unknown,unreviewed,Translation,译文,譯文,訳文
+translation.run.style,catalogue,app/ui-catalogs/en.mjs,2619,unknown,unknown,unknown,unknown,unreviewed,Translation style,译文风格,譯文風格,翻訳スタイル
+translation.run.login,catalogue,app/ui-catalogs/en.mjs,2620,unknown,unknown,unknown,unknown,unreviewed,Sign in to translate,登录后翻译,登入後翻譯,ログインして翻訳
+translation.run.showingOriginal,catalogue,app/ui-catalogs/en.mjs,2621,unknown,unknown,unknown,unknown,unreviewed,No translation is saved for this passage. You’re seeing the original.,这段还没有译文，当前显示原文。,這段還沒有譯文，目前顯示原文。,この段落の訳文はまだありません。原文を表示しています。
+translation.run.awaitingTranslation,catalogue,app/ui-catalogs/en.mjs,2622,unknown,unknown,unknown,unknown,unreviewed,Translation is running. The original stays visible until the translation is ready.,翻译正在进行，译文准备好前继续显示原文。,翻譯正在進行，譯文準備好前繼續顯示原文。,翻訳中です。訳文ができるまで原文を表示します。
+reader.closeReading.label,catalogue,app/ui-catalogs/en.mjs,2623,unknown,unknown,unknown,unknown,unreviewed,Close reading,旁注,旁註,読書ノート
+reader.closeReading.locate,catalogue,app/ui-catalogs/en.mjs,2624,unknown,unknown,unknown,unknown,unreviewed,Find this quote in the text,在正文定位原句,在正文定位原句,原文の引用箇所を表示
+reader.closeReading.passage,catalogue,app/ui-catalogs/en.mjs,2625,unknown,unknown,unknown,unknown,unreviewed,Find the corresponding paragraph,回到对应段落,回到對應段落,対応する段落に戻る
+reader.closeReading.back,catalogue,app/ui-catalogs/en.mjs,2626,unknown,unknown,unknown,unknown,unreviewed,Back to the note,返回旁注,返回旁註,ノートに戻る
+reader.closeReading.compare,catalogue,app/ui-catalogs/en.mjs,2627,unknown,unknown,unknown,unknown,unreviewed,Compare Chinese translations,对照中文译文,對照中文譯文,中国語訳を比較
+reader.closeReading.unavailable,catalogue,app/ui-catalogs/en.mjs,2628,unknown,unknown,unknown,unknown,unreviewed,This translation is unavailable.,这版译文尚未准备好。,這版譯文尚未準備好。,この翻訳はまだありません。
+reader.closeReading.ask,catalogue,app/ui-catalogs/en.mjs,2629,unknown,unknown,unknown,unknown,unreviewed,Ask AI about this passage,带本段问 AI,帶本段問 AI,この段落についてAIに聞く
+reader.selection.compare,catalogue,app/ui-catalogs/en.mjs,2630,unknown,unknown,unknown,unknown,unreviewed,Compare source,原文对照,原文對照,原文と見比べる
+reader.selection.selectedTranslation,catalogue,app/ui-catalogs/en.mjs,2631,unknown,unknown,unknown,unknown,unreviewed,Selected translation,选中的译文,選取的譯文,選択した翻訳
+reader.selection.paragraphTranslations,catalogue,app/ui-catalogs/en.mjs,2632,unknown,unknown,unknown,unknown,unreviewed,Saved translations for this paragraph,本段已保存的译文,本段已儲存的譯文,この段落の保存済みの翻訳
+reader.selection.noTranslation,catalogue,app/ui-catalogs/en.mjs,2633,unknown,unknown,unknown,unknown,unreviewed,This translation hasn’t been saved yet.,这版译文尚未保存。,這份譯文尚未儲存。,この翻訳はまだ保存されていません。
+reader.selection.askOnly,catalogue,app/ui-catalogs/en.mjs,2634,unknown,unknown,unknown,unknown,unreviewed,Ask about this selection,只问所选文字,只問選取的文字,選んだ文章についてだけ質問
+reader.selection.recapHere,catalogue,app/ui-catalogs/en.mjs,2635,unknown,unknown,unknown,unknown,unreviewed,Recap this chapter to here,回顾本章到这里,回顧本章到這裡,この章をここまで振り返る
+reader.selection.recapPrompt,catalogue,app/ui-catalogs/en.mjs,2636,unknown,unknown,unknown,unknown,unreviewed,Help me recall this chapter through the end of this selection.,请帮我回顾本章开头到这处选文结束的情节。,請幫我回顧本章開頭到這處選文結束的情節。,この章の冒頭から選択した文章の末尾までを振り返りたいです。
+reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2637,unknown,unknown,unknown,unknown,unreviewed,"Sign in from the reading toolbar, then select this text again to ask about it.",请从阅读工具栏登录，再选中这段文字提问。,請從閱讀工具列登入，再選取這段文字提問。,読書ツールバーからログインし、文章を選び直して質問してください。
+chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2638,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
+chat.scope.recap,catalogue,app/ui-catalogs/en.mjs,2639,unknown,unknown,unknown,unknown,unreviewed,This chapter through the selection,本章开头至选文末尾,本章開頭至選文末尾,章の冒頭から選択箇所の末尾まで
+chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2640,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。
+reader.location.display,catalogue,app/ui-catalogs/en.mjs,2641,unknown,unknown,unknown,unknown,unreviewed,Reading toolbar,阅读工具栏,閱讀工具列,読書ツールバー
+reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2642,unknown,unknown,unknown,unknown,unreviewed,Estimated time left,预计剩余时间,預估剩餘時間,残り時間の目安
+reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2643,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
+reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
+reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2645,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満
+reader.lookup.label,catalogue,app/ui-catalogs/en.mjs,2646,unknown,unknown,unknown,unknown,unreviewed,Citation lookup,引用查看,引文檢視,引用の確認
+reader.lookup.back,catalogue,app/ui-catalogs/en.mjs,2647,unknown,unknown,unknown,unknown,unreviewed,Back to where I was,回到原位,回到原位,元の読書位置へ
+reader.lookup.stay,catalogue,app/ui-catalogs/en.mjs,2648,unknown,unknown,unknown,unknown,unreviewed,Keep reading here,在这里继续读,在這裡繼續讀,ここから読み続ける
+reader.character.index,catalogue,app/ui-catalogs/en.mjs,2649,unknown,unknown,unknown,unknown,unreviewed,Characters so far,读到这里的人物,讀到這裡的人物,ここまでの登場人物
+reader.character.priorScope,catalogue,app/ui-catalogs/en.mjs,2650,unknown,unknown,unknown,unknown,unreviewed,Before this paragraph,当前段落之前,目前段落之前,この段落より前
+reader.character.loading,catalogue,app/ui-catalogs/en.mjs,2651,unknown,unknown,unknown,unknown,unreviewed,Finding passages…,正在查找原文…,正在尋找原文…,原文を探しています…
+reader.character.retry,catalogue,app/ui-catalogs/en.mjs,2652,unknown,unknown,unknown,unknown,unreviewed,Retry character lookup,重试人物查阅,重試人物查閱,登場人物をもう一度探す
+reader.character.ask,catalogue,app/ui-catalogs/en.mjs,2653,unknown,unknown,unknown,unknown,unreviewed,Ask about these passages,根据原文提问,根據原文提問,この原文について質問する
+reader.character.evidenceScope,catalogue,app/ui-catalogs/en.mjs,2654,unknown,unknown,unknown,unknown,unreviewed,Character evidence,人物卡原文,人物卡原文,登場人物カードの原文
+reader.character.askPlaceholder,catalogue,app/ui-catalogs/en.mjs,2655,unknown,unknown,unknown,unknown,unreviewed,What do you want to know about these passages?,想从这些原句了解什么？,想從這些原句了解什麼？,この原文について何を知りたいですか？
+reader.character.rabbit,catalogue,app/ui-catalogs/en.mjs,2656,unknown,unknown,unknown,unknown,unreviewed,White Rabbit,白兔,白兔,白ウサギ
+reader.character.scope,catalogue,app/ui-catalogs/en.mjs,2657,unknown,unknown,unknown,unknown,unreviewed,As far as you’ve read,读到这里,讀到這裡,ここまでの登場人物
+reader.character.firstTitle,catalogue,app/ui-catalogs/en.mjs,2658,unknown,unknown,unknown,unknown,unreviewed,First appearance,第一次出现,第一次出現,初登場
+reader.character.firstBody,catalogue,app/ui-catalogs/en.mjs,2659,unknown,unknown,unknown,unknown,unreviewed,A white rabbit with pink eyes runs past Alice.,一只长着粉红眼睛的白兔从爱丽丝身边跑过。,一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。,ピンクの目をした白ウサギがアリスのそばを駆け抜けます。
+reader.character.watchTitle,catalogue,app/ui-catalogs/en.mjs,2660,unknown,unknown,unknown,unknown,unreviewed,The pocket watch,掏出怀表,掏出懷錶,懐中時計
+reader.character.watchBody,catalogue,app/ui-catalogs/en.mjs,2661,unknown,unknown,unknown,unknown,unreviewed,The Rabbit takes a watch out of its waistcoat pocket.,白兔从背心口袋里掏出一只怀表。,白兔從背心口袋裡掏出一隻懷錶。,ウサギはチョッキのポケットから懐中時計を取り出します。
+reader.character.source,catalogue,app/ui-catalogs/en.mjs,2662,unknown,unknown,unknown,unknown,unreviewed,Find in the original:,查看原文,查看原文,原文を読む
+reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2663,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
+reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2664,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
+reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2665,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
+reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2666,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
+reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2667,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
+reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2668,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。
+chat.editQuestion,catalogue,app/ui-catalogs/en.mjs,2669,unknown,unknown,unknown,unknown,unreviewed,Edit question,修改问题,修改問題,質問を編集
+chat.failure.noEvidence,catalogue,app/ui-catalogs/en.mjs,2670,unknown,unknown,unknown,unknown,unreviewed,No verifiable answer was found in these excerpts.,这几处原文里没有找到可核对的答案。,這幾處原文中找不到可核對的答案。,この抜粋から確認できる答えは見つかりませんでした。
+chat.viewOriginalCitation,catalogue,app/ui-catalogs/en.mjs,2671,unknown,unknown,unknown,unknown,unreviewed,View source passage,查看原文出处,查看原文出處,出典の原文を読む
+chat.returnToOriginalSelection,catalogue,app/ui-catalogs/en.mjs,2672,unknown,unknown,unknown,unknown,unreviewed,Return to your selection,回到你选的原文,回到你選的原文,選択した原文に戻る
+audio.clipTimePosition,catalogue,app/ui-catalogs/en.mjs,2673,unknown,unknown,unknown,unknown,unreviewed,Clip {current} / {total},本段 {current} / {total},本段 {current} / {total},この区間 {current} / {total}
+audio.clipTimeRemaining,catalogue,app/ui-catalogs/en.mjs,2674,unknown,unknown,unknown,unknown,unreviewed,{remaining} left in this clip,本段还剩 {remaining},本段還剩 {remaining},この区間は残り {remaining}
+audio.clipTimeToggle,catalogue,app/ui-catalogs/en.mjs,2675,unknown,unknown,unknown,unknown,unreviewed,Switch clip time display,切换片段时间显示,切換片段時間顯示,区間の時間表示を切り替える

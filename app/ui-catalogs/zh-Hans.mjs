@@ -2565,6 +2565,7 @@ export default Object.freeze({
 "audio.controls.more":"更多",
 "audio.controls.end":"结束听书",
 "audio.controls.return":"回到这一段",
+"audio.controls.transcript":"大字听读",
 "audio.controls.identity":"{layer} · {state} · {voice}",
 "audio.controls.currentVoice":"当前声音：{voice}",
 "audio.controls.nextVoice":"选择的声音用于下次开始听书。继续播放仍使用当前声音。",

@@ -746,7 +746,7 @@
       },
       {
         "file": "app/reader-audio-controls.mjs",
-        "sha256": "ad1da34d9b6bdb0cde25ab7316cc5a17081b070a90185aedc5b1498d98d9959c"
+        "sha256": "735a7fb4baa8a7050a015e912643d73e2970b9204350bc40e5a3214a2cb254ba"
       },
       {
         "file": "app/reader-audio-metadata.mjs",
@@ -754,7 +754,7 @@
       },
       {
         "file": "app/reader-audio.js",
-        "sha256": "ad44c8fad927c55d0467dc9ffd33cd01d92a3e1af7d6c74e6e2017626e663901"
+        "sha256": "acc9a6d638444104b7112b8b70d796484ce0e697249a7973f5e67e085a7230ab"
       },
       {
         "file": "app/reader-book-actions-bootstrap.mjs",
@@ -1146,19 +1146,19 @@
       },
       {
         "file": "app/ui-catalogs/en.mjs",
-        "sha256": "c53b7fd66e59095c548f6db3e0ee8833b067665f6c230e29285fe730f045de48"
+        "sha256": "2b28e95ba97f17051845c9affc429d4e7c7d4902b6b71f967c37b0b77b8d16bb"
       },
       {
         "file": "app/ui-catalogs/ja.mjs",
-        "sha256": "0e3ca562468b03495b3904eeaab7178255bb4f6de19defe288f2a594b68f95c8"
+        "sha256": "6dc8da73e84f2a7ab5c6ff6ba0694892191718477f6cbcc9c0633e423c8c51cd"
       },
       {
         "file": "app/ui-catalogs/zh-Hans.mjs",
-        "sha256": "aec5b8738b72d43311e00cb5892790dbbf4e416d22160ffa4386d67b9e6a4e0e"
+        "sha256": "940937c0e70a20355d8be452ed96b6979c6e91f87e07af9408cbb6be8a788391"
       },
       {
         "file": "app/ui-catalogs/zh-Hant.mjs",
-        "sha256": "85be5b54a8bcc4baea0bae106d663e0a17adbe273eea32946370e0c93fff12ce"
+        "sha256": "a7fb4d76e55942a94add9daecbf01aa4891bc6921d58368ffa96b4855d0cce1b"
       },
       {
         "file": "app/ui-first-paint-bootstrap.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "94b4e0a028e6033ee008c1a0758fb8be2fdbf849a3611adc98fe953f1921db7b"
+    "inputDigest": "b7cdc4178b7851049cec06ebc7a0173d07a2fc60d71a52f88ce1d4660062a25f"
   },
   "locales": [
     "en",
@@ -1807,25 +1807,25 @@
       "locale": "en",
       "file": "app/ui-catalogs/en.mjs",
       "missing": false,
-      "entries": 2659
+      "entries": 2660
     },
     {
       "locale": "zh-Hans",
       "file": "app/ui-catalogs/zh-Hans.mjs",
       "missing": false,
-      "entries": 2659
+      "entries": 2660
     },
     {
       "locale": "zh-Hant",
       "file": "app/ui-catalogs/zh-Hant.mjs",
       "missing": false,
-      "entries": 2659
+      "entries": 2660
     },
     {
       "locale": "ja",
       "file": "app/ui-catalogs/ja.mjs",
       "missing": false,
-      "entries": 2659
+      "entries": 2660
     }
   ],
   "items": [
@@ -150296,33 +150296,84 @@
       }
     },
     {
-      "id": "audio.controls.identity",
+      "id": "audio.controls.transcript",
       "kind": "catalogue",
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
           "line": 2569,
           "column": 1,
+          "value": "Large transcript",
+          "sha256": "ce86d2dc0f1190015ae7f1af9a7fceb8749f599e4c7df3e08eae14dbbf7106a7"
+        },
+        "zh-Hans": {
+          "file": "app/ui-catalogs/zh-Hans.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "大字听读",
+          "sha256": "720df4da0b986da5f73631659801c672936c213dc7bd86634a23122fdf76794b"
+        },
+        "zh-Hant": {
+          "file": "app/ui-catalogs/zh-Hant.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "大字聽讀",
+          "sha256": "a2775e3cf63be5d18653f9762931b5c8b57b46f9a209425ce4a89b3a5324d3a7"
+        },
+        "ja": {
+          "file": "app/ui-catalogs/ja.mjs",
+          "line": 2568,
+          "column": 1,
+          "value": "大きな文字",
+          "sha256": "d246a2b1a02f0488d39caf253af0e45c107549be6ee1c145252e08f948fb616f"
+        }
+      },
+      "missingLocales": [],
+      "duplicates": [],
+      "consumers": [],
+      "hints": [
+        {
+          "kind": "key-namespace",
+          "evidence": "key-namespace:audio",
+          "confidence": "low"
+        }
+      ],
+      "review": {
+        "state": "unreviewed",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
+      "id": "audio.controls.identity",
+      "kind": "catalogue",
+      "values": {
+        "en": {
+          "file": "app/ui-catalogs/en.mjs",
+          "line": 2570,
+          "column": 1,
           "value": "{layer} · {state} · {voice}",
           "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2568,
+          "line": 2569,
           "column": 1,
           "value": "{layer} · {state} · {voice}",
           "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2568,
+          "line": 2569,
           "column": 1,
           "value": "{layer} · {state} · {voice}",
           "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2568,
+          "line": 2569,
           "column": 1,
           "value": "{layer} · {state} · {voice}",
           "sha256": "c8ef1e53f25ab91b449e7dd090c6ecca729939793733a826113a6c770c698117"
@@ -150352,28 +150403,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2570,
+          "line": 2571,
           "column": 1,
           "value": "Current voice: {voice}",
           "sha256": "fd0e5ea6cf48bf17883ee5a667d5d8af67f9e721c9edcfb8a2401b2ffb9879e0"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2569,
+          "line": 2570,
           "column": 1,
           "value": "当前声音：{voice}",
           "sha256": "4660d33c77450eed6cac57b3187d29ae68debe1e4e8a277457a0815d990243b4"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2569,
+          "line": 2570,
           "column": 1,
           "value": "目前聲音：{voice}",
           "sha256": "f61e3af69ceb28825dd9b8b3de2f2d2cf51209440fc46787d4bffeb0c98f15b6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2569,
+          "line": 2570,
           "column": 1,
           "value": "現在の音声：{voice}",
           "sha256": "c123984697bf28424841761095609e9c5c7afb16584c6c575bb8adac607faf22"
@@ -150403,28 +150454,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2571,
+          "line": 2572,
           "column": 1,
           "value": "Use this voice next time. Resuming keeps the current voice.",
           "sha256": "d8edd71f1b7cc3b086d99b1ccf4c5857a2d0f14b4eb45e4ccae53f7608bd82c8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2570,
+          "line": 2571,
           "column": 1,
           "value": "选择的声音用于下次开始听书。继续播放仍使用当前声音。",
           "sha256": "13dfa10ac4c9f3159e9134761e09cb359268962be98a26851518516591adad25"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2570,
+          "line": 2571,
           "column": 1,
           "value": "選擇的聲音用於下次開始聽書。繼續播放仍使用目前聲音。",
           "sha256": "f03f3f8a5bff02805b5215af6abbb582fc1b818fb39718da35d1274a22330795"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2570,
+          "line": 2571,
           "column": 1,
           "value": "選択した音声は次回の開始時に使います。再開時は現在の音声を使います。",
           "sha256": "c20eb27d4638415fbfe5de96d148dcdae09f88dd43945f85a3a55ebf79de403f"
@@ -150454,28 +150505,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2572,
+          "line": 2573,
           "column": 1,
           "value": "Use next time",
           "sha256": "28a3162311e2709caf61bf009d59f928914756962dda3a107a6e6da9f2dd6a73"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2571,
+          "line": 2572,
           "column": 1,
           "value": "下次使用",
           "sha256": "750faa5a0696d3eb6e9151da14b61f578f02624b096097522fd657e79354d7ce"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2571,
+          "line": 2572,
           "column": 1,
           "value": "下次使用",
           "sha256": "750faa5a0696d3eb6e9151da14b61f578f02624b096097522fd657e79354d7ce"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2571,
+          "line": 2572,
           "column": 1,
           "value": "次回から使う",
           "sha256": "e89f834831b4d52b6754e29ec48e57dfb75ea87fd82981be7dc39adfe462ac3c"
@@ -150505,28 +150556,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2573,
+          "line": 2574,
           "column": 1,
           "value": "Change voice here",
           "sha256": "49bacdff3807cb37e70bfc0a6d79ed75b1af7eeef2bb72210aa82a5e67bb8b06"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2572,
+          "line": 2573,
           "column": 1,
           "value": "从本段换声",
           "sha256": "2292776ddce9b46c11a55a6816d5ddf235cee9af32b30490ade4a81de17651c0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2572,
+          "line": 2573,
           "column": 1,
           "value": "從本段換聲",
           "sha256": "f0a79d0711b4786a62e3dc3f44e5ad0919a30b64190859cdadade1b44b9fc661"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2572,
+          "line": 2573,
           "column": 1,
           "value": "この箇所から音声を変更",
           "sha256": "0c7214bc742dd77e209ceec122399e16f6713378091597afc4a051fe18ee076d"
@@ -150556,28 +150607,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2574,
+          "line": 2575,
           "column": 1,
           "value": "Awaiting confirmation",
           "sha256": "d0ae0b38eac639b98f6a9b793a7add708bedbc6156963e3abc00453b235b2f3d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2573,
+          "line": 2574,
           "column": 1,
           "value": "等待核对",
           "sha256": "f273df0cc2a67058000fb804c660c36df9749308fc6944f102d76c7acf4f16eb"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2573,
+          "line": 2574,
           "column": 1,
           "value": "等待核對",
           "sha256": "88f0b5c19d5f211c8b0f9da75148c3db6542fc056a1f1d2ea65a0b3a6152107d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2573,
+          "line": 2574,
           "column": 1,
           "value": "結果を確認中",
           "sha256": "18881b17d7e4a952d438f5d8ca2dc921ca62dea8a27552335253c4745c6cfed4"
@@ -150607,28 +150658,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2575,
+          "line": 2576,
           "column": 1,
           "value": "Check the earlier audio before starting again.",
           "sha256": "a47de325b03f85c99e71559a9b392358b5bc03cd280891bb994142bb2e816e3d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2574,
+          "line": 2575,
           "column": 1,
           "value": "正在核对上次的声音，完成后可以重新开始听书。",
           "sha256": "efa7ba47a27d8acab3bfe0826fe74b225fe42a7685b4d3d2d097d01637e75887"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2574,
+          "line": 2575,
           "column": 1,
           "value": "正在核對上次的聲音，完成後可以重新開始聽書。",
           "sha256": "f759fb20007c3e5774672634045bec77d4c164e44ac1b4756f372cd9ba1122ab"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2574,
+          "line": 2575,
           "column": 1,
           "value": "前の音声の結果を確認してから、新しい音声を開始してください。",
           "sha256": "5d3547021a30b10bb326bc812fef1e6f2ce7b7cd4cd69f5cb2439da5be4c5078"
@@ -150658,28 +150709,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2576,
+          "line": 2577,
           "column": 1,
           "value": "Check audio",
           "sha256": "9b0963abae82d12371f13b4d05ca621c8c82c589171b6ac13d360963aaa11a93"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2575,
+          "line": 2576,
           "column": 1,
           "value": "核对声音状态",
           "sha256": "1d3b239e188b6de78f23ee952cafca6496463c9f93ee3f8febf8580feef0f85f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2575,
+          "line": 2576,
           "column": 1,
           "value": "核對聲音狀態",
           "sha256": "4679efe53deb1d1c2f8279ce72aae3f4b9582047cb1a20606fe9cac0aad3b4d5"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2575,
+          "line": 2576,
           "column": 1,
           "value": "音声を確認",
           "sha256": "770bb23d3c71ad56f5a3f34a2d056ab6ccc579cb5a656a101b5ca6339af474f3"
@@ -150709,28 +150760,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2577,
+          "line": 2578,
           "column": 1,
           "value": "Audio checked. You can start listening again.",
           "sha256": "f04bb31205ff07fdd7dad1e72f8de2a30c7b5410bc01912872aafedd022e2ced"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2576,
+          "line": 2577,
           "column": 1,
           "value": "已核对声音状态，可以重新开始听书。",
           "sha256": "a05c1ed5bdd8f66b179fd49987314604afafa573623030889bb04ed936af4727"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2576,
+          "line": 2577,
           "column": 1,
           "value": "已核對聲音狀態，可以重新開始聽書。",
           "sha256": "a9591731dd74db9be4997abf4458cd519227ccc47e07b37eb8f637652bf5086b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2576,
+          "line": 2577,
           "column": 1,
           "value": "確認できました。音声を開始できます。",
           "sha256": "6a89809e714571d01697860986b77d1dab3edd335a29c185033e9ab4fef1fe40"
@@ -150760,28 +150811,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2578,
+          "line": 2579,
           "column": 3,
           "value": "There are {count} books, including archived books. Choose a ZIP to download.",
           "sha256": "0c2d0b2a9aca6fdd2f44ce0d9cf9514a39528df752e522eff5179ce2c28c2bab"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2577,
+          "line": 2578,
           "column": 3,
           "value": "书房共有 {count} 本书，包含已归档书籍。请选择要下载的 ZIP。",
           "sha256": "e6715e5fba82da9baf04596f88612c91622ec979f52ec3a451c66e09828e4dc9"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2577,
+          "line": 2578,
           "column": 3,
           "value": "書房共有 {count} 本書，包含已封存書籍。請選擇要下載的 ZIP。",
           "sha256": "af9fafa576773492987c4497b031e1a44bf0d94159b69d652e927fee480c8f9c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2577,
+          "line": 2578,
           "column": 3,
           "value": "アーカイブ済みを含めて {count} 冊あります。保存する ZIP を選んでください。",
           "sha256": "d13aca5774a2cc65908794e122ab592c4642efc52c9830ac91898e7db24098ef"
@@ -150817,28 +150868,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2579,
+          "line": 2580,
           "column": 3,
           "value": "Download and restore each ZIP separately. Each file can hold up to 100 books and has a size limit of about 537 MB. A ZIP may also include books cited in its conversations.",
           "sha256": "17d287a4a11714a7138530d61dc404bda7860d42155d5baccc16fde23269e56b"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2578,
+          "line": 2579,
           "column": 3,
           "value": "每份 ZIP 单独下载和恢复。每份最多 100 本书，大小上限约为 537 MB。ZIP 也可能包含对话引用的书。",
           "sha256": "a11ec3f9b11ad500f6ec80e1aede72f12e5c92e75214ccedc772e58d957c25db"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2578,
+          "line": 2579,
           "column": 3,
           "value": "每份 ZIP 分別下載和還原。每份最多 100 本書，大小上限約為 537 MB。ZIP 也可能包含對話引用的書。",
           "sha256": "ee8c5101cfb27b4dab2ff28976b7b80f8cb86913c71c0fba75204fd1246b38a6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2578,
+          "line": 2579,
           "column": 3,
           "value": "ZIP は一つずつ保存・復元します。各ファイルは 100 冊までで、サイズの上限は約 537 MB です。会話で引用した本が同じ ZIP に含まれる場合があります。",
           "sha256": "6b7bc7c4640f0b988600bba3ebc4b3f6d77ec63c50d25614e011f181c7bc75c4"
@@ -150874,28 +150925,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2580,
+          "line": 2581,
           "column": 3,
           "value": "Books per part",
           "sha256": "afb0aa17ad0e0b8f941eb1bc13ab10ac2ab2836a31c257d21b0667e0f1c9cd50"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2579,
+          "line": 2580,
           "column": 3,
           "value": "每份书籍数量",
           "sha256": "9a768ba0acd051949c748bf593b5c7251294524ac1e4e6ced5d6e17ec68887c4"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2579,
+          "line": 2580,
           "column": 3,
           "value": "每份書籍數量",
           "sha256": "9cf6fd6a3d6fbfcb51056b3af34f39cc1ed71dd0efeaeafd582ec0791e0aefe2"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2579,
+          "line": 2580,
           "column": 3,
           "value": "分割ファイルごとの冊数",
           "sha256": "9222133f5ee308b5cf09f6c6fc998ee90a7c56b62c9484c964cffa649b3b599b"
@@ -150941,28 +150992,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2581,
+          "line": 2582,
           "column": 3,
           "value": "Up to {count} selected books per part",
           "sha256": "37ad11c3c4aad76de55248e17cb5e50c4eced96d26c9ecd1137e5272b49e073a"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2580,
+          "line": 2581,
           "column": 3,
           "value": "每份最多选 {count} 本",
           "sha256": "6c9e142d2c95055d90fa33608b9be8f5daf2e28e92aafd8b1475116ccd6d63da"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2580,
+          "line": 2581,
           "column": 3,
           "value": "每份最多選 {count} 本",
           "sha256": "b277b7a6104f1e4232a82259425d737b8d72dcfd41aaaac632a8962ac477c973"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2580,
+          "line": 2581,
           "column": 3,
           "value": "各ファイルで最大 {count} 冊を選択",
           "sha256": "0a28aba78b156842041cae6574ff24d10fa3d5feca87e9945df4479eb7d699ec"
@@ -150998,28 +151049,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2582,
+          "line": 2583,
           "column": 3,
           "value": "Backup part",
           "sha256": "73b3825acbb7bf2d7fda835d09f52d7b14e1400d8b9cf019d939350aaee24b4a"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2581,
+          "line": 2582,
           "column": 3,
           "value": "备份分卷",
           "sha256": "a41837c14dc2e3fd892fd2d6c1b3699bf0a7945ce7bb664aa840d2fd5473403b"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2581,
+          "line": 2582,
           "column": 3,
           "value": "備份分卷",
           "sha256": "a4798f32a0e41d57bd5ad075a0032337823512c5553bddff274e67212c869ffc"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2581,
+          "line": 2582,
           "column": 3,
           "value": "分割バックアップ",
           "sha256": "d6df689d2a9cbdbcb2d486125eccdcffb509e729b5713d7f57f04ff1642b0704"
@@ -151065,28 +151116,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2583,
+          "line": 2584,
           "column": 3,
           "value": "Part {part} of {parts} · books {first}–{last} of {total}",
           "sha256": "15638b6d000c3146474004144e411a7798ce6998ea8e27b8e980540a1e81166c"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2582,
+          "line": 2583,
           "column": 3,
           "value": "第 {part} 份，共 {parts} 份 · 第 {first} 至 {last} 本，共 {total} 本",
           "sha256": "c1b98e21c199d39a250be9b4a86803e305f607adbb7ba4c039d0714a798be8d0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2582,
+          "line": 2583,
           "column": 3,
           "value": "第 {part} 份，共 {parts} 份 · 第 {first} 至 {last} 本，共 {total} 本",
           "sha256": "c1b98e21c199d39a250be9b4a86803e305f607adbb7ba4c039d0714a798be8d0"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2582,
+          "line": 2583,
           "column": 3,
           "value": "{parts} 個中 {part} 個目 · 全 {total} 冊のうち {first}〜{last} 冊目",
           "sha256": "84132cf7c8676cd3e0dcd339b8e43f5f9a465d898405cbb3e2daeae46612130d"
@@ -151122,28 +151173,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2584,
+          "line": 2585,
           "column": 3,
           "value": "Download selected ZIP",
           "sha256": "e64bb066cc33deffe0d59db3c1c494b80a9130fc77e3c4c9b688bf92ab5f6719"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2583,
+          "line": 2584,
           "column": 3,
           "value": "下载所选 ZIP",
           "sha256": "d736ea48fc7acf41c8ac75fed2174486c31f0b760b721cf946f1a755d861d5af"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2583,
+          "line": 2584,
           "column": 3,
           "value": "下載所選 ZIP",
           "sha256": "c4963353b48f1db83f691efbb651e4f27926468884d9eb925131655ecd7e6407"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2583,
+          "line": 2584,
           "column": 3,
           "value": "選択した ZIP を保存",
           "sha256": "1fe9d2be62d8fc6b1bfd2d1500d6a72d9bd129d2ba24d50136277915bfa0f621"
@@ -151179,28 +151230,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2585,
+          "line": 2586,
           "column": 3,
           "value": "Part {part} of {parts} is ready. It contains {books} selected books and {related} additional cited books.",
           "sha256": "91577e94017aa637d31985eec97a9ecb524e04306f8a50751475de93dd69b05b"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2584,
+          "line": 2585,
           "column": 3,
           "value": "第 {part} 份 ZIP 已生成，共 {parts} 份。本份有 {books} 本所选书籍和 {related} 本额外引用书籍。",
           "sha256": "60c2ba3a2f8edd2465c0c835edb054f115f7ffb8eab3e3d4b84dbf7d3911a378"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2584,
+          "line": 2585,
           "column": 3,
           "value": "第 {part} 份 ZIP 已產生，共 {parts} 份。本份包含 {books} 本所選書籍和 {related} 本額外引用書籍。",
           "sha256": "f3d8aeb21633697f5bb2a635d2ae6e10d26f4f34361a88beacca54235eeb73b7"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2584,
+          "line": 2585,
           "column": 3,
           "value": "{parts} 個中 {part} 個目の ZIP ができました。選んだ {books} 冊と、引用した本 {related} 冊が含まれます。",
           "sha256": "7e842612a8cf9ded986099b85fbf64ab79c6c381a852a970af8901af60dddc7a"
@@ -151236,28 +151287,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2586,
+          "line": 2587,
           "column": 3,
           "value": "This ZIP is too large. Select fewer books per part or turn off source files, then try again.",
           "sha256": "e3a14681c25522090ce59159ee9f51dbcd46764bea71a7e41cfa6df660be6155"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2585,
+          "line": 2586,
           "column": 3,
           "value": "这份 ZIP 太大了。减少每份的书籍数量，或取消包含原文件，然后重试。",
           "sha256": "0fa801ca462f125567e8088da0b4511edac84cc2c3223056db4ae78155e1106c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2585,
+          "line": 2586,
           "column": 3,
           "value": "這份 ZIP 太大了。減少每份的書籍數量，或取消包含原始檔案，再試一次。",
           "sha256": "2beec6e08695144ad5cbe3fb41d1136be74b0d337ae8cd2f2dbd0de1142adfce"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2585,
+          "line": 2586,
           "column": 3,
           "value": "この ZIP はサイズの上限を超えています。冊数を減らすか、元ファイルを含める設定をオフにして再試行してください。",
           "sha256": "f894f83cd21dccc07dd02876b551b1019f02e6a83ad2e767446fb62020ba9c35"
@@ -151303,28 +151354,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2587,
+          "line": 2588,
           "column": 3,
           "value": "This ZIP would exceed 100 books with its cited sources. Choose fewer books per part. A single book with too many sources cannot be archived here.",
           "sha256": "f288cafed1d1e58f13ddc39a92fd56a3921c589a1cfb8f2eb9cdb902b5adabd7"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2586,
+          "line": 2587,
           "column": 3,
           "value": "加入引用书籍后会超过 100 本，请减少每份书籍数量。单本书的引用超过上限时，无法在这里归档。",
           "sha256": "92ed787f6dacd9864a2c03eb4ae68b64fc0cce881b4ac0c88d05ed39aee79b8a"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2586,
+          "line": 2587,
           "column": 3,
           "value": "加入引用書籍後會超過 100 本，請減少每份書籍數量。單本書的引用超過上限時，無法在這裡封存。",
           "sha256": "6db753a64ea7d4262f27492ca37660f509d4482572b67fafbcce43acf983e67c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2586,
+          "line": 2587,
           "column": 3,
           "value": "引用した本を含めると 100 冊を超えます。各ファイルの冊数を減らしてください。1 冊で上限を超える場合はここから保存できません。",
           "sha256": "0d1efca4cacecfa8370ec16e5e3ff262714832e59f5b4118a1d8056234a7d9e3"
@@ -151365,28 +151416,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2588,
+          "line": 2589,
           "column": 3,
           "value": "A book cited in this selection is missing from the reading room. The complete export could not be verified.",
           "sha256": "47a75058441b378fbb8ce25afcf7284545b624ea3abc38d8f6bf4a0b507b25e8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2587,
+          "line": 2588,
           "column": 3,
           "value": "所选内容引用的某本书已不在书房，无法核验完整导出。",
           "sha256": "b0b48c0cdb63e286d727316a801050e6fb616d091553eb555c447767693a0886"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2587,
+          "line": 2588,
           "column": 3,
           "value": "所選內容引用的某本書已不在書房，無法驗證完整匯出。",
           "sha256": "79de9e859442a66db3e0a9524e6d538f2e067c6eee671bea1503a0b5fd706d11"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2587,
+          "line": 2588,
           "column": 3,
           "value": "引用した本が書斎に見つかりません。エクスポートの内容をすべて検証できませんでした。",
           "sha256": "f9cfd39df462b2500c0291e6c9a0b1754d7fce34d0525bba89575837b9ea8d8d"
@@ -151427,28 +151478,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2589,
+          "line": 2590,
           "column": 3,
           "value": "Load records for this book",
           "sha256": "a87877fa2268e4ccea7b41e9b24aa4b10788450b5454160982cfa9355c6f40e7"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2588,
+          "line": 2589,
           "column": 3,
           "value": "读取这本书的记录",
           "sha256": "ba9fcb5facd8ba01d68e2b73c01a10a0cccf36f79228a4249bffecca3d5fdd79"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2588,
+          "line": 2589,
           "column": 3,
           "value": "讀取這本書的記錄",
           "sha256": "1612c27a27ca4048e5ec0cef313cccd3cd078d8cd061393a5187460b643f74fd"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2588,
+          "line": 2589,
           "column": 3,
           "value": "この本の記録を読み込む",
           "sha256": "6c04cb9ead46daa149a5b3273aa77da0da7d33da1c5859581d732a6419d66839"
@@ -151484,28 +151535,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2590,
+          "line": 2591,
           "column": 3,
           "value": "Choose a book, then load its records.",
           "sha256": "3dfe9ae20574054c8cebaf113c3127768062dae32d3ae28b8eca4a0574d9c102"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2589,
+          "line": 2590,
           "column": 3,
           "value": "请选择一本书，再读取它的记录。",
           "sha256": "8290e5479702d6f42ccc965f711cc2692cf41ada8faa067164044701c43c2e12"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2589,
+          "line": 2590,
           "column": 3,
           "value": "請選擇一本書，再讀取它的記錄。",
           "sha256": "d6feda994fe10f4a7767cca81050e10f5f6eefe72145a2d3ee412bf7932db81f"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2589,
+          "line": 2590,
           "column": 3,
           "value": "本を選んで、その本の記録を読み込んでください。",
           "sha256": "e7e8036b9874552a738016599f768d467100c978d024270d7843d97fd181b8f8"
@@ -151541,28 +151592,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2591,
+          "line": 2592,
           "column": 3,
           "value": "This book has no synced personal records yet.",
           "sha256": "e901240ea56dfe7bf432463bdccf5772949f0c54a9ecbf08c1df4231fd84daaa"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2590,
+          "line": 2591,
           "column": 3,
           "value": "还没有找到这本书的个人记录。",
           "sha256": "9b22cb35bcba64f30cfb46b75c1b007e72d76aa545d3ae0fb9d72d92435d61c8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2590,
+          "line": 2591,
           "column": 3,
           "value": "還沒有找到這本書的個人記錄。",
           "sha256": "791c7a27d2000e59b5d313efc56962630b596df79dd6b1b852065d1cbdd9a96e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2590,
+          "line": 2591,
           "column": 3,
           "value": "この本には同期済みの個人記録がありません。",
           "sha256": "3dd0fa7d9c1f883b44edbe9b98851a5dfeb9d4deda491ac4173ea6b40faf5165"
@@ -151598,28 +151649,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2592,
+          "line": 2593,
           "column": 3,
           "value": "{title} (archived)",
           "sha256": "5962a719a4bb795554641a2453ae166fd817c730f115701f7b5dfaff8df02b23"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2591,
+          "line": 2592,
           "column": 3,
           "value": "{title}（已归档）",
           "sha256": "840358e49649203063e195595b7c187cc649600df7e4380f877c3288d0f1a826"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2591,
+          "line": 2592,
           "column": 3,
           "value": "{title}（已封存）",
           "sha256": "58f7f0b6b8dc3aa53c488bc287e1792e9430e7fab5e0ee3efb7f1a616ece1db1"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2591,
+          "line": 2592,
           "column": 3,
           "value": "{title}（アーカイブ済み）",
           "sha256": "964aca06c583ce0af99f4a64d9ed97bef8f8afef599be3db04ffb00be1a2c41e"
@@ -151655,28 +151706,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2593,
+          "line": 2594,
           "column": 3,
           "value": "Translate to",
           "sha256": "1944d5ab19cd2cfb12d31d359e73c28b2e946c474ee9e768bffd857ba9986952"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2592,
+          "line": 2593,
           "column": 3,
           "value": "译入语言",
           "sha256": "82784f146c920f2a903b6c9bbc7d47941185cbcf5b72e68c3cbe9a924e8664b9"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2592,
+          "line": 2593,
           "column": 3,
           "value": "譯入語言",
           "sha256": "fc55be444b3de5d664345dd8edd0a4e5aec319a3ea6b9e8890acbb031ff168d4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2592,
+          "line": 2593,
           "column": 3,
           "value": "翻訳先の言語",
           "sha256": "2fa27a28328b7233014215901bbf52de98e2e0591f9833dc8b0e04ec9ae36eef"
@@ -151706,28 +151757,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2594,
+          "line": 2595,
           "column": 3,
           "value": "Translate from here",
           "sha256": "1da3d196257e4f62c61bff581970dec60c50f2ec8650aba1e88787ddf7c3f42d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2593,
+          "line": 2594,
           "column": 3,
           "value": "从这里开始翻译",
           "sha256": "03a27f09c7ada63a93defdfce2b1483a299c5549215c81bf23e52d6ab7e8b24a"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2593,
+          "line": 2594,
           "column": 3,
           "value": "從這裡開始翻譯",
           "sha256": "5223daa23c26e70755642010adea5c4b7260d302d02cd936b187ee291def320b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2593,
+          "line": 2594,
           "column": 3,
           "value": "ここから翻訳",
           "sha256": "8c4a9528399d27b956d50e71bb388e63eb25bf41c8492e302fb093e7f1566795"
@@ -151757,28 +151808,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2595,
+          "line": 2596,
           "column": 3,
           "value": "Show saved translations",
           "sha256": "69060d4f9ebd05e2af5968c808e2913ed696ec6700303c3729128c788e9a9f9b"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2594,
+          "line": 2595,
           "column": 3,
           "value": "显示已有译文",
           "sha256": "cc706be6d22b667138c6694d035e95db60c7c2de5864f00199fa627a85a3401b"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2594,
+          "line": 2595,
           "column": 3,
           "value": "顯示已有譯文",
           "sha256": "ffa62737fd9129991ca0a0d20b96e9e3cfe5405360530cfa30fb0bdce486b2d6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2594,
+          "line": 2595,
           "column": 3,
           "value": "保存済みの訳文を表示",
           "sha256": "7ddbc2f9086ea8cd70d9b53ede392c9926ac316f41e3bd90e8b7a5f43a571f97"
@@ -151808,28 +151859,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2596,
+          "line": 2597,
           "column": 3,
           "value": "Translation…",
           "sha256": "6ba3e13c2847c1e803f527831563c0073dca24b587f07e397bdafeed6e4dd03d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2595,
+          "line": 2596,
           "column": 3,
           "value": "翻译此处…",
           "sha256": "80bf293f6c227b84b9a8ffd012c403e2989dafcd4b4e5a5a6ad6c196fe5ab961"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2595,
+          "line": 2596,
           "column": 3,
           "value": "翻譯此處…",
           "sha256": "6601c37088bafbf7407c0c5f6d9cef55899b077d3fcd58bdc186893262ec3d3c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2595,
+          "line": 2596,
           "column": 3,
           "value": "ここを翻訳…",
           "sha256": "700cceff3eb87c5e04c494d324cdb23089cdead9977c11d0c14533b626cac3ad"
@@ -151859,28 +151910,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2597,
+          "line": 2598,
           "column": 3,
           "value": "Translation progress",
           "sha256": "50f25efd54dbed918ca58315be5d2e8f6fe4327380e167b1e419807852928141"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2596,
+          "line": 2597,
           "column": 3,
           "value": "翻译进度",
           "sha256": "7eba102ab69434563131052d37f23127478803c003ffb424cc368bb02354ab08"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2596,
+          "line": 2597,
           "column": 3,
           "value": "翻譯進度",
           "sha256": "213e6944a8dc85dbefc0be5c5e88ac812f44fb94d2cfbabdf9f3b8c75be59ce0"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2596,
+          "line": 2597,
           "column": 3,
           "value": "翻訳の進捗",
           "sha256": "a0d4071f3858bd336794a9e55ba61051c71809c9841db285c8e8940321151cda"
@@ -151910,28 +151961,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2598,
+          "line": 2599,
           "column": 3,
           "value": "Choose a language or type its name.",
           "sha256": "0ff4d06860c4cbd9481f9aca9803753d68d8727b34769f3d9f254451faa585c2"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2597,
+          "line": 2598,
           "column": 3,
           "value": "可选择常用语言，也可直接输入语言名。",
           "sha256": "2b91a84caac3b9c52ed17d9ec4878f48263eb3be2b5e5b85cfca883577ffd843"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2597,
+          "line": 2598,
           "column": 3,
           "value": "可選擇常用語言，也可直接輸入語言名稱。",
           "sha256": "ea4f4f1d2136352e54198002ef962368c879d833d10f09ca3c3cab5356990056"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2597,
+          "line": 2598,
           "column": 3,
           "value": "言語を選ぶか、言語名を入力してください。",
           "sha256": "9eb2efb09f3be2effa798a939d48c90b6c97394d72e3207bba76d85bbd0a9edd"
@@ -151961,28 +152012,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2599,
+          "line": 2600,
           "column": 3,
           "value": "This is the original language. Choose a different language to translate.",
           "sha256": "8803e3febd83d0473e942715f54f38ff169f28799c21274ddd1288fc7621c81c"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2598,
+          "line": 2599,
           "column": 3,
           "value": "这就是原文语言。请选择另一种语言。",
           "sha256": "7fce25ad3d91bcbd51b2f8f057ba4263de1b797baa6375c897da43f24cee6cde"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2598,
+          "line": 2599,
           "column": 3,
           "value": "這就是原文語言。請選擇另一種語言。",
           "sha256": "747dc59e2177dc94fc01a8b03905dd3c3333e805085509289c97d286eae7587b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2598,
+          "line": 2599,
           "column": 3,
           "value": "原文と同じ言語です。別の言語を選んでください。",
           "sha256": "1ed39e709758b16ac9c00c0364372276926552714265121c33773c63532fe06b"
@@ -152012,28 +152063,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2600,
+          "line": 2601,
           "column": 3,
           "value": "Another translation may already be active, or this reading position has changed.",
           "sha256": "b1d57089140de9141338f3efd0fc7442c3601c6dead5d3cac459bf0a4f5ff9e6"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2599,
+          "line": 2600,
           "column": 3,
           "value": "可能已有翻译任务，或阅读位置已更新。",
           "sha256": "7f19a658f72543ea31bb21c2190217469dbf96f9886c0032bcad65593b29194c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2599,
+          "line": 2600,
           "column": 3,
           "value": "可能已有翻譯任務，或閱讀位置已更新。",
           "sha256": "ecc44a9b2e824868d561e54338a467c75fdc938d224824b4202eccf5822bd65e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2599,
+          "line": 2600,
           "column": 3,
           "value": "別の翻訳が進行中か、読書位置が変わりました。",
           "sha256": "9cfc3ec80be7cc7e3ef7d11c7658eec471752ac483c99e60044feeef642d48ed"
@@ -152063,28 +152114,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2601,
+          "line": 2602,
           "column": 3,
           "value": "Pause",
           "sha256": "858e4ba7a29fd38b630ed73a79e2738333b3fc6778fafa90252f5556c1262fdc"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2600,
+          "line": 2601,
           "column": 3,
           "value": "暂停",
           "sha256": "8d12fc0d4eb26021d93db693a076e474b8fc6e01f8808666744816c8ba72b746"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2600,
+          "line": 2601,
           "column": 3,
           "value": "暫停",
           "sha256": "2c35e9a3a4ed909f9e825a1627842693420713bf9b41502e7e872f0fd99cd6d2"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2600,
+          "line": 2601,
           "column": 3,
           "value": "一時停止",
           "sha256": "b8aaf2c6e030a4d9f47c0d48e88284bc38c394ce91402f634f60e7878edbd824"
@@ -152114,28 +152165,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2602,
+          "line": 2603,
           "column": 3,
           "value": "Resume",
           "sha256": "d640c7421da066618a39daf4266da5f61f66a9b1afcd626481b831a17064965d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2601,
+          "line": 2602,
           "column": 3,
           "value": "继续",
           "sha256": "7c9691192f1b73408bbe4c0cb6d00db94375ca9d8fce0a0d5985e7a5178f083f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2601,
+          "line": 2602,
           "column": 3,
           "value": "繼續",
           "sha256": "d9d1f08fa5ced3965150327ccbf5aad936f1d9f0e36ce8e424a85d06bf14a8c9"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2601,
+          "line": 2602,
           "column": 3,
           "value": "再開",
           "sha256": "788935e0a2451853f97738acee3a4cd8bdf5c0eb5202d627e5a404a41907f0f2"
@@ -152165,28 +152216,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2603,
+          "line": 2604,
           "column": 3,
           "value": "Stop",
           "sha256": "cae7d57bc067a514b8e34c9589631a95c7dc051638ddd2a190773269279a99df"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2602,
+          "line": 2603,
           "column": 3,
           "value": "停止",
           "sha256": "ca4d973c0b006b758c0766235c74abca876c5c7842200234aebb2af0fa69a7c4"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2602,
+          "line": 2603,
           "column": 3,
           "value": "停止",
           "sha256": "ca4d973c0b006b758c0766235c74abca876c5c7842200234aebb2af0fa69a7c4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2602,
+          "line": 2603,
           "column": 3,
           "value": "停止",
           "sha256": "ca4d973c0b006b758c0766235c74abca876c5c7842200234aebb2af0fa69a7c4"
@@ -152216,28 +152267,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2604,
+          "line": 2605,
           "column": 3,
           "value": "Continues to the end of the book, even if you close the page.",
           "sha256": "c7081014102bc5e0b55b80c573c0d2a62c434adaefc15bf95be037480e42ae8f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2603,
+          "line": 2604,
           "column": 3,
           "value": "翻译会持续到书末，关闭页面也会继续。",
           "sha256": "f347d6c3c5c9517737a0d81c893b9f506a826201908e7cc0180983d43a56f031"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2603,
+          "line": 2604,
           "column": 3,
           "value": "翻譯會持續到書末，關閉頁面也會繼續。",
           "sha256": "dc874a7a1aa678ea38fbb3e19521e00d47aa63599c42dbdda3ca1c3d0767da9b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2603,
+          "line": 2604,
           "column": 3,
           "value": "ページを閉じても、本の最後まで翻訳が続きます。",
           "sha256": "1def0a415a9371cbe0599b071277af9ce5d671c3b35056ec4788ebe5fb0402c8"
@@ -152267,28 +152318,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2605,
+          "line": 2606,
           "column": 3,
           "value": "Continue from this passage to the end for up to {points} reading points?",
           "sha256": "a2020b540a3c894495b5a1891e8f434350e6972bd2215023113f0c0094809219"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2604,
+          "line": 2605,
           "column": 3,
           "value": "从这段翻译到书末，最多使用 {points} 阅读点？",
           "sha256": "21b9fb048ac16c149bd42f7b2b91edb6f191d2a1e4c2cc6a40aa9d8b782a2d81"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2604,
+          "line": 2605,
           "column": 3,
           "value": "從這段翻譯到書末，最多使用 {points} 閱讀點？",
           "sha256": "9dab07ee2cf4fc36a883820253d026f44eb411f6e7a7245f51b25619fb50e8da"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2604,
+          "line": 2605,
           "column": 3,
           "value": "この段落から本の最後まで、最大 {points} 読書ポイントで翻訳しますか？",
           "sha256": "c2e6bc7c97cd8fb99b235afcb0688a173b74004cc9f5b40f40056287003ad4bb"
@@ -152318,28 +152369,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2606,
+          "line": 2607,
           "column": 3,
           "value": "Translating · {finished}/{total} passages processed",
           "sha256": "bfc4e15a6da1d43d68cc60eebd998997c082a033dcaf9562e10a3f00a8629b7f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2605,
+          "line": 2606,
           "column": 3,
           "value": "翻译中 · 已处理 {finished}/{total} 段",
           "sha256": "eb780e63e5fbaddb80af5c3502defb19bfc1bec2ff95eb97dad3022f12fbd887"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2605,
+          "line": 2606,
           "column": 3,
           "value": "翻譯中 · 已處理 {finished}/{total} 段",
           "sha256": "f798ea3f91f9feefb1b505d59f3272e32871bf693d3cb8fd03a341ca34393c0b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2605,
+          "line": 2606,
           "column": 3,
           "value": "翻訳中 · {finished}/{total} 段落を処理",
           "sha256": "966e68a53560e806a50bd19860de38166e4f9529dbf4db3ec6fc6983f8cfff59"
@@ -152369,28 +152420,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2607,
+          "line": 2608,
           "column": 3,
           "value": "Paused · {finished}/{total} passages processed",
           "sha256": "43a6ed48a6c8766a8c52e34a685788a5d90df7bf59f6406bb32d91416d8357c2"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2606,
+          "line": 2607,
           "column": 3,
           "value": "已暂停 · 已处理 {finished}/{total} 段",
           "sha256": "ab05f219fe3d3a0d8527313ae9e7ccec818551873e9d18d65aaf0c373a113616"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2606,
+          "line": 2607,
           "column": 3,
           "value": "已暫停 · 已處理 {finished}/{total} 段",
           "sha256": "77bc889de2751e13afea980e87b9bb9ef51c369645065afa59f9f4bfe9122e17"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2606,
+          "line": 2607,
           "column": 3,
           "value": "一時停止中 · {finished}/{total} 段落を処理",
           "sha256": "3032d037ec8fc0a3a4832f5d0dd6e2c42b714953ce7c3923da93bc724a2bb1ac"
@@ -152420,28 +152471,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2608,
+          "line": 2609,
           "column": 3,
           "value": "Stopped · {finished}/{total} passages processed",
           "sha256": "97b7b4d91ecf3fa8c251a51628aac362ef0ec0563259e6648b93f24177d99844"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2607,
+          "line": 2608,
           "column": 3,
           "value": "已停止 · 已处理 {finished}/{total} 段",
           "sha256": "5ac6fa247a28c41559ea7cefbe0e39451cfefdf2f8d5d19c682302427a5f8a3a"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2607,
+          "line": 2608,
           "column": 3,
           "value": "已停止 · 已處理 {finished}/{total} 段",
           "sha256": "333a40b1769e7bd9e2606be003815d145c02e65b436842f5b8b059ec1b7ef05b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2607,
+          "line": 2608,
           "column": 3,
           "value": "停止済み · {finished}/{total} 段落を処理",
           "sha256": "c8533e32470ce6fc18265eac8d1ced2580d2bbeed52b59d75fda312f53859c74"
@@ -152471,28 +152522,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2609,
+          "line": 2610,
           "column": 3,
           "value": "Finished · {finished}/{total} passages processed",
           "sha256": "a391e1a17124338a45a2b7965861fae6d3d76f21398e785902acd931795909c1"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2608,
+          "line": 2609,
           "column": 3,
           "value": "已完成 · 已处理 {finished}/{total} 段",
           "sha256": "f6d59e439cea298ef367894976eb331f373fc25d86e82b1c2e9009dfc72b7364"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2608,
+          "line": 2609,
           "column": 3,
           "value": "已完成 · 已處理 {finished}/{total} 段",
           "sha256": "fcc8647979ac6464a86795e23f7e4f7395d7cd3cbc030898a3a4e47003d7a63a"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2608,
+          "line": 2609,
           "column": 3,
           "value": "完了 · {finished}/{total} 段落を処理",
           "sha256": "5b7996ac6e700e66f9ce5ed9eaae82d49e0bcdc3e80d5738373d7c59d17fe402"
@@ -152522,28 +152573,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2610,
+          "line": 2611,
           "column": 3,
           "value": "{skipped} passages need individual review.",
           "sha256": "45ca79088d7a526e3c9617056b2e45db5618031fdb421de3e69cc1ab83509b66"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2609,
+          "line": 2610,
           "column": 3,
           "value": "其中 {skipped} 段需要单独处理。",
           "sha256": "6c2aa8e5515f369ba5a9952cf417e9c104e32976893bb40b1ad903278c9109df"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2609,
+          "line": 2610,
           "column": 3,
           "value": "其中 {skipped} 段需要單獨處理。",
           "sha256": "8f0315a099904764debea12a46f6e1513594e5f700a4ea9305e6739b9deb3051"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2609,
+          "line": 2610,
           "column": 3,
           "value": "{skipped} 段落は個別の確認が必要です。",
           "sha256": "de12d6d40b7944bc66b6b86ce90f9412c62f5d3e115a13dc62dc4f79eb4f7025"
@@ -152573,28 +152624,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2611,
+          "line": 2612,
           "column": 3,
           "value": "Add reading points, then resume.",
           "sha256": "3a01a8449007e498f799c9b86c1268e6b2ee51112c520190e909a8bed5092574"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2610,
+          "line": 2611,
           "column": 3,
           "value": "请补充阅读点后继续。",
           "sha256": "680f6212fa16f7491aaaf208d8bc6214f3ca87de9ba1a96ca33c63cdb2597fdb"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2610,
+          "line": 2611,
           "column": 3,
           "value": "請補充閱讀點後繼續。",
           "sha256": "c91afb8f2f43530f29533aef35f170e0ad42d63e5f03ddd8767f70087fdd2b50"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2610,
+          "line": 2611,
           "column": 3,
           "value": "読書ポイントを補充してから再開してください。",
           "sha256": "fe3f60666fd8bc34bb1f72fae25ccbff3e78e43c4133bcc564a0658cceb5f330"
@@ -152624,28 +152675,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2612,
+          "line": 2613,
           "column": 3,
           "value": "Review AI permissions, then resume.",
           "sha256": "d76446531080d1ffbcff75b0506b89abb2929294064dafec09134c30151f425e"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2611,
+          "line": 2612,
           "column": 3,
           "value": "请检查 AI 授权后继续。",
           "sha256": "93a5e0261da04f9ecc4b3a154a2989114c25c382ee7d38022e5a35009395c36b"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2611,
+          "line": 2612,
           "column": 3,
           "value": "請檢查 AI 授權後繼續。",
           "sha256": "02764f990569d9725bc32c32528802e39479b2c4d8374bc73a9ebf2ffc6f0cc5"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2611,
+          "line": 2612,
           "column": 3,
           "value": "AI の利用許可を確認して再開してください。",
           "sha256": "e078160b3177bbf25349de36f69f962a0ba5bd725e9f985400715cb1703368a5"
@@ -152675,28 +152726,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2613,
+          "line": 2614,
           "column": 3,
           "value": "The translation service is temporarily unavailable. You can resume.",
           "sha256": "8a31debfd9d2d5d565335438a38d15dfd80b2a643826357a6448367ba5ed6d7c"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2612,
+          "line": 2613,
           "column": 3,
           "value": "翻译服务暂时不可用，可以继续重试。",
           "sha256": "49b6dd3005a186bc7e2843dd50837771bbdb17f40ae0863255abac3fef97dc07"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2612,
+          "line": 2613,
           "column": 3,
           "value": "翻譯服務暫時無法使用，可以繼續重試。",
           "sha256": "21b39e779a2b7afaefe383dc31d467ef63b6c5b54e70c9ff2986f9acf0f3144a"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2612,
+          "line": 2613,
           "column": 3,
           "value": "翻訳サービスは一時的に利用できません。再開できます。",
           "sha256": "8437a0de6406e1148f3ce9d65a1327b62945a06f2cc1a1214808c01982a8ba7a"
@@ -152726,28 +152777,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2614,
+          "line": 2615,
           "column": 3,
           "value": "The source changed. Reload the book before starting again.",
           "sha256": "43d906cfd3ce5b1c6448b0ca54e85e4b88f996e2c0ca94543dd04d40715e9504"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2613,
+          "line": 2614,
           "column": 3,
           "value": "原文已变化，请重载书籍后重新开始。",
           "sha256": "db2fc0b485e46eb3ef25723b103c994743e8d4f13a3d9e5bd1bcc2ad324ae103"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2613,
+          "line": 2614,
           "column": 3,
           "value": "原文已變更，請重新載入書籍後再開始。",
           "sha256": "d2de099f70a885326050e9a4b601bf957149d26e4e1aee13c80281c96fc7cc3f"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2613,
+          "line": 2614,
           "column": 3,
           "value": "原文が更新されました。本を再読み込みしてから始めてください。",
           "sha256": "dae28c1b0c11278f9ddc9293028e898a9f377f5ec94a45f0f60db747337c72ec"
@@ -152777,28 +152828,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2615,
+          "line": 2616,
           "column": 3,
           "value": "The last result could not be verified. Saved translations are still available.",
           "sha256": "1e87874cea4170e23b850c199d52e264fc42ebde41c326802906a0181fbc6e61"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2614,
+          "line": 2615,
           "column": 3,
           "value": "暂时无法核实上一段的结果，已保存的译文仍可阅读。",
           "sha256": "b00d415493bf0d18b897ac1a0a9c0da97e46d76c33476fbde90813c7deb8fe81"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2614,
+          "line": 2615,
           "column": 3,
           "value": "暫時無法核實上一段的結果，已儲存的譯文仍可閱讀。",
           "sha256": "02f38c683b516fc154390612deefc2adf9f95202574d741e47d904d5a4835140"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2614,
+          "line": 2615,
           "column": 3,
           "value": "直前の結果を確認できませんでした。保存済みの訳文は読めます。",
           "sha256": "60adce550348c54136d8d48aeaab0cd9d2effd2534ef294b60de5dd14d279ecd"
@@ -152828,28 +152879,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2616,
+          "line": 2617,
           "column": 3,
           "value": "Translation is temporarily unavailable.",
           "sha256": "722dc4255b5c86f4c3999746890c402b2e374b803329dc67b5727515c0bed1e3"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2615,
+          "line": 2616,
           "column": 3,
           "value": "翻译暂时不可用。",
           "sha256": "83eb3ece7701e672e022a0335cac7305b5e7ce41801b867309e2310fbea21dde"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2615,
+          "line": 2616,
           "column": 3,
           "value": "翻譯暫時無法使用。",
           "sha256": "3610bcf3cfa817d9b5ae64037659aed3d4f544ed75ecdb1c31709e4c50fc627b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2615,
+          "line": 2616,
           "column": 3,
           "value": "翻訳は一時的に利用できません。",
           "sha256": "b857eecb3cc841f1a78449f5543fbd86ee7353e49ea5b54beb3b6868bda07dff"
@@ -152879,28 +152930,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2617,
+          "line": 2618,
           "column": 3,
           "value": "Translation",
           "sha256": "6fbd766b1a71cc4d296d92f84976a1fd5f5a750ae0f0cc929db2c6458d3dc9ea"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2616,
+          "line": 2617,
           "column": 3,
           "value": "译文",
           "sha256": "80461c2decc549dce0ee31faf23f7d5d28d14470abf493423fcc116aff460a72"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2616,
+          "line": 2617,
           "column": 3,
           "value": "譯文",
           "sha256": "88c74c428ad4cb13640f1d3bd4734dddc169092afc9b9f35a5714daec42cd18e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2616,
+          "line": 2617,
           "column": 3,
           "value": "訳文",
           "sha256": "844d64daca66822f1458a5dca17d3548473cab49c4cf71b8e2b2fb58e2fc3fb3"
@@ -152936,28 +152987,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2618,
+          "line": 2619,
           "column": 3,
           "value": "Translation style",
           "sha256": "fffe4bb14a7c634dbfdbca6c6b26a8f3bf6a74361d41fe9221de38823651ea64"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2617,
+          "line": 2618,
           "column": 3,
           "value": "译文风格",
           "sha256": "0e0cf4b0985daccfb8318e273177b13bc206598b1d0370297a9dffcaabdb1e63"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2617,
+          "line": 2618,
           "column": 3,
           "value": "譯文風格",
           "sha256": "66fc7432b2be499ea80c6c0657431657c800c76c00d5fa73c6e33e34a8f78751"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2617,
+          "line": 2618,
           "column": 3,
           "value": "翻訳スタイル",
           "sha256": "654103a4452696eb3e240e282f8b292cce7db023d960fcf7dbe8641681e0c4d8"
@@ -152993,28 +153044,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2619,
+          "line": 2620,
           "column": 3,
           "value": "Sign in to translate",
           "sha256": "fe5d536e4c0b1b438d8c802a847d6572cf5bf7289362a144412c832c0233d444"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2618,
+          "line": 2619,
           "column": 3,
           "value": "登录后翻译",
           "sha256": "b76ceb34664fbe234666244237b20d79189ee4a2012bdd4fae6b2e553245bebe"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2618,
+          "line": 2619,
           "column": 3,
           "value": "登入後翻譯",
           "sha256": "6094787b7140688c0dc50296f39b0e53abf1e4fc23d6493aa5450ceb38dc7dee"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2618,
+          "line": 2619,
           "column": 3,
           "value": "ログインして翻訳",
           "sha256": "d00ec8e16a91b51476d070976efc719eb35d219e7bf2a6d17654e220f0c11c9f"
@@ -153044,28 +153095,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2620,
+          "line": 2621,
           "column": 3,
           "value": "No translation is saved for this passage. You’re seeing the original.",
           "sha256": "53a84486bcdfce2199911f9fda0b33470d36849be8cd496afd6d57a525fe306a"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2619,
+          "line": 2620,
           "column": 3,
           "value": "这段还没有译文，当前显示原文。",
           "sha256": "a31612657f61ca74915fb714086fcb01c078a62e6bf002a2b6a197be40b6b0db"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2619,
+          "line": 2620,
           "column": 3,
           "value": "這段還沒有譯文，目前顯示原文。",
           "sha256": "33132ad77d5e19aedcbae368556ed0e2140f7bb05288c43419029a170eadd293"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2619,
+          "line": 2620,
           "column": 3,
           "value": "この段落の訳文はまだありません。原文を表示しています。",
           "sha256": "7e2f45c71c8dab9103f49239d036f5e03cd859a7c48f645d6be66ec547a835e0"
@@ -153095,28 +153146,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2621,
+          "line": 2622,
           "column": 3,
           "value": "Translation is running. The original stays visible until the translation is ready.",
           "sha256": "56185df40f96b559fc829ddc156a4a9781baa69f483efd2588ff36f6c774343e"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2620,
+          "line": 2621,
           "column": 3,
           "value": "翻译正在进行，译文准备好前继续显示原文。",
           "sha256": "00225668454fb97aa34936934985a9f6835c7f771cbfc8b27442f12f45dba1c3"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2620,
+          "line": 2621,
           "column": 3,
           "value": "翻譯正在進行，譯文準備好前繼續顯示原文。",
           "sha256": "06a7135690e78773f8382f13b48774459edbe9771e04227a1837010a50a860c0"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2620,
+          "line": 2621,
           "column": 3,
           "value": "翻訳中です。訳文ができるまで原文を表示します。",
           "sha256": "25ecac025b9ca204a7f40e74cff0d5845b1d9e9e0ede847097e81d5c65a564b9"
@@ -153146,28 +153197,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2622,
+          "line": 2623,
           "column": 3,
           "value": "Close reading",
           "sha256": "4e9bfa54fa94499883c8ffbe4bde792e1c5f2c489a2cff335eaf6b06f4e9f47f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2621,
+          "line": 2622,
           "column": 3,
           "value": "旁注",
           "sha256": "e2f27ac5486c62c57495c510097b3f6b2254d0c6ed26aead6839780a148dafd3"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2621,
+          "line": 2622,
           "column": 3,
           "value": "旁註",
           "sha256": "8d880a6abbc9659598429797247d9206d73ef0b6b2f24f4c2937cb17c47093d3"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2621,
+          "line": 2622,
           "column": 3,
           "value": "読書ノート",
           "sha256": "2158a5f462eab631275cd01604d6f9b7285b785ca37dd101554476b9ddc2d24c"
@@ -153203,28 +153254,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2623,
+          "line": 2624,
           "column": 3,
           "value": "Find this quote in the text",
           "sha256": "6b6688050c5eda1e7e7ab6c46680924abfeb6ef1b028cab8a2a6138cd7e1bd64"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2622,
+          "line": 2623,
           "column": 3,
           "value": "在正文定位原句",
           "sha256": "847a60f70c40a91ad8d938e53683182d3c99677b43e5f80420eb8839ffa35ac6"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2622,
+          "line": 2623,
           "column": 3,
           "value": "在正文定位原句",
           "sha256": "847a60f70c40a91ad8d938e53683182d3c99677b43e5f80420eb8839ffa35ac6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2622,
+          "line": 2623,
           "column": 3,
           "value": "原文の引用箇所を表示",
           "sha256": "80909ae9d4ee757c928f98aa627eb1d8a8124eb61014e72e786f072fc0a31d5e"
@@ -153254,28 +153305,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2624,
+          "line": 2625,
           "column": 3,
           "value": "Find the corresponding paragraph",
           "sha256": "fff88fcbc0176212f54a30277112a31f8a5adcc1b4b1bf90bd08201e35cde67d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2623,
+          "line": 2624,
           "column": 3,
           "value": "回到对应段落",
           "sha256": "1c3d1f8b584f160b96cced0e814f5dfe4d4edb526f227b752ae9ffe1daa46e95"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2623,
+          "line": 2624,
           "column": 3,
           "value": "回到對應段落",
           "sha256": "cb2cb24dad5dbd39383d45f7af2b538ad74c6e8e27d730b66b4203d6056ca62b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2623,
+          "line": 2624,
           "column": 3,
           "value": "対応する段落に戻る",
           "sha256": "759efb7c4f74717b6e70ffed11bf44909fb0bb50e5e806269c0303f04ce8da29"
@@ -153305,28 +153356,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2625,
+          "line": 2626,
           "column": 3,
           "value": "Back to the note",
           "sha256": "9bf715f6ae4e0ebb2f147330e864f850c6c5f20f1ec172bd08b6fcff5dcf34e4"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2624,
+          "line": 2625,
           "column": 3,
           "value": "返回旁注",
           "sha256": "be640c7533769d283b9528e7fc3e7ef7bc54ebf9e0f36185ebc5612179c19ddb"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2624,
+          "line": 2625,
           "column": 3,
           "value": "返回旁註",
           "sha256": "9aedbf592e647a54e01804749d1d3a8edd1efe5ede4faf0e6a371870876d301d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2624,
+          "line": 2625,
           "column": 3,
           "value": "ノートに戻る",
           "sha256": "4ab95aca2122fee6e9674f0d53c1a4185839d7f90c1c7f6a57fd5ee98cbbd20e"
@@ -153356,28 +153407,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2626,
+          "line": 2627,
           "column": 3,
           "value": "Compare Chinese translations",
           "sha256": "9a8e329c84b0fd26ff1f47f55d5b4b7b815ed7465917568801f7a79204920e17"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2625,
+          "line": 2626,
           "column": 3,
           "value": "对照中文译文",
           "sha256": "3614c806d6d20f60a76fe19c7a949d934d8bff036dd4194444066c3951713557"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2625,
+          "line": 2626,
           "column": 3,
           "value": "對照中文譯文",
           "sha256": "2932ae8c50aed8904e627b107e58ba2307958581ee76e44939a85ac13a4a73f0"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2625,
+          "line": 2626,
           "column": 3,
           "value": "中国語訳を比較",
           "sha256": "8562b791c0556cc80f95951f510f27ca55d6403a752b1da4dfe34b706363e1ae"
@@ -153407,28 +153458,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2627,
+          "line": 2628,
           "column": 3,
           "value": "This translation is unavailable.",
           "sha256": "ceecf0c9fe9020be986198eae188cd372d8955d770c56e6b300afc1df41017d0"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2626,
+          "line": 2627,
           "column": 3,
           "value": "这版译文尚未准备好。",
           "sha256": "8188a40c12891c9c011eb6f36fa1f0ad08cee73cb142891501be6a738d80fcc4"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2626,
+          "line": 2627,
           "column": 3,
           "value": "這版譯文尚未準備好。",
           "sha256": "a52bad2629b58e32d394617421d5b1ecb332a703c580773988327cd66fd07859"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2626,
+          "line": 2627,
           "column": 3,
           "value": "この翻訳はまだありません。",
           "sha256": "914353f12c9cba6eafbf235b6ad3a64fef6b4f2f59ee5b479c0ffc90a4e4cf49"
@@ -153458,28 +153509,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2628,
+          "line": 2629,
           "column": 3,
           "value": "Ask AI about this passage",
           "sha256": "8f3b123a48f3e0c0f7450aaf8630b15d119ea1f803cbf855c59c7a0ce84634df"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2627,
+          "line": 2628,
           "column": 3,
           "value": "带本段问 AI",
           "sha256": "ffe5ffd33fe09eec2bc2e516c89b1d17fd73dcf65396de3d3c2bc126f8dfbbfc"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2627,
+          "line": 2628,
           "column": 3,
           "value": "帶本段問 AI",
           "sha256": "1e7c562ec4ee5749435d7518ce0968ade2bf669c3595921ba7955d137e244bae"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2627,
+          "line": 2628,
           "column": 3,
           "value": "この段落についてAIに聞く",
           "sha256": "aaa38540f71a514ef38df7ce2e4551d2e50ce82b0d51fe3c2789c3369135f35a"
@@ -153509,28 +153560,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2629,
+          "line": 2630,
           "column": 3,
           "value": "Compare source",
           "sha256": "4909336e893cbf0dd4c0f7d5d0a13e8001a3728f8b8d5266c7631e5fb9d6d842"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2628,
+          "line": 2629,
           "column": 3,
           "value": "原文对照",
           "sha256": "e1cb0e32ebb65425c2c42762820dde8f32b4b9feec148e1b587a321408a1eff1"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2628,
+          "line": 2629,
           "column": 3,
           "value": "原文對照",
           "sha256": "7b4a491e2f52988c8273fe348eb15d908f0320e39f9f3b8879c5d254398554ff"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2628,
+          "line": 2629,
           "column": 3,
           "value": "原文と見比べる",
           "sha256": "4e5bf66eab229dbbb463de6dd3b58f34f94ac84139c0772e43c08807b91fae3c"
@@ -153560,28 +153611,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2630,
+          "line": 2631,
           "column": 3,
           "value": "Selected translation",
           "sha256": "040aaf2c0d1aed1bd2ed08f05a7336cbc24fda27a6b46a75c227b655652692f8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2629,
+          "line": 2630,
           "column": 3,
           "value": "选中的译文",
           "sha256": "7077f80cb010433e535049e468755ecc531296d0b8fdf7e3dfdeb4b504d006de"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2629,
+          "line": 2630,
           "column": 3,
           "value": "選取的譯文",
           "sha256": "5f1cdfd3cc4d4aa4f13bb27e55c6edd26679cf0f7964cce8cd346324fdbc2695"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2629,
+          "line": 2630,
           "column": 3,
           "value": "選択した翻訳",
           "sha256": "7b1f8ac4a3fd6f696430179f3c91d63e52e94ff39994433f20470e7352cb9f5d"
@@ -153611,28 +153662,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2631,
+          "line": 2632,
           "column": 3,
           "value": "Saved translations for this paragraph",
           "sha256": "cb6129fe537eade5d000c0d97c3a68a6f9d8bcda3a91d73d37bf0b6b39077ea5"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2630,
+          "line": 2631,
           "column": 3,
           "value": "本段已保存的译文",
           "sha256": "7f2a87fb24808599400a971153d9a45ca98b41c981288cb54cc1cbf765c9e94f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2630,
+          "line": 2631,
           "column": 3,
           "value": "本段已儲存的譯文",
           "sha256": "ae64789cf099b25ee4c21a7e614bd56547a1262182d32befb396a5322f341733"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2630,
+          "line": 2631,
           "column": 3,
           "value": "この段落の保存済みの翻訳",
           "sha256": "bea07d91a43357ddb6245d906f3ec9bd6814b7179cd267499fb65d61bceb5ba4"
@@ -153668,28 +153719,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2632,
+          "line": 2633,
           "column": 3,
           "value": "This translation hasn’t been saved yet.",
           "sha256": "4106bd5bf16d65bae04ef0bfc8959bf7efe7f4d9ab3fc5613d4eb49c123f4659"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2631,
+          "line": 2632,
           "column": 3,
           "value": "这版译文尚未保存。",
           "sha256": "637ea460630e840f068414b388f8463905b9295e599040a5222433f13bb1406d"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2631,
+          "line": 2632,
           "column": 3,
           "value": "這份譯文尚未儲存。",
           "sha256": "ee38d84a0dabefa32a9a662302aa77b2f624ed7c0a96149538721774dcf85026"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2631,
+          "line": 2632,
           "column": 3,
           "value": "この翻訳はまだ保存されていません。",
           "sha256": "d529d629987bab238d971912f187b061193a597b201294e3ba6fb2154402dc35"
@@ -153725,28 +153776,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2633,
+          "line": 2634,
           "column": 3,
           "value": "Ask about this selection",
           "sha256": "7939392f1ec817f65c90257a38b90574cd5227adcd3290924218d7314a9ab991"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2632,
+          "line": 2633,
           "column": 3,
           "value": "只问所选文字",
           "sha256": "af82713b2a070b642f642bb43ab3a15fa4027ef1790f2f3b928f17f10a3499a4"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2632,
+          "line": 2633,
           "column": 3,
           "value": "只問選取的文字",
           "sha256": "922ede2ad4a7885e53e0f672b6629a5579b52eca6b2e431143d48faeef0b012e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2632,
+          "line": 2633,
           "column": 3,
           "value": "選んだ文章についてだけ質問",
           "sha256": "f029ed1c5711205ac6d783515c3767cae0e4d07d9b8e4529d53abdd499b7502b"
@@ -153776,28 +153827,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2634,
+          "line": 2635,
           "column": 3,
           "value": "Recap this chapter to here",
           "sha256": "862944956e3b7da89e07d1e054e1a6ef6d295634c83e1eb7785e18aff5c1f411"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2633,
+          "line": 2634,
           "column": 3,
           "value": "回顾本章到这里",
           "sha256": "fd172fbc518674bbb69c639aa0cafc7a8f686efd19d5422bcf06d65be86d3d43"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2633,
+          "line": 2634,
           "column": 3,
           "value": "回顧本章到這裡",
           "sha256": "0f3f4a13d01bd909a808b9d840051713ad2225de8ea5d5661b9f84d3c660f0cc"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2633,
+          "line": 2634,
           "column": 3,
           "value": "この章をここまで振り返る",
           "sha256": "5e62372e7dfb00c5d8fb6c660aa74e7adc45486ae8ceb34b9bfb55d38572b796"
@@ -153827,28 +153878,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2635,
+          "line": 2636,
           "column": 3,
           "value": "Help me recall this chapter through the end of this selection.",
           "sha256": "3efeafea33602d66e9ab91b92aad5ec0d89418b566ffb835977f5ed359936313"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2634,
+          "line": 2635,
           "column": 3,
           "value": "请帮我回顾本章开头到这处选文结束的情节。",
           "sha256": "a1518f676b6d7ff55aa432b0ab31c3f1054d88fa0c594e0ddeac4fac597ea297"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2634,
+          "line": 2635,
           "column": 3,
           "value": "請幫我回顧本章開頭到這處選文結束的情節。",
           "sha256": "a4af00d510c14017f843ee94b7e38390c7545d854536350f4c50d4b2904b134b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2634,
+          "line": 2635,
           "column": 3,
           "value": "この章の冒頭から選択した文章の末尾までを振り返りたいです。",
           "sha256": "f4763b4d228de99dbdd36b38b9cef811b6620e5f12cee562346e93bcbc6848f2"
@@ -153884,28 +153935,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2636,
+          "line": 2637,
           "column": 3,
           "value": "Sign in from the reading toolbar, then select this text again to ask about it.",
           "sha256": "2ba37c1802eebc34fa3729c8ec78d8db8156b8d70436e69fe9e253364bbf545e"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2635,
+          "line": 2636,
           "column": 3,
           "value": "请从阅读工具栏登录，再选中这段文字提问。",
           "sha256": "c42e1dabf4815efb59440e57e0041f32445db91f7b245a1026d896d6b7d994dd"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2635,
+          "line": 2636,
           "column": 3,
           "value": "請從閱讀工具列登入，再選取這段文字提問。",
           "sha256": "a801d39237545f449c942dbac4065f76e3580c827f7ac8e025cb4c62416b0163"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2635,
+          "line": 2636,
           "column": 3,
           "value": "読書ツールバーからログインし、文章を選び直して質問してください。",
           "sha256": "b8c657e0265168746d73c89a30efdeff7d75a533567e53fb6428426841706452"
@@ -153941,28 +153992,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2637,
+          "line": 2638,
           "column": 3,
           "value": "Only the selected text",
           "sha256": "f9db576ef4527664ee56a4858cca581050e281dcbca65e783008217772a2f88f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2636,
+          "line": 2637,
           "column": 3,
           "value": "仅使用选文",
           "sha256": "2b21b3827cd969d4ba64bbf5d78d86ded09b456cc3b7a32b76ca22026b12895a"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2636,
+          "line": 2637,
           "column": 3,
           "value": "僅使用選文",
           "sha256": "ff6d56017da8fb5d585ad0f4a54d6f86cda4399371ac529fd66c71fe9c4b35b0"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2636,
+          "line": 2637,
           "column": 3,
           "value": "選んだ文章のみ",
           "sha256": "b70ac9f23b17e3b7ae9402fa370f09217e2918dc9534fbf75908cf1f7bd44b65"
@@ -154003,28 +154054,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2638,
+          "line": 2639,
           "column": 3,
           "value": "This chapter through the selection",
           "sha256": "c6725f80536a7b567f1ac6407827fe83b94b7fdfe33fce05400ead092440e1aa"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2637,
+          "line": 2638,
           "column": 3,
           "value": "本章开头至选文末尾",
           "sha256": "525f086a77a3338347e8275b266462e97fde5a546a7106d6a482aef33c1bcd11"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2637,
+          "line": 2638,
           "column": 3,
           "value": "本章開頭至選文末尾",
           "sha256": "90f6a29f643dec562af9f95bbf49345b522f8d2bf0fe1b834fd1edad3213145a"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2637,
+          "line": 2638,
           "column": 3,
           "value": "章の冒頭から選択箇所の末尾まで",
           "sha256": "3f550207e6a5c44cce9d2a47f2551289dd91e09befc76a7ee4cf625ccdf0a47f"
@@ -154065,28 +154116,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2639,
+          "line": 2640,
           "column": 3,
           "value": "Select text again to send this question.",
           "sha256": "f7a3b216d51b8eb806e14bf438219031b7e9d780509554bb7b28c853dc7e2a96"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2638,
+          "line": 2639,
           "column": 3,
           "value": "重新选一段文字，即可发送这个问题。",
           "sha256": "a53ce1ee18885ef6ebcaedd851dc56a493e7f3796153c2735669231618914dcd"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2638,
+          "line": 2639,
           "column": 3,
           "value": "重新選一段文字，即可傳送這個問題。",
           "sha256": "a75740f536fd8f7f2845a61d833bdcdeab2197c28bc4001a8a90e8c93d5576ba"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2638,
+          "line": 2639,
           "column": 3,
           "value": "この質問を送るには、文章を選び直してください。",
           "sha256": "414fface930459de70513a3b2c364223335af6cb7bb9f5520e9ca3236aaaf1e9"
@@ -154122,28 +154173,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2640,
+          "line": 2641,
           "column": 3,
           "value": "Reading toolbar",
           "sha256": "25af926d4ce87bf4718926f9a731b169783d3811209926c9d72ab3f52b0963ea"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2639,
+          "line": 2640,
           "column": 3,
           "value": "阅读工具栏",
           "sha256": "426dc5aa11983d6109c326c1120f463b09363452111fa4b2964a7dc475c85504"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2639,
+          "line": 2640,
           "column": 3,
           "value": "閱讀工具列",
           "sha256": "92ee80d3e471a2862eea0d2f232ae2dc54759d4c91300f0bdad16a4cbabcdd24"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2639,
+          "line": 2640,
           "column": 3,
           "value": "読書ツールバー",
           "sha256": "ef6b326c2bce466bc1226f8fb53fed65e9dc6da251d3d7f41086a8750add9cf1"
@@ -154173,28 +154224,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2641,
+          "line": 2642,
           "column": 3,
           "value": "Estimated time left",
           "sha256": "35f87a0e2955f2d732cb01b6a6d52e9a4a257dc422b8307ab5cc274ea6fc75ce"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2640,
+          "line": 2641,
           "column": 3,
           "value": "预计剩余时间",
           "sha256": "e5d7be9e559e629a6615139ce0309c8c2e5ef9c15b20b20711c3f7f11eb5eb2e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2640,
+          "line": 2641,
           "column": 3,
           "value": "預估剩餘時間",
           "sha256": "56577f4b6da24991982f72da58acb81bb6eaf86310e2f7c8091176021707ab0a"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2640,
+          "line": 2641,
           "column": 3,
           "value": "残り時間の目安",
           "sha256": "30b5de25fd56bcb7432454c25e713e5820348f78693d59b41b785cf7b47684b1"
@@ -154224,28 +154275,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2642,
+          "line": 2643,
           "column": 3,
           "value": "Reading progress",
           "sha256": "3cd8929748f2cc219c3c3d520a3f360550c96b96b0115dcac8d36e99093df1cf"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2641,
+          "line": 2642,
           "column": 3,
           "value": "阅读进度",
           "sha256": "8bf1d0b762783fbfdb899fc580267981d3f813664df5ee4ca4cb904463ddc591"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2641,
+          "line": 2642,
           "column": 3,
           "value": "閱讀進度",
           "sha256": "9fcf9a76bc707498d1524f51ee01bdf9da80464fd5dcc2a02892a051a4468bce"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2641,
+          "line": 2642,
           "column": 3,
           "value": "読書の進み具合",
           "sha256": "71ed0729609a860a7a91365ccf291d961952bd307bd02741e9d78968edba938f"
@@ -154275,28 +154326,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2643,
+          "line": 2644,
           "column": 3,
           "value": "About {minutes} min left",
           "sha256": "17d24cdf964ba5a323e1cd8e277bb369c7384dca8fb122188ebd1de4d0f99aec"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2642,
+          "line": 2643,
           "column": 3,
           "value": "约剩 {minutes} 分钟",
           "sha256": "9563646e4fe724275b3ea04088390e4820c347fba5cf320cbf40d3f2c8181a93"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2642,
+          "line": 2643,
           "column": 3,
           "value": "約剩 {minutes} 分鐘",
           "sha256": "91c9b432e981d7c678f9f192dd928a42946358c8527aa205979ad09f3558b409"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2642,
+          "line": 2643,
           "column": 3,
           "value": "残り約{minutes}分",
           "sha256": "21093e47d0c673d9db15ec9a86735e3a9864329ec8f457753b800be82d3776a5"
@@ -154332,28 +154383,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2644,
+          "line": 2645,
           "column": 3,
           "value": "Under 1 min left",
           "sha256": "52d6e6ce72f4cc6afff8399d1bb5fddae232cd74390087b7ff555f5c3d7a2083"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2643,
+          "line": 2644,
           "column": 3,
           "value": "剩不到 1 分钟",
           "sha256": "49220ec69daf6283992157615041875173d8c790f93bbd1dd6743167014fb242"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2643,
+          "line": 2644,
           "column": 3,
           "value": "剩不到 1 分鐘",
           "sha256": "13f3faf95fab6a913ed28aa2acb4ca2e6139a98baa4f21d2322b46f69f9482ba"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2643,
+          "line": 2644,
           "column": 3,
           "value": "残り1分未満",
           "sha256": "24b2bf8a1c2c96083a074e3901698805ab06c48d12b25cad47ea1c29c3520b54"
@@ -154389,28 +154440,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2645,
+          "line": 2646,
           "column": 3,
           "value": "Citation lookup",
           "sha256": "6466046017d84ec22240df5d4dfccab0a9435464fb17bef57fb05d098e0564e0"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2644,
+          "line": 2645,
           "column": 3,
           "value": "引用查看",
           "sha256": "ed943321131442d4edc4119179bba65f3e6043edbae8ddbc17c648f7294ca63c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2644,
+          "line": 2645,
           "column": 3,
           "value": "引文檢視",
           "sha256": "656f2bd1ff91b1272292d8fbe1862b9cb0795294227ddbc618c51b78764acfde"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2644,
+          "line": 2645,
           "column": 3,
           "value": "引用の確認",
           "sha256": "18d77a96c628acb641dff6af67f096e0899220475b6cad0859756ecbf8ecc3af"
@@ -154446,28 +154497,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2646,
+          "line": 2647,
           "column": 3,
           "value": "Back to where I was",
           "sha256": "25b32e987fc3213ab6502fdf0bdbfdeab0019c0ed223435ae2bb2828139dd11e"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2645,
+          "line": 2646,
           "column": 3,
           "value": "回到原位",
           "sha256": "c48d66ad03b22b81fbac2219df0b280f8a5675c51ee23396c04cf66969df3f29"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2645,
+          "line": 2646,
           "column": 3,
           "value": "回到原位",
           "sha256": "c48d66ad03b22b81fbac2219df0b280f8a5675c51ee23396c04cf66969df3f29"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2645,
+          "line": 2646,
           "column": 3,
           "value": "元の読書位置へ",
           "sha256": "0851c6e0f1a16d8febe24752bdd22b20688fbd66ffe97009be143768e0ed982e"
@@ -154503,28 +154554,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2647,
+          "line": 2648,
           "column": 3,
           "value": "Keep reading here",
           "sha256": "4c0a760e81a5d33a56c2ca97459e81c5834435e968c58da07c5d9dfa392054ae"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2646,
+          "line": 2647,
           "column": 3,
           "value": "在这里继续读",
           "sha256": "2b78139ff4ea7e168617eafe9360b70c8e27dcb61250fb92732333ee0514b72f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2646,
+          "line": 2647,
           "column": 3,
           "value": "在這裡繼續讀",
           "sha256": "a5f75bda0a7a666b445a1c3e8d5de1233f3d77ec44f56ee2695f10f9a50f65c4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2646,
+          "line": 2647,
           "column": 3,
           "value": "ここから読み続ける",
           "sha256": "fa6f077b92aefc26cf694a47d68d3e5eacac566b2ef4ad00fafbd4c677f73e09"
@@ -154560,28 +154611,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2648,
+          "line": 2649,
           "column": 3,
           "value": "Characters so far",
           "sha256": "b69684b2839dc81025dac2afc12ece2942c01f5df02f347b6797aea247ced50f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2647,
+          "line": 2648,
           "column": 3,
           "value": "读到这里的人物",
           "sha256": "ed7a1026c2180d939d544d34341c10bb319ad0457160ffde11372aba5ff8a181"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2647,
+          "line": 2648,
           "column": 3,
           "value": "讀到這裡的人物",
           "sha256": "0995a708d25a476a01665be75c93d0eaad2f260bcecfb86db997553e4d11231c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2647,
+          "line": 2648,
           "column": 3,
           "value": "ここまでの登場人物",
           "sha256": "278cebec21dd8cd86fb2f376223b9aeb00d00b8c705e6c425340e314dc10ffae"
@@ -154611,28 +154662,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2649,
+          "line": 2650,
           "column": 3,
           "value": "Before this paragraph",
           "sha256": "bcdf175582a744ced277e36ddb5f20bae493ae64ece62b8bf15649b880857001"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2648,
+          "line": 2649,
           "column": 3,
           "value": "当前段落之前",
           "sha256": "5b23ce57ae4a1d8015953ca22889a8b829b3eeeea041679c7779b21b99f1b41a"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2648,
+          "line": 2649,
           "column": 3,
           "value": "目前段落之前",
           "sha256": "83e47ec4efceb23dd623d84a296e58e777cc666a3d0f2b34b01894c45bb6a8ad"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2648,
+          "line": 2649,
           "column": 3,
           "value": "この段落より前",
           "sha256": "324e876057045c106c4ee51c6332f75cf04e1b946278673aef1a7b3c6de12941"
@@ -154662,28 +154713,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2650,
+          "line": 2651,
           "column": 3,
           "value": "Finding passages…",
           "sha256": "2215a37a4c0b1869ecab6484bfd3089f9fa5133ec09a88e5e11b466b38857de8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2649,
+          "line": 2650,
           "column": 3,
           "value": "正在查找原文…",
           "sha256": "67cba853fb9c2c98eddf98dc2034cd9c32053f26dbcc09ede8d277f0ed9c563e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2649,
+          "line": 2650,
           "column": 3,
           "value": "正在尋找原文…",
           "sha256": "7368043fe803aaad155395fcb2c4b68e958a5e1560381d4c7490cd81ed4f4b28"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2649,
+          "line": 2650,
           "column": 3,
           "value": "原文を探しています…",
           "sha256": "a6b037497a1b941a7bf4cf7e78d81e760245dfa21853fa9151a9b02caba392d1"
@@ -154713,28 +154764,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2651,
+          "line": 2652,
           "column": 3,
           "value": "Retry character lookup",
           "sha256": "81e72688176f5128f3761616420faf131598868622ffacac6e628ffcf7ab317f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2650,
+          "line": 2651,
           "column": 3,
           "value": "重试人物查阅",
           "sha256": "8676b08e0ff52886413deb85c7cbde2ee9a56c32bea092a52a1494bfdf6b6db8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2650,
+          "line": 2651,
           "column": 3,
           "value": "重試人物查閱",
           "sha256": "d49324e165cdb1ef11fb422a7f377b317d3cb5dc2504c97c872c8e0aabec421d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2650,
+          "line": 2651,
           "column": 3,
           "value": "登場人物をもう一度探す",
           "sha256": "0e038fda94eca2211998eea8aeac6562f0565fa4644b75a642e0da02f1db550d"
@@ -154764,28 +154815,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2652,
+          "line": 2653,
           "column": 3,
           "value": "Ask about these passages",
           "sha256": "200c8ab313e22670288f44a1449dd4b64bcdcd7f20d98bd96d1aed60c9a1fa86"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2651,
+          "line": 2652,
           "column": 3,
           "value": "根据原文提问",
           "sha256": "ebf403d80a9e28e41502bb3b7fd276cad2a98f732869b34b61ce6a6bc8cc3ce8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2651,
+          "line": 2652,
           "column": 3,
           "value": "根據原文提問",
           "sha256": "5ee0d739dfba7adbd8ec591e5e41c4cbdd29e72d2f004a4064549a55b67442b9"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2651,
+          "line": 2652,
           "column": 3,
           "value": "この原文について質問する",
           "sha256": "225c81f1a328faa909ea89ee3cbb64b9e74bb444aaf833f0050294e01aaaa2ba"
@@ -154815,28 +154866,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2653,
+          "line": 2654,
           "column": 3,
           "value": "Character evidence",
           "sha256": "3718dd16567bdf9f48e9ae8ab09d60457330710f2419a6dcb0157765695d77fa"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2652,
+          "line": 2653,
           "column": 3,
           "value": "人物卡原文",
           "sha256": "e7d19b39bc4ddfaa7bc3d5fea646628161718aea9fc73853af8edef35de4b94e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2652,
+          "line": 2653,
           "column": 3,
           "value": "人物卡原文",
           "sha256": "e7d19b39bc4ddfaa7bc3d5fea646628161718aea9fc73853af8edef35de4b94e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2652,
+          "line": 2653,
           "column": 3,
           "value": "登場人物カードの原文",
           "sha256": "642107f171684646b237a986d19cca042a455995c169d7348ace7c84cc2a2260"
@@ -154877,28 +154928,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2654,
+          "line": 2655,
           "column": 3,
           "value": "What do you want to know about these passages?",
           "sha256": "61504793196fa5fcddb5303b330f4e77752fe2aa944dade698c509192962318d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2653,
+          "line": 2654,
           "column": 3,
           "value": "想从这些原句了解什么？",
           "sha256": "c5c6cabd9d7fb54cbf91cdf717fad5060622b6e838c4331fdccf34fcdc62f452"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2653,
+          "line": 2654,
           "column": 3,
           "value": "想從這些原句了解什麼？",
           "sha256": "8e46e0636fd7bbfa85601a51167bc47f6a132ca4ed657fbd50e828a1342938a1"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2653,
+          "line": 2654,
           "column": 3,
           "value": "この原文について何を知りたいですか？",
           "sha256": "300961734344cc901dbddc8c392f0eed873613d6149973ce7374c614b804b0b7"
@@ -154934,28 +154985,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2655,
+          "line": 2656,
           "column": 3,
           "value": "White Rabbit",
           "sha256": "e0326baa7f8163baa0d192107dfd44b09d4ecdf1a6876e91356fe96fe0b57cea"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2654,
+          "line": 2655,
           "column": 3,
           "value": "白兔",
           "sha256": "519285e2df000741cb19a5b811c92082b3925c49467a88013846961fb1f7a26e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2654,
+          "line": 2655,
           "column": 3,
           "value": "白兔",
           "sha256": "519285e2df000741cb19a5b811c92082b3925c49467a88013846961fb1f7a26e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2654,
+          "line": 2655,
           "column": 3,
           "value": "白ウサギ",
           "sha256": "873476cfd3a61003f903150a50e1f66ad73c25e47e9982948f1f5d8ba04ee8be"
@@ -154991,28 +155042,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2656,
+          "line": 2657,
           "column": 3,
           "value": "As far as you’ve read",
           "sha256": "fb84b985f4eb8429d1fcdc1ec84f925353bfe6c797cd850086379c300bf9ceed"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2655,
+          "line": 2656,
           "column": 3,
           "value": "读到这里",
           "sha256": "662aaa4e8db48cc742898004538bdc834d0b7ef7ce36059e46485120d129ec2e"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2655,
+          "line": 2656,
           "column": 3,
           "value": "讀到這裡",
           "sha256": "98f2922c500056e3393aa25d518fb43e7dd36b04a3515c9effc8d1a0a5ef6225"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2655,
+          "line": 2656,
           "column": 3,
           "value": "ここまでの登場人物",
           "sha256": "278cebec21dd8cd86fb2f376223b9aeb00d00b8c705e6c425340e314dc10ffae"
@@ -155042,28 +155093,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2657,
+          "line": 2658,
           "column": 3,
           "value": "First appearance",
           "sha256": "737974882e92357818603ebc2f84e3bc0a92a973ba4e82ba4805c0080a01da96"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2656,
+          "line": 2657,
           "column": 3,
           "value": "第一次出现",
           "sha256": "5811343e707bbe509a144bca0b18e13ca2e89f422f4834c02835eb1131af95d8"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2656,
+          "line": 2657,
           "column": 3,
           "value": "第一次出現",
           "sha256": "9cc0427d467fef2c05d2a88526692c92f2bdd18f83752b91cddfab2b9fc567ac"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2656,
+          "line": 2657,
           "column": 3,
           "value": "初登場",
           "sha256": "066fc2301482228df0cf772d7ed1e4b952a11a6d49c3b2e1b3dd9f91de821b74"
@@ -155093,28 +155144,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2658,
+          "line": 2659,
           "column": 3,
           "value": "A white rabbit with pink eyes runs past Alice.",
           "sha256": "1785b691dc78b3c78c835f53da0699db970b1d9ad5359a0137fb4355280c97f9"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2657,
+          "line": 2658,
           "column": 3,
           "value": "一只长着粉红眼睛的白兔从爱丽丝身边跑过。",
           "sha256": "3f3bc9437cfdab35ac5548d0aabc33c5c285caf41d6680d5a0724c9855f33bc0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2657,
+          "line": 2658,
           "column": 3,
           "value": "一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。",
           "sha256": "9aa48209023ae7ac6ff9a26434f94c054bb9bc1c1bc6744ee500211ca519db85"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2657,
+          "line": 2658,
           "column": 3,
           "value": "ピンクの目をした白ウサギがアリスのそばを駆け抜けます。",
           "sha256": "16814bf7a6947c42ddbfffbe0ea4def80467877e821f32ec3de0bae29cb72e9e"
@@ -155144,28 +155195,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2659,
+          "line": 2660,
           "column": 3,
           "value": "The pocket watch",
           "sha256": "511e08b4f302c7ff79ea6680eaf98b8989958f5d12987ed2fcfa342c962cfb8f"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2658,
+          "line": 2659,
           "column": 3,
           "value": "掏出怀表",
           "sha256": "f99362f4a6a8c766af328f67346ff93bf84709afa2f29d636cc030a985099f22"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2658,
+          "line": 2659,
           "column": 3,
           "value": "掏出懷錶",
           "sha256": "d59d4573c5a021b553c34af44c25d48242304a194101834f735b8d1ed947af87"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2658,
+          "line": 2659,
           "column": 3,
           "value": "懐中時計",
           "sha256": "790927503ff90d8732818eadbbbc054c0d1d963efbd1659222a18c9a450b32df"
@@ -155195,28 +155246,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2660,
+          "line": 2661,
           "column": 3,
           "value": "The Rabbit takes a watch out of its waistcoat pocket.",
           "sha256": "8be4c0ef41bc57dd183fe4a3589ea5f20c5e8064c9ee84a5f4a18e9ab7fa63e3"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2659,
+          "line": 2660,
           "column": 3,
           "value": "白兔从背心口袋里掏出一只怀表。",
           "sha256": "84afcb764bf7726a70109d20ed20dd9ab8829ed68554b789c5492e5aac4afcf0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2659,
+          "line": 2660,
           "column": 3,
           "value": "白兔從背心口袋裡掏出一隻懷錶。",
           "sha256": "3d81680ec3aced3a8706f49b02b04358feb64c329ad839b2e43ac85bffa6990e"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2659,
+          "line": 2660,
           "column": 3,
           "value": "ウサギはチョッキのポケットから懐中時計を取り出します。",
           "sha256": "278d6c7b7611352e9d39ef7accd603337846b02ae5dc403af0b43e686d28145d"
@@ -155246,28 +155297,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2661,
+          "line": 2662,
           "column": 3,
           "value": "Find in the original:",
           "sha256": "9288b44de40c28cb5f65657771e0235fb472eb82c07057a43dcac511b83e2f1d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2660,
+          "line": 2661,
           "column": 3,
           "value": "查看原文",
           "sha256": "e8952ea03f9173f3114bbfc8fe5bdacab7fb2ff46cf8297979a5e87919875e1c"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2660,
+          "line": 2661,
           "column": 3,
           "value": "查看原文",
           "sha256": "e8952ea03f9173f3114bbfc8fe5bdacab7fb2ff46cf8297979a5e87919875e1c"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2660,
+          "line": 2661,
           "column": 3,
           "value": "原文を読む",
           "sha256": "8336007a96f48d123c679d6cbaeadb0a747ed8838980315509d0f60be9bd9172"
@@ -155303,28 +155354,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2662,
+          "line": 2663,
           "column": 3,
           "value": "View original illustration",
           "sha256": "c926368209fcd2b9aba3bbb79207a3c5f3481f35e6c7464d3272ed74540dc8e8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2661,
+          "line": 2662,
           "column": 3,
           "value": "原版插图",
           "sha256": "32520164d034cf8797575d2a8050711f103b6033b4a346f0c1127da4956b6a0b"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2661,
+          "line": 2662,
           "column": 3,
           "value": "原版插圖",
           "sha256": "3294b31be99f23b1002f1ebbc997b1cc8357888630162591f75f874894be3af4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2661,
+          "line": 2662,
           "column": 3,
           "value": "原版の挿絵",
           "sha256": "505c5540077f5ed2264255b118437239993e5ccab881659d396e43caeb7c1ee1"
@@ -155360,28 +155411,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2663,
+          "line": 2664,
           "column": 3,
           "value": "The White Rabbit looks at his watch",
           "sha256": "2f83c3b681cbb61013600956d4d0073631d6851e96163df34a570a468be4a729"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2662,
+          "line": 2663,
           "column": 3,
           "value": "白兔看怀表",
           "sha256": "78c4d947f0136689c8c23bd7173b39cc242de8f480e703cdb94b5393e3f9142d"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2662,
+          "line": 2663,
           "column": 3,
           "value": "白兔看懷錶",
           "sha256": "acd36b4a53a95d451bbef9d0089c98ef90e830185adde412d8e5c97d180284b6"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2662,
+          "line": 2663,
           "column": 3,
           "value": "懐中時計を見る白ウサギ",
           "sha256": "6c5cb2f59f50af2ca49c65637fa0aa1f9570311fde01fcf086f6a9b7113a0e67"
@@ -155417,28 +155468,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2664,
+          "line": 2665,
           "column": 3,
           "value": "John Tenniel, c. 1865",
           "sha256": "583825fb0b8430bb5e21f7590b25f4f65b9ac69039e35f71cd37f61a66498179"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2663,
+          "line": 2664,
           "column": 3,
           "value": "约翰·坦尼尔，约 1865 年",
           "sha256": "b183d03a39da7fea7758d18d98f41ec49b0a119cf59585807422668d6c4a49be"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2663,
+          "line": 2664,
           "column": 3,
           "value": "約翰・坦尼爾，約 1865 年",
           "sha256": "6d99f36db2a736fa0514576757964017ccbadded8a5f5188a3626a7a1c163694"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2663,
+          "line": 2664,
           "column": 3,
           "value": "ジョン・テニエル、1865年頃",
           "sha256": "f8e57ed663122e6c843f110801c4358201c0ff0642d8eaff619c7d3a25235eb9"
@@ -155474,28 +155525,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2665,
+          "line": 2666,
           "column": 3,
           "value": "Image source",
           "sha256": "671ab39386a9ffe7719d72b74406095db09a0f7e804580416b897ac46216238d"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2664,
+          "line": 2665,
           "column": 3,
           "value": "图版来源",
           "sha256": "373563af93ce5f4685039c9961f76202c0b2beaf4e72a7cc86d0de0783b22388"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2664,
+          "line": 2665,
           "column": 3,
           "value": "圖版來源",
           "sha256": "766e987c5aeed9bc2a2e4ffb0705f2991209a9e55e6ee5c6e34258f766e08555"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2664,
+          "line": 2665,
           "column": 3,
           "value": "画像の出典",
           "sha256": "1612e1cfe3dc233fb19bbae6b7ccb13c1deeb51b89d5969a4cb7fb133eb3bb0e"
@@ -155531,28 +155582,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2666,
+          "line": 2667,
           "column": 3,
           "value": "The illustration could not load.",
           "sha256": "b9ef42c263a021048217548556f9c6db7a29795e7ddec51ba135a259e7d657ba"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2665,
+          "line": 2666,
           "column": 3,
           "value": "插图未能加载。",
           "sha256": "84abf64048466cabf71f0a7812f4b6c11ebd3b751b0814c4db970117ba7e92b7"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2665,
+          "line": 2666,
           "column": 3,
           "value": "插圖未能載入。",
           "sha256": "f61ff9a633f5573dc184729e2e1631d62c3f7210f1a2724e57ccca7153cf1d9d"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2665,
+          "line": 2666,
           "column": 3,
           "value": "挿絵を読み込めませんでした。",
           "sha256": "7094ef0fc4858ff13ec8de8bd7f9d6e2d73569ef9075abd8b7b63a06923a55cb"
@@ -155588,28 +155639,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2667,
+          "line": 2668,
           "column": 3,
           "value": "The White Rabbit holds a pocket watch and carries an umbrella.",
           "sha256": "f0de6571fdc1fefc69ffa9d29f63f5e6eaa6daad2c20edc0e2c0f384f0e33de5"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2666,
+          "line": 2667,
           "column": 3,
           "value": "白兔一手拿着怀表，另一手夹着一把伞。",
           "sha256": "91c26da38b8e7ba2d9a432b9821a187b5e4419476625b9a60a7986759e7c353f"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2666,
+          "line": 2667,
           "column": 3,
           "value": "白兔一手拿著懷錶，另一手夾著一把傘。",
           "sha256": "4150268c8131726317aa60a5990497bfd39b5e0c91030dfcfaf2b3361a7a51ff"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2666,
+          "line": 2667,
           "column": 3,
           "value": "白ウサギが懐中時計を手に持ち、傘を抱えている。",
           "sha256": "e51e0d96f7071ea00ffe84dee18a6a5885e52eeb6919c1e9388dd1b077fe1e8e"
@@ -155645,28 +155696,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2668,
+          "line": 2669,
           "column": 3,
           "value": "Edit question",
           "sha256": "3696c7108ec300249664d55bc94bbfbf1c765d6cfa271faafb02574f8d229a21"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2667,
+          "line": 2668,
           "column": 3,
           "value": "修改问题",
           "sha256": "9a497d404a71b2fc8c6d6b0d7cd369ccf6e1487e1e7d29a0b715d587753bc955"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2667,
+          "line": 2668,
           "column": 3,
           "value": "修改問題",
           "sha256": "a998f4be2fd01c075b041183a9dd30c44a5401316644b9046dd3bff78a5eee23"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2667,
+          "line": 2668,
           "column": 3,
           "value": "質問を編集",
           "sha256": "300c1cda65f37af270fb53a2b310d96be6d4b2bff0f8663c50ff0252faabfde1"
@@ -155702,28 +155753,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2669,
+          "line": 2670,
           "column": 3,
           "value": "No verifiable answer was found in these excerpts.",
           "sha256": "bc611e5a3847af1bc5746fa0a58d8b024f1ef40cf38193a0c367ca2d8db25a76"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2668,
+          "line": 2669,
           "column": 3,
           "value": "这几处原文里没有找到可核对的答案。",
           "sha256": "c8bcaeff50af9b1641b9f9aab39102da6fe299309380ffab58f0a5209e476ddf"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2668,
+          "line": 2669,
           "column": 3,
           "value": "這幾處原文中找不到可核對的答案。",
           "sha256": "7b1ccbfa24023380ef303c3db1a7e7a5227b06653cbfbbf3ba1a74a0e8fe34ed"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2668,
+          "line": 2669,
           "column": 3,
           "value": "この抜粋から確認できる答えは見つかりませんでした。",
           "sha256": "0fd68bcdb83b7a86bfdbeff633af2440af441e0666f1baa44405148766e48936"
@@ -155753,28 +155804,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2670,
+          "line": 2671,
           "column": 3,
           "value": "View source passage",
           "sha256": "d15f97c9f0da7203813be93b30c1c70e8e66d37960eb9730d9767053cbc6d314"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2669,
+          "line": 2670,
           "column": 3,
           "value": "查看原文出处",
           "sha256": "d0db7b60ab21ec2bb8dfae79b049a6dc3f06fcc5e382c29d5dc7dfa5295c4633"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2669,
+          "line": 2670,
           "column": 3,
           "value": "查看原文出處",
           "sha256": "e5ef5c052b1cf3860398e0eb8893713f909a7e86156f1152391b491776357cd4"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2669,
+          "line": 2670,
           "column": 3,
           "value": "出典の原文を読む",
           "sha256": "8664a3523d560f2d98fef3869004bdc3cfdbb6bfe05e942d0b72a26c2c881f0f"
@@ -155810,28 +155861,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2671,
+          "line": 2672,
           "column": 3,
           "value": "Return to your selection",
           "sha256": "9e502b533bb557e023a66c2ef3554b7ab9c6e6ba4acd9c877aa2c4e44034daae"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2670,
+          "line": 2671,
           "column": 3,
           "value": "回到你选的原文",
           "sha256": "b9adbc82820d318fcac5bf96c8fdb2b63de41fb8d30797b24c7fc28465358b12"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2670,
+          "line": 2671,
           "column": 3,
           "value": "回到你選的原文",
           "sha256": "04c269464e73dd9bfec4c53aa5a60b08a9a3eedf14a6c8b72429d513c36213e9"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2670,
+          "line": 2671,
           "column": 3,
           "value": "選択した原文に戻る",
           "sha256": "dcda92d85c015e31ebf6ce538f5aa1a740cbaad7a21711f01a48e409073d2c3d"
@@ -155867,28 +155918,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2672,
+          "line": 2673,
           "column": 3,
           "value": "Clip {current} / {total}",
           "sha256": "8edc17f01b14e9c242e54b9899a31b1f316075df23432bb48f6e8841fb9e6b4c"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2671,
+          "line": 2672,
           "column": 3,
           "value": "本段 {current} / {total}",
           "sha256": "b6cd5cdfef96fe4fa34b83e3550afe77d19d3f5a5e0a6096995f4c633e133df3"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2671,
+          "line": 2672,
           "column": 3,
           "value": "本段 {current} / {total}",
           "sha256": "b6cd5cdfef96fe4fa34b83e3550afe77d19d3f5a5e0a6096995f4c633e133df3"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2671,
+          "line": 2672,
           "column": 3,
           "value": "この区間 {current} / {total}",
           "sha256": "c7762e74b1fc3d32920e37fe0289a92fcd86781539e0976211e7bb47353a33db"
@@ -155918,28 +155969,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2673,
+          "line": 2674,
           "column": 3,
           "value": "{remaining} left in this clip",
           "sha256": "38ddc81d3dd7d122e150bf9b59acbc9c50c76cc271f0ea1224fe7a23f7991b29"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2672,
+          "line": 2673,
           "column": 3,
           "value": "本段还剩 {remaining}",
           "sha256": "a80d7e399b43081bc74f966cb39d48bd7da4c5488048f5c1370498c266a968f9"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2672,
+          "line": 2673,
           "column": 3,
           "value": "本段還剩 {remaining}",
           "sha256": "092d1a7bd569afc736b345b42b7ea19f205a15dd48d505cec50cb0fcd0125e87"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2672,
+          "line": 2673,
           "column": 3,
           "value": "この区間は残り {remaining}",
           "sha256": "57d390e920bcb34815fb62b11489f5561df17fac6fa2a560c4169fd814876c8d"
@@ -155969,28 +156020,28 @@
       "values": {
         "en": {
           "file": "app/ui-catalogs/en.mjs",
-          "line": 2674,
+          "line": 2675,
           "column": 3,
           "value": "Switch clip time display",
           "sha256": "4290c98a92ed3363d1c60c60b17bdf301da8d960bdd56ddb6665ea3f77a40ac8"
         },
         "zh-Hans": {
           "file": "app/ui-catalogs/zh-Hans.mjs",
-          "line": 2673,
+          "line": 2674,
           "column": 3,
           "value": "切换片段时间显示",
           "sha256": "d448e045ed4979b533cb0707974fd584c88a49b1d94eefe25307e0a6deb171f0"
         },
         "zh-Hant": {
           "file": "app/ui-catalogs/zh-Hant.mjs",
-          "line": 2673,
+          "line": 2674,
           "column": 3,
           "value": "切換片段時間顯示",
           "sha256": "c175d88a6d5007a1609b1cbdface6f31c0aea35de01e21ee470fe9c9f15e542b"
         },
         "ja": {
           "file": "app/ui-catalogs/ja.mjs",
-          "line": 2673,
+          "line": 2674,
           "column": 3,
           "value": "区間の時間表示を切り替える",
           "sha256": "023715998acf07434fa22954e797e12f424f0a588b9a7f481ec7c5acd6eb8934"
@@ -274788,6 +274839,26 @@
       }
     },
     {
+      "id": "candidate:app/reader-audio-controls.mjs:17:41",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 17,
+      "column": 41,
+      "kind": "js-attribute",
+      "property": "aria-pressed",
+      "value": "false",
+      "sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:app/reader-audio-metadata.mjs:32:17",
       "file": "app/reader-audio-metadata.mjs",
       "line": 32,
@@ -347142,9 +347213,29 @@
       "unresolved": true
     },
     {
+      "kind": "concatenation",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 44,
+      "expression": "active.id+':'",
+      "fragments": [
+        ":"
+      ],
+      "unresolved": true
+    },
+    {
+      "kind": "concatenation",
+      "file": "app/reader-audio-controls.mjs",
+      "line": 52,
+      "expression": "compact.trimEnd()+'…'",
+      "fragments": [
+        "…"
+      ],
+      "unresolved": true
+    },
+    {
       "kind": "computed-member",
       "file": "app/reader-audio-controls.mjs",
-      "line": 35,
+      "line": 57,
       "expression": "snapshot.index",
       "fragments": [],
       "unresolved": true
@@ -347152,7 +347243,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 39,
+      "line": 61,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347162,7 +347253,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 39,
+      "line": 61,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -373314,22 +373405,22 @@
   },
   "counts": {
     "catalogueFiles": 4,
-    "catalogueKeys": 2659,
-    "localeValues": 10636,
-    "itemsComplete": 2659,
+    "catalogueKeys": 2660,
+    "localeValues": 10640,
+    "itemsComplete": 2660,
     "itemsWithMissingLocales": 0,
     "duplicateKeys": 0,
     "reviewedItems": 11,
-    "unreviewedItems": 2648,
-    "candidates": 8134,
-    "candidatesUnreviewed": 8133,
+    "unreviewedItems": 2649,
+    "candidates": 8135,
+    "candidatesUnreviewed": 8134,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4928,
+    "dynamicConsumers": 4930,
     "consumerReferences": 2307,
-    "keysWithoutStaticConsumers": 1440,
+    "keysWithoutStaticConsumers": 1441,
     "reviewedLocaleValues": 84,
-    "unreviewedLocaleValues": 10552,
+    "unreviewedLocaleValues": 10556,
     "reviewedStaticItems": 1
   },
   "auditLedger": {

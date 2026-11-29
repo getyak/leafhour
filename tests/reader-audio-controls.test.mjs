@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {audioBoundaryFixture,flush,locale} from './audio-boundary-fixture.mjs';
 
 const session={id:'saved',chapterId:'ch01',contentVersion:'a'.repeat(64),mode:'selection',language:'en',status:'ready',clips:[{id:'c1',passageId:'p1',text:'First paragraph.',voice:'Puck',status:'ready'}]};
-async function restored(t){
- const f=await audioBoundaryFixture({markers:{'marginalia-audio-position-v1':JSON.stringify({sessionId:'saved',clipIndex:0,seconds:17})},request:url=>url.endsWith('/sessions/saved')?Response.json(session):url.includes('/clips/')?new Response(new Blob(['unit media'])):undefined});
+async function restored(t, saved=session){
+ const f=await audioBoundaryFixture({markers:{'marginalia-audio-position-v1':JSON.stringify({sessionId:'saved',clipIndex:0,seconds:17})},request:url=>url.endsWith('/sessions/saved')?Response.json(saved):url.includes('/clips/')?new Response(new Blob(['unit media'])):undefined});
  t.after(()=>f.close());await flush();return f;
 }
 test('restored audio has a stable chapter identity and no fictitious clock or queue fraction',async t=>{
@@ -98,6 +98,31 @@ test('media ticks preserve quote text nodes and do not republish the same live s
  const f=await restored(t);f.$('audio-toggle').click();await flush();f.media.dispatchEvent(new Event('playing'));
  const quote=f.$('audio-quote').childNodes[0],status=f.$('audio-state').childNodes[0];
  f.media.dispatchEvent(new Event('timeupdate'));assert.equal(f.$('audio-quote').childNodes[0]===quote,true);assert.equal(f.$('audio-state').childNodes[0]===status,true);
+});
+test('large transcript shows the exact clip without seeking, playing, or resetting its scroll on media ticks',async t=>{
+ const text='a'.repeat(219)+'🐇 and the words at the end.';
+ const f=await restored(t,{...session,clips:[{...session.clips[0],text},{...session.clips[0],id:'c2',text:'The next clip.'}]});
+ f.$('audio-toggle').click();await flush();
+ f.$('audio-toggle').click();f.media.currentTime=17;f.$('audio-expand').click();
+ const quote=f.$('audio-quote'),toggle=f.$('audio-transcript'),source=f.media.src,calls=f.calls.length;
+ assert.equal(quote.textContent,'a'.repeat(219)+'…');
+ assert.equal(quote.getAttribute('lang'),'en');
+ assert.equal(toggle.getAttribute('aria-pressed'),'false');
+ toggle.click();
+ assert.equal(quote.textContent,text);
+ assert.equal(toggle.getAttribute('aria-pressed'),'true');
+ assert.equal(quote.tabIndex,0);
+ assert.equal(f.media.src,source);assert.equal(f.media.paused,true);assert.equal(f.media.currentTime,17);
+ assert.equal(f.calls.length,calls);
+ quote.scrollTop=30;
+ f.media.dispatchEvent(new Event('loadedmetadata'));
+ assert.equal(quote.scrollTop,30);
+ f.$('audio-next').click();await flush();
+ assert.equal(quote.textContent,'The next clip.');
+ assert.equal(quote.scrollTop,0);
+ assert.equal(toggle.getAttribute('aria-pressed'),'true');
+ toggle.click();
+ assert.equal(toggle.getAttribute('aria-pressed'),'false');
 });
 test('a rejected browser play command is a known output failure with a retry action',async t=>{
  const f=await restored(t);f.media.play=()=>Promise.reject(Error('blocked'));f.$('audio-toggle').click();await flush();

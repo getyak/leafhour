@@ -449,7 +449,7 @@ async function dispatch(action,intent={}){
  }finally{if(entryIntent===intent)entryIntent=prior;}
 }
 listen(document,'reader:page',userScroll);
-function userScroll(event){if((active||narration)&&(['wheel','touchmove','keydown'].includes(event?.type)||Date.now()>autoScrollUntil)){playback.setFollowing(false);if(narration)narration.following=false;$('audio-return-follow').hidden=false;}}listen(window,'wheel',userScroll,{passive:true});listen(window,'touchmove',userScroll,{passive:true});listen(window,'keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)&&!e.target.closest('input,textarea,select'))userScroll(e);});
+function userScroll(event){if(event?.target?.closest?.('#audio-player'))return;if((active||narration)&&(['wheel','touchmove','keydown'].includes(event?.type)||Date.now()>autoScrollUntil)){playback.setFollowing(false);if(narration)narration.following=false;$('audio-return-follow').hidden=false;}}listen(window,'wheel',userScroll,{passive:true});listen(window,'touchmove',userScroll,{passive:true});listen(window,'keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)&&!e.target.closest('input,textarea,select'))userScroll(e);});
 pageHide=event=>{if(lastPageHide===event)return;lastPageHide=event;remember();pauseReading();if(!event.persisted)dispose();};listen(window,'pagehide',pageHide);
 function navigationAudio(event){
  const {reason,passageId}=event.detail||{},ownsNavigation=bookAudio&&!audioNavigation;

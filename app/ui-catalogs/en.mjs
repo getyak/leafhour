@@ -2566,6 +2566,7 @@ export default Object.freeze({
 "audio.controls.more":"More",
 "audio.controls.end":"End listening",
 "audio.controls.return":"Return to this passage",
+"audio.controls.transcript":"Large transcript",
 "audio.controls.identity":"{layer} · {state} · {voice}",
 "audio.controls.currentVoice":"Current voice: {voice}",
 "audio.controls.nextVoice":"Use this voice next time. Resuming keeps the current voice.",

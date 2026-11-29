@@ -5666,6 +5666,7 @@ candidate:app/reader-atmosphere.js:153:78,js-attribute,app/reader-atmosphere.js,
 candidate:app/reader-audio-controls.mjs:11:132,js-dom-literal,app/reader-audio-controls.mjs,11,textContent,unknown,reviewable,,⌄
 candidate:app/reader-audio-controls.mjs:12:140,js-attribute,app/reader-audio-controls.mjs,12,role,unknown,reviewable,,status
 candidate:app/reader-audio-controls.mjs:12:181,js-attribute,app/reader-audio-controls.mjs,12,aria-live,unknown,reviewable,,polite
+candidate:app/reader-audio-controls.mjs:17:41,js-attribute,app/reader-audio-controls.mjs,17,aria-pressed,unknown,reviewable,,false
 candidate:app/reader-audio-metadata.mjs:32:17,js-cjk-literal,app/reader-audio-metadata.mjs,32,,unknown,reviewable,,温暖
 candidate:app/reader-audio-metadata.mjs:32:34,js-cjk-literal,app/reader-audio-metadata.mjs,32,,unknown,reviewable,,平静地读，适合长一些的段落
 candidate:app/reader-audio-metadata.mjs:33:16,js-cjk-literal,app/reader-audio-metadata.mjs,33,,unknown,reviewable,,清晰

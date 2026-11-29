@@ -2565,6 +2565,7 @@ export default Object.freeze({
 "audio.controls.more":"その他",
 "audio.controls.end":"音声を終了",
 "audio.controls.return":"この箇所に戻る",
+"audio.controls.transcript":"大きな文字",
 "audio.controls.identity":"{layer} · {state} · {voice}",
 "audio.controls.currentVoice":"現在の音声：{voice}",
 "audio.controls.nextVoice":"選択した音声は次回の開始時に使います。再開時は現在の音声を使います。",
