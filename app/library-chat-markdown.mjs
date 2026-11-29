@@ -40,15 +40,15 @@ function excerptNodes(document,book,ref,original){
 
 function composeExcerpt(document,excerpt,book,ref){
   const paragraph=citedParagraph(book,ref);
-  if(!paragraph?.unloaded){
-    excerpt.append(...excerptNodes(document,book,ref,paragraph?.original));
-    return;
-  }
-  const pending=document.createElement('span');
-  pending.setAttribute('data-excerpt-pending','');
-  pending.append(document.createTextNode(ref.quote));
-  pendingExcerpts.set(pending,{document,ref});
-  excerpt.append(pending);
+  const source=document.createElement('span');
+  source.className='chat-quote';
+  if(paragraph&&['en','zh'].includes(book.sourceLanguage))source.setAttribute('lang',book.sourceLanguage);
+  if(paragraph?.unloaded){
+    source.setAttribute('data-excerpt-pending','');
+    source.append(document.createTextNode(ref.quote));
+    pendingExcerpts.set(source,{document,ref});
+  }else source.append(...excerptNodes(document,book,ref,paragraph?.original));
+  excerpt.append(source);
 }
 
 function refreshExcerpts(container,book){

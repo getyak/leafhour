@@ -59,6 +59,7 @@ body:has(#reader-conversation + .library-chat-launcher) .reading-tools-panel{rig
 .library-chat-markdown li{margin:.35em 0}
 .library-chat-markdown a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .library-chat-markdown blockquote{margin:.8em 0;padding-left:12px;border-left:2px solid var(--chat-line);color:var(--chat-muted)}
+.chat-quote{font:17px/1.6 var(--book);color:var(--chat-ink)}
 .library-chat-markdown code{font:.88em/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:color-mix(in srgb,var(--chat-ink) 5%,transparent);border-radius:3px;padding:.1em .25em;overflow-wrap:anywhere}
 .library-chat-markdown pre{max-width:100%;overflow:auto;margin:.8em 0;padding:10px;border:1px solid var(--chat-line);border-radius:5px;white-space:pre}
 .library-chat-markdown pre code{background:none;padding:0;overflow-wrap:normal}

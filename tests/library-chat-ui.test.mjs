@@ -615,22 +615,23 @@ test('review chat R2 pure Markdown registers only validated internal links befor
 
 test('verified source typography preserves exact text and rejects stale or ambiguous excerpts',t=>{
  const s=setup(t),original='Then _she opened_ the door. <tag> The end.';
- const sourceBook={bookId:'one',contentVersion:'v1',visibility:'public',source:{format:'txt'},sections:[{paragraphs:[{id:'p1',original}]}]};
+ const sourceBook={bookId:'one',contentVersion:'v1',visibility:'public',sourceLanguage:'en',source:{format:'txt'},sections:[{paragraphs:[{id:'p1',original}]}]};
  const expected='she opened_ the door. <tag>',start=original.indexOf(expected),ref={bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:expected};
  const quote=(value,book=sourceBook)=>renderChatMarkdown(s.doc,'',{plainExcerpts:true,sourceBook:book,sourceRefs:[value]}).children[0];
  for(const source of [ref,{...ref,start,end:start+expected.length}]){
-   const rendered=quote(source);
+   const rendered=quote(source),quoteText=rendered.children[0];
    assert.equal(plain(rendered),expected);
-   assert.equal(plain(rendered.children.find(node=>node.tagName==='EM')),'she opened');
-   const marker=rendered.children.find(node=>node.className==='source-syntax');
+   assert.equal(quoteText.getAttribute('lang'),'en');
+   assert.equal(plain(quoteText.children.find(node=>node.tagName==='EM')),'she opened');
+   const marker=quoteText.children.find(node=>node.className==='source-syntax');
    assert.equal(marker.hidden,true);
    assert.equal(marker.getAttribute('aria-hidden'),'true');
-   assert.ok(rendered.children.every(node=>node.tagName!=='TAG'));
+   assert.ok(quoteText.children.every(node=>node.tagName!=='TAG'));
  }
  const overlapping={...sourceBook,sections:[{paragraphs:[{id:'p1',original:original+' '+original}]}]};
  for(const literal of [quote({...ref,contentVersion:'v0'}),quote({...ref,start:0,end:expected.length}),quote(ref,overlapping),quote(ref,{...sourceBook,visibility:'private'})]){
    assert.equal(plain(literal),expected);
-   assert.ok(literal.children.every(node=>node.tagName!=='EM'));
+   assert.ok(literal.children[0].children.every(node=>node.tagName!=='EM'));
  }
 });
 
@@ -665,7 +666,8 @@ test('verified excerpt answers link directly from each quoted passage',async t=>
  const answer=s.find('library-chat-markdown');
  assert.deepEqual(answer.children.map(node=>node.tagName),['BLOCKQUOTE','BLOCKQUOTE']);
  const links=answer.children.map((quote,index)=>{
-   assert.equal(quote.children[0].textContent,sourceRefs[index].quote);
+   assert.equal(plain(quote.children[0]),sourceRefs[index].quote);
+   assert.equal(quote.children[1].getAttribute('lang'),undefined);
    return quote.children[1];
  });
  assert.equal(s.find('library-chat-evidence'),undefined);
