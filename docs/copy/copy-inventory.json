@@ -746,7 +746,7 @@
       },
       {
         "file": "app/reader-audio-controls.mjs",
-        "sha256": "735a7fb4baa8a7050a015e912643d73e2970b9204350bc40e5a3214a2cb254ba"
+        "sha256": "36e971d97a489a1eb36937af84eb720a1c535b9e6f91e2f1ea1f5dd5ba04833c"
       },
       {
         "file": "app/reader-audio-metadata.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "a55e36e0947b342bcab70130cb64bdbb4b6605ef5461921e2996b3ebd400e29c"
+    "inputDigest": "07b2dd94786518d797ddd701a14a5bcb7208013e9fb89f1c6b64a9da7f0c44a0"
   },
   "locales": [
     "en",
@@ -347430,7 +347430,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-audio-controls.mjs",
-      "line": 57,
+      "line": 60,
       "expression": "snapshot.index",
       "fragments": [],
       "unresolved": true
@@ -347438,7 +347438,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 61,
+      "line": 64,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."
@@ -347448,7 +347448,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-audio-controls.mjs",
-      "line": 61,
+      "line": 64,
       "expression": "'controls.'+key",
       "fragments": [
         "controls."

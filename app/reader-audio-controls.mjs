@@ -50,7 +50,10 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
    quote.scrollTop=0;
   }
   show(quote,full?clip.text:clipped?compact.trimEnd()+'…':compact);
-  show(quote,clip?.language||active?.language||'','lang');
+  const language=clip?.language||active?.language||'';
+  // For generated reading clips, 'en' selects the original text layer.
+  const originalLanguage=language==='en'&&['selection','chapter'].includes(active?.mode)?snapshot.book?.sourceLanguage:null;
+  show(quote,originalLanguage==='zh'?'zh-Hans':originalLanguage||language,'lang');
  }
  function refresh(){
   if(disposed||!snapshot)return;

@@ -124,6 +124,19 @@ test('large transcript shows the exact clip without seeking, playing, or resetti
  toggle.click();
  assert.equal(toggle.getAttribute('aria-pressed'),'false');
 });
+test('the transcript announces the book language for original reading clips',async t=>{
+ const f=await restored(t,{...session,clips:[{...session.clips[0],language:'en',text:'河岸边的原文。'},{...session.clips[0],id:'c2',language:'zh',text:'一段译文。'}]});
+ f.book.sourceLanguage='zh';
+ f.$('audio-toggle').click();await flush();
+ assert.equal(f.$('audio-quote').getAttribute('lang'),'zh-Hans');
+ f.book.sourceLanguage='ja';
+ f.$('audio-expand').click();
+ f.media.dispatchEvent(new Event('loadedmetadata'));
+ assert.equal(f.$('audio-quote').getAttribute('lang'),'ja');
+ f.$('audio-next').click();await flush();
+ assert.equal(f.$('audio-quote').getAttribute('lang'),'zh');
+});
+
 test('a rejected browser play command is a known output failure with a retry action',async t=>{
  const f=await restored(t);f.media.play=()=>Promise.reject(Error('blocked'));f.$('audio-toggle').click();await flush();
  assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.failed'));assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'));

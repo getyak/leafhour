@@ -118,3 +118,11 @@ body.has-margin-note #reader-dock #reader-lookup-actions:not([hidden]){
  outline:2px solid var(--focus-ring);
  outline-offset:-2px;
 }
+
+/* Original excerpts and the listening transcript follow the current book typeface. */
+#book-page[data-font-family="sans"]~:is(#reader-dock,#reader-conversation) :is(#audio-quote,.chat-quote){
+ font-family:var(--font-sans);
+}
+#book-page[data-font-family="kai"]~:is(#reader-dock,#reader-conversation) :is(#audio-quote,.chat-quote):not(:lang(en)){
+ font-family:var(--font-hand);
+}
