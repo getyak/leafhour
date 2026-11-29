@@ -240,6 +240,40 @@ test('stale same-edition translations are consumed and later reading movement de
  assert.equal(moves,0);f.workspace.dispose();
 });
 
+test('Escape returns from an active source visit only after other reader overlays release it',async()=>{
+ const f=fixture(390);f.workspace.dispose();
+ const {document,window,reader}=f,origin={passageId:'p0',offset:78},focus=document.createElement('p'),note=document.createElement('aside');
+ let lookup={origin},overlay=null,selection='',jumps=[];
+ note.hidden=true;
+ document.getElementById=id=>id==='p0'?focus:id==='note-panel'?note:null;
+ document.querySelector=()=>overlay;
+ document.getSelection=()=>selection;
+ reader.getLookup=()=>lookup;
+ reader.goToPassage=async(id,options)=>{assert.equal(options.validate(),true);jumps.push([id,options.anchor]);lookup=null;return true;};
+ const workspace=mountReaderChatWorkspace({root:f.root,document,window,getReader:()=>reader,translate:id=>id,isCurrent:()=>true});
+ const holder=document.body.children.find(n=>n.id==='reader-lookup-actions');
+ assert.equal(holder.children[0].getAttribute('aria-keyshortcuts'),'Escape');
+ overlay=f.root;assert.equal(f.key(document,'Escape').defaultPrevented,false);overlay=null;
+ selection='selected text';assert.equal(f.key(document,'Escape').defaultPrevented,false);selection='';
+ note.hidden=false;assert.equal(f.key(document,'Escape').defaultPrevented,false);note.hidden=true;
+ document.body.dataset.readingImmersive='true';
+ assert.equal(f.key(document,'Escape').defaultPrevented,false);
+ document.body.dataset.readingImmersive='false';
+ document.body.classList.add('has-margin-note');
+ assert.equal(f.key(document,'Escape').defaultPrevented,false);
+ document.body.classList.remove('has-margin-note');
+ const repeat=Object.assign(new Event('keydown',{cancelable:true}),{key:'Escape',repeat:true});
+ document.dispatchEvent(repeat);assert.equal(repeat.defaultPrevented,false);
+ assert.deepEqual(jumps,[]);
+ assert.equal(f.key(document,'Escape').defaultPrevented,true);
+ await Promise.resolve();
+ assert.deepEqual(jumps,[['p0',origin]]);
+ assert.equal(document.activeElement,focus);
+ assert.equal(holder.hidden,true);
+ assert.equal(f.key(document,'Escape').defaultPrevented,false);
+ workspace.dispose();
+});
+
 test('one set of lookup controls follows the available narrow reader dock and preserves focus',()=>{
  const f=fixture(390);
  f.workspace.dispose();

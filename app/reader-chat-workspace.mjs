@@ -225,7 +225,7 @@ function mountLookupActions({document,window,getReader,translate,isCurrent,liste
  const holder=document.createElement('div'),back=document.createElement('button'),stay=document.createElement('button');
  let styles,stylesFailed=false,returning=false;
  holder.id='reader-lookup-actions';holder.hidden=true;holder.setAttribute('role','group');
- back.type=stay.type='button';holder.append(back,stay);document.body.append(holder);
+ back.type=stay.type='button';back.setAttribute('aria-keyshortcuts','Escape');holder.append(back,stay);document.body.append(holder);
  function paint(){
   const body=document.body,active=isCurrent()&&!!getReader()?.getLookup?.();
   const wasDocked=!holder.hidden&&holder.parentElement?.id==='reader-dock';
@@ -267,6 +267,13 @@ function mountLookupActions({document,window,getReader,translate,isCurrent,liste
   finally{returning=false;paint();}
  }
  listen(back,'click',event=>void finish(true,event));listen(stay,'click',event=>void finish(false,event));
+ listen(document,'keydown',event=>{
+  if(event.key!=='Escape'||holder.hidden||returning||event.defaultPrevented||event.isComposing||event.keyCode===229||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.target?.closest?.('#audio-bootstrap-status,input,textarea,select,[contenteditable]')||document.fullscreenElement||document.body.dataset.readingImmersive==='true'||document.body.classList.contains('has-margin-note')||document.getSelection?.()?.toString()||overlayOpen(document))return;
+  if(['paragraph-tools','note-panel'].some(id=>document.getElementById(id)?.hidden===false)||document.getElementById('reading-tools-trigger')?.getAttribute('aria-expanded')==='true')return;
+  event.preventDefault();
+  void finish(true,event);
+ },true);
  for(const type of ['reader:jump','reader:chapter','reader:ready','reader:failed','reader:session-changed','reader:layout','reader:dock-availability','fullscreenchange'])listen(document,type,paint);
  listen(window,'resize',paint);
  listen(window,'online',()=>{stylesFailed=false;paint();});

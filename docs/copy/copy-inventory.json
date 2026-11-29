@@ -770,7 +770,7 @@
       },
       {
         "file": "app/reader-chat-workspace.mjs",
-        "sha256": "4a9157d07013f7153987f8b6e9bd636f9da7cbbf20eb520612bcab3a27852aa4"
+        "sha256": "c4beaed5b50fb6948fd7d0eda8c279db99cec7fb6bac31d1271c7e06971ae3df"
       },
       {
         "file": "app/reader-citation-navigation.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "d1a9806c8ffa16db814ddb6bc52e7b6c2c7440847567cf171e28a9fab13bcb25"
+    "inputDigest": "93b938117a6ea425acc8b5bda6d56e8c12b19ed0fd750089169eaf46bbd312b7"
   },
   "locales": [
     "en",
@@ -275419,6 +275419,26 @@
       }
     },
     {
+      "id": "candidate:app/reader-chat-workspace.mjs:228:69",
+      "file": "app/reader-chat-workspace.mjs",
+      "line": 228,
+      "column": 69,
+      "kind": "js-attribute",
+      "property": "aria-keyshortcuts",
+      "value": "Escape",
+      "sha256": "037c968467aa3fd7c059c7d0b57e3460aa332f30db816efcd98943724a1d8db0",
+      "protected": false,
+      "protectionReason": null,
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:app/reader-close-reading.mjs:6:20",
       "file": "app/reader-close-reading.mjs",
       "line": 6,
@@ -373412,8 +373432,8 @@
     "duplicateKeys": 0,
     "reviewedItems": 11,
     "unreviewedItems": 2649,
-    "candidates": 8135,
-    "candidatesUnreviewed": 8134,
+    "candidates": 8136,
+    "candidatesUnreviewed": 8135,
     "candidatesProtected": 157,
     "itemsProtected": 11,
     "dynamicConsumers": 4930,

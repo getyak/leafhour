@@ -5695,6 +5695,7 @@ candidate:app/reader-character-context.mjs:141:38,js-attribute,app/reader-charac
 candidate:app/reader-chat-workspace.mjs:173:69,js-attribute,app/reader-chat-workspace.mjs,173,aria-modal,unknown,reviewable,,true
 candidate:app/reader-chat-workspace.mjs:174:54,js-attribute,app/reader-chat-workspace.mjs,174,aria-modal,unknown,reviewable,,false
 candidate:app/reader-chat-workspace.mjs:227:82,js-attribute,app/reader-chat-workspace.mjs,227,role,unknown,reviewable,,group
+candidate:app/reader-chat-workspace.mjs:228:69,js-attribute,app/reader-chat-workspace.mjs,228,aria-keyshortcuts,unknown,reviewable,,Escape
 candidate:app/reader-close-reading.mjs:6:20,js-cjk-literal,app/reader-close-reading.mjs,6,,unknown,reviewable,,她为什么直到看到怀表才觉得奇怪？
 candidate:app/reader-close-reading.mjs:6:44,js-cjk-literal,app/reader-close-reading.mjs,6,,unknown,reviewable,,兔子开口时，爱丽丝还觉得理所当然。直到它从背心口袋掏出怀表，这个太像人的动作才让她意识到，自己从没见过这样的兔子。她这才起身追了上去。
 candidate:app/reader-close-reading.mjs:7:20,js-cjk-literal,app/reader-close-reading.mjs,7,,unknown,reviewable,,她為什麼直到看到懷錶才覺得奇怪？
