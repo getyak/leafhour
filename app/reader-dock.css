@@ -28,6 +28,9 @@ body.has-reader-chat .reader-dock{--dock-right:calc(var(--reader-chat-width) + 2
 .reader-dock-expand{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--muted);background:transparent;cursor:pointer}
 .reader-dock-expand::before{content:'';width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:-6px 0 currentColor,6px 0 currentColor}
 .reader-dock-expand:hover,.reader-dock-expand:focus-visible{color:var(--ink);background:var(--wash)}
+@media(forced-colors:active){
+ .reader-dock-expand::before{content:'⋯';width:auto;height:auto;background:none;box-shadow:none;font:20px/1 var(--interface)}
+}
 .reader-dock-toolbar>.reader-dock-settings,.reader-dock-toolbar>.reading-tools-chat-slot{flex:1}
 .reader-dock .reader-dock-settings,.reader-dock .library-chat-trigger{padding:8px 7px;min-height:44px;font:12px/1.4 var(--interface);gap:6px;white-space:nowrap}
 .reader-dock .library-chat-trigger{width:100%}
