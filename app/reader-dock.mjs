@@ -1,3 +1,4 @@
+import {overlayOpen} from './popover-controls.mjs';
 import {mountSquirrelPosition,resolveUnobstructedPosition} from './squirrel-position.mjs';
 
 // The optional global layout loads with the dock, outside the reader startup bundle.
@@ -57,23 +58,50 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   if(id==='book-page'||root.contains(node))return [];const box=node.getBoundingClientRect();return box.width>0&&box.height>0?[box]:[];
  });
  const clearanceProperty='--reader-controls-clearance';
- let drawerViewportWidth;
+ const compactButton=document.createElement('button');
+ compactButton.type='button';compactButton.className='reader-dock-expand';compactButton.hidden=true;
+ compactButton.setAttribute('aria-controls','reader-dock-toolbar');
+ compactButton.setAttribute('data-ui-aria-label','reader.tools.expand');
+ const labelCompactButton=()=>compactButton.setAttribute('aria-label',translate?.('reader.tools.expand')||'Expand reading tools');
+ labelCompactButton();
+ if(toolbar!==root)root.append(compactButton);
+
+ let drawerViewportWidth,compact=false,readingDelta=0,touch=null;
+ const canCompact=()=>toolbar!==root&&window.innerWidth<=600&&document.body.dataset.paginated!=='true'
+  &&document.body.dataset.readingImmersive!=='true'&&root.dataset.audio!=='true'
+  &&document.getElementById('reader-lookup-actions')?.hidden!==false
+  &&document.getElementById('reading-session')?.dataset.expanded!=='true'
+  &&!document.body.classList.contains('has-margin-note')
+  &&document.getElementById('note-panel')?.hidden!==false
+  &&document.getElementById('audio-bootstrap-status')?.hidden!==false
+  &&!overlayOpen(document);
+ const setCompact=next=>{
+  if(compact===next)return;
+  const returnFocus=document.activeElement===compactButton;
+  compact=next;root.dataset.compact=String(next);
+  toolbar.hidden=next;compactButton.hidden=!next;
+  compactButton.setAttribute('aria-expanded',String(!next));
+  if(!next&&returnFocus)settings.focus({preventScroll:true});
+ };
+ const syncCompact=()=>{if(compact&&!canCompact()){readingDelta=0;setCompact(false);}};
+
  const syncAudio=()=>{
   const body=document.body,audio=document.getElementById('audio-player'),drawer=document.getElementById('reader-conversation');
   if(audio&&audio.parentElement!==root)root.prepend(audio);
   root.dataset.audio=String(!!audio&&!audio.hidden);
+  syncCompact();
   const viewport=window.visualViewport;
   const mobileDrawer=drawer?.open&&drawer.classList.contains('is-reader-chat-mobile');
   if(mobileDrawer)drawerViewportWidth=window.innerWidth;
   // A closed drawer releases focus before the keyboard finishes retracting.
   const keyboardRetracting=drawerViewportWidth===window.innerWidth&&viewport&&(viewport.scale??1)===1&&viewport.height<window.innerHeight-1;
   if(!mobileDrawer&&!keyboardRetracting)drawerViewportWidth=undefined;
-  if((mobileDrawer||keyboardRetracting)&&body.style.getPropertyValue(clearanceProperty))return;
+  if((compact||mobileDrawer||keyboardRetracting)&&body.style.getPropertyValue(clearanceProperty))return;
   const bottom=(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight);
   const clearance=body.dataset.readingImmersive==='true'?0:Math.ceil(Math.max(0,bottom-root.getBoundingClientRect().top+12));
   if(body.style.getPropertyValue(clearanceProperty)!==clearance+'px')body.style.setProperty(clearanceProperty,clearance+'px');
  };
- const layout=()=>{frame=null;if(!disposed){position?.layout();syncAudio();if(moving)frame=window.requestAnimationFrame(layout);}};
+ const layout=()=>{frame=null;if(!disposed){syncCompact();position?.layout();syncAudio();if(moving)frame=window.requestAnimationFrame(layout);}};
  const schedule=()=>{if(!disposed&&frame===null)frame=window.requestAnimationFrame(layout);};
  const readingBounds=bounds=>{
   const chat=document.getElementById('reader-conversation');
@@ -89,6 +117,7 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   if(anchor&&document.body.style.getPropertyValue(clearanceProperty)!==clearance)restoreReaderAnchor?.(anchor);
  });
  listen(settings,'click',()=>{if(!disposed)onSettings();});
+ listen(compactButton,'click',()=>{if(!disposed){readingDelta=0;setCompact(false);schedule();}});
  const listenButton=document.getElementById('reader-dock-listen');
  listen(listenButton,'click',()=>{
   if(disposed)return;
@@ -102,6 +131,34 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  for(const type of ['reader:layout','reader:focus','reader:page','reader:chapter','reader:ready','reader:chat-layout','reader:tools-open'])listen(document,type,schedule);
  listen(window,'scroll',schedule,{passive:true});
  const page=document.getElementById('book-page');
+ // Only a reading gesture may hide controls. Restoring a location or hydrating
+ // a chapter can scroll the window, so the scroll event is only used for layout.
+ const readingGesture=(event,delta)=>{
+  const active=document.activeElement;
+  if(!event.isTrusted||!Number.isFinite(delta)||!delta||!canCompact()||root.dataset.dragging==='true'
+   ||active&&root.contains(active)&&active.matches(':focus-visible')
+   ||document.getSelection?.()?.isCollapsed===false
+   ||event.target?.closest?.('button,a,input,textarea,select,[contenteditable="true"]')){
+   readingDelta=0;return;
+  }
+  readingDelta=Math.sign(delta)===Math.sign(readingDelta)?readingDelta+delta:delta;
+  if(!compact&&readingDelta>=80||compact&&readingDelta<=-60){
+   setCompact(!compact);readingDelta=0;schedule();
+  }
+ };
+ listen(page,'wheel',event=>{
+  if(!event.ctrlKey&&Math.abs(event.deltaY)>Math.abs(event.deltaX))
+   readingGesture(event,event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1));
+ },{passive:true});
+ listen(page,'touchstart',event=>{touch=event.touches.length===1?event.touches[0]:null;},{passive:true});
+ listen(page,'touchmove',event=>{
+  const next=event.touches.length===1?event.touches[0]:null,previous=touch;
+  touch=next;
+  if(!next||!previous||next.identifier!==previous.identifier){readingDelta=0;return;}
+  const delta=previous.clientY-next.clientY;
+  if(Math.abs(delta)>Math.abs(previous.clientX-next.clientX))readingGesture(event,delta);
+ },{passive:true});
+ for(const type of ['touchend','touchcancel'])listen(page,type,()=>{touch=null;},{passive:true});
  listen(page,'transitionrun',event=>{if(event.target===page&&event.propertyName==='transform'){moving=true;schedule();}});
  for(const type of ['transitionend','transitioncancel'])listen(page,type,event=>{if(event.target===page&&event.propertyName==='transform'){moving=false;schedule();}});
  const Resize=window.ResizeObserver,resize=Resize?new Resize(schedule):null;
@@ -111,9 +168,11 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  const obstructionSelector=[...obstacleIds].map(id=>'#'+id).join(',');
  const affectsGeometry=record=>record.type==='attributes'
   ?record.target===document.body||obstacleIds.has(record.target.id)
+   ||record.target.id==='audio-bootstrap-status'
+   ||(record.attributeName==='open'||record.attributeName==='data-popover-open')&&record.target.matches('dialog,[popover]')
   :record.type==='childList'&&[...record.addedNodes,...record.removedNodes].some(node=>obstacleIds.has(node.id)||node.querySelector?.(obstructionSelector));
  const Observer=window.MutationObserver,observer=Observer?new Observer(records=>{if(!records.some(affectsGeometry))return;const player=document.getElementById('audio-player');if(player)resize?.observe(player);schedule();}):null;
- observer?.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-hidden']});
+ observer?.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-hidden','open','data-popover-open']});
  layout();document.dispatchEvent(new Event('reader:dock-availability'));
- return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();}},unmount(){if(disposed)return;disposed=true;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();const audio=document.getElementById('audio-player');if(audio&&root.contains(audio))document.body.append(audio);document.body.style.setProperty(clearanceProperty,'0px');for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');document.dispatchEvent(new Event('reader:dock-availability'));}};
+ return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();labelCompactButton();}},unmount(){if(disposed)return;disposed=true;setCompact(false);compactButton.remove();delete root.dataset.compact;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();const audio=document.getElementById('audio-player');if(audio&&root.contains(audio))document.body.append(audio);document.body.style.setProperty(clearanceProperty,'0px');for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');document.dispatchEvent(new Event('reader:dock-availability'));}};
 }

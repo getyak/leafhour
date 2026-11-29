@@ -806,7 +806,7 @@
       },
       {
         "file": "app/reader-dock.mjs",
-        "sha256": "f52aafbacf9f7af625c4defd63532a7445ef3981e586f74a692df9db294f80e5"
+        "sha256": "85130e748b43f6c8333d47b517572bc60e4fb1543240ba08bfd11ba24013375b"
       },
       {
         "file": "app/reader-entry.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "3c957dff98befab2a2ec45b41c4f0563a386b5b25b2a26ec0592cbed776e35a2"
+    "inputDigest": "d1a1d5e0867f4eaf65e2be9a5fb731022bf3111b3ef040858493dc7af8636344"
   },
   "locales": [
     "en",
@@ -20221,6 +20221,16 @@
           "file": "app/reader-close-reading-source.mjs",
           "line": 21,
           "column": 144
+        },
+        {
+          "file": "app/reader-dock.mjs",
+          "line": 172,
+          "column": 30
+        },
+        {
+          "file": "app/reader-dock.mjs",
+          "line": 175,
+          "column": 127
         },
         {
           "file": "app/reader-immersion.mjs",
@@ -50100,7 +50110,7 @@
       "consumers": [
         {
           "file": "app/reader-dock.mjs",
-          "line": 8,
+          "line": 9,
           "column": 312
         },
         {
@@ -50785,7 +50795,18 @@
       },
       "missingLocales": [],
       "duplicates": [],
-      "consumers": [],
+      "consumers": [
+        {
+          "file": "app/reader-dock.mjs",
+          "line": 64,
+          "column": 50
+        },
+        {
+          "file": "app/reader-dock.mjs",
+          "line": 65,
+          "column": 83
+        }
+      ],
       "hints": [
         {
           "kind": "key-namespace",
@@ -149653,7 +149674,7 @@
       "consumers": [
         {
           "file": "app/reader-dock.mjs",
-          "line": 8,
+          "line": 9,
           "column": 130
         }
       ],
@@ -149710,12 +149731,12 @@
       "consumers": [
         {
           "file": "app/reader-dock.mjs",
-          "line": 8,
+          "line": 9,
           "column": 106
         },
         {
           "file": "app/reader-dock.mjs",
-          "line": 8,
+          "line": 9,
           "column": 288
         }
       ],
@@ -275753,6 +275774,26 @@
       }
     },
     {
+      "id": "candidate:app/reader-dock.mjs:63:45",
+      "file": "app/reader-dock.mjs",
+      "line": 63,
+      "column": 45,
+      "kind": "js-attribute",
+      "property": "aria-controls",
+      "value": "reader-dock-toolbar",
+      "sha256": "cdb882b5b876e912bc527ea2b7f17ac375f08240dffbe008dc728b15ddb10834",
+      "protected": true,
+      "protectionReason": "identifier",
+      "hints": [],
+      "review": {
+        "state": "unknown",
+        "classification": "unknown",
+        "surface": "unknown",
+        "trigger": "unknown",
+        "decision": "unknown"
+      }
+    },
+    {
       "id": "candidate:app/reader-illustration.mjs:53:33",
       "file": "app/reader-illustration.mjs",
       "line": 53,
@@ -348805,7 +348846,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-dock.mjs",
-      "line": 74,
+      "line": 102,
       "expression": "clearance+'px'",
       "fragments": [
         "px"
@@ -348815,7 +348856,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-dock.mjs",
-      "line": 74,
+      "line": 102,
       "expression": "clearance+'px'",
       "fragments": [
         "px"
@@ -348823,9 +348864,25 @@
       "unresolved": true
     },
     {
+      "kind": "computed-member",
+      "file": "app/reader-dock.mjs",
+      "line": 153,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-dock.mjs",
+      "line": 155,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
       "kind": "concatenation",
       "file": "app/reader-dock.mjs",
-      "line": 111,
+      "line": 168,
       "expression": "'#'+id",
       "fragments": [
         "#"
@@ -373582,13 +373639,13 @@
     "duplicateKeys": 0,
     "reviewedItems": 11,
     "unreviewedItems": 2651,
-    "candidates": 8137,
-    "candidatesUnreviewed": 8136,
-    "candidatesProtected": 157,
+    "candidates": 8138,
+    "candidatesUnreviewed": 8137,
+    "candidatesProtected": 158,
     "itemsProtected": 11,
-    "dynamicConsumers": 4932,
-    "consumerReferences": 2309,
-    "keysWithoutStaticConsumers": 1441,
+    "dynamicConsumers": 4934,
+    "consumerReferences": 2313,
+    "keysWithoutStaticConsumers": 1440,
     "reviewedLocaleValues": 84,
     "unreviewedLocaleValues": 10564,
     "reviewedStaticItems": 1
