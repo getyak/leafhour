@@ -2631,6 +2631,8 @@ export default Object.freeze({
   "reader.selection.paragraphTranslations": "本段已保存的译文",
   "reader.selection.noTranslation": "这版译文尚未保存。",
   "reader.selection.askOnly": "只问所选文字",
+  "reader.chapterRecap.button": "回顾本章",
+  "reader.chapterRecap.prompt": "请按阅读顺序，用本章原文帮我回顾这一章。",
   "reader.selection.recapHere": "回顾本章到这里",
   "reader.selection.recapPrompt": "请帮我回顾本章开头到这处选文结束的情节。",
   "reader.selection.signInFirst": "请从阅读工具栏登录，再选中这段文字提问。",

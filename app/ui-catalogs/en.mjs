@@ -2632,6 +2632,8 @@ export default Object.freeze({
   "reader.selection.paragraphTranslations": "Saved translations for this paragraph",
   "reader.selection.noTranslation": "This translation hasn’t been saved yet.",
   "reader.selection.askOnly": "Ask about this selection",
+  "reader.chapterRecap.button": "Recap chapter",
+  "reader.chapterRecap.prompt": "Help me recap this chapter in reading order using passages from the original.",
   "reader.selection.recapHere": "Recap this chapter to here",
   "reader.selection.recapPrompt": "Help me recall this chapter through the end of this selection.",
   "reader.selection.signInFirst": "Sign in from the reading toolbar, then select this text again to ask about it.",

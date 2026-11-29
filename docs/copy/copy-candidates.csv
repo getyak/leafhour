@@ -5707,7 +5707,8 @@ candidate:app/reader-companion.mjs:39:141,js-attribute,app/reader-companion.mjs,
 candidate:app/reader-companion.mjs:42:68,js-attribute,app/reader-companion.mjs,42,role,unknown,reviewable,,status
 candidate:app/reader-conversation.mjs:38:60,js-cjk-literal,app/reader-conversation.mjs,38,,unknown,reviewable,,对话暂时无法载入，请重试。
 candidate:app/reader-illustration.mjs:53:33,js-attribute,app/reader-illustration.mjs,53,role,unknown,reviewable,,status
-candidate:app/reader-location.mjs:232:34,js-attribute,app/reader-location.mjs,232,aria-busy,unknown,reviewable,,true
+candidate:app/reader-location.mjs:206:42,js-attribute,app/reader-location.mjs,206,aria-haspopup,unknown,reviewable,,dialog
+candidate:app/reader-location.mjs:288:34,js-attribute,app/reader-location.mjs,288,aria-busy,unknown,reviewable,,true
 candidate:app/reader-navigation.mjs:17:76,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"阅读片段 "
 candidate:app/reader-navigation.mjs:17:191,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,,"第 "
 candidate:app/reader-navigation.mjs:17:211,js-cjk-literal,app/reader-navigation.mjs,17,,unknown,reviewable,," 章"

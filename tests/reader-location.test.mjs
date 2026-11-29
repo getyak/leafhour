@@ -10,6 +10,23 @@ test('chapter progress measures only this rendered chapter and reaches its visib
  // Appending the next chapter does not change the measured chapter rectangle.
  assert.equal(progress({top:-560,bottom:1440,viewport:800,inset:80,documentHeight:90000}),.5);
 });
+test('a chapter-end recap attaches a short exact source excerpt and rejects incomplete chapters',async()=>{
+ const {chapterEndExcerpt}=await import('../app/reader-location.mjs');
+ const original='(first line) '+('a softly spoken sentence with words. '.repeat(9))+'🐇 A final line.  ';
+ const book={bookId:'test',contentVersion:'edition',chapters:[{id:'ch01',kind:'body'},{id:'ch02',kind:'body'}],sections:[
+  {chapterId:'ch01',paragraphs:[{id:'heading',kind:'source_heading',original:'Heading'},{id:'p10',original},{id:'section-break',original:'* * *'}]},
+  {chapterId:'ch02',paragraphs:[{id:'p21',unloaded:true}]}
+ ]};
+ const snapshot=chapterEndExcerpt(book,'ch01'),tail=snapshot.parts[0];
+ assert.equal(snapshot.chapterId,'ch01');assert.equal(snapshot.contentVersion,'edition');
+ assert.equal(tail.passageId,'p10');assert.equal(tail.language,'en');assert.equal(tail.variant,'original');
+ assert.equal(tail.text,original.slice(tail.start,tail.end));
+ assert.equal(tail.end,original.trimEnd().length);assert.ok(tail.text.length<=220);
+ assert.equal(tail.text.isWellFormed(),true);
+ assert.equal(chapterEndExcerpt(book,'ch02'),null);
+ assert.equal(chapterEndExcerpt({...book,source:{structure:'automatic_groups'}},'ch01'),null);
+ assert.equal(chapterEndExcerpt({...book,chapters:[{id:'ch01',kind:'frontmatter'}]},'ch01'),null);
+});
 test('reading estimates use language-appropriate units and ignore punctuation',async()=>{
  const {passageReadingMinutes}=await import('../app/reader-location.mjs');
  assert.equal(passageReadingMinutes("don't ".repeat(238),'en-US'),1);

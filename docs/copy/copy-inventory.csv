@@ -2662,44 +2662,46 @@ reader.selection.selectedTranslation,catalogue,app/ui-catalogs/en.mjs,2631,unkno
 reader.selection.paragraphTranslations,catalogue,app/ui-catalogs/en.mjs,2632,unknown,unknown,unknown,unknown,unreviewed,Saved translations for this paragraph,本段已保存的译文,本段已儲存的譯文,この段落の保存済みの翻訳
 reader.selection.noTranslation,catalogue,app/ui-catalogs/en.mjs,2633,unknown,unknown,unknown,unknown,unreviewed,This translation hasn’t been saved yet.,这版译文尚未保存。,這份譯文尚未儲存。,この翻訳はまだ保存されていません。
 reader.selection.askOnly,catalogue,app/ui-catalogs/en.mjs,2634,unknown,unknown,unknown,unknown,unreviewed,Ask about this selection,只问所选文字,只問選取的文字,選んだ文章についてだけ質問
-reader.selection.recapHere,catalogue,app/ui-catalogs/en.mjs,2635,unknown,unknown,unknown,unknown,unreviewed,Recap this chapter to here,回顾本章到这里,回顧本章到這裡,この章をここまで振り返る
-reader.selection.recapPrompt,catalogue,app/ui-catalogs/en.mjs,2636,unknown,unknown,unknown,unknown,unreviewed,Help me recall this chapter through the end of this selection.,请帮我回顾本章开头到这处选文结束的情节。,請幫我回顧本章開頭到這處選文結束的情節。,この章の冒頭から選択した文章の末尾までを振り返りたいです。
-reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2637,unknown,unknown,unknown,unknown,unreviewed,"Sign in from the reading toolbar, then select this text again to ask about it.",请从阅读工具栏登录，再选中这段文字提问。,請從閱讀工具列登入，再選取這段文字提問。,読書ツールバーからログインし、文章を選び直して質問してください。
-chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2638,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
-chat.scope.recap,catalogue,app/ui-catalogs/en.mjs,2639,unknown,unknown,unknown,unknown,unreviewed,This chapter through the selection,本章开头至选文末尾,本章開頭至選文末尾,章の冒頭から選択箇所の末尾まで
-chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2640,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。
-reader.location.display,catalogue,app/ui-catalogs/en.mjs,2641,unknown,unknown,unknown,unknown,unreviewed,Reading toolbar,阅读工具栏,閱讀工具列,読書ツールバー
-reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2642,unknown,unknown,unknown,unknown,unreviewed,Estimated time left,预计剩余时间,預估剩餘時間,残り時間の目安
-reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2643,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
-reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
-reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2645,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満
-reader.lookup.label,catalogue,app/ui-catalogs/en.mjs,2646,unknown,unknown,unknown,unknown,unreviewed,Citation lookup,引用查看,引文檢視,引用の確認
-reader.lookup.back,catalogue,app/ui-catalogs/en.mjs,2647,unknown,unknown,unknown,unknown,unreviewed,Back to where I was,回到原位,回到原位,元の読書位置へ
-reader.lookup.stay,catalogue,app/ui-catalogs/en.mjs,2648,unknown,unknown,unknown,unknown,unreviewed,Keep reading here,在这里继续读,在這裡繼續讀,ここから読み続ける
-reader.character.index,catalogue,app/ui-catalogs/en.mjs,2649,unknown,unknown,unknown,unknown,unreviewed,Characters so far,读到这里的人物,讀到這裡的人物,ここまでの登場人物
-reader.character.priorScope,catalogue,app/ui-catalogs/en.mjs,2650,unknown,unknown,unknown,unknown,unreviewed,Before this paragraph,当前段落之前,目前段落之前,この段落より前
-reader.character.loading,catalogue,app/ui-catalogs/en.mjs,2651,unknown,unknown,unknown,unknown,unreviewed,Finding passages…,正在查找原文…,正在尋找原文…,原文を探しています…
-reader.character.retry,catalogue,app/ui-catalogs/en.mjs,2652,unknown,unknown,unknown,unknown,unreviewed,Retry character lookup,重试人物查阅,重試人物查閱,登場人物をもう一度探す
-reader.character.ask,catalogue,app/ui-catalogs/en.mjs,2653,unknown,unknown,unknown,unknown,unreviewed,Ask about these passages,根据原文提问,根據原文提問,この原文について質問する
-reader.character.evidenceScope,catalogue,app/ui-catalogs/en.mjs,2654,unknown,unknown,unknown,unknown,unreviewed,Character evidence,人物卡原文,人物卡原文,登場人物カードの原文
-reader.character.askPlaceholder,catalogue,app/ui-catalogs/en.mjs,2655,unknown,unknown,unknown,unknown,unreviewed,What do you want to know about these passages?,想从这些原句了解什么？,想從這些原句了解什麼？,この原文について何を知りたいですか？
-reader.character.rabbit,catalogue,app/ui-catalogs/en.mjs,2656,unknown,unknown,unknown,unknown,unreviewed,White Rabbit,白兔,白兔,白ウサギ
-reader.character.scope,catalogue,app/ui-catalogs/en.mjs,2657,unknown,unknown,unknown,unknown,unreviewed,As far as you’ve read,读到这里,讀到這裡,ここまでの登場人物
-reader.character.firstTitle,catalogue,app/ui-catalogs/en.mjs,2658,unknown,unknown,unknown,unknown,unreviewed,First appearance,第一次出现,第一次出現,初登場
-reader.character.firstBody,catalogue,app/ui-catalogs/en.mjs,2659,unknown,unknown,unknown,unknown,unreviewed,A white rabbit with pink eyes runs past Alice.,一只长着粉红眼睛的白兔从爱丽丝身边跑过。,一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。,ピンクの目をした白ウサギがアリスのそばを駆け抜けます。
-reader.character.watchTitle,catalogue,app/ui-catalogs/en.mjs,2660,unknown,unknown,unknown,unknown,unreviewed,The pocket watch,掏出怀表,掏出懷錶,懐中時計
-reader.character.watchBody,catalogue,app/ui-catalogs/en.mjs,2661,unknown,unknown,unknown,unknown,unreviewed,The Rabbit takes a watch out of its waistcoat pocket.,白兔从背心口袋里掏出一只怀表。,白兔從背心口袋裡掏出一隻懷錶。,ウサギはチョッキのポケットから懐中時計を取り出します。
-reader.character.source,catalogue,app/ui-catalogs/en.mjs,2662,unknown,unknown,unknown,unknown,unreviewed,Find in the original:,查看原文,查看原文,原文を読む
-reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2663,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
-reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2664,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
-reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2665,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
-reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2666,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
-reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2667,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
-reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2668,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。
-chat.editQuestion,catalogue,app/ui-catalogs/en.mjs,2669,unknown,unknown,unknown,unknown,unreviewed,Edit question,修改问题,修改問題,質問を編集
-chat.failure.noEvidence,catalogue,app/ui-catalogs/en.mjs,2670,unknown,unknown,unknown,unknown,unreviewed,No verifiable answer was found in these excerpts.,这几处原文里没有找到可核对的答案。,這幾處原文中找不到可核對的答案。,この抜粋から確認できる答えは見つかりませんでした。
-chat.viewOriginalCitation,catalogue,app/ui-catalogs/en.mjs,2671,unknown,unknown,unknown,unknown,unreviewed,View source passage,查看原文出处,查看原文出處,出典の原文を読む
-chat.returnToOriginalSelection,catalogue,app/ui-catalogs/en.mjs,2672,unknown,unknown,unknown,unknown,unreviewed,Return to your selection,回到你选的原文,回到你選的原文,選択した原文に戻る
-audio.clipTimePosition,catalogue,app/ui-catalogs/en.mjs,2673,unknown,unknown,unknown,unknown,unreviewed,Clip {current} / {total},本段 {current} / {total},本段 {current} / {total},この区間 {current} / {total}
-audio.clipTimeRemaining,catalogue,app/ui-catalogs/en.mjs,2674,unknown,unknown,unknown,unknown,unreviewed,{remaining} left in this clip,本段还剩 {remaining},本段還剩 {remaining},この区間は残り {remaining}
-audio.clipTimeToggle,catalogue,app/ui-catalogs/en.mjs,2675,unknown,unknown,unknown,unknown,unreviewed,Switch clip time display,切换片段时间显示,切換片段時間顯示,区間の時間表示を切り替える
+reader.chapterRecap.button,catalogue,app/ui-catalogs/en.mjs,2635,unknown,unknown,unknown,unknown,unreviewed,Recap chapter,回顾本章,回顧本章,章を振り返る
+reader.chapterRecap.prompt,catalogue,app/ui-catalogs/en.mjs,2636,unknown,unknown,unknown,unknown,unreviewed,Help me recap this chapter in reading order using passages from the original.,请按阅读顺序，用本章原文帮我回顾这一章。,請按閱讀順序，用本章原文幫我回顧這一章。,この章を、原文の引用を使って読んだ順に振り返りたいです。
+reader.selection.recapHere,catalogue,app/ui-catalogs/en.mjs,2637,unknown,unknown,unknown,unknown,unreviewed,Recap this chapter to here,回顾本章到这里,回顧本章到這裡,この章をここまで振り返る
+reader.selection.recapPrompt,catalogue,app/ui-catalogs/en.mjs,2638,unknown,unknown,unknown,unknown,unreviewed,Help me recall this chapter through the end of this selection.,请帮我回顾本章开头到这处选文结束的情节。,請幫我回顧本章開頭到這處選文結束的情節。,この章の冒頭から選択した文章の末尾までを振り返りたいです。
+reader.selection.signInFirst,catalogue,app/ui-catalogs/en.mjs,2639,unknown,unknown,unknown,unknown,unreviewed,"Sign in from the reading toolbar, then select this text again to ask about it.",请从阅读工具栏登录，再选中这段文字提问。,請從閱讀工具列登入，再選取這段文字提問。,読書ツールバーからログインし、文章を選び直して質問してください。
+chat.scope.selection,catalogue,app/ui-catalogs/en.mjs,2640,unknown,unknown,unknown,unknown,unreviewed,Only the selected text,仅使用选文,僅使用選文,選んだ文章のみ
+chat.scope.recap,catalogue,app/ui-catalogs/en.mjs,2641,unknown,unknown,unknown,unknown,unreviewed,This chapter through the selection,本章开头至选文末尾,本章開頭至選文末尾,章の冒頭から選択箇所の末尾まで
+chat.quote.selectionRequired,catalogue,app/ui-catalogs/en.mjs,2642,unknown,unknown,unknown,unknown,unreviewed,Select text again to send this question.,重新选一段文字，即可发送这个问题。,重新選一段文字，即可傳送這個問題。,この質問を送るには、文章を選び直してください。
+reader.location.display,catalogue,app/ui-catalogs/en.mjs,2643,unknown,unknown,unknown,unknown,unreviewed,Reading toolbar,阅读工具栏,閱讀工具列,読書ツールバー
+reader.location.showTime,catalogue,app/ui-catalogs/en.mjs,2644,unknown,unknown,unknown,unknown,unreviewed,Estimated time left,预计剩余时间,預估剩餘時間,残り時間の目安
+reader.location.showProgress,catalogue,app/ui-catalogs/en.mjs,2645,unknown,unknown,unknown,unknown,unreviewed,Reading progress,阅读进度,閱讀進度,読書の進み具合
+reader.location.minutesLeft,catalogue,app/ui-catalogs/en.mjs,2646,unknown,unknown,unknown,unknown,unreviewed,About {minutes} min left,约剩 {minutes} 分钟,約剩 {minutes} 分鐘,残り約{minutes}分
+reader.location.underMinute,catalogue,app/ui-catalogs/en.mjs,2647,unknown,unknown,unknown,unknown,unreviewed,Under 1 min left,剩不到 1 分钟,剩不到 1 分鐘,残り1分未満
+reader.lookup.label,catalogue,app/ui-catalogs/en.mjs,2648,unknown,unknown,unknown,unknown,unreviewed,Citation lookup,引用查看,引文檢視,引用の確認
+reader.lookup.back,catalogue,app/ui-catalogs/en.mjs,2649,unknown,unknown,unknown,unknown,unreviewed,Back to where I was,回到原位,回到原位,元の読書位置へ
+reader.lookup.stay,catalogue,app/ui-catalogs/en.mjs,2650,unknown,unknown,unknown,unknown,unreviewed,Keep reading here,在这里继续读,在這裡繼續讀,ここから読み続ける
+reader.character.index,catalogue,app/ui-catalogs/en.mjs,2651,unknown,unknown,unknown,unknown,unreviewed,Characters so far,读到这里的人物,讀到這裡的人物,ここまでの登場人物
+reader.character.priorScope,catalogue,app/ui-catalogs/en.mjs,2652,unknown,unknown,unknown,unknown,unreviewed,Before this paragraph,当前段落之前,目前段落之前,この段落より前
+reader.character.loading,catalogue,app/ui-catalogs/en.mjs,2653,unknown,unknown,unknown,unknown,unreviewed,Finding passages…,正在查找原文…,正在尋找原文…,原文を探しています…
+reader.character.retry,catalogue,app/ui-catalogs/en.mjs,2654,unknown,unknown,unknown,unknown,unreviewed,Retry character lookup,重试人物查阅,重試人物查閱,登場人物をもう一度探す
+reader.character.ask,catalogue,app/ui-catalogs/en.mjs,2655,unknown,unknown,unknown,unknown,unreviewed,Ask about these passages,根据原文提问,根據原文提問,この原文について質問する
+reader.character.evidenceScope,catalogue,app/ui-catalogs/en.mjs,2656,unknown,unknown,unknown,unknown,unreviewed,Character evidence,人物卡原文,人物卡原文,登場人物カードの原文
+reader.character.askPlaceholder,catalogue,app/ui-catalogs/en.mjs,2657,unknown,unknown,unknown,unknown,unreviewed,What do you want to know about these passages?,想从这些原句了解什么？,想從這些原句了解什麼？,この原文について何を知りたいですか？
+reader.character.rabbit,catalogue,app/ui-catalogs/en.mjs,2658,unknown,unknown,unknown,unknown,unreviewed,White Rabbit,白兔,白兔,白ウサギ
+reader.character.scope,catalogue,app/ui-catalogs/en.mjs,2659,unknown,unknown,unknown,unknown,unreviewed,As far as you’ve read,读到这里,讀到這裡,ここまでの登場人物
+reader.character.firstTitle,catalogue,app/ui-catalogs/en.mjs,2660,unknown,unknown,unknown,unknown,unreviewed,First appearance,第一次出现,第一次出現,初登場
+reader.character.firstBody,catalogue,app/ui-catalogs/en.mjs,2661,unknown,unknown,unknown,unknown,unreviewed,A white rabbit with pink eyes runs past Alice.,一只长着粉红眼睛的白兔从爱丽丝身边跑过。,一隻長著粉紅眼睛的白兔從愛麗絲身邊跑過。,ピンクの目をした白ウサギがアリスのそばを駆け抜けます。
+reader.character.watchTitle,catalogue,app/ui-catalogs/en.mjs,2662,unknown,unknown,unknown,unknown,unreviewed,The pocket watch,掏出怀表,掏出懷錶,懐中時計
+reader.character.watchBody,catalogue,app/ui-catalogs/en.mjs,2663,unknown,unknown,unknown,unknown,unreviewed,The Rabbit takes a watch out of its waistcoat pocket.,白兔从背心口袋里掏出一只怀表。,白兔從背心口袋裡掏出一隻懷錶。,ウサギはチョッキのポケットから懐中時計を取り出します。
+reader.character.source,catalogue,app/ui-catalogs/en.mjs,2664,unknown,unknown,unknown,unknown,unreviewed,Find in the original:,查看原文,查看原文,原文を読む
+reader.illustration.open,catalogue,app/ui-catalogs/en.mjs,2665,unknown,unknown,unknown,unknown,unreviewed,View original illustration,原版插图,原版插圖,原版の挿絵
+reader.illustration.title,catalogue,app/ui-catalogs/en.mjs,2666,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit looks at his watch,白兔看怀表,白兔看懷錶,懐中時計を見る白ウサギ
+reader.illustration.byline,catalogue,app/ui-catalogs/en.mjs,2667,unknown,unknown,unknown,unknown,unreviewed,"John Tenniel, c. 1865",约翰·坦尼尔，约 1865 年,約翰・坦尼爾，約 1865 年,ジョン・テニエル、1865年頃
+reader.illustration.source,catalogue,app/ui-catalogs/en.mjs,2668,unknown,unknown,unknown,unknown,unreviewed,Image source,图版来源,圖版來源,画像の出典
+reader.illustration.unavailable,catalogue,app/ui-catalogs/en.mjs,2669,unknown,unknown,unknown,unknown,unreviewed,The illustration could not load.,插图未能加载。,插圖未能載入。,挿絵を読み込めませんでした。
+reader.illustration.alt,catalogue,app/ui-catalogs/en.mjs,2670,unknown,unknown,unknown,unknown,unreviewed,The White Rabbit holds a pocket watch and carries an umbrella.,白兔一手拿着怀表，另一手夹着一把伞。,白兔一手拿著懷錶，另一手夾著一把傘。,白ウサギが懐中時計を手に持ち、傘を抱えている。
+chat.editQuestion,catalogue,app/ui-catalogs/en.mjs,2671,unknown,unknown,unknown,unknown,unreviewed,Edit question,修改问题,修改問題,質問を編集
+chat.failure.noEvidence,catalogue,app/ui-catalogs/en.mjs,2672,unknown,unknown,unknown,unknown,unreviewed,No verifiable answer was found in these excerpts.,这几处原文里没有找到可核对的答案。,這幾處原文中找不到可核對的答案。,この抜粋から確認できる答えは見つかりませんでした。
+chat.viewOriginalCitation,catalogue,app/ui-catalogs/en.mjs,2673,unknown,unknown,unknown,unknown,unreviewed,View source passage,查看原文出处,查看原文出處,出典の原文を読む
+chat.returnToOriginalSelection,catalogue,app/ui-catalogs/en.mjs,2674,unknown,unknown,unknown,unknown,unreviewed,Return to your selection,回到你选的原文,回到你選的原文,選択した原文に戻る
+audio.clipTimePosition,catalogue,app/ui-catalogs/en.mjs,2675,unknown,unknown,unknown,unknown,unreviewed,Clip {current} / {total},本段 {current} / {total},本段 {current} / {total},この区間 {current} / {total}
+audio.clipTimeRemaining,catalogue,app/ui-catalogs/en.mjs,2676,unknown,unknown,unknown,unknown,unreviewed,{remaining} left in this clip,本段还剩 {remaining},本段還剩 {remaining},この区間は残り {remaining}
+audio.clipTimeToggle,catalogue,app/ui-catalogs/en.mjs,2677,unknown,unknown,unknown,unknown,unreviewed,Switch clip time display,切换片段时间显示,切換片段時間顯示,区間の時間表示を切り替える

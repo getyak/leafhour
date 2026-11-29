@@ -4,6 +4,7 @@ import {chapterDisplayTitle} from './book-presentation.mjs';
 import {bookCoverLabel} from './book-binding.mjs';
 import {overlayOpen} from './popover-controls.mjs';
 import {trackActionFocus} from './action-focus.mjs';
+import {isReadingDivider} from './reading-flow.mjs';
 
 const LOCATION_DISPLAY_KEY='marginalia:reader-location-display:v1';
 
@@ -83,7 +84,26 @@ export function locationChapter(book,id,locale=getUiLocale()){
  const chapters=grouped?book.chapters:book.chapters.filter(c=>!c.kind||c.kind==='body');
  return {id:'reader.location.'+(grouped?'fragment':'chapter'),params:{number:chapters.indexOf(chapter)+1,count:chapters.length}};
 }
-export function mountReaderLocation({document,tools,getReader=()=>document.defaultView.marginaliaReader,onContinue,setContinuationLabel}){
+export function chapterEndExcerpt(book,chapterId){
+ const chapter=book?.chapters?.find(row=>row.id===chapterId);
+ if(!chapter||chapter.kind&&chapter.kind!=='body'||book.source?.structure==='automatic_groups')return null;
+ const paragraphs=(book.sections||[]).filter(section=>section.chapterId===chapterId).flatMap(section=>section.paragraphs);
+ if(paragraphs.some(passage=>passage.unloaded))return null;
+ const last=paragraphs.reverse().find(passage=>passage.kind!=='source_heading'&&typeof passage.original==='string'&&passage.original.trim()&&!isReadingDivider(passage.original));
+ if(!last)return null;
+ const text=last.original.trimEnd(),end=text.length;
+ let start=Math.max(0,end-220);
+ if(start){
+  // Select at a word or code point boundary without changing the original text.
+  const word=text.slice(start,start+24).search(/\s/u);
+  if(word>=0)start+=word+1;
+  const unit=text.charCodeAt(start);
+  if(unit>=0xdc00&&unit<=0xdfff)start++;
+ }
+ return {bookId:book.bookId,contentVersion:book.contentVersion,chapterId,parts:[{passageId:last.id,language:'en',variant:'original',start,end,text:text.slice(start)}]};
+}
+
+export function mountReaderLocation({document,tools,getReader=()=>document.defaultView.marginaliaReader,onContinue,onRecap,setContinuationLabel}){
  const view=document.defaultView,trigger=document.getElementById('reading-tools-trigger'),header=document.getElementById('reading-header'),text=document.getElementById('chapter-text'),pages=document.getElementById('reading-pages'),running=document.getElementById('running-progress');
  const badge=document.createElement('span'),chapterText=document.createElement('span'),positionText=document.createElement('span');badge.id='reading-location';badge.className='reading-location';badge.hidden=true;badge.append(chapterText,positionText);trigger.append(badge);
  const described=trigger.getAttribute('aria-describedby');trigger.setAttribute('aria-describedby',[described,badge.id].filter(Boolean).join(' '));
@@ -148,7 +168,7 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
  // The persistent pill is also the native keyboard and touch reveal target.
  // GET-272 uses the existing tools owner and timer. Mere hover never wakes chrome.
  const continuationCaption=(book,chapter)=>book.source?.structure==='automatic_groups'||chapter.kind&&chapter.kind!=='body'?'reader.b1.continueSection':'reader.shell.nextChapter';
- const linksByFooter=new WeakMap(),footersBySection=new WeakMap();
+ const linksByFooter=new WeakMap(),recapsByFooter=new WeakMap(),footersBySection=new WeakMap();
  const pageFooter=document.getElementById('page-chapter-footer'),pageControls=document.getElementById('page-turner');
  let placedFooter=null;
  function sectionFooter(section){
@@ -169,6 +189,39 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
    if(footer){pageFooter.append(footer);placedFooter={section,footer};}
    pageFooter.hidden=!footer;
  }
+ function canRecap(reader){
+   const owner=reader?.getOwner?.();
+   return !!(onRecap&&owner&&owner!=='guest'&&reader.getState?.()?.mode!=='zh'&&!reader.getLookup?.());
+ }
+ function visibleRecap(reader,book,chapterId){
+   const snapshot=canRecap(reader)&&chapterEndExcerpt(book,chapterId);
+   return snapshot&&reader.isQuoteVisible?.(snapshot)?snapshot:null;
+ }
+ function paintRecap(footer,reader,book,chapter,before=null){
+   let button=recapsByFooter.get(footer);
+   const available=!!visibleRecap(reader,book,chapter.id);
+   if(!available&&!button)return;
+   if(!button){
+     button=document.createElement('button');button.type='button';button.className='chapter-recap';
+     button.setAttribute('aria-haspopup','dialog');
+     setContinuationLabel(button,'reader.chapterRecap.button');
+     recapsByFooter.set(footer,button);
+     footer.insertBefore(button,before);
+   }
+   button.dataset.chapterRecap=chapter.id;
+   button.hidden=!available;
+ }
+ function activateRecap(event){
+   const button=event.target?.closest('button[data-chapter-recap]');
+   if(!button||button.hidden||event.defaultPrevented)return;
+   const reader=getReader();
+   const snapshot=visibleRecap(reader,reader?.getBook(),button.dataset.chapterRecap);
+   if(!snapshot)return;
+   onRecap(snapshot,{draft:t('reader.chapterRecap.prompt'),purpose:'chapter-recap',focusOnClose:()=>{
+     if(!button.isConnected||button.hidden||!button.getClientRects().length)return false;
+     button.focus({preventScroll:true});return document.activeElement===button;
+   }});
+ }
  function paintContinuations(){
    const reader=getReader(),book=reader?.getBook();
    if(!book)return;
@@ -178,10 +231,13 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
      staticNext.classList.add('chapter-continuation');
      setContinuationLabel(staticNext.firstElementChild,next?continuationCaption(book,next):'reader.shell.nextChapter');
      write(staticNext.lastElementChild,chapterDisplayTitle(book,next,getUiLocale()));
+     const staticFooter=staticNext.closest('.chapter-footer');
+     if(staticFooter)paintRecap(staticFooter,reader,book,chapters[current],staticNext);
    }
    for(const section of text.children){
      const footer=sectionFooter(section),index=chapters.findIndex(chapter=>chapter.id===section.dataset.chapterId);
      if(!footer||index<0)continue;
+     paintRecap(footer,reader,book,chapters[index],linksByFooter.get(footer)||null);
      const following=chapters[index+1];if(!following)continue;
      let link=linksByFooter.get(footer);
      if(!link){
@@ -242,8 +298,9 @@ export function mountReaderLocation({document,tools,getReader=()=>document.defau
  }
  if(onContinue){
    listen(document,'click',activateContinuation);
+   if(onRecap)listen(document,'click',activateRecap);
    listen(document,'reader:page',()=>{if(pendingContinuation?.paged)settleContinuation(pendingContinuation);});
-   for(const event of ['reader:ready','reader:chapter','reader:flow-extended'])listen(document,event,paintContinuations);
+   for(const event of ['reader:ready','reader:chapter','reader:flow-extended','reader:layout','reader:session-changed','reader:jump','reader:passage-layer'])listen(document,event,paintContinuations);
    paintContinuations();
  }
  const edge=document.getElementById('reader-top-edge'),session=document.getElementById('reading-session');

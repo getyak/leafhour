@@ -125,7 +125,7 @@ let readerToolsHandle=null;
 const immersion=mountReaderImmersion({document,announce,beforeLayout:anchor,afterLayout:a=>{restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();dispatchReaderEvent('reader:layout');},onToolsLayout:()=>{if(!$('paragraph-tools').hidden)positionTools();},focusReturn:()=>readerToolsHandle?.toolFocusTarget,onToolsCloseRequest:target=>readerToolsHandle?.closeRequest?.(target)});
 const readerTools=readerToolsHandle=mountReaderTools({sessionRoot:$('reading-session'),immersion,document});
 const continueFromFooter=(link,report,validate)=>changeChapter(link.dataset.chapterContinue,continuationTarget(),{validate,onError:error=>report(readerOffline.chapterError(error))});
-void import('./reader-location.mjs').then(module=>!readerDisposed&&module.mountReaderLocation({document,tools:readerTools,setContinuationLabel:label,onContinue:continueFromFooter})).catch(()=>{});
+void import('./reader-location.mjs').then(module=>!readerDisposed&&module.mountReaderLocation({document,tools:readerTools,setContinuationLabel:label,onContinue:continueFromFooter,onRecap:readerConversation?.quoteExcerpt})).catch(()=>{});
 // GET-178 page adapter: reader appearance actions run through the existing
 // appearance API so paragraph position and progress stay preserved.
 window.marginaliaPaletteAdapter={getOwner:readerOwner,appearance:{setTheme:theme=>adjustAppearance({theme}),adjustFont:d=>adjustAppearance({font:state.font+d})},fullscreen:immersion.toggleFullscreen,

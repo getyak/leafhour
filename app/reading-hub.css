@@ -64,6 +64,17 @@ body.is-focused[data-reading-tools=open] #reading-header{grid-template-columns:a
 .chapter-continuation strong:not(:empty)::after { content: ' →'; }
 .chapter-continuation:hover strong, .chapter-continuation:focus-visible strong { color: var(--accent); }
 .flow-chapter-end [data-mark-chapter] { margin-top: 4px; }
+:is(.flow-chapter-end,.chapter-footer) .chapter-recap {
+  flex: none;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--accent);
+  border-radius: 7px;
+}
+:is(.flow-chapter-end,.chapter-footer) .chapter-recap:hover { background: var(--wash); }
+.chapter-footer:has(.chapter-recap:not([hidden])) { flex-wrap: wrap; }
+.flow-chapter-end:has(.chapter-recap:not([hidden])) .chapter-continuation { min-width: 0; }
+
 
 
 body[data-paginated=true][data-continuation-ready=true] {
