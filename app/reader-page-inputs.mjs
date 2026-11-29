@@ -38,15 +38,23 @@ function restoreTextPoint(node,point){
   if(point.offset>=text.length||readingTextSample(text,point.offset)!==point.sample)return null;
   return textPointRect(node,point.offset);
 }
-const matchingLayer=(passage,layer)=>layer&&readingLayers(passage).find(node=>node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
-  (layer.kind==='original'||node.dataset.variant===layer.variant)&&node.getBoundingClientRect().height>0);
+const sameReadingLayer=(node,layer)=>layer&&node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
+  (layer.kind==='original'||node.dataset.variant===layer.variant);
+const matchingLayer=(passage,layer)=>layer&&readingLayers(passage).find(node=>sameReadingLayer(node,layer)&&node.getBoundingClientRect().height>0);
 
-export function captureReadingLayerAnchor(text,anchor,threshold,mode,precise=false){
+function captureScrollTextPoint(node,threshold,preferred){
+  // A wider scroll line can start on the previous paper page.
+  const rect=preferred&&restoreTextPoint(node,preferred);
+  return rect?.top<=threshold+1&&rect.bottom>threshold?preferred:captureTextPoint(node,rect=>rect.bottom>threshold);
+}
+
+export function captureReadingLayerAnchor(text,anchor,threshold,mode,precise=false,preferred){
   if(!anchor)return anchor;
   for(const node of requestedLayers(scrollPassage(text,anchor),mode)){
     const bounds=node.getBoundingClientRect();
     if(bounds.height>0&&bounds.top<=threshold&&bounds.bottom>threshold){
-      const point=precise?captureTextPoint(node,rect=>rect.bottom>threshold):null;
+      const previous=preferred?.passageId===anchor.passageId&&sameReadingLayer(node,preferred.readingLayer)?preferred.readingLayer.textPoint:null;
+      const point=precise?captureScrollTextPoint(node,threshold,previous):null;
       return withReadingLayer(anchor,node,captureParagraphAnchor(bounds,threshold),point);
     }
   }

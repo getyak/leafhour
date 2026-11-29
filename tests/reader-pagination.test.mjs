@@ -73,6 +73,10 @@ test('a visible text position restores the same words when a passage wraps diffe
  assert.equal(captured.readingLayer.textPoint.offset,11);
  charRect=offset=>rect(18,offset<11?90:116,8,16);
  assert.equal(scrollAnchorTarget(text,captured).position.withinParagraph,276/900);
+ charRect=offset=>rect(18,offset<6?90:offset<18?116:140,8,16);
+ assert.equal(captureReadingLayerAnchor(text,originalPage,116,'en',true).readingLayer.textPoint.offset,6);
+ assert.equal(captureReadingLayerAnchor(text,originalPage,116,'en',true,captured).readingLayer.textPoint.offset,11);
+ assert.equal(captureReadingLayerAnchor(text,originalPage,141,'en',true,captured).readingLayer.textPoint.offset,18);
  charRect=offset=>offset<11?rect(-500,25,8,16):rect(20,32,8,16);
  const exact={...captured,readingLayer:{...captured.readingLayer,position:{offset:0,withinParagraph:.1}}};
  assert.equal(pageRestorePoint(passage,viewport,exact,()=>({step:540,count:3})).left,540);
