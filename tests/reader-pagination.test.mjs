@@ -55,6 +55,35 @@ test('a right-column reading position takes precedence when both fragments of th
  assert.equal(capturePagedReadingLayerAnchor(text,viewport,paper,'parallel').readingLayer.position.withinParagraph,180/680);
 });
 
+test('a visible text position restores the same words when a passage wraps differently',async()=>{
+ const {capturePagedReadingLayerAnchor,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
+ const source={textContent:'first four then the next words'};
+ const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,width,height});
+ let charRect=offset=>offset<11?rect(-500,25,8,16):rect(20,32,8,16);
+ const ownerDocument={
+  createTreeWalker(){let read=false;return {nextNode(){if(read)return null;read=true;return source;}};},
+  createRange(){let offset;return {setStart(_node,value){offset=value;},setEnd(){},getClientRects(){return [charRect(offset)];}};}
+ };
+ const original={ownerDocument,lang:'en',dataset:{readingLayer:'original'},closest:()=>null,get textContent(){return source.textContent;},
+  getClientRects:()=>[rect(-530,20,420,200),rect(0,28,420,400)],getBoundingClientRect:()=>rect(0,-160,420,900)};
+ const passage={querySelectorAll:()=>[original],getClientRects:()=>[rect(-530,15,420,230),rect(0,25,420,420)]};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>({left:0,right:500,top:15,bottom:600}),scrollLeft:540};
+ const originalPage={passageId:'p1',offset:25,withinParagraph:230/650};
+ const captured=capturePagedReadingLayerAnchor(text,viewport,originalPage,'parallel');
+ assert.equal(captured.readingLayer.textPoint.offset,11);
+ charRect=offset=>rect(18,offset<11?90:116,8,16);
+ assert.equal(scrollAnchorTarget(text,captured).position.withinParagraph,276/900);
+ charRect=offset=>offset<11?rect(-500,25,8,16):rect(20,32,8,16);
+ const exact={...captured,readingLayer:{...captured.readingLayer,position:{offset:0,withinParagraph:.1}}};
+ assert.equal(pageRestorePoint(passage,viewport,exact,()=>({step:540,count:3})).left,540);
+ source.textContent='first words changed in this edition';
+ assert.equal(scrollAnchorTarget(text,captured).position,captured.readingLayer.position);
+ ownerDocument.createRange=()=>({setStart(){},setEnd(){}});
+ const structural=capturePagedReadingLayerAnchor(text,viewport,originalPage,'parallel');
+ assert.equal(structural.readingLayer.textPoint,undefined);
+ assert.equal(structural.readingLayer.position.withinParagraph,1/3);
+});
+
 test('turning spreads includes the gutter and never creates a blank final spread',async()=>{
   const {pageGeometry}=await pagination();assert.equal(typeof pageGeometry,'function');
   assert.deepEqual(pageGeometry({width:1000,scrollWidth:2600,gap:40,columns:2}),{step:1040,count:3});

@@ -602,7 +602,7 @@
       },
       {
         "file": "app/paragraph-anchor.mjs",
-        "sha256": "cdb799a26afc67133affe754c1bb8c0bcbc50871492a340d367b6f80f742dbf7"
+        "sha256": "d746ba6d054a1fedcac24d53309593aaa80d2a11fc6a74d3603a47a76dd71914"
       },
       {
         "file": "app/parallel-reading.mjs",
@@ -814,7 +814,7 @@
       },
       {
         "file": "app/reader-highlights.mjs",
-        "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
+        "sha256": "582dc18ba2d9723e670ed0d05f7e0d1e7c2200fa828cb07edb56d15f24b94b79"
       },
       {
         "file": "app/reader-illustration.mjs",
@@ -842,7 +842,7 @@
       },
       {
         "file": "app/reader-page-inputs.mjs",
-        "sha256": "6cdfa5904508846e3acf4426a924ece9ceb5305637e5eca019d1f8768a3abeda"
+        "sha256": "db90ea82b3e5726d261685f457b1b3aa719d66949d341314e94f135b09ceb5b6"
       },
       {
         "file": "app/reader-page-surface.mjs",
@@ -902,7 +902,7 @@
       },
       {
         "file": "app/reader.js",
-        "sha256": "483b1cfaedcb9f58d0951392dc40ebe852868ab16e6e9ba53b58e66fd305134e"
+        "sha256": "07cfacb7b1cb63175ab61cbdd6f945d820a8f985a02e55b6bd51588ab14bab2f"
       },
       {
         "file": "app/reading-activity-checkpoint.mjs",
@@ -1793,7 +1793,7 @@
         "sha256": "510f62256d1cf78f3efad2f5bf4f225ea6fce14bb48557ede314aaf43cd0afe2"
       }
     ],
-    "inputDigest": "f08bd7cb7cadf7b542901687b2710a3ba01197881171a0daf6f595308c436f9f"
+    "inputDigest": "a25ccac600b457087d15a22d189be3778361a91f91da11d93a6ef4a40789f116"
   },
   "locales": [
     "en",
@@ -9745,7 +9745,7 @@
       "consumers": [
         {
           "file": "app/reader-highlights.mjs",
-          "line": 21,
+          "line": 17,
           "column": 171
         }
       ],
@@ -10108,7 +10108,7 @@
       "consumers": [
         {
           "file": "app/reader-highlights.mjs",
-          "line": 39,
+          "line": 35,
           "column": 96
         }
       ],
@@ -22722,7 +22722,7 @@
         },
         {
           "file": "app/reader-highlights.mjs",
-          "line": 56,
+          "line": 52,
           "column": 167
         },
         {
@@ -52200,7 +52200,7 @@
       "consumers": [
         {
           "file": "app/reader-highlights.mjs",
-          "line": 46,
+          "line": 42,
           "column": 40
         },
         {
@@ -79333,38 +79333,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 35,
-            "recordSha256": "c03db94605b0ccdfb50c6d6ba4829fc6b01797622f5eb9b3a63bbea2fd44d313"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "c409e41f02783db0275b80eece454a3f4229ee0480111a8455ab3ebce9f0a008",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -80959,38 +80932,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 36,
-            "recordSha256": "04a13e276f52daa29b89546f3fb176548278278fbdb96f2fd8971bab134798e3"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "bf15508778a1c44c4a05dda2e488e99b2a793257e8ed13fc84ea7ff5e4bb54b3",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -87744,38 +87690,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 37,
-            "recordSha256": "9f30c8028634eecb80977f63d6f4e5bdadf6c31d52aafa6eb17dbe2cfeb2b1b3"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "4cb70bebde3cb9e70b23d234c671ee69cf885b646bf7f1d4424179eac7d21d0b",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -89767,38 +89686,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 38,
-            "recordSha256": "cf9e4e3a2e06ec029a43ec56ed793b492916f53b37387de6b55666273a73c8f9"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "733c7279289cf97e6827d7ef2586693145eb1143d72b8ad450591d0e37309fcf",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -92839,38 +92731,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 39,
-            "recordSha256": "00ae098d955b918b7a0ffdc7e02a2298a719ee14b3012b572cd5bb7eafcb4a9d"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "45c3a8847ce543fffcae977401cf1694d372100385ff9662eea3a4dbc98ee4e3",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -92963,7 +92828,7 @@
       "consumers": [
         {
           "file": "app/reader-highlights.mjs",
-          "line": 95,
+          "line": 91,
           "column": 75
         }
       ],
@@ -94228,38 +94093,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 40,
-            "recordSha256": "4101156fdc23d55d8225504aead5b3220b81d073b295cfa38fae077e375be655"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "830a747aaca83699386bb2eed13392be67762f8b3e8e33ee3f5aece6950152c1",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -94999,38 +94837,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 41,
-            "recordSha256": "2734996e956f87263a8292bfd9a5fa79c3ef0746b097eb9b6d91d38f9c9dcf67"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "b61987831efbe382e0b4085896b73c8c4e579b1d64f5cb69f6692a4aa84d2fac",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -96393,38 +96204,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 42,
-            "recordSha256": "a177c26cf0e0ef33cff0ba16b596ecf430dce399f1802d08d943ba5a1d97d0ac"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "40fdfde9c2c15b6e53303935f20ab5038859ec3b5299d71fc4bbba2068fa7abf",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -97017,38 +96801,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 43,
-            "recordSha256": "526cebc9224308ba39952ffee8d8dc88073671706b4bb610710ba5d35f54ca94"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "8276abc58764bb4da67dbc8a85abf2ad08019f6dc395a283ee13dbac41a568cb",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -97176,38 +96933,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 44,
-            "recordSha256": "c91327b518c2017983075ff4aaf57de546f0665334fee46b26cab4b2d1cde0bf"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "229d8c59ad7089e9ed3dfcb0af97208ed8d0d74b2ecc25936188d11135685e71",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -99860,141 +99590,32 @@
       },
       "localeReviews": {
         "en": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-text annotation failure",
-          "trigger": "lose the committed annotation response before opening its annotation card",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
-            "index": 8,
-            "recordSha256": "bdba84b699994be367dcb3be5ea21e749f54f57962cc3eca5281f42985faba77"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/highlights.mjs",
-                "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "1390705b229ecb38dcc5feedbb55b43e1653062a8f20cd503b4c68c928b93475",
-          "file": "app/ui-catalogs/en.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         },
         "zh-Hans": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-text annotation failure",
-          "trigger": "lose the committed annotation response before opening its annotation card",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
-            "index": 9,
-            "recordSha256": "de894e7c39fa8984cac29298a819b3732bf0aa17b5433f58b3945ec0e61f72bb"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/highlights.mjs",
-                "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "47f62a6aa666765cbfd2c36ad9d72750bff57043f76aacd657e8c0edd9e6fc35",
-          "file": "app/ui-catalogs/zh-Hans.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         },
         "zh-Hant": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-text annotation failure",
-          "trigger": "lose the committed annotation response before opening its annotation card",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "Restore the original source range before choosing the real Annotate action. A different selection belongs to a different operation; the original retry reuses its ID.",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json",
-            "index": 10,
-            "recordSha256": "0c7f64424cc84a130b672f42a28c91e46b1613af88563578ef625477ad0700fd"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/highlights.mjs",
-                "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "232edb638de799643bcda50e35512f4949068ad2b14ad9a7b4edc13d40964ac8",
-          "file": "app/ui-catalogs/zh-Hant.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected dynamic/HTML owner; static discovery remains unresolved; no new current-browser acceptance claimed",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 45,
-            "recordSha256": "6d2d6644cb640e72d6454c4fa5263d623cbe7ba09e4933e1bc80c5793a8d910f"
-          },
-          "context": {
-            "consumersSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "files": [
-              {
-                "file": "app/highlights.mjs",
-                "sha256": "0653ddff1816fcce3faf82ad52d8c1d23a09f2f378e7f3b22c2ed1edb81da4d4"
-              },
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "8c9ab68b71e3c0de8894b3b0fcbcba3831b6339d0ed7488ccac0cad17f12d834",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -101832,7 +101453,7 @@
       "consumers": [
         {
           "file": "app/reader-highlights.mjs",
-          "line": 46,
+          "line": 42,
           "column": 56
         }
       ],
@@ -101873,38 +101494,11 @@
           "decision": "unknown"
         },
         "ja": {
-          "state": "reviewed",
-          "by": "agent",
-          "surface": "selected-passage highlight actions and save feedback",
-          "trigger": "save, open, retry or remove a personal highlight",
-          "classifications": [
-            "A",
-            "E",
-            "F"
-          ],
-          "decision": "rewrite",
-          "rationale": "The actual save action writes a highlight before opening the annotation card, so the Japanese control and receipts now name highlights. Author/editor annotations retain their separate labels. Failed saving still remains unconfirmed and asks for the same selection and the visible highlight action; it does not assert that a possibly accepted write failed.",
-          "exposure": "source-inspected owned label; current source binding only",
-          "evidence": {
-            "file": "docs/verification/2026-11-10-en-ja-reading-flow/copy-decisions.json",
-            "index": 46,
-            "recordSha256": "dd5b431314c8f8899dec23028cf861654768937fa1b52d316cd20500fb0d4584"
-          },
-          "context": {
-            "consumersSha256": "4b868081c6ab80b068074ede40ae70c1f9b5aa09faa73259fd9ba606a01a44b2",
-            "files": [
-              {
-                "file": "app/reader-annotations.mjs",
-                "sha256": "5311be4adefcb617b90821886723f9f9e797ccd00cc4268540b6b50af1f9ef99"
-              },
-              {
-                "file": "app/reader-highlights.mjs",
-                "sha256": "3806e5748d9ca65ff7a3221a659e07412bd13aebfc79334ecf56e3b7a5116591"
-              }
-            ]
-          },
-          "valueSha256": "37064567383c442ef2309e020f5518daf9e422f623f6bf04df819d43594753bb",
-          "file": "app/ui-catalogs/ja.mjs"
+          "state": "unknown",
+          "classification": "unknown",
+          "surface": "unknown",
+          "trigger": "unknown",
+          "decision": "unknown"
         }
       }
     },
@@ -349004,7 +348598,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 35,
+      "line": 31,
       "expression": "HIGHLIGHT_UI+'error'",
       "fragments": [
         "error"
@@ -349014,7 +348608,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 38,
+      "line": 34,
       "expression": "HIGHLIGHT_UI+'login'",
       "fragments": [
         "login"
@@ -349024,7 +348618,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 49,
+      "line": 45,
       "expression": "part.passageId+'|'+part.language+'|'",
       "fragments": [
         "|",
@@ -349035,7 +348629,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 49,
+      "line": 45,
       "expression": "part.passageId+'|'",
       "fragments": [
         "|"
@@ -349045,7 +348639,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 50,
+      "line": 46,
       "expression": "passageId+'|'+language+'|'",
       "fragments": [
         "|",
@@ -349056,7 +348650,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 50,
+      "line": 46,
       "expression": "passageId+'|'",
       "fragments": [
         "|"
@@ -349066,7 +348660,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 56,
+      "line": 52,
       "expression": "HIGHLIGHT_UI+'view'",
       "fragments": [
         "view"
@@ -349076,7 +348670,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 67,
+      "line": 63,
       "expression": "'/api/highlights/'+encodeURIComponent(row.id)+'/remove'",
       "fragments": [
         "/api/highlights/",
@@ -349087,7 +348681,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 67,
+      "line": 63,
       "expression": "'/api/highlights/'+encodeURIComponent(row.id)",
       "fragments": [
         "/api/highlights/"
@@ -349097,7 +348691,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 67,
+      "line": 63,
       "expression": "HIGHLIGHT_UI+'removed'",
       "fragments": [
         "removed"
@@ -349107,7 +348701,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 68,
+      "line": 64,
       "expression": "HIGHLIGHT_UI+'removeFailed'",
       "fragments": [
         "removeFailed"
@@ -349117,7 +348711,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 73,
+      "line": 69,
       "expression": "HIGHLIGHT_UI+'loginHint'",
       "fragments": [
         "loginHint"
@@ -349127,7 +348721,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 74,
+      "line": 70,
       "expression": "HIGHLIGHT_UI+'recordsUnavailable'",
       "fragments": [
         "recordsUnavailable"
@@ -349137,7 +348731,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 77,
+      "line": 73,
       "expression": "HIGHLIGHT_UI+'deletedElsewhere'",
       "fragments": [
         "deletedElsewhere"
@@ -349147,7 +348741,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 77,
+      "line": 73,
       "expression": "HIGHLIGHT_UI+'saved'",
       "fragments": [
         "saved"
@@ -349157,7 +348751,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 78,
+      "line": 74,
       "expression": "HIGHLIGHT_UI+'saveFailed'",
       "fragments": [
         "saveFailed"
@@ -349167,7 +348761,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-highlights.mjs",
-      "line": 91,
+      "line": 87,
       "expression": "0",
       "fragments": [],
       "unresolved": true
@@ -349175,7 +348769,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 91,
+      "line": 87,
       "expression": "HIGHLIGHT_UI+'own.'",
       "fragments": [
         "own."
@@ -349185,7 +348779,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 95,
+      "line": 91,
       "expression": "HIGHLIGHT_UI+'return'",
       "fragments": [
         "return"
@@ -349195,7 +348789,7 @@
     {
       "kind": "concatenation",
       "file": "app/reader-highlights.mjs",
-      "line": 95,
+      "line": 91,
       "expression": "HIGHLIGHT_UI+'remove'",
       "fragments": [
         "remove"
@@ -349481,7 +349075,15 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 26,
+      "line": 18,
+      "expression": "0",
+      "fragments": [],
+      "unresolved": true
+    },
+    {
+      "kind": "computed-member",
+      "file": "app/reader-page-inputs.mjs",
+      "line": 59,
       "expression": "fragmentIndex(fragments,anchor.withinParagraph)",
       "fragments": [],
       "unresolved": true
@@ -349489,7 +349091,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 32,
+      "line": 66,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349497,7 +349099,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 53,
+      "line": 94,
       "expression": "i",
       "fragments": [],
       "unresolved": true
@@ -349505,7 +349107,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 62,
+      "line": 103,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -349513,7 +349115,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 79,
+      "line": 121,
       "expression": "fragmentIndex(rects,projected.withinParagraph)",
       "fragments": [],
       "unresolved": true
@@ -349521,7 +349123,7 @@
     {
       "kind": "computed-member",
       "file": "app/reader-page-inputs.mjs",
-      "line": 88,
+      "line": 130,
       "expression": "index",
       "fragments": [],
       "unresolved": true
@@ -373723,11 +373325,11 @@
     "candidatesUnreviewed": 8133,
     "candidatesProtected": 157,
     "itemsProtected": 11,
-    "dynamicConsumers": 4927,
+    "dynamicConsumers": 4928,
     "consumerReferences": 2307,
     "keysWithoutStaticConsumers": 1440,
-    "reviewedLocaleValues": 99,
-    "unreviewedLocaleValues": 10537,
+    "reviewedLocaleValues": 84,
+    "unreviewedLocaleValues": 10552,
     "reviewedStaticItems": 1
   },
   "auditLedger": {
@@ -375400,6 +375002,43 @@
         ]
       },
       {
+        "index": 204,
+        "key": "reader.highlight.saveFailed",
+        "locale": "en",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 205,
+        "key": "reader.highlight.saveFailed",
+        "locale": "zh-Hans",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 206,
+        "key": "reader.highlight.saveFailed",
+        "locale": "zh-Hant",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "collection": "catalogueRevisions",
+        "index": 172,
+        "key": "reader.highlight.saveFailed",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
         "collection": "catalogueRevisions",
         "index": 458,
         "key": "audio.autoPrepareFirstChapter",
@@ -375613,6 +375252,106 @@
         "locale": "ja",
         "state": "unknown",
         "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 255,
+        "key": "reader.highlight.view",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 256,
+        "key": "reader.highlight.removed",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 257,
+        "key": "reader.highlight.own.interpretive",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 258,
+        "key": "reader.highlight.remove",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 259,
+        "key": "reader.highlight.own.original",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 260,
+        "key": "reader.highlight.loginHint",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 261,
+        "key": "reader.highlight.deletedElsewhere",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 262,
+        "key": "reader.highlight.own.literal",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 263,
+        "key": "reader.highlight.error",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 264,
+        "key": "reader.highlight.saved",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "source context changed or incomplete"
+        ]
+      },
+      {
+        "index": 265,
+        "key": "reader.shell.highlight",
+        "locale": "ja",
+        "state": "unknown",
+        "reasons": [
+          "consumer locations changed",
           "source context changed or incomplete"
         ]
       },

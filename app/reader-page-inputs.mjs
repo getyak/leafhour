@@ -1,4 +1,4 @@
-import {captureParagraphAnchor,paragraphScrollDelta} from './paragraph-anchor.mjs';
+import {captureParagraphAnchor,paragraphScrollDelta,textRange} from './paragraph-anchor.mjs';
 export {captureParagraphAnchor,paragraphScrollDelta};
 
 const scrollPassage=(text,anchor)=>text.querySelector('[data-id="'+anchor.passageId+'"]');
@@ -7,15 +7,48 @@ const requestedLayers=(passage,mode)=>{
   const required=mode==='en'?'original':mode==='zh'?'translation':null;
   return readingLayers(passage).filter(node=>!required||node.dataset.readingLayer===required);
 };
-const withReadingLayer=(anchor,node,position)=>({...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,position}});
+const withReadingLayer=(anchor,node,position,textPoint)=>({...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,position,...(textPoint?{textPoint}:{})}});
+const readingTextSample=(text,offset)=>text.slice(Math.max(0,offset-12),offset+12);
+
+function textPointRect(node,offset){
+  const document=node.ownerDocument;
+  if(!document?.createRange||!document.createTreeWalker)return null;
+  const range=textRange(document,node,offset,offset+1);
+  const rects=[...(range?.getClientRects?.()||[])];
+  return rects.find(rect=>rect.width>0&&rect.height>0)||rects[0];
+}
+
+function captureTextPoint(node,after,inside=()=>true){
+  if(!node.ownerDocument?.createRange)return null;
+  const text=node.textContent;
+  let start=0,end=text.length;
+  while(start<end){
+    const mid=Math.floor((start+end)/2),rect=textPointRect(node,mid);
+    if(!rect)return null;
+    if(after(rect))end=mid;else start=mid+1;
+  }
+  if(start===text.length)return null;
+  const rect=textPointRect(node,start);
+  return rect&&inside(rect)?{offset:start,sample:readingTextSample(text,start)}:null;
+}
+
+function restoreTextPoint(node,point){
+  if(!point||!Number.isSafeInteger(point.offset)||point.offset<0||!node.ownerDocument?.createRange)return null;
+  const text=node.textContent;
+  if(point.offset>=text.length||readingTextSample(text,point.offset)!==point.sample)return null;
+  return textPointRect(node,point.offset);
+}
 const matchingLayer=(passage,layer)=>layer&&readingLayers(passage).find(node=>node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
   (layer.kind==='original'||node.dataset.variant===layer.variant)&&node.getBoundingClientRect().height>0);
 
-export function captureReadingLayerAnchor(text,anchor,threshold,mode){
+export function captureReadingLayerAnchor(text,anchor,threshold,mode,precise=false){
   if(!anchor)return anchor;
   for(const node of requestedLayers(scrollPassage(text,anchor),mode)){
     const bounds=node.getBoundingClientRect();
-    if(bounds.height>0&&bounds.top<=threshold&&bounds.bottom>threshold)return withReadingLayer(anchor,node,captureParagraphAnchor(bounds,threshold));
+    if(bounds.height>0&&bounds.top<=threshold&&bounds.bottom>threshold){
+      const point=precise?captureTextPoint(node,rect=>rect.bottom>threshold):null;
+      return withReadingLayer(anchor,node,captureParagraphAnchor(bounds,threshold),point);
+    }
   }
   return anchor;
 }
@@ -29,7 +62,11 @@ export function capturePagedReadingLayerAnchor(text,viewport,anchor,mode){
     const rects=[...node.getClientRects()];
     let index=preferred?rects.findIndex(rect=>visible(rect)&&overlapsPage(rect,preferred)):-1;
     if(index<0)index=rects.findIndex(visible);
-    if(index>=0)return withReadingLayer(anchor,node,{offset:rects[index].top,withinParagraph:fragmentProgress(rects,index)});
+    if(index>=0){
+      const fragment=rects[index];
+      const point=captureTextPoint(node,rect=>rect.left>=fragment.left-.5,rect=>overlapsPage(rect,fragment));
+      return withReadingLayer(anchor,node,{offset:fragment.top,withinParagraph:fragmentProgress(rects,index)},point);
+    }
   }
   return anchor;
 }
@@ -37,7 +74,11 @@ export function capturePagedReadingLayerAnchor(text,viewport,anchor,mode){
 export function scrollAnchorTarget(text,anchor){
   const passage=scrollPassage(text,anchor),layer=anchor.readingLayer;
   const shared=matchingLayer(passage,layer);
-  return shared?{node:shared,position:layer.position}:{node:passage,position:anchor};
+  if(!shared)return {node:passage,position:anchor};
+  const point=restoreTextPoint(shared,layer.textPoint);
+  if(!point)return {node:shared,position:layer.position};
+  const bounds=shared.getBoundingClientRect(),withinParagraph=Math.max(0,Math.min(1,(point.top-bounds.top)/bounds.height));
+  return {node:shared,position:{...layer.position,withinParagraph}};
 }
 
 // Columns fragment the existing, selectable text. Paragraph IDs and content stay intact.
@@ -76,7 +117,8 @@ export function visiblePageRect(viewport,node){
 
 export function pageRestorePoint(node,viewport,position,geometry){
   const layer=matchingLayer(node,position.readingLayer),projected=layer?position.readingLayer.position:position;
-  const rects=[...(layer||node).getClientRects()],rect=rects[fragmentIndex(rects,projected.withinParagraph)];
+  const rects=[...(layer||node).getClientRects()];
+  const rect=(layer&&restoreTextPoint(layer,position.readingLayer.textPoint))||rects[fragmentIndex(rects,projected.withinParagraph)];
   if(!rect)return null;
   const {step,count}=geometry(),left=rect.left-viewport.getBoundingClientRect().left+viewport.scrollLeft;
   const anchor={passageId:position.passageId,offset:Number.isFinite(position.offset)?position.offset:rect.top,...(position.withinParagraph!==undefined?{withinParagraph:position.withinParagraph}:{})};
