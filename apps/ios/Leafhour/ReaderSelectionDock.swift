@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import LeafhourCore
 
 /// A drop is a shortcut for the current native selection, not imported context.
@@ -48,6 +49,7 @@ struct ReaderSelectionDock: View {
     let onTranslate: () -> Void
     let onShare: () -> Void
     let onClear: () -> Void
+    var onMultiple: (() -> Void)? = nil
     var showsTranslation = true
     var quickAI: AnyView? = nil
     @State private var copied = false
@@ -55,19 +57,35 @@ struct ReaderSelectionDock: View {
     var body: some View {
         let _ = interfaceLocale
         VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "text.quote").accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(quote.origin == "translation" ? L("选中的译文") : L("选中的原文")).font(.caption2).foregroundStyle(.secondary)
-                    Text(quote.text).font(.footnote).lineLimit(2)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "hand.draw").font(.caption).accessibilityHidden(true)
-            }.padding(12).modifier(ReaderGlassSurface(paper: paper, cornerRadius: 18, interactive: false))
+            HStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    Image(systemName: "text.quote").accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(quote.origin == "translation" ? L("选中的译文") : L("选中的原文"))
+                            .font(.caption2).foregroundStyle(.secondary)
+                        Text(quote.text).font(.footnote).lineLimit(2)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
                 .draggable(quote.text)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel((quote.origin == "translation" ? L("选中的译文，") : L("选中的原文，")) + quote.text)
                 .accessibilityHint(L("点 AI 引用打开聊天，也可拖动选文引用"))
                 .accessibilityIdentifier("reader-selection-drag")
+                if let onMultiple {
+                    Button(action: onMultiple) {
+                        Label(L("多选"), systemImage: "checklist")
+                            .font(.caption.weight(.semibold)).lineLimit(2)
+                            .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44)
+                            .background(.primary.opacity(0.07), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("多选段落"))
+                    .accessibilityIdentifier("reader-selection-multiple")
+                } else {
+                    Image(systemName: "hand.draw").font(.caption).accessibilityHidden(true)
+                }
+            }
+            .padding(10).modifier(ReaderGlassSurface(paper: paper, cornerRadius: 18, interactive: false))
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { actions(compact: false); Group { if let quickAI { quickAI } else { ReaderAIButton(paper: paper, quote: quote, onOpen: onAI) } } }.fixedSize(horizontal: true, vertical: false)
                 HStack(spacing: 10) { actions(compact: true); Group { if let quickAI { quickAI } else { ReaderAIButton(paper: paper, quote: quote, onOpen: onAI) } } }
@@ -95,5 +113,125 @@ struct ReaderSelectionDock: View {
     private func action(_ title: String, symbol: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: typeSize.isAccessibilitySize ? 26 : 20)).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
             .buttonStyle(.plain).accessibilityLabel(title).accessibilityIdentifier(id)
+    }
+}
+
+/// Each item keeps its own source anchor. Joining text is only a presentation
+/// step for copying or sharing, never a single attributed passage.
+struct ReaderParagraphBatch: Equatable {
+    private(set) var quotes: [SelectedQuote] = []
+    var text: String { quotes.map(\.text).joined(separator: "\n\n") }
+    var primary: SelectedQuote? { quotes.first }
+
+    mutating func toggle(_ quote: SelectedQuote, in book: LocalBook) {
+        if let index = quotes.firstIndex(where: { Self.sameParagraph($0, quote) }) {
+            quotes.remove(at: index)
+        } else {
+            quotes.append(quote)
+            func order(_ item: SelectedQuote) -> (Int, Int, Int, Int, Int) {
+                let anchor = item.anchor
+                let chapter = book.chapters.firstIndex { $0.id == anchor.chapterID }
+                let passage = chapter.flatMap { book.chapters[$0].passages.firstIndex { $0.id == anchor.passageID } }
+                return (chapter ?? Int.max, passage ?? Int.max, item.origin == "translation" ? 1 : 0,
+                        anchor.characterOffset, item.translationOffset ?? 0)
+            }
+            quotes = quotes.map { ($0, order($0)) }.sorted { $0.1 < $1.1 }.map { $0.0 }
+        }
+    }
+
+    func chatParts(in book: LocalBook) -> [ReaderChatQuotePart]? {
+        guard let chapterID = primary?.anchor.chapterID,
+              let chapter = book.chapters.first(where: { $0.id == chapterID }),
+              quotes.allSatisfy({ $0.anchor.chapterID == chapterID }),
+              Set(quotes.map(\.anchor.passageID)).count == quotes.count else { return nil }
+
+        var parts: [ReaderChatQuotePart] = []
+        for quote in quotes {
+            guard let passage = chapter.passages.first(where: { $0.id == quote.anchor.passageID }),
+                  let part = ReaderChatQuotePart(quote, in: passage.text) else { return nil }
+            parts.append(part)
+        }
+        return parts
+    }
+
+    static func sameParagraph(_ lhs: SelectedQuote, _ rhs: SelectedQuote) -> Bool {
+        lhs.anchor.chapterID == rhs.anchor.chapterID && lhs.anchor.passageID == rhs.anchor.passageID
+            && lhs.origin == rhs.origin && lhs.variant == rhs.variant
+            && (lhs.anchor.pageY == nil && rhs.anchor.pageY == nil || lhs.anchor.characterOffset == rhs.anchor.characterOffset)
+    }
+}
+
+struct ReaderParagraphDock: View {
+    @Environment(\.locale) private var interfaceLocale
+    let batch: ReaderParagraphBatch
+    let paper: Color
+    let onTurn: ((ReaderPageDirection) -> Void)?
+    let onShare: () -> Void
+    let onAI: () -> Void
+    let onDone: () -> Void
+    @State private var copied = false
+
+    var body: some View {
+        let _ = interfaceLocale
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("已选 \(batch.quotes.count) 段"))
+                        .font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .accessibilityIdentifier("reader-paragraph-count")
+                    Text(L("点按段落可增减，翻页后继续选"))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let onTurn {
+                    nav(title: L("上一页"), symbol: "chevron.left", id: "reader-paragraph-previous") { onTurn(.previous) }
+                    nav(title: L("下一页"), symbol: "chevron.right", id: "reader-paragraph-next") { onTurn(.next) }
+                }
+                Button(action: onDone) {
+                    Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("结束选段"))
+                .accessibilityIdentifier("reader-paragraph-done")
+            }
+            Divider().opacity(0.6)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) { actions(compact: false) }.fixedSize(horizontal: true, vertical: false)
+                HStack(spacing: 4) { actions(compact: true) }
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .modifier(ReaderGlassSurface(paper: paper, cornerRadius: 22))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("reader-paragraph-dock")
+        .onChange(of: batch) { _, _ in copied = false }
+        .sensoryFeedback(.selection, trigger: batch.quotes.count)
+    }
+
+    private func nav(title: String, symbol: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityLabel(title).accessibilityIdentifier(id)
+    }
+
+    @ViewBuilder private func actions(compact: Bool) -> some View {
+        action(copied ? L("已复制") : L("复制"), symbol: copied ? "checkmark" : "doc.on.doc", id: "reader-paragraph-copy", compact: compact) {
+            UIPasteboard.general.string = batch.text
+            copied = true
+        }
+        action(L("分享摘录"), symbol: "square.and.arrow.up", id: "reader-paragraph-share", compact: compact, perform: onShare)
+        action(L("AI 引用"), symbol: "sparkles", id: "reader-paragraph-ai", compact: compact, perform: onAI)
+    }
+
+    private func action(_ title: String, symbol: String, id: String, compact: Bool, perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            Group {
+                if compact { Image(systemName: symbol).font(.body) }
+                else { Label(title, systemImage: symbol).font(.subheadline.weight(.medium)) }
+            }
+            .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).disabled(batch.quotes.isEmpty).accessibilityLabel(title).accessibilityIdentifier(id)
     }
 }

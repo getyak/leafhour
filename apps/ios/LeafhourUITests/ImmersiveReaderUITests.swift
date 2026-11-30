@@ -50,6 +50,55 @@ final class ImmersiveReaderUITests: XCTestCase {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).press(forDuration: 1.2)
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
     }
+    func testParagraphSelectionKeepsItsActionsAndCountWhileTurningPages() throws {
+        open(extra: ["--reader-navigation-trace"])
+        let readerFrame = reader.frame
+        select()
+        let begin = app.buttons["reader-selection-multiple"]
+        require(begin); begin.tap()
+
+        let count = app.staticTexts["reader-paragraph-count"]
+        require(count)
+        XCTAssertEqual(count.label, "已选 1 段")
+        let before = try settledBody()
+        let next = app.buttons["reader-paragraph-next"]
+        require(next); next.tap()
+        let advanced = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let body = try? self.bodyImage() else { return false }
+            return body != before
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [advanced], timeout: 8), .completed)
+        _ = try settledBody()
+        XCTAssertEqual(count.label, "已选 1 段")
+
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let nextParagraph = origin.withOffset(CGVector(dx: readerFrame.minX + readerFrame.width * 0.35,
+                                                       dy: readerFrame.minY + readerFrame.height * 0.3))
+        nextParagraph.press(forDuration: 1.2)
+        let added = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "已选 2 段"), object: count)
+        XCTAssertEqual(XCTWaiter.wait(for: [added], timeout: 5), .completed)
+        XCTAssertTrue(app.buttons["reader-paragraph-copy"].isHittable)
+        XCTAssertTrue(app.buttons["reader-paragraph-share"].isHittable)
+        XCTAssertTrue(app.buttons["reader-paragraph-ai"].isHittable)
+        capture("two-selected-paragraphs")
+        app.buttons["reader-paragraph-copy"].tap()
+        XCTAssertEqual(app.buttons["reader-paragraph-copy"].label, "已复制")
+        app.buttons["reader-paragraph-share"].tap()
+        require(app.buttons["book-share-copy-text"])
+        let closeShare = app.buttons["book-share-complete"]
+        require(closeShare); closeShare.tap()
+        require(count)
+        XCTAssertEqual(count.label, "已选 2 段")
+        app.buttons["reader-paragraph-ai"].tap()
+        require(app.descendants(matching: .any)["chat-source-context"].firstMatch)
+        let quoteCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "引用的原文 · 2 段")).firstMatch
+        require(quoteCount)
+        app.buttons["reader-chat-return"].tap()
+        require(count)
+        app.buttons["reader-paragraph-done"].tap()
+        XCTAssertFalse(count.exists)
+    }
+
     func testBookIdeasPageChoiceSaveAndSourceRoundTrip() {
         open(extra: ["--book-feed-fixture", "--book-feed-agent-fixture"], title: "Finite and Infinite Games", searchForBook: false)
         wake()

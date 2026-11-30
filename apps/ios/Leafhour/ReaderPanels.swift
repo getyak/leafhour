@@ -45,7 +45,7 @@ struct ReaderPanelView: View {
     var onPreparedConversation: () -> Bool = { false }
     @Environment(\.dismiss) private var dismiss
     private var isNoteEditor: Bool { if case .note = panel { return true }; return false }
-    private var isShare: Bool { if case .share = panel { return true }; return false }
+    private var isShare: Bool { switch panel { case .share, .shareParagraphs: true; default: false } }
     var body: some View {
         let _ = interfaceLocale
         NavigationStack {
@@ -69,6 +69,7 @@ struct ReaderPanelView: View {
                         }), navigationMode: session.state.preferences.navigationMode, onStart: onAutoPageStart)
                     }
                 case .share(let quote): ReaderSharePanel(session: session, quote: quote, cloud: cloud)
+                case .shareParagraphs(let batch): ReaderSharePanel(session: session, quote: nil, cloud: nil, paragraphBatch: batch)
                 case .translation: ReaderTranslationPanel(session: session, tools: tools, cloud: cloud)
                 case .passageTranslation(let quote): ReaderTranslationPanel(session: session, tools: tools, cloud: cloud, quote: quote)
                 case .pageTranslation:

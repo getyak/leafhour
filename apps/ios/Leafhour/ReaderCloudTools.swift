@@ -46,6 +46,29 @@ struct ReaderTurnQuote: Codable, Equatable {
     let chapterId: String
     let parts: [Part]
 }
+struct ReaderChatQuotePart: Codable, Equatable {
+    let passageId: String
+    let layer: String
+    let start: Int
+    let end: Int
+    let text: String
+
+    init?(_ quote: SelectedQuote, in original: String) {
+        let quotedSource = quote.sourceText ?? quote.text
+        let offsets = SourceTextOffsets(original)
+        guard quote.anchor.characterOffset >= 0, quote.anchor.characterOffset <= offsets.scalarCount,
+              !quotedSource.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let start = offsets.utf16Offset(forScalarOffset: quote.anchor.characterOffset)
+        let length = quotedSource.utf16.count
+        guard length <= offsets.utf16Count - start,
+              (original as NSString).substring(with: NSRange(location: start, length: length)) == quotedSource else { return nil }
+        self.passageId = quote.anchor.passageID
+        self.layer = "original"
+        self.start = start
+        self.end = start + length
+        self.text = quotedSource
+    }
+}
 struct ReaderGenerationConsent: Identifiable, Codable {
     let id: String
     let title: String
@@ -65,7 +88,9 @@ struct ReaderChatContext: Codable, Equatable {
     let chapterTitle: String
     let original: String
     var selection: SelectedQuote? = nil
+    var quoteParts: [ReaderChatQuotePart]? = nil
     var sourceLabel: String {
+        if let quoteParts { return L("引用的原文 · \(quoteParts.count) 段") }
         if let selection, selection.origin == "translation" {
             let variant = selection.variant == "literal" ? L("直译") : selection.variant == "interpretive" ? L("意译") : L("译文")
             return L("选中的译文（\(variant)） · 提问时引用对应原文")
@@ -225,7 +250,7 @@ final class ReaderCloudTools {
     }
     func removeChatSelection() {
         guard retry == nil, !generating, !loading else { return }
-        chatContext?.selection = nil; contextPinned = true; chatQuoteRemoved = true; queueDraftSave()
+        chatContext?.selection = nil; chatContext?.quoteParts = nil; contextPinned = true; chatQuoteRemoved = true; queueDraftSave()
     }
     private func proposeChatContext(_ context: ReaderChatContext, attachSelection: Bool = false) {
         latestChatContext = context
@@ -382,7 +407,7 @@ final class ReaderCloudTools {
     }
     func prepareConversation(cloud: CloudLibraryClient) async {
         guard let context = chatContext else { error = L("请先重新读取本次引用的原文。"); return }
-        await prepareRequest("conversation", identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, cloud: cloud)
+        await prepareRequest("conversation", identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, quoteParts: context.quoteParts, cloud: cloud)
     }
 
     /// Freeze the selected question at entry. Composer text, voice, quote and reference
@@ -498,7 +523,7 @@ final class ReaderCloudTools {
         } catch is CancellationError { }
         catch { if generation == stamp { self.error = error.localizedDescription } }
     }
-    private func loadLocalConversation(_ session: ReaderSession, cloud: CloudLibraryClient, selection: SelectedQuote?, attachSelection: Bool) async {
+    private func loadLocalConversation(_ session: ReaderSession, cloud: CloudLibraryClient, selection: SelectedQuote?, attachSelection: Bool, quoteParts: [ReaderChatQuotePart]? = nil) async {
         guard !generating, !preparingConversation else { return }
         guard let owner = await cloud.activeAccount()?.id else { error = L("请先登录以连接模型服务，书籍可以保留在本机。"); return }
         guard let passage = Self.currentPassage(session, selection: selection) else { error = L("此页暂无可读取的文字。扫描页需要先识别文字。"); return }
@@ -507,7 +532,7 @@ final class ReaderCloudTools {
         localExecutor = LocalReadingTools(book: session.book, chapterID: chapter.id, passageID: passage.id)
         let identity = CloudBookIdentity(ownerID: owner, bookID: session.book.id, contentVersion: session.book.sourceVersion, sourceFormat: "local")
         await restoreConversationDraft(identity: identity, library: library)
-        proposeChatContext(ReaderChatContext(identity: identity, passageID: passage.id, chapterTitle: chapter.title, original: passage.text, selection: selection), attachSelection: attachSelection)
+        proposeChatContext(ReaderChatContext(identity: identity, passageID: passage.id, chapterTitle: chapter.title, original: passage.text, selection: selection, quoteParts: quoteParts), attachSelection: attachSelection)
         loading = true; defer { loading = false }
         do {
             let value = try object(await cloud.data(path: "/api/library/local-chat", ownerID: owner))
@@ -520,14 +545,19 @@ final class ReaderCloudTools {
         await loadLocalConversation(session, cloud: cloud, selection: nil, attachSelection: false)
     }
 
-    func loadConversation(_ session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil, attachSelection: Bool = false) async {
-        if session.book.cloud == nil, let cloud { await loadLocalConversation(session, cloud: cloud, selection: selection, attachSelection: attachSelection); return }
+    func loadConversation(_ session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil, attachSelection: Bool = false, paragraphBatch: ReaderParagraphBatch? = nil) async {
+        let quoteParts = paragraphBatch?.chatParts(in: session.book)
+        if paragraphBatch != nil && quoteParts == nil { error = L("所选文字已变化，请重新选择后再提问。"); return }
+        if session.book.cloud == nil, let cloud {
+            await loadLocalConversation(session, cloud: cloud, selection: selection, attachSelection: attachSelection, quoteParts: quoteParts)
+            return
+        }
         guard let identity = session.book.cloud, let cloud, let passage = Self.currentPassage(session, selection: selection) else {
             if attachSelection && !generating && !preparingConversation && retry == nil { chatQuoteRemoved = false }
             return
         }
         let chapter = session.book.chapters.first { $0.passages.contains { $0.id == passage.id } }
-        proposeChatContext(ReaderChatContext(identity: identity, passageID: passage.id, chapterTitle: chapter?.title ?? "", original: passage.text, selection: selection), attachSelection: attachSelection)
+        proposeChatContext(ReaderChatContext(identity: identity, passageID: passage.id, chapterTitle: chapter?.title ?? "", original: passage.text, selection: selection, quoteParts: quoteParts), attachSelection: attachSelection)
         // Capture an explicitly attached quote even while another immutable send
         // is preparing or running. A read must not reset that send's loading flag.
         guard !generating, !preparingConversation else { return }
@@ -924,18 +954,30 @@ final class ReaderCloudTools {
         let data = try await cloud.downloadChatVoice(receipt, ownerID: identity.ownerID)
         return try await library.cacheChatVoice(data, receipt: receipt, ownerID: identity.ownerID)
     }
-    func prepare(_ action: String, session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil) async {
+    func prepare(_ action: String, session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil, paragraphBatch: ReaderParagraphBatch? = nil) async {
         guard !session.packageVerificationPending, session.packageVerificationError == nil else { error = L("书籍文件正在校验，请稍后重试。"); return }
         guard let cloud else { error = L("请先登录以连接模型服务，书籍可以保留在本机。"); return }
+        if action == "conversation", let paragraphBatch, !chatQuoteRemoved {
+            guard let parts = paragraphBatch.chatParts(in: session.book) else {
+                error = L("所选文字已变化，请重新选择后再提问。"); return
+            }
+            if chatContext?.quoteParts != parts {
+                await loadConversation(session, cloud: cloud, selection: paragraphBatch.primary,
+                                       attachSelection: true, paragraphBatch: paragraphBatch)
+                guard chatContext?.quoteParts == parts else { return }
+            }
+        }
         if action == "conversation", session.book.cloud == nil {
-            if chatContext == nil { await loadLocalConversation(session, cloud: cloud, selection: selection, attachSelection: selection != nil) }
+            if chatContext == nil {
+                await loadConversation(session, cloud: cloud, selection: selection, attachSelection: selection != nil, paragraphBatch: paragraphBatch)
+            }
             guard let context = chatContext else { return }
-            await prepareRequest(action, identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, cloud: cloud)
+            await prepareRequest(action, identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, quoteParts: context.quoteParts, cloud: cloud)
             return
         }
         guard let identity = session.book.cloud, let passage = Self.currentPassage(session, selection: selection) else { error = L("此操作需要已连接账号书房的正文。"); return }
         if action == "conversation", let context = chatContext {
-            await prepareRequest(action, identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, cloud: cloud)
+            await prepareRequest(action, identity: context.identity, passageID: context.passageID, original: context.original, selection: context.selection, quoteParts: context.quoteParts, cloud: cloud)
         } else {
             let languages = session.translationSettings
             if action == "translation", !languages.isValid(detected: session.detectedSourceLanguage) { error = L("请先设置不同的原文语言与译入语言。"); return }
@@ -944,7 +986,7 @@ final class ReaderCloudTools {
             if action == "translation", languages != session.translationSettings { consent = nil }
         }
     }
-    private func prepareRequest(_ action: String, identity: CloudBookIdentity, passageID: String, original: String, selection: SelectedQuote? = nil, cloud: CloudLibraryClient, languages: BookTranslationSettings? = nil, detectedSource: ReadingLanguage? = nil, resuming: ReaderGenerationConsent? = nil, frozenText: String? = nil, frozenVoice: ChatVoiceReceipt? = nil, quickRequestID: String? = nil, frozenReference: ReaderMessageReference? = nil, frozenGuide: ChatGuideContext? = nil, preserveComposer: Bool = false) async {
+    private func prepareRequest(_ action: String, identity: CloudBookIdentity, passageID: String, original: String, selection: SelectedQuote? = nil, quoteParts: [ReaderChatQuotePart]? = nil, cloud: CloudLibraryClient, languages: BookTranslationSettings? = nil, detectedSource: ReadingLanguage? = nil, resuming: ReaderGenerationConsent? = nil, frozenText: String? = nil, frozenVoice: ChatVoiceReceipt? = nil, quickRequestID: String? = nil, frozenReference: ReaderMessageReference? = nil, frozenGuide: ChatGuideContext? = nil, preserveComposer: Bool = false) async {
         guard !generating, !loading else { return }
         guard action != "conversation" || preserveComposer || resuming != nil || canSubmitVoice else { error = L("语音识别尚未完成，原录音已保留。"); return }
         guard retry == nil || retry?.id == resuming?.id else { error = L("上一次请求的结果尚待确认，请先重试查看本次结果。"); return }
@@ -972,18 +1014,14 @@ final class ReaderCloudTools {
                 if !reactions.isEmpty { body["reactions"] = reactions }
             }
             if let restored { body = restored }
-            if let quote = selection, quote.anchor.passageID == passageID {
-                let quotedSource = quote.sourceText ?? quote.text
-                guard !quotedSource.isEmpty else { error = L("请先选择要引用的原文。"); return }
-                let scalars = original.unicodeScalars
-                let end = scalars.index(scalars.startIndex, offsetBy: min(max(0, quote.anchor.characterOffset), scalars.count))
-                let start = String(scalars[..<end]).utf16.count
-                let source = original as NSString
-                guard start + quotedSource.utf16.count <= source.length, source.substring(with: NSRange(location: start, length: quotedSource.utf16.count)) == quotedSource else {
+            if resuming == nil, let quote = selection, quote.anchor.passageID == passageID {
+                guard let parts = quoteParts ?? ReaderChatQuotePart(quote, in: original).map({ [$0] }),
+                      parts.first?.passageId == passageID,
+                      let payload = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(parts)) else {
                     error = L("所选文字已变化，请重新选择后再提问。"); return
                 }
-                body["quote"] = ["kind": "leafhour-reading-quote", "schemaVersion": 1, "bookId": identity.bookID, "contentVersion": identity.contentVersion,
-                    "chapterId": quote.anchor.chapterID, "parts": [["passageId": passageID, "layer": "original", "start": start, "end": start + quotedSource.utf16.count, "text": quotedSource]]]
+                body["quote"] = ["kind": "leafhour-reading-quote", "schemaVersion": 1, "bookId": identity.bookID,
+                    "contentVersion": identity.contentVersion, "chapterId": quote.anchor.chapterID, "parts": payload]
             }
         }
         let submittedReference: ReaderMessageReference?
@@ -1236,7 +1274,7 @@ final class ReaderCloudTools {
                 else {
                     let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any]
                     if intent.preserveComposer != true, submitted?["quote"] != nil {
-                        chatContext?.selection = nil; contextPinned = true; chatQuoteRemoved = true; queueDraftSave()
+                        chatContext?.selection = nil; chatContext?.quoteParts = nil; contextPinned = true; chatQuoteRemoved = true; queueDraftSave()
                     }
                 }
             }

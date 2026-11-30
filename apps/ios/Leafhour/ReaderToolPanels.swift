@@ -208,6 +208,7 @@ struct ReaderConversationPanel: View {
     @Bindable var tools: ReaderCloudTools
     let cloud: CloudLibraryClient?
     var selection: SelectedQuote? = nil
+    var paragraphBatch: ReaderParagraphBatch? = nil
     var library: OfflineLibrary? = nil
     var title = L("旁注")
     var readingGuide: ReadingGuideController? = nil
@@ -217,7 +218,10 @@ struct ReaderConversationPanel: View {
     @State private var initialSelectionAttached = false
     private var source: String {
         let localSelection = tools.chatQuoteRemoved ? nil : selection
-        let value = tools.chatContext?.selection?.text ?? tools.chatContext?.original ?? localSelection?.text ?? ReaderCloudTools.currentPassage(session, selection: selection)?.text ?? L("此页暂无可引用的文字。")
+        let localParts = tools.chatQuoteRemoved ? nil : paragraphBatch?.chatParts(in: session.book)
+        let value = tools.chatContext?.quoteParts?.map(\.text).joined(separator: "\n\n") ?? tools.chatContext?.selection?.text
+            ?? tools.chatContext?.original ?? localParts?.map(\.text).joined(separator: "\n\n") ?? localSelection?.text
+            ?? ReaderCloudTools.currentPassage(session, selection: selection)?.text ?? L("此页暂无可引用的文字。")
         let selected = tools.chatContext.map { $0.selection != nil } ?? (localSelection != nil)
         return session.book.rendersMarkdown && !selected ? MarkdownDocument(source: value).text.trimmingCharacters(in: .whitespacesAndNewlines) : value
     }
@@ -236,9 +240,9 @@ struct ReaderConversationPanel: View {
                 if let identity = session.book.cloud { await tools.restoreConversationDraft(identity: identity, library: library) }
                 let attach = !initialSelectionAttached && selection != nil
                 initialSelectionAttached = true
-                await tools.loadConversation(session, cloud: cloud, selection: selection, attachSelection: attach)
+                await tools.loadConversation(session, cloud: cloud, selection: selection, attachSelection: attach, paragraphBatch: paragraphBatch)
             },
-            send: { await tools.prepare("conversation", session: session, cloud: cloud, selection: selection) })
+            send: { await tools.prepare("conversation", session: session, cloud: cloud, selection: selection, paragraphBatch: paragraphBatch) })
     }
 }
 

@@ -1489,3 +1489,12 @@
 "这段已有翻译待核对，请在阅读翻译中重试。" = "This paragraph has a translation to check. Retry it from Reading translation.";
 "开启随读翻译并重试" = "Enable reading translation and retry";
 "云端朗读暂不可用，已改用系统声音。" = "Cloud narration is temporarily unavailable. Continuing with a system voice.";
+"多选段落" = "Select paragraphs";
+"已选 {0} 段" = "{0} selected";
+"点按段落可增减，翻页后继续选" = "Tap paragraphs to select or deselect. Turn pages to keep selecting.";
+"结束选段" = "Finish selecting";
+"选中的段落" = "Selected paragraphs";
+"引用的原文 · {0} 段" = "Quoted original · {0} passages";
+"AI 引用需要同一章内可定位的段落。已选内容仍可复制或分享。" = "AI can quote distinct passages from one chapter. You can still copy or share your selection.";
+"选择段落：{0}" = "Select paragraph: {0}";
+"取消选择段落：{0}" = "Deselect paragraph: {0}";
