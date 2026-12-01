@@ -117,7 +117,7 @@ public enum ReadingJournal {
         var seen = Set<String>()
         return entries.flatMap { entry -> [Note] in
             guard let bookID = entry["book"]["bookId"].string else { return [] }
-            return [("note", "comments"), ("question", "questions"), ("highlight", "highlights")].flatMap { kind, field -> [Note] in
+            return [("note", "comments"), ("question", "questions"), ("highlight", "highlights"), ("annotation", "annotations")].flatMap { kind, field -> [Note] in
                 entry["records"][field].array.compactMap { row -> Note? in
                     guard row["deletedAt"] == .null, let rawID = row["id"].string else { return nil }
                     let text = row["text"].string ?? "", quote = row["quote"].string ?? row["parts"].array.compactMap { $0["text"].string }.joined(separator: "\n\n")
@@ -125,9 +125,13 @@ public enum ReadingJournal {
                     let id = bookID + ":" + kind + ":" + rawID
                     guard seen.insert(id).inserted else { return nil }
                     let origin = row["origin"].string
-                    let attribution = origin == "assistant" ? "AI 内容" : origin == "user" ? (kind == "question" ? "我的提问" : kind == "highlight" ? "我的摘录" : "我的笔记") : "来源未标注"
-                    let q = row["quoteOrigin"].string
-                    let anchor: ReadingAnchor? = row["chapterId"].string.flatMap { chapter in row["passageId"].string.map { ReadingAnchor(chapterID: chapter, passageID: $0) } }
+                    let attribution = origin == "assistant" || origin == "ai" ? "AI 内容" : origin == "user" ? (kind == "question" ? "我的提问" : kind == "highlight" ? "我的摘录" : "我的笔记") : "来源未标注"
+                    let part = row["parts"].array.first
+                    let q = row["quoteOrigin"].string ?? part?["language"].string.map { $0 == "en" ? "original" : "translation" }
+                    let passageID = row["passageId"].string ?? part?["passageId"].string
+                    let anchor: ReadingAnchor? = row["chapterId"].string.flatMap { chapter in
+                        passageID.map { ReadingAnchor(chapterID: chapter, passageID: $0) }
+                    }
                     return Note(id: id, bookID: bookID, title: CloudShelfBook.title(entry["book"]["title"]), text: text, quote: quote, attribution: attribution, quoteAttribution: q == "original" ? "作者原文" : q == "translation" ? "译文引用" : "引用 · 来源未标注", date: ReadingRecency.date(row["updatedAt"].string ?? row["createdAt"].string), anchor: anchor, passageID: row["passageId"].string ?? row["parts"].array.first?["passageId"].string, contentVersion: row["contentVersion"].string ?? entry["records"]["contentVersion"].string ?? entry["book"]["contentVersion"].string, kind: kind, platform: ["web", "ios"].contains(row["clientPlatform"].string ?? "") ? row["clientPlatform"].string : nil, deviceLocal: false)
                 }
             }

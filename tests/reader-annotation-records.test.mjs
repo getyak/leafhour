@@ -403,3 +403,19 @@ test('validate returns a detached normalized clone with unique IDs per scope',()
   status(()=>validateAnnotationArchive({...grown,revision:-1},book()),400);
   status(()=>validateAnnotationArchive({...grown,revision:1.5},book()),400);
 });
+
+test('saving explanations preserves authorship and merges an unsave without resurrecting the collection entry',async()=>{
+ const {setSavedAnnotation,collectSavedAnnotationMessages}=await import('../app/reader-annotation-records.mjs');
+ let state=appendAnnotationMessage(started({highlightId:'mark-1'}),book(),'thread-1',aiMessage());
+ state=appendAnnotationMessage(state,book(),'thread-1',userMessage());
+ const saved=setSavedAnnotation(state,book(),'thread-1','msg-ai-1',true,{now:'2026-01-04T00:00:00.000Z'});
+ assert.equal(collectSavedAnnotationMessages(saved).length,1);
+ assert.equal(collectSavedAnnotationMessages(saved)[0].message.origin,'ai');
+ assert.equal(collectSavedAnnotationMessages(saved)[0].thread.highlightId,'mark-1');
+ assert.equal(setSavedAnnotation(saved,book(),'thread-1','msg-ai-1',true).revision,saved.revision);
+ assert.throws(()=>setSavedAnnotation(saved,book(),'thread-1','msg-user-1',true),{status:404});
+ const removed=setSavedAnnotation(saved,book(),'thread-1','msg-ai-1',false,{now:'2026-01-05T00:00:00.000Z'});
+ assert.deepEqual(collectSavedAnnotationMessages(mergeAnnotationArchives(removed,saved,book())),[]);
+ assert.deepEqual(removed.threads[0].messages,state.threads[0].messages);
+ assert.deepEqual(collectSavedAnnotationMessages(removeAnnotationThread(saved,book(),'thread-1')),[]);
+});

@@ -1498,3 +1498,9 @@
 "AI 引用需要同一章内可定位的段落。已选内容仍可复制或分享。" = "AI can quote distinct passages from one chapter. You can still copy or share your selection.";
 "选择段落：{0}" = "Select paragraph: {0}";
 "取消选择段落：{0}" = "Deselect paragraph: {0}";
+"保存原句" = "Save excerpt";
+"原句已保存" = "Excerpt saved";
+"无法核对这段选文。请在同一章和文字层重新选择。" = "Couldn't verify this selection. Select text from the same chapter and text layer.";
+"这条原句已在其他设备移除。" = "This excerpt was removed on another device.";
+"无法确认原句已保存。请点保存重试。" = "Couldn't confirm the excerpt was saved. Tap Save to try again.";
+"无法确认原句已保存。" = "Couldn't confirm the excerpt was saved.";

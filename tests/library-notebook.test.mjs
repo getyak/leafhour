@@ -131,3 +131,25 @@ test('notebook joins public provenance from current inventory and relabels exist
  const matched=document.querySelector('.notebook-entry');trap=true;try{await requestUiRoute('en');}finally{trap=false;}assert.equal(document.querySelector('.notebook-entry'),matched,'locale publication does not rerun the current Japanese query');assert.equal(search.value,'不思議の国');assert.deepEqual({calls,reads},count);
  owner='b';notebook.clear();assert.equal(document.querySelectorAll('.notebook-entry').length,0);assert.equal(choice.options.some(o=>o.value===publicBook.bookId),false);
 });
+
+test('saved excerpts link to the exact record and text layer without embedding private text',()=>{
+ const saved={id:'excerpt-ios',origin:'user',contentVersion:'v1',parts:[{passageId:'p2',language:'zh',variant:'literal',start:8,end:14,text:'保存的译文。'}]};
+ const [row]=collectNotebookEntries(book('a'),records('a',{highlights:[saved]})),url=new URL(row.href,'https://leafhour.com');
+ assert.equal(url.searchParams.get('highlight'),'excerpt-ios');
+ assert.equal(url.searchParams.get('layer'),'literal');
+ assert.equal(url.searchParams.get('passage'),'p2');
+ assert.equal(url.searchParams.get('contentVersion'),'v1');
+ assert.equal([...url.searchParams.values()].includes(saved.parts[0].text),false);
+ const [old]=collectNotebookEntries({...book('a'),contentVersion:'v2'},records('a',{highlights:[saved]}));
+ assert.equal(old.href,'/read?book=a');
+ assert.equal(old.quote,saved.parts[0].text);
+});
+
+test('saved AI explanations can be found through their quoted sources and retain visible provenance',()=>{
+ const ai={id:'ann',origin:'ai',text:'A proposed interpretation',quote:'unusual phrase',quoteOrigin:'translation',variant:'literal',passageId:'p2',contentVersion:'v1',provenance:{source:'external-agent',label:'External Agent'}};
+ const entries=collectNotebookEntries(book('a'),records('a',{annotations:[ai,{...ai,id:'user',origin:'user'}]}));
+ assert.deepEqual(filterNotebookEntries(entries,{query:'unusual phrase',kind:'annotation'}).map(row=>row.id),['ann']);
+ assert.equal(entries[0].origin,'ai');
+ assert.equal(entries[0].provenance.source,'external-agent');
+ assert.equal(new URL(entries[0].href,'https://leafhour.com').searchParams.get('layer'),'literal');
+});

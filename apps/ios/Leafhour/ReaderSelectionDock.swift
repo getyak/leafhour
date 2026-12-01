@@ -46,6 +46,9 @@ struct ReaderSelectionDock: View {
     let paper: Color
     let onAI: () -> Void
     let onNote: () -> Void
+    var onSave: (() -> Void)? = nil
+    var saveInProgress = false
+    var isSaved = false
     let onTranslate: () -> Void
     let onShare: () -> Void
     let onClear: () -> Void
@@ -96,6 +99,10 @@ struct ReaderSelectionDock: View {
     private func actions(compact: Bool) -> some View {
         HStack(spacing: 0) {
             action(copied ? L("已复制") : L("复制"), symbol: copied ? "checkmark" : "doc.on.doc", id: "reader-selection-copy") { UIPasteboard.general.string = quote.text; copied = true }
+            if let onSave {
+                action(isSaved ? L("原句已保存") : L("保存原句"), symbol: isSaved ? "bookmark.fill" : "bookmark",
+                       id: "reader-selection-save", action: onSave).disabled(saveInProgress || isSaved)
+            }
             if compact {
                 Menu(L("更多选文操作"), systemImage: "ellipsis") {
                     Button(L("记笔记"), systemImage: "square.and.pencil", action: onNote)
@@ -168,6 +175,9 @@ struct ReaderParagraphDock: View {
     let onTurn: ((ReaderPageDirection) -> Void)?
     let onShare: () -> Void
     let onAI: () -> Void
+    var onSave: (() -> Void)? = nil
+    var saveInProgress = false
+    var isSaved = false
     let onDone: () -> Void
     @State private var copied = false
 
@@ -219,6 +229,10 @@ struct ReaderParagraphDock: View {
         action(copied ? L("已复制") : L("复制"), symbol: copied ? "checkmark" : "doc.on.doc", id: "reader-paragraph-copy", compact: compact) {
             UIPasteboard.general.string = batch.text
             copied = true
+        }
+        if let onSave {
+            action(isSaved ? L("原句已保存") : L("保存原句"), symbol: isSaved ? "bookmark.fill" : "bookmark",
+                   id: "reader-paragraph-save", compact: compact, perform: onSave).disabled(saveInProgress || isSaved)
         }
         action(L("分享摘录"), symbol: "square.and.arrow.up", id: "reader-paragraph-share", compact: compact, perform: onShare)
         action(L("AI 引用"), symbol: "sparkles", id: "reader-paragraph-ai", compact: compact, perform: onAI)

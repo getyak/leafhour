@@ -164,7 +164,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     throw fail('书架正在另一处更新，请稍后刷新',409);
   }
-  const readingWorkspace=createReadingWorkspaceService({library,dataDir:path.join(dataDir,'library'),dataStore,env,generator:privateFunction(notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator)});
+  const readingWorkspace=createReadingWorkspaceService({library,readSavedAnnotations:(user,id)=>chat.annotations.savedForNotebook(user,id),dataDir:path.join(dataDir,'library'),dataStore,env,generator:privateFunction(notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator)});
   const readingGenerator=privateFunction(chatGenerator===undefined?createReaderChatGenerator({env}):chatGenerator);
   const readingGuides=createReadingGuideService({dataDir:path.join(dataDir,'library','reading-guides'),dataStore,library,generator:privateFunction(readingGuideGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createReadingGuideGenerator}):readingGuideGenerator)});
   const bookFeedTurn=createBookFeedAgent({
@@ -309,7 +309,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     for(const file of ['reading-time-policy.mjs','reading-manual.mjs','reading-manual-ui.mjs'])files['/'+file]=file;
     files['/auth-session-activity.mjs']='auth-session-activity.mjs';
     files['/reading-toolbar.mjs']='reading-toolbar.mjs';
-    files['/reading-tool-focus.mjs']='reading-tool-focus.mjs';
+    for(const file of ['reading-tool-focus.mjs','passage-layers.mjs','source-emphasis.mjs','translation-target.mjs'])files['/'+file]=file;
     for(const file of ['library-notebook.mjs', 'library-notebook-state.mjs', 'library-notebook.css', 'reading-journal.mjs', 'reading-journal.css', 'paper-companion.mjs', 'reading-hub.mjs', 'reading-hub.css', 'reader-style-ready.mjs', 'reader-loading.mjs'])files['/'+file]=file;
     files['/reader-tools.mjs']='reader-tools.mjs';
     files['/reader-lookup-return.css']='reader-lookup-return.css';
@@ -749,7 +749,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     if(p==='/api/library/pins'&&req.method==='POST'){send(200,await library.setShelfPins(user,body));return true;}
     if(p==='/api/library/order'&&req.method==='POST'){send(200,await library.reorderShelf(user,body));return true;}
     if(p==='/api/library/trash'&&req.method==='GET'){send(200,await shelfView(user,library.trash));return true;}
-    if(p==='/api/library/notebook'&&req.method==='GET'){res.setHeader('Cache-Control','private, no-store');send(200,await library.notebookPage(user,{cursor:url.searchParams.get('cursor'),limit:url.searchParams.has('limit')?Number(url.searchParams.get('limit')):12}));return true;}
+    if(p==='/api/library/notebook'&&req.method==='GET'){res.setHeader('Cache-Control','private, no-store');send(200,await library.notebookPage(user,{readSavedAnnotations:chat.annotations.savedForNotebook,cursor:url.searchParams.get('cursor'),limit:url.searchParams.has('limit')?Number(url.searchParams.get('limit')):12}));return true;}
     if(p==='/api/library/arrival'&&req.method==='GET'){res.setHeader('Cache-Control','private, no-store');send(200,await library.arrival(user,{timeZone:url.searchParams.get('timeZone')}));return true;}
     if(p==='/api/library/reading-summary'&&req.method==='GET'){res.setHeader('Cache-Control','private, no-store');send(200,await library.readingSummary(user,{month:url.searchParams.get('month'),timeZone:url.searchParams.get('timeZone')}));return true;}
     if(p.startsWith('/api/library/notebook-workspace')&&!user?.id)throw fail('Authentication required',401);
@@ -938,6 +938,11 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         try{send(200,await creditGate.run({user,action:'annotation',bookId:id,input:body,signal:controller.signal,execute:input=>chat.annotations.explain(user,id,input,{authorize:async()=>(await auth.userFor(token))?.id===user?.id,signal:controller.signal})}));}finally{res.removeListener('close',stop);}
         return true;
       }
+      const saveExplanation=action?.match(/^annotations\/threads\/([A-Za-z0-9_-]{1,128})\/messages\/([A-Za-z0-9_-]{1,128})\/save$/);
+      if(saveExplanation&&req.method==='POST'){
+        res.setHeader('Cache-Control','private, no-store');
+        send(200,await chat.annotations.saveExplanation(user,id,saveExplanation[1],saveExplanation[2],body));return true;
+      }
       const cancelAnnotation=action?.match(/^annotations\/requests\/([A-Za-z0-9_-]{1,128})\/cancel$/);if(cancelAnnotation&&req.method==='POST'){res.setHeader('Cache-Control','private, no-store');const result=await chat.annotations.cancel(user,id,cancelAnnotation[1]);if(result.request?.status==='cancelled'||result.status==='cancelled')await creditGate.cancel(user,'annotation',id,cancelAnnotation[1]);send(200,result);return true;}
       const removeAnnotation=action?.match(/^annotations\/threads\/([A-Za-z0-9_-]{1,128})\/remove$/);if(removeAnnotation&&req.method==='POST'){res.setHeader('Cache-Control','private, no-store');send(200,await chat.annotations.remove(user,id,removeAnnotation[1]));return true;}
       if(action==='portability-part'&&req.method==='GET'){send(200,await portability.exportPart(user,id,{offset:Number(url.searchParams.get('offset')||0),snapshot:url.searchParams.get('snapshot')}));return true;}
@@ -967,7 +972,14 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(action==='original/parts'&&req.method==='GET'){send(200,await library.originalParts(user,id));return true;}
       if(action==='original/info'&&req.method==='GET'){send(200,await library.originalInfo(user,id));return true;}
       if(action==='original'&&req.method==='GET'){if(dataStore?.signedBlob){const file=await library.originalDownload(user,id);res.statusCode=302;res.setHeader('Location',file.url+'&download=original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin'));res.setHeader('Cache-Control','private, no-store');res.end();return true;}const file=await library.getOriginal(user,id);res.statusCode=200;res.setHeader('Content-Type','application/octet-stream');res.setHeader('Content-Disposition','attachment; filename="original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin')+'"');res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Length',file.bytes.length);res.end(file.bytes);return true;}
-      if(['records','records/export'].includes(action)&&req.method==='GET'){send(200,await library.records(user,id));return true;}
+      if(['records','records/export'].includes(action)&&req.method==='GET'){
+        const records=await library.records(user,id);
+        if(action==='records'&&url.searchParams.get('notebook')==='1'){
+          res.setHeader('Cache-Control','private, no-store');
+          send(200,{...records,annotations:await chat.annotations.savedForNotebook(user,id)});
+        }else send(200,records);
+        return true;
+      }
       if(['comments','questions'].includes(action)&&req.method==='POST'){send(201,await library.addComment(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']},action));return true;}
       const editRecord=action?.match(/^(comments|questions)\/([^/]+)\/edit$/);if(editRecord&&req.method==='POST'){send(200,await library.editComment(user,id,decodePersonalRecordId(editRecord[2]),body,editRecord[1]));return true;}
       if(action==='highlights'&&req.method==='POST'){send(201,await library.addHighlight(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}

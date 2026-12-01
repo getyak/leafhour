@@ -1,4 +1,4 @@
-import {normalizeReadingChatQuote} from './reading-chat-quote.mjs';
+import {annotationQuoteOptions,normalizeReadingChatQuote} from './reading-chat-quote.mjs';
 import {highlightKey} from './highlights.mjs';
 
 const id=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(value);
@@ -9,15 +9,15 @@ export function normalizeAnnotationOperation(value){
  if(!value||!['highlight','explain'].includes(value.phase)||!value.input||!Object.keys(value).every(key=>['phase','input','highlight'].includes(key)))invalid();
  const input=value.input;
  if(!Object.keys(input).every(key=>['id','threadId','quote','highlightId','responseLocale','text'].includes(key))||!id(input.id)||!id(input.threadId)||!locales.includes(input.responseLocale))invalid();
- const quote=normalizeReadingChatQuote(input.quote);
+ const quote=normalizeReadingChatQuote(input.quote,annotationQuoteOptions);
  if(input.highlightId!==undefined&&!id(input.highlightId))invalid();
  if(input.text!==undefined&&(typeof input.text!=='string'||!input.text.trim()||input.text.length>2000||!input.text.isWellFormed()))invalid();
  const normalized={phase:value.phase,input:{id:input.id,threadId:input.threadId,quote,responseLocale:input.responseLocale,...(input.highlightId!==undefined?{highlightId:input.highlightId}:{}),...(input.text!==undefined?{text:input.text}:{})}};
  if(value.phase==='highlight'){
   const highlight=value.highlight;
   if(!highlight||!id(highlight.id)||highlight.bookId!==quote.bookId||highlight.contentVersion!==quote.contentVersion||highlight.chapterId!==quote.chapterId||!Array.isArray(highlight.parts)||highlight.parts.length!==quote.parts.length)invalid();
-  for(const [index,part]of highlight.parts.entries()){const held=quote.parts[index];if(part.passageId!==held.passageId||part.start!==held.start||part.end!==held.end||part.text!==held.text||(part.language==='en'?'original':part.variant)!==held.layer||!['en','zh'].includes(part.language)||!['literal','interpretive'].includes(part.variant))invalid();}
-  normalized.highlight={id:highlight.id,bookId:highlight.bookId,contentVersion:highlight.contentVersion,chapterId:highlight.chapterId,parts:highlight.parts.map(part=>({passageId:part.passageId,language:part.language,variant:part.variant,start:part.start,end:part.end,text:part.text}))};
+  for(const [index,part]of highlight.parts.entries()){const held=quote.parts[index];if(part.passageId!==held.passageId||part.start!==held.start||part.end!==held.end||part.text!==held.text||part.targetLanguage!==held.targetLanguage||(part.language==='en'?'original':part.variant)!==held.layer||!['en','zh'].includes(part.language)||!['literal','interpretive'].includes(part.variant))invalid();}
+  normalized.highlight={id:highlight.id,bookId:highlight.bookId,contentVersion:highlight.contentVersion,chapterId:highlight.chapterId,parts:highlight.parts.map(part=>({passageId:part.passageId,language:part.language,variant:part.variant,start:part.start,end:part.end,text:part.text,...(part.targetLanguage?{targetLanguage:part.targetLanguage}:{})}))};
  }else if(value.highlight!==undefined)invalid();
  return normalized;
 }

@@ -39,3 +39,25 @@ test('the shared library return codec cannot approve reader citations, gift page
   assert.equal(safeLibraryReturn('/library?settings=account&q=alice'),'/library?q=alice&settings=account');
   assert.equal(safeReaderReturn('/read?book=alice&passage=p1&note=comment'),'/read?book=alice&passage=p1&note=comment');
 });
+
+test('saved highlight identity survives sign-in and requires one versioned passage and layer',()=>{
+ const route='/read?book=alice&passage=p2&contentVersion=edition-1&layer=literal&highlight=excerpt-ios';
+ const book={bookId:'alice',contentVersion:'edition-1',sections:[{chapterId:'ch1',paragraphs:[{id:'p2'}]}]};
+ assert.equal(safeReaderReturn(route),route);
+ const args=new URL(route,'https://leafhour.com').searchParams;
+ assert.equal(resolveReaderEntry(book,args).highlight,'excerpt-ios');
+ assert.equal(safeReaderReturn(route+'&highlight=other'),null);
+ args.delete('contentVersion');
+ assert.throws(()=>resolveReaderEntry(book,args),{code:'READER_CITATION_INVALID'});
+});
+
+test('saved translation target survives a safe return without weakening source identity',()=>{
+ const route='/read?book=alice&passage=p2&contentVersion=edition-1&layer=literal&targetLanguage=ja';
+ const book={bookId:'alice',contentVersion:'edition-1',sections:[{chapterId:'ch1',paragraphs:[{id:'p2'}]}]};
+ assert.equal(safeReaderReturn(route),route);
+ const params=new URL(route,'http://local').searchParams;
+ assert.equal(resolveReaderEntry(book,params).targetLanguage,'ja');
+ assert.equal(safeReaderReturn(route+'&targetLanguage=en'),null);
+ params.set('layer','original');
+ assert.throws(()=>resolveReaderEntry(book,params),{code:'READER_CITATION_INVALID'});
+});
