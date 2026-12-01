@@ -217,12 +217,16 @@ struct ReaderConversationPanel: View {
     var startsAtLatest = false
     @State private var initialSelectionAttached = false
     private var source: String {
+        let context = tools.chatContext
         let localSelection = tools.chatQuoteRemoved ? nil : selection
         let localParts = tools.chatQuoteRemoved ? nil : paragraphBatch?.chatParts(in: session.book)
-        let value = tools.chatContext?.quoteParts?.map(\.text).joined(separator: "\n\n") ?? tools.chatContext?.selection?.text
-            ?? tools.chatContext?.original ?? localParts?.map(\.text).joined(separator: "\n\n") ?? localSelection?.text
-            ?? ReaderCloudTools.currentPassage(session, selection: selection)?.text ?? L("此页暂无可引用的文字。")
-        let selected = tools.chatContext.map { $0.selection != nil } ?? (localSelection != nil)
+        let attachedParagraphs = context?.quoteParts?.map(\.text).joined(separator: "\n\n")
+        let attachedText = attachedParagraphs ?? context?.selection?.text ?? context?.original
+        let localParagraphs = localParts?.map(\.text).joined(separator: "\n\n")
+        let localText = localParagraphs ?? localSelection?.text
+        let passageText = ReaderCloudTools.currentPassage(session, selection: selection)?.text
+        let value = (attachedText ?? localText) ?? (passageText ?? L("此页暂无可引用的文字。"))
+        let selected = context.map { $0.selection != nil } ?? (localSelection != nil)
         return session.book.rendersMarkdown && !selected ? MarkdownDocument(source: value).text.trimmingCharacters(in: .whitespacesAndNewlines) : value
     }
     var body: some View {
