@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createLibraryService} from '../server/library-service.mjs';
+import {closeReadingFor} from '../app/reader-close-reading.mjs';
+import {uniqueQuoteRange} from '../app/reader-close-reading-source.mjs';
+
+test('the editorial note resolves to one exact passage in the public Alice edition',async t=>{
+  const dataDir=await mkdtemp(path.join(tmpdir(),'leafhour-close-reading-'));
+  t.after(()=>rm(dataDir,{recursive:true,force:true}));
+  const library=await createLibraryService({dataDir});
+  const book=await library.getBook(null,'gutenberg-alice');
+  const passages=book.sections.flatMap(section=>section.paragraphs.map(passage=>({...passage,chapterId:section.chapterId})));
+  const matches=passages.filter(passage=>closeReadingFor(book,passage,'en'));
+  assert.deepEqual(matches.map(passage=>passage.id),['01b38ea4c710a84b-p00010']);
+  const [passage]=matches;
+  const note=closeReadingFor(book,passage,'zh-Hans');
+  const {start,end}=uniqueQuoteRange(passage.original,note.quote);
+  assert.equal(passage.original.slice(start,end),'took a watch out of its waistcoat-pocket');
+  assert.notEqual(passage.translations.literal.text,passage.translations.interpretive.text);
+  assert.match(note.title,/怀表/);
+  for(const locale of ['zh-Hant','ja','en'])assert.notEqual(closeReadingFor(book,passage,locale).title,note.title);
+  assert.equal(closeReadingFor({...book,visibility:'private'},passage,'en'),null);
+  assert.equal(closeReadingFor({...book,contentVersion:'different'},passage,'en'),null);
+  assert.equal(closeReadingFor(book,{...passage,chapterId:'ch02'},'en'),null);
+  assert.equal(closeReadingFor(book,{...passage,original:note.quote+' '+passage.original},'en'),null);
+  assert.equal(closeReadingFor(book,{...passage,original:'Revised paragraph'},'en'),null);
+});
