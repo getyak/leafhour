@@ -3,6 +3,7 @@ import contextlib
 import io
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import plistlib
@@ -200,6 +201,12 @@ class HostedDriverTests(unittest.TestCase):
     def test_local_machine_is_rejected_before_any_command(self):
         with self.assertRaisesRegex(d.SafetyError, 'hosted'):
             d.require_host({}, system='Darwin', machine='x86_64')
+
+    def test_valid_deadline_survives_monotonic_precision_boundary(self):
+        started = math.nextafter(260000.0, math.inf)
+        deadline = started + 4200
+        budget = d.Budget({'monotonic_start': started, 'monotonic_deadline': deadline}, clock=lambda: started)
+        self.assertEqual(budget.end, deadline)
 
     def test_reconstructed_deadline_does_not_restart_between_steps(self):
         b = d.Budget({'monotonic_start': 100, 'monotonic_deadline': 4300}, clock=lambda: 4000)

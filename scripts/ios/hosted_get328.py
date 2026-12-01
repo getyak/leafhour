@@ -64,7 +64,7 @@ class Budget:
         self.start=state.get('started_monotonic',state.get('monotonic_start'))
         self.end=state.get('deadline_monotonic',state.get('monotonic_deadline'))
         require(isinstance(self.start,(int,float)) and isinstance(self.end,(int,float))
-                and self.end-self.start==4200 and self.start<=clock()<self.end, 'invalid or expired shared monotonic deadline')
+                and self.end==self.start+4200 and self.start<=clock()<self.end, 'invalid or expired shared monotonic deadline')
     @classmethod
     def now(cls):
         now=time.monotonic(); return cls({'monotonic_start':now,'monotonic_deadline':now+4200})
