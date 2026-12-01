@@ -2,8 +2,91 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeAppearance,openingReadingPreferences} from '../app/reading-preferences.mjs';
 import {requestUiRoute} from '../app/ui-locale.mjs';
+import {captureReadingLayerAnchor,scrollAnchorTarget} from '../app/reader-page-inputs.mjs';
 const pagination=()=>import('../app/reader-pagination.mjs').catch(()=>({}));
 test.beforeEach(async()=>{await requestUiRoute('zh-Hans');});
+
+test('a reading view switch retains the same displayed layer and falls back across different text',()=>{
+ const original={lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getBoundingClientRect:()=>({top:-100,bottom:500,height:600})};
+ const translation={...original,lang:'zh',dataset:{readingLayer:'translation',variant:'literal'}};
+ let shown=[original];
+ const passage={querySelectorAll:()=>shown};
+ const text={querySelector:()=>passage},position={passageId:'p1',offset:-128,withinParagraph:.2};
+ const shared=captureReadingLayerAnchor(text,position,80,'parallel');
+ assert.deepEqual(shared,{...position,readingLayer:{kind:'original',lang:'en',variant:undefined,position:{offset:-100,withinParagraph:.3}}});
+ assert.deepEqual(scrollAnchorTarget(text,shared),{node:original,position:shared.readingLayer.position});
+ assert.equal(captureReadingLayerAnchor(text,position,80,'zh'),position);
+ shown=[translation];
+ assert.deepEqual(scrollAnchorTarget(text,shared),{node:passage,position:shared});
+ const translated=captureReadingLayerAnchor(text,position,80,'parallel');
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:translation,position:translated.readingLayer.position});
+ assert.equal(captureReadingLayerAnchor(text,position,510,'parallel'),position);
+ shown=[{...translation,dataset:{...translation.dataset,variant:'interpretive'}}];
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
+ shown=[{...translation,lang:'ja'}];
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
+ shown=[{...translation,getBoundingClientRect:()=>({top:0,bottom:0,height:0})}];
+ assert.deepEqual(scrollAnchorTarget(text,translated),{node:passage,position:translated});
+});
+
+test('a paper fragment carries its displayed layer into a reflow and persists a plain page anchor on return',async()=>{
+ const {capturePagedReadingLayerAnchor,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
+ const r=(left,top,height)=>({left,right:left+420,top,bottom:top+height,height});
+ const bounds={left:0,right:500,top:0,bottom:650};
+ const original={lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getClientRects:()=>[r(-540,460,100),r(0,32,500)],getBoundingClientRect:()=>({height:500})};
+ const passage={querySelectorAll:()=>[original],getClientRects:()=>[r(-540,430,140),r(0,25,560)]};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>bounds,scrollLeft:540};
+ const paper={passageId:'p1',offset:25,withinParagraph:.2};
+ const layer=capturePagedReadingLayerAnchor(text,viewport,paper,'parallel');
+ assert.deepEqual(layer.readingLayer,{kind:'original',lang:'en',variant:undefined,position:{offset:32,withinParagraph:1/6}});
+ assert.equal(capturePagedReadingLayerAnchor(text,viewport,paper,'zh'),paper);
+ const returned=pageRestorePoint(passage,viewport,{...layer,offset:-150,withinParagraph:.1},()=>({step:540,count:5}));
+ assert.equal(returned.left,540);
+ assert.deepEqual(returned.anchor,{passageId:'p1',offset:25,withinParagraph:.2});
+});
+
+test('a right-column reading position takes precedence when both fragments of the paragraph are visible',async()=>{
+ const {capturePagedReadingLayerAnchor}=await import('../app/reader-page-inputs.mjs');
+ const rect=(left,top,height)=>({left,right:left+420,top,bottom:top+height,height});
+ const original={lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getClientRects:()=>[rect(0,350,180),rect(540,40,500)]};
+ const passage={querySelectorAll:()=>[original],getClientRects:()=>[rect(0,325,220),rect(540,32,500)]};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>({left:0,right:1040,top:0,bottom:660})};
+ const paper={passageId:'p1',offset:32,withinParagraph:220/720};
+ assert.equal(capturePagedReadingLayerAnchor(text,viewport,paper,'parallel').readingLayer.position.withinParagraph,180/680);
+});
+
+test('a visible text position restores the same words when a passage wraps differently',async()=>{
+ const {capturePagedReadingLayerAnchor,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
+ const source={textContent:'first four then the next words'};
+ const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,width,height});
+ let charRect=offset=>offset<11?rect(-500,25,8,16):rect(20,32,8,16);
+ const ownerDocument={
+  createTreeWalker(){let read=false;return {nextNode(){if(read)return null;read=true;return source;}};},
+  createRange(){let offset;return {setStart(_node,value){offset=value;},setEnd(){},getClientRects(){return [charRect(offset)];}};}
+ };
+ const original={ownerDocument,lang:'en',dataset:{readingLayer:'original'},closest:()=>null,get textContent(){return source.textContent;},
+  getClientRects:()=>[rect(-530,20,420,200),rect(0,28,420,400)],getBoundingClientRect:()=>rect(0,-160,420,900)};
+ const passage={querySelectorAll:()=>[original],getClientRects:()=>[rect(-530,15,420,230),rect(0,25,420,420)]};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>({left:0,right:500,top:15,bottom:600}),scrollLeft:540};
+ const originalPage={passageId:'p1',offset:25,withinParagraph:230/650};
+ const captured=capturePagedReadingLayerAnchor(text,viewport,originalPage,'parallel');
+ assert.equal(captured.readingLayer.textPoint.offset,11);
+ charRect=offset=>rect(18,offset<11?90:116,8,16);
+ assert.equal(scrollAnchorTarget(text,captured).position.withinParagraph,276/900);
+ charRect=offset=>rect(18,offset<6?90:offset<18?116:140,8,16);
+ assert.equal(captureReadingLayerAnchor(text,originalPage,116,'en',true).readingLayer.textPoint.offset,6);
+ assert.equal(captureReadingLayerAnchor(text,originalPage,116,'en',true,captured).readingLayer.textPoint.offset,11);
+ assert.equal(captureReadingLayerAnchor(text,originalPage,141,'en',true,captured).readingLayer.textPoint.offset,18);
+ charRect=offset=>offset<11?rect(-500,25,8,16):rect(20,32,8,16);
+ const exact={...captured,readingLayer:{...captured.readingLayer,position:{offset:0,withinParagraph:.1}}};
+ assert.equal(pageRestorePoint(passage,viewport,exact,()=>({step:540,count:3})).left,540);
+ source.textContent='first words changed in this edition';
+ assert.equal(scrollAnchorTarget(text,captured).position,captured.readingLayer.position);
+ ownerDocument.createRange=()=>({setStart(){},setEnd(){}});
+ const structural=capturePagedReadingLayerAnchor(text,viewport,originalPage,'parallel');
+ assert.equal(structural.readingLayer.textPoint,undefined);
+ assert.equal(structural.readingLayer.position.withinParagraph,1/3);
+});
 
 test('turning spreads includes the gutter and never creates a blank final spread',async()=>{
   const {pageGeometry}=await pagination();assert.equal(typeof pageGeometry,'function');
@@ -42,8 +125,8 @@ test('restoring a later page moves the viewport and retains only the reading anc
   const ids=['reading-pages','chapter-text','page-end','page-turner','page-previous','page-next','page-position','page-layout','page-layout-setting','page-layout-hint','book-page'];
   const nodes=new Map(ids.map(id=>[id,new Element()])),viewport=nodes.get('reading-pages'),text=nodes.get('chapter-text');
   viewport.getBoundingClientRect=()=>({left:0,right:viewport.clientWidth,top:100,bottom:600});text.scrollWidth=5160;
-  let gap=40,pitch=1040,geometryReads=0;const passages=Array.from({length:5},(_,i)=>{const node=new Element();node.dataset.id='p'+i;node.getClientRects=()=>[{left:i*pitch-viewport.scrollLeft,right:i*pitch-viewport.scrollLeft+450,top:100,bottom:400,height:300}];nodes.set('p'+i,node);return node;});
-  text.querySelectorAll=()=>passages;text.contains=node=>passages.includes(node);
+  let gap=40,pitch=1040,geometryReads=0;const passages=Array.from({length:5},(_,i)=>{const node=new Element();node.dataset.id='p'+i;node.querySelectorAll=()=>[];node.getClientRects=()=>[{left:i*pitch-viewport.scrollLeft,right:i*pitch-viewport.scrollLeft+450,top:100,bottom:400,height:300}];nodes.set('p'+i,node);return node;});
+  text.querySelectorAll=()=>passages;text.querySelector=selector=>passages.find(node=>selector.includes('"'+node.dataset.id+'"'));text.contains=node=>passages.includes(node);
   let resized,frame;const document=Object.assign(new EventTarget(),{body:{dataset:{}},activeElement:null,getElementById:id=>nodes.get(id),defaultView:{getComputedStyle:()=>{geometryReads++;return {columnGap:String(gap),columnCount:'2'};},getSelection:()=>'',scrollTo(){},cancelAnimationFrame(){},requestAnimationFrame:callback=>{frame=callback;},ResizeObserver:class{constructor(callback){resized=callback;}observe(){}}}});
   let turns=0;const pages=mountReaderPagination({document,onTurn:()=>turns++});pages.update({pageLayout:'spread',mode:'en'});
   pages.restore({passageId:'p2',offset:100,font:18,mode:'zh'});
@@ -71,6 +154,18 @@ test('restoring a later page moves the viewport and retains only the reading anc
   await requestUiRoute('zh-Hant');assert.equal(nodes.get('page-position').textContent,'雙頁 · 3 / 5');
   assert.equal(geometryReads,reads,'locale must not measure or reflow the chapter');assert.equal(turns,turnCount);
   assert.deepEqual(pages.anchor(),anchor);assert.equal(viewport.scrollLeft,1080);assert.equal(nodes.get('page-layout').value,layout);
+  viewport.scrollLeft=1620;
+  assert.equal(pages.captureLayer(pages.anchor(),'parallel').passageId,'p3','layout uses the visible anchor before a pending scroll event');
+  document.dispatchEvent(new Event('reader:layout'));viewport.dispatchEvent(new Event('scroll'));
+  assert.equal(nodes.get('page-position').textContent,'雙頁 · 4 / 5');
+  assert.equal(pages.anchor().passageId,'p3','native scrolling refreshes the visible anchor');
+  resized();frame();assert.equal(viewport.scrollLeft,1620,'layout and resize preserve the native scroll decision');
+  assert.equal(turns,turnCount,'native movement does not claim a trusted page turn');
+  resized();const resizeBeforeNativeScroll=frame;
+  viewport.scrollLeft=2160;viewport.dispatchEvent(new Event('scroll'));
+  resizeBeforeNativeScroll();
+  assert.equal(viewport.scrollLeft,2160,'a queued resize does not undo newer native movement');
+  assert.equal(pages.anchor().passageId,'p4');
   pages.unmount();const label=nodes.get('page-position').textContent;await requestUiRoute('en');assert.equal(nodes.get('page-position').textContent,label);
   const beforeRemount=turns;let replacementTurns=0;
   const replacement=mountReaderPagination({document,onTurn:()=>replacementTurns++});replacement.update({pageLayout:'spread',mode:'en'});

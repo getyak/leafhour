@@ -391,7 +391,7 @@ test('changing reader appearance preserves standard playback and pending lookahe
  const appearance=parse(readerSource,{ecmaVersion:'latest',sourceType:'module'}).body.find(node=>node.id?.name==='adjustAppearance');
  const anchor=f.reader.getAnchor();
  runInNewContext(readerSource.slice(appearance.start,appearance.end)+'\nadjustAppearance({font:22})',{
-  anchor:()=>anchor,state:{font:18},normalizeAppearance:state=>state,
+  anchor:()=>anchor,closeReading:null,state:{font:18},normalizeAppearance:state=>state,
   dispatchReaderEvent:(name,detail)=>f.document.dispatchEvent(new CustomEvent(name,{detail})),
   applyAppearance(){},restoreAnchor(value){assert.equal(value,anchor);},$:f.$,positionTools(){},persist(){}
  });
@@ -401,6 +401,49 @@ test('changing reader appearance preserves standard playback and pending lookahe
  assert.equal(f.calls.some(call=>call.url.endsWith('/cancel')),false);
  preparation.resolve(Response.json({id:'next',editionId:'e',bookId:f.book.bookId,contentVersion:f.book.contentVersion,status:'ready',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02'})],continuation:null}));
  await eventually(()=>f.calls.some(call=>call.url===base+'/e/clips/c3'));
+});
+
+test('checking the paused clip’s original citation preserves playback through the return',async t=>{
+ const {f}=await editionFixture(t);
+ const passage=f.document.createElement('div');passage.id='p1';f.$('chapter-text').append(passage);
+ f.$('listen-chapter').click();await playing(f);
+ f.media.currentTime=17.5;f.$('audio-toggle').click();await flush();
+ const mediaSource=f.media.src;
+ f.$('audio-return-follow').click();
+ assert.equal(f.$('audio-return-follow').hidden,true);
+ await new Promise(resolve=>setTimeout(resolve,750));
+ const navigate=(reason,passageId)=>{
+  for(const type of ['reader:chapter','reader:jump'])f.document.dispatchEvent(new CustomEvent(type,{detail:{reason,passageId}}));
+ };
+ for(const [reason,id] of [['lookup-original','p1'],['lookup-return','p1']]){
+  if(reason==='lookup-return'){
+   const replacement=f.document.createElement('div');replacement.id='p1';
+   f.$('chapter-text').replaceChildren(replacement);
+  }
+  navigate(reason,id);await flush();
+  assert.equal(f.$('p1').getAttribute('aria-current'),'true');
+  assert.equal(f.$('audio-player').hidden,false);
+  assert.equal(f.media.src,mediaSource);
+  assert.equal(f.media.currentTime,17.5);
+  assert.equal(f.media.paused,true);
+  assert.equal(f.$('audio-return-follow').hidden,true);
+ }
+ f.event('wheel');
+ assert.equal(f.$('audio-return-follow').hidden,false);
+ f.$('audio-toggle').click();await playing(f);
+ navigate(undefined,'p3');await flush();
+ assert.equal(f.$('audio-player').hidden,true);
+ assert.equal(f.media.src,'');
+});
+
+test('an original citation elsewhere stops standard playback even when paused',async t=>{
+ const {f}=await editionFixture(t);
+ f.$('listen-chapter').click();await playing(f);
+ f.$('audio-toggle').click();await flush();
+ f.document.dispatchEvent(new CustomEvent('reader:chapter',{detail:{reason:'lookup-original',passageId:'p2'}}));
+ await flush();
+ assert.equal(f.$('audio-player').hidden,true);
+ assert.equal(f.media.src,'');
 });
 
 test('the independent saved-book provider remains selectable when legacy realtime speech is unavailable',async t=>{

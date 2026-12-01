@@ -23,7 +23,7 @@ async function fixture(t){
 
 test('the ten original book illustrations have immutable source receipts matching shipped bytes',async()=>{
   assert.ok(registry,'The fixed book illustration registry is missing');
-  const assets=registry.catalogBookAssets;
+  const assets=registry.catalogBookAssets.filter(asset=>asset.file!=='book-assets/alice-white-rabbit.webp');
   assert.equal(assets.length,10);
   assert.equal(new Set(assets.map(asset=>asset.url)).size,10);
   for(const asset of assets){
@@ -39,7 +39,23 @@ test('the ten original book illustrations have immutable source receipts matchin
     assert.equal(sha(bytes),asset.sha256,asset.file);
   }
   assert.throws(()=>{assets[0].sha256='f'.repeat(64);},TypeError);
-  assert.throws(()=>{assets.push({...assets[0],file:'book-assets/unknown.jpg'});},TypeError);
+  assert.throws(()=>{registry.catalogBookAssets.push({...assets[0],file:'book-assets/unknown.jpg'});},TypeError);
+});
+
+test('the original White Rabbit plate has a fixed receipt and loads on demand',async()=>{
+  const assets=registry.catalogBookAssets;
+  assert.equal(assets.length,11);
+  assert.equal(new Set(assets.map(asset=>asset.url)).size,11);
+  const file='book-assets/alice-white-rabbit.webp',asset=assets.find(entry=>entry.file===file);
+  assert.equal(asset.url,'/'+file);
+  assert.equal(asset.mime,'image/webp');
+  assert.equal(asset.precache,false);
+  assert.equal(asset.creator,'John Tenniel, circa 1865');
+  assert.equal(asset.license,'Public Domain Mark 1.0');
+  assert.equal(asset.sourcePage,'https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg');
+  const bytes=await readFile(new URL('../app/'+asset.file,import.meta.url));
+  assert.equal(bytes.length,asset.bytes);
+  assert.equal(sha(bytes),asset.sha256);
 });
 
 test('the exact original Darwin diagram passes the 200 KiB limit only at its approved path',async t=>{

@@ -35,7 +35,7 @@ const equal=isDeepStrictEqual;
 // JSON storage canonicalizes signed zero. Normalize valid offset zeros before
 // recording or comparing immutable requests, without weakening other values.
 const normalizeQuote=value=>{
- const quote=normalizeReadingChatQuote(value);
+ const quote=normalizeReadingChatQuote(value,{allowRecap:false});
  for(const part of quote.parts){if(part.start===0)part.start=0;if(part.end===0)part.end=0;}
  return quote;
 };

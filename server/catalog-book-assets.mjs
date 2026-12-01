@@ -1,4 +1,4 @@
-// Original Gutenberg book illustrations, reviewed per file.
+// Public-domain book illustrations, reviewed per file.
 // Fixed source receipts: a book document or build manifest cannot authorize media.
 // URL paths are served by the fixed application asset route.
 export const catalogBookAssets=Object.freeze([
@@ -111,5 +111,17 @@ export const catalogBookAssets=Object.freeze([
     "sourcePage": "https://www.gutenberg.org/cache/epub/2009/pg2009-images.html",
     "creator": "Charles Darwin (work author); individual illustrator not identified in the Project Gutenberg source",
     "license": "Public domain in the USA; source notices retained with the book"
+  },
+  {
+    "url": "/book-assets/alice-white-rabbit.webp",
+    "file": "book-assets/alice-white-rabbit.webp",
+    "mime": "image/webp",
+    "bytes": 130054,
+    "sha256": "ad535a32661c155583558d49ff95c0197e99a7d15a4b3404a62d89fe74015461",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/Alice-white-rabbit.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg",
+    "creator": "John Tenniel, circa 1865",
+    "license": "Public Domain Mark 1.0",
+    "precache": false
   }
 ].map(asset=>Object.freeze(asset)));

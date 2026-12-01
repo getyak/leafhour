@@ -1,3 +1,6 @@
+import {quotePanelSourceNodes} from './passage-layers.mjs';
+import {sourceEmphasisEligible} from './source-emphasis.mjs';
+
 // A small DOM-only Markdown subset. Raw HTML is always a text node.
 export function safeChatUrl(value,{sourceRefs=[],recommendations=[],allowRecommendations=false,origin=globalThis.location?.origin}={}){
   if(typeof value!=='string'||/[\u0000-\u0020\u007f\\]/.test(value))return null;
@@ -9,9 +12,71 @@ export function safeChatUrl(value,{sourceRefs=[],recommendations=[],allowRecomme
   }
   try{const url=new URL(value);if(url.username||url.password)return null;if(origin&&url.origin===origin)return safeChatUrl(url.pathname+url.search+url.hash,{sourceRefs,recommendations,allowRecommendations,origin});return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}
 }
-export function renderChatMarkdown(document,text,{sourceRefs=[],onInternalLink,onInternalLinkCreated}={}){
+const pendingExcerpts=new WeakMap();
+
+function citedParagraph(book,ref){
+  if(!sourceEmphasisEligible(book)||ref.layer!=='original'||ref.bookId!==book.bookId||ref.contentVersion!==book.contentVersion||typeof ref.quote!=='string'||!ref.quote)return null;
+  for(const section of book.sections||[]){
+    const paragraph=section.paragraphs.find(row=>row.id===ref.passageId);
+    if(paragraph)return paragraph;
+  }
+  return null;
+}
+
+function excerptNodes(document,book,ref,original){
+  const text=ref.quote;
+  const literal=()=>[document.createTextNode(text)];
+  if(typeof original!=='string')return literal();
+  const hasOffsets=ref.start!==undefined||ref.end!==undefined;
+  const start=hasOffsets?ref.start:original.indexOf(text);
+  const end=hasOffsets?ref.end:start+text.length;
+  if(!hasOffsets&&(start<0||start!==original.lastIndexOf(text)))return literal();
+  const {nodes}=quotePanelSourceNodes(document,{
+    book,parts:[{language:'en',text,start,end}],originalFor:()=>original
+  });
+  for(const node of nodes)if(node.className==='source-syntax')node.hidden=true;
+  return nodes;
+}
+
+function composeExcerpt(document,excerpt,book,ref){
+  const paragraph=citedParagraph(book,ref);
+  const source=document.createElement('span');
+  source.className='chat-quote';
+  if(paragraph&&['en','zh'].includes(book.sourceLanguage))source.setAttribute('lang',book.sourceLanguage);
+  if(paragraph?.unloaded){
+    source.setAttribute('data-excerpt-pending','');
+    source.append(document.createTextNode(ref.quote));
+    pendingExcerpts.set(source,{document,ref});
+  }else source.append(...excerptNodes(document,book,ref,paragraph?.original));
+  excerpt.append(source);
+}
+
+function refreshExcerpts(container,book){
+  for(const node of container.querySelectorAll('[data-excerpt-pending]')){
+    const pending=pendingExcerpts.get(node);
+    if(!pending)continue;
+    const {document,ref}=pending,paragraph=citedParagraph(book,ref);
+    if(!paragraph||paragraph.unloaded)continue;
+    const selection=document.getSelection?.();
+    if(selection&&!selection.isCollapsed&&selection.containsNode?.(node,true))continue;
+    node.replaceChildren(...excerptNodes(document,book,ref,paragraph.original));
+    node.removeAttribute('data-excerpt-pending');
+    pendingExcerpts.delete(node);
+  }
+}
+
+export function renderChatMarkdown(document,text,{sourceRefs=[],onInternalLink,onInternalLinkCreated,plainExcerpts=false,excerptLink,sourceBook}={}){
   const root=document.createElement('div');root.className='library-chat-text library-chat-markdown';
   const literal=(parent,value)=>parent.append(document.createTextNode(value));
+  if(plainExcerpts){
+    for(const ref of sourceRefs){
+      const excerpt=document.createElement('blockquote');
+      composeExcerpt(document,excerpt,sourceBook,ref);
+      if(excerptLink)excerpt.append(excerptLink(ref));
+      root.append(excerpt);
+    }
+    return root;
+  }
   function inline(parent,value,depth=0){
     if(depth>8){literal(parent,value);return;}
     const token=/(`+)([^`\n]+)\1|\[([^\]\n]+)\]\(([^\s)]+)\)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_/g;let start=0,match;
@@ -72,7 +137,7 @@ async function copyAnswer({text,element,control,answer,isDisposed,t}){
 
 function revealAnswer(answer){const fold=[...answer.children].find(n=>n.classList.contains('library-chat-answer-toggle'));if(fold?.getAttribute('aria-expanded')==='false')fold.click();}
 
-function renderSelectedSnapshot({quote,question,node,ui,sourceLink,marginal}){const selected=node(marginal?'details':'blockquote','library-chat-selected-snapshot'+(marginal?' library-chat-references':''));selected.open=false;if(marginal)selected.style.cssText='border:0;padding:0;margin:0 0 8px';selected.append(ui(selected.tagName==='DETAILS'?'summary':'p','library-chat-source-label','chat.quote.snapshot'),ui('span','library-chat-source-label',({original:'lo',literal:'ll',interpretive:'li'})[quote.parts[0].layer]));if(quote.parts.some(part=>part.translationStatus==='draft'))selected.append(ui('span','library-chat-source-label','ds'));selected.append(node('p','',quote.parts.map(part=>part.text).join('\n\n')),sourceLink('backToQuote',quote.parts[0].passageId,quote.bookId));question.append(selected);}
+function renderSelectedSnapshot({quote,question,node,ui,sourceLink,marginal}){const selected=node(marginal?'details':'blockquote','library-chat-selected-snapshot'+(marginal?' library-chat-references':''));selected.open=false;if(marginal)selected.style.cssText='border:0;padding:0;margin:0 0 8px';selected.append(ui(selected.tagName==='DETAILS'?'summary':'p','library-chat-source-label',quote.purpose==='character-evidence'?'reader.character.evidenceScope':quote.purpose?'chat.scope.recap':'chat.quote.snapshot'),ui('span','library-chat-source-label',({original:'lo',literal:'ll',interpretive:'li'})[quote.parts[0].layer]));if(quote.parts.some(part=>part.translationStatus==='draft'))selected.append(ui('span','library-chat-source-label','ds'));selected.append(node('p','',quote.parts.map(part=>part.text).join('\n\n')),sourceLink('backToQuote',quote.parts[0].passageId,quote.bookId));question.append(selected);}
 
 function mountRestingComposer({root,frame,form,footer,input,status,statusBar,node,ui,listen,isMarginalNote,getView,hasScope,isComposing,onStop,onLayout}){
  let awake=false,visible=false;
@@ -109,7 +174,30 @@ function addAnswerFold({answer,heading,copy,summary,ui,live,t,marginal=false}){
           const content=[...answer.children].filter(n=>n!==heading&&n!==copy&&!n.classList.contains('library-chat-evidence')),fold=ui('button','library-chat-text-button library-chat-answer-toggle','chat.answer.collapse');fold.type='button';fold.setAttribute('aria-expanded','true');
           live(fold,'click',()=>{const collapsed=fold.getAttribute('aria-expanded')==='true';for(const n of content)n.hidden=collapsed;fold.setAttribute('aria-expanded',String(!collapsed));const id=collapsed?'chat.answer.expand':'chat.answer.collapse';fold.setAttribute('data-ui',id);fold.textContent=t(id);});answer.append(fold);
         }
-renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,activityLabel:(tool,t)=>t('chat.activity.'+activityKey(tool)),renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
+function pendingText(turn,view,t){
+    if(turn.status==='failed'){const kind=({not_submitted:'notSubmitted',request_rejected:'rejected',generation_failed:'generation',pricing_unavailable:'pricing',save_failed:'save',result_invalid:'validation',context_changed:'context',no_character_evidence:'noEvidence'})[turn.failureCode];return t(kind?'chat.failure.'+kind:turn.failureCode==='interrupted'?'cs.noAnswerContinue':'cs.noAnswer');}
+    if(turn.status==='cancelled')return t('chat.stopped');
+    if(view.pending?.status==='stopping')return t('stopping');
+    if(view.retry?.uncertain&&view.retry.payload.id===turn.id)return view.retry.checked?t('n.cont'):t('n.cf');
+    if(turn.partial?.text)return t('chat.streaming');
+    const activity=Array.isArray(turn.activity)?turn.activity:[];
+    const active=activity.findLast(item=>item.status==='running');return active?t('chat.activity.'+activityKey(active.tool))+' · '+t('chat.activity.running'):t('th');
+  }
+
+function renderGeneratedImage(row,turn,node){
+  for(const image of (turn.images||turn.answer?.images||[]).slice(0,1)){
+    if(typeof image.id!=='string'||!/^[-a-f0-9]{36}$/.test(image.id)||image.url!=='/api/library/chat-images/'+image.id)continue;
+    const figure=node('figure','library-chat-generated-image'),picture=node('img');picture.src=image.url;picture.alt=String(image.title||'AI');picture.loading='lazy';picture.referrerPolicy='no-referrer';figure.append(picture,node('figcaption','','AI · '+String(image.title||'')));row.append(figure);
+  }
+}
+
+function updatePrefix(row,turn,node,marginal){
+    let answer=[...row.children].find(child=>child.className.split(' ').includes('library-chat-stream'));
+    if(!answer&&turn.partial?.text){answer=node('div','library-chat-answer library-chat-stream');const heading=node('div','library-chat-answer-heading'+(marginal?' sr-only':''));heading.append(node('p','library-chat-attribution','AI'));answer.append(heading,node('div','library-chat-stream-text'));row.insertBefore(answer,[...row.children].find(child=>child.className.includes('library-chat-turn-status'))||null);}
+    if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy','true');answer.setAttribute('aria-live','off');}
+  }
+
+renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,refreshExcerpts,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
 
 // This module is loaded with answer Markdown, outside reader startup.
 const activityKey=tool=>({reader_get_context:'context',reader_read_chapter:'chapter',reader_list_books:'library',reader_get_outline:'outline',reader_search:'search',reader_recommend_books:'books',reader_search_web:'web',reader_cite:'cite',get_preferences:'preferences',update_preference:'preferences',delete_preference:'preferences'})[tool]||'other';
@@ -138,7 +226,7 @@ function renderChatActivity({parent,turn,completed,ownerRow,node,ui,t,paintFor,c
  parent.append(details);
 }
 
-function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,paintFor,ownerRow,bookId,disclosed=false,turn}){
+function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,paintFor,ownerRow,bookId,disclosed=false,turn,directRef}){
  if(!refs?.length)return;
  const references=node(disclosed?'section':'details','library-chat-references'),summary=node(disclosed?'p':'summary','library-chat-evidence-heading'),refsMsg=createUiMessage(text=>{summary.textContent=text;});
  refsMsg.set('chat.referencesCount',{count:refs.length});paintFor(ownerRow,()=>refsMsg.refresh());references.append(summary);
@@ -148,15 +236,41 @@ function renderChatReferences({parent,refs,node,ui,sourceLink,createUiMessage,pa
   const target=[title(ref.bookTitle)||title(receipt?.bookTitle),title(ref.chapterTitle)].filter(Boolean).join(' · ');
   if(target)quote.append(node('p','library-chat-source-label library-chat-source-target',target));
   label.append(ui('span','',({original:'lo',literal:'ll',interpretive:'li'})[ref.layer]||'lo'));if(ref.translationStatus==='draft')label.append(ui('span','','ds'));
-  quote.append(label,sourceLink('backToQuote',ref.passageId,ref.bookId||bookId,ref));references.append(quote);
+  quote.append(label);if(ref!==directRef)quote.append(sourceLink('backToQuote',ref.passageId,ref.bookId||bookId,ref));references.append(quote);
  }
  parent.append(references);
 }
 
+function selectedOriginalAction(turn,bookId,sourceVersion){
+ const quote=turn.quote,refs=turn.answer.sourceRefs||[];
+ if(turn.status!=='completed'||!turn.selectionOnly||!quote||quote.purpose||quote.bookId!==bookId||quote.contentVersion!==sourceVersion||quote.parts?.length!==1)return null;
+ const part=quote.parts[0];
+ if(part.layer!=='original'||typeof part.text!=='string'||!part.text.trim()||!Number.isSafeInteger(part.start)||part.start<0||part.end!==part.start+part.text.length)return null;
+ const selection={bookId,passageId:part.passageId,contentVersion:quote.contentVersion,layer:'original',quote:part.text,start:part.start,end:part.end};
+ if(!refs.length)return {label:'chat.returnToOriginalSelection',reference:selection};
+ const ref=refs[0];
+ if(refs.length!==1||ref.layer!==selection.layer||ref.passageId!==selection.passageId||ref.contentVersion!==selection.contentVersion||ref.bookId!==bookId||typeof ref.quote!=='string'||!ref.quote.trim())return null;
+ const offset=part.text.indexOf(ref.quote);
+ if(offset<0||part.text.indexOf(ref.quote,offset+1)!==-1)return null;
+ const start=part.start+offset;
+ return {label:'chat.viewOriginalCitation',reference:{...ref,start,end:start+ref.quote.length},ref};
+}
+
 function renderChatEvidence(options){
- const {parent,turn,node,ui}=options;
+ const {parent,turn,node,ui,bookId,sourceVersion,navigateSource,live}=options;
+ const direct=sourceVersion?selectedOriginalAction(turn,bookId,sourceVersion):null;
+ if(direct){
+  const action=ui('button','library-chat-source-link library-chat-text-button library-chat-passage-action',direct.label);
+  action.type='button';
+  live(action,'click',()=>navigateSource(bookId,direct.reference.passageId,direct.reference));
+  parent.append(action);
+ }
  if(!turn.answer?.sourceRefs?.length&&!turn.activity?.length)return;
+ if(turn.quote?.purpose){
+  renderChatActivity({...options,completed:true});
+  return;
+ }
  const evidence=node('details','library-chat-evidence');evidence.append(ui('summary','','chat.evidence'));
  renderChatActivity({...options,parent:evidence,completed:true,disclosed:true});
- renderChatReferences({...options,parent:evidence,refs:turn.answer?.sourceRefs,disclosed:true});parent.append(evidence);
+ renderChatReferences({...options,parent:evidence,refs:turn.answer?.sourceRefs,disclosed:true,directRef:direct?.ref});parent.append(evidence);
 }

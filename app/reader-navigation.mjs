@@ -128,7 +128,7 @@ export function mountChapterEntry({document,getBook,getChapter,onOpen}){
 const contentsOwners=new WeakMap();
 export function mountContentsDialog({document,getBook,getChapterId,onNavigate,onBeforeOpen=()=>{}}){
   const $=id=>document.getElementById(id),dialog=$('toc-dialog');
-  let opener=null,disposed=false,ownedOpen=false;const token={},presentationLabels=[];const labels=createUiLabels(),offLocale=onUiLocaleChange(()=>{if(!disposed){labels.refresh();for(const {node,render,visible}of presentationLabels){const value=render();if(node.textContent!==value)node.textContent=value;if(visible)node.hidden=!visible();}}});
+  let opener=null,disposed=false,ownedOpen=false,restoreOpener=true;const token={},presentationLabels=[];const labels=createUiLabels(),offLocale=onUiLocaleChange(()=>{if(!disposed){labels.refresh();for(const {node,render,visible}of presentationLabels){const value=render();if(node.textContent!==value)node.textContent=value;if(visible)node.hidden=!visible();}}});
   const triggers=()=>[$('open-toc'),$('open-chapter')].filter(Boolean);
   function render(){
     if(disposed)return false;
@@ -140,7 +140,7 @@ export function mountContentsDialog({document,getBook,getChapterId,onNavigate,on
     if(disposed)return false;
     onBeforeOpen();
     if(!render())return false;
-    opener=trigger&&typeof trigger.focus==='function'?trigger:null;ownedOpen=true;contentsOwners.set(dialog,token);
+    opener=trigger&&typeof trigger.focus==='function'?trigger:null;restoreOpener=true;ownedOpen=true;contentsOwners.set(dialog,token);
     if(!dialog.open)dialog.showModal();
     for(const node of triggers())node.setAttribute('aria-expanded',String(node===opener));
     return true;
@@ -151,7 +151,7 @@ export function mountContentsDialog({document,getBook,getChapterId,onNavigate,on
     for(const node of triggers())node.setAttribute('aria-expanded','false');
     const target=opener;opener=null;
     const restorable=target&&target.isConnected!==false&&!(target.closest&&target.closest('dialog:not([open])'));
-    (restorable?target:$('open-toc'))?.focus?.({preventScroll:true});
+    if(restoreOpener)(restorable?target:$('open-toc'))?.focus?.({preventScroll:true});
   };dialog.addEventListener('close',closed);
   let outsidePointer=false;
   const outside=event=>{const rect=dialog.getBoundingClientRect?.();return event.target===dialog&&!!rect&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom);};
@@ -159,7 +159,7 @@ export function mountContentsDialog({document,getBook,getChapterId,onNavigate,on
   const dismiss=event=>{const close=outsidePointer&&outside(event);outsidePointer=false;if(!close||!dialog.open)return;event.preventDefault();event.stopPropagation();dialog.close();};
   const cancelPointer=()=>{outsidePointer=false;};
   dialog.addEventListener('pointerdown',pointer);dialog.addEventListener('click',dismiss);dialog.addEventListener('pointercancel',cancelPointer);
-  return {open,close:()=>{if(!disposed&&ownedOpen&&contentsOwners.get(dialog)===token&&dialog.open)dialog.close();},render,getOpener:()=>opener,unmount(){if(disposed)return;disposed=true;offLocale();labels.clear();presentationLabels.length=0;dialog.removeEventListener('close',closed);dialog.removeEventListener('pointerdown',pointer);dialog.removeEventListener('click',dismiss);dialog.removeEventListener('pointercancel',cancelPointer);if(contentsOwners.get(dialog)===token){contentsOwners.delete(dialog);ownedOpen=false;for(const node of triggers())node.setAttribute('aria-expanded','false');if(dialog.open)dialog.close();}opener=null;}};
+  return {open,close:({restoreFocus=true}={})=>{if(!disposed&&ownedOpen&&contentsOwners.get(dialog)===token&&dialog.open){restoreOpener=restoreFocus;dialog.close();}},render,getOpener:()=>opener,unmount(){if(disposed)return;disposed=true;offLocale();labels.clear();presentationLabels.length=0;dialog.removeEventListener('close',closed);dialog.removeEventListener('pointerdown',pointer);dialog.removeEventListener('click',dismiss);dialog.removeEventListener('pointercancel',cancelPointer);if(contentsOwners.get(dialog)===token){contentsOwners.delete(dialog);ownedOpen=false;for(const node of triggers())node.setAttribute('aria-expanded','false');if(dialog.open)dialog.close();}opener=null;}};
 }
 
 // The single listen entry in the side reading-tools panel. It only reacts to an

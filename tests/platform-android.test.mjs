@@ -165,6 +165,17 @@ test('runner admission rejects Mac desktop automation and non-Linux Android mode
   assert.equal(assertRunnerGuard({env:baseEnv(),platform:'linux',mode:'android'}),undefined);
 });
 
+test('Mac Android admission requires the reviewed repository route and isolated ADB server',()=>{
+  const env={...baseEnv(),RUNNER_ENVIRONMENT:'self-hosted',RUNNER_ARCH:'ARM64',
+    GITHUB_REPOSITORY:'getyak/leafhour',GITHUB_JOB:'actual-android-api34',
+    ADB_SERVER_SOCKET:'tcp:127.0.0.1:15037',ANDROID_ADB_SERVER_PORT:'15037',
+    ADB_USB:'0',GETYAK_ANDROID_ADB_PID:'4242'};
+  assert.equal(assertRunnerGuard({env,platform:'darwin',mode:'android'}),undefined);
+  for(const key of ['RUNNER_ENVIRONMENT','RUNNER_ARCH','GITHUB_REPOSITORY','GITHUB_JOB','ADB_SERVER_SOCKET','ANDROID_ADB_SERVER_PORT','ADB_USB','GETYAK_ANDROID_ADB_PID']){
+    assert.throws(()=>assertRunnerGuard({env:{...env,[key]:''},platform:'darwin',mode:'android'}),/managed Mac runner/);
+  }
+});
+
 test('evidence output and Android state must live under the job RUNNER_TEMP',()=>{
   assert.equal(assertEvidenceOutputDir({out:path.join(RUNNER_TEMP,'typography-android'),runnerTemp:RUNNER_TEMP}),path.join(RUNNER_TEMP,'typography-android'));
   assert.throws(()=>assertEvidenceOutputDir({out:'/tmp/other/typography',runnerTemp:RUNNER_TEMP}),/RUNNER_TEMP/);

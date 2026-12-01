@@ -2,14 +2,10 @@ import {activeHighlights,highlightKey,highlightSegments} from './highlights.mjs'
 import {t,getUiLocale,onUiLocaleChange,createUiLabels} from './ui-locale.mjs';
 import {sourceLineatedNodes} from './passage-layers.mjs';
 import {mountReaderChatWorkspace} from './reader-chat-workspace.mjs';
+import {textRange} from './paragraph-anchor.mjs';
 
 const HIGHLIGHT_UI='reader.highlight.';
-// Works with text nodes inside persistent marks as well as plain prose.
-export function textRange(document,prose,start,end){
-  const walker=document.createTreeWalker(prose,4),range=document.createRange();let node,offset=0,started=false;
-  while((node=walker.nextNode())){const next=offset+node.textContent.length;if(!started&&start<=next){range.setStart(node,start-offset);started=true;}if(started&&end<=next){range.setEnd(node,end-offset);return range;}offset=next;}
-  return null;
-}
+export {textRange};
 
 export function mountReaderHighlights({document,getRecords,signedIn,available,getSession=()=>null,selectionMatches,api,onSelect,onNote,onChange,announce,loginUrl,loadAnnotationModule=()=>import('./reader-annotations.mjs')}){
   const root=document.getElementById('chapter-text'),save=document.getElementById('show-highlight'),status=document.getElementById('highlight-status');

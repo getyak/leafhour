@@ -1,3 +1,17 @@
+export const audioQuotePreview=clip=>typeof clip?.text==='string'?clip.text.slice(0,220):'';
+
+export function originalAudioExcerpt(book,clip){
+ const text=audioQuotePreview(clip).trim();
+ if(!book||!text||!text.isWellFormed())return null;
+ const section=book.sections.find(section=>section.paragraphs.some(paragraph=>paragraph.id===clip.passageId));
+ const paragraph=section?.paragraphs.find(paragraph=>paragraph.id===clip.passageId);
+ const original=paragraph?.original;
+ const start=typeof original==='string'?original.indexOf(text):-1;
+ if(start<0||start!==original.lastIndexOf(text))return null;
+ return {bookId:book.bookId,contentVersion:book.contentVersion,chapterId:section.chapterId,
+   parts:[{passageId:paragraph.id,language:'en',variant:'original',text,start,end:start+text.length}]};
+}
+
 // Source identity travels with an audio question; never infer it from a later selection.
 export function guideRequest(reader,intent,scopeMode='through'){
  const book=reader?.getBook?.();if(!book||!['intro','explain','book'].includes(intent))throw Error('请先打开一本书。');

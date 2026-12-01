@@ -59,6 +59,8 @@ test('the bookplate enhancement and gift composer remain allowed public modules 
   assert.match(js,/import\(["']\/share\.js["']\)/,'share implementation waits for its bootstrap');
   assert.match(js,/import\(["']\/reader-settings-choices\.mjs["']\)/);
   assert.match(js,/import\(["']\/reader-close-reading\.mjs["']\)/,'the optional editorial note loads on open');
+  assert.match(js,/import\(["']\/reader-selection-original\.mjs["']\)/,'source comparison opens only after selecting text');
+  for(const file of ['reader-selection-original.mjs','reader-selection-original.css'])assert.ok(!result.inputs.includes('app/'+file),file+' loads when the comparison is opened');
   assert.match(js,/import\(["']\/reader-close-reading\.mjs\?retry=1["']\)/,'the optional note can recover from a failed module request');
   for(const file of ['reader-close-reading.mjs','reader-close-reading.css'])assert.ok(!result.inputs.includes('app/'+file),file+' stays outside the initial reader bundle');
   for(const file of ['reader-book-actions.mjs','book-introduction-controller.mjs','gift-compose.mjs','gift-compose-state.mjs','gift-preview.mjs','book-cover-ui.mjs','book-binding.mjs','book-cover-labels.mjs','book-cover-artwork.mjs'])assert.ok(!result.inputs.includes('app/'+file),file+' must wait for the explicit user gesture');

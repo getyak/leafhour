@@ -156,7 +156,7 @@ try{
       chrome:await adapter.chromeFacts(),
       versions:await adapter.versions(),
       noAccount:true,
-      limitations:['AVD/x86_64 API34 PlayStore evidence is not physical ARM/OEM/touch/accessibility or all-Android acceptance'],
+      limitations:['API 34 PlayStore emulator evidence is limited to the recorded ABI and device profile'],
     };
     verifyLaunchFacts({returned:{...launched,forwardPort:chromeSetup.forwardPort,reversePort:chromeSetup.reversePort},readback:await adapter.readbackLaunchFacts()});
     endpoint='http://127.0.0.1:'+chromeSetup.forwardPort;
@@ -230,9 +230,8 @@ try{
   // font warming on every mode.
   lifecycle.guard('product evidence');
   await session.installFontHold();
-  // Bind cold-font evidence to one authored document. The automatic root entry
-  // replaces its loader and can retire its only held preload; test that entry
-  // separately after the real cold/loaded glyph observations are complete.
+  // Finish the cold and loaded glyph observations in one authored document
+  // before navigating to the canonical public homepage.
   await session.navigateProduct(origin+'/en');
   await session.until(async()=>session.paused.size&&await cdp.evaluate(`location.pathname==='/en'&&document.readyState!=='loading'&&!!document.querySelector('#home-view .hero-copy h1')`),'font-paused authored homepage');
   if(args.mode==='android')viewport=await bindAndroidProductViewport({receipt,label:'home-cold',read:()=>session.viewport('home-cold')});
@@ -249,7 +248,7 @@ try{
   await session.cjkGlyphs('#home-view .sample-original','actual Chinese source quotation CJK fallback',{serif:true});
   customNewsreader(await session.fonts('#home-view .hero-copy h1','current serif headline'));
   await session.navigateProduct(origin+'/',{page:'home-root-entry'});
-  await session.until(()=>cdp.evaluate(`({'/en':'en','/zh-hans':'zh-Hans','/zh-hant':'zh-Hant','/ja':'ja'})[location.pathname]===document.documentElement.lang&&document.readyState!=='loading'&&!!document.querySelector('#home-view .hero-copy h1')`),'automatic root entry to an authored locale homepage');
+  await session.until(()=>cdp.evaluate(`location.pathname==='/'&&document.documentElement?.lang==='en'&&document.readyState!=='loading'&&!!document.querySelector('#home-view .hero-copy h1')`),'canonical English homepage at the public root');
   receipt.rootEntry=await cdp.evaluate('({pathname:location.pathname,lang:document.documentElement.lang})');
   for(const [route,locale] of [['/zh-hans','zh-Hans'],['/zh-hant','zh-Hant'],['/ja','ja']]){
     await session.navigateProduct(origin+route,{page:'home-'+locale});

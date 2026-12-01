@@ -48,6 +48,25 @@ test('audio questions open a bounded source-linked draft only for the captured a
  assert.deepEqual(opened,[{bookId:'book-one',passageId:'p1',draft:'Explain this scene.'}]);
 });
 
+test('the exact spoken excerpt opens as scoped evidence with an empty question draft',()=>{
+ const quotes=[],opened=[],civilBook={bookId:'book-one',contentVersion:'v1',sections:[{chapterId:'ch1',paragraphs:[{id:'p1',original:'An original passage.'}]}]};
+ const current={...reader(),getBook:()=>civilBook,isQuoteVisible:()=>false,dismissTools(){}};
+ const f=mount({getReader:()=>current,mountChat:()=>({update(){},open:args=>opened.push(args),quote:(...args)=>{quotes.push(args);return true;}})});
+ const excerpt={bookId:'book-one',contentVersion:'v1',chapterId:'ch1',parts:[{passageId:'p1',language:'en',variant:'original',start:3,end:11,text:'original'}]};
+ const emit=(changes={})=>{const event=new Event('reader:audio-question');event.detail={ownerId:'reader-one',bookId:'book-one',passageId:'p1',draft:'Legacy draft',excerpt,...changes};f.events.dispatchEvent(event);};
+ emit({ownerId:'another-owner'});
+ emit({excerpt:{...excerpt,contentVersion:'old'}});
+ emit({excerpt:{...excerpt,parts:[{...excerpt.parts[0],text:'invented'}]}});
+ assert.deepEqual(quotes,[]);
+ assert.deepEqual(opened,[]);
+ emit();
+ assert.equal(quotes.length,1);
+ assert.deepEqual(quotes[0][0].parts,[{passageId:'p1',layer:'original',start:3,end:11,text:'original'}]);
+ assert.equal(quotes[0][1].selectionOnly,true);
+ assert.equal(quotes[0][1].draft,undefined);
+ assert.deepEqual(opened,[]);
+});
+
 test('nonmodal conversation does not block reading keys while chat controls keep their own keys',()=>{
   const safe=query=>{if(String(query).includes(':popover-open'))throw Error('unsupported selector: '+query);};
   const document={querySelector:selector=>{safe(selector);return selector.includes(':not(.library-chat-dialog)')?null:{open:true};}};

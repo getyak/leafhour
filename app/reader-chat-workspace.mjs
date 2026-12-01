@@ -1,3 +1,75 @@
+import {overlayOpen} from './popover-controls.mjs';
+
+// Match the visible viewport when a mobile keyboard reduces or pans it.
+export function fitChatViewport({window,document,root,frame,form,input,singleQuoteEntry}){
+  const viewport=window.visualViewport;if(!viewport)return;
+  const keyboard=viewport.height<=500;
+  const compact=singleQuoteEntry&&root.open&&!keyboard&&root.classList.contains('is-reader-chat-mobile');
+  const showHeight=height=>{
+    root.style.setProperty('--chat-viewport-height',height+'px');
+    root.style.setProperty('--chat-viewport-top',viewport.offsetTop+viewport.height-height+'px');
+  };
+  root.classList.toggle('is-compact-viewport',keyboard);
+  showHeight(compact?480:viewport.height);
+  if(compact&&frame.scrollHeight>frame.clientHeight+1)showHeight(viewport.height);
+  if(root.open&&document.activeElement===input)frame.scrollTop+=Math.max(0,form.getBoundingClientRect().bottom-Math.min(frame.getBoundingClientRect().bottom,viewport.offsetTop+viewport.height-8));
+}
+
+export function readerInteractionBlocked(document,target){
+  return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
+}
+
+export function readerConversationContext(reader,bookId){
+  const book=reader?.getBook?.();
+  if(!book||book.bookId!==bookId)return null;
+  const passages=new Set(book.sections.flatMap(section=>section.paragraphs.map(paragraph=>paragraph.id)));
+  const selected=reader.isSelectionActive?.()?reader.getSelectedId?.():null,anchor=reader.getAnchor?.()?.passageId;
+  return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
+}
+
+export function openReaderQuote({isCurrent,isSignedIn,getReader,chat,openAuth,announce,translate,makeQuote,checkVisibility=(reader,snapshot)=>!reader.isQuoteVisible||reader.isQuoteVisible(snapshot)},readExcerpt,{draft,selectionOnly=false,beforeOpen,report=announce,purpose,focusOnClose}={}){
+ if(!isCurrent())return false;
+ if(!isSignedIn()){
+  if(selectionOnly)report(translate('reader.selection.signInFirst'));else openAuth();
+  return false;
+ }
+ const reader=getReader(),book=reader?.getBook?.();
+ let snapshot;
+ try{
+  snapshot=readExcerpt(reader);
+  if(!snapshot||!checkVisibility(reader,snapshot)||!selectionOnly&&snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
+  const quote=makeQuote(snapshot,book,purpose);
+  const options=selectionOnly?{draft,selectionOnly,beforeOpen}:{draft};
+  if(focusOnClose)options.focusOnClose=focusOnClose;
+  if(!chat.quote?.(quote,options)){report(translate('chat.quote.busy'));return false;}
+  reader.dismissTools?.();
+  return true;
+ }catch{
+  const length=snapshot?.parts?.reduce((n,part)=>n+(part.text?.length||0),0);
+  report(translate(length>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));
+  return false;
+ }
+}
+
+export function openCharacterEvidenceQuote(context,snapshot,{checkVisibility,...options}){
+ return openReaderQuote({...context,checkVisibility},()=>snapshot,{...options,selectionOnly:true,purpose:'character-evidence'});
+}
+
+export function openAudioQuestion(detail,{bookId,ownerId,current,quoteContext}){
+ if(!current||detail?.ownerId!==ownerId||detail.bookId!==bookId||!current.passages.has(detail.passageId))return false;
+ const {excerpt,draft,focusOnClose}=detail;
+ const focus=typeof focusOnClose==='function'?{focusOnClose}:{};
+ if(excerpt&&ownerId){
+  if(excerpt.parts?.length!==1||excerpt.parts[0]?.passageId!==detail.passageId||excerpt.parts[0].language!=='en')return false;
+  // The expanded player supplied the current clip's displayed text.
+  const checkVisibility=(reader,snapshot)=>reader?.getBook?.()?.contentVersion===snapshot.contentVersion;
+  return openReaderQuote({...quoteContext,checkVisibility},()=>excerpt,{selectionOnly:true,...focus});
+ }
+ if(typeof draft!=='string'||!draft.trim()||draft.length>2000)return false;
+ quoteContext.chat.open?.({bookId,passageId:detail.passageId,draft,...focus});
+ return true;
+}
+
 // Suspend the current conversation while temporarily reading alone.
 export function mountImmersiveConversation({chat,root,getReader,bookId,isCurrent}){
  let active=false,saved=null;
@@ -10,10 +82,12 @@ export function mountImmersiveConversation({chat,root,getReader,bookId,isCurrent
  }};
 }
 
+export {navigateReaderCitation} from './reader-citation-navigation.mjs';
+
 // The sidebar shares a continuous page. Narrow screens and page spreads use a drawer.
 // The history entry lets browser Back return to that same reading session.
 const scrollRestorationLeases=new WeakMap();
-export function mountReaderChatWorkspace({root,document=globalThis.document,window=globalThis.window,getReader=()=>null,onBack=()=>root?.close?.(),desktopSidebar=false,chat,bookId,isCurrent}={}){
+export function mountReaderChatWorkspace({root,document=globalThis.document,window=globalThis.window,getReader=()=>null,onBack=()=>root?.close?.(),desktopSidebar=false,chat,bookId,isCurrent,translate,announce}={}){
  const immersive=chat?mountImmersiveConversation({chat,root,getReader,bookId,isCurrent}):null,immersiveApi={setImmersive:immersive?.setActive,isImmersive:()=>immersive?.isActive()??false};
  const body=document?.body;
  if(!root?.classList||!body?.classList||!window?.addEventListener)return {...immersiveApi,setOpen(){},setLabels(){},isMobile:()=>false,isFullPage:()=>false,dispose(){}};
@@ -56,6 +130,14 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
   const reader=getReader(),book=reader?.getBook?.(),anchor=reader?.getAnchor?.();
   returnAnchor=book&&anchor?{reader,book,anchor,valid:reader.captureLayout?.()||(()=>true)}:null;
  }
+ function lookupOrigin(reader){
+  if(!reader.getLookup)return null;
+  const previous=reader.getLookup()?.origin;
+  if(previous)return previous;
+  if(returnAnchor?.reader===reader&&returnAnchor.book===reader.getBook()&&returnAnchor.valid())return returnAnchor.anchor;
+  return reader.getAnchor?.();
+ }
+ const lookup=translate?mountLookupActions({document,window,getReader,translate,isCurrent,listen,announce}):null;
  function restore(whileOpen=false){
   const saved=returnAnchor;returnAnchor=null;
   if(!saved)return;
@@ -107,6 +189,9 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
  }
  listen(window,'resize',syncPresentation);
  listen(document,'reader:layout',syncPresentation);
+ const refreshExcerpts=()=>{if(root.open&&root.querySelector('[data-excerpt-pending]'))chat?.update?.();};
+ listen(document,'reader:content',refreshExcerpts);
+ listen(document,'selectionchange',()=>{if(document.getSelection?.()?.isCollapsed)refreshExcerpts();});
  for(const name of ['reader:page','reader:jump','reader:chapter','reader:session-changed'])listen(document,name,()=>{returnAnchor=null;if(restoreFrame!==null)window.cancelAnimationFrame?.(restoreFrame);restoreFrame=null;});
  listen(root,'keydown',event=>{
   if(!opened||!usesDrawer()||event.key!=='Tab')return;
@@ -128,13 +213,76 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
     else{historyEntry=null;finishHistoryReturn();}
    }
   },
-  setLabels(){},isMobile:()=>opened&&usesDrawer(),isFullPage:()=>false,
+  lookupOrigin,setLabels:()=>lookup?.paint(),isMobile:()=>opened&&usesDrawer(),isFullPage:()=>false,
   dispose(){
    if(disposed)return;disposed=true;if(restoreFrame!==null)window.cancelAnimationFrame?.(restoreFrame);
-   for(const remove of removers)remove();restoreInert();root.classList.remove('reader-chat-workspace','is-reader-chat-mobile','is-reader-margin-note');body.classList.remove('has-margin-note');if(desktopSidebar)body.classList.remove('has-reader-chat');
+   for(const remove of removers)remove();lookup?.dispose();restoreInert();root.classList.remove('reader-chat-workspace','is-reader-chat-mobile','is-reader-margin-note');body.classList.remove('has-margin-note');if(desktopSidebar)body.classList.remove('has-reader-chat');
    releaseScrollRestoration();
    if(historyEntry&&window.history?.state?.[historyKey]===token){try{const state={...window.history.state};delete state[historyKey];window.history.replaceState(state,'');}catch{}}
    for(const [name,value]of [['aria-modal',originalModal],['tabindex',originalTab]])if(value===null||value===undefined)root.removeAttribute?.(name);else root.setAttribute(name,value);
   }
  };
+}
+
+function mountLookupActions({document,window,getReader,translate,isCurrent,listen,announce}){
+ const holder=document.createElement('div'),back=document.createElement('button'),stay=document.createElement('button');
+ let styles,stylesFailed=false,returning=false;
+ holder.id='reader-lookup-actions';holder.hidden=true;holder.setAttribute('role','group');
+ back.type=stay.type='button';back.setAttribute('aria-keyshortcuts','Escape');holder.append(back,stay);document.body.append(holder);
+ function paint(){
+  const body=document.body,active=isCurrent()&&!!getReader()?.getLookup?.();
+  const wasDocked=!holder.hidden&&holder.parentElement?.id==='reader-dock';
+  const toolbar=window.innerWidth<768&&body.classList.contains('has-reader-dock')&&body.dataset.readingImmersive!=='true'
+   ?document.getElementById?.('reader-dock-toolbar'):null;
+  const dock=toolbar?.parentElement,target=dock||body;
+  if(!active||dock)stylesFailed=false;
+  if(active&&!dock&&!styles&&!stylesFailed){
+   const sheet=document.createElement('link');
+   sheet.rel='stylesheet';sheet.href='/reader-lookup-return.css';
+   sheet.addEventListener('error',()=>{
+    if(styles!==sheet)return;
+    styles=null;stylesFailed=true;sheet.remove();
+   },{once:true});
+   styles=sheet;document.head.append(sheet);
+  }
+  const hidden=!active;
+  if(holder.hidden!==hidden)holder.hidden=hidden;
+  const focused=active&&holder.contains(document.activeElement)?document.activeElement:null;
+  if(holder.parentElement!==target){
+   if(dock)dock.insertBefore(holder,toolbar);
+   else body.append(holder);
+   focused?.focus({preventScroll:true});
+  }
+  if(wasDocked!==!!(active&&dock))document.dispatchEvent(new Event('reader:lookup-dock'));
+  back.disabled=stay.disabled=returning;
+  holder.setAttribute('aria-label',translate('reader.lookup.label'));
+  back.textContent=translate('reader.lookup.back');
+  stay.textContent=translate('reader.lookup.stay');
+ }
+ async function finish(useOrigin,event){
+  const reader=getReader(),active=reader?.getLookup?.(),anchor=useOrigin?active?.origin:reader?.getAnchor?.();
+  if(returning||!active||!anchor||!isCurrent())return;
+  returning=true;paint();const initial=document.activeElement;
+  try{
+   const moved=await reader.goToPassage(anchor.passageId,{anchor,readingEvent:useOrigin?null:event,validate:()=>isCurrent()&&reader===getReader()&&reader.getLookup()===active});
+   if(moved&&isCurrent()&&reader===getReader()&&(document.activeElement===initial||document.activeElement===document.body))document.getElementById(document.body.dataset.paginated==='true'?'book-page':anchor.passageId)?.focus({preventScroll:true});
+  }catch{if(isCurrent())announce?.(translate('reader.b1.chapterFailed'));}
+  finally{returning=false;paint();}
+ }
+ listen(back,'click',event=>void finish(true,event));listen(stay,'click',event=>void finish(false,event));
+ listen(document,'keydown',event=>{
+  if(event.key!=='Escape'||holder.hidden||returning||event.defaultPrevented||event.isComposing||event.keyCode===229||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.target?.closest?.('#audio-bootstrap-status,input,textarea,select,[contenteditable]')||document.fullscreenElement||document.body.dataset.readingImmersive==='true'||document.body.classList.contains('has-margin-note')||document.getSelection?.()?.toString()||overlayOpen(document))return;
+  if(['paragraph-tools','note-panel'].some(id=>document.getElementById(id)?.hidden===false)||document.getElementById('reading-tools-trigger')?.getAttribute('aria-expanded')==='true')return;
+  event.preventDefault();
+  void finish(true,event);
+ },true);
+ for(const type of ['reader:jump','reader:chapter','reader:ready','reader:failed','reader:session-changed','reader:layout','reader:dock-availability','fullscreenchange'])listen(document,type,paint);
+ listen(window,'resize',paint);
+ listen(window,'online',()=>{stylesFailed=false;paint();});
+ paint();return {paint,dispose(){
+  const wasDocked=!holder.hidden&&holder.parentElement?.id==='reader-dock';
+  holder.remove();styles?.remove();
+  if(wasDocked)document.dispatchEvent(new Event('reader:lookup-dock'));
+ }};
 }
