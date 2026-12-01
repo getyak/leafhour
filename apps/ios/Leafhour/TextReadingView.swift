@@ -22,6 +22,9 @@ struct TextReadingView: UIViewRepresentable {
     var onDiscuss: ((SelectedQuote) -> Void)? = nil
     var onShare: ((SelectedQuote) -> Void)? = nil
     var onSelectionChange: ((SelectedQuote?, Bool) -> Void)? = nil
+    var onParagraphCandidate: ((SelectedQuote?) -> Void)? = nil
+    var paragraphBatch: ReaderParagraphBatch? = nil
+    var onToggleParagraph: ((SelectedQuote, SelectedQuote?) -> Void)? = nil
     var onPageChange: ((ReaderPagePosition) -> Void)? = nil
     var onVisiblePage: ((ReaderVisiblePage?) -> Void)? = nil
     var speechHighlight: ReaderSpeechHighlight? = nil
@@ -62,6 +65,7 @@ struct TextReadingView: UIViewRepresentable {
         isScrolling: { [weak coordinator = context.coordinator] in coordinator?.parent.session.state.preferences.navigationMode == .scroll },
         hasSelection: { [weak view] in (view?.selectedRange.length ?? 0) > 0 },
         onDismissSelection: { [weak coordinator = context.coordinator] in coordinator?.clearSelection() },
+        onTextContact: { [weak coordinator = context.coordinator] in coordinator?.toggleParagraph(at: $0) ?? false },
         onTurn: { [weak coordinator = context.coordinator] direction in _ = coordinator?.turnPage(direction) },
         delay: { 0 },
         context: { [weak coordinator = context.coordinator] in
@@ -75,9 +79,11 @@ struct TextReadingView: UIViewRepresentable {
         context.coordinator.configureNavigation(view)
         let coordinator = context.coordinator
         let observer = ReaderParagraphSelectionObserver(view: view, eligible: { [weak view, weak coordinator] point in
-            guard let view, coordinator?.restoring == false, view.selectedRange.length == 0,
-                  (view.visibleReadingRect ?? view.bounds).contains(point) else { return false }
-            return !ReaderEdgeTapHandler.isLink(at: point, in: view) && coordinator?.paragraphCharacter(at: point) != nil
+            guard let view, let coordinator, coordinator.parent.isReadingSurfaceActive,
+                  !coordinator.restoring, !view.isReaderSelectionHandle(at: point),
+                  let character = coordinator.paragraphCharacter(at: point),
+                  !ReaderEdgeTapHandler.isLink(at: point, in: view) else { return false }
+            return view.selectedRange.length == 0 || coordinator.canAppendParagraph(at: character)
         }, context: { [weak coordinator, weak view] in
             guard let coordinator, let view, !coordinator.restoring else { return nil }
             return coordinator.parent.session.navigationID.uuidString + coordinator.signature + String(describing: view.bounds.width)
@@ -86,6 +92,7 @@ struct TextReadingView: UIViewRepresentable {
             return coordinator.selectParagraph(containing: view.selectedRange)
         }, activity: { [weak coordinator] in coordinator?.touchActivity($0) }, finalized: { [weak coordinator] in coordinator?.presentParagraphMenu() }, initialSelection: { [weak coordinator] point in
             guard let coordinator, let character = coordinator.paragraphCharacter(at: point) else { return false }
+            if coordinator.toggleParagraph(at: point) { return false }
             return coordinator.selectParagraph(containing: NSRange(location: character, length: 1))
         })
         coordinator.paragraphSelection = observer; view.paragraphSelection = observer; observer.install()
@@ -106,6 +113,7 @@ struct TextReadingView: UIViewRepresentable {
         coordinator.updateSpeech(view)
         coordinator.consumePageRequest()
         coordinator.updateTranslationMarkers()
+        coordinator.updateParagraphHighlights(in: view)
     }
     static func dismantleUIView(_ view: UITextView, coordinator: Coordinator) {
         (view as? ReflowTextView)?.onSizeChange = nil
@@ -595,7 +603,10 @@ struct TextReadingView: UIViewRepresentable {
             publishVisiblePage(nil)
             publishBookmarkViewport([])
         }
-        private func reportVisiblePage() { publishVisiblePage(visiblePage()); reportBookmarkViewport() }
+        private func reportVisiblePage() {
+            publishVisiblePage(visiblePage()); reportBookmarkViewport()
+            if UIAccessibility.isVoiceOverRunning, let view { refreshParagraphAccessibility(in: view) }
+        }
         private func publishVisiblePage(_ page: ReaderVisiblePage?) {
             guard page != lastVisiblePage else { return }
             lastVisiblePage = page; visiblePageReportGeneration += 1
@@ -729,6 +740,8 @@ struct TextReadingView: UIViewRepresentable {
                       self.navigationID == navigation, self.parent.session.navigationID == navigation,
                       self.renderedChapterID == self.parent.session.chapter.id,
                       textView.selectedRange == range else { return }
+                let paragraph = self.paragraphRange(containing: range).flatMap { self.selectedQuote(in: textView, range: $0) }
+                self.parent.onParagraphCandidate?(paragraph)
                 self.parent.onSelectionChange?(self.selectedQuote(in: textView, range: range), range.length > 0)
             }
         }
@@ -1062,7 +1075,12 @@ struct TextReadingView: UIViewRepresentable {
         }
         func consumePageRequest() {
             guard !isInvalidated else { return }
-            guard let request = parent.pageRequest, consumedPageRequests.insert(request.id).inserted else { return }
+            guard let request = parent.pageRequest else { return }
+            if request.origin == .user && restoring && request.expectedNavigationID == parent.session.navigationID { return }
+            guard consumedPageRequests.insert(request.id).inserted else { return }
+            if request.origin == .user {
+                VideoAcceptanceFixture.traceReaderNavigation("paragraph turn received restoring=\(restoring) length=\(view?.selectedRange.length ?? -1)")
+            }
             guard request.expectedNavigationID == parent.session.navigationID,
                   navigationID == parent.session.navigationID, !restoring,
                   let view, view.bounds.width > 0, view.bounds.height > 0 else {
@@ -1412,13 +1430,96 @@ struct TextReadingView: UIViewRepresentable {
                 self.reportReadingPosition(in: view)
                 self.reportVisiblePage()
                 self.updateTranslationMarkers()
+                self.consumePageRequest()
                 if persistCheckpoint { self.schedulePersistence() }
                 self.flushDeferredContentIfIdle()
             }
             if immediately { apply() } else { DispatchQueue.main.async(execute: apply) }
         }
+        func canAppendParagraph(at character: Int) -> Bool {
+            guard parent.onToggleParagraph != nil, let view,
+                  let paragraph = paragraphRange(containing: view.selectedRange),
+                  paragraph == view.selectedRange else { return false }
+            return !NSLocationInRange(character, paragraph)
+        }
+
+        func toggleParagraph(at point: CGPoint) -> Bool {
+            guard let view, parent.isReadingSurfaceActive, let toggle = parent.onToggleParagraph,
+                  navigationID == parent.session.navigationID, indexedSessionID == ObjectIdentifier(parent.session),
+                  renderedChapterID == parent.session.chapter.id,
+                  !((view as? ReflowTextView)?.isReaderSelectionHandle(at: point) ?? false),
+                  !ReaderEdgeTapHandler.isLink(at: point, in: view),
+                  let character = paragraphCharacter(at: point),
+                  parent.paragraphBatch != nil || canAppendParagraph(at: character),
+                  let range = paragraphRange(containing: NSRange(location: character, length: 1)),
+                  let quote = selectedQuote(in: view, range: range) else { return false }
+            let seed = parent.paragraphBatch == nil ? selectedQuote(in: view, range: view.selectedRange) : nil
+            if view.selectedRange.length > 0 { clearSelection() }
+            toggle(quote, seed)
+            return true
+        }
+
+        func updateParagraphHighlights(in textView: UITextView) {
+            guard let manager = textView.layoutManager as? ReaderPageLayoutManager else { return }
+            let selected = parent.paragraphBatch?.quotes.filter { $0.anchor.chapterID == parent.session.chapter.id } ?? []
+            let selectedIDs = Set(selected.map(\.anchor.passageID))
+            manager.paragraphHighlightRanges = spans.compactMap { span in
+                guard selectedIDs.contains(span.passage.id),
+                      let range = paragraphRange(containing: NSRange(location: span.range.location, length: 1)),
+                      let visible = selectedQuote(in: textView, range: range),
+                      selected.contains(visible) else { return nil }
+                return range
+            }
+            if UIAccessibility.isVoiceOverRunning { refreshParagraphAccessibility(in: textView) }
+            let selectable = parent.paragraphBatch == nil
+            let needsClear = !selectable && (textView.selectedRange.length > 0 || textView.isFirstResponder)
+            guard textView.isSelectable != selectable || needsClear else { return }
+            DispatchQueue.main.async { [weak self, weak textView] in
+                guard let self, !self.isInvalidated, let textView, self.view === textView,
+                      (self.parent.paragraphBatch == nil) == selectable else { return }
+                if !selectable && (textView.selectedRange.length > 0 || textView.isFirstResponder) { self.clearSelection() }
+                textView.isSelectable = selectable
+            }
+        }
+
+        private var paragraphAccessibility: [UIAccessibilityCustomAction] = []
+        private func refreshParagraphAccessibility(in textView: UITextView) {
+            let existing = (textView.accessibilityCustomActions ?? []).filter { action in
+                !paragraphAccessibility.contains { $0 === action }
+            }
+            paragraphAccessibility = []
+            guard parent.isReadingSurfaceActive, let toggle = parent.onToggleParagraph,
+                  !restoring, !spans.isEmpty, navigationID == parent.session.navigationID,
+                  renderedChapterID == parent.session.chapter.id else {
+                textView.accessibilityCustomActions = existing
+                return
+            }
+            let body = ((textView as? ReflowTextView)?.visibleReadingRect ?? textView.bounds)
+                .offsetBy(dx: -textView.textContainerInset.left, dy: -textView.textContainerInset.top)
+            let manager = textView.layoutManager
+            let visible = manager.characterRange(forGlyphRange: manager.glyphRange(forBoundingRect: body, in: textView.textContainer),
+                                                actualGlyphRange: nil)
+            let navigation = parent.session.navigationID
+            paragraphAccessibility = spans.compactMap { span in
+                guard NSIntersectionRange(span.range, visible).length > 0,
+                      let range = paragraphRange(containing: NSRange(location: span.range.location, length: 1)),
+                      let quote = selectedQuote(in: textView, range: range) else { return nil }
+                let prefix = String(quote.text.prefix(70))
+                let selected = parent.paragraphBatch?.quotes.contains { ReaderParagraphBatch.sameParagraph($0, quote) } == true
+                let name = selected ? L("取消选择段落：\(prefix)") : L("选择段落：\(prefix)")
+                return UIAccessibilityCustomAction(name: name) { [weak self] _ in
+                    guard let self, self.parent.isReadingSurfaceActive,
+                          self.parent.session.navigationID == navigation, !self.restoring else { return false }
+                    toggle(quote, nil)
+                    return true
+                }
+            }
+            textView.accessibilityCustomActions = paragraphAccessibility + existing
+        }
+
         func paragraphCharacter(at point: CGPoint) -> Int? {
-            guard let view, !restoring, view.attributedText.length > 0 else { return nil }
+            guard let view, !restoring, view.attributedText.length > 0,
+                  ((view as? ReflowTextView)?.visibleReadingRect ?? view.bounds).contains(point) else { return nil }
             let local = CGPoint(x: point.x - view.textContainerInset.left, y: point.y - view.textContainerInset.top)
             let glyph = view.layoutManager.glyphIndex(for: local, in: view.textContainer)
             guard glyph < view.layoutManager.numberOfGlyphs,
@@ -1451,7 +1552,7 @@ struct TextReadingView: UIViewRepresentable {
             return true
         }
         func presentParagraphMenu() {
-            guard let view, !restoring, navigationID == parent.session.navigationID, view.selectedRange.length > 0 else { return }
+            guard parent.paragraphBatch == nil, let view, !restoring, navigationID == parent.session.navigationID, view.selectedRange.length > 0 else { return }
             if paragraphMenu == nil {
                 paragraphMenu = ReaderParagraphEditMenu(view: view, makeMenu: { [weak self, weak view] suggested in
                     guard let self, let view else { return nil }
@@ -1576,6 +1677,15 @@ private final class ReaderPageLayoutManager: NSLayoutManager, ReaderSpeechPainti
             }
         }
     }
+    var paragraphHighlightRanges: [NSRange] = [] {
+        didSet {
+            guard oldValue != paragraphHighlightRanges else { return }
+            let count = textStorage?.length ?? 0
+            for range in oldValue + paragraphHighlightRanges where range.location < count {
+                invalidateDisplay(forCharacterRange: NSIntersectionRange(range, NSRange(location: 0, length: count)))
+            }
+        }
+    }
     var readingClip: CGRect?
     override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: CGPoint) {
         guard let readingClip, let context = UIGraphicsGetCurrentContext() else {
@@ -1590,6 +1700,18 @@ private final class ReaderPageLayoutManager: NSLayoutManager, ReaderSpeechPainti
         context.saveGState()
         if let readingClip { context.clip(to: readingClip.offsetBy(dx: origin.x, dy: origin.y)) }
         super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
+        if let container = textContainers.first, !paragraphHighlightRanges.isEmpty {
+            UIColor { traits in
+                UIColor(red: 0.33, green: 0.59, blue: 0.48, alpha: traits.userInterfaceStyle == .dark ? 0.43 : 0.25)
+            }.setFill()
+            for range in paragraphHighlightRanges where NSMaxRange(range) <= (textStorage?.length ?? 0) {
+                let glyphs = NSIntersectionRange(glyphRange(forCharacterRange: range, actualCharacterRange: nil), glyphsToShow)
+                guard glyphs.length > 0 else { continue }
+                enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: container) { rect, _ in
+                    UIBezierPath(roundedRect: rect.offsetBy(dx: origin.x, dy: origin.y), cornerRadius: 3).fill()
+                }
+            }
+        }
         if let range = speechHighlightRange, range.length > 0, range.location >= 0, NSMaxRange(range) <= (textStorage?.length ?? 0), let container = textContainers.first {
             let glyphs = NSIntersectionRange(glyphRange(forCharacterRange: range, actualCharacterRange: nil), glyphsToShow)
             if glyphs.length > 0 {
@@ -1659,6 +1781,10 @@ final class ReflowTextView: UITextView {
         let glyphs = manager.glyphRange(forBoundingRect: containerDirty, in: textContainer)
         manager.invalidateDisplay(forGlyphRange: glyphs)
         textInputView.setNeedsDisplay(convert(dirty, to: textInputView))
+    }
+
+    func isReaderSelectionHandle(at point: CGPoint) -> Bool {
+        isSelectionHandle(super.hitTest(point, with: nil))
     }
 
     private func isSelectionHandle(_ view: UIView?) -> Bool {

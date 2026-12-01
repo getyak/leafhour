@@ -581,7 +581,8 @@ struct ChatConversationView: View {
                         if !sourceExpanded { Text(source).font(.subheadline).foregroundStyle(.primary).lineLimit(1) }
                         HStack(spacing: 6) {
                             Text([bookTitle, sourceChapter].filter { !$0.isEmpty }.joined(separator: " · ")).lineLimit(1)
-                            if tools.chatContext?.selection?.origin == "translation" { Text(L("译文 · 随附原文")).fixedSize() }
+                            if let context = tools.chatContext, context.quoteParts != nil { Text(context.sourceLabel).fixedSize() }
+                            else if tools.chatContext?.selection?.origin == "translation" { Text(L("译文 · 随附原文")).fixedSize() }
                         }.font(.caption2).foregroundStyle(Color.primary.opacity(0.64))
                     }
                 }

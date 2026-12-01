@@ -31,6 +31,9 @@ struct PDFReadingView: UIViewRepresentable {
     var pageInsets = UIEdgeInsets(top: 64, left: 0, bottom: 180, right: 0)
     let selectionDismissalID: UUID
     let onSelection: (SelectedQuote?) -> Void
+    var onParagraphCandidate: ((SelectedQuote?) -> Void)? = nil
+    var paragraphBatch: ReaderParagraphBatch? = nil
+    var onToggleParagraph: ((SelectedQuote, SelectedQuote?) -> Void)? = nil
     let onWake: (ReaderChrome) -> Void
     let onReadingScroll: () -> Void
     var onPageChange: ((ReaderPagePosition) -> Void)? = nil
@@ -57,9 +60,11 @@ struct PDFReadingView: UIViewRepresentable {
         context.coordinator.view = view
         view.onReaderSizeChange = { [weak coordinator = context.coordinator] in coordinator?.aiPullGesture?.cancel() }
         context.coordinator.edgeTap = ReaderEdgeTapHandler(view: view, blocked: { [weak view, weak coordinator = context.coordinator] in
-            view?.currentSelection != nil || coordinator?.restoring != false || coordinator?.parent.isReadingSurfaceActive != true
+            (view?.currentSelection != nil && coordinator?.parent.paragraphBatch == nil)
+                || coordinator?.restoring != false || coordinator?.parent.isReadingSurfaceActive != true
         }, onWake: { [weak coordinator = context.coordinator] edge in coordinator?.wake(edge) },
         isPaged: { [weak coordinator = context.coordinator] in coordinator?.parent.session.state.preferences.navigationMode == .paged && coordinator?.parent.session.state.preferences.pageInput.allowsTap == true },
+        onTextContact: { [weak coordinator = context.coordinator] in coordinator?.toggleParagraph(at: $0) ?? false },
         onTurn: { [weak coordinator = context.coordinator] direction in _ = coordinator?.turnPage(direction) },
         delay: { [weak coordinator = context.coordinator] in coordinator?.parent.session.state.preferences.pageTapDelay ?? 0 },
         context: { [weak coordinator = context.coordinator] in
@@ -69,9 +74,10 @@ struct PDFReadingView: UIViewRepresentable {
         context.coordinator.observe(view)
         let coordinator = context.coordinator
         let observer = ReaderParagraphSelectionObserver(view: view, eligible: { [weak view, weak coordinator] point in
-            guard let view, coordinator?.restoring == false, view.currentSelection == nil,
-                  !ReaderEdgeTapHandler.isLink(at: point, in: view), let page = view.page(for: point, nearest: false) else { return false }
-            return page.characterIndex(at: view.convert(point, to: page)) != NSNotFound
+            guard let view, let coordinator, coordinator.parent.isReadingSurfaceActive, !coordinator.restoring,
+                  view.currentSelection == nil, !ReaderEdgeTapHandler.isLink(at: point, in: view),
+                  let page = view.page(for: point, nearest: false) else { return false }
+            return page.characterIndex(at: view.convert(point, to: page)) >= 0
         }, context: { [weak coordinator] in coordinator?.paragraphContext() }, selectionActive: { [weak view] in
             view?.currentSelection?.string?.isEmpty == false
         }, expand: { [weak coordinator] in coordinator?.selectParagraph() ?? false }, activity: { [weak coordinator] in coordinator?.touchActivity($0) })
@@ -134,6 +140,8 @@ struct PDFReadingView: UIViewRepresentable {
         private var lastVisiblePage: ReaderVisiblePage?
         private var visiblePageReportGeneration = 0
         private var speechDestination: (page: PDFPage, navigation: UUID)?
+        private var paintedParagraphBatch: ReaderParagraphBatch?
+        private weak var paintedParagraphDocument: PDFDocument?
         private var speechSentence: (page: PDFPage, range: NSRange)?
         private let pageCurl = ReaderPageCurlTransition()
         private var consumedPageRequests = Set<UUID>()
@@ -564,6 +572,25 @@ struct PDFReadingView: UIViewRepresentable {
         }
         func updateSpeech() {
             guard !isInvalidated, !restoring, let view, let document = view.document else { return }
+            if let batch = parent.paragraphBatch {
+                if batch != paintedParagraphBatch || paintedParagraphDocument !== document {
+                    paintedParagraphBatch = batch; paintedParagraphDocument = document
+                    view.highlightedSelections = batch.quotes.compactMap { quote in
+                        guard let index = parent.session.book.chapters.firstIndex(where: { $0.id == quote.anchor.chapterID }),
+                              let page = document.page(at: index), let text = page.string else { return nil }
+                        let start = SourceTextOffsets(text).utf16Offset(forScalarOffset: quote.anchor.characterOffset)
+                        let length = quote.text.utf16.count
+                        guard start + length <= text.utf16.count,
+                              (text as NSString).substring(with: NSRange(location: start, length: length)) == quote.text,
+                              let selection = page.selection(for: NSRange(location: start, length: length)) else { return nil }
+                        selection.color = UIColor(red: 0.33, green: 0.59, blue: 0.48, alpha: 0.32)
+                        return selection
+                    }
+                }
+                speechSentence = nil
+                return
+            }
+            paintedParagraphBatch = nil; paintedParagraphDocument = nil
             guard view.currentSelection == nil, let highlight = parent.speechHighlight, highlight.location.layer == "original",
                   let index = parent.session.book.chapters.firstIndex(where: { $0.id == highlight.location.chapterID }),
                   let page = document.page(at: index), page.string == highlight.location.snapshot,
@@ -856,11 +883,47 @@ struct PDFReadingView: UIViewRepresentable {
         }
         func selectionChanged() {
             guard !isInvalidated, !restoring else { return }
-            guard let view, let selection = view.currentSelection, selection.pages.count == 1, let page = selection.pages.first, let index = view.document?.index(for: page), parent.session.book.chapters.indices.contains(index), let text = selection.string, !text.isEmpty else { parent.onSelection(nil); return }
-            let chapter = parent.session.book.chapters[index], passage = chapter.passages[0]
-            guard let anchor = PDFTextAnchor.make(selection: selection, page: page, chapterID: chapter.id, passageID: passage.id) else { parent.onSelection(nil); return }
-            parent.onSelection(SelectedQuote(anchor: anchor, text: text))
+            guard let view, let selection = view.currentSelection, selection.pages.count == 1, let page = selection.pages.first,
+                  let index = view.document?.index(for: page), parent.session.book.chapters.indices.contains(index),
+                  let text = selection.string, !text.isEmpty else {
+                parent.onParagraphCandidate?(nil); parent.onSelection(nil); return
+            }
+            var paragraph: SelectedQuote?
+            if let source = page.string, selection.numberOfTextRanges(on: page) == 1,
+               let range = ReaderParagraphSelectionObserver.pdfParagraph(in: source, containing: selection.range(at: 0, on: page)),
+               let complete = page.selection(for: range), let text = complete.string {
+                paragraph = quote(for: complete, page: page, index: index, text: text)
+            }
+            parent.onParagraphCandidate?(paragraph)
+            parent.onSelection(quote(for: selection, page: page, index: index, text: text))
         }
+
+        private func quote(for selection: PDFSelection, page: PDFPage, index: Int, text: String) -> SelectedQuote? {
+            let chapter = parent.session.book.chapters[index]
+            guard let passage = chapter.passages.first,
+                  let anchor = PDFTextAnchor.make(selection: selection, page: page, chapterID: chapter.id, passageID: passage.id) else { return nil }
+            return SelectedQuote(anchor: anchor, text: text)
+        }
+
+        func toggleParagraph(at point: CGPoint) -> Bool {
+            guard parent.paragraphBatch != nil, let view, !restoring, parent.isReadingSurfaceActive,
+                  !ReaderEdgeTapHandler.isLink(at: point, in: view), let page = view.page(for: point, nearest: false),
+                  let text = page.string else { return false }
+            let offset = page.characterIndex(at: view.convert(point, to: page))
+            guard offset >= 0, let range = ReaderParagraphSelectionObserver.pdfParagraph(in: text, containing: NSRange(location: offset, length: 1)),
+                  let selection = page.selection(for: range) else { return false }
+            return toggleParagraph(selection, on: page)
+        }
+
+        private func toggleParagraph(_ selection: PDFSelection, on page: PDFPage) -> Bool {
+            guard let view, let index = view.document?.index(for: page), parent.session.book.chapters.indices.contains(index),
+                  let text = selection.string, let value = quote(for: selection, page: page, index: index, text: text),
+                  let toggle = parent.onToggleParagraph else { return false }
+            view.clearSelection()
+            toggle(value, nil)
+            return true
+        }
+
         func paragraphContext() -> String? {
             guard !restoring, let view, navigationID == parent.session.navigationID else { return nil }
             return parent.session.navigationID.uuidString + parent.session.book.sourceVersion + String(describing: view.bounds.size) + String(describing: view.scaleFactor)
@@ -870,6 +933,7 @@ struct PDFReadingView: UIViewRepresentable {
                   let page = selection.pages.first, selection.numberOfTextRanges(on: page) == 1, let text = page.string,
                   let range = ReaderParagraphSelectionObserver.pdfParagraph(in: text, containing: selection.range(at: 0, on: page)),
                   let paragraph = page.selection(for: range) else { return false }
+            if parent.paragraphBatch != nil { return toggleParagraph(paragraph, on: page) }
             view.setCurrentSelection(paragraph, animate: false)
             selectionChanged(); return true
         }

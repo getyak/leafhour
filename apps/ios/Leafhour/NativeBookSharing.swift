@@ -281,7 +281,19 @@ struct NativeActivityItems: Identifiable {
     let session: ReaderSession
     let quote: SelectedQuote?
     let cloud: CloudLibraryClient?
+    var paragraphBatch: ReaderParagraphBatch? = nil
     private var content: NativeShareContent {
+        if let paragraphBatch {
+            let labels = paragraphBatch.quotes.map { quote in
+                NativeShareContent.attribution(quote: quote, cached: session.translations[quote.anchor.passageID])
+            }
+            let commonLabel = Set(labels).count == 1 ? labels.first : nil
+            let text = commonLabel != nil ? paragraphBatch.text : zip(labels, paragraphBatch.quotes).map {
+                $0.0 + "\n" + $0.1.text
+            }.joined(separator: "\n\n")
+            return NativeShareContent(title: session.book.title, author: session.book.author, text: text,
+                attribution: commonLabel ?? L("选中的段落"), location: "", url: nil)
+        }
         let chapter = quote.flatMap { selected in session.book.chapters.first { $0.id == selected.anchor.chapterID } }
         let cached = quote.flatMap { session.translations[$0.anchor.passageID] }
         let label = quote.map { NativeShareContent.attribution(quote: $0, cached: cached) } ?? L("书籍信息")
@@ -295,7 +307,7 @@ struct NativeActivityItems: Identifiable {
     }
     var body: some View {
         let _ = interfaceLocale
-        NativeBookSharePanel(initial: content, cloud: cloud, cloudBookID: session.book.cloud?.bookID, passageID: quote?.anchor.passageID, contentVersion: session.book.cloud?.contentVersion, chapterID: quote?.anchor.chapterID, allowsGift: quote == nil, giftCover: cover, embedded: true, closingBlocked: session.saving || session.saveError != nil)
+        NativeBookSharePanel(initial: content, cloud: cloud, cloudBookID: session.book.cloud?.bookID, passageID: quote?.anchor.passageID, contentVersion: session.book.cloud?.contentVersion, chapterID: quote?.anchor.chapterID, allowsGift: quote == nil && paragraphBatch == nil, giftCover: cover, embedded: true, closingBlocked: session.saving || session.saveError != nil)
     }
 }
 

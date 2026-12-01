@@ -101,6 +101,7 @@ struct ReaderTapContext: Equatable {
     private let isScrolling: () -> Bool
     private let hasSelection: () -> Bool
     private let onDismissSelection: () -> Void
+    private let onTextContact: (CGPoint) -> Bool
     private let onTurn: (ReaderPageDirection) -> Void
     private let delay: () -> TimeInterval
     private let context: () -> ReaderTapContext?
@@ -128,12 +129,13 @@ struct ReaderTapContext: Equatable {
     init(view: UIView, blocked: @escaping () -> Bool, onWake: @escaping (ReaderChrome) -> Void,
          isPaged: @escaping () -> Bool = { false }, isScrolling: @escaping () -> Bool = { false },
          hasSelection: @escaping () -> Bool = { false }, onDismissSelection: @escaping () -> Void = {},
+         onTextContact: @escaping (CGPoint) -> Bool = { _ in false },
          onTurn: @escaping (ReaderPageDirection) -> Void = { _ in },
          delay: @escaping () -> TimeInterval = { 0 }, context: @escaping () -> ReaderTapContext? = { nil }) {
         self.view = view; self.blocked = blocked; self.onWake = onWake
         self.isPaged = isPaged; self.onTurn = onTurn
         self.isScrolling = isScrolling; self.hasSelection = hasSelection; self.onDismissSelection = onDismissSelection
-        self.delay = delay; self.context = context
+        self.delay = delay; self.context = context; self.onTextContact = onTextContact
         super.init()
         let tap = ReaderShortContactObserver(target: nil, action: nil)
         tap.onShortContact = { [weak self] point in self?.activate(at: point) }
@@ -242,7 +244,10 @@ struct ReaderTapContext: Equatable {
     }
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
     private func activate(at point: CGPoint) {
-        guard view != nil, contactContext == context() else { return }
+        guard view != nil, contactContext == context(), !blocked() else { return }
+        if onTextContact(point) {
+            dismissSelectionOnContact = false; cancelPending(); return
+        }
         if dismissSelectionOnContact {
             dismissSelectionOnContact = false; cancelPending(); onDismissSelection(); return
         }

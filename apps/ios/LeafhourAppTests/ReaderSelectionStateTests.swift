@@ -67,6 +67,32 @@ final class ReaderSelectionStateTests: XCTestCase {
         coordinator.invalidate(); view.delegate = nil
     }
 
+    func testBatchUsesBookOrderAndExactSourceOffsets() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("selection.txt")
+        try Data("🌿 First passage.\n\nSecond passage.\n\nLast passage.".utf8).write(to: file)
+        let library = try OfflineLibrary(root: root.appendingPathComponent("library"), scope: .device)
+        let book = try await library.importFile(file)
+        let chapter = try XCTUnwrap(book.chapters.first)
+        let first = try XCTUnwrap(chapter.passages.first)
+        let last = try XCTUnwrap(chapter.passages.last)
+        let later = SelectedQuote(anchor: ReadingAnchor(chapterID: chapter.id, passageID: last.id), text: last.text)
+        let earlier = SelectedQuote(anchor: ReadingAnchor(chapterID: chapter.id, passageID: first.id, characterOffset: 2),
+                                    text: "First passage.")
+        var batch = ReaderParagraphBatch()
+        batch.toggle(later, in: book)
+        batch.toggle(earlier, in: book)
+        XCTAssertEqual(batch.text, "First passage.\n\nLast passage.")
+        let parts = try XCTUnwrap(batch.chatParts(in: book))
+        XCTAssertEqual(parts.map(\.passageId), [first.id, last.id])
+        XCTAssertEqual(parts.map(\.start), [3, 0])
+        XCTAssertEqual(parts.map(\.end), [17, 13])
+        batch.toggle(earlier, in: book)
+        XCTAssertEqual(batch.quotes, [later])
+    }
+
     func testSpeechPaintAndFollowingPreserveTheAttributedSourceAndNativeSelection() throws {
         for paged in [false, true] {
             let view = ReflowTextView()
