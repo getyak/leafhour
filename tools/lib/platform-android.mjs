@@ -19,6 +19,14 @@ export const ANDROID_IMAGE_PINNED=Object.freeze({
   size:1510752654,
   sha1:'01d32617fd1937e540faf8731d70cf50e35af854',
 });
+const MAC_ANDROID_ABI='arm64-v8a';
+const MAC_ANDROID_PACKAGE='system-images;android-34;google_apis_playstore;arm64-v8a';
+const MAC_ANDROID_IMAGE=Object.freeze({
+  revision:14,
+  zip:'arm64-v8a-34_r14.zip',
+  size:1548905381,
+  sha1:'c307c3301dc52635ebc78b943c39b3c377856ebc',
+});
 export const SYSTEM_IMAGE_MANIFEST_URL='https://dl.google.com/android/repository/sys-img/google_apis_playstore/sys-img2-3.xml';
 export const CHROME_PACKAGE='com.android.chrome';
 export const CHROME_COMMAND_LINE_PATH='/data/local/tmp/chrome-command-line';
@@ -45,7 +53,11 @@ const FORBIDDEN_EFFECTIVE_FLAGS=/^--(?:lang|user-agent|force-device-scale-factor
 export function assertRunnerGuard({env=process.env,platform=process.platform,mode}){
   if(env.GITHUB_ACTIONS!=='true')throw Error('Run only on the task-owned GitHub hosted runner');
   if(mode==='android'){
-    if(platform!=='linux')throw Error('Android acceptance runs only on the task-owned Linux hosted runner');
+    const managedMac=platform==='darwin'&&env.RUNNER_ENVIRONMENT==='self-hosted'&&env.RUNNER_ARCH==='ARM64'
+      &&env.GITHUB_REPOSITORY==='getyak/leafhour'&&env.GITHUB_JOB==='actual-android-api34'
+      &&env.ADB_SERVER_SOCKET==='tcp:127.0.0.1:15037'&&env.ANDROID_ADB_SERVER_PORT==='15037'
+      &&env.ADB_USB==='0'&&/^[1-9]\d*$/.test(env.GETYAK_ANDROID_ADB_PID||'');
+    if(platform!=='linux'&&!managedMac)throw Error('Android acceptance requires an owned Linux or managed Mac runner');
     return;
   }
   if(mode!=='desktop')throw Error('Unknown acceptance mode: '+String(mode));
@@ -433,11 +445,11 @@ export function selectPhoneProfile(listOutput){
   for(const preferred of PHONE_PROFILE_PREFERENCE){const hit=phones.find(profile=>profile.id===preferred);if(hit)return hit;}
   return phones[0];
 }
-export function verifySystemImageManifest(xml,expected=ANDROID_IMAGE_PINNED){
+export function verifySystemImageManifest(xml,expected=ANDROID_IMAGE_PINNED,packageName=ANDROID_IMAGE_PACKAGE){
   const text=String(xml);
   let block=null;
   for(const match of text.matchAll(/<remotePackage\s+path="([^"]+)">([\s\S]*?)<\/remotePackage>/g)){
-    if(match[1]===ANDROID_IMAGE_PACKAGE)block=match[2];
+    if(match[1]===packageName)block=match[2];
   }
   if(!block)throw Error('Official system-image manifest is missing the pinned system image package');
   const revision=Number(/<revision>\s*<major>(\d+)<\/major>/.exec(block)?.[1]);
@@ -445,7 +457,7 @@ export function verifySystemImageManifest(xml,expected=ANDROID_IMAGE_PINNED){
   const size=Number(/<size>(\d+)<\/size>/.exec(complete)?.[1]);
   const sha1=/<checksum\s+type="sha1">([0-9a-fA-F]+)<\/checksum>/.exec(complete)?.[1];
   const zip=/<url>([^<]+)<\/url>/.exec(complete)?.[1];
-  const facts={path:ANDROID_IMAGE_PACKAGE,revision,zip,size,sha1,pinned:{...expected}};
+  const facts={path:packageName,revision,zip,size,sha1,pinned:{...expected}};
   for(const [key,pinnedKey] of [['revision','revision'],['zip','zip'],['size','size'],['sha1','sha1']]){
     if(String(facts[key])!==String(expected[pinnedKey]))throw Error('Official system-image manifest no longer matches the pinned package facts: '+key+' '+facts[key]+' != '+expected[pinnedKey]);
   }
@@ -598,6 +610,10 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
     if(typeof fsOps?.[name]!=='function')throw Error('Adapter filesystem boundary '+name+' must be injected');
   }
   const paths=ownedStatePaths({runnerTemp});
+  const managedMac=platform==='darwin';
+  const imagePackage=managedMac?MAC_ANDROID_PACKAGE:ANDROID_IMAGE_PACKAGE;
+  const imageAbi=managedMac?MAC_ANDROID_ABI:'x86_64';
+  const graphicsBackend=managedMac?'host':'swiftshader_indirect';
   const emulatorPort=chooseEmulatorPort({runId:env.GITHUB_RUN_ID});
   const serial=ownedSerial(emulatorPort);
   const adbBin=path.join(env.ANDROID_HOME,'platform-tools','adb');
@@ -677,20 +693,36 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
     boot(){return acquire('AVD launch',async()=>{
       const attached=parseAttachedDevices(adbGlobal('devices'));
       if(attached.length)throw Error('Preexisting adb devices must not exist before the task-owned AVD boots: '+attached.map(device=>device.serial).join(', '));
-      const profile=selectPhoneProfile(String(exec(avdmanagerBin,['list','device'])));
       await fsOps.mkdir(paths.androidUserHome,{recursive:true});
       fence.throwIfStopping('AVD user home creation');
       await fsOps.mkdir(paths.androidAvdHome,{recursive:true});
       fence.throwIfStopping('AVD state creation');
-      exec(avdmanagerBin,['create','avd','--force','-n',AVD_NAME,'-k',ANDROID_IMAGE_PACKAGE,'-d',profile.id],{input:'no\n'});
       // Pin the reviewed 2048MiB AVD memory explicitly in the owned AVD config.
       const configPath=path.join(avdPath,'config.ini');
+      if(managedMac){
+        await fsOps.mkdir(avdPath,{recursive:true});
+        fence.throwIfStopping('AVD config directory');
+        await fsOps.writeFile(path.join(paths.androidAvdHome,AVD_NAME+'.ini'),
+          `avd.ini.encoding=UTF-8\npath=${avdPath}\ntarget=android-34\n`);
+        fence.throwIfStopping('AVD index file');
+        await fsOps.writeFile(configPath,[
+          `AvdId=${AVD_NAME}`,'PlayStore.enabled=true',`abi.type=${imageAbi}`,'hw.cpu.arch=arm64',
+          'hw.cpu.ncore=2','hw.device.manufacturer=Google','hw.device.name=pixel_5','hw.gpu.enabled=yes',
+          'hw.lcd.density=440','hw.lcd.height=2340','hw.lcd.width=1080','hw.ramSize=2048',
+          `image.sysdir.1=system-images/android-34/google_apis_playstore/${imageAbi}/`,
+          'tag.display=Google Play','tag.id=google_apis_playstore','',
+        ].join('\n'));
+        fence.throwIfStopping('AVD configuration write');
+      }else{
+        const profile=selectPhoneProfile(String(exec(avdmanagerBin,['list','device'])));
+        exec(avdmanagerBin,['create','avd','--force','-n',AVD_NAME,'-k',imagePackage,'-d',profile.id],{input:'no\n'});
+      }
       const config=String(await fsOps.readFile(configPath,'utf8'));
       fence.throwIfStopping('AVD configuration');
       const pinned=/^hw\.ramSize=/m.test(config)?config.replace(/^hw\.ramSize=.*$/m,'hw.ramSize=2048'):config+(/\n$/.test(config)?'':'\n')+'hw.ramSize=2048\n';
       if(pinned!==config){await fsOps.writeFile(configPath,pinned);fence.throwIfStopping('AVD configuration write');}
       fence.throwIfStopping('AVD launch');
-      const handle=spawnProcess(emulatorBin,['-avd',AVD_NAME,'-port',String(emulatorPort),'-no-window','-no-audio','-camera-back','none','-camera-front','none','-no-boot-anim','-no-snapshot','-gpu','swiftshader_indirect'],{env:{...env,ANDROID_USER_HOME:paths.androidUserHome,ANDROID_AVD_HOME:paths.androidAvdHome},stdio:['ignore','ignore','pipe']});
+      const handle=spawnProcess(emulatorBin,['-avd',AVD_NAME,'-port',String(emulatorPort),'-no-window','-no-audio','-camera-back','none','-camera-front','none','-no-boot-anim','-no-snapshot','-gpu',graphicsBackend],{env:{...env,ANDROID_USER_HOME:paths.androidUserHome,ANDROID_AVD_HOME:paths.androidAvdHome},stdio:['ignore','ignore','pipe']});
       if(!Number.isInteger(handle?.pid))throw Error('Owned emulator process must expose its PID');
       state.handle=handle;state.pid=handle.pid;
       let exited=false;
@@ -759,11 +791,12 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
       };
     },
     async imageFacts(){
-      const sourcePropertiesPath=path.join(env.ANDROID_HOME,'system-images','android-34','google_apis_playstore','x86_64','source.properties');
+      const sourcePropertiesPath=path.join(env.ANDROID_HOME,'system-images','android-34','google_apis_playstore',imageAbi,'source.properties');
       const text=String(await fsOps.readFile(sourcePropertiesPath,'utf8'));
       const revision=Number(/Pkg\.Revision=(\d+)/.exec(text)?.[1]);
       if(!Number.isInteger(revision)||revision<1)throw Error('Official system image package revision must be readable from source.properties');
-      return {package:ANDROID_IMAGE_PACKAGE,revision,sourcePropertiesPath};
+      if(managedMac&&revision!==MAC_ANDROID_IMAGE.revision)throw Error('Unexpected managed Mac API 34 image revision');
+      return {package:imagePackage,revision,sourcePropertiesPath};
     },
     async deviceFacts(){
       const prop=name=>adb('shell',['getprop',name]).trim();
@@ -789,6 +822,7 @@ export function createAndroidAdapter({env=process.env,platform=process.platform,
         adb:adbGlobal('version').trim(),
         emulator:String(exec(emulatorBin,['-version'])).split('\n').slice(0,2).join('\n').trim(),
         kvm:{devicePresent:await fsOps.exists('/dev/kvm')},
+        ...(managedMac?{hypervisor:String(exec(emulatorBin,['-accel-check'])).trim(),graphicsBackend}:{}),
       };
     },
     nativeState,
@@ -862,7 +896,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1]
   if(command==='verify-system-image-manifest'){
     const response=await fetch(SYSTEM_IMAGE_MANIFEST_URL,{signal:AbortSignal.timeout(30_000)});
     if(!response.ok)throw Error('Official system-image manifest HTTP '+response.status);
-    console.log(JSON.stringify(verifySystemImageManifest(await response.text())));
+    const manifest=await response.text();
+    const facts=process.platform==='darwin'
+      ?verifySystemImageManifest(manifest,MAC_ANDROID_IMAGE,MAC_ANDROID_PACKAGE)
+      :verifySystemImageManifest(manifest);
+    console.log(JSON.stringify(facts));
   }else{
     throw Error('Usage: node tools/lib/platform-android.mjs verify-system-image-manifest');
   }

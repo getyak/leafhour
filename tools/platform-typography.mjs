@@ -156,7 +156,7 @@ try{
       chrome:await adapter.chromeFacts(),
       versions:await adapter.versions(),
       noAccount:true,
-      limitations:['AVD/x86_64 API34 PlayStore evidence is not physical ARM/OEM/touch/accessibility or all-Android acceptance'],
+      limitations:['API 34 PlayStore emulator evidence is limited to the recorded ABI and device profile'],
     };
     verifyLaunchFacts({returned:{...launched,forwardPort:chromeSetup.forwardPort,reversePort:chromeSetup.reversePort},readback:await adapter.readbackLaunchFacts()});
     endpoint='http://127.0.0.1:'+chromeSetup.forwardPort;
