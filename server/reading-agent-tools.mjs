@@ -1,3 +1,4 @@
+import {readingAgentTask} from './reading-agent-task.mjs';
 import {searchPeople} from './people-sources.mjs';
 import {createPeopleTools} from './people-tools.mjs';
 import {createHash,randomUUID} from 'node:crypto';
@@ -6,7 +7,6 @@ import {createWebSearch,searchOpenLibrary} from './reading-agent-search.mjs';
 import {READING_CHAT_SCOPES} from '../app/reading-chat-scope.mjs';
 import {chapterRecapSource,normalizeReadingChatQuote,validateCurrentReadingChatQuote} from '../app/reading-chat-quote.mjs';
 const LAYERS=['original','literal','interpretive'],TARGET=7168,HARD=24576;
-const excerptTools=new Set(['reader_get_context','reader_cite']);
 const bytes=x=>Buffer.byteLength(JSON.stringify(x));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const str=(max=128)=>({type:'string',minLength:1,maxLength:max});
@@ -47,8 +47,9 @@ export function createReadingAgentTools({library,user,people=null,bookId,current
     excerpt=normalizeReadingChatQuote(excerpt);
     if(scope!=='book'||excerpt.bookId!==bookId)throw TypeError('Invalid excerpt tool scope');
   }
-  const recap=excerpt?.purpose==='chapter-recap';
-  const allowsExcerptTool=name=>excerptTools.has(name)||recap&&name==='reader_read_chapter';
+  const task=readingAgentTask({selectionOnly:!!excerpt,quote:excerpt});
+  const recap=task.id==='chapter-recap';
+  const allowsExcerptTool=name=>task.tools?.includes(name)===true;
   if(scope==='library'&&searchWeb===undefined)searchWeb=createWebSearch({env});
   const permittedDefinitions=definitions.filter(d=>(!excerpt||allowsExcerptTool(d.name))&&(d.name!=='reader_generate_image'||typeof generateImage==='function')&&(d.name!=='reader_search_web'||searchWeb!==null)&&(!readOnly||!['update_preference','delete_preference'].includes(d.name))&&(preferenceAccess&&user?.id||!['get_preferences','update_preference','delete_preference'].includes(d.name))&&(scope==='library'||!['reader_search_web','reader_recommend_books'].includes(d.name))).map(d=>scope==='book'?{...d,description:d.description+(recap?'；只允许读取当前章节从开头到所选原文结束位置，按需接续工具返回的游标。':excerpt?'；限于用户选中的文字。':'；仅限当前书，不能读取其他书籍或网络。')}:d);
   const personTools=!excerpt&&people?createPeopleTools({people,user:scope==='book'?null:user,allowedIds:scope==='book'?people.publicIdsForBook(bookId,currentBook):null,allowWrites:!readOnly&&scope==='library'&&allowPersonWrites,allowCreate:!readOnly&&scope==='library'&&allowPersonWrites,authorize:authorizePeople,signal}):null;

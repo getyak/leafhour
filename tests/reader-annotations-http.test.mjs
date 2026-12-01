@@ -6,13 +6,14 @@ import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {createReaderServer} from '../server/server.mjs';
 import {readingBook,readingRecords} from './reading-fixtures.mjs';
+import {collectNotebookEntries} from '../app/library-notebook-state.mjs';
 
 const owner={id:'synthetic-annotation-http-a'},other={id:'synthetic-annotation-http-b'};
 const gate=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
-async function fixture(t,{generator=async()=>({kind:'annotation',text:'Synthetic explanation.'}),userFor}={}){
+async function fixture(t,{generator=async()=>({kind:'annotation',text:'Synthetic explanation.'}),notebookGenerator,userFor}={}){
  const dir=await mkdtemp(path.join(tmpdir(),'annotation-http-'));
  const auth={userFor:userFor|| (async token=>token==='fixture-a'?owner:token==='fixture-b'?other:null)};
- const server=await createReaderServer({bookPath:path.join(dir,'absent.json'),recordsPath:path.join(dir,'records.json'),authService:auth,annotationGenerator:generator,chatGenerator:null,companionGenerator:null,translator:null,sendCode:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,env:{}});
+ const server=await createReaderServer({bookPath:path.join(dir,'absent.json'),recordsPath:path.join(dir,'records.json'),authService:auth,annotationGenerator:generator,notebookGenerator,chatGenerator:null,companionGenerator:null,translator:null,sendCode:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,env:{}});
  t.after(async()=>{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});});
  for(const user of [owner,other])await server.portal.library.restoreLibrary(user,{kind:'marginalia-library',schemaVersion:1,books:[{book:structuredClone(readingBook),records:readingRecords()}]});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -60,4 +61,62 @@ test('a response destroyed during awaited authentication never dispatches genera
  await entered.promise;client.destroy();await completed.promise;release.resolve();
  // Reading through the same route lets the earlier handler finish its await.
  const view=await (await f.request()).json();assert.equal(calls,0);assert.deepEqual(view.requests,[]);assert.deepEqual(view.archive.threads,[]);
+});
+
+test('the iOS highlight route, Web notebook, saved explanation and explicit comparison share account provenance',async t=>{
+ let explanationCalls=0;const analyzed=[];
+ const f=await fixture(t,{generator:async()=>{explanationCalls++;return {kind:'annotation',text:'Synthetic explanation.'};},
+  notebookGenerator:async({context})=>{analyzed.push(context.notes);return {items:[{text:'The two excerpts overlap.',type:'related',noteKeys:context.notes.map(row=>row.noteKey)}]};}});
+ const send=(url,body,overrides={})=>fetch(f.base+url,{method:body===undefined?'GET':'POST',headers:{...f.headers,...overrides},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const quote=f.input.quote,[part]=quote.parts,highlights='/api/library/books/'+quote.bookId+'/highlights';
+ const payload={id:'ios-mark-1',bookId:quote.bookId,chapterId:quote.chapterId,contentVersion:quote.contentVersion,parts:[{passageId:part.passageId,language:'en',variant:'interpretive',start:part.start,end:part.end,text:part.text}]};
+ const native={'X-Leafhour-Client-Platform':'ios'};
+ const response=await send(highlights,payload,native);assert.equal(response.status,201);
+ const mark=await response.json();assert.equal(mark.clientPlatform,'ios');
+ const retry=await (await send(highlights,{...payload,id:'ios-mark-retry'},native)).json();assert.equal(retry.id,mark.id);
+ assert.equal(explanationCalls,0);assert.equal(analyzed.length,0);
+ const otherPart={...payload.parts[0],end:part.end-1,text:part.text.slice(0,-1)};
+ assert.equal((await send(highlights,{...payload,id:'ios-mark-2',parts:[otherPart]},native)).status,201);
+ const list=async(headers)=>{
+  const rows=[];let cursor=null;
+  do{
+   const response=await send('/api/library/notebook'+(cursor?'?cursor='+encodeURIComponent(cursor):''),undefined,headers);
+   assert.equal(response.status,200);
+   const page=await response.json();
+   rows.push(...page.entries.flatMap(({book,records})=>collectNotebookEntries(book,records)));
+   cursor=page.nextCursor;
+  }while(cursor);
+  return rows;
+ };
+ const excerpts=(await list()).filter(row=>row.kind==='highlight');
+ assert.equal(excerpts.length,2);
+ assert.equal(new URL(excerpts.find(row=>row.id===mark.id).href,f.base).searchParams.get('highlight'),mark.id);
+ const otherOwner={'Cookie':'marginalia_session=fixture-b','X-Reader-Owner':other.id};
+ assert.equal((await list(otherOwner)).length,0);
+ const explanation=await (await f.request('/explain',{...f.input,highlightId:mark.id})).json();
+ assert.equal(explanation.request.status,'completed');
+ const save='/threads/'+explanation.thread.id+'/messages/'+explanation.thread.messages[0].id+'/save';
+ assert.equal((await f.request(save,{saved:true,baseUpdatedAt:null},otherOwner)).status,404);
+ const firstSave=await (await f.request(save,{saved:true,baseUpdatedAt:null})).json();
+ assert.equal(firstSave.saved,true);
+ assert.equal((await (await f.request(save,{saved:true,baseUpdatedAt:null})).json()).revision,firstSave.revision);
+ const [saved]=(await list()).filter(row=>row.kind==='annotation');
+ assert.equal(saved.origin,'ai');assert.equal(saved.provenance.source,'site-agent');
+ assert.equal(new URL(saved.href,f.base).searchParams.get('highlight'),mark.id);
+ assert.equal(explanationCalls,1);assert.equal(analyzed.length,0);
+ const workspace=await (await send('/api/library/notebook-workspace')).json();
+ const selected=[excerpts[0],saved];
+ const noteKeys=selected.map(row=>row.key);
+ const analysis=await send('/api/library/notebook-workspace/analyze',{id:'compare-1',kind:'compare',noteKeys,query:'Compare these excerpts',consent:true,locale:'en',sourceRevisions:Object.fromEntries(selected.map(row=>[row.key,row.revision])),workspaceRevision:workspace.revision});
+ assert.equal(analysis.status,200);
+ const candidate=await analysis.json();assert.equal(candidate.status,'candidate');
+ assert.deepEqual(analyzed[0].map(row=>row.noteKey),noteKeys);
+ assert.deepEqual(analyzed[0].map(row=>row.origin),['user','ai']);
+ assert.equal(analyzed[0][1].annotationSource,'site-agent');
+ assert.ok(candidate.items.every(item=>item.noteKeys.length===2));
+ const baseUpdatedAt=firstSave.thread.savedMessages.find(row=>row.saved).updatedAt;
+ assert.equal((await (await f.request(save,{saved:false,baseUpdatedAt})).json()).saved,false);
+ assert.equal((await f.request(save,{saved:true,baseUpdatedAt:null})).status,409);
+ assert.deepEqual((await list()).map(row=>row.kind),['highlight','highlight']);
+ assert.equal(explanationCalls,1);
 });

@@ -5,13 +5,32 @@ const rows=value=>Array.isArray(value)?value:[];
 export function collectNotebookEntries(book,records){
   if(!book?.bookId||records?.bookId!==book.bookId)return [];
   const entries=[],title=typeof book.title==='string'?book.title:book.title?.zh||book.title?.en||book.bookId;
-  for(const [field,kind] of [['comments','comment'],['questions','question'],['highlights','highlight']])for(const record of rows(records[field])){
-    if(record?.origin!=='user'||record.deletedAt||record.bookId!==undefined&&record.bookId!==book.bookId||!text(record.id))continue;
+  for(const [field,kind] of [['comments','comment'],['questions','question'],['highlights','highlight'],['annotations','annotation']])for(const record of rows(records[field])){
+    if(record?.origin!==(kind==='annotation'?'ai':'user')||record.deletedAt||record.bookId!==undefined&&record.bookId!==book.bookId||!text(record.id))continue;
     const passageId=text(record.passageId)||text(record.parts?.[0]?.passageId),body=kind==='highlight'?'':text(record.text),quote=kind==='highlight'?rows(record.parts).map(part=>text(part?.text)).filter(Boolean).join('\n\n'):text(record.quote);
     if(!body&&!quote)continue;
     const version=text(record.contentVersion)||text(records.contentVersion),sourceAvailable=!!passageId&&(!version||!book.contentVersion||version===book.contentVersion);
-    const params=new URLSearchParams({book:book.bookId});if(sourceAvailable){params.set('passage',passageId);if(kind!=='highlight')params.set('note',kind);if(version)params.set('contentVersion',version);}
-    entries.push({key:JSON.stringify([book.bookId,kind,record.id]),id:record.id,bookId:book.bookId,title,titleEn:typeof book.title==='object'?text(book.title?.en):'',author:text(book.author),kind,text:body,quote,quoteOrigin:kind==='highlight'?(record.parts?.[0]?.language==='en'?'original':record.parts?.[0]?.language==='zh'?'translation':'selection'):text(record.quoteOrigin),createdAt:date(record.createdAt),updatedAt:date(record.updatedAt),revision:Number.isSafeInteger(record.revision)?record.revision:0,lastEditId:text(record.lastEditId),contentVersion:version,passageId,sourceAvailable,href:'/read?'+params,origin:'user'});
+    const params=new URLSearchParams({book:book.bookId});
+    if(sourceAvailable){
+      params.set('passage',passageId);
+      if(kind==='comment'||kind==='question')params.set('note',kind);
+      if(version)params.set('contentVersion',version);
+      if(kind==='annotation'&&['original','literal','interpretive'].includes(record.variant)){
+        params.set('layer',record.variant);
+        const linked=rows(records.highlights).find(mark=>{
+          const part=mark.parts?.[0],layer=part?.language==='en'?'original':part?.variant;
+          return mark.id===record.highlightId&&!mark.deletedAt&&mark.contentVersion===version&&part?.passageId===passageId&&layer===record.variant;
+        });
+        if(linked)params.set('highlight',linked.id);
+        if(version&&record.targetLanguage)params.set('targetLanguage',record.targetLanguage);
+      }
+      const first=record.parts?.[0];
+      if(kind==='highlight'&&version&&/^[A-Za-z0-9_-]{1,128}$/.test(record.id)){
+        const layer=first?.language==='en'?'original':first?.language==='zh'&&['literal','interpretive'].includes(first.variant)?first.variant:null;
+        if(layer){params.set('layer',layer);params.set('highlight',record.id);if(first.targetLanguage)params.set('targetLanguage',first.targetLanguage);}
+      }
+    }
+    entries.push({key:JSON.stringify([book.bookId,kind,record.id]),id:record.id,bookId:book.bookId,title,titleEn:typeof book.title==='object'?text(book.title?.en):'',author:text(book.author),kind,...(kind==='annotation'?{provenance:record.provenance}:{}),text:body,quote,quoteOrigin:kind==='highlight'?(record.parts?.[0]?.language==='en'?'original':record.parts?.[0]?.language==='zh'?'translation':'selection'):text(record.quoteOrigin),createdAt:date(record.createdAt),updatedAt:date(record.updatedAt),revision:Number.isSafeInteger(record.revision)?record.revision:0,lastEditId:text(record.lastEditId),contentVersion:version,passageId,sourceAvailable,href:'/read?'+params,origin:record.origin});
   }
   return entries;
 }
@@ -69,7 +88,7 @@ export function createNotebookLoader({api,getOwner,onUpdate=()=>{},concurrency=3
           state.books.push(...page.books);state.total=page.total;
           for(const {book,records} of page.entries)state.entries.push(...collectNotebookEntries(book,records));
           const fallback=page.failed.filter(book=>book.fallback===true);state.failed.push(...page.failed.filter(book=>book.fallback!==true));let next=0;
-          async function recover(){while(current(stamp,identity)&&next<fallback.length){const book=fallback[next++];try{const records=await api('/api/library/books/'+encodeURIComponent(book.bookId)+'/records');if(!current(stamp,identity))return;if(records?.bookId!==book.bookId)throw Error('Unmatched personal records');state.entries.push(...collectNotebookEntries(book,records));}catch{if(!current(stamp,identity))return;state.failed.push(book);}}}
+          async function recover(){while(current(stamp,identity)&&next<fallback.length){const book=fallback[next++];try{const records=await api('/api/library/books/'+encodeURIComponent(book.bookId)+'/records?notebook=1');if(!current(stamp,identity))return;if(records?.bookId!==book.bookId)throw Error('Unmatched personal records');state.entries.push(...collectNotebookEntries(book,records));}catch{if(!current(stamp,identity))return;state.failed.push(book);}}}
           await Promise.all(Array.from({length:Math.min(3,fallback.length)},recover));if(!current(stamp,identity))return this.view();
           state.completed=page.completed;cursor=page.nextCursor;if(cursor)seen.add(cursor);publish(stamp,identity);
         }while(cursor);}catch{

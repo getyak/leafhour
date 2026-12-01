@@ -230,3 +230,9 @@ test('book and shelf replies receive direct margin-note voice and retain read-on
   if(book===null){assert.match(prompt,/随手提问/);assert.match(prompt,/不读取私人笔记，不写阅读进度/);}
  }
 });
+
+test('a task-specific generator does not inherit broad bookshelf instructions on a null book',async t=>{
+ const f=await fixture(t,good,undefined,{systemPrompt:'Checkpoint-only task. Summarize the supplied messages.'});
+ await f.generate({...job(),book:null});
+ assert.equal(f.calls[0].env.DSH_SYSTEM_PROMPT,'Checkpoint-only task. Summarize the supplied messages.');
+});

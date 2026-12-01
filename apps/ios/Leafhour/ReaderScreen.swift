@@ -85,6 +85,16 @@ struct ReaderScreen: View {
     @State private var startAutoPageOnDismiss = false
     @State private var speechNavigationID: UUID?
     @State private var tools = ReaderCloudTools()
+    private struct HighlightSelection: Hashable {
+        let ownerID: String
+        let bookID: String
+        let version: String
+        let targetLanguage: ReadingLanguage?
+        let quotes: [SelectedQuote]
+    }
+    @State private var pendingHighlights: [HighlightSelection: ReaderHighlightCapture] = [:]
+    @State private var highlightSaving = false
+    @State private var savedHighlights = Set<HighlightSelection>()
     @State private var viewedTranslations = Set<String>()
     @State private var reading = ReaderReadingContent()
     @State private var guide = ReadingGuideController()
@@ -239,11 +249,13 @@ struct ReaderScreen: View {
                                 ReaderParagraphDock(batch: batch, paper: paper,
                                     onTurn: session.state.preferences.navigationMode == .paged ? turnSelectedPage : nil,
                                     onShare: { present(.shareParagraphs(batch)) }, onAI: { discussParagraphs(batch) },
+                                    onSave: canSaveHighlight ? { saveHighlight(batch.quotes) } : nil, saveInProgress: highlightSaving, isSaved: isHighlightSaved(batch.quotes),
                                     onDone: closeParagraphSelection)
                                     .onGeometryChange(for: CGFloat.self) { min(220, $0.size.height.rounded(.up)) } action: { paragraphDockHeight = $0 }
                             } else if let quote = session.selection {
                                 ReaderSelectionDock(quote: quote, paper: paper, onAI: { showCompanion(quote) },
-                                    onNote: { showNote(quote) }, onTranslate: { viewedTranslations.insert(quote.anchor.passageID); present(.passageTranslation(quote)) }, onShare: { present(.share(quote)) },
+                                    onNote: { showNote(quote) }, onSave: canSaveHighlight ? { saveHighlight([quote]) } : nil,
+                                    saveInProgress: highlightSaving, isSaved: isHighlightSaved([quote]), onTranslate: { viewedTranslations.insert(quote.anchor.passageID); present(.passageTranslation(quote)) }, onShare: { present(.share(quote)) },
                                     onClear: { session.selection = nil; hasNativeTextSelection = false; selectionDismissalID = UUID() },
                                     onMultiple: paragraphCandidate.flatMap { candidate in
                                         guard ReaderParagraphBatch.sameParagraph(candidate, quote) || candidate.anchor.pageY != nil else { return nil }
@@ -995,6 +1007,53 @@ struct ReaderScreen: View {
         autoPage.update(autoPageConditions, navigationID: session.navigationID)
         autoPage.start(); chrome = .asleep
     }
+    private var canSaveHighlight: Bool { cloud != nil && session.book.cloud != nil }
+
+    private func highlightSelection(_ quotes: [SelectedQuote]) -> HighlightSelection? {
+        guard let identity = session.book.cloud else { return nil }
+        return .init(ownerID: identity.ownerID, bookID: identity.bookID, version: identity.contentVersion,
+                     targetLanguage: quotes.first?.origin == "translation" ? session.translationSettings.targetLanguage : nil,
+                     quotes: quotes)
+    }
+
+    private func isHighlightSaved(_ quotes: [SelectedQuote]) -> Bool {
+        highlightSelection(quotes).map(savedHighlights.contains) ?? false
+    }
+
+    private func saveHighlight(_ quotes: [SelectedQuote]) {
+        guard !highlightSaving, let cloud, let identity = session.book.cloud,
+              let selection = highlightSelection(quotes) else { return }
+        let capture: ReaderHighlightCapture
+        do {
+            capture = try ReaderHighlightCapture(id: UUID(), identity: identity, chapter: session.chapter,
+                                                 quotes: quotes, translations: session.translations,
+                                                 targetLanguage: session.translationSettings.targetLanguage)
+        } catch {
+            session.message = L("无法核对这段选文。请在同一章和文字层重新选择。")
+            return
+        }
+        let pending = pendingHighlights[selection].flatMap { $0.matchesSelection(capture) ? $0 : nil } ?? capture
+        pendingHighlights[selection] = pending
+        highlightSaving = true
+        Task { @MainActor in
+            defer { highlightSaving = false }
+            do {
+                let receipt = try await cloud.saveReaderHighlight(pending, ownerID: identity.ownerID)
+                guard session.book.cloud == identity else { return }
+                pendingHighlights.removeValue(forKey: selection)
+                if receipt.deletedAt != nil {
+                    session.message = L("这条原句已在其他设备移除。")
+                    return
+                }
+                savedHighlights.insert(selection)
+                UIAccessibility.post(notification: .announcement, argument: L("原句已保存"))
+            } catch {
+                guard session.book.cloud == identity else { return }
+                session.message = L("无法确认原句已保存。请点保存重试。")
+            }
+        }
+    }
+
     private func showNote(_ quote: SelectedQuote) {
         session.protectOpeningPosition()
         autoPage.pause(.panel)

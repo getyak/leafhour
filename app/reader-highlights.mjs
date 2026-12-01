@@ -28,10 +28,10 @@ export function mountReaderHighlights({document,getRecords,signedIn,available,ge
   for(const event of ['pointerdown','keydown','wheel','touchmove','focusin','reader:chapter','reader:jump'])listen(document,event,()=>{intentEpoch++;});
   const offLocale=onUiLocaleChange(()=>{labels.refresh({pruneDetached:true});});
   const rows=()=>activeHighlights(getRecords());
-  function notify(message,{error=false,login=false,reload=false,id=HIGHLIGHT_UI+'error'}={}){
+  function notify(message,{error=false,login=false,entry=null,reload=false,id=HIGHLIGHT_UI+'error'}={}){
     if(disposed)return;pruneLabels();
     clearTimeout(timer);status.replaceChildren();const text=document.createElement('span');write(text,id);status.append(text);status.hidden=false;status.dataset.error=String(error);announce(t(id));
-    if(login){const link=document.createElement('a');link.href=loginUrl(link);write(link,HIGHLIGHT_UI+'login');status.append(link);}
+    if(login){const link=document.createElement('a');link.href=loginUrl(link,entry);write(link,HIGHLIGHT_UI+'login');status.append(link);}
     if(reload){const action=document.createElement('button');action.type='button';write(action,'reader.annotation.reload');action.addEventListener('click',()=>document.defaultView.location.reload());status.append(action);}
     if(!error)timer=setTimeout(()=>{status.hidden=true;},3500);
   }
@@ -42,8 +42,8 @@ export function mountReaderHighlights({document,getRecords,signedIn,available,ge
     save.disabled=busy;write(save,busy?'record.saving':'reader.shell.highlight');
   }
   function paint(prose,passageId){if(disposed)return;
-    const all=getRecords()?.highlights;if(indexed!==all){indexed=all;index=new Map();for(const row of rows())for(const part of row.parts){const key=part.passageId+'|'+part.language+'|'+(part.language==='en'?'original':part.variant);if(!index.has(key))index.set(key,[]);index.get(key).push({id:row.id,part});}}
-    const language=prose.dataset.readingLayer==='original'?'en':'zh',entries=index.get(passageId+'|'+language+'|'+(language==='en'?'original':prose.dataset.variant))||[],segments=highlightSegments(prose.textContent,entries),signature=JSON.stringify(segments);
+    const all=getRecords()?.highlights;if(indexed!==all){indexed=all;index=new Map();for(const row of rows())for(const part of row.parts){const key=part.passageId+'|'+part.language+'|'+(part.language==='en'?'original':part.variant)+'|'+(part.language==='en'?'':part.targetLanguage||'zh');if(!index.has(key))index.set(key,[]);index.get(key).push({id:row.id,part});}}
+    const language=prose.dataset.readingLayer==='original'?'en':'zh',entries=index.get(passageId+'|'+language+'|'+(language==='en'?'original':prose.dataset.variant)+'|'+(language==='en'?'':prose.dataset.translationTarget||'zh'))||[],segments=highlightSegments(prose.textContent,entries),signature=JSON.stringify(segments);
     if(prose.dataset.highlightSignature===signature)return;prose.dataset.highlightSignature=signature;
     const fragment=document.createDocumentFragment();let start=0;
     for(const segment of segments){

@@ -1,6 +1,6 @@
 import {creditActionLabel,creditErrorId} from './credit-labels.mjs';
 import {t,getUiLocale,uiHref,onUiLocaleChange,createUiLabels} from './ui-locale.mjs';
-import {readingChatQuoteFromExcerpt,normalizeReadingChatQuote,validateCurrentReadingChatQuote} from './reading-chat-quote.mjs';
+import {annotationQuoteOptions,readingChatQuoteFromExcerpt,normalizeReadingChatQuote,validateCurrentReadingChatQuote} from './reading-chat-quote.mjs';
 import {activeHighlights,highlightKey,normalizeHighlight} from './highlights.mjs';
 import {renderChatMarkdown} from './library-chat-markdown.mjs';
 import {createAnnotationPending} from './reader-annotation-pending.mjs';
@@ -49,8 +49,8 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   if(error?.status===402){labels.text(billLink,'billing.accountLink');billLink.href=uiHref('/billing');if(billLink.parentElement!==actions)actions.append(billLink);}else billLink.remove();
   return !!error;
  }
- function notice(key,{recover=false}={}){
-  notify('',{error:true,id:PREFIX+key});
+ function notice(key,{recover=false,error=true}={}){
+  notify('',{error,id:PREFIX+key});
   if(recover){const action=button('returnPending',async()=>{const pending=outbox?.current(),own=scope;if(!pending)return;await reader()?.goToPassage?.(pending.input.quote.parts[0].passageId,{validate:()=>!disposed&&identity()===own});if(!disposed&&identity()===own)show(pending.input.threadId,action);});document.getElementById('highlight-status')?.append(action);}
  }
  function saveDraft(){if(!activeId||!scope||identity()!==scope||disposed)return;drafts[activeId]=area.value;try{storage?.setItem(draftKey(),JSON.stringify(drafts));}catch{state('draftMemory');}}
@@ -84,7 +84,7 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
  }
  function normalizeView(value){
   if(value?.archive?.kind!=='leafhour-reader-annotations'||value.archive.bookId!==book().bookId||!Array.isArray(value.archive.threads)||value.archive.threads.length>100||!Array.isArray(value.requests))throw Error('Invalid annotation view');
-  for(const row of value.archive.threads){normalizeReadingChatQuote(row.quote);if(!Array.isArray(row.messages)||row.messages.length>20||row.messages.some(message=>!['ai','user'].includes(message.origin)||typeof message.body!=='string'||message.body.length>12000||message.origin==='ai'&&!['site-agent','external-agent'].includes(message.provenance?.source)))throw Error('Invalid annotation thread');}
+  for(const row of value.archive.threads){normalizeReadingChatQuote(row.quote,annotationQuoteOptions);if(!Array.isArray(row.messages)||row.messages.length>20||row.messages.some(message=>!['ai','user'].includes(message.origin)||typeof message.body!=='string'||message.body.length>12000||message.origin==='ai'&&!['site-agent','external-agent'].includes(message.provenance?.source)))throw Error('Invalid annotation thread');}
   return value;
  }
  function adoptReceipt(result,input){
@@ -111,17 +111,23 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   if(quote.contentVersion!==book().contentVersion)return true;
   const loaded=new Set(book().sections.flatMap(section=>section.paragraphs.map(p=>p.id)));
   if(!quote.parts.every(part=>loaded.has(part.passageId)))return false;
-  try{if(!allowsAi(quote)){const row={id:'local-selection',bookId:quote.bookId,contentVersion:quote.contentVersion,chapterId:quote.chapterId,parts:quote.parts.map(p=>({passageId:p.passageId,language:p.layer==='original'?'en':'zh',variant:p.layer==='original'?'interpretive':p.layer,start:p.start,end:p.end,text:p.text}))};return !equal(markQuote(row),quote);}validateCurrentReadingChatQuote(quote,book());return false;}catch{return true;}
+  try{if(!allowsAi(quote)){const row={id:'local-selection',bookId:quote.bookId,contentVersion:quote.contentVersion,chapterId:quote.chapterId,parts:quote.parts.map(p=>({passageId:p.passageId,language:p.layer==='original'?'en':'zh',variant:p.layer==='original'?'interpretive':p.layer,start:p.start,end:p.end,text:p.text,...(p.targetLanguage?{targetLanguage:p.targetLanguage}:{})}))};return !equal(markQuote(row),quote);}validateCurrentReadingChatQuote(quote,book(),annotationQuoteOptions);return false;}catch{return true;}
  }
- function allowsAi(quote){try{normalizeReadingChatQuote(quote);return true;}catch{return false;}}
- function markQuote(input){const row=normalizeHighlight(input,book());return {kind:'leafhour-reading-quote',schemaVersion:1,bookId:row.bookId,contentVersion:row.contentVersion,chapterId:row.chapterId,parts:row.parts.map(p=>{const layer=p.language==='en'?'original':p.variant,paragraph=book().sections.flatMap(s=>s.paragraphs).find(r=>r.id===p.passageId);return {passageId:p.passageId,layer,start:p.start,end:p.end,text:p.text,...(layer==='original'?{}:{translationStatus:paragraph.translations[layer].status})};})};}
+ function allowsAi(quote){try{normalizeReadingChatQuote(quote,annotationQuoteOptions);return true;}catch{return false;}}
+ function markQuote(input){const row=normalizeHighlight(input,book());return {kind:'leafhour-reading-quote',schemaVersion:1,bookId:row.bookId,contentVersion:row.contentVersion,chapterId:row.chapterId,parts:row.parts.map(p=>{const layer=p.language==='en'?'original':p.variant,paragraph=book().sections.flatMap(s=>s.paragraphs).find(r=>r.id===p.passageId);return {passageId:p.passageId,layer,start:p.start,end:p.end,text:p.text,...(layer==='original'?{}:{translationStatus:(p.targetLanguage?paragraph.translationsByLanguage?.[p.targetLanguage]:paragraph.translations)?.[layer]?.status,...(p.targetLanguage?{targetLanguage:p.targetLanguage}:{})})};})};}
  function render(){
   const held=thread();if(!held||held.deletedAt){hide();return;}
   const nearby=neighbors(),index=nearby.findIndex(r=>r.id===activeId);previous.hidden=next.hidden=count.hidden=nearby.length<2;count.textContent=nearby.length>1?(index+1)+' / '+nearby.length:'';
   const part=held.quote.parts[0];write(sourceLabel,part.layer==='original'?'original':part.layer==='literal'?'literal':'interpretive');
   sourceState.hidden=part.layer==='original';if(!sourceState.hidden)write(sourceState,part.translationStatus==='reviewed'?'reviewed':'draft');const stale=staleQuote(held.quote);sourceHistory.hidden=!stale;if(stale)write(sourceHistory,'savedSelection');
-  const signature=JSON.stringify([held.id,held.messages,ownMessages(held)]);
-  if(signature!==lastMessages){lastMessages=signature;messages.replaceChildren();for(const row of ownMessages(held)){const section=node('section','reader-annotation-message'),attribution=node('span','reader-annotation-attribution'),body=node('p');write(attribution,'mine');body.textContent=row.text;section.dataset.origin='user';section.append(attribution,body);messages.append(section);}for(const message of held.messages){const section=node('section','reader-annotation-message'),attribution=node('span','reader-annotation-attribution');write(attribution,message.origin==='user'?'user':message.provenance.source==='site-agent'?'site':'external');const refs=(message.sourceRefs||[]).map(ref=>({...ref,bookId:book().bookId,url:'/read?book='+encodeURIComponent(book().bookId)+'&passage='+encodeURIComponent(ref.passageId)}));const body=message.origin==='ai'?renderChatMarkdown(document,message.body,{sourceRefs:refs,onInternalLink:(event,ref)=>{if(event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();if(!ref||!current())return;const target=reader(),token=epoch,own=scope;hide({restoreFocus:false});const valid=()=>current(token,own)&&reader()===target;Promise.resolve(target?.goToPassage?.(ref.passageId,{validate:valid})).catch(()=>{if(valid())notice('loadFailed');});}}):node('p');if(message.origin==='user')body.textContent=message.body;section.dataset.origin=message.origin;section.append(attribution);if(message.provenance?.label&&!['External Agent','Leafhour reading agent'].includes(message.provenance.label)){const agent=node('span','reader-annotation-agent');agent.textContent=message.provenance.label;section.append(agent);}section.append(body);messages.append(section);}}
+  const signature=JSON.stringify([held.id,held.messages,held.savedMessages,ownMessages(held)]);
+  if(signature!==lastMessages){lastMessages=signature;messages.replaceChildren();for(const row of ownMessages(held)){const section=node('section','reader-annotation-message'),attribution=node('span','reader-annotation-attribution'),body=node('p');write(attribution,'mine');body.textContent=row.text;section.dataset.origin='user';section.append(attribution,body);messages.append(section);}for(const message of held.messages){const section=node('section','reader-annotation-message'),attribution=node('span','reader-annotation-attribution');write(attribution,message.origin==='user'?'user':message.provenance.source==='site-agent'?'site':'external');const refs=(message.sourceRefs||[]).map(ref=>({...ref,bookId:book().bookId,url:'/read?book='+encodeURIComponent(book().bookId)+'&passage='+encodeURIComponent(ref.passageId)}));const body=message.origin==='ai'?renderChatMarkdown(document,message.body,{sourceRefs:refs,onInternalLink:(event,ref)=>{if(event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();if(!ref||!current())return;const target=reader(),token=epoch,own=scope;hide({restoreFocus:false});const valid=()=>current(token,own)&&reader()===target;Promise.resolve(target?.goToPassage?.(ref.passageId,{validate:valid})).catch(()=>{if(valid())notice('loadFailed');});}}):node('p');if(message.origin==='user')body.textContent=message.body;section.dataset.origin=message.origin;section.append(attribution);if(message.provenance?.label&&!['External Agent','Leafhour reading agent'].includes(message.provenance.label)){const agent=node('span','reader-annotation-agent');agent.textContent=message.provenance.label;section.append(agent);}section.append(body);
+   if(message.origin==='ai'){
+    const saved=held.savedMessages?.some(row=>row.messageId===message.id&&row.saved)===true;
+    const toggle=button(saved?'unsaveExplanation':'saveExplanation',()=>void toggleSavedExplanation(held,message.id,!saved,toggle));
+    toggle.setAttribute('aria-pressed',String(saved));section.append(toggle);
+   }
+   messages.append(section);}}
   const pending=outbox?.current(),request=lastRequest();
   const key=ownKey(),pendingNote=noteDrafts.pending(key);if(noteDrafts.reconcile(key,getRecords()?.comments||[])){if(area.value===pendingNote.text&&!composing){area.value=noteDrafts.text(key);saveDraft();}else if(composing)noteDrafts.edit(key,area.value);persistOwn();}
   saveNote.disabled=noteBusy||stale||!area.value.trim()&&!noteDrafts.pending(key);send.hidden=held.markOnly===true;explain.hidden=!!pending||request?.status==='running';explain.disabled=stale||busy||noteBusy||!allowsAi(held.quote);
@@ -130,6 +136,26 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   if(!pending&&!billingError&&!allowsAi(held.quote))state('longSelection');
   retry.hidden=busy||stale&&!pending||!pending&&!['failed','cancelled'].includes(request?.status)&&!billingError;cancel.hidden=request?.status!=='running';cancel.disabled=cancelling;remove.hidden=busy||!!pending||request?.status==='running'||!archive?.threads.some(row=>row.id===held.id);send.disabled=stale||busy||!!pending||!area.value.trim();
   place();if(card.isConnected)labels.prune();
+ }
+ async function toggleSavedExplanation(held,messageId,saved,control){
+  const token=epoch,own=scope;
+  if(!current(token,own)||control.disabled)return;
+  control.disabled=true;
+  try{
+   const baseUpdatedAt=held.savedMessages?.find(row=>row.messageId===messageId)?.updatedAt??null;
+   const result=await call(endpoint()+'/threads/'+encodeURIComponent(held.id)+'/messages/'+encodeURIComponent(messageId)+'/save',{saved,baseUpdatedAt});
+   if(!current(token,own))return;
+   if(result?.saved!==saved||result.thread?.id!==held.id||!equal(result.thread.quote,held.quote)||
+      !Number.isSafeInteger(result.revision)||
+      (result.thread.savedMessages?.some(row=>row.messageId===messageId&&row.saved)===true)!==saved)throw Error('Unconfirmed save');
+   if(archive&&result.revision>=archive.revision){
+    archive.threads=archive.threads.map(row=>row.id===held.id?result.thread:row);
+    archive.revision=result.revision;readEpoch++;render();
+   }
+   void refresh();
+   notice(saved?'explanationSaved':'explanationUnsaved',{error:false});
+  }catch(error){if(!error.stale&&current(token,own)){if(error.status===409)void refresh();notice('explanationSaveFailed');}}
+  finally{if(current(token,own))control.disabled=false;}
  }
  function neighbors(){const held=thread();return held?summaryEntries().filter(r=>r.passageId===held.quote.parts[0].passageId):[];}
  function step(delta){const rows=neighbors(),index=rows.findIndex(r=>r.id===activeId),entry=rows[(index+delta+rows.length)%rows.length];if(!entry)return;const mark=activeHighlights(getRecords()).find(r=>'highlight-'+r.id===entry.id);if(mark)openHighlight(mark,opener);else show(entry.id,opener);}
@@ -191,7 +217,7 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   if(outbox.current()){notice('busy',{recover:true});return;}
   const snapshot=getSelection();if(!snapshot)return;const token=epoch,own=scope;
   if(snapshot.parts.reduce((sum,part)=>sum+part.text.length,0)+2*(snapshot.parts.length-1)>2000){notice('selectionLong');return;}
-  let quote;try{quote=readingChatQuoteFromExcerpt(snapshot,book());}catch{notice('stale');return;}
+  let quote;try{quote=readingChatQuoteFromExcerpt(snapshot,book(),undefined,annotationQuoteOptions);}catch{notice('stale');return;}
   if(!await refresh()||!current(token,own)){notice('loadFailed');return;}
   const existing=activeHighlights(getRecords()).find(row=>highlightKey(row)===highlightKey(snapshot));
   const held=archive.threads.find(row=>!row.deletedAt&&row.highlightId===existing?.id&&equal(row.quote,quote));

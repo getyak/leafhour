@@ -149,3 +149,18 @@ test('a chapter recap pages only original evidence through the exact selected en
  assert.ok((await tools.execute('reader_search',{query:'FUTURE'})).error);
  await tools.verify();
 });
+
+test('task profiles bind bounded prompts and the exact tools supplied for each reading task',async()=>{
+ const {readingAgentTask,readingTaskPrompt}=await import('../server/reading-agent-task.mjs');
+ const selected=readingAgentTask({selectionOnly:true,quote:{purpose:'selection'}});
+ const recap=readingAgentTask({selectionOnly:true,quote:{purpose:'chapter-recap'}});
+ const character=readingAgentTask({selectionOnly:true,quote:{purpose:'character-evidence'}});
+ assert.equal(selected.id,'selection');
+ assert.deepEqual(selected.tools,['reader_get_context','reader_cite']);
+ assert.deepEqual(character.tools,selected.tools);
+ assert.deepEqual(recap.tools,['reader_get_context','reader_read_chapter','reader_cite']);
+ assert.equal(readingAgentTask({book:null,quote:{purpose:'chapter-recap'}}).id,'shelf');
+ assert.equal(readingAgentTask({book:{bookId:'one'},quote:{purpose:'chapter-recap'}}).id,'book');
+ assert.match(readingTaskPrompt(recap),/Leafhour.*chapter-recap.*v1/);
+ assert.doesNotMatch(readingTaskPrompt(recap),/reader_generate_image|查阅当前账号可读的书房/);
+});

@@ -222,7 +222,7 @@ export async function assertNoOpaqueModuleCalls(root,relative,source){assertStat
 // one finite manual retry. These permissions do not widen old lazy policies.
 export const AUDIO_PUBLIC_FILES=Object.freeze([
  'app/reader-audio.js','app/reader-audio-controls.mjs','app/book-audio-playback.mjs','app/reader-audio-metadata.mjs','app/audio-state.mjs','app/audio-errors.mjs',
- 'app/action-focus.mjs','app/listening-guide-state.mjs','app/reader-return.mjs',
+ 'app/action-focus.mjs','app/listening-guide-state.mjs','app/reader-return.mjs','app/translation-target.mjs',
  ...UI_LOCALE_RELEASE_ENTRIES
 ]);
 export function assertAudioBoundaryEdges({edges,release,sources=[]}){
@@ -251,7 +251,7 @@ export function assertAudioBoundaryEdges({edges,release,sources=[]}){
 export const ANNOTATION_PUBLIC_FILES=Object.freeze([
  'app/reader-annotations.mjs','app/reader-annotation-pending.mjs','app/reader-annotation-margins.mjs','app/note-drafts.mjs','app/credit-labels.mjs',
  'app/reading-chat-quote.mjs','app/highlights.mjs','app/library-chat-markdown.mjs',
- 'app/passage-layers.mjs','app/source-emphasis.mjs',
+ 'app/passage-layers.mjs','app/source-emphasis.mjs','app/translation-target.mjs',
  'app/reader-annotations.css',...UI_LOCALE_RELEASE_ENTRIES
 ]);
 const annotationTarget=target=>['app/reader-annotations','app/reader-annotations.js','app/reader-annotations.mjs'].includes(target);
@@ -415,6 +415,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   'reader-selection-original.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-close-reading.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-account.mjs':{kind:'dynamic-import',importer:'reader.js'},
+  'reader-return.mjs':{kind:'import-statement',importers:['reader.js','reader-entry.mjs','reader-conversation.mjs','reader-login.mjs','reader-audio.js','reader-translation.js','reading-session.js','auth-return.mjs']},
   'reader-progress-refresh.mjs':{kind:'dynamic-import',importer:'reader.js'},
   // Native touch ownership is an independent, dependency-free input module.
   'reader-touch-selection.mjs':{kind:'import-statement',importer:'reader.js'},
@@ -524,7 +525,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry&&args.path!==selectionRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];
@@ -554,7 +555,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   await writeFile(path.join(outputDir,'reader-quiet.css'),bytes);files.push('reader-quiet.css');inputs.add('app/reader-quiet.css');
  }
  html=html.replace(/<script\s+type="module"\s+src="\/[^"]+"\s*><\/script>/g,'').replace(/<link\s+rel="stylesheet"\s+href="\/[^"]+"\s*>/g,'');
- const focusPreload=Buffer.from(js).includes('/reading-tool-focus.mjs')?'<link rel="modulepreload" href="/reading-tool-focus.mjs">':'';
- html=html.replace('</head>','<style data-reader-critical>'+READER_CRITICAL_CSS+'</style><link rel="preload" as="style" href="/'+files[1]+'" data-reader-styles>'+focusPreload+'<script type="module" src="/'+files[0]+'"></script></head>');
+ const preloads=['/reading-tool-focus.mjs','/reader-return.mjs'].filter(file=>Buffer.from(js).includes(file)).map(file=>'<link rel="modulepreload" href="'+file+'">').join('');
+ html=html.replace('</head>','<style data-reader-critical>'+READER_CRITICAL_CSS+'</style><link rel="preload" as="style" href="/'+files[1]+'" data-reader-styles>'+preloads+'<script type="module" src="/'+files[0]+'"></script></head>');
  return {html,files,inputs:[...inputs].sort()};
 }

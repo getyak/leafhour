@@ -12,8 +12,8 @@ import path from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {randomUUID,createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
-import {createAnnotationArchive,validateAnnotationArchive,createAnnotationThread,appendAnnotationMessage,removeAnnotationThread,mergeAnnotationArchives} from '../app/reader-annotation-records.mjs';
-import {normalizeReadingChatQuote,validateCurrentReadingChatQuote} from '../app/reading-chat-quote.mjs';
+import {createAnnotationArchive,validateAnnotationArchive,createAnnotationThread,appendAnnotationMessage,removeAnnotationThread,mergeAnnotationArchives,setSavedAnnotation,collectSavedAnnotationMessages} from '../app/reader-annotation-records.mjs';
+import {annotationQuoteOptions,normalizeReadingChatQuote,validateCurrentReadingChatQuote} from '../app/reading-chat-quote.mjs';
 import {encodeReadingChatInput} from '../app/reading-chat-input.mjs';
 import {findHighlight} from '../app/highlights.mjs';
 import {createReadingAgentTools} from './reading-agent-tools.mjs';
@@ -34,8 +34,8 @@ const recordId=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(val
 const equal=isDeepStrictEqual;
 // JSON storage canonicalizes signed zero. Normalize valid offset zeros before
 // recording or comparing immutable requests, without weakening other values.
-const normalizeQuote=value=>{
- const quote=normalizeReadingChatQuote(value,{allowRecap:false});
+const normalizeQuote=(value,options=annotationQuoteOptions)=>{
+ const quote=normalizeReadingChatQuote(value,options);
  for(const part of quote.parts){if(part.start===0)part.start=0;if(part.end===0)part.end=0;}
  return quote;
 };
@@ -98,7 +98,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
   if(quote.length!==parts.length)fail('高亮与所选文字不一致',409);
   for(let i=0;i<parts.length;i++){
    const held=parts[i],selected=quote[i],layer=held.language==='en'?'original':held.variant;
-   if(selected.passageId!==held.passageId||selected.layer!==layer||selected.start!==held.start||selected.end!==held.end||selected.text!==held.text)fail('高亮与所选文字不一致',409);
+   if(selected.passageId!==held.passageId||selected.layer!==layer||selected.targetLanguage!==held.targetLanguage||selected.start!==held.start||selected.end!==held.end||selected.text!==held.text)fail('高亮与所选文字不一致',409);
   }
   // The thread's highlight binding is immutable once created.
   if(thread&&thread.highlightId!==row.id)fail('高亮标识与线程不一致',409);
@@ -176,6 +176,30 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
    return {available:!isClosed()&&typeof generator==='function',archive:validateAnnotationArchive(data.archive,book,{historical:true}),requests:data.runs.map(safeRequest)};
   });
  }
+ async function saveExplanation(user,bookId,threadId,messageId,input){
+  if(!input||Object.keys(input).sort().join(',')!=='baseUpdatedAt,saved'||typeof input.saved!=='boolean'||
+     !(input.baseUpdatedAt===null||typeof input.baseUpdatedAt==='string'&&Number.isFinite(Date.parse(input.baseUpdatedAt))))fail('保存状态无效');
+  const book=await bookFor(user,bookId);
+  return mutateState(user,bookId,data=>{
+   const held=data.archive.threads.find(thread=>thread.id===threadId),previous=held?.savedMessages?.find(row=>row.messageId===messageId);
+   if((previous?.saved??false)!==input.saved&&(previous?.updatedAt??null)!==input.baseUpdatedAt)
+    fail('这条解读的收藏已在另一设备变更，请刷新后重试。',409);
+   const now=new Date(clock()).toISOString(),archive=setSavedAnnotation(data.archive,book,threadId,messageId,input.saved,{now});
+   expire(data,clock());reservePendingCapacity(archive,data.runs,now);
+   data.archive=archive;
+   return {thread:threadOf(data,book,threadId),revision:archive.revision,saved:input.saved};
+  });
+ }
+ async function savedForNotebook(user,bookId){
+  const state=await readState(user,bookId);
+  return collectSavedAnnotationMessages(state.archive).map(({thread,message,savedAt})=>{
+   const first=thread.quote.parts[0];
+   return {id:digest(JSON.stringify([thread.id,message.id])),bookId,origin:'ai',text:message.body,
+    quote:thread.quote.parts.map(part=>part.text).join('\n\n'),quoteOrigin:first.layer==='original'?'original':'translation',
+    variant:first.layer,targetLanguage:first.targetLanguage,highlightId:thread.highlightId,passageId:first.passageId,chapterId:thread.quote.chapterId,
+    contentVersion:thread.quote.contentVersion,createdAt:savedAt,provenance:message.provenance};
+  });
+ }
  async function explain(user,bookId,input,{authorize=async()=>true,signal}={}){
   identity(user);
   if(!text(bookId,128))fail('找不到这本书',404);
@@ -190,7 +214,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
   if(signal?.aborted||!(await authorize())||signal?.aborted)return {thread:threadOf(prior,book,payload.threadId),request:{id:payload.id,threadId:payload.threadId,status:'cancelled',createdAt:new Date(now).toISOString()}};
   // Current book, stale quote, highlight ownership and encoder preflight all
   // happen before run claim, quota or provider dispatch.
-  try{validateCurrentReadingChatQuote(payload.quote,book);}catch{fail('所选文字已变化，请移除或重新选择后再解释。',422);}
+  try{validateCurrentReadingChatQuote(payload.quote,book,annotationQuoteOptions);}catch{fail('所选文字已变化，请移除或重新选择后再解释。',422);}
   const thread=prior.archive.threads.find(row=>row.id===payload.threadId);
   if(thread&&thread.deletedAt)fail('这条注解线程已删除',409);
   if(thread&&!equal(thread.quote,payload.quote))fail('注解锚点创建后不可更改',409);
@@ -220,7 +244,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
    // Source checks repeat inside the shared-key transaction. A source ACK
    // touching this key before commit forces hosted CAS retries to see new text.
    const live=await bookFor(user,bookId);
-   try{validateCurrentReadingChatQuote(payload.quote,live);}catch{fail('所选文字已变化，请重新选择',422);}
+   try{validateCurrentReadingChatQuote(payload.quote,live,annotationQuoteOptions);}catch{fail('所选文字已变化，请重新选择',422);}
    if(boundHighlight!==undefined)await resolveHighlight(user,live,{...payload,highlightId:boundHighlight},existing);
    const currentHistory=existing?historyFor(existing.messages,data.runs):[];
    encodeReadingChatInput(jobFor(live,payload,existing,currentHistory,'probe',null,null));
@@ -286,7 +310,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
    phase='verify-version';
    const fresh=await bookFor(user,bookId);
    if(fresh.contentVersion!==book.contentVersion)fail('原文版本已变化',409);
-   try{validateCurrentReadingChatQuote(payload.quote,fresh);}catch{fail('所选文字已变化，解释未保存',409);}
+   try{validateCurrentReadingChatQuote(payload.quote,fresh,annotationQuoteOptions);}catch{fail('所选文字已变化，解释未保存',409);}
    phase='publish';
    const published=await withCandidateDelivery(candidate,()=>mutateState(user,bookId,async data=>{
     const now2=clock();expire(data,now2);
@@ -297,7 +321,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
     // callback is retried by CAS and holds no quota, provider call or timer.
     const live=await bookFor(user,bookId);
     if(live.contentVersion!==book.contentVersion){run.status='failed';run.error=FAILED;return {done:true,thread:threadOf(data,book,run.threadId),request:safeRequest(run)};}
-    try{validateCurrentReadingChatQuote(run.payload.quote,live);}catch{run.status='failed';run.error=FAILED;return {done:true,thread:threadOf(data,book,run.threadId),request:safeRequest(run)};}
+    try{validateCurrentReadingChatQuote(run.payload.quote,live,annotationQuoteOptions);}catch{run.status='failed';run.error=FAILED;return {done:true,thread:threadOf(data,book,run.threadId),request:safeRequest(run)};}
     const held=boundHighlight!==undefined?findHighlight((await library.records(user,bookId))?.highlights||[],boundHighlight):null;
     if(boundHighlight!==undefined&&(!held||held.deletedAt)){run.status='cancelled';return {done:true,thread:threadOf(data,book,run.threadId),request:safeRequest(run)};}
     if(!(await authorize())){run.status='cancelled';return {done:true,thread:threadOf(data,book,run.threadId),request:safeRequest(run)};}
@@ -372,7 +396,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
   if(input.bookId!==bookId)fail('所选文字不属于这本书',409);
   if(!recordId(input.threadId)||!recordId(input.messageId))fail('注解请求标识不正确');
   if(!text(input.body,12000))fail('注解内容请提交不超过 12,000 字的实际内容');
-  const quote=normalizeQuote(input.quote);
+  const quote=normalizeQuote(input.quote,{allowRecap:false});
   if(quote.bookId!==bookId)fail('所选文字不属于这本书',409);
   if(input.highlightId!==undefined&&!recordId(input.highlightId))fail('高亮标识不正确');
   const payload={quote,body:input.body,...(input.highlightId!==undefined?{highlightId:input.highlightId}:{})};
@@ -401,7 +425,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
    if(data.runs.some(run=>run.aiMessageId===input.messageId||run.userMessageId===input.messageId))fail('这条消息标识已属于正在生成的回答',409);
    // Read-only current checks for a NEW message only, repeated after retries.
    const live=await bookFor(user,bookId);
-   try{validateCurrentReadingChatQuote(payload.quote,live);}catch{fail('所选文字已变化，注解未保存',422);}
+   try{validateCurrentReadingChatQuote(payload.quote,live,annotationQuoteOptions);}catch{fail('所选文字已变化，注解未保存',422);}
    const highlightRow=payload.highlightId!==undefined?await resolveHighlight(user,live,{...payload,highlightId:highlightIdentity},thread):null;
    const message={id:input.messageId,origin:'ai',body:payload.body,createdAt:stamp,provenance:EXTERNAL_PROVENANCE};
    let archive=data.archive;
@@ -479,7 +503,7 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
     let affected=false;
     if(event?.type==='highlight-deleted'&&bound!==undefined&&ids.includes(bound))affected=true;
     else{
-     try{validateCurrentReadingChatQuote(run.payload.quote,book);}catch{affected=true;}
+     try{validateCurrentReadingChatQuote(run.payload.quote,book,annotationQuoteOptions);}catch{affected=true;}
      if(!affected&&bound!==undefined){const row=findHighlight(records?.highlights||[],bound);if(!row||row.deletedAt)affected=true;}
     }
     if(affected){run.status='cancelled';run.error=undefined;cancelled.push(run.id);}
@@ -497,5 +521,5 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
   }));
   await delay(0);
  }
- return {get available(){return !isClosed()&&typeof generator==='function';},view,explain,cancel,remove,exportArchive,validateArchive,restoreArchive,putExternal,readExternal,grantRevoked,fence,close};
+ return {get available(){return !isClosed()&&typeof generator==='function';},view,saveExplanation,savedForNotebook,explain,cancel,remove,exportArchive,validateArchive,restoreArchive,putExternal,readExternal,grantRevoked,fence,close};
 }

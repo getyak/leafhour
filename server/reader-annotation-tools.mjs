@@ -61,7 +61,7 @@ function rowsFor(archive,bookId,contentVersion){
   const part=thread.quote?.parts?.[0];
   for(const message of thread.messages||[]){
    if(message.origin!=='ai'||!message.provenance)continue;
-   rows.push({threadId:thread.id,messageId:message.id,provenance:'ai',attribution:{source:message.provenance.source,label:message.provenance.label},anchor:{passageId:part?.passageId||null,layer:part?.layer||null,excerpt:clip400(part?.text||''),context:'stored selected-text context, not a source citation'},body:message.body});
+   rows.push({threadId:thread.id,messageId:message.id,provenance:'ai',attribution:{source:message.provenance.source,label:message.provenance.label},anchor:{passageId:part?.passageId||null,layer:part?.layer||null,...(part?.targetLanguage?{targetLanguage:part.targetLanguage}:{}),excerpt:clip400(part?.text||''),context:'stored selected-text context, not a source citation'},body:message.body});
   }
  }
  return {rows,snapshot:hash(JSON.stringify([bookId,contentVersion,rows.map(row=>[row.threadId,row.messageId,row.anchor,row.body])]))};

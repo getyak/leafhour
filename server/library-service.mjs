@@ -531,7 +531,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function assertRecordSource(user,id,source){if(source.snapshot)await chapterReads.assertCurrent(user,id,source.snapshot);}
   async function records(user,id){const source=await recordSource(user,id),value=await recordsForBook(user,source.book);await assertRecordSource(user,id,source);return value;}
   // This read projection never loads source books, translation overlays or introductions.
-  async function notebookPage(user,{cursor=null,limit=12}={}){
+  async function notebookPage(user,{cursor=null,limit=12,readSavedAnnotations}={}){
     requireUser(user);if(!Number.isInteger(limit)||limit<1||limit>12)throw fail('Invalid notebook page size',400);
     const [available,shelf]=await Promise.all([allShelfRows(user),read(shelfFile(user),emptyShelf())]);
     const books=[...new Map(available.map(({bookId,contentVersion,title,author})=>[bookId,{bookId,contentVersion,title,author}])).values()].sort((a,b)=>a.bookId.localeCompare(b.bookId));
@@ -548,6 +548,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
       const stored=await read(recordFile(user,book.bookId),emptyRecords(book));if(stored?.bookId!==book.bookId)throw Error('Unmatched records');
       const records={bookId:book.bookId,contentVersion:stored.contentVersion};
       for(const kind of ['comments','questions','highlights'])records[kind]=(Array.isArray(stored[kind])?stored[kind]:[]).filter(row=>row?.origin==='user'&&!row.deletedAt&&(row.bookId===undefined||row.bookId===book.bookId)).map(row=>Object.fromEntries(fields.filter(key=>Object.hasOwn(row,key)).map(key=>[key,row[key]])));
+      if(readSavedAnnotations)records.annotations=await readSavedAnnotations(user,book.bookId);
       const entry={book,records},bytes=Buffer.byteLength(JSON.stringify(entry));results[index]=bytes>3500000?{failed:{...book,fallback:true}}:{entry,bytes};
     }catch{results[index]={failed:book};}}}
     await Promise.all(Array.from({length:Math.min(3,batch.length)},worker));
@@ -594,17 +595,20 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     }}
     await Promise.all(Array.from({length:Math.min(3,rows.length)},worker));return buildReadingSummary(entries,query);
   }
-  // Selected saved user records only. Caller supplies keys, never note text.
+  // Selected saved records are resolved as the owner. The caller supplies keys and revisions only.
   const workspaceStateFile=user=>path.join(userDir(user),'notebook-workspace.json');
-  async function workspaceRecords(user,noteKeys){
+  async function workspaceRecords(user,noteKeys,{readSavedAnnotations}={}){
     requireUser(user);if(!Array.isArray(noteKeys)||noteKeys.length>10000)throw fail('Invalid note selection',400);
     return Promise.all(noteKeys.map(async noteKey=>{
       let parts;try{parts=JSON.parse(noteKey);}catch{throw fail('Invalid note key',400);}
-      if(!Array.isArray(parts)||parts.length!==3||parts.some(v=>typeof v!=='string'||!v||v.length>128)||!['comment','question','highlight'].includes(parts[1])||JSON.stringify(parts)!==noteKey)throw fail('Invalid note key',400);
-      const [bookId,kind,id]=parts,book=(await chapterReads.manifest(user,bookId)).book,stored=await read(recordFile(user,bookId),emptyRecords(book)),field={comment:'comments',question:'questions',highlight:'highlights'}[kind];
-      const record=stored[field]?.find(row=>row.id===id&&!row.deletedAt&&row.origin==='user'&&(row.bookId===undefined||row.bookId===bookId));
+      if(!Array.isArray(parts)||parts.length!==3||parts.some(v=>typeof v!=='string'||!v||v.length>128)||!['comment','question','highlight','annotation'].includes(parts[1])||JSON.stringify(parts)!==noteKey)throw fail('Invalid note key',400);
+      const [bookId,kind,id]=parts,book=(await chapterReads.manifest(user,bookId)).book;
+      const stored=kind==='annotation'?{annotations:await readSavedAnnotations?.(user,bookId)}:await read(recordFile(user,bookId),emptyRecords(book));
+      const field={comment:'comments',question:'questions',highlight:'highlights',annotation:'annotations'}[kind];
+      const origin=kind==='annotation'?'ai':'user';
+      const record=stored[field]?.find(row=>row.id===id&&!row.deletedAt&&row.origin===origin&&(row.bookId===undefined||row.bookId===bookId));
       if(!record||record.contentVersion!==book.contentVersion)throw fail('Saved note is unavailable',404);
-      const snapshot={noteKey,bookId,kind,recordId:id,revision:record.revision||0,contentVersion:record.contentVersion,title:book.title,author:book.author||'',origin:'user',createdAt:record.createdAt||null,updatedAt:record.updatedAt||record.createdAt||null,text:record.text||'',quote:record.quote||null,quoteOrigin:record.quoteOrigin||null,quoteLanguage:record.quoteLanguage||null,parts:record.parts||null,passageId:record.passageId||null};
+      const snapshot={noteKey,bookId,kind,recordId:id,revision:record.revision||0,contentVersion:record.contentVersion,title:book.title,author:book.author||'',origin,...(kind==='annotation'?{annotationSource:record.provenance?.source}:{}),createdAt:record.createdAt||null,updatedAt:record.updatedAt||record.createdAt||null,text:record.text||'',quote:record.quote||null,quoteOrigin:record.quoteOrigin||null,quoteLanguage:record.quoteLanguage||null,parts:record.parts||null,passageId:record.passageId||null};
       return {...snapshot,sourceHash:digest(JSON.stringify(canonicalWorkspaceValue(snapshot)))};
     }));
   }

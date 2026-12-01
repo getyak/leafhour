@@ -2,7 +2,7 @@
 // user follow-up words. Positional arguments, new return values, never mutates caller input.
 // No network, no model calls, no storage side effects. Error status vocabulary:
 // 400 malformed record, 404 unknown thread, 409 conflicting or stale source, 413 capacity.
-import {validateCurrentReadingChatQuote,validateHistoricalReadingChatQuote} from './reading-chat-quote.mjs';
+import {annotationQuoteOptions,validateCurrentReadingChatQuote,validateHistoricalReadingChatQuote} from './reading-chat-quote.mjs';
 
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 const conflict=message=>fail(message,409);
@@ -87,15 +87,24 @@ function message(value,book,historical=false){
 }
 
 function thread(value,book,historical){
- const optional=[...(data(value,'highlightId')!==undefined?['highlightId']:[]),...(data(value,'deletedAt')!==undefined?['deletedAt']:[])];
+ const optional=[...(data(value,'highlightId')!==undefined?['highlightId']:[]),...(data(value,'deletedAt')!==undefined?['deletedAt']:[]),...(data(value,'savedMessages')!==undefined?['savedMessages']:[])];
  shape(value,['id','quote','createdAt','updatedAt','messages',...optional]);
  if(!recordId(value.id)||!date(value.createdAt)||!date(value.updatedAt)||(data(value,'deletedAt')!==undefined&&!date(value.deletedAt))||(data(value,'highlightId')!==undefined&&!recordId(value.highlightId)))malformed();
  // Stored quotes stay typed snapshots: current validation for live data, historical only on request.
- const quote=historical?validateHistoricalReadingChatQuote(value.quote,book):validateCurrentReadingChatQuote(value.quote,book);
+ const quote=historical?validateHistoricalReadingChatQuote(value.quote,book,annotationQuoteOptions):validateCurrentReadingChatQuote(value.quote,book,annotationQuoteOptions);
  list(value.messages,20,()=>capacity('Annotation thread holds too many messages.'));
  const messages=value.messages.map(row=>message(row,book,historical)),seen=new Set();
  for(const row of messages){if(seen.has(row.id))fail('Annotation message IDs must be unique.');seen.add(row.id);}
- return {id:value.id,quote,createdAt:value.createdAt,updatedAt:value.updatedAt,messages,...(data(value,'highlightId')!==undefined?{highlightId:value.highlightId}:{}),...(data(value,'deletedAt')!==undefined?{deletedAt:value.deletedAt}:{})};
+ const savedMessages=data(value,'savedMessages');
+ if(savedMessages!==undefined){
+  list(savedMessages,20,()=>malformed());
+  const ids=new Set(messages.filter(row=>row.origin==='ai').map(row=>row.id));
+  for(const saved of savedMessages){
+   shape(saved,['messageId','saved','updatedAt']);
+   if(!ids.delete(saved.messageId)||typeof saved.saved!=='boolean'||!date(saved.updatedAt))malformed();
+  }
+ }
+ return {id:value.id,quote,createdAt:value.createdAt,updatedAt:value.updatedAt,messages,...(savedMessages!==undefined?{savedMessages:savedMessages.map(row=>({...row}))}:{}),...(data(value,'highlightId')!==undefined?{highlightId:value.highlightId}:{}),...(data(value,'deletedAt')!==undefined?{deletedAt:value.deletedAt}:{})};
 }
 
 function normalizeArchive(value,book,historical){
@@ -143,7 +152,7 @@ export function createAnnotationThread(archive,book,input,options={}){
  shape(input,['id','quote',...optional]);
  if(!recordId(input.id)||(optional.length&&!recordId(input.highlightId)))malformed();
  const now=timestamp(options);
- const quote=validateCurrentReadingChatQuote(input.quote,book);
+ const quote=validateCurrentReadingChatQuote(input.quote,book,annotationQuoteOptions);
  const existing=state.threads.find(row=>row.id===input.id);
  if(existing){
   // Exact retry stays unchanged; a deleted thread id is never resurrected.
@@ -161,7 +170,7 @@ export function appendAnnotationMessage(archive,book,threadId,input){
  const row=state.threads.find(candidate=>candidate.id===threadId);
  if(!row)fail('Annotation thread is unknown.',404);
  if(row.deletedAt!==undefined)conflict('Annotation thread is deleted.');
- validateCurrentReadingChatQuote(row.quote,book);
+ validateCurrentReadingChatQuote(row.quote,book,annotationQuoteOptions);
  const entry=message(input,book);
  const existing=row.messages.find(other=>other.id===entry.id);
  if(existing){
@@ -182,6 +191,27 @@ export function removeAnnotationThread(archive,book,threadId,options={}){
  return bound({...state,revision:bump(state.revision),threads:state.threads.map(candidate=>candidate.id===threadId?{...candidate,deletedAt:now??new Date().toISOString()}:candidate)});
 }
 
+export function setSavedAnnotation(archive,book,threadId,messageId,saved,options={}){
+ const state=normalizeArchive(archive,book,true);
+ if(!recordId(threadId)||!recordId(messageId)||typeof saved!=='boolean')malformed();
+ const row=state.threads.find(candidate=>candidate.id===threadId&&!candidate.deletedAt);
+ if(!row?.messages.some(message=>message.id===messageId&&message.origin==='ai'))fail('Annotation explanation is unavailable.',404);
+ const previous=row.savedMessages?.find(record=>record.messageId===messageId);
+ if((previous?.saved??false)===saved)return state;
+ const now=timestamp(options)??new Date().toISOString();
+ const record={messageId,saved,updatedAt:previous&&Date.parse(previous.updatedAt)>=Date.parse(now)?new Date(Date.parse(previous.updatedAt)+1).toISOString():now};
+ row.savedMessages=[...(row.savedMessages||[]).filter(item=>item.messageId!==messageId),record];
+ return bound({...state,revision:bump(state.revision)});
+}
+
+export function collectSavedAnnotationMessages(archive){
+ return (archive?.threads||[]).flatMap(thread=>{
+  if(thread.deletedAt)return [];
+  const saved=new Map((thread.savedMessages||[]).filter(row=>row.saved).map(row=>[row.messageId,row.updatedAt]));
+  return thread.messages.filter(message=>message.origin==='ai'&&saved.has(message.id)).map(message=>({thread,message,savedAt:saved.get(message.id)}));
+ });
+}
+
 // Private restore path: historical anchors, tombstones dominate, words are never discarded.
 export function mergeAnnotationArchives(current,incoming,book){
  const a=normalizeArchive(current,book,true),b=normalizeArchive(incoming,book,true);
@@ -198,8 +228,13 @@ export function mergeAnnotationArchives(current,incoming,book){
    else if(!equal(messages[at],entry))conflict('Annotation message conflicts with the imported archive.');
   }
   if(messages.length>20)capacity('Annotation thread holds too many messages.');
+  const savedMessages=new Map((merged.savedMessages||[]).map(item=>[item.messageId,item]));
+  for(const item of row.savedMessages||[]){
+   const previous=savedMessages.get(item.messageId);
+   if(!previous||Date.parse(item.updatedAt)>Date.parse(previous.updatedAt))savedMessages.set(item.messageId,item);
+  }
   const deletedAt=merged.deletedAt??row.deletedAt;
-  threads[index]={...merged,updatedAt:Date.parse(row.updatedAt)>Date.parse(merged.updatedAt)?row.updatedAt:merged.updatedAt,messages,...(deletedAt!==undefined?{deletedAt}:{})};
+  threads[index]={...merged,updatedAt:Date.parse(row.updatedAt)>Date.parse(merged.updatedAt)?row.updatedAt:merged.updatedAt,messages,...(savedMessages.size?{savedMessages:[...savedMessages.values()]}:{}),...(deletedAt!==undefined?{deletedAt}:{})};
  }
  if(threads.length>100)capacity('Annotation archive holds too many threads.');
  const result=threads.map(row=>({...row,messages:[...row.messages].sort(byTime)}));

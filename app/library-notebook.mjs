@@ -17,7 +17,7 @@ export function mountLibraryNotebook({api,getSession,getOwner,getBooks,openAuth,
   const controls=el('div','notebook-controls'),searchLabel=ui('label','sr-only','notebook.search'),search=el('input','notebook-search');search.id='notebook-search';search.type='search';search.maxLength=120;searchLabel.htmlFor=search.id;own(search,'notebook.search',null,'placeholder');
   const bookLabel=ui('label','sr-only','notebook.bookFilter'),bookChoice=el('select','notebook-book-filter');bookChoice.id='notebook-book-filter';bookLabel.htmlFor=bookChoice.id;
   const kindLabel=ui('label','sr-only','notebook.kindFilter'),kindChoice=el('select','notebook-kind-filter');kindChoice.id='notebook-kind-filter';kindLabel.htmlFor=kindChoice.id;
-  for(const kind of ['','comment','question','highlight']){const option=ui('option','',kind?'notebook.kind.'+kind:'notebook.allKinds');option.value=kind;kindChoice.append(option);}
+  for(const kind of ['','comment','question','highlight','annotation']){const option=ui('option','',kind?'notebook.kind.'+kind:'notebook.allKinds');option.value=kind;kindChoice.append(option);}
   controls.append(searchLabel,search,bookLabel,bookChoice,kindLabel,kindChoice);
   const summary=el('div','notebook-summary'),total=el('p','notebook-count'),exportButton=button('notebook-export','notebook.export');summary.append(total,exportButton);
   const status=el('div','notebook-status'),message=el('p'),retry=button('notebook-retry','notebook.retry'),login=button('notebook-login','notebook.signIn');message.setAttribute('role','status');status.append(message,retry,login);

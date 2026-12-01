@@ -1,3 +1,4 @@
+import {isTranslationTarget} from '../app/translation-target.mjs';
 import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {validateNotebookItems} from '../packages/contracts/notebook-items.mjs';
 export {validateNotebookItems} from '../packages/contracts/notebook-items.mjs';
@@ -23,17 +24,18 @@ function validateSourceSnapshots(scope){
  const short=(value,max=2000)=>typeof value==='string'&&value.length<=max&&value.isWellFormed();
  const stamp=value=>value===null||typeof value==='string'&&Number.isFinite(Date.parse(value));
  for(const noteKey of scope.noteKeys){
-  const record=scope.sourceSnapshots[noteKey];fields(record,['noteKey','bookId','kind','recordId','revision','contentVersion','title','author','origin','createdAt','updatedAt','text','quote','quoteOrigin','quoteLanguage','parts','passageId','sourceHash','workspace']);
+  const record=scope.sourceSnapshots[noteKey];fields(record,['noteKey','bookId','kind','recordId','revision','contentVersion','title','author','origin','createdAt','updatedAt','text','quote','quoteOrigin','quoteLanguage','parts','passageId','sourceHash','workspace','annotationSource']);
   let identity;try{identity=JSON.parse(noteKey);}catch{fail('Invalid historical note identity');}
-  if(!Array.isArray(identity)||identity.length!==3||identity.some(v=>!short(v,128)||!v)||JSON.stringify(identity)!==noteKey||record.noteKey!==noteKey||record.bookId!==identity[0]||record.kind!==identity[1]||record.recordId!==identity[2]||!['comment','question','highlight'].includes(record.kind)||!revision(record.revision)||!short(record.contentVersion,256)||!record.contentVersion||record.origin!=='user'||!stamp(record.createdAt)||!stamp(record.updatedAt)||!short(record.author,24576)||!short(record.text,24576)||!(record.quote===null||short(record.quote,4000))||![null,'original','translation'].includes(record.quoteOrigin)||![null,'en','zh'].includes(record.quoteLanguage)||!(record.passageId===null||short(record.passageId,128))||!short(record.sourceHash,128)||!record.sourceHash)fail('Invalid historical note snapshot');
+  if(!Array.isArray(identity)||identity.length!==3||identity.some(v=>!short(v,128)||!v)||JSON.stringify(identity)!==noteKey||record.noteKey!==noteKey||record.bookId!==identity[0]||record.kind!==identity[1]||record.recordId!==identity[2]||!['comment','question','highlight','annotation'].includes(record.kind)||!revision(record.revision)||!short(record.contentVersion,256)||!record.contentVersion||record.origin!==(record.kind==='annotation'?'ai':'user')||!stamp(record.createdAt)||!stamp(record.updatedAt)||!short(record.author,24576)||!short(record.text,24576)||!(record.quote===null||short(record.quote,4000))||![null,'original','translation'].includes(record.quoteOrigin)||![null,'en','zh'].includes(record.quoteLanguage)||!(record.passageId===null||short(record.passageId,128))||!short(record.sourceHash,128)||!record.sourceHash)fail('Invalid historical note snapshot');
+  if(record.kind==='annotation'?!['site-agent','external-agent'].includes(record.annotationSource):record.annotationSource!==undefined)fail('Invalid historical annotation provenance');
   if(!(short(record.title,24576)||object(record.title)&&Object.values(record.title).every(value=>short(value,24576))))fail('Invalid historical book metadata');
-  if(record.parts!==null){if(!Array.isArray(record.parts)||record.parts.length>8)fail('Invalid historical quote');for(const part of record.parts){fields(part,['passageId','language','variant','start','end','text']);if(!short(part.passageId,128)||!['en','zh'].includes(part.language)||!['literal','interpretive'].includes(part.variant)||!revision(part.start)||!revision(part.end)||part.end<=part.start||!text(part.text,4000)||part.text.length!==part.end-part.start)fail('Invalid historical quote');}}
+  if(record.parts!==null){if(!Array.isArray(record.parts)||record.parts.length>8)fail('Invalid historical quote');for(const part of record.parts){fields(part,['passageId','language','variant','start','end','text','targetLanguage']);if(part.targetLanguage!==undefined&&(part.language!=='zh'||!isTranslationTarget(part.targetLanguage)))fail('Invalid historical translation target');if(!short(part.passageId,128)||!['en','zh'].includes(part.language)||!['literal','interpretive'].includes(part.variant)||!revision(part.start)||!revision(part.end)||part.end<=part.start||!text(part.text,4000)||part.text.length!==part.end-part.start)fail('Invalid historical quote');}}
   fields(record.workspace,record.kind==='question'?['status','understandings']:['understandings']);if(record.kind==='question'&&!['open','understood'].includes(record.workspace.status)||!Array.isArray(record.workspace.understandings)||record.workspace.understandings.length>100)fail('Invalid historical user understanding');
   const ids=new Set();for(const item of record.workspace.understandings){fields(item,['id','text','createdAt','origin']);if(!id(item.id)||ids.has(item.id)||!text(item.text)||item.origin!=='user'||!stamp(item.createdAt)||item.createdAt===null)fail('Invalid historical user understanding');ids.add(item.id);}
   if(hash(record)!==scope.sourceHashes[noteKey])fail('Historical snapshot hash mismatch');
  }
 }
-export function createReadingWorkspaceService({library,dataDir,dataStore=null,generator=null,env={}}={}){
+export function createReadingWorkspaceService({library,dataDir,dataStore=null,generator=null,readSavedAnnotations,env={}}={}){
  const root=path.join(dataDir,'reading-workspaces');
  const file=user=>{const account=identity(user);return library.workspaceStateFile?library.workspaceStateFile(user):path.join(dataDir,'users',account,'notebook-workspace.json');};
  // The domain supplies the owning account path. Local lock files and documents
@@ -46,7 +48,7 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
  const visible=row=>structuredClone({revision:row.revision,topics:row.topics,recordStates:row.recordStates,relations:row.relations,candidates:row.candidates,capabilities:{generation:!!generator,maxNotes:24,maxContextBytes:24576}});
  const view=async user=>visible(await read(file(user),fresh()));
  const cas=(row,base)=>{if(!revision(base))fail('Invalid workspace revision');if(row.revision!==base)fail('Workspace changed; reload',409);if(row.revision>=Number.MAX_SAFE_INTEGER)fail('Workspace revision exhausted',409);};
- const resolve=async(user,keys)=>{try{return await library.workspaceRecords(user,keys);}catch(error){if(error.status===404)fail('Selected saved notes are unavailable',403);throw error;}};
+ const resolve=async(user,keys)=>{try{return await library.workspaceRecords(user,keys,{readSavedAnnotations});}catch(error){if(error.status===404)fail('Selected saved notes are unavailable',403);throw error;}};
  const selectedMetadata=(row,noteKey)=>{const state=row.recordStates[noteKey];return {...(JSON.parse(noteKey)[1]==='question'?{status:state?.status||'open'}:{}),understandings:structuredClone(state?.understandings||[])};};
  const selectedSnapshot=(record,row)=>({...structuredClone(record),workspace:selectedMetadata(row,record.noteKey)});
  const selectedHash=(record,row)=>hash(selectedSnapshot(record,row));
