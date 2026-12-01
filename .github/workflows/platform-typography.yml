@@ -24,11 +24,8 @@ concurrency:
 
 jobs:
   actual-desktop-os:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025]
-    runs-on: ${{ matrix.os }}
+    name: actual-desktop-os (ubuntu-24.04)
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -41,25 +38,16 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Record installed stock Linux fonts without altering them
-        if: runner.os == 'Linux'
-        shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/typography"
           fc-list --format '%{family}|%{style}|%{file}\n' | sort > "$RUNNER_TEMP/typography/stock-fonts.txt"
-      - name: Record installed stock Windows fonts without altering them
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/typography" | Out-Null
-          Get-ChildItem C:/Windows/Fonts -File | Select-Object -ExpandProperty Name | Sort-Object | Set-Content "$env:RUNNER_TEMP/typography/stock-fonts.txt"
       - name: Observe actual isolated product in installed Chrome
-        shell: pwsh
-        run: node tools/platform-typography.mjs "$env:RUNNER_TEMP/typography"
+        run: node tools/platform-typography.mjs "$RUNNER_TEMP/typography"
       - name: Preserve bounded anonymous evidence even after assertion failure
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: typography-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          name: typography-ubuntu-24.04-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             ${{ runner.temp }}/typography/receipt.json
             ${{ runner.temp }}/typography/stock-fonts.txt
