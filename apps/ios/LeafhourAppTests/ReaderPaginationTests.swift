@@ -199,7 +199,7 @@ final class ReaderPaginationTests: XCTestCase {
         mark.sendActions(for: .touchUpInside)
         XCTAssertEqual(opened, 2); XCTAssertEqual(view.text, originalBody); XCTAssertFalse(view.text.contains("Translated paragraph."))
     }
-    func testWrappedMissingTranslationNeverBecomesAnAuthorOffsetSpeechCursorOrBookmark() async throws {
+    func testWrappedUntranslatedOriginalUsesItsSourceForSpeechAndBookmark() async throws {
         let session = try await session(source: "Actual source words that are not a status label.")
         var preferences = session.state.preferences; preferences.navigationMode = .scroll; preferences.viewMode = .translation
         session.changePreferences(preferences)
@@ -210,8 +210,18 @@ final class ReaderPaginationTests: XCTestCase {
         coordinator.parent.onReadingPosition = { reported = $0 }
         view.setContentOffset(CGPoint(x: 0, y: 24), animated: false)
         coordinator.capture()
-        XCTAssertEqual(session.currentAnchor?.characterOffset, 0)
-        XCTAssertNil(reported); XCTAssertNil(coordinator.bookmarkCapture())
+        let passage = try XCTUnwrap(session.chapter.passages.first)
+        let anchor = try XCTUnwrap(session.currentAnchor)
+        XCTAssertEqual(anchor.passageID, passage.id)
+        XCTAssertEqual(anchor.characterOffset, 0)
+        let location = try XCTUnwrap(reported)
+        XCTAssertEqual(location.passageID, passage.id)
+        XCTAssertEqual(location.layer, "original")
+        XCTAssertEqual(location.snapshot, passage.text)
+        XCTAssertEqual(location.utf16Offset, 0)
+        let bookmark = try XCTUnwrap(coordinator.bookmarkCapture())
+        XCTAssertEqual(bookmark.anchor, anchor)
+        XCTAssertNil(bookmark.presentation)
     }
     func testVerticalPreviousChapterReachesTheEndOfALongTranslatedParagraph() async throws {
         let session = try await session(chapters: 2, source: "A stable short original paragraph.")
