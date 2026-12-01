@@ -9,3 +9,10 @@ export function captureParagraphAnchor({top,height},threshold){
 export function paragraphScrollDelta({top,height},anchor,threshold){
   return anchor.withinParagraph!==undefined&&height>0?top+anchor.withinParagraph*height-threshold:top-anchor.offset;
 }
+
+// Works with text nodes inside persistent marks as well as plain prose.
+export function textRange(document,prose,start,end){
+  const walker=document.createTreeWalker(prose,4),range=document.createRange();let node,offset=0,started=false;
+  while((node=walker.nextNode())){const next=offset+node.textContent.length;if(!started&&start<=next){range.setStart(node,start-offset);started=true;}if(started&&end<=next){range.setEnd(node,end-offset);return range;}offset=next;}
+  return null;
+}

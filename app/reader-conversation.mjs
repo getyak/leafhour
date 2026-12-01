@@ -1,25 +1,14 @@
 import {billingErrorDetails} from './owner-scope.mjs';
 import {readingChatQuoteFromExcerpt} from './reading-chat-quote.mjs';
 import {getUiLocale,getUiLinkLocale,t,uiHref,onUiLocaleChange} from './ui-locale.mjs';
-import {mountReaderChatWorkspace} from './reader-chat-workspace.mjs';
+import {mountReaderChatWorkspace,navigateReaderCitation,openAudioQuestion,openCharacterEvidenceQuote,openReaderQuote,readerConversationContext,readerInteractionBlocked} from './reader-chat-workspace.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
-import {overlayOpen} from './popover-controls.mjs';
 import {readChatResponse} from './chat-stream.mjs';
 import {currentConsentRefusal} from './privacy-contract.mjs';
 
-export function readerInteractionBlocked(document,target){
-  return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
-}
-
-export function readerConversationContext(reader,bookId){
-  const book=reader?.getBook?.();
-  if(!book||book.bookId!==bookId)return null;
-  const passages=new Set(book.sections.flatMap(section=>section.paragraphs.map(paragraph=>paragraph.id)));
-  const selected=reader.isSelectionActive?.()?reader.getSelectedId?.():null,anchor=reader.getAnchor?.()?.passageId;
-  return {book,passages,passageId:passages.has(selected)?selected:passages.has(anchor)?anchor:null};
-}
+export {readerConversationContext,readerInteractionBlocked};
 
 export function mountReaderConversation({bookId,session,getReader,root,request=fetch,navigate=url=>location.assign(url),replace=url=>location.replace(url),mountChat=mountLibraryChat,mountCompanion=null,mountGuide=null,integration=null,openLogin=null,uploadController=null,mountUpload=null,renderMarkdown=null,announce=()=>{},window=globalThis.window}){
   if(!bookId||!root)return null;
@@ -54,31 +43,12 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     openAuth,dismissOnOutside:()=>false,onViewChange:opened=>{
       if(opened)getReader()?.dismissTools?.({preserveSelection:true});workspace?.setOpen(opened);
     },
-    onNavigateToPassage:(targetBook,passageId,reference={})=>{
-      const current=context();if(targetBook!==bookId||!current?.passages.has(passageId))return false;
-      if(reference.contentVersion&&reference.contentVersion!==current.book.contentVersion)return false;
-      if(reference.layer){
-        const passage=current.book.sections.flatMap(section=>section.paragraphs).find(p=>p.id===passageId),value=reference.layer==='original'?passage?.original:passage?.translations?.[reference.layer]?.text;
-        const start=typeof value==='string'&&typeof reference.quote==='string'&&reference.quote?value.indexOf(reference.quote):-1;
-        if(start<0||getReader()?.isQuoteVisible?.({parts:[{passageId,language:reference.layer==='original'?'en':'zh',variant:reference.layer,start,end:start+reference.quote.length,text:reference.quote}]})!==true)return false;
-      }
-      const reader=getReader();chat.close();reader.dismissTools?.();
-      const navigationCurrent=()=>!disposed&&getReader()===reader,focusAtStart=events.activeElement;
-      Promise.resolve(reader.goToPassage(passageId,{validate:navigationCurrent})).then(changed=>{if(changed&&navigationCurrent()&&events.activeElement===focusAtStart)events.getElementById?.(passageId)?.focus({preventScroll:true});}).catch(()=>{if(navigationCurrent())announce(t('reader.b1.chapterFailed'));});return true;
-    }
+    onNavigateToPassage:(targetBook,passageId,reference={})=>navigateReaderCitation({targetBook,passageId,reference,bookId,getReader,workspace,chat,document:events,isCurrent:()=>!disposed,onError:(id='reader.b1.chapterFailed')=>announce(t(id))})
   });
-  chat.quoteSelection=({draft}={})=>{
-    if(disposed)return false;if(!session?.user){openAuth();return false;}
-    const reader=getReader(),book=reader?.getBook?.();let snapshot;
-    try{
-      if(!reader?.isSelectionActive?.())throw Error('missing');
-      snapshot=reader.getExcerpt?.()||reader.getAudioSelection?.();
-      if(!snapshot||reader.isQuoteVisible&&!reader.isQuoteVisible(snapshot)||snapshot.parts.some(part=>!reader.isPassageVisible?.(part.passageId)))throw Error('missing');
-      const quote=readingChatQuoteFromExcerpt(snapshot,book);
-      if(!chat.quote?.(quote,{draft})){announce(t('chat.quote.busy'));return false;}
-      reader.dismissTools?.();return true;
-    }catch{announce(t(snapshot?.parts?.reduce((n,part)=>n+(part.text?.length||0),0)>2000?'chat.quote.tooLong':snapshot?'chat.quote.changed':'chat.quote.unavailable'));return false;}
-  };
+  const quoteContext={isCurrent:()=>!disposed,isSignedIn:()=>!!session?.user,getReader,chat,openAuth,announce,translate:t,makeQuote:readingChatQuoteFromExcerpt};
+  chat.quoteSelection=options=>openReaderQuote(quoteContext,reader=>reader?.isSelectionActive?.()&&(reader.getExcerpt?.()||reader.getAudioSelection?.()),options);
+  chat.quoteExcerpt=(snapshot,options)=>openReaderQuote(quoteContext,()=>snapshot,{...options,selectionOnly:true});
+  chat.quoteCharacterEvidence=(snapshot,options)=>openCharacterEvidenceQuote(quoteContext,snapshot,options);
   // Selection notifications precede the reader's final excerpt assignment.
   // Follow after that synchronous edit, without reopening the workspace,
   // dismissing the passage tools or taking focus away from selected text.
@@ -109,9 +79,9 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     queueMicrotask(()=>{if(!disposed&&revision===followSelection)followCandidate(candidate);});
   };
   root.addEventListener?.('reading-chat-open',followOnOpen);listeners.push(()=>root.removeEventListener?.('reading-chat-open',followOnOpen));
-  workspace=mountReaderChatWorkspace({root,window,getReader,chat,bookId,isCurrent:()=>!disposed,onBack:()=>chat.close(),desktopSidebar:true,labels:{resize:t('chat.resize')}});
+  workspace=mountReaderChatWorkspace({root,window,getReader,chat,bookId,isCurrent:()=>!disposed,onBack:()=>chat.close(),desktopSidebar:true,translate:t,announce});
   chat.setImmersive=workspace.setImmersive;
-  listeners.push(onUiLocaleChange(()=>workspace.setLabels({resize:t('chat.resize')})));
+  listeners.push(onUiLocaleChange(()=>workspace.setLabels()));
   if(typeof chat.surface==='function'){const options={bookId,getOwner:()=>session?.user?.id||null,getReader,api,chat,openAuth,integration:integration?{anchor:integration.companionAnchor,onUnread:integration.onUnread,onFocusReturn:integration.focusReturn}:null};if(mountCompanion)companion=mountCompanion(options);else chat.companionReady=import('./reader-companion-loader.mjs').then(m=>{if(!disposed)companion=m.mountReaderCompanion(options);}).catch(()=>{});}
   if(typeof chat.surface==='function'){
     const options={surface:chat.surface(),api,getTarget:()=>{const book=getReader()?.getBook?.(),ownerId=session?.user?.id;return ownerId&&book?.bookId===bookId&&book.contentVersion?{ownerId,bookId,contentVersion:book.contentVersion,sourceKind:'cloud',locale:getUiLocale()}:null;},storage:taskStorage,verifyOwner:async owner=>{const identity=await api('/api/auth/session');if(identity.user?.id!==owner)sessionChanged();return true;}};
@@ -123,9 +93,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
   on('reader:ready',()=>{if(!disposed){chat.update();guide?.update?.();void restorePerson();}});
   on('reader:audio-question',event=>{
     if(disposed||workspace.isImmersive())return;
-    const detail=event.detail,current=context();
-    if(!current||detail?.ownerId!==(session?.user?.id||null)||detail.bookId!==bookId||!current.passages.has(detail.passageId)||typeof detail.draft!=='string'||!detail.draft.trim()||detail.draft.length>2000)return;
-    chat.open?.({bookId,passageId:detail.passageId,draft:detail.draft});
+    openAudioQuestion(event.detail,{bookId,ownerId:session?.user?.id||null,current:context(),quoteContext});
   });
   disposeChat=chat.dispose?.bind(chat);chat.dispose=dispose;
   if(context()){chat.update();guide?.update?.();void restorePerson();}

@@ -4,9 +4,11 @@ import path from 'node:path';
 import {parse} from 'acorn';
 import {releaseFiles} from './release-policy.mjs';
 import {contentSecurityPolicy} from '../server/content-security.mjs';
+import {catalogBookAssets} from '../server/catalog-book-assets.mjs';
 
 const origin='https://leafhour.invalid',hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const publicExtension=/\.(?:m?js|css|svg|woff2|png|jpe?g|webp)$/i;
+const onDemandBookAssets=new Set(catalogBookAssets.filter(asset=>asset.precache===false).map(asset=>asset.url));
 const generatedReader=/^reader-web\/(?:reader-([a-f0-9]{16})\.js|style-([a-f0-9]{16})\.css)$/;
 
 // Only literal module edges and literal stylesheet/image references are read.
@@ -51,6 +53,8 @@ export async function buildOfflineReading({root,outputDir,readerHtml,readerFiles
   if(relative!=='offline-reader.html'&&!generated.has(relative)&&!allowed.has('app/'+relative))throw Error('Non-public offline resource: '+url);
   if(url.includes('..')||url.startsWith('/api/')||(!publicExtension.test(url)&&!shellFiles.has(url)))throw Error('Unsafe offline resource: '+url);
   const file=path.join(outputDir,relative),info=await lstat(file);if(!info.isFile()||info.isSymbolicLink())throw Error('Offline resource must be a regular file: '+url);
+  // Optional illustrations do not belong in the reader shell cache.
+  if(onDemandBookAssets.has(url))continue;
   const bytes=await readFile(file);resources.push({url,bytes:bytes.length,sha256:hash(bytes)});
   if(/\.(?:m?js|css|html)$/.test(relative))queue.push(...references(bytes.toString('utf8'),url,relative));
  }

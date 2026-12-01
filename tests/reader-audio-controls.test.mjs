@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {audioBoundaryFixture,flush,locale} from './audio-boundary-fixture.mjs';
 
 const session={id:'saved',chapterId:'ch01',contentVersion:'a'.repeat(64),mode:'selection',language:'en',status:'ready',clips:[{id:'c1',passageId:'p1',text:'First paragraph.',voice:'Puck',status:'ready'}]};
-async function restored(t){
- const f=await audioBoundaryFixture({markers:{'marginalia-audio-position-v1':JSON.stringify({sessionId:'saved',clipIndex:0,seconds:17})},request:url=>url.endsWith('/sessions/saved')?Response.json(session):url.includes('/clips/')?new Response(new Blob(['unit media'])):undefined});
+async function restored(t, saved=session){
+ const f=await audioBoundaryFixture({markers:{'marginalia-audio-position-v1':JSON.stringify({sessionId:'saved',clipIndex:0,seconds:17})},request:url=>url.endsWith('/sessions/saved')?Response.json(saved):url.includes('/clips/')?new Response(new Blob(['unit media'])):undefined});
  t.after(()=>f.close());await flush();return f;
 }
 test('restored audio has a stable chapter identity and no fictitious clock or queue fraction',async t=>{
@@ -30,8 +30,20 @@ test('actual output and buffering have separate labels; time belongs only to a l
  const f=await restored(t);f.$('audio-toggle').click();await flush();f.media.dispatchEvent(new Event('playing'));
  assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.playing'));
  f.media.dispatchEvent(new Event('waiting'));assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.buffering'));
- f.$('audio-expand').click();f.media.duration=120;f.media.currentTime=30;f.media.dispatchEvent(new Event('timeupdate'));
- assert.equal(f.$('audio-clock').textContent,'0:30 / 2:00');assert.equal(f.$('audio-player-line').hidden,false);
+ f.$('audio-expand').click();
+ const speed=f.$('audio-speed');speed.value='1';speed.onchange({target:speed});
+ f.media.duration=120;f.media.currentTime=30;f.media.dispatchEvent(new Event('timeupdate'));
+ const clock=f.$('audio-clock');
+ assert.equal(clock.tagName,'BUTTON');
+ assert.equal(clock.textContent,locale.t('audio.clipTimePosition',{current:'0:30',total:'2:00'}));
+ assert.equal(f.$('audio-player-line').hidden,false);
+ clock.click();
+ assert.equal(clock.textContent,locale.t('audio.clipTimeRemaining',{remaining:'1:30'}));
+ speed.value='1.5';speed.onchange({target:speed});
+ assert.equal(clock.textContent,locale.t('audio.clipTimeRemaining',{remaining:'1:00'}));
+ clock.click();
+ assert.equal(clock.textContent,locale.t('audio.clipTimePosition',{current:'0:30',total:'2:00'}));
+ assert.equal(f.media.currentTime,30);assert.equal(f.media.paused,false);
  f.media.duration=NaN;f.media.dispatchEvent(new Event('durationchange'));assert.equal(f.$('audio-player-line').hidden,true);
 });
 test('return to the actual spoken passage preserves playback and collapses controls',async t=>{
@@ -40,6 +52,27 @@ test('return to the actual spoken passage preserves playback and collapses contr
  f.$('audio-toggle').click();await flush();f.$('audio-expand').click();const source=f.media.src;
  f.$('audio-source').click();await flush();
  assert.equal(jumped,'p1');assert.equal(f.media.src,source);assert.equal(f.media.paused,false);assert.equal(f.$('audio-player').dataset.expanded,'false');
+});
+test('the expanded player offers a question beside the spoken passage return',async t=>{
+ const f=await restored(t),questions=[];
+ f.document.addEventListener('reader:audio-question',event=>questions.push(event.detail));
+ f.$('audio-toggle').click();await flush();f.$('audio-expand').click();
+ const source=f.media.src;f.media.currentTime=23;
+ assert.equal(f.$('audio-ask').parentElement,f.$('audio-passage-actions'));
+ assert.equal(f.$('audio-source').parentElement,f.$('audio-passage-actions'));
+ assert.equal(f.$('audio-more').open,false);
+ f.$('audio-ask').click();await flush();
+ assert.equal(f.$('audio-player').dataset.expanded,'false');
+ assert.equal(f.$('audio-details').hidden,true);
+ assert.equal(f.$('audio-player-status').textContent,'');
+ assert.equal(f.media.paused,true);
+ assert.equal(f.media.src,source);
+ assert.equal(f.media.currentTime,23);
+ assert.equal(questions[0]?.passageId,'p1');
+ assert.equal(questions[0].focusOnClose(),true);
+ assert.equal(f.document.activeElement,f.$('audio-toggle'));
+ f.$('audio-close').click();await flush();
+ assert.equal(questions[0].focusOnClose(),false);
 });
 test('voice preferences never claim to replace current output or trigger an audition',async t=>{
  const f=await restored(t);f.$('open-voice-settings').click();await flush();
@@ -66,6 +99,44 @@ test('media ticks preserve quote text nodes and do not republish the same live s
  const quote=f.$('audio-quote').childNodes[0],status=f.$('audio-state').childNodes[0];
  f.media.dispatchEvent(new Event('timeupdate'));assert.equal(f.$('audio-quote').childNodes[0]===quote,true);assert.equal(f.$('audio-state').childNodes[0]===status,true);
 });
+test('large transcript shows the exact clip without seeking, playing, or resetting its scroll on media ticks',async t=>{
+ const text='a'.repeat(219)+'🐇 and the words at the end.';
+ const f=await restored(t,{...session,clips:[{...session.clips[0],text},{...session.clips[0],id:'c2',text:'The next clip.'}]});
+ f.$('audio-toggle').click();await flush();
+ f.$('audio-toggle').click();f.media.currentTime=17;f.$('audio-expand').click();
+ const quote=f.$('audio-quote'),toggle=f.$('audio-transcript'),source=f.media.src,calls=f.calls.length;
+ assert.equal(quote.textContent,'a'.repeat(219)+'…');
+ assert.equal(quote.getAttribute('lang'),'en');
+ assert.equal(toggle.getAttribute('aria-pressed'),'false');
+ toggle.click();
+ assert.equal(quote.textContent,text);
+ assert.equal(toggle.getAttribute('aria-pressed'),'true');
+ assert.equal(quote.tabIndex,0);
+ assert.equal(f.media.src,source);assert.equal(f.media.paused,true);assert.equal(f.media.currentTime,17);
+ assert.equal(f.calls.length,calls);
+ quote.scrollTop=30;
+ f.media.dispatchEvent(new Event('loadedmetadata'));
+ assert.equal(quote.scrollTop,30);
+ f.$('audio-next').click();await flush();
+ assert.equal(quote.textContent,'The next clip.');
+ assert.equal(quote.scrollTop,0);
+ assert.equal(toggle.getAttribute('aria-pressed'),'true');
+ toggle.click();
+ assert.equal(toggle.getAttribute('aria-pressed'),'false');
+});
+test('the transcript announces the book language for original reading clips',async t=>{
+ const f=await restored(t,{...session,clips:[{...session.clips[0],language:'en',text:'河岸边的原文。'},{...session.clips[0],id:'c2',language:'zh',text:'一段译文。'}]});
+ f.book.sourceLanguage='zh';
+ f.$('audio-toggle').click();await flush();
+ assert.equal(f.$('audio-quote').getAttribute('lang'),'zh-Hans');
+ f.book.sourceLanguage='ja';
+ f.$('audio-expand').click();
+ f.media.dispatchEvent(new Event('loadedmetadata'));
+ assert.equal(f.$('audio-quote').getAttribute('lang'),'ja');
+ f.$('audio-next').click();await flush();
+ assert.equal(f.$('audio-quote').getAttribute('lang'),'zh');
+});
+
 test('a rejected browser play command is a known output failure with a retry action',async t=>{
  const f=await restored(t);f.media.play=()=>Promise.reject(Error('blocked'));f.$('audio-toggle').click();await flush();
  assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.failed'));assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'));

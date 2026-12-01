@@ -1,6 +1,6 @@
 # Original book illustrations
 
-These ten files are byte-for-byte copies of illustrations embedded in the specified Project Gutenberg editions. Cover art and site navigation are excluded. No redraw, recompression, cropping, resizing, or color conversion is applied.
+The ten Project Gutenberg files are byte-for-byte copies of illustrations embedded in the specified Project Gutenberg editions. Cover art and site navigation are excluded. No redraw, recompression, cropping, resizing, or color conversion is applied.
 
 The image-specific permission statement is **Public domain in the USA; source notices retained with the book**. Project Gutenberg metadata describes US public-domain status; it does not state a worldwide license. The software repository’s AGPL-3.0 license does not supply the illustrations’ copyright permission. Each reading edition retains its full source notices. Individual illustrators are not identified in these electronic source pages.
 
@@ -30,3 +30,11 @@ The image-specific permission statement is **Public domain in the USA; source no
 Pillow opened and verified every source file without writing image data. Direct viewing confirmed that `pg-2009-diagram.jpg` shows A–L species, branching dotted descendants and horizontal levels I–XIV. `pg-8438-fig01.jpg` shows Builder, Shoemaker, House and Shoes at the corners of a rectangle with crossing diagonals, matching the source discussion of proportional exchange.
 
 The static application registry pins each path, MIME type, byte count, source page and SHA-256. Public-build verification checks every illustration that is present, including files below the normal 200 KiB threshold. The 257,348-byte Darwin file receives an exception only when both its exact registered path and original bytes match. Unknown or altered book resources fail the build check. Missing-resource requirements are enforced separately by release and HTTP verification.
+
+
+## John Tenniel’s White Rabbit
+
+- Artist and plate: John Tenniel, *Alice’s Adventures in Wonderland*, circa 1865.
+- Source scan: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Alice-white-rabbit.jpg), tagged [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/).
+- Original JPEG: 789 × 1207 pixels, SHA-256 `9acadab1d6b7239eba6c7bbbe366cad3fd0a9a9e630b259e6381703781c1b2e9`.
+- Shipped file: `alice-white-rabbit.webp`, 536 × 820 pixels, 130054 bytes, SHA-256 `ad535a32661c155583558d49ff95c0197e99a7d15a4b3404a62d89fe74015461`. The WebP resizes the scan without cropping or redrawing it. The reader requests this file when the scene is opened.

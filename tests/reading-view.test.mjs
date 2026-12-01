@@ -58,3 +58,23 @@ test('restoring a remote position cannot overwrite a newer chapter navigation or
  const state={chapterId:'current'},notice={hidden:false},navigation=createReadingNavigation({isLoaded:()=>true,ensure:async()=>{},commit:id=>state.chapterId=id});const context={recordsImportBusy:false,recordsImportGeneration:0,listen:(node,type,handler,options)=>node.addEventListener(type,handler,options),readingNavigation:navigation,readingBook:{ensure:()=>new Promise(r=>{release=r;entered();})},state,book:{},api:async()=>({position:{chapterId:'old'}}),resolveReadingPosition:(b,p)=>p,trackActionFocus:()=>({stop(){},restore(){}}),$:id=>id==='progress-notice'?notice:{},restoringProgress:false,progressSequence:0,persistTimer:null,clearTimeout,progressSync:{adopt(){adopted++;}},recordsPositionUnresolved:true,openingReadingPreferences:()=>({}),chineseOriginalOnly:()=>false,closePanel(){},dismissTools(){},renderChapter(){rendered++;},restoreAnchor(){},cachePosition(){},resumeSummary:()=>null,anchor:()=>null,document:{getElementById:()=>null},announce(){}};vm.createContext(context);vm.runInContext(functionText,context);
  const old=context.reconcileProgress(true);await hydrating;await navigation.navigate('new');release();await old;assert.equal(state.chapterId,'new');assert.equal(rendered,0);assert.equal(adopted,0);assert.equal(notice.hidden,false);assert.equal(context.recordsPositionUnresolved,true);
 });
+
+
+test('chapter continuation receives its active loading error and can retry without a chapter change',async()=>{
+ const {createReadingNavigation}=await import('../app/reading-book.mjs');
+ const error=new Error('chapter temporarily unavailable');
+ const committed=[],notices=[];
+ let offline=true;
+ const navigation=createReadingNavigation({
+   isLoaded:()=>false,
+   ensure:async()=>{if(offline)throw error;},
+   commit:(...args)=>committed.push(args),
+   onError:()=>notices.push('global')
+ });
+ assert.equal(await navigation.navigate('next',null,{onError:problem=>notices.push(problem)}),false);
+ assert.deepEqual(notices,[error]);
+ assert.deepEqual(committed,[]);
+ offline=false;
+ assert.equal(await navigation.navigate('next',null,{onError:problem=>notices.push(problem)}),true);
+ assert.deepEqual(committed,[['next',null]]);
+});
