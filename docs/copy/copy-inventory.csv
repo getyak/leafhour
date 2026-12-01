@@ -2648,10 +2648,3 @@ translation.run.style,catalogue,app/ui-catalogs/en.mjs,2617,unknown,unknown,unkn
 translation.run.login,catalogue,app/ui-catalogs/en.mjs,2618,unknown,unknown,unknown,unknown,unreviewed,Sign in to translate,登录后翻译,登入後翻譯,ログインして翻訳
 translation.run.showingOriginal,catalogue,app/ui-catalogs/en.mjs,2619,unknown,unknown,unknown,unknown,unreviewed,No translation is saved for this passage. You’re seeing the original.,这段还没有译文，当前显示原文。,這段還沒有譯文，目前顯示原文。,この段落の訳文はまだありません。原文を表示しています。
 translation.run.awaitingTranslation,catalogue,app/ui-catalogs/en.mjs,2620,unknown,unknown,unknown,unknown,unreviewed,Translation is running. The original stays visible until the translation is ready.,翻译正在进行，译文准备好前继续显示原文。,翻譯正在進行，譯文準備好前繼續顯示原文。,翻訳中です。訳文ができるまで原文を表示します。
-reader.closeReading.label,catalogue,app/ui-catalogs/en.mjs,2621,unknown,unknown,unknown,unknown,unreviewed,Close reading,旁注,旁註,読書ノート
-reader.closeReading.locate,catalogue,app/ui-catalogs/en.mjs,2622,unknown,unknown,unknown,unknown,unreviewed,Find this quote in the text,在正文定位原句,在正文定位原句,原文の引用箇所を表示
-reader.closeReading.passage,catalogue,app/ui-catalogs/en.mjs,2623,unknown,unknown,unknown,unknown,unreviewed,Find the corresponding paragraph,回到对应段落,回到對應段落,対応する段落に戻る
-reader.closeReading.back,catalogue,app/ui-catalogs/en.mjs,2624,unknown,unknown,unknown,unknown,unreviewed,Back to the note,返回旁注,返回旁註,ノートに戻る
-reader.closeReading.compare,catalogue,app/ui-catalogs/en.mjs,2625,unknown,unknown,unknown,unknown,unreviewed,Compare Chinese translations,对照中文译文,對照中文譯文,中国語訳を比較
-reader.closeReading.unavailable,catalogue,app/ui-catalogs/en.mjs,2626,unknown,unknown,unknown,unknown,unreviewed,This translation is unavailable.,这版译文尚未准备好。,這版譯文尚未準備好。,この翻訳はまだありません。
-reader.closeReading.ask,catalogue,app/ui-catalogs/en.mjs,2627,unknown,unknown,unknown,unknown,unreviewed,Ask AI about this passage,带本段问 AI,帶本段問 AI,この段落についてAIに聞く

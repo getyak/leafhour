@@ -2617,11 +2617,4 @@ export default Object.freeze({
   "translation.run.login": "ログインして翻訳",
   "translation.run.showingOriginal": "この段落の訳文はまだありません。原文を表示しています。",
   "translation.run.awaitingTranslation": "翻訳中です。訳文ができるまで原文を表示します。",
-  "reader.closeReading.label": "読書ノート",
-  "reader.closeReading.locate": "原文の引用箇所を表示",
-  "reader.closeReading.passage": "対応する段落に戻る",
-  "reader.closeReading.back": "ノートに戻る",
-  "reader.closeReading.compare": "中国語訳を比較",
-  "reader.closeReading.unavailable": "この翻訳はまだありません。",
-  "reader.closeReading.ask": "この段落についてAIに聞く",
 });

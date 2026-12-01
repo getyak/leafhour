@@ -25,26 +25,20 @@ export function normaliseShareOptions(raw={}){
 }
 export function textFor(p,language,variant='interpretive'){return language==='en'?p.original:p.translations?.[variant]?.text;}
 const validBoundary=(s,n)=>n===0||n===s.length||!(s.charCodeAt(n-1)>=0xD800&&s.charCodeAt(n-1)<=0xDBFF&&s.charCodeAt(n)>=0xDC00&&s.charCodeAt(n)<=0xDFFF);
-export function validateExcerpt(book,snapshot){
+export function buildShareModel(book,snapshot,rawOptions={},format=(_id,_params,fallback)=>fallback){
+ const options=normaliseShareOptions(rawOptions);
  if(!snapshot||snapshot.bookId!==book.bookId||snapshot.contentVersion!==book.contentVersion)throw Error('摘录的书籍或版本已改变，请重新选择。');
  if(!Array.isArray(snapshot.parts)||!snapshot.parts.length||snapshot.parts.length>8)throw Error('请选择一到八段正文。');
  if(new Set(snapshot.parts.map(p=>p.language)).size!==1||!['zh','en'].includes(snapshot.parts[0].language))throw Error('请选择同一种语言的正文，再开启双语分享。');
  const rows=book.sections.flatMap(s=>s.paragraphs.map(p=>({...p,section:s.number,chapterId:s.chapterId}))),index=new Map(rows.map((p,i)=>[p.id,{p,i}]));
  let characters=0,previous=-1;
- const passages=snapshot.parts.map(part=>{
+ const blocks=snapshot.parts.map(part=>{
   const found=index.get(part.passageId);
   if(!found||found.p.chapterId!==snapshot.chapterId||found.i<=previous)throw Error('摘录不能跨章节或重复段落。');previous=found.i;
   const p=found.p,source=textFor(p,part.language,part.variant);
   if(typeof source!=='string'||!Number.isInteger(part.start)||!Number.isInteger(part.end)||part.start<0||part.end<=part.start||part.end>source.length||!validBoundary(source,part.start)||!validBoundary(source,part.end)||source.slice(part.start,part.end)!==part.text)throw Error('摘录无法对应当前原文或译文，请重新选择。');
   characters+=part.text.length;if(characters>4000)throw Error('摘录较长，请将选择控制在4000字以内。');
-  return {passage:p,part,source};
- });
- return {passages,characters};
-}
-
-export function buildShareModel(book,snapshot,rawOptions={},format=(_id,_params,fallback)=>fallback){
- const {passages,characters}=validateExcerpt(book,snapshot);
- const blocks=passages.map(({passage:p,part,source})=>{
+  const full=part.start===0&&part.end===source.length;
   const originalLabel=book.sourceLanguage==='zh'?format('share.artifact.originalZh',null,'中文原文'):format('share.artifact.originalEn',null,'英文原文'),variantLabel=value=>value==='literal'?format('share.artifact.literal',null,'直译'):format('share.artifact.interpretive',null,'意译'),draftLabel=format('share.artifact.draftSuffix',null,' · 草稿');
   // Presentation only: full immutable source ranges for eligible originals.
   // The saved text fields above keep their raw UTF-16 characters and offsets.
@@ -78,7 +72,7 @@ export function captureDOMSelection(selection,paragraphMap,book){
  }
  if(!parts.length)return null;
  const snapshot={bookId:book.bookId,contentVersion:book.contentVersion,chapterId:paragraphMap.get(parts[0].passageId).chapterId,parts};
- validateExcerpt(book,snapshot);return snapshot;
+ buildShareModel(book,snapshot,{language:parts[0].language,variant:parts[0].variant});return snapshot;
 }
 export function wrapText(text,measure,maxWidth){
  const lines=[];
