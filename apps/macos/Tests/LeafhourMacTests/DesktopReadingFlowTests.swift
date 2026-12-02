@@ -777,7 +777,10 @@ private final class DesktopFlowProtocol: URLProtocol {
                 return
             }
             Self.onNoteUpload?(row)
-            body = String(decoding: payload, as: UTF8.self)
+            var receipt = row.object
+            receipt["bookId"] = .string("fixture-novel")
+            body = String(decoding: (try? CloudJSON.encode(receipt)) ?? Data(), as: UTF8.self)
+            status = 201
         case "/api/auth/session":
             if request.value(forHTTPHeaderField: "Cookie") == "marginalia_session=expired-fixture" {
                 Self.expiredRestoreStarted.signal()

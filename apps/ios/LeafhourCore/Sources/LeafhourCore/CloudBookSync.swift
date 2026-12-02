@@ -366,7 +366,9 @@ public actor CloudBookSync {
             let byID = try Self.syncPassages(book)
             if pull { Self.mergeAuthoredNotes(records, identity: identity, passages: byID, notes: &state.notes, metadata: &metadata) }
             metadata.noteErrors = [:]
-            for note in snapshot.notes where metadata.syncedNotes[note.id.uuidString] == nil {
+            let pendingNotes = snapshot.notes.filter { metadata.syncedNotes[$0.id.uuidString] == nil }
+            let existingComments = pendingNotes.isEmpty ? [:] : Self.commentsByUUID(records)
+            for note in pendingNotes {
                 let key = note.id.uuidString, id = key.lowercased()
                 guard (note.body as NSString).length <= 2000 else {
                     metadata.noteErrors[key] = "这条笔记超过云端 2000 字元上限，完整内容仍保存在设备，可从书籍详情导出。"
@@ -376,7 +378,18 @@ public actor CloudBookSync {
                 if (note.quote as NSString).length <= 4000 { payload["quote"] = .string(note.quote) }
                 if let variant = note.quoteVariant, ["literal", "interpretive"].contains(variant) { payload["quoteVariant"] = .string(variant) }
                 do {
-                    _ = try await client.data(path: path + "/comments", method: "POST", body: CloudJSON.encode(payload), ownerID: identity.ownerID)
+                    if let existing = existingComments[note.id] {
+                        guard existing.count == 1, let record = existing.first,
+                              Self.matchesNoteReceipt(record, submitted: payload, identity: identity) else {
+                            throw CloudRequestError(status: 409, message: "云端已有同标识笔记，无法核对原文与正文。本机笔记仍保留。")
+                        }
+                    } else {
+                        let receipt = try CloudJSON.decode(await client.data(path: path + "/comments", method: "POST",
+                            body: CloudJSON.encode(payload), ownerID: identity.ownerID))
+                        guard Self.matchesNoteReceipt(receipt, submitted: payload, identity: identity) else {
+                            throw CloudRequestError(status: 502, message: "书房尚未确认这条笔记，本机笔记仍保留。")
+                        }
+                    }
                     metadata.syncedNotes[key] = id; metadata.syncedNoteBodies[key] = note.body
                     metadata = try await library.saveSynchronizationMetadata(metadata, bookID: bookID, preservePositionChoice: !explicitDeviceResolution)
                 } catch let error as CloudRequestError {
@@ -581,6 +594,9 @@ public actor CloudBookSync {
                   let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
             let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
             let existing = notes.firstIndex(where: { $0.id == id })
+            // A local UUID is still pending. Only the upload path can confirm
+            // that a server record with that ID contains the submitted note.
+            if !question, existing != nil, metadata.syncedNotes[key] == nil, UUID(uuidString: remoteID) != nil { continue }
             let localChanged = existing.map { metadata.syncedNoteBodies[key] != nil && notes[$0].body != metadata.syncedNoteBodies[key] } ?? false
             if row["deletedAt"] != .null {
                 if let existing { if localChanged { metadata.noteConflict = true } else { notes.remove(at: existing) } }
@@ -616,6 +632,25 @@ public actor CloudBookSync {
             metadata.syncedNotes[key] = remoteID
             if !localChanged { metadata.syncedNoteBodies[key] = text }
         }
+    }
+
+    private static func commentsByUUID(_ records: CloudJSON) -> [UUID: [CloudJSON]] {
+        var comments: [UUID: [CloudJSON]] = [:]
+        for row in records["comments"].array {
+            if let id = row["id"].string.flatMap(UUID.init(uuidString:)) { comments[id, default: []].append(row) }
+        }
+        return comments
+    }
+
+    private static func matchesNoteReceipt(_ record: CloudJSON, submitted: [String: CloudJSON], identity: CloudBookIdentity) -> Bool {
+        guard record["bookId"].string == identity.bookID, record["deletedAt"] == .null,
+              ["id", "contentVersion", "passageId", "origin"].allSatisfy({ submitted[$0] == record[$0] }),
+              let body = submitted["text"]?.string, let returnedBody = record["text"].string,
+              body.utf8.elementsEqual(returnedBody.utf8) else { return false }
+        guard let quote = submitted["quote"]?.string else { return record["quote"] == .null }
+        return record["quote"].string.map { quote.utf8.elementsEqual($0.utf8) } == true
+            && ["quoteOrigin", "quoteLanguage"].allSatisfy { submitted[$0] == record[$0] }
+            && (submitted["quoteOrigin"] != .string("translation") || (submitted["quoteVariant"] ?? .null) == record["quoteVariant"])
     }
 
     private static func positionFields(anchor: ReadingAnchor, identity: CloudBookIdentity, preferences: ReaderPreferences,
