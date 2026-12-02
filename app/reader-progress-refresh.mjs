@@ -1,9 +1,9 @@
 import {createForegroundRefresh} from './account-shelf-sync.mjs';
 import {mergeLoadedReadingRecords} from './reading-load.mjs';
 import {resolveReadingPosition} from './reading-progress.mjs';
+import {confirmsPendingPosition} from './offline-position.mjs';
 
-function retainedPosition(host,book,revision){
- let local=null;try{local=host.local();}catch{}
+function retainedPosition(local,book,revision){
  if(local?.pending!==true||local.contentVersion!==book.contentVersion||local.baseRevision!==revision
   ||typeof local.observedAt!=='string'||!Number.isFinite(Date.parse(local.observedAt))
   ||typeof local.localWriterId!=='string'||!local.localWriterId||!Number.isSafeInteger(local.localSequence))return null;
@@ -16,13 +16,19 @@ function retainedPosition(host,book,revision){
 export function adoptForegroundProgress(host,{fresh,revision}){
  const current=host.current(),book=current.book,changedSource=fresh.bookId!==book.bookId||fresh.contentVersion!==book.contentVersion;
  const remoteRevision=Number.isSafeInteger(fresh.position?.revision)?fresh.position.revision:0;
+ let local=null;try{local=host.local();}catch{}
  if(!changedSource){
   const records=mergeLoadedReadingRecords(fresh,current.records);
   if(remoteRevision<revision)records.position=current.records.position;
   host.adopt(records);
  }
+ if(host.acknowledge&&!changedSource&&!fresh.offline&&remoteRevision>=revision&&confirmsPendingPosition(book,local,fresh.position)){
+  host.sync.adopt(remoteRevision);
+  host.acknowledge(fresh.position,local);
+  host.updated();
+  return;
+ }
  if(changedSource||remoteRevision>revision){
-  let local=null;try{local=host.local();}catch{}
   if(local?.pending)host.retain({bookId:book.bookId,local,remote:fresh.position});
   host.sync.pause();host.conflict(changedSource);
  }
@@ -31,7 +37,7 @@ export function adoptForegroundProgress(host,{fresh,revision}){
  // revision. A newer remote revision retains the existing recovery choice.
  if(host.retry&&!changedSource&&!fresh.offline&&!host.sync.paused&&!host.sync.pending
   &&remoteRevision===revision&&(!fresh.position||fresh.position.revision===revision)){
-  const position=retainedPosition(host,book,revision);
+  const position=retainedPosition(local,book,revision);
   if(position)return host.retry(position);
  }
 }

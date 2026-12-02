@@ -8,7 +8,7 @@ import {captureDOMSelection,paragraphSnapshot} from './share-model.mjs';
 import {placeFloatingToolbar,placeFloatingMenu} from './toolbar-placement.mjs';
 import {readerFetch,readerStorageKey,selectedBookId,readerSession,readerObservability,readerOffline} from './reader-api.mjs';
 import {chooseReadingPosition,resolveReadingPosition,resumeSummary,acknowledgePosition,recoveredPositionNeedsChoice} from './reading-progress.mjs';
-import {offlinePositionChoice,createOfflinePositionRecovery,resolveReaderOpening} from './offline-position.mjs';
+import {confirmsPendingPosition,offlinePositionChoice,createOfflinePositionRecovery,resolveReaderOpening} from './offline-position.mjs';
 import {createProgressAutosave,createProgressSync} from './progress-sync.mjs';
 import {createReadingActivityCheckpoint} from './reading-activity-checkpoint.mjs';
 import {chineseOriginalOnly} from './source-language.mjs';
@@ -162,10 +162,25 @@ function prepareOfflineFallback(opening,local,remote){
  announceUi('offline.chapterMissing');refreshPositionRecovery();
 }
 listen(document,'reader:ready',refreshPositionRecovery);
+function acknowledgeReaderProgress(saved,submitted){
+ confirmedPosition={...submitted,...saved};
+ const isLatest=latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence;
+ try{
+  const cached=JSON.parse(localStorage.getItem(progressKey)||'null'),next=acknowledgePosition(cached,saved,submitted);
+  if(next){const durable=cachePosition({...next,chapterLabel:resumeSummary(book,next)?.label},{track:false});if(isLatest)latestPositionDurable=durable;}
+ }catch{}
+ positionChanged();
+}
+function acceptRestoredPosition(saved,submitted){
+ if(latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence)progressAutosave.cancel();
+ recordsPositionUnresolved=false;
+ $('progress-notice').hidden=true;
+ acknowledgeReaderProgress(saved,submitted);
+}
 const progressSync=createProgressSync({
   send:({localSequence,localWriterId,...position})=>api('/api/progress',position,{keepalive:true,promptConsent:false}),
   beforeSend:position=>{if(position.localWriterId===localWriterId&&position.localSequence===progressSequence)cachePosition({...position,pending:true});},
-  onSaved:(saved,submitted)=>{confirmedPosition={...submitted,...saved};try{const cached=JSON.parse(localStorage.getItem(progressKey)||'null'),next=acknowledgePosition(cached,saved,submitted);if(next){const durable=cachePosition({...next,chapterLabel:resumeSummary(book,next)?.label},{track:false});if(latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence)latestPositionDurable=durable;}}catch{}positionChanged();},
+  onSaved:acknowledgeReaderProgress,
   onConflict:()=>{$('progress-notice').hidden=false;announceUi(READER_UI+'progressConflict');positionChanged();},
   onFailure:error=>{announceUi(latestPositionDurable?READER_UI+'progressLocal':READER_UI+'progressMemory');positionChanged();}
 });
@@ -592,7 +607,9 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   records=mergeLoadedReadingRecords(fresh,records);recordsUnavailable=!!selectedBookId&&!readerOwner();
   let pendingPosition=null;try{pendingPosition=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
   if(book.reading?.offlineFallback){prepareOfflineFallback({offlineFallback:book.reading.offlineFallback},pendingPosition,fresh.position);reportReadingResume(null,{explicitEntry:false,hadSaved,skipped:true});if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();return;}
-  if(pendingPosition?.pending&&offlinePositionChoice({book,local:pendingPosition,remote:fresh.position,remoteAvailable:!fresh.offline})){
+  const alreadySaved=pendingPosition?.pending===true&&!fresh.offline&&fresh.position?.revision>=progressSync.revision&&confirmsPendingPosition(book,pendingPosition,fresh.position);
+  if(alreadySaved){progressSync.adopt(fresh.position.revision);acceptRestoredPosition(fresh.position,pendingPosition);}
+  else if(pendingPosition?.pending&&offlinePositionChoice({book,local:pendingPosition,remote:fresh.position,remoteAvailable:!fresh.offline})){
     preparePositionOpening(pendingPosition,fresh.position,!fresh.offline);reportReadingResume(initialPosition,{explicitEntry,hadSaved:true,skipped:true});if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();return;
   }
   const remote=resolveReadingPosition(book,fresh.position);let restoredPosition=initialPosition,skipped=false;
@@ -601,7 +618,7 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
     if(!entryInteracted){
       let local=null;try{local=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
       const chosen=chooseReadingPosition({book,remote,local});
-      if(chosen){try{await readingBook.ensure(chosen.chapterId);}catch{reportReadingResume(null,{failed:true});recordsPositionUnresolved=true;$('progress-notice').hidden=false;announceUi(READER_UI+'savedSourceFailed');return;}if(generation!==loadGeneration)return;if(entryInteracted){reportReadingResume(null,{skipped:true});recordsPositionUnresolved=true;$('progress-notice').hidden=false;return;}restoringProgress=true;Object.assign(state,{chapterId:chosen.chapterId},openingReadingPreferences(chosen,{sourceOnly:chineseOriginalOnly(book)}));renderChapter();restoreAnchor(chosen);restoredPosition=chosen;cachePosition({...chosen,chapterLabel:resumeSummary(book,chosen)?.label});restoringProgress=false;}
+      if(chosen){try{await readingBook.ensure(chosen.chapterId);}catch{reportReadingResume(null,{failed:true});recordsPositionUnresolved=true;$('progress-notice').hidden=false;announceUi(READER_UI+'savedSourceFailed');return;}if(generation!==loadGeneration)return;if(entryInteracted){reportReadingResume(null,{skipped:true});if(!alreadySaved){recordsPositionUnresolved=true;$('progress-notice').hidden=false;}return;}restoringProgress=true;Object.assign(state,{chapterId:chosen.chapterId},openingReadingPreferences(chosen,{sourceOnly:chineseOriginalOnly(book)}));renderChapter();restoreAnchor(chosen);restoredPosition=chosen;cachePosition({...chosen,chapterLabel:resumeSummary(book,chosen)?.label});restoringProgress=false;}
     }else if(recoveredPositionNeedsChoice(progressSync.revision,fresh.position)){
       skipped=true;
       recordsPositionUnresolved=true;progressAutosave.cancel();$('progress-notice').hidden=false;announceUi(READER_UI+'savedPositionReady');
@@ -609,7 +626,7 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   }
   if(!entryInteracted&&restoredPosition)progressActivity.restore(restoredPosition);
   reportReadingResume(restoredPosition,{explicitEntry,hadSaved:hadSaved||!!fresh.position,skipped});
-  if(!recordsPositionUnresolved){
+  if(!recordsPositionUnresolved&&!alreadySaved){
     progressSync.adopt(fresh.position?.revision||0);
     if(deferredProgress&&!latestPositionDurable)persist();
     if(pendingPosition?.pending)refreshReaderProgress();
@@ -626,6 +643,7 @@ function refreshReaderProgress(){
   sync:progressSync,read:()=>api('/api/records'),
   adopt:value=>{records=value;recordsUnavailable=false;},
   local:()=>JSON.parse(localStorage.getItem(progressKey)||'null'),
+  acknowledge:acceptRestoredPosition,
   retry:position=>{if(!readerDisposed&&!document.hidden&&!recordsPositionUnresolved&&!progressAutosave.pending)return progressSync.save(position).catch(()=>{});},
   retain:value=>{positionRecovery.retain(value);refreshPositionRecovery();},
   conflict:changed=>{recordsPositionUnresolved=true;progressAutosave.cancel();$('progress-notice').hidden=false;announceUi(READER_UI+(changed?'savedSourceFailed':'savedPositionReady'));},

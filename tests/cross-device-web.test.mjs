@@ -112,6 +112,23 @@ test('the foreground reader retries the exact durable checkpoint after a failed 
  remoteRevision=4;await controller.refresh();
  assert.deepEqual(conflicts,[false]);assert.equal(attempts.length,2);
 });
+test('foreground recognizes an already stored position if the save response was lost',async()=>{
+ const local={chapterId:'ch01',passageId:'p1',contentVersion:readingBook.contentVersion,offset:-60,withinParagraph:.5,mode:'en',variant:'literal',observedAt:'2026-11-02T03:04:05.123Z',baseRevision:2,localWriterId:'first-reader',localSequence:4,pending:true};
+ const remote={...local,revision:3,pending:undefined,baseRevision:undefined,localSequence:undefined,localWriterId:undefined};
+ for(const knownRevision of [2,3]){
+  const sync=createProgressSync({revision:knownRevision,send:async()=>assert.fail('the saved checkpoint needs no duplicate write')});
+  sync.pause();
+  const receipt=[];
+  await adoptForegroundProgress({
+   current:()=>({owner:'a',book:readingBook,records:{position:{revision:knownRevision}}}),sync,
+   adopt(){},local:()=>local,retain:()=>assert.fail('the receipt is for this checkpoint'),
+   conflict:()=>assert.fail('no choice needed'),updated(){},acknowledge:(...args)=>receipt.push(args)
+  },{fresh:{bookId:readingBook.bookId,contentVersion:readingBook.contentVersion,position:remote},revision:knownRevision});
+  assert.deepEqual(receipt,[[remote,local]]);
+  assert.equal(sync.revision,3);
+  assert.equal(sync.paused,false);
+ }
+});
 test('optional personal pin state round trips in backups while old backups remain valid and malformed flags reject',async()=>{
  const backup={kind:'marginalia-library',schemaVersion:1,books:[{book:structuredClone(readingBook),records:readingRecords(),shelf:{order:[readingBook.bookId],pinned:true}}]};
  assert.equal(validateLibraryBackup(backup).books,1);const restored=await readLibraryArchive(await createLibraryArchive(backup));assert.equal(restored.backup.books[0].shelf.pinned,true);
