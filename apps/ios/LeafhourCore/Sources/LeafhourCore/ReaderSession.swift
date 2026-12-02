@@ -429,10 +429,11 @@ public final class ReaderSession: Identifiable {
             self.draft(quote, text: text)
         }
     }
-    @discardableResult public func saveNote(_ quote: SelectedQuote, text: String, id: UUID = UUID()) async -> Bool {
+    @discardableResult public func saveNote(_ quote: SelectedQuote, text: String, id: UUID = UUID(), clientPlatform: String? = "ios") async -> Bool {
         guard packageVerificationError == nil, noteSubmission == nil, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         let previous = state.notes.first { $0.id == id }
-        let note = ReaderNote(id: id, anchor: quote.anchor, quote: quote.text, body: text, quoteOrigin: quote.origin, quoteVariant: quote.variant)
+        let note = ReaderNote(id: id, anchor: quote.anchor, quote: quote.text, body: text,
+                              quoteOrigin: quote.origin, quoteVariant: quote.variant, clientPlatform: clientPlatform)
         noteSubmission = note; noteSubmissionWasPersisted = false
         defer { noteSubmission = nil; noteSubmissionWasPersisted = false }
         if let index = state.notes.firstIndex(where: { $0.id == id }) { state.notes[index] = note }

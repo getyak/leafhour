@@ -72,6 +72,60 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertNotNil(model.recentEntry)
     }
 
+    func testReadingNoteKeepsItsDraftAndSyncsWithTheSameAccountAndPassage() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://note-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        await model.open(try XCTUnwrap(model.entries.first { $0.remote?.id == "fixture-novel" }))
+        let reader = try XCTUnwrap(model.reader, model.error ?? "")
+        let anchor = ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2")
+        let quote = try XCTUnwrap(DesktopReadingNotes.originalQuote(in: reader, at: anchor))
+        XCTAssertEqual(quote.text, "The river carried them onward.")
+
+        let id = UUID()
+        let body = "The river takes over the action."
+        reader.keepNoteDraft(quote, text: body, submissionID: id)
+        try await model.closeReader()
+        let scope = try XCTUnwrap(UUID(uuidString: DesktopFlowProtocol.owner))
+        let library = try OfflineLibrary(root: directory, scope: .account(scope))
+        let onDisk = try await library.state(reader.book.id)
+        XCTAssertEqual(onDisk.drafts[quote.id]?.body, body)
+        XCTAssertTrue(onDisk.notes.isEmpty)
+
+        await model.open(try XCTUnwrap(model.entries.first { $0.local?.id == reader.book.id }))
+        let reopened = try XCTUnwrap(model.reader, model.error ?? "")
+        let resumedQuote = try XCTUnwrap(DesktopReadingNotes.originalQuote(in: reopened, at: anchor))
+        XCTAssertEqual(resumedQuote, quote)
+        let uploaded = expectation(description: "Book note arrives at the account service")
+        DesktopFlowProtocol.onNoteUpload = { row in
+            XCTAssertEqual(row["id"].string, id.uuidString.lowercased())
+            XCTAssertEqual(row["passageId"].string, anchor.passageID)
+            XCTAssertEqual(row["contentVersion"].string, "v1")
+            XCTAssertEqual(row["quote"].string, quote.text)
+            XCTAssertEqual(row["quoteOrigin"].string, "original")
+            XCTAssertEqual(row["text"].string, body)
+            uploaded.fulfill()
+        }
+        defer { DesktopFlowProtocol.onNoteUpload = nil }
+        let saved = await reopened.saveNote(resumedQuote, text: body, id: id, clientPlatform: nil)
+        XCTAssertTrue(saved)
+        await fulfillment(of: [uploaded], timeout: 6)
+        try await model.closeReader()
+
+        let savedState = try await library.state(reader.book.id)
+        XCTAssertNil(savedState.drafts[quote.id])
+        let note = try XCTUnwrap(savedState.notes.first)
+        XCTAssertEqual(note.id, id)
+        XCTAssertEqual(note.anchor, anchor)
+        XCTAssertEqual(note.body, body)
+        XCTAssertNil(note.clientPlatform)
+    }
+
     func testRejectedSavedSessionKeepsCachedAccountBooksClosedAndRestoresDeviceShelf() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -201,10 +255,11 @@ final class DesktopReadingFlowTests: XCTestCase {
 private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
     static var onShelfRequest: (() -> DispatchSemaphore?)?
+    static var onNoteUpload: ((CloudJSON) -> Void)?
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
-        ["reader-fixture.invalid", "recency-fixture.invalid"].contains(request.url?.host ?? "")
+        ["reader-fixture.invalid", "recency-fixture.invalid", "note-fixture.invalid"].contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -234,6 +289,16 @@ private final class DesktopFlowProtocol: URLProtocol {
             body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v1","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
         case "/api/library/books/fixture-novel/records":
             body = #"{"bookId":"fixture-novel","contentVersion":"v1","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
+        case "/api/library/books/fixture-novel/comments" where url.host == "note-fixture.invalid":
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+            guard let payload = requestBody(), let row = try? CloudJSON.decode(payload) else {
+                XCTFail("Expected a reading note body")
+                client.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+                return
+            }
+            Self.onNoteUpload?(row)
+            body = String(decoding: payload, as: UTF8.self)
         case "/api/auth/session":
             if request.value(forHTTPHeaderField: "Cookie") == "marginalia_session=expired-fixture" {
                 Self.expiredRestoreStarted.signal()
