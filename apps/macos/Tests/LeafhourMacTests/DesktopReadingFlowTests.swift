@@ -191,6 +191,53 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(model.shelf?.books.first?.id, "fixture-novel")
     }
 
+    func testShelfRefreshUploadsAnOfflinePositionWithoutReopeningTheBook() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let owner = try XCTUnwrap(UUID(uuidString: DesktopFlowProtocol.owner))
+        let library = try OfflineLibrary(root: directory, scope: .account(owner))
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reconnect-fixture.invalid")!, configuration: configuration)
+        let account = try await cloud.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let listing = try await cloud.accountShelf(ownerID: account.id)
+        let remote = try XCTUnwrap(listing.books.first)
+        let copy = try await cloud.downloadReadingCopy(remote, ownerID: account.id)
+        let book = try await library.importCloud(copy)
+        let anchor = ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2", characterOffset: 3)
+        let observedAt = Date(timeIntervalSince1970: 1_790_000_000)
+        var state = try await library.state(book.id)
+        state.anchor = anchor
+        state.lastActivityAt = observedAt
+        try await library.saveState(state, bookID: book.id)
+        // Seed a durable checkpoint without ever enqueuing it in a sync actor.
+        let server = ReconnectingProgress()
+        DesktopFlowProtocol.reconnectingProgress = server
+        defer { DesktopFlowProtocol.reconnectingProgress = nil }
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        XCTAssertNil(model.reader)
+        let pending = try await library.cloudMetadata(book.id)
+        XCTAssertNil(pending.lastSyncedAnchor)
+        XCTAssertEqual(server.attempts, 1)
+        XCTAssertNotNil(model.status)
+
+        server.reconnect()
+        await model.refresh()
+        let synced = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(synced.lastSyncedAnchor, anchor)
+        XCTAssertEqual(synced.positionRevision, 1)
+        XCTAssertEqual(server.position?["passageId"].string, anchor.passageID)
+        XCTAssertEqual(server.position?["baseRevision"].number, 0)
+        XCTAssertEqual(model.recentEntry?.remote?.activityAt, observedAt)
+        XCTAssertNil(model.reader)
+        XCTAssertNil(model.status)
+        await model.refresh()
+        XCTAssertEqual(server.attempts, 2, "A clean cached book needs no records request")
+        let records = try CloudJSON.decode(await cloud.data(path: "/api/library/books/fixture-novel/records", ownerID: account.id))
+        XCTAssertEqual(CloudBookSync.anchor(records["position"], book: book), anchor)
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -201,10 +248,11 @@ final class DesktopReadingFlowTests: XCTestCase {
 private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
     static var onShelfRequest: (() -> DispatchSemaphore?)?
+    static var reconnectingProgress: ReconnectingProgress?
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
-        ["reader-fixture.invalid", "recency-fixture.invalid"].contains(request.url?.host ?? "")
+        ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid"].contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -212,7 +260,10 @@ private final class DesktopFlowProtocol: URLProtocol {
         var status = 200
         var headers = ["Content-Type": "application/json"]
         let user = #"{"id":"\#(Self.owner)","email":"reader@example.invalid"}"#
-        let activity = url.host == "recency-fixture.invalid" ? #","lastReadAt":"2026-10-10T10:00:00Z""# : ""
+        let retry = url.host == "reconnect-fixture.invalid" ? Self.reconnectingProgress : nil
+        let activity: String
+        if let stamp = retry?.position?["observedAt"].string { activity = #","lastReadAt":"\#(stamp)""# }
+        else { activity = url.host == "recency-fixture.invalid" ? #","lastReadAt":"2026-10-10T10:00:00Z""# : "" }
         let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","source":{"format":"txt"},"visibility":"public"\#(activity)}"#
         let body: String
         switch url.path {
@@ -233,7 +284,24 @@ private final class DesktopFlowProtocol: URLProtocol {
         case "/api/library/books/fixture-novel/chapters/chapter-1":
             body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v1","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
         case "/api/library/books/fixture-novel/records":
-            body = #"{"bookId":"fixture-novel","contentVersion":"v1","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
+            if retry?.readRecords() == false {
+                status = 503
+                body = #"{"error":"Synthetic network unavailable"}"#
+            } else if let position = retry?.receipt,
+                      let data = try? CloudJSON.encode(["bookId": .string("fixture-novel"), "contentVersion": .string("v1"), "position": .object(position)]) {
+                body = String(decoding: data, as: UTF8.self)
+            } else {
+                body = #"{"bookId":"fixture-novel","contentVersion":"v1","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
+            }
+        case "/api/library/books/fixture-novel/progress" where retry != nil:
+            let position = try? requestBody().map(CloudJSON.decode)
+            retry?.save(position)
+            if let receipt = retry?.receipt, let data = try? CloudJSON.encode(receipt) {
+                body = String(decoding: data, as: UTF8.self)
+            } else {
+                status = 400
+                body = "{}"
+            }
         case "/api/auth/session":
             if request.value(forHTTPHeaderField: "Cookie") == "marginalia_session=expired-fixture" {
                 Self.expiredRestoreStarted.signal()
@@ -290,4 +358,28 @@ private final class DesktopFlowProtocol: URLProtocol {
         }
     }
     override func stopLoading() {}
+}
+
+private final class ReconnectingProgress {
+    private let lock = NSLock()
+    private var reachable = false
+    private var recordsRequests = 0
+    private var saved: CloudJSON?
+
+    var attempts: Int { lock.withLock { recordsRequests } }
+    var position: CloudJSON? { lock.withLock { saved } }
+    var receipt: [String: CloudJSON]? {
+        guard var fields = position?.object else { return nil }
+        fields.removeValue(forKey: "baseRevision")
+        fields["revision"] = .number(1)
+        return fields
+    }
+    func reconnect() { lock.withLock { reachable = true } }
+    func save(_ value: CloudJSON?) { lock.withLock { saved = value } }
+    func readRecords() -> Bool {
+        lock.withLock {
+            recordsRequests += 1
+            return reachable
+        }
+    }
 }
