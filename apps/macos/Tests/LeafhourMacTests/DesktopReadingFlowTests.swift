@@ -7,6 +7,47 @@ import XCTest
 
 @MainActor
 final class DesktopReadingFlowTests: XCTestCase {
+    func testUnsentConversationAndItsPassageRecoverWithoutClosingTheWindow() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let original = directory.appendingPathComponent("draft-fixture.md")
+        try Data("# River\n\nThe ferry crossed the river.\n\n# Hill\n\nThey followed the lanterns up the hill.".utf8).write(to: original)
+        let store = try OfflineLibrary(root: directory.appendingPathComponent("library"), scope: .device)
+        let book = try await store.importFile(original)
+        let bookDirectory = try await store.bookDirectory(book.id)
+        let session = ReaderSession(book: book, state: try await store.state(book.id), original: original,
+                                    directory: bookDirectory, library: store)
+        let otherChapter = try XCTUnwrap(book.chapters.last)
+        let passage = try XCTUnwrap(otherChapter.passages.last)
+        let attachment = ReadingAnchor(chapterID: otherChapter.id, passageID: passage.id)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-test-" + UUID().uuidString))
+        let settings = AgentSettings(defaults: defaults)
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://draft-fixture.invalid")!)
+
+        let opened = DesktopConversation(session: session, cloud: cloud, settings: settings, ownerID: nil)
+        let draft = "What does the lantern scene tell us? 🚆"
+        opened.draft = draft
+        opened.attachment = attachment
+        let archive = bookDirectory.appendingPathComponent("macos-reading-conversation.json")
+        for _ in 0..<40 where !FileManager.default.fileExists(atPath: archive.path) {
+            try await Task.sleep(for: .milliseconds(40))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: archive.path), "Typing should save without closing the pane.")
+        let reopened = DesktopConversation(session: session, cloud: cloud, settings: settings, ownerID: nil)
+        XCTAssertEqual(reopened.draft, draft)
+        XCTAssertEqual(reopened.attachment, attachment)
+        XCTAssertEqual(reopened.attachedText, passage.text)
+        XCTAssertTrue(reopened.turns.isEmpty)
+
+        reopened.draft = "A later draft without an explicit passage."
+        reopened.attachment = nil
+        reopened.flushComposer()
+        let latest = DesktopConversation(session: session, cloud: cloud, settings: settings, ownerID: nil)
+        XCTAssertEqual(latest.draft, reopened.draft)
+        XCTAssertNil(latest.attachment)
+        XCTAssertTrue(latest.turns.isEmpty)
+    }
+
     func testPasswordLoginCloudShelfOpeningAndResumeAreAccountScoped() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
