@@ -66,6 +66,14 @@ public struct SourceTextOffsets: Sendable {
         return utf16
     }
 
+    /// Locate an explicit author-text excerpt only when it identifies one occurrence.
+    public static func uniqueScalarOffset(of excerpt: String, in source: String) -> Int? {
+        guard !excerpt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let first = source.range(of: excerpt, options: .literal),
+              source.range(of: excerpt, options: [.literal, .backwards]) == first else { return nil }
+        return source[..<first.lowerBound].unicodeScalars.count
+    }
+
     private func checkpoint(before target: Int, byUTF16: Bool) -> Checkpoint {
         var lower = 0, upper = checkpoints.count
         while lower < upper {
