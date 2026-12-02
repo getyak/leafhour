@@ -175,7 +175,20 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   function renderMessages(view,available){
     const sourceVersion=isMarginalNote()&&selectedBook===currentBookId()?identityBook?.contentVersion:null;
     const signature=JSON.stringify([owner,selectedBook,sourceVersion,view.data?'ready':view.phase,view.turns,view.pending?.status,view.retry,view.data?.scope?.mode,signedIn(),available.length]);
-    if(signature===historySignature){decorations?.refreshExcerpts?.(messages,identityBook);return;}historySignature=signature;const nearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<90,scrollTop=messages.scrollTop;
+    if(signature===historySignature){decorations?.refreshExcerpts?.(messages,identityBook);return;}
+    historySignature=signature;
+    const scrollTop=messages.scrollTop,nearBottom=messages.scrollHeight-scrollTop-messages.clientHeight<90;
+    let historyAnchor;
+    if(!nearBottom&&root.open&&messages.clientHeight>0){
+      const top=messages.getBoundingClientRect().top+messages.clientTop;
+      for(const [key,{node:row}] of turnNodes){
+        const bounds=row.getBoundingClientRect();
+        if(bounds.bottom>top&&bounds.top<top+messages.clientHeight){
+          historyAnchor={key,offset:bounds.top-top};
+          break;
+        }
+      }
+    }
     if(!signedIn()){
       const empty=emptyState('prompt','h.sign');const login=ui('button','library-chat-send','sts');live(login,'click',()=>handoffAuth());empty.append(login);showEmpty(empty);return;
     }
@@ -229,7 +242,16 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     if(nearBottom&&completedAnswer&&root.open){
       // Align inside the log; scrollIntoView would also move the reader page.
       messages.scrollTop+=completedAnswer.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;
-    }else messages.scrollTop=nearBottom?messages.scrollHeight:scrollTop;
+    }else if(nearBottom){
+      messages.scrollTop=messages.scrollHeight;
+    }else{
+      messages.scrollTop=scrollTop;
+      const row=historyAnchor&&nextNodes.get(historyAnchor.key)?.node;
+      if(row){
+        const top=messages.getBoundingClientRect().top+messages.clientTop;
+        messages.scrollTop+=row.getBoundingClientRect().top-top-historyAnchor.offset;
+      }
+    }
     updateLatest();
   }
   function updateLatest(){latestButton.hidden=!root.open||messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;}

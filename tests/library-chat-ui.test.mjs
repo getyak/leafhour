@@ -575,6 +575,33 @@ test('a newly completed long answer opens at its beginning without moving the pa
  assert.equal(messages.scrollTop,420,'align the new AI answer beginning, not its long tail');
  messages.scrollTop=180;s.chat.close();s.chat.open();await flush();assert.equal(messages.scrollTop,180,'reopening existing completed history preserves its position');
 });
+test('the visible turn keeps its offset when another device adds earlier history',async t=>{
+ const s=setup(t),messages=s.find('library-chat-messages');
+ const turn=id=>({id,text:'Synthetic question '+id,status:'completed',answer:{summary:'Synthetic reply '+id,sourceRefs:[]}});
+ const original=Array.from({length:8},(_,index)=>turn('history-'+index));
+ messages.getBoundingClientRect=()=>({top:100});
+ Object.defineProperty(messages,'scrollHeight',{get:()=>messages.children.length*220});
+ const create=s.doc.createElement;
+ s.doc.createElement=tag=>{
+  const element=create(tag);
+  element.getBoundingClientRect=()=>{
+   const top=100+messages.children.indexOf(element)*220-messages.scrollTop;
+   return {top,bottom:top+220};
+  };
+  return element;
+ };
+ s.setTurns(original);
+ s.chat.open();
+ await flush();
+ const anchor=messages.children[3];
+ messages.scrollTop=684;
+ const previous=anchor.getBoundingClientRect().top;
+ s.setTurns([original[0],turn('other-device'),...original.slice(1)]);
+ await s.chat.refresh();
+ assert.equal(messages.children[4],anchor);
+ assert.equal(anchor.getBoundingClientRect().top,previous);
+ assert.equal(messages.scrollTop,904);
+});
 test('pending turn has one stable status for neutral thinking and real tool activity',async t=>{
  await requestUiRoute('zh-Hans');t.after(async()=>{await requestUiRoute('en');});
  const s=setup(t);s.chat.open();await flush();type(s.input(),'读这一章');s.find('library-chat-composer').dispatchEvent(new Event('submit',{cancelable:true}));await flush();
