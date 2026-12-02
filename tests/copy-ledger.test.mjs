@@ -41,10 +41,15 @@ const globalReadingContext=JSON.parse(await readFile(new URL('../docs/copy/fixtu
 const cachedResumeContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-12-pre-cached-resume-context.json',import.meta.url),'utf8'));
 const readingAuditContext=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-20-pre-reading-audit-context.json',import.meta.url),'utf8'));
 const reviewedSources=JSON.parse(await readFile(new URL('../docs/copy/fixtures/2026-11-23-historical-reviewed-sources.json',import.meta.url),'utf8'));
-test('historical reviewed sources are pinned to the verified November baseline',()=>{
+test('historical reviewed sources are pinned to the verified November baseline',async()=>{
  assert.equal(reviewedSources.sourceCommit,'5411cca6f15842230843997675fe39181f3651fc');
  assert.equal(reviewedSources.contextSha256,'37c788facbdb5a1c1dad8aef1cfd1a7b2974d81af312f12c26ceb2ae11c835d6');
  assert.equal(hash(JSON.stringify(reviewedSources.context)),reviewedSources.contextSha256);
+ for(const {file,sourceCommit,contextSha256} of reviewedSources.predecessors){
+  const predecessor=JSON.parse(await readFile(new URL('../docs/copy/fixtures/'+file,import.meta.url),'utf8'));
+  assert.equal(predecessor.sourceCommit,sourceCommit);
+  assert.equal(hash(JSON.stringify(predecessor.context)),contextSha256);
+ }
 });
 test('reader-controls history pins the actual predecessor without renewing current approvals',()=>{
  assert.equal(readerControlsContext.sourceCommit,'843dacdd2b80ad50b6e6e761cc6bf04a91ba6e7a');
