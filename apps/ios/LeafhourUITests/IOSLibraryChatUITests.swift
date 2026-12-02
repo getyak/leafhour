@@ -113,6 +113,27 @@ final class IOSLibraryChatUITests: XCTestCase {
         require(quote)
     }
 
+    func testReturningToAppRecoversAnAlreadySavedReplyWithoutSendingAgain() {
+        launch(["--ios-library-chat-reconnect"])
+        app.tabBars.buttons["松鼠 AI"].tap()
+        let input = app.descendants(matching: .any)["reader-question"]
+        require(input)
+        input.tap()
+        input.typeText("Verify recovery after returning to the app.")
+        app.buttons["reader-question-send"].tap()
+        let retry = app.buttons["chat-retry-pending-send"]
+        let answer = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "换回应用后恢复的合成回答")).firstMatch
+        require(retry)
+        XCTAssertFalse(answer.exists)
+
+        XCUIDevice.shared.press(.home)
+        app.activate()
+
+        require(answer)
+        XCTAssertFalse(retry.exists)
+        XCTAssertFalse(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成测试收到重复提交")).firstMatch.exists)
+    }
+
     func testGlobalChatReturnSendsTheCurrentDraft() {
         launch(["--ios-library-chat-markdown"])
         app.buttons["library-companion"].tap()

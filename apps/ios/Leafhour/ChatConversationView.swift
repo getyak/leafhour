@@ -380,6 +380,10 @@ struct ChatConversationView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active && speech.recording { Task { await captureVoice(sendAfter: false) } }
             }
+            .task(id: scenePhase) {
+                guard scenePhase == .active, didLoad, !localOnly, tools.canRefreshConversationReceipt else { return }
+                await load()
+            }
             .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
                 let kind = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
                 if kind == AVAudioSession.InterruptionType.began.rawValue && speech.recording { Task { await captureVoice(sendAfter: false) } }
