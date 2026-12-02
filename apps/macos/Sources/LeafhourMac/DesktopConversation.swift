@@ -53,8 +53,11 @@ struct DesktopSource: Identifiable, Codable, Equatable {
               !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let chapterID, let chapter = book.chapters.first(where: { $0.id == chapterID }),
               let passage = chapter.passages.first(where: { $0.id == passageID }),
-              passage.resourcePath == nil, passage.text.range(of: quote, options: .literal) != nil else { return nil }
-        return ReadingAnchor(chapterID: chapterID, passageID: passageID)
+              passage.resourcePath == nil, let match = passage.text.range(of: quote, options: .literal) else { return nil }
+        // Repeated excerpts still identify a passage. Only a unique match identifies a source line.
+        let unique = passage.text.range(of: quote, options: [.literal, .backwards]) == match
+        let offset = unique ? passage.text[..<match.lowerBound].unicodeScalars.count : 0
+        return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: offset)
     }
 }
 
