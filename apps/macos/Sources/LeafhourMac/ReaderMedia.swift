@@ -23,8 +23,8 @@ struct NativePDF: NSViewRepresentable {
         guard context.coordinator.revision != revision else { return }
         context.coordinator.revision = revision
         guard let page = view.document?.page(at: session.chapterIndex) else { return }
-        if let y = session.currentAnchor?.pageY {
-            view.go(to: PDFDestination(page: page, at: CGPoint(x: page.bounds(for: .mediaBox).minX, y: y)))
+        if let y = session.currentAnchor?.pageY, y.isFinite {
+            context.coordinator.restoreVisiblePosition(in: view, page: page, y: y)
         } else if view.currentPage != page {
             view.go(to: page)
         }
@@ -38,6 +38,9 @@ struct NativePDF: NSViewRepresentable {
         let session: ReaderSession
         var revision: UUID?
         private var observer: NSObjectProtocol?
+        private var scrollObservers: [NSObjectProtocol] = []
+        private var pendingRestore: UUID?
+        private var pendingScrollSave: Task<Void, Never>?
 
         init(session: ReaderSession) { self.session = session }
 
@@ -53,11 +56,89 @@ struct NativePDF: NSViewRepresentable {
                     self.session.recordReadingInteraction()
                 }
             }
+            scrollObservers = [NSScrollView.didLiveScrollNotification, NSScrollView.didEndLiveScrollNotification].map { name in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self, weak view] event in
+                    Task { @MainActor in
+                        guard let self, !self.scrollObservers.isEmpty, let view, let scroll = event.object as? NSScrollView,
+                              scroll === view.documentView?.enclosingScrollView, self.revision == self.session.navigationID else { return }
+                        self.pendingRestore = nil
+                        self.pendingScrollSave?.cancel()
+                        if name == NSScrollView.didEndLiveScrollNotification {
+                            self.saveVisiblePosition(in: view)
+                        } else {
+                            let navigation = self.session.navigationID
+                            self.pendingScrollSave = Task { [weak self, weak view] in
+                                do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+                                guard let self, let view, self.session.navigationID == navigation else { return }
+                                self.saveVisiblePosition(in: view)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        func restoreVisiblePosition(in view: PDFView, page: PDFPage, y: CGFloat) {
+            let bounds = page.bounds(for: view.displayBox)
+            let target = CGPoint(x: bounds.midX, y: min(bounds.maxY, max(bounds.minY, y)))
+            view.go(to: PDFDestination(page: page, at: CGPoint(x: bounds.minX, y: target.y)))
+            guard page.rotation.isMultiple(of: 180) else { return }
+            let restore = UUID(), navigation = session.navigationID
+            pendingRestore = restore
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, let view, self.pendingRestore == restore, self.session.navigationID == navigation else { return }
+                self.pendingRestore = nil
+                view.layoutDocumentView()
+                view.layoutSubtreeIfNeeded()
+                guard let scroll = view.documentView?.enclosingScrollView, view.bounds.height > 2 else { return }
+                let clip = scroll.contentView
+                let line = clip.convert(view.convert(target, from: page), from: view)
+                let top = clip.convert(Self.topPoint(in: view), from: view)
+                var desired = clip.bounds
+                desired.origin.y += line.y - top.y
+                clip.scroll(to: clip.constrainBoundsRect(desired).origin)
+                scroll.reflectScrolledClipView(clip)
+            }
+        }
+
+        private func saveVisiblePosition(in view: PDFView) {
+            guard view.bounds.height > 2, let document = view.document else { return }
+            let top = Self.topPoint(in: view)
+            guard let page = view.page(for: top, nearest: true), page.rotation.isMultiple(of: 180) else { return }
+            let index = document.index(for: page)
+            guard session.book.chapters.indices.contains(index) else { return }
+            let chapter = session.book.chapters[index]
+            guard let passage = chapter.passages.first else { return }
+            let visibleY = view.convert(top, to: page).y
+            guard visibleY.isFinite else { return }
+            let pageBounds = page.bounds(for: view.displayBox)
+            let y = min(pageBounds.maxY, max(pageBounds.minY, visibleY))
+            let anchor = ReadingAnchor(chapterID: chapter.id, passageID: passage.id, pageY: Double(y))
+            if let previous = session.currentAnchor, previous.chapterID == chapter.id,
+               let previousY = previous.pageY, abs(previousY - y) < 1 { return }
+            if index == session.chapterIndex {
+                session.moved(anchor)
+            } else {
+                session.go(to: index, anchor: anchor)
+                // The viewport already moved. Consume this navigation without
+                // asking PDFKit to jump to the same line a second time.
+                revision = session.navigationID
+            }
+            session.recordReadingInteraction()
+        }
+
+        private static func topPoint(in view: PDFView) -> CGPoint {
+            let bounds = view.bounds
+            return CGPoint(x: bounds.midX, y: view.isFlipped ? bounds.minY + 1 : bounds.maxY - 1)
         }
 
         func stop() {
             if let observer { NotificationCenter.default.removeObserver(observer) }
+            for scrollObserver in scrollObservers { NotificationCenter.default.removeObserver(scrollObserver) }
             observer = nil
+            scrollObservers = []
+            pendingRestore = nil
+            pendingScrollSave?.cancel()
         }
     }
 }
