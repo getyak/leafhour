@@ -925,6 +925,27 @@ final class ImmersiveReaderUITests: XCTestCase {
         app.buttons["reader-chat-return"].tap(); require(reader)
         XCTAssertFalse(app.descendants(matching: .any)["reader-selection-dock"].firstMatch.exists)
     }
+
+    func testAnswerSourceOpensTheCitedPassageInTheReader() {
+        open(extra: ["--chat-answer-source"], title: "GET317 合成验收 · 双译")
+        wake()
+        let companion = app.buttons["reader-ai"]
+        require(companion); companion.tap()
+
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+        let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
+        require(quote)
+        let jump = app.buttons["在书中查看"].firstMatch
+        require(jump); jump.tap()
+
+        let anchored = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in
+            !jump.exists && (reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [anchored], timeout: 10), .completed, app.debugDescription)
+        capture("answer-source-target")
+    }
+
     func testDraggingExcerptToAIOpensChatWithoutSubmitting() {
         open(); select()
         let chip = app.descendants(matching: .any)["reader-selection-drag"].firstMatch

@@ -463,7 +463,13 @@ struct ReaderScreen: View {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, paragraphBatch: aiParagraphs, library: library,
                                         readingGuide: !aiVoiceEntry && aiTargetID == nil && tools.pendingQuickRecording == nil && tools.quickVoiceDraft == nil ? guide : nil, targetTurnID: aiTargetID,
-                                        startsAtLatest: aiVoiceEntry)
+                                        startsAtLatest: aiVoiceEntry, onOpenSource: { index, anchor in
+                                            reading.suspendForUserNavigation()
+                                            readingNavigationID = UUID()
+                                            speech.userNavigated()
+                                            session.go(to: index, anchor: anchor)
+                                            fullScreenAI = false
+                                        })
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button { fullScreenAI = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                             .accessibilityLabel(L("继续读")).accessibilityIdentifier("reader-chat-return")

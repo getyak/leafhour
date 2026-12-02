@@ -247,6 +247,8 @@ struct ChatConversationView: View {
     var onGuideFollowUp: ((ChatFollowUp) async -> Void)? = nil
     var onSignIn: (() -> Void)? = nil
     var onComposerFocusChange: ((Bool) -> Void)? = nil
+    var sourceBook: LocalBook? = nil
+    var onOpenSource: ((Int, ReadingAnchor) -> Void)? = nil
     var autoLoad = true
     let load: () async -> Void
     let send: () async -> Void
@@ -420,6 +422,7 @@ struct ChatConversationView: View {
                 if selectedMessages.contains(key) { selectedMessages.remove(key) } else { selectedMessages.insert(key) }
             },
             onShare: { role in presentShare(ids: [turn.id + ":" + role]) },
+            sourceBook: sourceBook, onOpenSource: onOpenSource,
             questionExpanded: Binding(get: { expandedQuestions.contains(turn.id) }, set: { expanded in
                 if expanded { scrollPosition.pauseFollowing(); expandedQuestions.insert(turn.id) } else { expandedQuestions.remove(turn.id) }
             }))
@@ -995,6 +998,93 @@ private struct ChatComposerInput: UIViewRepresentable {
     }
 }
 
+struct ChatAnswerSource {
+    enum Layer: String {
+        case original, literal, interpretive
+
+        var label: String {
+            switch self {
+            case .original: L("原文")
+            case .literal: L("直译")
+            case .interpretive: L("意译")
+            }
+        }
+    }
+
+    let quote: String
+    let layer: Layer
+    let location: String
+    let isDraft: Bool
+    private let bookID: String?
+    private let version: String?
+    private let chapterID: String?
+    private let passageID: String?
+
+    init?(_ reference: CloudJSON) {
+        guard let quote = reference["quote"].string, quote.utf8.count <= 24_576,
+              !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let layerKey = reference["layer"].string, let layer = Layer(rawValue: layerKey) else { return nil }
+        self.quote = quote
+        self.layer = layer
+        isDraft = layer != .original && reference["translationStatus"].string == "draft"
+        bookID = reference["bookId"].string
+        version = reference["contentVersion"].string
+        chapterID = reference["chapterId"].string
+        passageID = reference["passageId"].string
+        location = [reference["bookTitle"], reference["chapterTitle"]].compactMap { value in
+            guard value != .null else { return nil }
+            return CloudShelfBook.title(value)
+        }.joined(separator: " · ")
+    }
+
+    func destination(in book: LocalBook) -> (chapterIndex: Int, anchor: ReadingAnchor)? {
+        guard layer == .original, bookID == (book.cloud?.bookID ?? book.id),
+              version == (book.cloud?.contentVersion ?? book.sourceVersion),
+              let chapterID, let passageID,
+              let chapterIndex = book.chapters.firstIndex(where: { $0.id == chapterID }),
+              let passage = book.chapters[chapterIndex].passages.first(where: { $0.id == passageID }),
+              passage.resourcePath == nil, passage.text.range(of: quote, options: .literal) != nil else { return nil }
+        // Both reading layers share the paragraph ID. Their character offsets
+        // differ, so open at the paragraph boundary in the current reading mode.
+        return (chapterIndex, ReadingAnchor(chapterID: chapterID, passageID: passageID))
+    }
+}
+
+private struct ChatAnswerSources: View {
+    let references: [CloudJSON]
+    let book: LocalBook?
+    let onOpenSource: ((Int, ReadingAnchor) -> Void)?
+    @State private var expanded = false
+
+    var body: some View {
+        let sources = references.compactMap(ChatAnswerSource.init)
+        if !sources.isEmpty {
+            DisclosureGroup(L("回答引用"), isExpanded: $expanded) {
+                if expanded {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(sources.indices, id: \.self) { index in
+                            let source = sources[index]
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(verbatim: ([source.location, source.layer.label] + (source.isDraft ? [L("草稿")] : []))
+                                    .filter { !$0.isEmpty }.joined(separator: " · "))
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: source.quote).font(.subheadline).textSelection(.enabled)
+                                if let book, let onOpenSource, let target = source.destination(in: book) {
+                                    Button(L("在书中查看"), systemImage: "book") {
+                                        onOpenSource(target.chapterIndex, target.anchor)
+                                    }.font(.subheadline).frame(minHeight: 44)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }.padding(.top, 8)
+                }
+            }
+            .font(.subheadline)
+            .accessibilityIdentifier("chat-answer-sources")
+        }
+    }
+}
+
 private struct ChatTurnView: View {
     @Environment(\.locale) private var interfaceLocale
     let turn: ReaderConversationTurn
@@ -1020,6 +1110,8 @@ private struct ChatTurnView: View {
     let isSelected: (String) -> Bool
     let onSelect: (String) -> Void
     let onShare: (String) -> Void
+    var sourceBook: LocalBook? = nil
+    var onOpenSource: ((Int, ReadingAnchor) -> Void)? = nil
     @Binding var questionExpanded: Bool
     private var foldsQuestion: Bool { turn.question.count > 240 }
     private var shownQuestion: String {
@@ -1084,6 +1176,7 @@ private struct ChatTurnView: View {
                 if turn.answer?.isEmpty == false {
                     reactionBadge(role: "assistant")
                     if turn.status == "completed" {
+                        ChatAnswerSources(references: turn.sourceRefs ?? [], book: sourceBook, onOpenSource: onOpenSource)
                         ChatFollowUpButtons(items: turn.followUpSuggestions, enabled: followUpsEnabled, compact: marginalNote, onSend: onFollowUp)
                     }
                 }
