@@ -1640,6 +1640,7 @@ export default Object.freeze({
   "reader.shell.inspect": "透視",
   "reader.shell.copyImage": "複製圖片",
   "reader.shell.backupPending": "下載復原副本",
+  "reader.b1.savedNoteUnavailable": "這則已儲存的筆記無法開啟。",
   "reader.b1.highlightChanged": "目前文字已更新，保留當時的標記摘錄；請核對後重新標記。",
   "reader.shell.keepQuestionHelp": "記下問題，下次從這裡繼續。讀小說也可以只留住一個場景或感受。",
   "reader.b1.recordsUnavailable": "個人記錄暫時無法讀取。原記錄不會覆寫，正文仍可繼續閱讀。",

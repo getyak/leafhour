@@ -12,6 +12,20 @@ test('reader entry resolves the requested paragraph within the same book',()=>{
   const book={bookId:'gutenberg-alice',sections:[{chapterId:'ch2',paragraphs:[{id:'p1'}]}]};assert.deepEqual(resolveReaderEntry(book,new URLSearchParams('book=gutenberg-alice&passage=p1&note=question')),{chapterId:'ch2',passageId:'p1',offset:160,note:'question'});
   assert.equal(resolveReaderEntry(book,new URLSearchParams('book=another&passage=p1')),null);assert.equal(resolveReaderEntry(book,new URLSearchParams('book=gutenberg-alice&passage=missing')),null);
 });
+
+test('a saved note returns through sign-in to its exact edition, passage and record',()=>{
+  const book={bookId:'alice',contentVersion:'v2',sections:[{chapterId:'ch1',paragraphs:[{id:'p1'}]}]};
+  const target='/read?book=alice&passage=p1&note=comment&noteId=note-ios&contentVersion=v2';
+  const params=new URL(target,'http://local').searchParams;
+  assert.equal(safeReaderReturn(target),target);
+  assert.equal(new URL(readerLoginUrl({bookId:'alice',passageId:'p1',note:'comment',noteId:'note-ios',contentVersion:'v2'}),'http://local').searchParams.get('next'),target);
+  assert.equal(resolveReaderEntry(book,params).noteId,'note-ios');
+  for(const bad of [target+'&noteId=other',target+'&note=question',target+'&action=chat',
+    target.replace('&contentVersion=v2',''),target.replace('note=comment','note=records'),target.replace('note-ios','note%2Fios')]){
+    assert.equal(safeReaderReturn(bad),null);
+    assert.throws(()=>resolveReaderEntry(book,new URL(bad,'http://local').searchParams),{code:'READER_CITATION_INVALID'});
+  }
+});
 test('recovered records require a position choice before replacing a newer remote position',()=>{
   assert.equal(recoveredPositionNeedsChoice(0,{revision:4}),true);assert.equal(recoveredPositionNeedsChoice(4,{revision:4}),false);assert.equal(recoveredPositionNeedsChoice(4,null),false);
 });

@@ -1640,6 +1640,7 @@ export default Object.freeze({
   "reader.shell.inspect": "詳しく見る",
   "reader.shell.copyImage": "画像をコピー",
   "reader.shell.backupPending": "復旧用コピーをダウンロード",
+  "reader.b1.savedNoteUnavailable": "保存したノートを開けません。",
   "reader.b1.highlightChanged": "本文が更新されました。当時の抜粋は保持します。確認して再度ハイライトしてください。",
   "reader.shell.keepQuestionHelp": "次に戻れるよう問いを残しましょう。小説なら場面や感情だけでも構いません。",
   "reader.b1.recordsUnavailable": "個人記録を読み込めません。既存の記録は保持し、読書は続けられます。",

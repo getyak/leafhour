@@ -1641,6 +1641,7 @@ export default Object.freeze({
   "reader.shell.inspect": "Inspect",
   "reader.shell.copyImage": "Copy image",
   "reader.shell.backupPending": "Save a recovery copy",
+  "reader.b1.savedNoteUnavailable": "This saved note is unavailable.",
   "reader.b1.highlightChanged": "The current text changed. The original highlight excerpt is kept; check and mark again.",
   "reader.shell.keepQuestionHelp": "Write a question to return to. With fiction, you can simply keep a scene or feeling.",
   "reader.b1.recordsUnavailable": "Your records could not load. Existing records are kept, and reading can continue.",
