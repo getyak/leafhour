@@ -582,6 +582,16 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         case "chat":
             var records = record(bookID)
             var turns = records["syntheticTurns"] as? [[String: Any]] ?? []
+            if turns.isEmpty, arguments.contains("--chat-answer-source"), bookID == "get317-translated" {
+                let source: [String: Any] = [
+                    "bookId": bookID, "bookTitle": "GET317 合成验收 · 双译", "contentVersion": "get317-v1",
+                    "chapterId": "c2", "chapterTitle": "GET317 合成第 2 章", "passageId": "c2-p3",
+                    "layer": "original", "quote": "GET317 SYNTHETIC c2 paragraph 3."
+                ]
+                turns = [["id": "answer-with-source", "text": "这段话出自哪里？", "status": "completed",
+                          "contentVersion": "get317-v1",
+                          "answer": ["summary": "出处在第二章。", "sourceRefs": [source]]]]
+            }
             if turns.isEmpty, arguments.contains("--quiet-ai-saved-answer"), bookID == "get317-translated" {
                 turns = (0..<16).map { index in
                     ["id": "quiet-target-\(index)", "text": "Synthetic question \(index)", "status": "completed", "contentVersion": "get317-v1",

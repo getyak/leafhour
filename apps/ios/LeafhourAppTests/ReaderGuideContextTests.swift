@@ -9,6 +9,37 @@ final class ReaderGuideContextTests: XCTestCase {
     private let owner = "00000000-0000-4000-8000-000000000413"
     override func tearDown() { GuideContextURLProtocol.respond = nil; super.tearDown() }
 
+    func testAnswerSourceOnlyJumpsToVerifiedOriginalInTheCurrentEdition() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("citation.txt")
+        try Data("The exact source stays beside the answer.".utf8).write(to: file)
+        let library = try OfflineLibrary(root: root, scope: .device)
+        var book = try await library.importFile(file)
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "cloud-book", contentVersion: "v1", sourceFormat: "txt")
+        let chapter = try XCTUnwrap(book.chapters.first)
+        let passage = try XCTUnwrap(chapter.passages.first)
+        let ref: [String: CloudJSON] = [
+            "bookId": .string("cloud-book"), "chapterId": .string(chapter.id), "passageId": .string(passage.id),
+            "contentVersion": .string("v1"), "layer": .string("original"), "quote": .string("The exact source")
+        ]
+
+        let source = try XCTUnwrap(ChatAnswerSource(.object(ref)))
+        XCTAssertEqual(source.quote, "The exact source")
+        let destination = try XCTUnwrap(source.destination(in: book))
+        XCTAssertEqual(destination.chapterIndex, 0)
+        XCTAssertEqual(destination.anchor, ReadingAnchor(chapterID: chapter.id, passageID: passage.id))
+
+        for (key, value) in [("bookId", "other-book"), ("contentVersion", "v2"), ("quote", "Different text"), ("layer", "literal")] {
+            let changed = ref.merging([key: .string(value)]) { _, replacement in replacement }
+            let citation = try XCTUnwrap(ChatAnswerSource(.object(changed)))
+            XCTAssertNil(citation.destination(in: book), key)
+        }
+        let malformed = ref.merging(["layer": .string("invented-layer")]) { _, replacement in replacement }
+        XCTAssertNil(ChatAnswerSource(.object(malformed)))
+    }
+
     func testGuideFollowUpKeepsUserQuestionSeparateAndRestoresAIContextWithoutSendingDraftVoice() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

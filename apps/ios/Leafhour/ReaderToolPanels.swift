@@ -215,6 +215,7 @@ struct ReaderConversationPanel: View {
     var autoLoad = true
     var targetTurnID: String? = nil
     var startsAtLatest = false
+    var onOpenSource: ((Int, ReadingAnchor) -> Void)? = nil
     @State private var initialSelectionAttached = false
     private var source: String {
         let context = tools.chatContext
@@ -239,7 +240,7 @@ struct ReaderConversationPanel: View {
             onGuideFollowUp: { item in
                 guard let actual = readingGuide?.guide else { return }
                 await tools.sendGuideFollowUp(item, guide: actual, cloud: cloud)
-            }, autoLoad: autoLoad,
+            }, sourceBook: session.book, onOpenSource: onOpenSource, autoLoad: autoLoad,
             load: {
                 if let identity = session.book.cloud { await tools.restoreConversationDraft(identity: identity, library: library) }
                 let attach = !initialSelectionAttached && selection != nil
