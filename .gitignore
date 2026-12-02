@@ -49,3 +49,8 @@ __pycache__/
 # Downloaded, checksum-verified Impeccable engine; install on each machine.
 .cursor/skills/impeccable/scripts/bin/
 .cursor/skills/impeccable/scripts/.cache/
+
+# macOS build output
+/apps/macos/LeafhourMac.xcodeproj/
+/apps/macos/.build/
+/apps/macos/.swiftpm/

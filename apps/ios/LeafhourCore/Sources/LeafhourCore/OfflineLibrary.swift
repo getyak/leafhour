@@ -79,7 +79,13 @@ public actor OfflineLibrary {
         switch ext { case "epub": kind = .epub; case "pdf": kind = .pdf; case "txt": kind = .txt; case "md", "markdown": kind = .markdown; default: throw LibraryError.invalid("暂不支持这个文件格式。请选择 EPUB、PDF、TXT 或 Markdown。") }
         let size = try Disk.size(url)
         guard size > 0, size <= limits.maximumFileBytes else { throw LibraryError.invalid("文件为空或超过本机导入上限。原始文件未改动。") }
-        if let available = try root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage, available < size * 2 + 20_000_000 { throw LibraryError.invalid("设备空间不足，请保留原件并释放空间后重试。") }
+        let important = try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage
+        // Scoped macOS processes can receive zero from the purgeable-capacity API even on a writable volume.
+        let available = important.flatMap { $0 > 0 ? $0 : nil }
+            ?? ((try? Disk.fm.attributesOfFileSystem(forPath: root.path)[.systemFreeSize]) as? NSNumber)?.int64Value
+        if let available, available < size * 2 + 20_000_000 {
+            throw LibraryError.invalid("设备空间不足，请保留原件并释放空间后重试。")
+        }
         let job = ImportJob(id: UUID(), filename: url.lastPathComponent, kind: kind, phase: .processing, duplicatePolicy: duplicatePolicy, operationID: operationID)
         activeImports.insert(job.id)
         defer { activeImports.remove(job.id) }

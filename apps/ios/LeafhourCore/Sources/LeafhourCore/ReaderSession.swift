@@ -145,6 +145,12 @@ public final class ReaderSession: Identifiable {
     }
     @ObservationIgnored private var openingVerifiedResources: Set<String> = []
     public func canReadResource(_ path: String) -> Bool { packageVerificationError == nil && (!packageVerificationPending || openingVerifiedResources.contains(path)) }
+    /// Resolves a book-local path after its opening integrity check.
+    public func readableResourceURL(_ path: String) -> URL? {
+        guard canReadResource(path) else { return nil }
+        return try? Disk.url(directory.appendingPathComponent("assets", isDirectory: true), path)
+    }
+
     /// The model calls this only after the exact opening's full pass succeeds.
     public func completePackageVerification() {
         guard packageVerificationPending, packageVerificationError == nil else { return }
