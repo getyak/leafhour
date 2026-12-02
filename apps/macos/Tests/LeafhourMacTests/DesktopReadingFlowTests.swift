@@ -49,6 +49,12 @@ final class DesktopReadingFlowTests: XCTestCase {
         let currentSource = try XCTUnwrap(reply.sources.first)
         XCTAssertEqual(currentSource.location, "A Novel · The River")
         XCTAssertEqual(currentSource.destination(in: current), ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2"))
+        var longer = current
+        let prefix = "甲🚆e\u{0301} Along the river. "
+        longer.chapters[0].passages[1].text = prefix + currentSource.quote
+        XCTAssertEqual(currentSource.destination(in: longer)?.characterOffset, prefix.unicodeScalars.count)
+        longer.chapters[0].passages[1].text += " " + currentSource.quote
+        XCTAssertEqual(currentSource.destination(in: longer)?.characterOffset, 0, "Repeated quotations retain paragraph placement")
         XCTAssertEqual(reply.sources.count, 2)
         XCTAssertNil(reply.sources.last?.destination(in: current), "An old answer can reuse the current passage ID")
         let legacy = try JSONDecoder().decode(DesktopSource.self, from: Data(#"{"bookID":"fixture-novel","passageID":"passage-2","layer":"original","quote":"The river carried them onward."}"#.utf8))
