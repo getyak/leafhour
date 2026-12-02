@@ -131,6 +131,21 @@ test('a cold programmatic position save remains local until a real reading event
  const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8'),node=parse(source,{ecmaVersion:'latest',sourceType:'module'}).body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='persist');let cached,timers=0;
  const context={book:{},captureProgress:()=>({passageId:'p1'}),readerOwner:()=> 'a',selectedBookId:'book',cachePosition:value=>cached=value,progressAutosave:{cancel(){},schedule:()=>timers++},recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false,progressSync:{save:()=>assert.fail('cold save cannot create recent reading')}};vm.createContext(context);vm.runInContext(source.slice(node.start,node.end),context);context.persist();assert.equal(cached.pending,false);assert.equal(timers,0);
 });
+test('a guest reading checkpoint stays on the device and never queues an account write',async()=>{
+ const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8');
+ const node=parse(source,{ecmaVersion:'latest',sourceType:'module'}).body.find(value=>value.type==='FunctionDeclaration'&&value.id.name==='persist');
+ const checkpoint={passageId:'p1',observedAt:'2026-11-01T00:00:00Z'},cached=[],scheduled=[];
+ const context={book:{},captureProgress:()=>checkpoint,readerOwner:()=>null,selectedBookId:'book',
+  cachePosition:value=>cached.push(value),progressAutosave:{cancel(){},schedule:value=>scheduled.push(value)},
+  recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false};
+ vm.createContext(context);vm.runInContext(source.slice(node.start,node.end),context);
+
+ context.persist();
+
+ assert.equal(cached[0].passageId,'p1');
+ assert.equal(cached[0].pending,false);
+ assert.deepEqual(scheduled,[]);
+});
 test('a hydration started during a light refresh cannot later overwrite that refresh receipt',async()=>{
  const f=portalRefreshFixture(),node=parse(portalSource,{ecmaVersion:'latest',sourceType:'module'}).body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='hydrateLibrary');vm.runInContext(portalSource.slice(node.start,node.end),f.context);
  const account=f.context.accountForeground.refresh();await Promise.resolve();const full=f.context.hydrateLibrary(1,f.scope.capture());await Promise.resolve();f.release(accountSnapshot(),'/api/library?view=account');await account;f.release({shelfRevision:1,books:[{bookId:'archived',contentVersion:'v1'}]},'/api/library');await full;

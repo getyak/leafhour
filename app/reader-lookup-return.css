@@ -24,7 +24,7 @@
 #reader-lookup-actions button:first-child::before{content:'←';margin-inline-end:7px}
 #reader-lookup-actions button:last-child{color:var(--muted)}
 #reader-lookup-actions button:hover:enabled{background:var(--wash)}
-#reader-lookup-actions button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+#reader-lookup-actions button:focus-visible{outline-offset:1px}
 @media(max-width:767px){
  #reader-lookup-actions{
   left:max(12px,env(safe-area-inset-left));

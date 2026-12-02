@@ -366,15 +366,17 @@ public actor CloudLibraryClient {
             }
             return value
         }
-        var decoder = ChatStreamDecoder(), line = Data(), result: CloudJSON?
-        func consume(_ event: CloudJSON) async throws {
+        defer { bytes.task.cancel() }
+        var decoder = ChatStreamDecoder(), line = Data()
+        func consume(_ event: CloudJSON) async throws -> CloudJSON? {
             guard marker == generation, credential?.account.id == ownerID else { throw Self.changed() }
             if event["type"].string == "error" {
                 throw CloudRequestError(status: Int(event["status"].number ?? 500), message: event["error"].string ?? "回答中断，可重试查看结果。", billingOperationStatus: event["billingOperation"]["status"].string)
             }
-            if event["type"].string == "result" { result = event["turn"] }
             try await onEvent(event)
             guard marker == generation, credential?.account.id == ownerID else { throw Self.changed() }
+            let turn = event["turn"]
+            return event["type"].string == "result" && turn["id"].string != nil ? turn : nil
         }
         for try await byte in bytes {
             try Task.checkCancellation()
@@ -382,13 +384,16 @@ public actor CloudLibraryClient {
             line.append(byte)
             guard line.count <= 16 * 1024 * 1024 else { throw LibraryError.invalid("回答片段过大，请重试查看结果。") }
             if byte == 10 {
-                for event in try decoder.append(line) { try await consume(event) }
+                for event in try decoder.append(line) {
+                    if let saved = try await consume(event) { return saved }
+                }
                 line.removeAll(keepingCapacity: true)
             }
         }
-        for event in try decoder.append(line) + decoder.finish() { try await consume(event) }
-        guard let result else { throw CloudRequestError(status: 502, message: "连接已中断，消息已保留，可重试查看结果。") }
-        return result
+        for event in try decoder.append(line) + decoder.finish() {
+            if let saved = try await consume(event) { return saved }
+        }
+        throw CloudRequestError(status: 502, message: "连接已中断，消息已保留，可重试查看结果。")
     }
 
     private func perform(path: String, method: String, body: Data?, ownerID: String?, timeout: TimeInterval = 45) async throws -> (Data, HTTPURLResponse) {

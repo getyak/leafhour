@@ -220,8 +220,9 @@ function captureProgress(){
 function persist(){
   if(book?.reading?.offlineFallback)return;
   const position=captureProgress();if(!position)return;
-  cachePosition({...position,pending:!!position.observedAt&&(!!readerOwner()||!selectedBookId)});
-  if(!position.observedAt){progressAutosave.cancel();return;}
+  const pending=!!position.observedAt&&(!!readerOwner()||!selectedBookId);
+  cachePosition({...position,pending});
+  if(!pending){progressAutosave.cancel();return;}
   if(recordsUnavailable||recordsPositionUnresolved){progressAutosave.cancel();deferredProgress=true;return;}
   deferredProgress=false;progressAutosave.schedule(position);
 }

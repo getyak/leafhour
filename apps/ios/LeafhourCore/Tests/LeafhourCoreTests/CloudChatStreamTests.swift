@@ -17,6 +17,24 @@ final class CloudChatStreamTests: XCTestCase {
         let types = await collector.types
         XCTAssertEqual(types, ["progress", "result"])
     }
+    func testSavedTerminalReplySurvivesAFollowingStreamError() async throws {
+        ChatStreamProtocol.handler = { _ in
+            (200, "application/x-ndjson", [
+                #"{"type":"result","turn":{"id":"one","status":"completed"}}"# + "\n",
+                #"{"type":"error","status":502,"error":"The stream closed after saving the reply."}"# + "\n"
+            ])
+        }
+        let collector = ChatFrameCollector()
+
+        let result = try await client().streamChat(path: "/api/library/chat", body: Data("{}".utf8), ownerID: owner) {
+            await collector.add($0)
+        }
+
+        let types = await collector.types
+        XCTAssertEqual(result["id"].string, "one")
+        XCTAssertEqual(types, ["result"])
+    }
+
     func testLostTerminalFailsRatherThanCompletingPartialText() async throws {
         ChatStreamProtocol.handler = { _ in (200, "application/x-ndjson", ["{\"type\":\"progress\",\"text\":\"partial\"}\n"]) }
         do { _ = try await client().streamChat(path: "/api/library/chat", body: Data("{}".utf8), ownerID: owner) { _ in }; XCTFail("Missing receipt must fail") }
