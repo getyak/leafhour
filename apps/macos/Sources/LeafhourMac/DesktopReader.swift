@@ -27,7 +27,8 @@ struct DesktopReader: View {
     private var palette: ReadingPalette { .init(theme: session.state.preferences.theme, appearance: appearance) }
     private var title: String { library.readerClassic?.title ?? session.displayTitle }
     private var author: String { library.readerClassic?.author ?? session.displayAuthor }
-    private var readingActive: Bool { scenePhase == .active && keyWindow && library.listening.phase != .playing }
+    private var windowActive: Bool { scenePhase == .active && keyWindow }
+    private var readingActive: Bool { windowActive && library.listening.phase != .playing }
 
     var body: some View {
         HSplitView {
@@ -56,7 +57,7 @@ struct DesktopReader: View {
             .layoutPriority(1)
 
             if drawer == .conversation {
-                ConversationPane(conversation: conversation, palette: palette) { anchor in
+                ConversationPane(conversation: conversation, palette: palette, isActive: windowActive) { anchor in
                     pdfMode = false
                     move(to: anchor)
                 } close: { drawer = nil }
