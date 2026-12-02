@@ -144,8 +144,8 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertTrue(saved)
         reader.draft(quote, text: "A local draft.")
 
-        let notes = try await model.readingNotes(for: reader)
-        let displayed = try XCTUnwrap(notes)
+        let notes = try await model.readingNotesPreview(for: reader)
+        let displayed = try XCTUnwrap(notes?.notes)
         XCTAssertEqual(Set(displayed.map(\.body)), Set(["A local note.", "A note from the Web.", "A note from the iPhone."]))
         let web = try XCTUnwrap(displayed.first { $0.clientPlatform == "web" })
         XCTAssertEqual(web.anchor.passageID, anchor.passageID)
@@ -154,6 +154,43 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(reader.currentAnchor, anchor)
         XCTAssertEqual(reader.state.drafts[quote.id]?.body, "A local draft.")
         XCTAssertEqual(reader.state.notes.map(\.body), ["A local note."])
+        try await model.closeReader()
+    }
+
+    func testAccountNotesRemainAvailableOfflineAfterReopeningTheReader() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        defer { DesktopFlowProtocol.notesStatus = 200 }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://account-notes-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        await model.open(try XCTUnwrap(model.entries.first))
+        let first = try XCTUnwrap(model.reader)
+        let live = try await model.readingNotesPreview(for: first)
+        XCTAssertEqual(live?.isCached, false)
+        XCTAssertEqual(Set(live?.notes.map(\.body) ?? []), Set(["A note from the Web.", "A note from the iPhone."]))
+        try await model.closeReader()
+
+        DesktopFlowProtocol.notesStatus = 503
+        await model.open(try XCTUnwrap(model.entries.first))
+        let reopened = try XCTUnwrap(model.reader)
+        let prior = reopened.currentAnchor
+        let cached = try await model.readingNotesPreview(for: reopened)
+        XCTAssertEqual(cached?.isCached, true)
+        XCTAssertEqual(cached?.notes, live?.notes)
+        XCTAssertEqual(reopened.currentAnchor, prior)
+        XCTAssertTrue(reopened.state.drafts.isEmpty)
+
+        DesktopFlowProtocol.notesStatus = 403
+        do {
+            _ = try await model.readingNotesPreview(for: reopened)
+            XCTFail("An account access refusal cannot show the old note preview.")
+        } catch let error as CloudRequestError {
+            XCTAssertEqual(error.status, 403)
+        }
         try await model.closeReader()
     }
 
@@ -287,6 +324,12 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
     static var onShelfRequest: (() -> DispatchSemaphore?)?
     static var onNoteUpload: ((CloudJSON) -> Void)?
+    private static let mocks = NSLock()
+    private static var recordStatus = 200
+    static var notesStatus: Int {
+        get { mocks.withLock { recordStatus } }
+        set { mocks.withLock { recordStatus = newValue } }
+    }
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
@@ -319,6 +362,7 @@ private final class DesktopFlowProtocol: URLProtocol {
         case "/api/library/books/fixture-novel/chapters/chapter-1":
             body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v1","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
         case "/api/library/books/fixture-novel/records" where url.host == "account-notes-fixture.invalid":
+            status = Self.notesStatus
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
             body = """
             {"bookId":"fixture-novel","contentVersion":"v1","comments":[

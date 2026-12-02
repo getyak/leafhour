@@ -8,16 +8,17 @@ struct DesktopNotesRequest: Identifiable {
 
 struct DesktopReadingNotes: View {
     let session: ReaderSession
-    let loadAccountNotes: () async throws -> [ReaderNote]?
+    let loadAccountNotes: () async throws -> ReadingNotesPreview?
     let onJump: (ReadingAnchor) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var editing: SelectedQuote?
     @State private var accountNotes: [ReaderNote]?
     @State private var loadingAccount = false
     @State private var accountUnavailable = false
+    @State private var accountNotesAreCached = false
     @State private var refreshID = UUID()
 
-    init(session: ReaderSession, initialQuote: SelectedQuote?, loadAccountNotes: @escaping () async throws -> [ReaderNote]?,
+    init(session: ReaderSession, initialQuote: SelectedQuote?, loadAccountNotes: @escaping () async throws -> ReadingNotesPreview?,
          onJump: @escaping (ReadingAnchor) -> Void) {
         self.session = session
         self.loadAccountNotes = loadAccountNotes
@@ -84,10 +85,11 @@ struct DesktopReadingNotes: View {
                     }
                 }.disabled(currentQuote == nil)
             }
-            if accountUnavailable {
+            if accountUnavailable || accountNotesAreCached {
                 HStack {
-                    Text("Account notes are temporarily unavailable.").font(.callout).foregroundStyle(.secondary)
-                    Button("Retry") { refreshID = UUID() }
+                    Text(accountNotesAreCached ? "Showing previously synced account notes." : "Account notes are temporarily unavailable.")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Button("Retry") { refreshID = UUID() }.disabled(loadingAccount)
                 }
             }
             if drafts.isEmpty && savedNotes.isEmpty {
@@ -161,10 +163,13 @@ struct DesktopReadingNotes: View {
         do {
             let received = try await loadAccountNotes()
             guard !Task.isCancelled else { return }
-            accountNotes = received
+            accountNotes = received?.notes
+            accountNotesAreCached = received?.isCached == true
         } catch is CancellationError { return }
         catch {
             guard !Task.isCancelled else { return }
+            accountNotes = nil
+            accountNotesAreCached = false
             accountUnavailable = true
         }
         loadingAccount = false
