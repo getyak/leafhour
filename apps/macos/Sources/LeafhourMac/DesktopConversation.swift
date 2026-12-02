@@ -60,6 +60,7 @@ final class DesktopConversation {
     @ObservationIgnored private let file: URL
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var scopeRevision = 0
+    @ObservationIgnored private var historyRevision = 0
     @ObservationIgnored private var cloudWasSubmitted = false
     @ObservationIgnored private var stopping = false
 
@@ -109,16 +110,27 @@ final class DesktopConversation {
     }
 
     func updateScope() async {
-        guard activeID == nil, session.book.cloud != nil, let ownerID,
-              let bytes = try? await cloud.data(path: cloudPath, ownerID: ownerID),
-              let response = try? CloudJSON.decode(bytes) else { return }
-        guard activeID == nil, !Task.isCancelled else { return }
+        guard activeID == nil, !stopping, let identity = session.book.cloud,
+              let ownerID, identity.ownerID == ownerID else { return }
+        historyRevision += 1
+        let revision = historyRevision
+        guard let bytes = try? await cloud.data(path: cloudPath, ownerID: ownerID),
+              let response = try? CloudJSON.decode(bytes),
+              revision == historyRevision, !Task.isCancelled, !stopping,
+              response["bookId"].string.map({ $0 == identity.bookID }) ?? true else { return }
         applyScope(response)
-        let version = session.book.cloud?.contentVersion
+        let local = Dictionary(turns.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let restored = response["turns"].array.compactMap { value -> DesktopTurn? in
             guard let id = value["id"].string, let text = value["text"].string, let passage = value["passageId"].string,
-                  value["contentVersion"].string == version, value["origin"].string != "ai",
-                  let answer = value["answer"]["summary"].string, value["status"].string == "completed" else { return nil }
+                  value["contentVersion"].string == identity.contentVersion, value["origin"].string != "ai" else { return nil }
+            if let stored = local[id] {
+                guard stored.engine == .leafhour else { return nil }
+                if let request = stored.request {
+                    return Self.recoverSubmittedTurn(stored, request: request, from: value)
+                }
+            }
+            guard let answer = value["answer"]["summary"].string, !answer.isEmpty,
+                  value["status"].string == "completed" else { return nil }
             let time = ReadingRecency.date(value["createdAt"].string)
             var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, createdAt: time, answer: answer)
             turn.sources = Self.sources(value)
@@ -135,6 +147,37 @@ final class DesktopConversation {
             return first == second ? left.offset < right.offset : first < second
         }.map(\.element)
         persist()
+    }
+
+    private static func recoverSubmittedTurn(_ stored: DesktopTurn, request: Data, from receipt: CloudJSON) -> DesktopTurn? {
+        guard let body = try? CloudJSON.decode(request), receipt["origin"].string == "user",
+              body["id"].string == stored.id, body["passageId"].string == stored.passageID,
+              let text = body["text"].string, stored.question.utf8.elementsEqual(text.utf8),
+              let echoed = receipt["text"].string, echoed.utf8.elementsEqual(text.utf8),
+              ["id", "passageId", "contentVersion"].allSatisfy({ body[$0] != .null && receipt[$0] == body[$0] }),
+              (receipt["scopeRevision"].number ?? 0) == (body["scopeRevision"].number ?? 0),
+              ["quote", "voice", "replyTo", "guideContext"].allSatisfy({ receipt[$0] == .null }),
+              ["selectionOnly", "peopleWrites", "preferenceWrites"].allSatisfy({ receipt[$0] != .bool(true) }),
+              receipt["reactionTargets"].array.isEmpty else { return nil }
+        var restored = stored
+        switch receipt["status"].string {
+        case "completed":
+            guard let answer = receipt["answer"]["summary"].string, !answer.isEmpty else { return nil }
+            restored.answer = answer
+            restored.sources = sources(receipt)
+            restored.followUps = followUps(receipt)
+            restored.error = nil
+        case "failed", "cancelled":
+            restored.answer = ""
+            restored.error = receipt["error"].string
+                ?? (receipt["status"].string == "cancelled" ? "Reply stopped." : "Leafhour couldn’t finish this reply.")
+            restored.terminalCloudFailure = true
+        default:
+            return nil
+        }
+        restored.createdAt = ReadingRecency.date(receipt["createdAt"].string) ?? stored.createdAt
+        restored.request = nil
+        return restored
     }
 
     private func applyScope(_ response: CloudJSON) {
@@ -200,6 +243,7 @@ final class DesktopConversation {
     }
 
     private func start(_ turn: DesktopTurn) {
+        historyRevision += 1
         error = nil
         activeID = turn.id
         cloudWasSubmitted = false

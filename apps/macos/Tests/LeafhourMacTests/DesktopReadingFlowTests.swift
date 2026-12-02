@@ -222,6 +222,47 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(reopened.draft, conversation.draft)
     }
 
+    func testConversationRecoversOnlyTheMatchingSubmittedQuestionAndKeepsTheNextDraft() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://receipt-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        await model.open(try XCTUnwrap(model.entries.first))
+        let conversation = try XCTUnwrap(model.conversation)
+        func pending(_ id: String, text: String, scope: Double = 2) throws -> DesktopTurn {
+            let request = try CloudJSON.encode([
+                "id": .string(id), "text": .string(text), "passageId": .string("passage-1"),
+                "contentVersion": .string("v1"), "scopeRevision": .number(scope)
+            ])
+            return DesktopTurn(id: id, engine: .leafhour, question: text, passageID: "passage-1",
+                               error: "The connection dropped.", request: request)
+        }
+        let matching = try pending("matching", text: "Will this arrive?")
+        let changedText = try pending("different-text", text: "My original question")
+        let changedScope = try pending("different-scope", text: "Will this arrive?", scope: 3)
+        let cancelled = try pending("cancelled", text: "Can I stop this?")
+        conversation.turns = [matching, changedText, changedScope, cancelled]
+        conversation.draft = "An unsent follow-up."
+
+        await conversation.updateScope()
+
+        let byID = Dictionary(uniqueKeysWithValues: conversation.turns.map { ($0.id, $0) })
+        XCTAssertEqual(byID.count, 4)
+        XCTAssertEqual(byID[matching.id]?.answer, "The saved answer arrived.")
+        XCTAssertNil(byID[matching.id]?.request)
+        XCTAssertNil(byID[matching.id]?.error)
+        XCTAssertEqual(byID[changedText.id]?.request, changedText.request)
+        XCTAssertEqual(byID[changedText.id]?.question, changedText.question)
+        XCTAssertEqual(byID[changedScope.id]?.request, changedScope.request)
+        XCTAssertTrue(byID[cancelled.id]?.terminalCloudFailure == true)
+        XCTAssertNil(byID[cancelled.id]?.request)
+        XCTAssertEqual(conversation.draft, "An unsent follow-up.")
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -235,7 +276,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
-        ["reader-fixture.invalid", "recency-fixture.invalid", "history-fixture.invalid"].contains(request.url?.host ?? "")
+        ["reader-fixture.invalid", "recency-fixture.invalid", "history-fixture.invalid", "receipt-fixture.invalid"].contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -277,7 +318,18 @@ private final class DesktopFlowProtocol: URLProtocol {
         case "/api/account/privacy":
             body = #"{"revision":"2026-11-10","stateVersion":1,"grants":{"readingAI":true,"speech":false,"transcription":false}}"#
         case "/api/library/books/fixture-novel/chat":
-            if request.httpMethod == "POST" {
+            if url.host == "receipt-fixture.invalid" {
+                XCTAssertEqual(request.httpMethod, "GET")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+                body = """
+                {"scope":{"mode":"book","revision":2},"available":true,"turns":[
+                  {"id":"matching","origin":"user","text":"Will this arrive?","contentVersion":"v1","passageId":"passage-1","scopeRevision":2,"status":"completed","answer":{"summary":"The saved answer arrived."}},
+                  {"id":"different-text","origin":"user","text":"A different question","contentVersion":"v1","passageId":"passage-1","scopeRevision":2,"status":"completed","answer":{"summary":"The wrong answer."}},
+                  {"id":"different-scope","origin":"user","text":"Will this arrive?","contentVersion":"v1","passageId":"passage-1","scopeRevision":2,"status":"completed","answer":{"summary":"The wrong scope."}},
+                  {"id":"cancelled","origin":"user","text":"Can I stop this?","contentVersion":"v1","passageId":"passage-1","scopeRevision":2,"status":"cancelled"}
+                ]}
+                """
+            } else if request.httpMethod == "POST" {
                 if let payload = requestBody(),
                    let decoded = try? CloudJSON.decode(payload), let id = decoded["id"].string {
                     XCTAssertEqual(decoded["passageId"].string, "passage-2")

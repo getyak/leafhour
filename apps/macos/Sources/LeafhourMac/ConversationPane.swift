@@ -5,6 +5,7 @@ import SwiftUI
 struct ConversationPane: View {
     @Bindable var conversation: DesktopConversation
     var palette: ReadingPalette
+    var isActive: Bool
     var openSource: (DesktopSource) -> Void
     var close: () -> Void
     @FocusState private var focused: Bool
@@ -20,7 +21,7 @@ struct ConversationPane: View {
             composer
         }
         .foregroundStyle(palette.ink)
-        .task { await conversation.updateScope() }
+        .task(id: isActive) { if isActive { await conversation.updateScope() } }
         .onDisappear { conversation.persist() }
         .confirmationDialog("Enable Leafhour Reading AI?", isPresented: $reviewSharing, titleVisibility: .visible) {
             Button("Enable and Send") { Task { await conversation.enableReadingAI() } }
