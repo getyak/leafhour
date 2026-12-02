@@ -303,6 +303,32 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertTrue((reader.value as? String ?? "").contains("ORCHARD_3"))
         capture("contents-body-precise-return")
     }
+
+    func testContentsSearchOpensTheNativePDFAtTheMatchingPage() throws {
+        open(title: "GET317 合成验收 · PDF")
+        wake()
+        app.buttons["reader-contents"].tap()
+        require(app.navigationBars["目录"])
+
+        let marker = "Page 2 of 3"
+        let search = app.searchFields.firstMatch
+        require(search)
+        search.tap()
+        search.typeText(marker)
+        let hit = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "reader-contents-hit-")).firstMatch
+        require(hit)
+        hit.tap()
+        require(reader)
+
+        let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let screenshot = XCUIScreen.main.screenshot().image.cgImage else { return false }
+            let recognition = VNRecognizeTextRequest()
+            guard (try? VNImageRequestHandler(cgImage: screenshot).perform([recognition])) != nil else { return false }
+            return recognition.results?.contains { $0.topCandidates(1).first?.string.contains(marker) == true } == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 10), .completed)
+    }
+
     private func configureUnifiedReader(translated: Bool, vertical: Bool) {
         wake(); app.buttons["reader-typography"].tap()
         let categories = app.segmentedControls["reading-style-categories"]; require(categories); categories.buttons["阅读"].tap()

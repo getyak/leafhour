@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import CoreText
 import LeafhourCore
 import PDFKit
 import SwiftUI
@@ -8,6 +9,52 @@ import XCTest
 
 @MainActor
 final class DesktopPDFReadingTests: XCTestCase {
+    func testOriginalPDFSearchShowsTheMatchedLineOnTheCurrentPage() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("searchable.pdf")
+        let phrase = "The lantern was still burning."
+        try Self.makePDF(at: source, text: [
+            (1_350, "Café on the hill"),
+            (1_270, "The first paragraph stays near the beginning."),
+            (740, phrase),
+            (110, "End of the page.")
+        ])
+        let store = try OfflineLibrary(root: root.appendingPathComponent("library"), scope: .device)
+        let book = try await store.importFile(source)
+        let directory = try await store.bookDirectory(book.id)
+        let session = ReaderSession(book: book, state: try await store.state(book.id), original: source,
+                                    directory: directory, library: store)
+        let window = Self.host(session)
+        defer { window.close() }
+        let pdf = try await pdfView(in: window)
+        let start = try XCTUnwrap(Self.visibleY(in: pdf))
+        XCTAssertGreaterThan(start, 1_100)
+
+        let matches = try await BookSearch.matches(in: book.chapters, query: phrase)
+        let match = try XCTUnwrap(matches.first)
+        XCTAssertEqual(match.chapterIndex, 0)
+        XCTAssertGreaterThan(match.anchor.characterOffset, 0)
+        let page = try XCTUnwrap(pdf.document?.page(at: 0))
+        let passage = try XCTUnwrap(book.chapters[0].passages.first)
+        XCTAssertNil(PDFTextAnchor.locate(match.anchor, source: "A different text layer", on: page))
+        var invalid = match.anchor
+        invalid.characterOffset = passage.text.unicodeScalars.count
+        XCTAssertNil(PDFTextAnchor.locate(invalid, source: passage.text, on: page))
+        let resolved = try XCTUnwrap(PDFTextAnchor.locate(match.anchor, source: passage.text, on: page))
+        XCTAssertEqual(resolved.characterOffset, match.anchor.characterOffset)
+        session.go(to: match.chapterIndex, anchor: match.anchor)
+
+        var visible = try XCTUnwrap(Self.visibleY(in: pdf))
+        for _ in 0..<30 where !(740...775).contains(visible) {
+            try await Task.sleep(for: .milliseconds(40))
+            visible = Self.visibleY(in: pdf) ?? visible
+        }
+        XCTAssertTrue((740...775).contains(visible), "The visible top should align with the matched text, got \(visible).")
+        XCTAssertEqual(session.currentAnchor, match.anchor)
+    }
+
     func testOriginalPDFKeepsTheVisiblePositionWhenReopened() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
@@ -56,9 +103,11 @@ final class DesktopPDFReadingTests: XCTestCase {
         XCTAssertEqual(reopened.state.lastActivityAt, saved.lastActivityAt)
     }
 
-    private static func makePDF(at source: URL) throws {
+    private static func makePDF(at source: URL, text: [(CGFloat, String)] = []) throws {
         var page = CGRect(x: 0, y: 0, width: 430, height: 1_440)
         let context = try XCTUnwrap(CGContext(source as CFURL, mediaBox: &page, nil))
+        let font = CTFontCreateWithName("Helvetica" as CFString, 17, nil)
+        let attributes = [kCTFontAttributeName: font] as CFDictionary
         for _ in 0..<2 {
             context.beginPDFPage(nil)
             context.setStrokeColor(NSColor.black.cgColor)
@@ -67,6 +116,11 @@ final class DesktopPDFReadingTests: XCTestCase {
                 context.addLine(to: CGPoint(x: 382, y: y))
             }
             context.strokePath()
+            for (y, value) in text {
+                let attributed = try XCTUnwrap(CFAttributedStringCreate(nil, value as CFString, attributes))
+                context.textPosition = CGPoint(x: 54, y: y)
+                CTLineDraw(CTLineCreateWithAttributedString(attributed), context)
+            }
             context.endPDFPage()
         }
         context.closePDF()

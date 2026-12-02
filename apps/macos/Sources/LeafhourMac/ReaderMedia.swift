@@ -23,7 +23,12 @@ struct NativePDF: NSViewRepresentable {
         guard context.coordinator.revision != revision else { return }
         context.coordinator.revision = revision
         guard let page = view.document?.page(at: session.chapterIndex) else { return }
-        if let y = session.currentAnchor?.pageY, y.isFinite {
+        var pageY = session.currentAnchor?.pageY
+        if pageY == nil, let anchor = session.currentAnchor, anchor.chapterID == session.chapter.id, anchor.characterOffset > 0,
+           let passage = session.chapter.passages.first(where: { $0.id == anchor.passageID }) {
+            pageY = PDFTextAnchor.locate(anchor, source: passage.text, on: page)?.pageY
+        }
+        if let y = pageY, y.isFinite {
             context.coordinator.restoreVisiblePosition(in: view, page: page, y: y)
         } else if view.currentPage != page {
             view.go(to: page)
