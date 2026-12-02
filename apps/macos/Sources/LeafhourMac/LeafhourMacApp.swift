@@ -1,0 +1,244 @@
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+@main
+struct LeafhourMacApp: App {
+    @State private var library = DesktopLibrary()
+
+    var body: some Scene {
+        Window("Leafhour", id: "reading-room") {
+            DesktopRoom(library: library)
+                .frame(minWidth: 760, minHeight: 590)
+                .task { await library.start() }
+        }
+        .defaultSize(width: 1210, height: 790)
+
+        Settings {
+            EngineSettingsView(settings: library.agentSettings)
+        }
+    }
+}
+
+struct DesktopRoom: View {
+    let library: DesktopLibrary
+    @Environment(\.colorScheme) private var appearance
+    @State private var signIn = false
+    @State private var importer = false
+    @State private var shelfPage: ShelfPage? = .library
+    @State private var split: NavigationSplitViewVisibility = .all
+
+    var body: some View {
+        Group {
+            if let session = library.reader, let conversation = library.conversation {
+                DesktopReader(library: library, session: session, conversation: conversation)
+                    .id(session.book.id + ":" + session.book.sourceVersion)
+            } else {
+                NavigationSplitView(columnVisibility: $split) {
+                    List(selection: $shelfPage) {
+                        Section("Leafhour") {
+                            Label("My Library", systemImage: "books.vertical").tag(ShelfPage.library)
+                            Label("Classics", systemImage: "book.closed").tag(ShelfPage.classics)
+                        }
+                    }
+                    .listStyle(.sidebar)
+                    .navigationSplitViewColumnWidth(min: 166, ideal: 190, max: 245)
+                    .safeAreaInset(edge: .bottom) { accountButton }
+                } detail: {
+                    DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
+                        .navigationTitle(shelfPage == .classics ? "Classics" : "My Library")
+                }
+            }
+        }
+        .sheet(isPresented: $signIn) { DesktopSignIn(library: library) }
+        .fileImporter(isPresented: $importer, allowedContentTypes: [.epub, .pdf, .plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in
+            switch result {
+            case .success(let url): Task { await library.importFile(url) }
+            case .failure(let error): library.error = error.localizedDescription
+            }
+        }
+        .alert("Leafhour", isPresented: Binding(get: { library.error != nil }, set: { if !$0 { library.error = nil } })) {
+            Button("OK", role: .cancel) { library.error = nil }
+        } message: {
+            Text(library.error ?? "")
+        }
+        .tint(appearance == .dark ? ReadingPalette.dark.accent : ReadingPalette.light.accent)
+    }
+
+    private var accountButton: some View {
+        Group {
+            if let account = library.account {
+                Menu {
+                    Button("Refresh Library") { Task { await library.refresh() } }
+                    Button("Sign Out") {
+                        Task {
+                            do { try await library.signOut() }
+                            catch { library.error = error.localizedDescription }
+                        }
+                    }
+                } label: {
+                    Label(account.email ?? "Leafhour account", systemImage: "person.crop.circle")
+                        .lineLimit(1)
+                }
+                .menuStyle(.borderlessButton)
+                .accessibilityLabel("Leafhour account")
+            } else {
+                Button { signIn = true } label: {
+                    Label("Sign In", systemImage: "person.crop.circle")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut("l", modifiers: [.command, .shift])
+            }
+        }
+        .font(.system(size: 12, weight: .medium))
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .disabled(library.working != nil)
+    }
+}
+
+private struct DesktopSignIn: View {
+    let library: DesktopLibrary
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var appearance
+    @FocusState private var focus: Field?
+    @State private var email = ""
+    @State private var password = ""
+    @State private var code = ""
+    @State private var useCode = false
+    @State private var codeSent = false
+    @State private var working = false
+    @State private var error: String?
+    private enum Field { case email, password, code }
+    private var palette: ReadingPalette { appearance == .dark ? .dark : .light }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Image(systemName: "leaf").font(.system(size: 22, weight: .light)).foregroundStyle(palette.accent)
+            Text("Your reading room").font(bookFont(36))
+            Text("Sign in to open your Leafhour library and pick up where you left off.")
+                .foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 12) {
+                TextField("Email", text: $email, prompt: Text("you@example.com"))
+                    .focused($focus, equals: .email)
+                    .onSubmit { focus = useCode ? .code : .password }
+                if useCode {
+                    TextField("Email code", text: $code, prompt: Text("Code from your email"))
+                        .focused($focus, equals: .code).onSubmit(submit)
+                } else {
+                    SecureField("Password", text: $password)
+                        .focused($focus, equals: .password).onSubmit(submit)
+                }
+            }
+            .textFieldStyle(.roundedBorder)
+            if codeSent { Text("Check your email for the sign-in code.").foregroundStyle(palette.accent) }
+            if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
+            HStack {
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).disabled(working)
+                Spacer()
+                if useCode {
+                    Button(codeSent ? "Resend Code" : "Send Code", action: sendCode)
+                        .disabled(working || email.isEmpty)
+                }
+                Button(working ? "Connecting…" : "Sign In", action: submit)
+                    .buttonStyle(DesktopActionStyle(palette: palette))
+                    .disabled(working || email.isEmpty || (useCode ? code.isEmpty : password.isEmpty))
+                    .keyboardShortcut(.defaultAction)
+            }
+            Button(useCode ? "Use Password" : "Use an Email Code") {
+                useCode.toggle()
+                error = nil
+                focus = email.isEmpty ? .email : (useCode ? .code : .password)
+            }
+            .buttonStyle(.link)
+            .disabled(working)
+        }
+        .padding(28)
+        .frame(width: 438)
+        .foregroundStyle(palette.ink)
+        .background(palette.paper)
+        .interactiveDismissDisabled(working)
+        .defaultFocus($focus, .email)
+    }
+
+    private func submit() {
+        guard !working, !email.isEmpty, !(useCode ? code.isEmpty : password.isEmpty) else { return }
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                try await library.signIn(email: email, password: password, code: useCode ? code.trimmingCharacters(in: .whitespacesAndNewlines) : nil)
+                password = ""
+                code = ""
+                dismiss()
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func sendCode() {
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                try await library.cloud.requestCode(email: email.trimmingCharacters(in: .whitespacesAndNewlines))
+                codeSent = true
+                focus = .code
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+struct EngineSettingsView: View {
+    @Bindable var settings: AgentSettings
+    @State private var engine: Harness = .claude
+    @State private var importer = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Form {
+            Picker("Default reading engine", selection: $settings.selected) {
+                ForEach(Harness.allCases) { Text($0.name).tag($0) }
+            }
+            Text("Leafhour uses your account. Local engines use the CLI and provider you set up on this Mac.")
+                .foregroundStyle(.secondary)
+            Section("Local Engines") {
+                Picker("Configure", selection: $engine) {
+                    ForEach(Harness.allCases.filter { $0 != .leafhour }) { Text($0.name).tag($0) }
+                }
+                LabeledContent("Executable") {
+                    HStack {
+                        TextField("Detect automatically", text: binding(\.paths))
+                            .labelsHidden()
+                        Button("Choose…") { importer = true }
+                    }
+                }
+                TextField("Model", text: binding(\.models), prompt: Text("Use CLI default"))
+                LabeledContent("Status") {
+                    if let url = settings.executable(for: engine) {
+                        Label("Executable found", systemImage: "checkmark.circle").foregroundStyle(.green)
+                            .help(url.path)
+                    } else {
+                        Label("Executable not found", systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
+                    }
+                }
+                if let url = engine.installURL {
+                    Button("Setup instructions ↗") { openURL(url) }.buttonStyle(.link)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 550, height: 350)
+        .fileImporter(isPresented: $importer, allowedContentTypes: [.item]) { result in
+            if let file = try? result.get() { settings.paths[engine.id] = file.path }
+        }
+    }
+
+    private func binding(_ key: ReferenceWritableKeyPath<AgentSettings, [String: String]>) -> Binding<String> {
+        Binding(
+            get: { settings[keyPath: key][engine.id, default: ""] },
+            set: { settings[keyPath: key][engine.id] = $0 }
+        )
+    }
+}

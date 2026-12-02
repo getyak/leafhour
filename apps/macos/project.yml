@@ -1,0 +1,64 @@
+name: LeafhourMac
+options:
+  minimumXcodeGenVersion: 2.44.0
+  deploymentTarget:
+    macOS: '14.0'
+packages:
+  LeafhourCore:
+    path: ../ios/LeafhourCore
+targets:
+  LeafhourMac:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/LeafhourMac
+      - path: ../../app/brand-assets/reading-window.webp
+        buildPhase: resources
+      - path: ../../app/book-covers/alice-320.webp
+        buildPhase: resources
+      - path: ../../catalog/alice.txt
+        buildPhase: resources
+      - path: ../../catalog/meditations.txt
+        buildPhase: resources
+      - path: ../../catalog/walden.txt
+        buildPhase: resources
+      - path: ../../app/book-covers/meditations-320.webp
+        buildPhase: resources
+      - path: ../../app/book-covers/walden-320.webp
+        buildPhase: resources
+    postBuildScripts:
+      - name: Prepare bundled classics
+        script: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          node "$SRCROOT/prepare-classics.mjs" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+        basedOnDependencyAnalysis: false
+    dependencies:
+      - package: LeafhourCore
+    settings:
+      base:
+        PRODUCT_NAME: Leafhour
+        PRODUCT_BUNDLE_IDENTIFIER: org.leafhour.macos
+        SWIFT_VERSION: '5.0'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Leafhour
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.books
+        MARKETING_VERSION: '0.1.0'
+        CURRENT_PROJECT_VERSION: '1'
+  LeafhourMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/LeafhourMacTests]
+    dependencies:
+      - target: LeafhourMac
+      - package: LeafhourCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: org.leafhour.macos.tests
+schemes:
+  LeafhourMac:
+    build:
+      targets:
+        LeafhourMac: all
+    test:
+      targets: [LeafhourMacTests]
