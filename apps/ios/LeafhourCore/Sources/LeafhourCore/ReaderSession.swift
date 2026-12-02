@@ -400,6 +400,35 @@ public final class ReaderSession: Identifiable {
         state.lastActivityAt = position.activityAt
         go(to: index, anchor: position.anchor)
     }
+
+    public func resolveOpenCloudPosition(_ conflict: CloudSyncMetadata, useDevice: Bool, storage: OfflineLibrary,
+                                         sync: CloudBookSync, isCurrent: () -> Bool) async throws -> CloudSyncMetadata? {
+        guard isCurrent(), packageVerificationError == nil, let choice = conflict.pendingPositionChoice else { return nil }
+        protectOpeningPosition()
+        let intent = openingIntentRevision
+        let navigation = navigationID
+        let receipt = await flush()
+        guard isCurrent(), self.isCurrent(receipt), openingIntentRevision == intent else { return nil }
+        if !useDevice, let anchor = currentAnchor {
+            try await storage.retainPositionRecovery(
+                ReadingPositionRecovery(anchor: anchor, activityAt: state.lastActivityAt,
+                                        revision: conflict.positionRevision, origin: "device"), bookID: book.id)
+            guard isCurrent(), self.isCurrent(receipt), openingIntentRevision == intent else { return nil }
+        }
+        try await sync.resolvePosition(book.id, useDevice: useDevice, expectedRemote: choice)
+        let metadata = try await storage.cloudMetadata(book.id)
+        guard isCurrent() else { return nil }
+        if !useDevice, !metadata.positionConflict,
+           metadata.positionRevision == choice.revision, metadata.lastSyncedAnchor == choice.anchor {
+            if navigationID == navigation, openingIntentRevision == intent {
+                resumeOpening(choice)
+            } else {
+                // A reading action that happened during verification owns the live place.
+                save()
+            }
+        }
+        return metadata
+    }
     public func undoOpeningPosition() {
         guard let anchor = openingPositionUndo, let index = book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
         openingPositionUndo = nil

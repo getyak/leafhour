@@ -31,6 +31,12 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
     public var lastError: String?
     public init() {}
 
+    public var pendingPositionChoice: ReadingPositionRecovery? {
+        guard positionConflict, let remoteAnchor, let remotePositionRevision else { return nil }
+        return ReadingPositionRecovery(anchor: remoteAnchor, activityAt: remoteActivityAt,
+                                       revision: remotePositionRevision, origin: "remote")
+    }
+
     fileprivate func hasPendingPosition(_ state: ReaderState, book: LocalBook) -> Bool {
         let changedPreferences = state.preferences.viewMode.rawValue != (lastSyncedViewMode ?? "source")
             || state.preferences.translationVariant.rawValue != (lastSyncedTranslationVariant ?? "literal")
@@ -244,7 +250,8 @@ public actor CloudBookSync {
         guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else { return nil }
         let metadata = try await library.cloudMetadata(bookID), position = records["position"]
         guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
-        guard metadata.explicitDeviceChoice != true, let anchor = Self.anchor(position, book: book),
+        guard metadata.explicitDeviceChoice != true, metadata.pendingPositionChoice == nil,
+              let anchor = Self.anchor(position, book: book),
               let number = position["revision"].number, number.isFinite, number >= 0, number.rounded() == number, number < Double(Int.max) else { return nil }
         let revision = Int(number)
         guard revision >= metadata.positionRevision, revision >= (metadata.remotePositionRevision ?? 0) else { return nil }
@@ -426,7 +433,9 @@ public actor CloudBookSync {
             // Opening can acquire ownership while an older pull awaits a note
             // POST. Re-read as push before adopting any remote records/position.
             if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false, retryPositionWrite: retryPositionWrite) }
-            if openingBooks[bookID] == nil {
+            // Opening defers ordinary writes, but a verified explicit choice
+            // can commit while the initial read is still in flight.
+            if openingBooks[bookID] == nil || explicitDeviceResolution {
             let position = records["position"]
             let revisionNumber = position["revision"].number ?? 0
             guard revisionNumber >= 0, revisionNumber.rounded() == revisionNumber, revisionNumber < Double(Int.max) else {
