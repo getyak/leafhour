@@ -188,12 +188,12 @@ export function mountReaderAnnotations({document,api,getSession=()=>null,getSele
   const key=ownKey(),token=epoch,own=scope,scopeDrafts=noteDrafts,version=draftVersion;if(!area.value.trim()&&!noteDrafts.pending(key))return;
   if(!noteDrafts.pending(key)&&ownMessages(held).some(r=>r.text===area.value)){state('savedNote');return;}
   noteDrafts.edit(key,area.value);
-  const first=held.quote.parts[0],input=noteDrafts.begin(key,{passageId:first.passageId,contentVersion:held.quote.contentVersion,quote:held.quote.parts.map(p=>p.text).join('\n\n'),quoteLanguage:first.layer==='original'?book().sourceLanguage||'en':first.language||'zh',quoteOrigin:first.layer==='original'?'original':'translation'},()=>crypto.randomUUID());
+  const first=held.quote.parts[0],input=noteDrafts.begin(key,{bookId:held.quote.bookId,passageId:first.passageId,contentVersion:held.quote.contentVersion,quote:held.quote.parts.map(p=>p.text).join('\n\n'),quoteLanguage:first.layer==='original'?book().sourceLanguage||'en':first.language||'zh',quoteOrigin:first.layer==='original'?'original':'translation'},()=>crypto.randomUUID());
   if(!persistOwn()){noteDrafts.finish(key);return;}
   noteBusy=true;noteSavingKey=key;saveNote.disabled=true;state('savingNote');
   const acknowledge=record=>{if(!scopeDrafts.acknowledge(key,record))return false;const records=getRecords();records.comments??=[];if(!records.comments.some(r=>r.id===record.id))records.comments.push(record);if(activeId===held.id){if(area.value===input.text&&!composing&&draftVersion===version){area.value='';saveDraft();}else scopeDrafts.edit(key,area.value);}persistOwn();lastMessages='';paintBadges();render();if(activeId===held.id)state('savedNote');return true;};
   try{const record=await call('/api/comments',input);if(!current(token,own))return;if(!acknowledge(record))throw Error('Unconfirmed note');}
-  catch(error){if(current(token,own)&&!error.stale){const confirmed=(getRecords()?.comments||[]).find(record=>record.id===input.id&&record.text===input.text&&record.passageId===input.passageId);if(confirmed)acknowledge(confirmed);else if(activeId===held.id&&scopeDrafts.pending(key))state('noteUnconfirmed');}}
+  catch(error){if(current(token,own)&&!error.stale){const confirmed=(getRecords()?.comments||[]).some(acknowledge);if(!confirmed&&activeId===held.id&&scopeDrafts.pending(key))state('noteUnconfirmed');}}
   finally{scopeDrafts.finish(key);if(current(token,own)){noteBusy=false;noteSavingKey=null;saveNote.disabled=!area.value.trim()&&!noteDrafts.pending(ownKey());}}
  }
  async function resume(operation){
