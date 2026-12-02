@@ -88,11 +88,15 @@ struct DesktopReader: View {
             keyWindow = (event.object as? NSWindow)?.identifier?.rawValue == "reading-room"
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in keyWindow = false }
+        .task(id: scenePhase == .active && keyWindow) {
+            if scenePhase == .active && keyWindow { await library.refreshActivePosition(for: session) }
+        }
         .task {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(12)) } catch { break }
                 session.tickReadingTime()
                 library.listening.checkpoint()
+                if scenePhase == .active && keyWindow { await library.refreshActivePosition(for: session) }
             }
         }
         .onChange(of: library.listening.passageID) { _, id in
@@ -199,7 +203,27 @@ struct DesktopReader: View {
     }
 
     @ViewBuilder private var openingPositionNotice: some View {
-        if let anchor = session.openingPositionUndo {
+        if library.readerPositionConflict != nil {
+            HStack(spacing: 10) {
+                Label("Reading positions differ", systemImage: "arrow.triangle.2.circlepath")
+                    .foregroundStyle(palette.muted)
+                Spacer(minLength: 0)
+                if library.resolvingReaderPosition { ProgressView().controlSize(.small) }
+                Menu("Choose Position") {
+                    Button("Use Cloud Position", systemImage: "icloud.and.arrow.down") {
+                        Task { await library.resolveActivePosition(useDevice: false) }
+                    }
+                    Button("Keep This Mac’s Position", systemImage: "laptopcomputer") {
+                        Task { await library.resolveActivePosition(useDevice: true) }
+                    }
+                }
+                .fixedSize().disabled(library.resolvingReaderPosition)
+            }
+            .font(.callout)
+            .padding(.horizontal, 18).padding(.vertical, 9)
+            .background(palette.panel)
+            .overlay(alignment: .bottom) { Rectangle().fill(palette.line).frame(height: 1) }
+        } else if let anchor = session.openingPositionUndo {
             HStack(spacing: 10) {
                 Label("Continued from another device", systemImage: "arrow.triangle.2.circlepath")
                     .foregroundStyle(palette.muted)

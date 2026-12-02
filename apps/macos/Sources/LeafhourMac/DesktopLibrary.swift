@@ -48,6 +48,8 @@ final class DesktopLibrary {
     let listening = DesktopListening()
     private(set) var account: CloudAccount?
     var reader: ReaderSession?
+    private(set) var readerPositionConflict: CloudSyncMetadata?
+    private(set) var resolvingReaderPosition = false
     var conversation: DesktopConversation?
     var localBooks: [LocalBook] = []
     var shelf: CloudShelfSnapshot?
@@ -65,6 +67,7 @@ final class DesktopLibrary {
     @ObservationIgnored private var library: OfflineLibrary?
     @ObservationIgnored private var sync: CloudBookSync?
     @ObservationIgnored private var readerToken: UUID?
+    @ObservationIgnored private var positionRefreshID = UUID()
     @ObservationIgnored private var scopeID = UUID()
     @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
     @ObservationIgnored private var didStart = false
@@ -173,6 +176,8 @@ final class DesktopLibrary {
         shelfRefresh = nil
         listening.stop()
         reader = nil
+        readerPositionConflict = nil
+        resolvingReaderPosition = false
         conversation = nil
         readerToken = nil
         library = nil
@@ -393,6 +398,8 @@ final class DesktopLibrary {
         }
         recentID = book.id
         readerToken = token
+        readerPositionConflict = nil
+        resolvingReaderPosition = false
         reader = session
         conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: owner)
         if let openingSync {
@@ -416,6 +423,7 @@ final class DesktopLibrary {
                     }
                 }
                 try? await openingSync.finishOpening(book.id, token: token, accepted: accepted)
+                await refreshActivePosition(for: session)
             }
         }
     }
@@ -435,6 +443,41 @@ final class DesktopLibrary {
         readerToken = nil
         conversation = nil
         reader = nil
+        readerPositionConflict = nil
+        resolvingReaderPosition = false
+    }
+
+    func refreshActivePosition(for session: ReaderSession) async {
+        guard !resolvingReaderPosition, reader === session, let owner = account?.id,
+              session.book.cloud?.ownerID == owner, let library, let token = readerToken else { return }
+        let marker = scopeID
+        let refresh = UUID()
+        positionRefreshID = refresh
+        guard let metadata = try? await library.cloudMetadata(session.book.id),
+              marker == scopeID, reader === session, readerToken == token, !resolvingReaderPosition,
+              positionRefreshID == refresh, !Task.isCancelled else { return }
+        readerPositionConflict = metadata.pendingPositionChoice == nil ? nil : metadata
+    }
+
+    func resolveActivePosition(useDevice: Bool) async {
+        guard let session = reader, let conflict = readerPositionConflict, let library, let sync,
+              let token = readerToken, !resolvingReaderPosition else { return }
+        let marker = scopeID
+        let isCurrent = { self.scopeID == marker && self.reader === session && self.readerToken == token }
+        positionRefreshID = UUID()
+        resolvingReaderPosition = true
+        defer {
+            if isCurrent() { resolvingReaderPosition = false }
+        }
+        do {
+            if !useDevice { listening.stop() }
+            if let metadata = try await session.resolveOpenCloudPosition(conflict, useDevice: useDevice, storage: library,
+                                                                         sync: sync, isCurrent: isCurrent) {
+                readerPositionConflict = metadata.pendingPositionChoice == nil ? nil : metadata
+            }
+        } catch {
+            if isCurrent() { self.error = error.localizedDescription }
+        }
     }
 
     func readingNotesPreview(for session: ReaderSession) async throws -> ReadingNotesPreview? {

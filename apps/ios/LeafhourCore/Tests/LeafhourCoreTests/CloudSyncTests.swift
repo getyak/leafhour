@@ -1063,15 +1063,26 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertFalse(saved.positionConflict)
     }
     func testChoosingDevicePositionPublishesItEvenAfterReturningToLastSyncedAnchor() async throws {
+        try await verifyDevicePositionChoice(opening: false)
+    }
+    func testChoosingDevicePositionPublishesBeforeTheOpeningReadFinishes() async throws {
+        try await verifyDevicePositionChoice(opening: true)
+    }
+    private func verifyDevicePositionChoice(opening: Bool) async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         let deviceAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
         var state = ReaderState(); state.anchor = deviceAnchor
+        state.lastActivityAt = ReadingTimeDate.parse("2026-11-19T12:00:00Z")
         try await library.saveState(state, bookID: book.id)
         var metadata = CloudSyncMetadata(); metadata.positionRevision = 1; metadata.lastSyncedAnchor = deviceAnchor
         metadata.positionConflict = true; metadata.remotePositionRevision = 4
         metadata.remoteAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 8)
+        metadata.remoteActivityAt = ReadingTimeDate.parse("2026-11-20T12:00:00Z")
         try await library.saveCloudMetadata(metadata, bookID: book.id)
-        let response = try records(position: .object(["chapterId": .string("chapter-one"), "passageId": .string("passage-one"), "withinParagraph": .number(0.32), "revision": .number(4)]))
+        let token = UUID()
+        if opening { await sync.claimReadingBook(book.id, token: token, opening: true) }
+        let response = try records(position: .object(["chapterId": .string("chapter-one"), "passageId": .string("passage-one"),
+            "withinParagraph": .number(0.32), "revision": .number(4), "observedAt": .string("2026-11-20T12:00:00Z")]))
         var writes = 0
         CloudMockProtocol.handler = { request in
             if request.httpMethod != "POST" { return (200, response) }
@@ -1081,13 +1092,18 @@ final class CloudSyncTests: XCTestCase {
             XCTAssertEqual(body["withinParagraph"].number, 0.08)
             return (200, try Self.progressReceipt(request, revision: 5))
         }
-        try await sync.resolvePosition(book.id, useDevice: true)
+        if opening {
+            let automatic = try await sync.openingPosition(book.id, token: token, checkpoint: state)
+            XCTAssertNil(automatic, "An unresolved choice must not automatically open at the newer cloud point.")
+        }
+        try await sync.resolvePosition(book.id, useDevice: true, expectedRemote: metadata.pendingPositionChoice)
         let saved = try await library.state(book.id), resolved = try await library.cloudMetadata(book.id)
         XCTAssertEqual(saved.anchor, deviceAnchor, "Choosing this device must not pull the cloud anchor instead")
         XCTAssertEqual(resolved.lastSyncedAnchor, deviceAnchor)
         XCTAssertEqual(resolved.positionRevision, 5)
         XCTAssertFalse(resolved.positionConflict)
         XCTAssertEqual(writes, 1)
+        if opening { await sync.releaseReadingBook(book.id, token: token) }
     }
     func testFailedDevicePositionChoiceKeepsConflictAndPendingDeviceAnchorForRetry() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
