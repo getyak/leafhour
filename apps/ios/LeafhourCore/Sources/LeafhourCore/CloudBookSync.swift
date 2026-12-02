@@ -389,7 +389,10 @@ public actor CloudBookSync {
                             anchor = local.anchor
                         }
                     }
-                    let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text, modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string), quoteOrigin: row["quoteOrigin"].string == "translation" ? "translation" : nil, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
+                    let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+                    let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text,
+                                                modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string),
+                                                quoteOrigin: origin, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
                     if let existing {
                         if localChanged && state.notes[existing].body != text { metadata.noteConflict = true }
                         else { state.notes[existing] = remoteNote }
