@@ -7,7 +7,8 @@ const source=await readFile(new URL('../app/reader-audio.js',import.meta.url),'u
 const preparedContexts=new WeakSet();
 function runInAudioContext(code,context){
  if(!preparedContexts.has(context)){
-  preparedContexts.add(context);context.readyClipBuffer=createReadyClipBuffer();context.t=t;context.createUiLabels=()=>({attr:(target,attr,id,params)=>target?.setAttribute?.(attr,t(id,params)),text:(target,id,params)=>{if(target)target.textContent=t(id,params);},forget(){},prune(){}});context.openImport=()=>context.importInput?.click();context.disposed=false;context.markGeneration=0;context.cancelOwnedSession=()=>{};context.cancelOwnedRequest=()=>{};context.validScope=()=>true;context.listen=(target,type,handler)=>target.addEventListener(type,handler);
+  preparedContexts.add(context);context.readyClipBuffer=createReadyClipBuffer();context.t=t;context.createUiLabels=()=>({attr:(target,attr,id,params)=>target?.setAttribute?.(attr,t(id,params)),text:(target,id,params)=>{if(target)target.textContent=t(id,params);},forget(){},prune(){}});context.openImport=()=>context.importInput?.click();context.disposed=false;context.markGeneration=0;context.cancelOwnedSession=()=>{};context.cancelOwnedRequest=()=>{};context.validScope=()=>true;context.bookAudio??=null;context.media??=new EventTarget();
+  context.listen=(target,type,handler)=>target?.addEventListener?.(type,handler);
   vm.runInContext(source.slice(source.indexOf('let sceneGeneration='),source.indexOf('const $=id=>')),context);
   vm.runInContext(source.slice(source.indexOf('function transport('),source.indexOf("$('audio-toggle').onclick=")),context);
   const format=vm.runInContext('format',context);
@@ -16,6 +17,8 @@ function runInAudioContext(code,context){
  }
  return vm.runInContext(code,context);
 }
+const navigationBindings=source.slice(source.indexOf("listen(document,'reader:page'"),source.indexOf('function bindMediaSession('));
+const marking=source.slice(source.indexOf('function paintSpeakingPassage('),source.indexOf('function label('));
 const functions=source.slice(source.indexOf('function resetMedia(')>=0?source.indexOf('function resetMedia('):source.indexOf('async function loadClip('),source.indexOf('async function start('));
 test('stop clears local playback immediately even while remote guide cancellation stalls',async()=>{
  let release;const pending=new Promise(r=>release=r),f=fixture();
@@ -29,31 +32,34 @@ test('waiting for a pending clip invalidates previous audio and continues with t
 test('interrupted clip never advertises an ongoing generation',async()=>{const f=fixture();f.context.active.status='interrupted';await f.context.loadClip(1,true);assert.match(f.messages.at(-1),/中断|未完成/);assert.doesNotMatch(f.messages.at(-1),/正在准备/);});
 test('browsing into a neighboring chapter keeps audio active and releases automatic following',()=>{
  const f=fixture(),listeners=new Map();f.context.document={addEventListener(name,handler){listeners.set(name,handler);}};f.context.window={addEventListener(){}};f.context.autoScrollUntil=0;
- runInAudioContext(source.slice(source.indexOf("listen(document,'reader:chapter'"),source.indexOf("listen(window,'pagehide'")),f.context);
- const active=f.context.active;listeners.get('reader:chapter')();assert.equal(f.context.active,active);assert.equal(f.playback.accept(f.previous),true);assert.equal(f.playback.following,false);
- f.playback.setFollowing(true);f.context.autoScrollUntil=Date.now()+10000;listeners.get('reader:chapter')();assert.equal(f.playback.following,true);
+ runInAudioContext(navigationBindings,f.context);
+ const active=f.context.active;listeners.get('reader:chapter')({type:'reader:chapter'});assert.equal(f.context.active,active);assert.equal(f.playback.accept(f.previous),true);assert.equal(f.playback.following,false);
+ f.playback.setFollowing(true);f.context.autoScrollUntil=Date.now()+10000;listeners.get('reader:chapter')({type:'reader:chapter'});assert.equal(f.playback.following,true);
 });
 
 test('turning a page suspends audio following while playback stays active',()=>{
  const f=fixture(),listeners=new Map();f.context.document={addEventListener(name,handler){listeners.set(name,handler);}};f.context.window={addEventListener(){}};f.context.autoScrollUntil=0;
- runInAudioContext(source.slice(source.indexOf("listen(document,'reader:chapter'"),source.indexOf("listen(window,'pagehide'")),f.context);
- assert.equal(typeof listeners.get('reader:page'),'function');const active=f.context.active;listeners.get('reader:page')();
+ runInAudioContext(navigationBindings,f.context);
+ assert.equal(typeof listeners.get('reader:page'),'function');const active=f.context.active;listeners.get('reader:page')({type:'reader:page'});
  assert.equal(f.context.active,active);assert.equal(f.playback.following,false);
 });
 
 test('audio follows an offscreen horizontal page even when its vertical bounds look visible',async()=>{
  let navigated=null;const context=vm.createContext({active:{clips:[{passageId:'p20'}]},index:0,prefs:{follow:true},playback:{following:true},autoScrollUntil:0,innerHeight:800,clearMark(){},document:{body:{dataset:{paginated:'true'}},getElementById:()=>({classList:{add(){}},setAttribute(){},getBoundingClientRect:()=>({top:150,bottom:250})})},reader:()=>({isPassageVisible:()=>false,goToPassage:id=>{navigated=id;}})});
- runInAudioContext(source.slice(source.indexOf('async function mark('),source.indexOf('function label(')),context);await context.mark();assert.equal(navigated,'p20');
+ runInAudioContext(marking,context);await context.mark();assert.equal(navigated,'p20');
 });
 
 test('a dialogue never forces the reader to turn pages while listening to an explanation',async()=>{
  let navigated=false;const context=vm.createContext({active:{mode:'dialogue',clips:[{passageId:'p20'}]},index:0,prefs:{follow:true},playback:{following:true},autoScrollUntil:0,innerHeight:800,clearMark(){},document:{body:{dataset:{paginated:'true'}},getElementById:()=>({classList:{add(){}},setAttribute(){},getBoundingClientRect:()=>({top:150,bottom:250})})},reader:()=>({isPassageVisible:()=>false,goToPassage:()=>navigated=true})});
- runInAudioContext(source.slice(source.indexOf('async function mark('),source.indexOf('function label(')),context);await context.mark();assert.equal(navigated,false);
+ runInAudioContext(marking,context);await context.mark();assert.equal(navigated,false);
 });
 
 test('seek feedback is disabled until media duration is known and describes the current position',()=>{
- const f=fixture();f.context.updateClock();assert.equal(f.elements.get('audio-seek').disabled,true);
+ const f=fixture();
+ f.context.player={dataset:{expanded:'true'}};
+ f.context.updateClock();assert.equal(f.elements.get('audio-seek').disabled,true);
  f.media.duration=120;f.media.currentTime=30;f.context.updateClock();
+ assert.equal(f.elements.get('audio-player-line').hidden,false);
  assert.equal(f.elements.get('audio-seek').disabled,false);assert.equal(f.elements.get('audio-seek').value,'25');assert.equal(f.elements.get('audio-seek').attributes['aria-valuetext'],'0:30，共 2:00');
 });
 test('preparing audio exposes busy state and restores available controls after failure',async()=>{

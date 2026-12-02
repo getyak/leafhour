@@ -108,7 +108,8 @@ test('session disposal releases mark focus ownership while its transport is stil
 test('chapter navigation publishes its chapter without replacing measured position with an ordinal',()=>{
  const {document}=fixture(html),$=id=>document.getElementById(id);let events=0;
  document.addEventListener('reader:chapter',()=>events++);$('running-progress').textContent='37%';
- const state={chapterId:'two'},run=new Function('book','currentChapter','state','$','document','renderToc','CustomEvent','chapterDisplayTitle','getUiLocale','const bookLabels=new Map();'+declaration(reader,'bookLabel')+'\n'+declaration(reader,'updateChapterNavigation')+';updateChapterNavigation();');
+ const publish=reader.match(/^const dispatchReaderEvent=.*$/m)[0];
+ const state={chapterId:'two'},run=new Function('book','currentChapter','state','$','document','renderToc','CustomEvent','chapterDisplayTitle','getUiLocale','const bookLabels=new Map();'+publish+'\n'+declaration(reader,'bookLabel')+'\n'+declaration(reader,'updateChapterNavigation')+';updateChapterNavigation();');
  assert.ok($('running-progress'),'one location belongs to the existing chapter chooser');
  for(const continuous of [true,false]){document.body.dataset.continuous=String(continuous);run(book,()=>book.chapters[1],state,$,document,()=>{},class extends Event{constructor(name,options){super(name);this.detail=options.detail;}},chapterDisplayTitle,getUiLocale);assert.equal($('running-progress').textContent,'37%');assert.equal($('chapter-fraction').textContent,'2 / 2');}
  assert.equal(events,2);
