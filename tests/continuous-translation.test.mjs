@@ -36,6 +36,27 @@ test('source hints accept Vietnamese and omitted source stays automatic',()=>{
  assert.deepEqual(translationDirection({original:'Trăm năm.'},{targetLanguage:'zh'}),{sourceLanguage:'auto',targetLanguage:'zh'});
 });
 
+test('mixed books skip known Chinese originals within a Chinese translation job',async()=>{
+ const f=fixture({charged:true}),service=f.service();
+ f.source.sourceLanguage='zh';
+ f.source.sections[1].paragraphs[0].original='这是已经用中文写成的一段正文。';
+ f.source.sections[1].paragraphs[1].original='An English passage in the same book.';
+ f.source.sections[2].paragraphs[0].original='这里继续保留中文原句。';
+ const input={...request,targetLanguage:'zh',maxUnits:1_000_000};
+
+ const quote=await service.preview(owner,'book-a',input);
+ assert.equal(quote.total,3);
+ assert.equal(quote.maxUnits,1_000_000);
+ await service.start(owner,'book-a',input);
+ for(let i=0;i<3;i++)await service.tick();
+
+ const result=await service.view(owner,'book-a');
+ assert.equal(result.state,'done');
+ assert.equal(result.completed,1);
+ assert.equal(result.skipped,2);
+ assert.deepEqual(f.calls,['p2']);
+});
+
 test('a durable task resumes across service instances, keeps chapter order and ignores prior chapters',async()=>{
  const f=fixture(), first=f.service();
  const started=await first.start(owner,'book-a',request);

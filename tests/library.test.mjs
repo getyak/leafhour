@@ -86,8 +86,10 @@ test('actual default catalog exports including front matter and appendices resto
   const dir=await mkdtemp(path.join(tmpdir(),'marginalia-catalog-backup-'));t.after(()=>rm(dir,{recursive:true,force:true}));
   const source=await createLibraryService({dataDir:path.join(dir,'source')}),user={id:'owner'};
   const backup=await source.exportLibrary(user),target=await createLibraryService({dataDir:path.join(dir,'target')});
-  assert.equal(backup.books.length,64);assert.ok(backup.books.some(e=>e.book.chapters.some(c=>c.number===0)));
-  assert.equal((await target.restoreLibrary(user,backup)).restored,64);
+  const publicIDs=(await source.list(user)).map(book=>book.bookId).sort();
+  assert.deepEqual(backup.books.map(entry=>entry.book.bookId).sort(),publicIDs);
+  assert.ok(backup.books.some(e=>e.book.chapters.some(c=>c.number===0)));
+  assert.equal((await target.restoreLibrary(user,backup)).restored,publicIDs.length);
   assert.equal((await target.getBook(user,'gutenberg-alice')).readingStart.chapterId,'ch01');
 });
 
@@ -171,6 +173,21 @@ test('Chinese originals remain originals and never invoke Chinese-to-Chinese tra
   assert.equal((await library.getBook(user,book.bookId)).sections[0].paragraphs[0].original,'读一本书，可以先保留自己的问题。');
   assert.deepEqual((await library.getBook(user,book.bookId)).sections[0].paragraphs[0].translations,{});
 });
+test('automatic source detection keeps foreign passages translatable inside a Chinese book',async t=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'leafhour-mixed-source-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const requests=[],user={id:'owner'};
+  const library=await createLibraryService({dataDir:dir,catalogDir:null,translator:async input=>{
+    requests.push(input);return {literal:'直译',interpretive:'意译'};
+  }});
+  const book=await library.importDocument(user,{filename:'mixed.txt',bytes:Buffer.from(
+    '这本书以中文写成，偶尔也会保留一段外文。\n\nThe quoted word is 道, but the surrounding sentence is in English.')});
+  assert.equal(book.sourceLanguage,'zh');
+  const passage=book.sections.flatMap(section=>section.paragraphs).find(row=>row.original.startsWith('The quoted word'));
+  const translated=await library.translate(user,book.bookId,passage.id,{sourceLanguage:'auto',targetLanguage:'zh'});
+  assert.equal(translated.translations.literal.text,'直译');
+  assert.equal(requests[0].sourceLanguage,'auto');
+});
+
 test('an English source mentioning a Chinese term is still classified by its main text',async t=>{
   const dir=await mkdtemp(path.join(tmpdir(),'marginalia-main-language-'));t.after(()=>rm(dir,{recursive:true,force:true}));
   const library=await createLibraryService({dataDir:dir,catalogDir:null});
