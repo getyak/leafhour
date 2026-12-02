@@ -399,6 +399,9 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             let conversation = isLocal ? "local-conversation-" + ((body["localBook"] as? [String: Any])?["bookId"] as? String ?? "missing") : "account-conversation"
             var records = record(conversation)
             var turns = records["syntheticTurns"] as? [[String: Any]] ?? []
+            if !isLocal, turns.isEmpty, arguments.contains("--global-chat-answer-source") {
+                turns = [answerWithSource()]
+            }
             if method == "GET" {
                 return reply(["available": true, "bookId": ReaderCloudTools.libraryChatID, "contentVersion": ReaderCloudTools.libraryChatVersion,
                     "context": NSNull(), "scope": ["mode": "library", "revision": 0], "turns": turns])
@@ -583,14 +586,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             var records = record(bookID)
             var turns = records["syntheticTurns"] as? [[String: Any]] ?? []
             if turns.isEmpty, arguments.contains("--chat-answer-source"), bookID == "get317-translated" {
-                let source: [String: Any] = [
-                    "bookId": bookID, "bookTitle": "GET317 合成验收 · 双译", "contentVersion": "get317-v1",
-                    "chapterId": "c2", "chapterTitle": "GET317 合成第 2 章", "passageId": "c2-p3",
-                    "layer": "original", "quote": "GET317 SYNTHETIC c2 paragraph 3."
-                ]
-                turns = [["id": "answer-with-source", "text": "这段话出自哪里？", "status": "completed",
-                          "contentVersion": "get317-v1",
-                          "answer": ["summary": "出处在第二章。", "sourceRefs": [source]]],
+                turns = [answerWithSource(),
                          ["id": "newer-answer", "text": "还有什么值得读？", "status": "completed",
                           "contentVersion": "get317-v1",
                           "answer": ["summary": "这是较新的回答。"]]]
@@ -674,6 +670,16 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             "interpretive": ["text": "【GET317 合成意译样本 · 非真实书籍译文】\n\n" + String(repeating: "这里的河流和果园都只是测试场景，读者可以在原文与已保存样本之间来回核对。", count: 24) + "\n\nGET317_INTERPRETIVE_END", "status": "draft"]
         ]
     }
+    private static func answerWithSource() -> [String: Any] {
+        let source: [String: Any] = [
+            "bookId": "get317-translated", "bookTitle": "GET317 合成验收 · 双译", "contentVersion": "get317-v1",
+            "chapterId": "c2", "chapterTitle": "GET317 合成第 2 章", "passageId": "c2-p3",
+            "layer": "original", "quote": "GET317 SYNTHETIC c2 paragraph 3."
+        ]
+        return ["id": "answer-with-source", "text": "这段话出自哪里？", "status": "completed",
+                "contentVersion": "get317-v1", "answer": ["summary": "出处在第二章。", "sourceRefs": [source]]]
+    }
+
     private static func chapter(_ bookID: String, id: String) -> [String: Any]? {
         guard ["c1", "c2", "c3"].contains(id) else { return nil }
         if arguments.contains("--listening-design-preview"), bookID == "get317-translated" {
