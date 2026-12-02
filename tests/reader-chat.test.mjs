@@ -515,9 +515,11 @@ test('book-chat questions retain explicit client provenance in the notebook mirr
  const {service,library}=await fixture(t);
  await service.send(alice,'chat-book',input({id:'platform-web'}),{clientPlatform:'web'});
  await service.send(alice,'chat-book',input({id:'platform-ios'}),{clientPlatform:'ios'});
+ await service.send(alice,'chat-book',input({id:'platform-mac'}),{clientPlatform:'macos'});
  const records=await library.records(alice,'chat-book');
  assert.equal(records.questions.find(row=>row.id==='chat-platform-web').clientPlatform,'web');
  assert.equal(records.questions.find(row=>row.id==='chat-platform-ios').clientPlatform,'ios');
+ assert.equal(records.questions.find(row=>row.id==='chat-platform-mac').clientPlatform,'macos');
 });
 
 test('an excerpt-only question has no previous turns or additional book tools in the model job',async t=>{

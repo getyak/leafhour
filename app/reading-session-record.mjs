@@ -1,5 +1,6 @@
 // Shared by the live service and backup validation; no DOM or Node dependencies.
 import {isReadingTimeSource} from './reading-time-policy.mjs';
+export const READING_RECORD_PLATFORMS=['web','ios','macos'];
 const bad=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const identifier=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
@@ -34,7 +35,7 @@ const ownership=(input,book)=>{if(input.bookId!==undefined&&input.bookId!==book.
 export function normalizeReadingSession(input,book,now=Date.now()){
   if(!object(input)||!identifier(input.id)||input.source!==undefined&&!isReadingTimeSource(input.source)||!Number.isInteger(input.sequence)||input.sequence<1||input.sequence>10000000||!['active','paused','finished'].includes(input.status))bad('阅读时段标识或状态不正确');
   const source=input.source===undefined?'reader_focus':input.source;
-  if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))bad('阅读记录来源不正确');
+  if(input.clientPlatform!==undefined&&!READING_RECORD_PLATFORMS.includes(input.clientPlatform))bad('阅读记录来源不正确');
   ownership(input,book);const started=readingTimestamp(input.startedAt),ended=readingTimestamp(input.endedAt);
   if(!Number.isFinite(started)||!Number.isFinite(ended)||ended<started||ended-started>86400000||ended>now+300000||started>now+300000)bad('阅读时段的时间不正确');
   if(!validReadingTimeZone(input.timeZone)||!Array.isArray(input.segments)||input.segments.length>120)bad('阅读时段的时区或区间不正确');
@@ -61,7 +62,7 @@ export function mergeReadingSession(previous,next){
 }
 export function normalizeReadingMilestone(input,book,now=Date.now()){
   if(!object(input)||!identifier(input.id)||!['chapter_read','chapter_reopened','book_finished','book_reopened'].includes(input.type)||input.origin!==undefined&&input.origin!=='user')bad('请选择自己的阅读标记');
-  if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))bad('阅读记录来源不正确');
+  if(input.clientPlatform!==undefined&&!READING_RECORD_PLATFORMS.includes(input.clientPlatform))bad('阅读记录来源不正确');
   ownership(input,book);const created=input.createdAt===undefined?now:readingTimestamp(input.createdAt);
   if(!Number.isFinite(created)||created>now+300000)bad('阅读标记的时间不正确');
   const chapter=input.type.startsWith('chapter_');if(chapter&&!book.chapters.some(c=>c.id===input.chapterId))bad('阅读标记无法对应章节');if(!chapter&&input.chapterId!==undefined)bad('全书标记不能附带其他章节');

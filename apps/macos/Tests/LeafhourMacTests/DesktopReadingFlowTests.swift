@@ -221,6 +221,8 @@ private final class DesktopFlowProtocol: URLProtocol {
             headers["Set-Cookie"] = "marginalia_session=isolated-fixture; Path=/; Secure; HttpOnly"
             body = #"{"user":\#(user)}"#
         case "/api/library":
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Leafhour-Client-Platform"), "ios")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Leafhour-Native-Platform"), "macos")
             if let release = Self.onShelfRequest?() { _ = release.wait(timeout: .now() + 5) }
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
             XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
@@ -252,6 +254,8 @@ private final class DesktopFlowProtocol: URLProtocol {
                     XCTAssertEqual(decoded["passageId"].string, "passage-2")
                     XCTAssertEqual(decoded["text"].string, "What moved the travelers?")
                     XCTAssertEqual(request.value(forHTTPHeaderField: "Accept"), "application/x-ndjson")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "X-Leafhour-Client-Platform"), "ios")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "X-Leafhour-Native-Platform"), "macos")
                     headers["Content-Type"] = "application/x-ndjson"
                     body = [
                         #"{"type":"progress","id":"\#(id)","sequence":1,"text":"The current"}"#,

@@ -66,7 +66,7 @@ struct JournalDayDetail: View {
                 let dayNotes = notes.filter { $0.date.map { journal.calendar.isDate($0, inSameDayAs: date) } ?? false }
                 ForEach(dayNotes) { note in Button { openNote(note) } label: { JournalNotePreview(note: note) }.buttonStyle(JournalPressStyle()) }
                 if dayNotes.isEmpty { Text(L("已载入的笔记中，没有这一天的记录。")).font(.subheadline).foregroundStyle(.secondary) }
-                if scope == .account, let count = journal.cloudDay(date, scope: scope)?["notes"].number, Int(count) > dayNotes.count {
+                if !scope.includesLocal, let count = journal.cloudDay(date, scope: scope)?["notes"].number, Int(count) > dayNotes.count {
                     Text(L("当天还有笔记未载入，可在笔记页继续读取。")).font(.footnote).foregroundStyle(.secondary)
                 }
             }.padding(24).frame(maxWidth: 640, alignment: .leading).frame(maxWidth: .infinity)

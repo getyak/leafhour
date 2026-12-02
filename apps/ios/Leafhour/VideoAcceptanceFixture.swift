@@ -541,7 +541,15 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 if arguments.contains("--get358-journal") {
                     let stamp = ISO8601DateFormatter().string(from: Date())
                     let note: [String: Any] = ["id": "get358-note", "origin": "user", "clientPlatform": "web", "text": "慢下来，才开始看见生活里真正重要的东西。", "quote": "This invented orchard is acceptance material written solely for the test.", "quoteOrigin": "original", "createdAt": stamp, "passageId": "c1-p1", "chapterId": "c1", "contentVersion": "get317-v1"]
-                    return reply(["entries": [["book": ["bookId": "get317-translated", "title": "合成阅读手账", "contentVersion": "get317-v1"], "records": ["contentVersion": "get317-v1", "comments": [note], "questions": []]]], "nextCursor": NSNull()])
+                    var notes = [note]
+                    if arguments.contains("--journal-mac") {
+                        var macNote = note
+                        macNote["id"] = "journal-mac-note"
+                        macNote["text"] = "在 Mac 上记下的想法。"
+                        macNote["clientPlatform"] = "macos"
+                        notes.append(macNote)
+                    }
+                    return reply(["entries": [["book": ["bookId": "get317-translated", "title": "合成阅读手账", "contentVersion": "get317-v1"], "records": ["contentVersion": "get317-v1", "comments": notes, "questions": []]]], "nextCursor": NSNull()])
                 }
                 let entries: [[String: Any]] = shelf.compactMap { book in
                     let records = record(book["bookId"] as! String)
@@ -550,7 +558,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 }
                 return reply(["entries": entries, "nextCursor": NSNull(), "completed": shelf.count, "total": shelf.count])
             }
-            if arguments.contains("--get358-journal") { return reply(journalMonth(request)) }
+            if arguments.contains("--get358-journal") { return reply(journalMonth(request, includesMac: arguments.contains("--journal-mac"))) }
             return reply(["allTime": ["durationSeconds": 0, "readingDays": 0], "books": []])
         }
         let components = path.split(separator: "/").map(String.init)
@@ -718,7 +726,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         persist(records, bookID: bookID)
     }
     private static func stateURL(_ bookID: String) -> URL { root!.appendingPathComponent("network-" + bookID + ".json") }
-    private static func journalMonth(_ request: URLRequest) -> [String: Any] {
+    private static func journalMonth(_ request: URLRequest, includesMac: Bool) -> [String: Any] {
         let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let month = query.first { $0.name == "month" }?.value ?? ReadingJournal.monthKey(Date())
         let zone = query.first { $0.name == "timeZone" }?.value ?? TimeZone.current.identifier
@@ -739,7 +747,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         let iosDays = days.map { row -> [String: Any] in
             var row = row; row["durationSeconds"] = 0; row["intervals"] = []; row["books"] = []; row["notes"] = 0; return row
         }
-        return value.merging(["platforms": ["web": value, "ios": ["month": month, "timeZone": zone, "days": iosDays]], "platformCoverage": ["complete": true]]) { _, new in new }
+        var platforms = ["web": value, "ios": ["month": month, "timeZone": zone, "days": iosDays]]
+        // Both Web and Mac sessions cover the same intervals in this fixture.
+        if includesMac { platforms["macos"] = value }
+        return value.merging(["platforms": platforms, "platformCoverage": ["complete": true]]) { _, new in new }
     }
     private static func record(_ bookID: String) -> [String: Any] {
         if let data = try? Data(contentsOf: stateURL(bookID)), let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { return value }

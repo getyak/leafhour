@@ -2,10 +2,25 @@ import SwiftUI
 import LeafhourCore
 
 enum JournalScope: String, CaseIterable, Identifiable {
-    case all, account, device
+    case all, account, device, macOS
     var id: Self { self }
-    var title: String { switch self { case .all: L("全部"); case .account: L("网页"); case .device: "iOS" } }
-    var platform: String? { self == .all ? nil : self == .device ? "ios" : "web" }
+    var title: String {
+        switch self {
+        case .all: L("全部")
+        case .account: L("网页")
+        case .device: "iOS"
+        case .macOS: "macOS"
+        }
+    }
+    var platform: String? {
+        switch self {
+        case .all: nil
+        case .account: "web"
+        case .device: "ios"
+        case .macOS: "macos"
+        }
+    }
+    var includesLocal: Bool { self == .all || self == .device }
 }
 
 struct JournalBookmark: Identifiable {
@@ -176,19 +191,19 @@ struct JournalBookmark: Identifiable {
         let rows = ReadingJournal.mergedNotes(cloud: model.account == nil ? [] : ReadingJournal.cloudNotes(model.notebookEntries), device: localNotes, bookIDs: ids, bookVersions: versions)
         return scope.platform.map { platform in rows.filter { $0.platform == platform } } ?? rows
     }
-    func bookmarks(scope: JournalScope) -> [JournalBookmark] { scope == .account ? [] : savedBookmarks }
+    func bookmarks(scope: JournalScope) -> [JournalBookmark] { scope.includesLocal ? savedBookmarks : [] }
     func seconds(on date: Date, scope: JournalScope, bookID: String? = nil) -> Int? {
         if !hasAccount {
-            guard scope != .account else { return nil }
+            guard scope.includesLocal else { return nil }
             let known = bookID.map { availableTimeBooks.contains($0) } ?? hasDeviceSnapshot
             return known ? ReadingJournal.seconds(intervals, on: date, bookID: bookID, calendar: calendar) : nil
         }
-        guard scope == .account || hasDeviceSnapshot else { return nil }
+        guard !scope.includesLocal || hasDeviceSnapshot else { return nil }
         guard let day = cloudDay(date, scope: scope) else { return nil }
         let row: CloudJSON
         if let bookID { row = day["books"].array.first { $0["bookId"].string == bookID } ?? .object(["durationSeconds": .number(0), "intervals": .array([])]) }
         else { row = day }
-        let local = scope == .account ? [] : intervals.filter { bookID == nil || $0.bookID == bookID }
+        let local = scope.includesLocal ? intervals.filter { bookID == nil || $0.bookID == bookID } : []
         guard let cloud = ReadingJournal.cloudIntervals(row, bookID: bookID ?? "cloud") else {
             // Older servers cannot prove overlap; never add local totals blindly.
             return local.isEmpty ? row["durationSeconds"].number.map(Int.init) : nil
@@ -202,7 +217,7 @@ struct JournalBookmark: Identifiable {
     }
     func bookIDs(on date: Date, scope: JournalScope) -> [String] {
         var ids = Set(cloudDay(date, scope: scope)?["books"].array.filter { ($0["durationSeconds"].number ?? 0) > 0 }.compactMap { $0["bookId"].string } ?? [])
-        if scope != .account {
+        if scope.includesLocal {
             for book in localBooks {
                 let id = book.cloud?.bookID ?? book.id
                 if (seconds(on: date, scope: scope, bookID: id) ?? 0) > 0 { ids.insert(id) }
