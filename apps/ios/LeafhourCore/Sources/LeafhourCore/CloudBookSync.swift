@@ -390,12 +390,29 @@ public actor CloudBookSync {
             if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false, retryPositionWrite: retryPositionWrite) }
             if openingBooks[bookID] == nil {
             let position = records["position"]
-            let remoteRevision = Int(position["revision"].number ?? 0)
+            let revisionNumber = position["revision"].number ?? 0
+            guard revisionNumber >= 0, revisionNumber.rounded() == revisionNumber, revisionNumber < Double(Int.max) else {
+                throw CloudRequestError(status: 502, message: "书房的阅读位置版本无法核对，本机记录仍保留。")
+            }
+            let remoteRevision = Int(revisionNumber)
             let remoteAnchor = Self.anchor(position, book: book)
             let remoteActivity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
             var pendingPosition = metadata.hasPendingPosition(snapshot, book: book)
+            let checkpoint = snapshot.anchor.map { anchor in
+                Self.positionFields(anchor: anchor, identity: identity, preferences: snapshot.preferences,
+                                    count: byID[anchor.passageID]?.1.unicodeScalars.count ?? 0,
+                                    observedAt: snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt)
+            }
+            let confirmedPosition = pendingPosition && checkpoint.map { fields in
+                fields["observedAt"] != nil && Self.matchesPositionReceipt(position, fields: fields, baseRevision: metadata.positionRevision)
+            } == true
             var deferredRemote = false
-            if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
+            // The response can be lost after the account commits the write. Match
+            // the exact next revision and a known local observation before resuming or rebasing.
+            if confirmedPosition {
+                Self.confirmPosition(snapshot, revision: remoteRevision, metadata: &metadata)
+                pendingPosition = false
+            } else if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
                 if pendingPosition, snapshot.anchor != nil, let localActivity = snapshot.lastActivityAt, let remoteActivity, localActivity > remoteActivity {
                     // A real newer offline reading event wins. Retain the displaced
                     // remote checkpoint before rebasing the CAS to this exact GET.
@@ -423,24 +440,28 @@ public actor CloudBookSync {
                     metadata.positionConflict = false; pendingPosition = false; deferredRemote = true
                 }
             }
-            if pendingPosition, let anchor = snapshot.anchor {
+            if pendingPosition, var fields = checkpoint {
                 if remoteRevision != metadata.positionRevision {
                     metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
                 } else {
-                    let count = byID[anchor.passageID]?.1.unicodeScalars.count ?? 0
-                    var payload: [String: CloudJSON] = ["chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID), "contentVersion": .string(identity.contentVersion), "offset": .number(0), "withinParagraph": .number(count > 0 ? min(1, Double(anchor.characterOffset) / Double(count)) : 0), "mode": .string(snapshot.preferences.viewMode.webMode), "variant": .string(snapshot.preferences.translationVariant.rawValue), "baseRevision": .number(Double(metadata.positionRevision))]
-                    if let observedAt = snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt ?? remoteActivity { payload["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+                    if fields["observedAt"] == nil, let remoteActivity {
+                        fields["observedAt"] = .string(ReadingTimeDate.string(remoteActivity))
+                    }
+                    var payload = fields
+                    payload["baseRevision"] = .number(Double(metadata.positionRevision))
                     let body = try CloudJSON.encode(payload)
                     do {
                         let saved = try CloudJSON.decode(await client.data(path: path + "/progress", method: "POST", body: body, ownerID: identity.ownerID))
-                        guard saved["revision"].number == Double(remoteRevision + 1), payload.filter({ $0.key != "baseRevision" }).allSatisfy({ saved[$0.key] == $0.value }) else { throw CloudRequestError(status: 502, message: "书房尚未确认阅读位置，本机记录仍保留。") }
-                        metadata.positionRevision = remoteRevision + 1; metadata.lastSyncedAnchor = anchor; metadata.lastSyncedActivityAt = snapshot.lastActivityAt; metadata.lastSyncedViewMode = snapshot.preferences.viewMode.rawValue; metadata.lastSyncedTranslationVariant = snapshot.preferences.translationVariant.rawValue; metadata.positionConflict = false; metadata.explicitDeviceChoice = nil
+                        guard Self.matchesPositionReceipt(saved, fields: fields, baseRevision: remoteRevision) else {
+                            throw CloudRequestError(status: 502, message: "书房尚未确认阅读位置，本机记录仍保留。")
+                        }
+                        Self.confirmPosition(snapshot, revision: remoteRevision + 1, metadata: &metadata)
                     } catch let error as CloudRequestError where error.status == 409 {
                         if retryPositionWrite, canDrain { throw PositionWriteRace() }
                         throw error
                     }
                 }
-            } else if pull {
+            } else if pull, !confirmedPosition, remoteRevision != metadata.positionRevision || metadata.lastSyncedAnchor == nil {
                 state.anchor = remoteAnchor; state.lastActivityAt = remoteActivity; metadata.lastSyncedAnchor = remoteAnchor; metadata.lastSyncedActivityAt = remoteActivity; metadata.positionRevision = remoteRevision; metadata.positionConflict = false
             } else if remoteRevision != metadata.positionRevision && !deferredRemote {
                 metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
@@ -548,6 +569,36 @@ public actor CloudBookSync {
             metadata.syncedNotes[key] = remoteID
             if !localChanged { metadata.syncedNoteBodies[key] = text }
         }
+    }
+
+    private static func positionFields(anchor: ReadingAnchor, identity: CloudBookIdentity, preferences: ReaderPreferences,
+                                       count: Int, observedAt: Date?) -> [String: CloudJSON] {
+        var fields: [String: CloudJSON] = [
+            "chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID),
+            "contentVersion": .string(identity.contentVersion), "offset": .number(0),
+            "withinParagraph": .number(count > 0 ? min(1, Double(anchor.characterOffset) / Double(count)) : 0),
+            "mode": .string(preferences.viewMode.webMode), "variant": .string(preferences.translationVariant.rawValue)
+        ]
+        if let observedAt { fields["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+        return fields
+    }
+
+    private static func matchesPositionReceipt(_ receipt: CloudJSON, fields: [String: CloudJSON], baseRevision: Int) -> Bool {
+        baseRevision >= 0 && baseRevision < Int.max && receipt["revision"].number == Double(baseRevision + 1)
+            && fields.allSatisfy { receipt[$0.key] == $0.value }
+    }
+
+    private static func confirmPosition(_ state: ReaderState, revision: Int, metadata: inout CloudSyncMetadata) {
+        metadata.positionRevision = revision
+        metadata.lastSyncedAnchor = state.anchor
+        metadata.lastSyncedActivityAt = state.lastActivityAt
+        metadata.lastSyncedViewMode = state.preferences.viewMode.rawValue
+        metadata.lastSyncedTranslationVariant = state.preferences.translationVariant.rawValue
+        metadata.positionConflict = false
+        metadata.explicitDeviceChoice = nil
+        metadata.remoteAnchor = nil
+        metadata.remotePositionRevision = nil
+        metadata.remoteActivityAt = nil
     }
 
     public func resolvePosition(_ bookID: String, useDevice: Bool) async throws {
