@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {fixture} from './annotation-dom-fixture.mjs';
 import {mountReaderHighlights} from '../app/reader-highlights.mjs';
+import {highlightPartText} from '../app/highlights.mjs';
 
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const gate=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
@@ -34,12 +35,12 @@ test('a disposed highlight owner cannot open a late composer',async()=>{
 function selectionOwner({ensure=async()=>{},navigate=async()=>true,rendered=true}={}){
   const {document}=fixture('<body><main id="book-page"><div id="passage-one"></div></main><div id="paragraph-tools"></div><button id="show-share"></button></body>');
   const paragraph={id:'passage-one',chapterId:'chapter-one',original:'Quoted text',translations:{}},state={chapterId:rendered?'chapter-one':'other'},calls=[];let active=true;
-  const scope={document,state,paragraphMap:new Map([[paragraph.id,paragraph]]),readingNavigation:{begin:()=>()=>active},readingBook:{ensure},highlights:{notify:()=>calls.push('error'),updateTools:()=>{}},closePanel:()=>calls.push('close'),changeChapter:navigate,updateText:()=>calls.push('render'),restoreAnchor:()=>{},choosePassage:()=>calls.push('select'),positionTools:()=>{},proseForPart:()=>null,pagination:{active:false},READER_UI:'reader.b1.',$:id=>document.getElementById(id)};
+  const scope={document,state,paragraphMap:new Map([[paragraph.id,paragraph]]),readingNavigation:{begin:()=>()=>active},readingBook:{ensure},highlights:{notify:()=>calls.push('error'),updateTools:()=>{}},closePanel:()=>calls.push('close'),changeChapter:navigate,updateText:()=>calls.push('render'),restoreAnchor:()=>{},choosePassage:()=>calls.push('select'),positionTools:()=>{},highlightPartText,revealPart:part=>{calls.push(['reveal',part.passageId]);return true;},persist:()=>calls.push('save'),READER_UI:'reader.b1.',$:id=>document.getElementById(id)};
   const run=new Function(...Object.keys(scope),'let overrides,selectedExcerpt,selectionKind;'+functionSource('selectHighlight')+';return selectHighlight;')(...Object.values(scope));
   return {run,calls,cancel:()=>{active=false;}};
 }
 test('the actual highlight navigation reports success only after selecting its target',async()=>{
-  const owner=selectionOwner();assert.equal(await owner.run(mark),true);assert.deepEqual(owner.calls,['close','render','select']);
+  const owner=selectionOwner();assert.equal(await owner.run(mark),true);assert.deepEqual(owner.calls,['close','render','select',['reveal','passage-one'],'save']);
 });
 test('a superseded actual highlight navigation reports cancellation without changing selection',async()=>{
   const waiting=gate(),owner=selectionOwner({ensure:()=>waiting.promise}),work=owner.run(mark);owner.cancel();waiting.resolve();assert.equal(await work,false);assert.deepEqual(owner.calls,[]);
