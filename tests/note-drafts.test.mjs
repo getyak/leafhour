@@ -38,6 +38,26 @@ test('a saved record reconciles a lost confirmation without duplicating or disca
   const drafts=createNoteDrafts();drafts.edit(key,'First');const submitted=drafts.begin(key,quote,()=> 'id-1');drafts.edit(key,'Next');
   const restored=createNoteDrafts(drafts.snapshot());assert.equal(restored.reconcile(key,[{...submitted,text:'different'}]),false);assert.equal(restored.reconcile(key,[submitted]),true);assert.equal(restored.text(key),'Next');assert.equal(restored.pending(key),null);
 });
+test('only the exact authored note can confirm a submitted draft',()=>{
+  const drafts=createNoteDrafts();
+  drafts.edit(key,'A saved thought');
+  const input=drafts.begin(key,{...quote,bookId:'one',contentVersion:'edition-a'},()=> 'saved-note');
+  const receipt={...input,origin:'user'};
+  for(const wrong of [
+    {bookId:'two'}, {contentVersion:'edition-b'}, {quote:"Different source words."},
+    {quote:undefined}, {quoteOrigin:'translation'}, {origin:'ai'}, {deletedAt:'2026-12-03T00:00:00Z'}
+  ]){
+    assert.equal(drafts.acknowledge(key,{...receipt,...wrong}),false);
+    assert.deepEqual(drafts.pending(key),input);
+    assert.equal(drafts.text(key),input.text);
+  }
+  drafts.finish(key);
+  drafts.edit(key,'New draft text');
+  assert.equal(drafts.reconcile(key,[{...receipt,contentVersion:'edition-b'}]),false);
+  assert.equal(drafts.reconcile(key,[{...receipt,quote:'Wrong quote'},receipt]),true);
+  assert.equal(drafts.pending(key),null);
+  assert.equal(drafts.text(key),'New draft text');
+});
 test('old plain text drafts migrate while malformed cached pending submissions are ignored',()=>{
   const drafts=createNoteDrafts(null,{[key]:'Old draft'});assert.equal(drafts.text(key),'Old draft');const restored=createNoteDrafts({version:1,entries:{[key]:{text:'Current',pending:{id:1,text:'bad'}}}});assert.equal(restored.text(key),'Current');assert.equal(restored.pending(key),null);
 });
