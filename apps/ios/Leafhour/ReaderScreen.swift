@@ -133,6 +133,7 @@ struct ReaderScreen: View {
     @State private var recoveryExported = false
     @State private var recoveryExportError: String?
     @State private var selectionDismissalID = UUID()
+    @State private var originalRevealNavigationID: UUID?
     @State private var paragraphCandidate: SelectedQuote?
     @State private var paragraphBatch: ReaderParagraphBatch?
     @State private var paragraphPageRequest: ReaderPageRequest?
@@ -183,8 +184,9 @@ struct ReaderScreen: View {
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
             ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, loadAccountNotes: loadAccountNotes, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
-                onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
-                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
+                onJump: { index, anchor in jumpFromPanel(index, anchor: anchor) }, onCompanion: { showCompanion(currentQuote) },
+                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation,
+                onOriginalNoteJump: { index, anchor in jumpFromPanel(index, anchor: anchor, revealingOriginal: true) })
                 .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
         }
         .alert(session.saveError == nil ? L("阅读提示") : L("阅读记录"), isPresented: Binding(get: { session.message != nil || (session.noteEditorID == nil && session.saveMessage != nil) }, set: { if !$0 { session.message = nil; session.saveMessage = nil } })) {
@@ -359,7 +361,7 @@ struct ReaderScreen: View {
                 onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
-                isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations,
+                isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations, originalRevealNavigationID: originalRevealNavigationID,
                 pageRequest: paragraphPageRequest ?? autoPage.pageRequest, onPageRequestResult: receivePageRequest, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 }, onBookmarkCapture: { addBookmark(capture: $0) },
                 onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
         }
@@ -961,6 +963,20 @@ struct ReaderScreen: View {
         chrome = .tools
         clockID = UUID()
     }
+    private func jumpFromPanel(_ index: Int, anchor: ReadingAnchor?, revealingOriginal: Bool = false) {
+        reading.suspendForUserNavigation()
+        readingNavigationID = UUID()
+        speech.userNavigated()
+        let previous = session.navigationID
+        session.go(to: index, anchor: anchor)
+        if revealingOriginal, session.navigationID != previous {
+            originalRevealNavigationID = session.navigationID
+        }
+        panel = nil
+        session.setReadingVisible(scenePhase == .active && !speech.playing)
+        session.recordReadingInteraction()
+    }
+
     private func present(_ value: ReaderPanel) {
         session.protectOpeningPosition()
         if value.id == "contents" || value.id == "listening" {
