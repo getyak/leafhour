@@ -105,6 +105,8 @@ struct ReaderScreen: View {
     @State private var aiQuote: SelectedQuote?
     @State private var aiParagraphs: ReaderParagraphBatch?
     @State private var aiTargetID: String?
+    @State private var citationReturnTurnID: String?
+    @State private var expandedSourcesTurnID: String?
     @State private var aiVoiceEntry = false
     @State private var recordingResumeRevision: UInt?
     @State private var aiPullVisual = ReaderAIPullVisual.idle
@@ -182,7 +184,7 @@ struct ReaderScreen: View {
         }) { destination in
             ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
                 onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
-                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
+                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation, onOpenAnswerSource: openAnswerSource)
                 .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
         }
         .alert(session.saveError == nil ? L("阅读提示") : L("阅读记录"), isPresented: Binding(get: { session.message != nil || (session.noteEditorID == nil && session.saveMessage != nil) }, set: { if !$0 { session.message = nil; session.saveMessage = nil } })) {
@@ -463,13 +465,7 @@ struct ReaderScreen: View {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, paragraphBatch: aiParagraphs, library: library,
                                         readingGuide: !aiVoiceEntry && aiTargetID == nil && tools.pendingQuickRecording == nil && tools.quickVoiceDraft == nil ? guide : nil, targetTurnID: aiTargetID,
-                                        startsAtLatest: aiVoiceEntry, onOpenSource: { index, anchor in
-                                            reading.suspendForUserNavigation()
-                                            readingNavigationID = UUID()
-                                            speech.userNavigated()
-                                            session.go(to: index, anchor: anchor)
-                                            fullScreenAI = false
-                                        })
+                                        startsAtLatest: aiVoiceEntry, onOpenSource: openAnswerSource, expandedSourcesTurnID: expandedSourcesTurnID)
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button { fullScreenAI = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                             .accessibilityLabel(L("继续读")).accessibilityIdentifier("reader-chat-return")
@@ -672,7 +668,17 @@ struct ReaderScreen: View {
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
     @ViewBuilder private var remotePositionNotice: some View {
-        if session.bookFeedReturnAnchor != nil, panel == nil {
+        if let turnID = citationReturnTurnID, surfaceMode == .reading, panel == nil, !fullScreenAI {
+            HStack(spacing: 8) {
+                Button(L("返回回答"), systemImage: "arrow.uturn.backward") { showCompanion(nil, reopenAnswer: turnID) }
+                    .font(.caption.weight(.semibold)).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-back-to-answer")
+                Spacer(minLength: 0)
+                Button(L("继续读")) { citationReturnTurnID = nil }
+                    .font(.caption).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-keep-source")
+            }.padding(.horizontal, 16).background(paper)
+        } else if session.bookFeedReturnAnchor != nil, panel == nil {
             HStack(spacing: 8) {
                 Text(BookFeedText("已定位到思想原文", "Opened the idea's source")(InterfaceLanguage.current()))
                     .font(.caption).foregroundStyle(.secondary)
@@ -1257,13 +1263,26 @@ struct ReaderScreen: View {
         showCompanion(quote, paragraphs: batch)
     }
 
-    private func showCompanion(_ quote: SelectedQuote?, paragraphs: ReaderParagraphBatch? = nil) {
+    private func openAnswerSource(_ index: Int, _ anchor: ReadingAnchor, _ turnID: String) {
+        guard !returningToLibrary else { return }
+        citationReturnTurnID = turnID
+        reading.suspendForUserNavigation()
+        readingNavigationID = UUID()
+        speech.userNavigated()
+        session.go(to: index, anchor: anchor)
+        fullScreenAI = false
+        panel = nil
+    }
+
+    private func showCompanion(_ quote: SelectedQuote?, paragraphs: ReaderParagraphBatch? = nil, reopenAnswer: String? = nil) {
         session.protectOpeningPosition()
         guard !quickCapture.isCapturing else { return }
+        citationReturnTurnID = nil
+        expandedSourcesTurnID = reopenAnswer
         session.setReadingVisible(false); autoPage.pause(.panel)
         let finishing = quickCapture.phase == .finishing
-        aiVoiceEntry = paragraphs == nil && (finishing || tools.quickQuestionStatus != .idle)
-        aiTargetID = aiVoiceEntry && !finishing ? tools.quickTargetID : nil
+        aiVoiceEntry = reopenAnswer == nil && paragraphs == nil && (finishing || tools.quickQuestionStatus != .idle)
+        aiTargetID = reopenAnswer ?? (aiVoiceEntry && !finishing ? tools.quickTargetID : nil)
         aiQuote = aiVoiceEntry ? nil : quote
         aiParagraphs = paragraphs
         quickCapture.dismissError()

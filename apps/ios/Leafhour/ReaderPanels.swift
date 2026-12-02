@@ -43,6 +43,7 @@ struct ReaderPanelView: View {
     var onPresent: (ReaderPanel) -> Void = { _ in }
     var onUserNavigate: () -> Void = {}
     var onPreparedConversation: () -> Bool = { false }
+    var onOpenAnswerSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     private var isNoteEditor: Bool { if case .note = panel { return true }; return false }
     private var isShare: Bool { switch panel { case .share, .shareParagraphs: true; default: false } }
@@ -77,13 +78,13 @@ struct ReaderPanelView: View {
                 case .bookmarks:
                     ReaderBookmarkPanel(session: session, initialBookmarkID: activeBookmarkID, currentCapture: currentBookmarkCapture, onJump: { onUserNavigate(); dismiss() })
                 case .readingGuide:
-                    ReaderConversationPanel(session: session, tools: tools, cloud: cloud, library: library, readingGuide: readingGuide, onOpenSource: { onJump($0, $1) })
+                    ReaderConversationPanel(session: session, tools: tools, cloud: cloud, library: library, readingGuide: readingGuide, onOpenSource: onOpenAnswerSource)
                 case .introduction: ReaderIntroductionPanel(session: session, tools: tools, cloud: cloud)
-                case .conversation: ReaderConversationPanel(session: session, tools: tools, cloud: cloud, library: library, autoLoad: conversationAutoLoad, onOpenSource: { onJump($0, $1) })
+                case .conversation: ReaderConversationPanel(session: session, tools: tools, cloud: cloud, library: library, autoLoad: conversationAutoLoad, onOpenSource: onOpenAnswerSource)
                 case .bookInformation: ReaderBookInformationPanel(session: session)
                 case .note(let quote): NoteEditorPanel(quote: quote, session: session)
                 case .companion(let quote):
-                    ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: quote, library: library, title: L("旁注"), readingGuide: readingGuide, onOpenSource: { onJump($0, $1) })
+                    ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: quote, library: library, title: L("旁注"), readingGuide: readingGuide, onOpenSource: onOpenAnswerSource)
                 case .source(let quote):
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {

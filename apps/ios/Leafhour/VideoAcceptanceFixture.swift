@@ -590,7 +590,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 ]
                 turns = [["id": "answer-with-source", "text": "这段话出自哪里？", "status": "completed",
                           "contentVersion": "get317-v1",
-                          "answer": ["summary": "出处在第二章。", "sourceRefs": [source]]]]
+                          "answer": ["summary": "出处在第二章。", "sourceRefs": [source]]],
+                         ["id": "newer-answer", "text": "还有什么值得读？", "status": "completed",
+                          "contentVersion": "get317-v1",
+                          "answer": ["summary": "这是较新的回答。"]]]
             }
             if turns.isEmpty, arguments.contains("--quiet-ai-saved-answer"), bookID == "get317-translated" {
                 turns = (0..<16).map { index in
