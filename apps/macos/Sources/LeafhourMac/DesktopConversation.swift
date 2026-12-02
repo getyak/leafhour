@@ -63,6 +63,7 @@ struct DesktopTurn: Identifiable, Codable {
     var engine: Harness
     var question: String
     var passageID: String
+    var createdAt: Date?
     var answer = ""
     var error: String?
     var sources: [DesktopSource] = []
@@ -147,13 +148,21 @@ final class DesktopConversation {
             guard let id = value["id"].string, let text = value["text"].string, let passage = value["passageId"].string,
                   value["contentVersion"].string == version, value["origin"].string != "ai",
                   let answer = value["answer"]["summary"].string, value["status"].string == "completed" else { return nil }
-            var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, answer: answer)
+            let time = ReadingRecency.date(value["createdAt"].string)
+            var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, createdAt: time, answer: answer)
             turn.sources = Self.sources(value)
             turn.followUps = Self.followUps(value)
             return turn
         }
         let known = Set(restored.map(\.id))
-        turns = restored + turns.filter { !known.contains($0.id) }
+        let merged = restored + turns.filter { !known.contains($0.id) }
+        // Keep undated archives readable without letting them displace a dated
+        // conversation. The original order breaks ties and preserves legacy rows.
+        turns = merged.enumerated().sorted { left, right in
+            let first = left.element.createdAt ?? .distantPast
+            let second = right.element.createdAt ?? .distantPast
+            return first == second ? left.offset < right.offset : first < second
+        }.map(\.element)
         persist()
     }
 
@@ -172,7 +181,7 @@ final class DesktopConversation {
             error = "Open a passage with text first."
             return
         }
-        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID)
+        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID, createdAt: Date())
         turns.append(turn)
         draft = ""
         attachment = nil
@@ -199,7 +208,7 @@ final class DesktopConversation {
     func retry(_ turn: DesktopTurn) {
         guard activeID == nil, !stopping, let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
         if turn.terminalCloudFailure == true {
-            let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID)
+            let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID, createdAt: Date())
             turns.append(repeatTurn)
             start(repeatTurn)
         } else {
@@ -406,6 +415,7 @@ final class DesktopConversation {
         }
         edit(turn.id) {
             $0.answer = answer
+            $0.createdAt = ReadingRecency.date(result["createdAt"].string) ?? $0.createdAt
             $0.sources = Self.sources(result)
             $0.followUps = Self.followUps(result)
             $0.request = nil

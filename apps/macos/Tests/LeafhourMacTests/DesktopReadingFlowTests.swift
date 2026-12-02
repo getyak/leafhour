@@ -296,6 +296,37 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(saved.anchor, deviceAnchor)
     }
 
+    func testConversationRefreshInterleavesMacAndCloudTurnsWithoutDroppingTheDraft() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://history-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let entry = try XCTUnwrap(model.entries.first)
+        await model.open(entry)
+        let conversation = try XCTUnwrap(model.conversation)
+        let passage = "passage-1"
+        conversation.turns = [
+            DesktopTurn(id: "legacy-mac", engine: .codex, question: "Older archived question", passageID: passage, answer: "Still available."),
+            DesktopTurn(id: "mac-between", engine: .codex, question: "Middle question", passageID: passage,
+                        createdAt: ReadingRecency.date("2026-11-02T00:00:00Z"), answer: "A local answer."),
+            DesktopTurn(id: "cloud-first", engine: .leafhour, question: "Stale cached copy", passageID: passage),
+            DesktopTurn(id: "mac-latest", engine: .codex, question: "Most recent local question", passageID: passage,
+                        createdAt: ReadingRecency.date("2026-11-04T00:00:00Z"), answer: "Latest local answer.")
+        ]
+        conversation.draft = "An unsent follow-up."
+        await conversation.updateScope()
+        XCTAssertEqual(conversation.turns.map(\.id), ["legacy-mac", "cloud-first", "mac-between", "cloud-later", "mac-latest"])
+        XCTAssertEqual(conversation.turns[1].answer, "Read about the river.")
+        XCTAssertEqual(conversation.draft, "An unsent follow-up.")
+        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id)
+        XCTAssertEqual(reopened.turns.map(\.id), conversation.turns.map(\.id))
+        XCTAssertEqual(reopened.draft, conversation.draft)
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -310,7 +341,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
-        ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid"].contains(request.url?.host ?? "")
+        ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid"].contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -387,6 +418,14 @@ private final class DesktopFlowProtocol: URLProtocol {
                     status = 400
                     body = #"{"error":"Expected a reading question body"}"#
                 }
+            } else if url.host == "history-fixture.invalid" {
+                body = """
+                {"scope":{"mode":"book","revision":0},"available":true,"turns":[
+                  {"id":"cloud-first","text":"Where did I leave off?","contentVersion":"v1","passageId":"passage-1","createdAt":"2026-11-01T00:00:00.000Z","status":"completed","answer":{"summary":"Read about the river."}},
+                  {"id":"cloud-later","text":"What is the setting?","contentVersion":"v1","passageId":"passage-1","createdAt":"2026-11-03T00:00:00Z","status":"completed","answer":{"summary":"The next scene is on the river."}},
+                  {"id":"old-edition","text":"What was in the old book?","contentVersion":"v0","passageId":"passage-1","createdAt":"2026-11-03T00:00:00Z","status":"completed","answer":{"summary":"This is from another edition."}}
+                ]}
+                """
             } else {
                 body = #"{"scope":{"mode":"book","revision":0},"turns":[],"available":true}"#
             }
