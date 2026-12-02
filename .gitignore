@@ -22,6 +22,11 @@ test-results/
 /.playwright-mcp/
 /output/
 
+# Rebuild with npm run copy:export. Git tracks their SHA-256 manifest.
+/docs/copy/copy-candidates.csv
+/docs/copy/copy-inventory.csv
+/docs/copy/copy-inventory.json
+
 # Native build output and local signing identity
 apps/ios/**/.build
 apps/ios/**/.swiftpm/

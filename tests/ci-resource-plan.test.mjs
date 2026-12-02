@@ -22,7 +22,7 @@ test('native, web, catalog and copy changes select their actual consumers', () =
   assert.deepEqual(planChanges(['scripts/ios/generate-public-book-presentation.mjs']), {...none, web:true, native:true, ios_release:true});
   assert.deepEqual(planChanges(['tests/native-public-book-presentation.test.mjs']), {...none, web:true});
   assert.deepEqual(planChanges(['app/reader.css', 'server/server.mjs']), {...none, web:true});
-  assert.deepEqual(planChanges(['docs/copy/copy-inventory.json']), {...none, web:true});
+  assert.deepEqual(planChanges(['docs/copy/copy-inventory.sha256']), {...none, web:true});
   assert.deepEqual(planChanges(['tools/classic_chinese.py', 'catalog/manifest.json']), {...none, web:true, catalog:true});
   assert.deepEqual(planChanges(['tests/test_classic_world.py']), {...none, web:true, catalog:true});
   assert.deepEqual(planChanges(['app/reader.css', 'apps/ios/Leafhour/ReaderView.swift']), {...none, web:true, native:true, ios_release:true});
@@ -30,7 +30,7 @@ test('native, web, catalog and copy changes select their actual consumers', () =
 test('reviewed copy data retains Web checks without selecting a native build', () => {
   const files = [
     'app/ui-catalogs/en.mjs', 'app/ui-catalogs/zh-Hans.mjs',
-    'docs/copy/copy-inventory.json', 'docs/copy/copy-ledger.json',
+    'docs/copy/copy-inventory.sha256', 'docs/copy/copy-ledger.json',
     'tests/copy-ledger.test.mjs',
     'tools/copy-lint-debt.json', 'tools/copy-lint-allowances.json',
     'docs/verification/2026-11-10-get-202-reader-recovery-wording/copy-decisions.json',
