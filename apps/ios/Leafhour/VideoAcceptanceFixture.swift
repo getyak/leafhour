@@ -616,9 +616,18 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         case "comments":
             var records = record(bookID)
             var comments = records["comments"] as? [[String: Any]] ?? []
-            if !comments.contains(where: { $0["id"] as? String == body["id"] as? String }) { comments.append(body) }
+            if let existing = comments.first(where: { $0["id"] as? String == body["id"] as? String }) {
+                guard existing["passageId"] as? String == body["passageId"] as? String,
+                      existing["text"] as? String == body["text"] as? String else {
+                    return reply(["error": "Synthetic note identifier conflict"], status: 409)
+                }
+                return reply(existing, status: 201)
+            }
+            var saved = body
+            saved["bookId"] = bookID
+            comments.append(saved)
             records["comments"] = comments; persist(records, bookID: bookID)
-            return reply(body)
+            return reply(saved, status: 201)
         case "introduction": return reply(["text": "GET317 合成验收导读。这里不包含真实书籍或模型结果。", "source": "editorial"])
         case "chat":
             var records = record(bookID)

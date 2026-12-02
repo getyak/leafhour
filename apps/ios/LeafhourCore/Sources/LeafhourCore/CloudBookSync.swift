@@ -347,7 +347,9 @@ public actor CloudBookSync {
             let byID = try Self.syncPassages(book)
             if pull { Self.mergeAuthoredNotes(records, identity: identity, passages: byID, notes: &state.notes, metadata: &metadata) }
             metadata.noteErrors = [:]
-            for note in snapshot.notes where metadata.syncedNotes[note.id.uuidString] == nil {
+            let pendingNotes = snapshot.notes.filter { metadata.syncedNotes[$0.id.uuidString] == nil }
+            let existingComments = pendingNotes.isEmpty ? [:] : Self.commentsByUUID(records)
+            for note in pendingNotes {
                 let key = note.id.uuidString, id = key.lowercased()
                 guard (note.body as NSString).length <= 2000 else {
                     metadata.noteErrors[key] = "这条笔记超过云端 2000 字元上限，完整内容仍保存在设备，可从书籍详情导出。"
@@ -357,7 +359,18 @@ public actor CloudBookSync {
                 if (note.quote as NSString).length <= 4000 { payload["quote"] = .string(note.quote) }
                 if let variant = note.quoteVariant, ["literal", "interpretive"].contains(variant) { payload["quoteVariant"] = .string(variant) }
                 do {
-                    _ = try await client.data(path: path + "/comments", method: "POST", body: CloudJSON.encode(payload), ownerID: identity.ownerID)
+                    if let existing = existingComments[note.id] {
+                        guard existing.count == 1, let record = existing.first,
+                              Self.matchesNoteReceipt(record, submitted: payload, identity: identity) else {
+                            throw CloudRequestError(status: 409, message: "云端已有同标识笔记，无法核对原文与正文。本机笔记仍保留。")
+                        }
+                    } else {
+                        let receipt = try CloudJSON.decode(await client.data(path: path + "/comments", method: "POST",
+                            body: CloudJSON.encode(payload), ownerID: identity.ownerID))
+                        guard Self.matchesNoteReceipt(receipt, submitted: payload, identity: identity) else {
+                            throw CloudRequestError(status: 502, message: "书房尚未确认这条笔记，本机笔记仍保留。")
+                        }
+                    }
                     metadata.syncedNotes[key] = id; metadata.syncedNoteBodies[key] = note.body
                     metadata = try await library.saveSynchronizationMetadata(metadata, bookID: bookID, preservePositionChoice: !explicitDeviceResolution)
                 } catch let error as CloudRequestError {
@@ -417,7 +430,7 @@ public actor CloudBookSync {
                 if remoteRevision != metadata.positionRevision {
                     metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
                 } else {
-                    let count = byID[anchor.passageID]?.1.unicodeScalars.count ?? 0
+                    let count = byID[anchor.passageID]?.text.unicodeScalars.count ?? 0
                     var payload: [String: CloudJSON] = ["chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID), "contentVersion": .string(identity.contentVersion), "offset": .number(0), "withinParagraph": .number(count > 0 ? min(1, Double(anchor.characterOffset) / Double(count)) : 0), "mode": .string(snapshot.preferences.viewMode.webMode), "variant": .string(snapshot.preferences.translationVariant.rawValue), "baseRevision": .number(Double(metadata.positionRevision))]
                     if let observedAt = snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt ?? remoteActivity { payload["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
                     let body = try CloudJSON.encode(payload)
@@ -519,21 +532,23 @@ public actor CloudBookSync {
             && (row["contentVersion"] == .null || row["contentVersion"].string == identity.contentVersion)
     }
 
-    private static func syncPassages(_ book: LocalBook) throws -> [String: (String, String)] {
-        var byID: [String: (String, String)] = [:]
+    private typealias SyncPassages = [String: (chapterID: String, text: String, isTextual: Bool)]
+
+    private static func syncPassages(_ book: LocalBook) throws -> SyncPassages {
+        var byID: SyncPassages = [:]
         for chapter in book.chapters {
             for passage in chapter.passages {
                 guard byID[passage.id] == nil else {
                     throw CloudRequestError(status: 409, message: "离线段落标识重复，未上传记录。")
                 }
-                byID[passage.id] = (chapter.id, passage.text)
+                byID[passage.id] = (chapter.id, passage.text, book.kind != .pdf && passage.resourcePath == nil)
             }
         }
         return byID
     }
 
     private static func mergeAuthoredNotes(_ records: CloudJSON, identity: CloudBookIdentity,
-                                           passages byID: [String: (String, String)],
+                                           passages byID: SyncPassages,
                                            notes: inout [ReaderNote], metadata: inout CloudSyncMetadata) {
         metadata.noteConflict = false
         let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
@@ -542,25 +557,34 @@ public actor CloudBookSync {
                   let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
             let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
             let existing = notes.firstIndex(where: { $0.id == id })
+            // A local UUID is still pending. Only the upload path can confirm
+            // that a server record with that ID contains the submitted note.
+            if !question, existing != nil, metadata.syncedNotes[key] == nil, UUID(uuidString: remoteID) != nil { continue }
             let localChanged = existing.map { metadata.syncedNoteBodies[key] != nil && notes[$0].body != metadata.syncedNoteBodies[key] } ?? false
             if row["deletedAt"] != .null {
                 if let existing { if localChanged { metadata.noteConflict = true } else { notes.remove(at: existing) } }
                 metadata.syncedNotes[key] = remoteID
                 continue
             }
-            let quote = row["quote"].string ?? String(passage.1.prefix(200))
-            var anchor = ReadingAnchor(chapterID: passage.0, passageID: passageID)
+            let explicitQuote = row["quote"].string
+            let quote = explicitQuote ?? String(passage.text.prefix(200))
+            let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+            var anchor = ReadingAnchor(chapterID: passage.chapterID, passageID: passageID)
             if let existing {
                 let local = notes[existing]
                 // Cloud comments do not carry a character offset. The
                 // same note/quote in this verified content version keeps
                 // its local selection, including formatted Markdown text.
-                if local.anchor.chapterID == passage.0, local.anchor.passageID == passageID, local.quote == quote,
-                   (0...passage.1.unicodeScalars.count).contains(local.anchor.characterOffset) {
+                if local.anchor.chapterID == passage.chapterID, local.anchor.passageID == passageID, local.quote == quote,
+                   (0...passage.text.unicodeScalars.count).contains(local.anchor.characterOffset) {
                     anchor = local.anchor
                 }
             }
-            let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+            if anchor.characterOffset == 0, anchor.pageY == nil, anchor.resourceY == nil, passage.isTextual,
+               origin == "original", row["contentVersion"].string == identity.contentVersion, let explicitQuote,
+               let offset = SourceTextOffsets.uniqueScalarOffset(of: explicitQuote, in: passage.text) {
+                anchor.characterOffset = offset
+            }
             let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text,
                                         modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string),
                                         quoteOrigin: origin, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
@@ -571,6 +595,25 @@ public actor CloudBookSync {
             metadata.syncedNotes[key] = remoteID
             if !localChanged { metadata.syncedNoteBodies[key] = text }
         }
+    }
+
+    private static func commentsByUUID(_ records: CloudJSON) -> [UUID: [CloudJSON]] {
+        var comments: [UUID: [CloudJSON]] = [:]
+        for row in records["comments"].array {
+            if let id = row["id"].string.flatMap(UUID.init(uuidString:)) { comments[id, default: []].append(row) }
+        }
+        return comments
+    }
+
+    private static func matchesNoteReceipt(_ record: CloudJSON, submitted: [String: CloudJSON], identity: CloudBookIdentity) -> Bool {
+        guard record["bookId"].string == identity.bookID, record["deletedAt"] == .null,
+              ["id", "contentVersion", "passageId", "origin"].allSatisfy({ submitted[$0] == record[$0] }),
+              let body = submitted["text"]?.string, let returnedBody = record["text"].string,
+              body.utf8.elementsEqual(returnedBody.utf8) else { return false }
+        guard let quote = submitted["quote"]?.string else { return record["quote"] == .null }
+        return record["quote"].string.map { quote.utf8.elementsEqual($0.utf8) } == true
+            && ["quoteOrigin", "quoteLanguage"].allSatisfy { submitted[$0] == record[$0] }
+            && (submitted["quoteOrigin"] != .string("translation") || (submitted["quoteVariant"] ?? .null) == record["quoteVariant"])
     }
 
     public func resolvePosition(_ bookID: String, useDevice: Bool) async throws {
