@@ -37,6 +37,13 @@ test('an exact cloud receipt clears the offline choice without guessing against 
   assert.deepEqual(offline.offlinePositionChoice({book,local,remote:other}).remote,other);
  }
 });
+test('positions at different original characters cannot recover the same pending save',()=>{
+ const local={...pending(),observedAt:'2026-11-02T03:04:05.123Z',sourceCharacterOffset:21};
+ const response={...position('p2',2),observedAt:local.observedAt};
+ assert.equal(offline.confirmsPendingPosition(book,local,response),false);
+ assert.equal(offline.confirmsPendingPosition(book,local,{...response,sourceCharacterOffset:22}),false);
+ assert.equal(offline.confirmsPendingPosition(book,local,{...response,sourceCharacterOffset:21}),true);
+});
 test('source changes and unknown paragraphs keep the unmapped position without inventing a new anchor',()=>{
  assert.equal(typeof offline.offlinePositionChoice,'function');
  for(const local of [{...pending(),contentVersion:'old-source'},{...pending(),passageId:'removed'}]){

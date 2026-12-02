@@ -10,10 +10,16 @@ const requestedLayers=(passage,mode)=>{
 const withReadingLayer=(anchor,node,position,textPoint)=>({...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,position,...(textPoint?{textPoint}:{})}});
 const readingTextSample=(text,offset)=>text.slice(Math.max(0,offset-12),offset+12);
 
-function textPointRect(node,offset,length=1){
+function characterStart(text,offset){
+  const previous=text.charCodeAt(offset-1),current=text.charCodeAt(offset);
+  return previous>=0xD800&&previous<=0xDBFF&&current>=0xDC00&&current<=0xDFFF?offset-1:offset;
+}
+
+function textPointRect(node,text,offset){
   const document=node.ownerDocument;
   if(!document?.createRange||!document.createTreeWalker)return null;
-  const range=textRange(document,node,offset,offset+length);
+  const start=characterStart(text,offset),length=text.codePointAt(start)>0xFFFF?2:1;
+  const range=textRange(document,node,start,start+length);
   const rects=[...(range?.getClientRects?.()||[])];
   return rects.find(rect=>rect.width>0&&rect.height>0)||rects[0];
 }
@@ -23,20 +29,20 @@ function captureTextPoint(node,after,inside=()=>true){
   const text=node.textContent;
   let start=0,end=text.length;
   while(start<end){
-    const mid=Math.floor((start+end)/2),rect=textPointRect(node,mid);
+    const mid=Math.floor((start+end)/2),rect=textPointRect(node,text,mid);
     if(!rect)return null;
     if(after(rect))end=mid;else start=mid+1;
   }
   if(start===text.length)return null;
-  const rect=textPointRect(node,start);
-  return rect&&inside(rect)?{offset:start,sample:readingTextSample(text,start)}:null;
+  const offset=characterStart(text,start),rect=textPointRect(node,text,offset);
+  return rect&&inside(rect)?{offset,sample:readingTextSample(text,offset)}:null;
 }
 
 function restoreTextPoint(node,point){
   if(!point||!Number.isSafeInteger(point.offset)||point.offset<0||!node.ownerDocument?.createRange)return null;
   const text=node.textContent;
   if(point.offset>=text.length||readingTextSample(text,point.offset)!==point.sample)return null;
-  return textPointRect(node,point.offset,text.codePointAt(point.offset)>0xFFFF?2:1);
+  return textPointRect(node,text,point.offset);
 }
 const sameReadingLayer=(node,layer)=>layer&&node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
   (layer.kind==='original'||node.dataset.variant===layer.variant);
@@ -59,6 +65,21 @@ export function attachOriginalReadingPoint(text,anchor,original,mode){
   if(utf16===original.length)utf16=last;
   return withReadingLayer(anchor,node,{offset:anchor.offset,withinParagraph:anchor.withinParagraph},
     {offset:utf16,sample:readingTextSample(original,utf16)});
+}
+
+export function originalSourceCharacterOffset(text,anchor,original){
+  const layer=anchor?.readingLayer,point=layer?.textPoint;
+  if(layer?.kind!=='original'||!Number.isSafeInteger(point?.offset)||point.offset<0||typeof original!=='string'||point.offset>=original.length)return undefined;
+  const node=matchingLayer(scrollPassage(text,anchor),layer);
+  if(!node||node.textContent!==original||readingTextSample(original,point.offset)!==point.sample)return undefined;
+  const end=characterStart(original,point.offset);
+  let scalar=0,utf16=0;
+  for(const character of original){
+    if(utf16===end)return scalar;
+    utf16+=character.length;
+    scalar++;
+  }
+  return undefined;
 }
 
 function captureScrollTextPoint(node,threshold,preferred){
