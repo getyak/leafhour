@@ -31,6 +31,7 @@ export function createProgressAutosave({send,setTimer=setTimeout,clearTimer=clea
     if(checkpoint)return send(checkpoint);
   }
   return {
+    get pending(){return position!==null;},
     schedule(checkpoint){cancel();position=checkpoint;timer=setTimer(flush,450);},
     cancel,flush
   };
