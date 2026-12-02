@@ -827,14 +827,22 @@ async function reconcileProgress(useRemote,event){
     const fresh=await api('/api/records'),position=resolveReadingPosition(book,fresh.position);focus.stop();if(!current())return;
     let local=null;try{local=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
     if(local?.pending){const durable=positionRecovery.retain({bookId:book.bookId,local,remote:fresh.position});refreshPositionRecovery();if(!durable){recordsPositionUnresolved=true;$('progress-notice').hidden=false;throw Error('Position recovery is not durable');}}
-    const localPosition=local?.pending?resolveReadingPosition(book,local):null,target=useRemote?position:localPosition;
-    if(useRemote&&!position)throw Error('较新的位置暂时无法对应原文，请继续读这里。');if(target)await readingBook.ensure(target.chapterId);if(!current())return;
+    if(useRemote){
+      if(!position)throw Error('较新的位置暂时无法对应原文，请继续读这里。');
+      await readingBook.ensure(position.chapterId);if(!current())return;
+    }
     let latest=null;try{latest=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
     if(latest?.pending&&JSON.stringify(latest)!==JSON.stringify(local)){positionRecovery.retain({bookId:book.bookId,local:latest,remote:fresh.position});refreshPositionRecovery();recordsPositionUnresolved=true;$('progress-notice').hidden=false;throw Error('The local reading position changed');}
     progressAutosave.cancel();progressSync.adopt(fresh.position?.revision||0);recordsPositionUnresolved=false;
-    if(target){lookup=null;closePanel();dismissTools();if(useRemote)records=fresh;Object.assign(state,{chapterId:target.chapterId},openingReadingPreferences(target,{sourceOnly:chineseOriginalOnly(book)}));overrides={};selectedId=null;renderChapter();restoreAnchor(target);dispatchReaderEvent('reader:jump',{passageId:target.passageId});}
-    if(useRemote){progressActivity.restore(position,{force:true});cachePosition({...position,contentVersion:book.contentVersion,chapterLabel:resumeSummary(book,position)?.label,pending:false});allowScrollSave=false;announceUi(READER_UI+'positionReturned');}
-    else{restoringProgress=false;persist();announceUi(READER_UI+'positionKept');}
+    if(useRemote){
+      lookup=null;closePanel();dismissTools();records=fresh;Object.assign(state,{chapterId:position.chapterId},openingReadingPreferences(position,{sourceOnly:chineseOriginalOnly(book)}));overrides={};selectedId=null;renderChapter();restoreAnchor(position);dispatchReaderEvent('reader:jump',{passageId:position.passageId});
+      progressActivity.restore(position,{force:true});cachePosition({...position,contentVersion:book.contentVersion,chapterLabel:resumeSummary(book,position)?.label,pending:false});allowScrollSave=false;announceUi(READER_UI+'positionReturned');
+    }else{
+      restoringProgress=false;
+      progressActivity.interact(event);
+      persist();
+      announceUi(READER_UI+'positionKept');
+    }
     $('progress-notice').hidden=true;
   }catch(error){if(current())announceUi(READER_UI+'progressConflict');}finally{restoringProgress=false;buttons.forEach(b=>b.disabled=false);if(current())focus.restore($('progress-notice').hidden?document.getElementById(anchor()?.passageId)||$('book-page'):trigger);}
 }
