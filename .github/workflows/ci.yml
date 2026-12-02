@@ -258,6 +258,8 @@ jobs:
           node-version: 22
       - name: Verify the pinned native archive dependency without network
         run: node tools/verify-ios-vendor.mjs
+      - name: Test the macOS reading room and CLI adapters
+        run: swift test --package-path apps/macos --scratch-path "$RUNNER_TEMP/leafhour-desktop" --jobs 2
       - name: Run native checks on the managed Primary iPhone
         if: runner.environment == 'self-hosted'
         env:

@@ -1,0 +1,215 @@
+import Foundation
+import LeafhourCore
+import XCTest
+@testable import LeafhourMac
+
+@MainActor
+final class DesktopReadingFlowTests: XCTestCase {
+    func testPasswordLoginCloudShelfOpeningAndResumeAreAccountScoped() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!, configuration: configuration)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-test-" + UUID().uuidString))
+        let model = DesktopLibrary(root: directory, cloud: cloud, defaults: defaults)
+        await model.start()
+        XCTAssertNil(model.account)
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        XCTAssertEqual(model.account?.id, DesktopFlowProtocol.owner)
+
+        let remote = try XCTUnwrap(model.entries.first { $0.remote?.id == "fixture-novel" })
+        await model.open(remote)
+        let reader = try XCTUnwrap(model.reader, model.error ?? "")
+        XCTAssertEqual(reader.book.cloud?.ownerID, DesktopFlowProtocol.owner)
+        XCTAssertEqual(reader.chapter.passages.first?.text, "A brisk passage on the river.")
+        let next = try XCTUnwrap(reader.chapter.passages.last)
+        let anchor = ReadingAnchor(chapterID: reader.chapter.id, passageID: next.id, characterOffset: 3)
+        reader.protectOpeningPosition()
+        reader.moved(anchor)
+        try await model.closeReader()
+        let downloaded = try XCTUnwrap(model.entries.first { $0.remote?.id == "fixture-novel" })
+        XCTAssertNotNil(downloaded.local)
+        await model.open(downloaded)
+        XCTAssertEqual(model.reader?.currentAnchor, anchor)
+        let conversation = try XCTUnwrap(model.conversation)
+        conversation.settings.selected = .leafhour
+        conversation.draft = "What moved the travelers?"
+        conversation.send()
+        for _ in 0..<100 {
+            if conversation.activeID == nil { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertNil(conversation.activeID)
+        let reply = try XCTUnwrap(conversation.turns.last)
+        XCTAssertEqual(reply.passageID, "passage-2")
+        XCTAssertEqual(reply.answer, "The current carried them onward.", reply.error ?? "")
+        XCTAssertEqual(reply.sources.first?.passageID, "passage-2")
+        XCTAssertEqual(reply.followUps, ["How does the author describe the river?"])
+        try await model.signOut()
+        XCTAssertNil(model.reader)
+        XCTAssertNil(model.account)
+        XCTAssertFalse(model.entries.contains { $0.remote?.id == "fixture-novel" || $0.local?.cloud != nil })
+    }
+
+    func testOfflineImportAndNarrationCursorCanCrossChapterBoundaries() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let bookURL = directory.appendingPathComponent("fixture.md")
+        try Data("# River\n\nFirst paragraph.\n\nSecond paragraph.\n\n# Hill\n\nLast paragraph.".utf8).write(to: bookURL)
+        let model = DesktopLibrary(root: directory.appendingPathComponent("library"),
+                                   cloud: CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!))
+        await model.start()
+        await model.importFile(bookURL)
+        let reader = try XCTUnwrap(model.reader, model.error ?? "")
+        XCTAssertGreaterThanOrEqual(reader.book.chapters.count, 2)
+        let chapter = reader.book.chapters[0]
+        let cursor = NarrationCursor(chapter: 0, passage: chapter.passages.count - 1)
+        let next = try XCTUnwrap(cursor.moving(1, in: reader.book.chapters))
+        XCTAssertEqual(next.chapter, 1)
+        XCTAssertEqual(next.moving(-1, in: reader.book.chapters), cursor)
+        try await model.closeReader()
+        XCTAssertNotNil(model.recentEntry)
+    }
+
+    func testRejectedSavedSessionKeepsCachedAccountBooksClosedAndRestoresDeviceShelf() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let privateFile = directory.appendingPathComponent("private-book.md")
+        let deviceFile = directory.appendingPathComponent("device-book.md")
+        try Data("# Private book\n\nAn account-only paragraph.".utf8).write(to: privateFile)
+        try Data("# Device book\n\nAn offline paragraph.".utf8).write(to: deviceFile)
+        let owner = try XCTUnwrap(UUID(uuidString: DesktopFlowProtocol.owner))
+        let privateLibrary = try OfflineLibrary(root: directory, scope: .account(owner))
+        let deviceLibrary = try OfflineLibrary(root: directory, scope: .device)
+        let cachedBook = try await privateLibrary.importFile(privateFile)
+        let deviceBook = try await deviceLibrary.importFile(deviceFile)
+        let account = CloudAccount(id: DesktopFlowProtocol.owner, email: "reader@example.invalid", displayName: nil)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!,
+                                       credential: CloudCredential(account: account, token: "expired-fixture"),
+                                       configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        let startup = Task { await model.start() }
+        var verifying = false
+        for _ in 0..<100 {
+            if DesktopFlowProtocol.expiredRestoreStarted.wait(timeout: .now()) == .success {
+                verifying = true
+                break
+            }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(verifying)
+        XCTAssertFalse(model.entries.contains { $0.local?.id == cachedBook.id })
+        await model.open(ShelfEntry(id: cachedBook.id, local: cachedBook, remote: nil))
+        XCTAssertNil(model.reader)
+        DesktopFlowProtocol.finishExpiredRestore.signal()
+        await startup.value
+
+        let signedIn = await cloud.activeAccount()
+        XCTAssertNil(signedIn)
+        XCTAssertNil(model.account)
+        XCTAssertNil(model.reader)
+        XCTAssertNil(model.conversation)
+        XCTAssertEqual(model.entries.compactMap(\.local?.id), [deviceBook.id])
+        let deviceEntry = try XCTUnwrap(model.entries.first)
+        await model.open(deviceEntry)
+        XCTAssertEqual(model.reader?.book.id, deviceBook.id)
+    }
+
+    private func testDirectory() throws -> URL {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        return directory
+    }
+}
+
+private final class DesktopFlowProtocol: URLProtocol {
+    static let owner = "60000000-0000-4000-8000-000000001001"
+    static let expiredRestoreStarted = DispatchSemaphore(value: 0)
+    static let finishExpiredRestore = DispatchSemaphore(value: 0)
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "reader-fixture.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard let url = request.url, let client else { return }
+        var status = 200
+        var headers = ["Content-Type": "application/json"]
+        let user = #"{"id":"\#(Self.owner)","email":"reader@example.invalid"}"#
+        let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","source":{"format":"txt"},"visibility":"public"}"#
+        let body: String
+        switch url.path {
+        case "/api/auth/password":
+            XCTAssertEqual(request.httpMethod, "POST")
+            headers["Set-Cookie"] = "marginalia_session=isolated-fixture; Path=/; Secure; HttpOnly"
+            body = #"{"user":\#(user)}"#
+        case "/api/library":
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
+            body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
+        case "/api/library/books/fixture-novel/native-copy":
+            status = 404
+            body = #"{"error":"No prepared copy"}"#
+        case "/api/library/books/fixture-novel/reading-manifest":
+            body = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","chapters":[{"id":"chapter-1","title":"The River"}],"source":{"format":"txt"}}"#
+        case "/api/library/books/fixture-novel/chapters/chapter-1":
+            body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v1","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
+        case "/api/library/books/fixture-novel/records":
+            body = #"{"bookId":"fixture-novel","contentVersion":"v1","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
+        case "/api/auth/session":
+            if request.value(forHTTPHeaderField: "Cookie") == "marginalia_session=expired-fixture" {
+                Self.expiredRestoreStarted.signal()
+                _ = Self.finishExpiredRestore.wait(timeout: .now() + 5)
+                status = 401
+                body = #"{"error":"Expired session"}"#
+            } else {
+                body = #"{"user":\#(user),"billing":{"enabled":false}}"#
+            }
+        case "/api/account/privacy":
+            body = #"{"revision":"2026-11-10","stateVersion":1,"grants":{"readingAI":true,"speech":false,"transcription":false}}"#
+        case "/api/library/books/fixture-novel/chat":
+            if request.httpMethod == "POST" {
+                if let payload = requestBody(),
+                   let decoded = try? CloudJSON.decode(payload), let id = decoded["id"].string {
+                    XCTAssertEqual(decoded["passageId"].string, "passage-2")
+                    XCTAssertEqual(decoded["text"].string, "What moved the travelers?")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "Accept"), "application/x-ndjson")
+                    headers["Content-Type"] = "application/x-ndjson"
+                    body = [
+                        #"{"type":"progress","id":"\#(id)","sequence":1,"text":"The current"}"#,
+                        #"{"type":"result","turn":{"id":"\#(id)","status":"completed","contentVersion":"v1","answer":{"summary":"The current carried them onward.","sourceRefs":[{"bookId":"fixture-novel","passageId":"passage-2","layer":"original","quote":"The river carried them onward."}],"followUps":[{"text":"How does the author describe the river?"}]}}}"#
+                    ].joined(separator: "\n") + "\n"
+                } else {
+                    status = 400
+                    body = #"{"error":"Expected a reading question body"}"#
+                }
+            } else {
+                body = #"{"scope":{"mode":"book","revision":0},"turns":[],"available":true}"#
+            }
+        case "/api/auth/logout":
+            body = #"{"ok":true}"#
+        default:
+            status = 404
+            body = "{}"
+        }
+        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers) else { return }
+        client.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client.urlProtocol(self, didLoad: Data(body.utf8))
+        client.urlProtocolDidFinishLoading(self)
+    }
+    private func requestBody() -> Data? {
+        if let data = request.httpBody { return data }
+        guard let stream = request.httpBodyStream else { return nil }
+        stream.open()
+        defer { stream.close() }
+        var output = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while true {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            if count < 0 { return nil }
+            if count == 0 { return output }
+            output.append(contentsOf: buffer.prefix(count))
+        }
+    }
+    override func stopLoading() {}
+}
