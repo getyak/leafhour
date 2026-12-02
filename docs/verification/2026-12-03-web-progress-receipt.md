@@ -5,3 +5,5 @@ The reader recognizes an already saved position after a lost response only when 
 - The isolated browser fixture saved a reading position and returned HTTP 503 instead of the receipt. After reopening, the same paragraph was visible, the position choice stayed hidden, and the server still recorded one write at revision 1.
 - All 173 targeted Web tests and the hosted build passed. Coverage includes a late exact receipt while the reader is already interacting, plus different positions, timestamps and preferences.
 - The browser used synthetic account data and a bundled public-domain book.
+
+A follow-up test verifies that an exact source checkpoint stays pending when the recovered receipt omits the original character offset or returns a different one.
