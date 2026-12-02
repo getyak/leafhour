@@ -398,6 +398,14 @@ struct ReaderRecordsPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(location(note.anchor)).font(.caption).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                         Text(note.body).textSelection(.enabled)
+                        if let sync = preview?.syncStatus[note.id] {
+                            let waiting = sync == .pending
+                            let status = L(waiting ? "已保存在此设备 · 等待同步" : "已保存在此设备 · 同步未确认")
+                            Label(status, systemImage: waiting ? "icloud.and.arrow.up" : "exclamationmark.icloud")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .accessibilityElement(children: .ignore).accessibilityLabel(status)
+                                .accessibilityIdentifier("reader-note-sync-status")
+                        }
                         Text((note.quoteOrigin == "translation" ? L("译文 · ") : L("原文 · ")) + note.quote).font(.footnote).foregroundStyle(Color.primary).lineLimit(3)
                         Text(note.modifiedAt, format: .dateTime.year().month().day().hour().minute())
                             .font(.subheadline).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
@@ -432,7 +440,11 @@ struct ReaderRecordsPanel: View {
             let received = try await loadAccountNotes()
             guard !Task.isCancelled else { return }
             preview = received
-            accountStatus = received?.isCached == true ? .cached : nil
+            switch received?.availability {
+            case .cached: accountStatus = .cached
+            case .unavailable: accountStatus = .unavailable
+            default: accountStatus = nil
+            }
         } catch is CancellationError {
             return
         } catch {

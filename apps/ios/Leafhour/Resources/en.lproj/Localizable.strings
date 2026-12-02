@@ -606,6 +606,8 @@
 "我的消息" = "My message";
 "我的笔记" = "My notes";
 "我的笔记正文" = "My note text";
+"已保存在此设备 · 等待同步" = "Saved on this device · Waiting to sync";
+"已保存在此设备 · 同步未确认" = "Saved on this device · Sync unconfirmed";
 "离线显示此前同步的笔记" = "Showing previously synced notes offline";
 "暂时无法加载账号笔记" = "Account notes are temporarily unavailable";
 "正在读取笔记…" = "Loading notes…";

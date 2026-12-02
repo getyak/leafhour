@@ -107,6 +107,22 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: 10), .completed, app.debugDescription)
     }
 
+    func testAccountNotesIdentifyTheNoteThatRemainsOnThisDevice() {
+        open(extra: ["--reader-account-notes", "--reader-note-sync-status"], title: "GET317 合成验收 · 双译")
+        wake()
+        let tools = app.buttons["reader-more"]
+        require(tools); tools.tap()
+        let records = app.buttons["我的记录"]
+        require(records); records.tap()
+        require(app.staticTexts["这条笔记已保存在此设备。"])
+        require(app.staticTexts["这条笔记来自网页版。"])
+        let status = app.descendants(matching: .any).matching(identifier: "reader-note-sync-status").firstMatch
+        require(status)
+        XCTAssertTrue(status.label.contains("已保存在此设备"), status.debugDescription)
+        XCTAssertTrue(status.label.contains("等待同步") || status.label.contains("同步未确认"))
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "reader-note-sync-status").count, 1)
+    }
+
     func testParagraphSelectionKeepsItsActionsAndCountWhileTurningPages() throws {
         open(extra: ["--reader-navigation-trace"])
         let readerFrame = reader.frame

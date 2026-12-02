@@ -493,6 +493,44 @@ final class CloudSyncTests: XCTestCase {
         catch let error as CloudRequestError { XCTAssertEqual(error.status, 409) }
         await logout.value
     }
+    func testOpenNotesReportLocalSyncStateEvenWhenTheAccountIsUnavailable() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one")
+        let waiting = ReaderNote(anchor: anchor, quote: "quiet page", body: "Saved locally", quoteOrigin: "original")
+        let failed = ReaderNote(anchor: anchor, quote: "quiet page", body: "A note that needs another sync", quoteOrigin: "original")
+        let confirmed = ReaderNote(anchor: anchor, quote: "quiet page", body: "The service saved this note", quoteOrigin: "original")
+        var state = ReaderState(); state.notes = [waiting, failed, confirmed]
+        try await library.saveState(state, bookID: book.id)
+        var metadata = CloudSyncMetadata()
+        metadata.noteErrors[failed.id.uuidString] = "The last save was not confirmed."
+        try await library.saveCloudMetadata(metadata, bookID: book.id)
+
+        let token = UUID()
+        await sync.claimReadingBook(book.id, token: token)
+        let offlineResponse = Data("{}".utf8)
+        CloudMockProtocol.handler = { _ in (503, offlineResponse) }
+        let offline = try await sync.readingNotesPreview(book.id, token: token)
+        XCTAssertEqual(offline.availability, .unavailable)
+        XCTAssertEqual(offline.notes, state.notes)
+        XCTAssertEqual(offline.syncStatus, [waiting.id: .pending, failed.id: .notConfirmed, confirmed.id: .pending])
+
+        let saved: CloudJSON = .object([
+            "id": .string(confirmed.id.uuidString.lowercased()), "bookId": .string("book-one"),
+            "contentVersion": .string("version-one"), "passageId": .string(anchor.passageID),
+            "text": .string(confirmed.body), "quote": .string(confirmed.quote), "quoteOrigin": .string("original"),
+            "quoteLanguage": .string("en"), "origin": .string("user")
+        ])
+        let accountResponse = try records(notes: [saved])
+        CloudMockProtocol.handler = { _ in (200, accountResponse) }
+        let online = try await sync.readingNotesPreview(book.id, token: token)
+        XCTAssertEqual(online.availability, .current)
+        XCTAssertEqual(online.notes, state.notes)
+        XCTAssertEqual(online.syncStatus, [waiting.id: .pending, failed.id: .notConfirmed])
+        let durable = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(durable, metadata, "The preview is read-only.")
+    }
+
     func testLostNoteReceiptIsConfirmedByTheSavedRecordWithoutAnotherWrite() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy())
         let sync = CloudBookSync(client: client(), library: library)

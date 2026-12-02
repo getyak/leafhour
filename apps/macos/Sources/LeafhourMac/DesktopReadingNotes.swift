@@ -12,10 +12,9 @@ struct DesktopReadingNotes: View {
     let onJump: (ReadingAnchor) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var editing: SelectedQuote?
-    @State private var accountNotes: [ReaderNote]?
+    @State private var accountNotes: ReadingNotesPreview?
     @State private var loadingAccount = false
     @State private var accountUnavailable = false
-    @State private var accountNotesAreCached = false
     @State private var refreshID = UUID()
 
     init(session: ReaderSession, initialQuote: SelectedQuote?, loadAccountNotes: @escaping () async throws -> ReadingNotesPreview?,
@@ -56,7 +55,8 @@ struct DesktopReadingNotes: View {
         session.state.drafts.values.filter { !$0.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .sorted { $0.id < $1.id }
     }
-    private var savedNotes: [ReaderNote] { accountNotes ?? session.state.notes }
+    private var savedNotes: [ReaderNote] { accountNotes?.notes ?? session.state.notes }
+    private var accountNotesAreCached: Bool { accountNotes?.isCached == true }
 
     var body: some View {
         Group {
@@ -120,6 +120,13 @@ struct DesktopReadingNotes: View {
                             ForEach(savedNotes.sorted { $0.modifiedAt > $1.modifiedAt }) { note in
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(note.body).textSelection(.enabled)
+                                    if let status = accountNotes?.syncStatus[note.id] {
+                                        let waiting = status == .pending
+                                        Label(waiting ? String(localized: "Saved on This Mac · Waiting to Sync")
+                                              : String(localized: "Saved on This Mac · Sync Unconfirmed"),
+                                              systemImage: waiting ? "icloud.and.arrow.up" : "exclamationmark.icloud")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
                                     if !note.quote.isEmpty {
                                         Text(note.quoteOrigin == "translation" ? "Quoted Translation" : "Source Quotation")
                                             .font(.caption).foregroundStyle(.secondary)
@@ -163,13 +170,12 @@ struct DesktopReadingNotes: View {
         do {
             let received = try await loadAccountNotes()
             guard !Task.isCancelled else { return }
-            accountNotes = received?.notes
-            accountNotesAreCached = received?.isCached == true
+            accountNotes = received
+            accountUnavailable = received?.availability == .unavailable
         } catch is CancellationError { return }
         catch {
             guard !Task.isCancelled else { return }
             accountNotes = nil
-            accountNotesAreCached = false
             accountUnavailable = true
         }
         loadingAccount = false
