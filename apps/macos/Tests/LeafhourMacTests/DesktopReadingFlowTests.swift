@@ -433,6 +433,17 @@ final class DesktopReadingFlowTests: XCTestCase {
         }
         XCTAssertLessThan(viewport, 100, "Show Translation restores the translated passage.")
         XCTAssertEqual(session.state.preferences, translated)
+
+        let note = ReaderNote(anchor: point, quote: sourceQuote.quote, body: "A saved account note.",
+                              quoteOrigin: "original", clientPlatform: "web")
+        reader.openSavedNoteSource(note)
+        for _ in 0..<60 where viewport < 500 {
+            try await Task.sleep(for: .milliseconds(35))
+            viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
+        }
+        XCTAssertGreaterThan(viewport, 500, "The saved original quotation must be visible from Translation mode.")
+        XCTAssertEqual(conversation.citedOriginal, point)
+        XCTAssertEqual(session.state.preferences, translated)
     }
 
     private static func scrollView(in view: NSView) -> NSScrollView? {
