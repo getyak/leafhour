@@ -2452,7 +2452,7 @@ export default Object.freeze({
   "ws.noMatch": "沒有找到相符的筆記",
   "ws.selectNote": "選一條筆記，回看或接著寫。",
   "ws.source": "回到原文",
-  "ws.quotation": "引文與出處",
+  "ws.quotation": "摘錄",
   "ws.original": "原文摘錄",
   "ws.translation": "譯文摘錄",
   "ws.unknownSource": "原文位置待確認，已儲存的文字仍保留。",

@@ -2452,7 +2452,7 @@ export default Object.freeze({
   "ws.noMatch": "没有找到相符的笔记",
   "ws.selectNote": "选一条笔记，回看或接着写。",
   "ws.source": "回到原文",
-  "ws.quotation": "引文与出处",
+  "ws.quotation": "摘录",
   "ws.original": "原文摘录",
   "ws.translation": "译文摘录",
   "ws.unknownSource": "原文位置待确认，已保存的文字仍保留。",

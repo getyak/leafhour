@@ -2453,7 +2453,7 @@ export default Object.freeze({
   "ws.noMatch": "No matching notes",
   "ws.selectNote": "Choose a note to read or continue writing.",
   "ws.source": "Return to the passage",
-  "ws.quotation": "Quotation and source",
+  "ws.quotation": "Quotation",
   "ws.original": "Original excerpt",
   "ws.translation": "Translation excerpt",
   "ws.unknownSource": "Source location needs checking. The saved words are kept.",

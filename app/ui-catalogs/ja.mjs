@@ -2452,7 +2452,7 @@ export default Object.freeze({
   "ws.noMatch": "一致するノートはありません",
   "ws.selectNote": "ノートを選んで、読み返したり書き続けたりします。",
   "ws.source": "元の文章へ",
-  "ws.quotation": "引用と出典",
+  "ws.quotation": "引用",
   "ws.original": "原文の抜き書き",
   "ws.translation": "訳文の抜き書き",
   "ws.unknownSource": "出典の位置を確認してください。保存した言葉は残っています。",

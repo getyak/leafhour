@@ -4,8 +4,9 @@ import {requestUiRoute} from '../app/ui-locale.mjs';
 const {mountReadingWorkspace}=await import(process.env.WORKSPACE_TEST_MODULE||'../app/reading-workspace.mjs');
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const key=id=>JSON.stringify(['b','comment',id]);
-function setup({savedRevision=0,stored,post,get,retryEntry,initialMeta,books=[{bookId:'b',title:'Book'}],url='https://leafhour.com/library?workspace=notes'}={}){
+function setup({savedRevision=0,stored,post,get,retryEntry,initialMeta,books=[{bookId:'b',title:'Book'}],url='https://leafhour.com/library?workspace=notes',narrow=false}={}){
  const {document,win}=fixture('<body><main></main></body>');Object.defineProperties(Element.prototype,{href:{configurable:true,get(){return this.getAttribute('href')||'';},set(value){this.setAttribute('href',value);}},firstChild:{configurable:true,get(){return this.childNodes[0];}},lastChild:{configurable:true,get(){return this.childNodes.at(-1);}}});
+ win.matchMedia=()=>({matches:narrow});
  win.location=new URL(url);win.history={state:{},replaceState(state,_title,url){this.state=state;win.location=new URL(url,win.location);},pushState(state,title,url){this.replaceState(state,title,url);}};
  const entries=new Map(stored||[]),storage={get length(){return entries.size;},key:i=>[...entries.keys()][i],getItem:k=>entries.get(k)||null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)};
  let meta={revision:0,topics:[{id:'topic',name:'Topic'}],recordStates:{},candidates:[],relations:[],capabilities:{generation:true},...initialMeta};const calls=[];
@@ -30,6 +31,43 @@ test('a failed initial workspace load exposes retry without a false empty collec
 test('background refresh retains loaded notes and the in-progress editor',async()=>{
  let hold=false,release;const gate=new Promise(r=>release=r),env=setup({get:path=>hold&&path.includes('notebook-workspace')?gate:undefined});
  try{await tick();const editor=env.root.querySelector('.rw-editor');input(editor,'Unsubmitted draft');editor.focus();hold=true;env.controller.update();assert.equal(env.root.querySelector('.rw-notebook').hidden,false);assert.equal(env.root.querySelector('[data-reading-arrival]').hidden,true);assert.ok(env.root.querySelector('.rw-editor')===editor,'editor node is preserved');release({revision:0,topics:[{id:'topic',name:'Topic'}],recordStates:{},candidates:[],relations:[],capabilities:{}});await tick();assert.ok(env.root.querySelector('.rw-editor')===editor,'editor node is preserved');assert.ok(env.document.activeElement===editor,'editor focus is preserved');assert.equal(editor.value,'Unsubmitted draft');}finally{release({});env.controller.dispose();}
+});
+test('note detail exposes the exact source and updates older editions without replacing the draft',async()=>{
+ let edition='v';
+ const env=setup({
+  narrow:true,
+  url:'https://leafhour.com/library?workspace=notes&ui=en',
+  get:path=>{
+   if(!path.includes('/notebook?'))return;
+   const book={bookId:'b',title:'Book',contentVersion:edition};
+   const comments=[
+    {id:'one',origin:'user',text:'First thought',passageId:'p',contentVersion:'v',createdAt:'2026-10-29T00:00:00Z'},
+    {id:'two',origin:'user',text:'Second thought',quote:'Quoted words',passageId:'p',contentVersion:'v',createdAt:'2026-10-28T00:00:00Z'}
+   ];
+   return {books:[book],entries:[{book,records:{bookId:'b',contentVersion:'v',comments}}],failed:[],completed:1,total:1,nextCursor:null};
+  }
+ });
+ try{
+  await tick();
+  click(env.root.querySelectorAll('.rw-note-pick')[1]);
+  const location=env.root.querySelector('.rw-note-source'),editor=env.root.querySelector('.rw-editor');
+  const link=()=>location.querySelector('a');
+  assert.equal(env.document.activeElement,env.root.querySelector('.rw-note-title'));
+  assert.equal(new URL(link().href,env.win.location).searchParams.get('noteId'),'two');
+  assert.equal(env.root.querySelector('.rw-quote').contains(link()),false);
+  input(editor,'Draft words');
+  editor.focus();
+  edition='new';
+  env.controller.update();
+  await tick();
+  const fallback=new URL(link().href,env.win.location);
+  assert.equal(fallback.searchParams.get('book'),'b');
+  assert.equal(fallback.searchParams.has('passage'),false);
+  assert.equal(fallback.searchParams.has('noteId'),false);
+  assert.ok(location.querySelector('.rw-small'));
+  assert.equal(env.document.activeElement,editor);
+  assert.equal(editor.value,'Draft words');
+ }finally{env.controller.dispose();}
 });
 test('a failed initial notebook transport reports failure instead of leaving a loading message',async()=>{
  const env=setup({get:path=>path.includes('/notebook?')?Promise.reject(Error('Unavailable')):undefined});
