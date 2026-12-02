@@ -51,12 +51,9 @@ struct DesktopReader: View {
             .layoutPriority(1)
 
             if drawer == .conversation {
-                ConversationPane(conversation: conversation, palette: palette) { source in
-                    if source.bookID == (session.book.cloud?.bookID ?? session.book.id),
-                       let chapter = session.book.chapters.first(where: { $0.passages.contains { $0.id == source.passageID } }) {
-                        pdfMode = false
-                        move(to: ReadingAnchor(chapterID: chapter.id, passageID: source.passageID))
-                    }
+                ConversationPane(conversation: conversation, palette: palette) { anchor in
+                    pdfMode = false
+                    move(to: anchor)
                 } close: { drawer = nil }
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
                 .background(palette.panel)

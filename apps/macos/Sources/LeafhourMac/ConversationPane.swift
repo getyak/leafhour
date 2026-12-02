@@ -5,7 +5,7 @@ import SwiftUI
 struct ConversationPane: View {
     @Bindable var conversation: DesktopConversation
     var palette: ReadingPalette
-    var openSource: (DesktopSource) -> Void
+    var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
     @FocusState private var focused: Bool
     @State private var reviewSharing = false
@@ -94,18 +94,22 @@ struct ConversationPane: View {
                     .buttonStyle(.link).disabled(conversation.activeID != nil)
             }
             if !turn.sources.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Sources").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
-                    ForEach(turn.sources) { source in
-                        if source.bookID == (conversation.session.book.cloud?.bookID ?? conversation.session.book.id) {
-                            Button { openSource(source) } label: {
-                                Label(source.quote, systemImage: "text.quote")
-                                    .lineLimit(2).multilineTextAlignment(.leading)
-                            }.buttonStyle(.link)
-                        } else {
-                            Text(source.quote).lineLimit(3).textSelection(.enabled)
+                DisclosureGroup("Answer Sources") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(turn.sources) { source in
+                            VStack(alignment: .leading, spacing: 5) {
+                                if !source.attribution.isEmpty {
+                                    Text(verbatim: source.attribution).foregroundStyle(palette.muted)
+                                }
+                                Text(verbatim: source.quote).textSelection(.enabled)
+                                if let destination = source.destination(in: conversation.session.book) {
+                                    Button("View in Book", systemImage: "book") { openSource(destination) }
+                                        .buttonStyle(.link)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                    }
+                    }.padding(.top, 8)
                 }.font(.caption)
             }
             if !turn.answer.isEmpty && turn.error == nil && conversation.activeID != turn.id {
