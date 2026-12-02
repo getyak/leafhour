@@ -805,6 +805,10 @@ final class DesktopReadingFlowTests: XCTestCase {
         await model.refreshActivePosition(for: reader)
         XCTAssertEqual(model.readerPositionConflict?.remoteAnchor, remoteAnchor)
         XCTAssertEqual(reader.currentAnchor, deviceAnchor)
+        let cloudLocation = try XCTUnwrap(reader.readingPositionLocation(remoteAnchor))
+        XCTAssertEqual(cloudLocation.chapterTitle, "The River")
+        XCTAssertEqual(cloudLocation.paragraphNumber, 2)
+        XCTAssertNil(reader.readingPositionLocation(ReadingAnchor(chapterID: "chapter-1", passageID: "old-passage")))
         let viewPreferences = reader.state.preferences
         await model.resolveActivePosition(useDevice: useDevice)
         XCTAssertTrue(model.reader === reader)

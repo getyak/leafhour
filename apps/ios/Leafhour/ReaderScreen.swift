@@ -68,6 +68,7 @@ struct ReaderScreen: View {
     private let onReturnToShelf: (() -> Void)?
     private let returnToConversation: Bool
     var positionConflict = false
+    var cloudPosition: ReadingAnchor? = nil
     var resolvePosition: ((Bool) async -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -146,12 +147,15 @@ struct ReaderScreen: View {
     private enum ChromeFocus: Hashable { case back, bookInformation, tools }
     @FocusState private var focusedControl: ChromeFocus?
     init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil, loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil,
-         positionConflict: Bool = false, resolvePosition: ((Bool) async -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
+         positionConflict: Bool = false, cloudPosition: ReadingAnchor? = nil, resolvePosition: ((Bool) async -> Void)? = nil,
+         conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
          returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
         self.loadAccountNotes = loadAccountNotes
-        self.positionConflict = positionConflict; self.resolvePosition = resolvePosition
+        self.positionConflict = positionConflict
+        self.cloudPosition = cloudPosition
+        self.resolvePosition = resolvePosition
         self.playback = playback; self.onReturnToShelf = onReturnToShelf
         self.returnToConversation = returnToConversation
         self.feedOwner = feedOwner
@@ -701,7 +705,20 @@ struct ReaderScreen: View {
                 }
         } else if positionConflict, let resolvePosition, surfaceMode == .reading, panel == nil, !fullScreenAI {
             HStack(spacing: 8) {
-                Text(L("阅读位置不同")).font(.caption).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("阅读位置不同")).font(.caption)
+                    if let cloudPosition, let location = session.readingPositionLocation(cloudPosition) {
+                        let paragraph = location.paragraphNumber.map { L("第 \($0) 段") }
+                        let detail = [location.chapterTitle, paragraph].compactMap { $0 }.joined(separator: " · ")
+                        Label {
+                            Text(verbatim: detail).lineLimit(1)
+                        } icon: { Image(systemName: "icloud") }
+                        .font(.caption2)
+                        .accessibilityLabel(L("云端位置"))
+                        .accessibilityValue(detail)
+                        .accessibilityIdentifier("reader-position-cloud-location")
+                    }
+                }.foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Menu {
                     Button(L("从云端位置继续")) { resolveReadingPosition(false, using: resolvePosition) }

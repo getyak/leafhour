@@ -83,6 +83,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         open(extra: ["--reader-position-conflict"], title: "GET317 合成验收 · 双译")
         let choice = app.buttons["reader-position-choice"]
         require(choice, timeout: 8)
+        let cloudLocation = app.descendants(matching: .any)["reader-position-cloud-location"].firstMatch
+        require(cloudLocation)
+        XCTAssertTrue((cloudLocation.value as? String)?.contains("第 4 段") == true)
         XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true)
         choice.tap()
         let cloud = app.buttons["从云端位置继续"]
