@@ -53,12 +53,13 @@ test('validated local and remote resumes keep their anchor with context above th
 
 test('an explicit citation entry outranks saved progress and keeps its deliberate paragraph anchor',async t=>{
   const f=await fixture(t),paragraphs=f.book.sections.flatMap(s=>s.paragraphs),target=paragraphs[10];
-  const saved={passageId:paragraphs[2].id,chapterId:f.chapterOf(paragraphs[2].id),offset:80,mode:'en',variant:'literal',contentVersion:f.book.contentVersion};
+  const saved={passageId:paragraphs[2].id,chapterId:f.chapterOf(paragraphs[2].id),offset:80,sourceCharacterOffset:10,mode:'en',variant:'literal',contentVersion:f.book.contentVersion};
   const query=new URLSearchParams({book:f.book.bookId,passage:target.id,contentVersion:f.book.contentVersion,layer:'original'});
   const opening=open(f,{query,remote:saved});
   assert.equal(opening.position.passageId,target.id);
   assert.equal(opening.position.offset,160);
   assert.equal(opening.position.withinParagraph,undefined);
+  assert.equal(opening.position.sourceCharacterOffset,undefined,'a new citation cannot reuse the saved paragraph’s scalar location');
   assert.equal(opening.preferences.mode,'en');
 });
 
