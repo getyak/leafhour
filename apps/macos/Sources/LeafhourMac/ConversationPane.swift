@@ -30,6 +30,7 @@ struct ConversationPane: View {
         }
         .foregroundStyle(palette.ink)
         .task(id: isActive) { if isActive { await conversation.updateScope() } }
+        .onChange(of: isActive) { _, active in if !active { conversation.flushComposer() } }
         .onDisappear { conversation.persist() }
         .confirmationDialog("Enable Leafhour Reading AI?", isPresented: $reviewSharing, titleVisibility: .visible) {
             Button("Enable and Send") { Task { await conversation.enableReadingAI() } }

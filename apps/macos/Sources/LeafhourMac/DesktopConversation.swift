@@ -47,8 +47,12 @@ struct DesktopTurn: Identifiable, Codable {
 final class DesktopConversation {
     let session: ReaderSession
     let settings: AgentSettings
-    var draft = ""
-    var attachment: ReadingAnchor?
+    var draft = "" {
+        didSet { if draft != oldValue { scheduleComposerSave() } }
+    }
+    var attachment: ReadingAnchor? {
+        didSet { if attachment != oldValue { scheduleComposerSave() } }
+    }
     var turns: [DesktopTurn] = []
     var activeID: String?
     var error: String?
@@ -59,6 +63,7 @@ final class DesktopConversation {
     @ObservationIgnored private let ownerID: String?
     @ObservationIgnored private let file: URL
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var composerSave: Task<Void, Never>?
     @ObservationIgnored private var scopeRevision = 0
     @ObservationIgnored private var historyRevision = 0
     @ObservationIgnored private var cloudWasSubmitted = false
@@ -78,6 +83,9 @@ final class DesktopConversation {
                 return turn
             }
             draft = saved.draft
+            if let anchor = saved.attachment, passage(for: anchor.passageID)?.chapter.id == anchor.chapterID {
+                attachment = anchor
+            }
         }
     }
 
@@ -85,6 +93,7 @@ final class DesktopConversation {
         let version: String
         let turns: [DesktopTurn]
         let draft: String
+        let attachment: ReadingAnchor?
     }
 
     var unavailableReason: String? {
@@ -232,13 +241,30 @@ final class DesktopConversation {
         }
     }
 
+    private func scheduleComposerSave() {
+        composerSave?.cancel()
+        composerSave = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+            self?.persist()
+        }
+    }
+
+    func flushComposer() {
+        if composerSave != nil { persist() }
+    }
+
     func persist() {
-        do { try save() }
-        catch { self.error = "The conversation couldn’t be saved on this Mac." }
+        let failure = "The conversation couldn’t be saved on this Mac."
+        do {
+            try save()
+            if error == failure { error = nil }
+        } catch { self.error = failure }
     }
 
     private func save() throws {
-        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft))
+        composerSave?.cancel()
+        composerSave = nil
+        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft, attachment: attachment))
         try data.write(to: file, options: .atomic)
     }
 
