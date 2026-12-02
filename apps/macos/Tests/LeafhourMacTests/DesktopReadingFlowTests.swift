@@ -61,6 +61,33 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(legacy.quote, currentSource.quote)
         XCTAssertNil(legacy.destination(in: current), "An archived excerpt without edition metadata stays readable")
         XCTAssertEqual(reply.followUps, ["How does the author describe the river?"])
+
+        let citationReader = conversation.session
+        var translationOnly = citationReader.state.preferences
+        translationOnly.viewMode = .translation
+        translationOnly.translationVariant = .literal
+        citationReader.changePreferences(translationOnly)
+        let destination = try XCTUnwrap(currentSource.destination(in: citationReader.book))
+        conversation.openSourceInReader(destination)
+        XCTAssertNil(conversation.citedOriginal, "Without a translation, the original is already visible.")
+        let citedPassage = try XCTUnwrap(citationReader.chapter.passages.first { $0.id == destination.passageID })
+        citationReader.updateTranslations([
+            destination.passageID: ReadingTranslation(original: citedPassage.text, literal: "The current carried them onward.",
+                                                      targetLanguage: citationReader.translationSettings.targetLanguage)
+        ])
+        conversation.openSourceInReader(destination)
+        XCTAssertEqual(conversation.citedOriginal, destination)
+        XCTAssertEqual(citationReader.currentAnchor, destination)
+        XCTAssertEqual(citationReader.state.preferences, translationOnly)
+        conversation.showTranslationAtCitedPassage()
+        XCTAssertNil(conversation.citedOriginal)
+        XCTAssertEqual(citationReader.currentAnchor, destination)
+        XCTAssertEqual(citationReader.state.preferences, translationOnly)
+        conversation.openSourceInReader(destination)
+        let other = ReadingAnchor(chapterID: citationReader.chapter.id, passageID: "passage-1")
+        citationReader.go(to: citationReader.chapterIndex, anchor: other)
+        XCTAssertNil(conversation.citedOriginal, "A later navigation supersedes the citation presentation.")
+
         try await model.signOut()
         XCTAssertNil(model.reader)
         XCTAssertNil(model.account)

@@ -36,6 +36,7 @@ struct DesktopReader: View {
                     NativePDF(session: session)
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
+                                citedOriginal: conversation.citedOriginal,
                                 onAsk: attachPassage, onListen: { library.listening.play(session, passageID: $0.passageID) })
                 }
                 if library.listening.phase != .stopped || library.listening.error != nil {
@@ -53,7 +54,7 @@ struct DesktopReader: View {
             if drawer == .conversation {
                 ConversationPane(conversation: conversation, palette: palette) { anchor in
                     pdfMode = false
-                    move(to: anchor)
+                    conversation.openSourceInReader(anchor)
                 } close: { drawer = nil }
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
                 .background(palette.panel)
@@ -152,6 +153,10 @@ struct DesktopReader: View {
             Spacer()
             if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
             else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
+            if !readPDF, let source = conversation.citedOriginal, session.currentAnchor?.passageID == source.passageID {
+                Button("Show Translation") { conversation.showTranslationAtCitedPassage() }
+                    .buttonStyle(.link)
+            }
             Spacer()
             Button { session.go(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
@@ -184,6 +189,7 @@ private struct ChapterPage: View {
     var title: String
     var author: String
     var classic: DesktopClassic?
+    var citedOriginal: ReadingAnchor?
     var onAsk: (ReadingAnchor) -> Void
     var onListen: (ReadingAnchor) -> Void
     @State private var pendingRestore: UUID?
@@ -221,6 +227,7 @@ private struct ChapterPage: View {
                     ForEach(pagePassages) { passage in
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
+                                   showCitedOriginal: citedOriginal?.passageID == passage.id,
                                    ask: { onAsk(anchor) }, listen: { onListen(anchor) })
                             .id(passage.id)
                             .background {
@@ -280,6 +287,7 @@ private struct PassageRow: View {
     let session: ReaderSession
     var passage: Passage
     var palette: ReadingPalette
+    var showCitedOriginal: Bool
     var ask: () -> Void
     var listen: () -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
@@ -293,11 +301,11 @@ private struct PassageRow: View {
                     .frame(maxWidth: .infinity, maxHeight: 450)
                     .accessibilityLabel(passage.alternative ?? "Book illustration")
             } else {
-                let segments = ReadingLayers.segments(passage: passage, preferences: preferences,
+                let segments = ReadingLayers.segments(passage: passage, preferences: layerPreferences,
                                                       translation: session.translations[passage.id], showingSource: sourceExpanded)
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                        if segment.translationMissing || segment.isTranslation || segments.count > 1 {
+                        if showCitedOriginal || segment.translationMissing || segment.isTranslation || segments.count > 1 {
                             Text(layerLabel(segment)).font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(palette.muted)
                         }
@@ -326,6 +334,12 @@ private struct PassageRow: View {
                 }
             }
         }
+    }
+
+    private var layerPreferences: ReaderPreferences {
+        var visible = preferences
+        if showCitedOriginal { visible.viewMode = .source }
+        return visible
     }
 
     private func rendered(_ segment: ReadingLayerSegment) -> AttributedString {

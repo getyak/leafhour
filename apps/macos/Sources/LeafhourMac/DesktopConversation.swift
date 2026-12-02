@@ -86,6 +86,7 @@ final class DesktopConversation {
     var cloudScope = "book"
     var needsReadingAIConsent = false
     var savingReadingAIConsent = false
+    private var sourceVisit: (anchor: ReadingAnchor, navigationID: UUID)?
     @ObservationIgnored private let cloud: CloudLibraryClient
     @ObservationIgnored private let ownerID: String?
     @ObservationIgnored private let file: URL
@@ -125,6 +126,31 @@ final class DesktopConversation {
     var attachedText: String? {
         guard let attachment else { return nil }
         return passage(for: attachment.passageID)?.passage.text
+    }
+
+    var citedOriginal: ReadingAnchor? {
+        let preferences = session.state.preferences
+        guard preferences.viewMode == .translation,
+              let sourceVisit, sourceVisit.navigationID == session.navigationID,
+              session.translations[sourceVisit.anchor.passageID]?.text(preferences.translationVariant) != nil else { return nil }
+        return sourceVisit.anchor
+    }
+
+    func openSourceInReader(_ anchor: ReadingAnchor) {
+        guard session.packageVerificationError == nil,
+              let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
+        session.go(to: index, anchor: anchor)
+        session.recordReadingInteraction()
+        sourceVisit = (anchor, session.navigationID)
+    }
+
+    func showTranslationAtCitedPassage() {
+        guard let anchor = citedOriginal else { return }
+        sourceVisit = nil
+        guard session.currentAnchor?.passageID == anchor.passageID else { return }
+        // Original and translated text have no shared character coordinate.
+        session.go(to: session.chapterIndex, anchor: ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID))
+        session.recordReadingInteraction()
     }
 
     private func passage(for id: String) -> (chapter: BookChapter, passage: Passage)? {
