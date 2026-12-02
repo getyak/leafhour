@@ -377,6 +377,7 @@
 "回答仍在处理中，可稍后重试查看本次结果。" = "Reply still processing. Retry viewing this result later.";
 "回答暂时无法核对，请重试查看本次结果。" = "Reply unverified. Retry viewing this result.";
 "回答未完成" = "Reply incomplete";
+"回答未完成 · 暂存片段" = "Incomplete reply · Saved excerpt";
 "回答的消息归属不一致。" = "Reply message ownership mismatch.";
 "图片无法加载。" = "Unable to load image.";
 "图片校验失败。" = "Image verification failed.";

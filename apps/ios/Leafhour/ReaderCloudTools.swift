@@ -27,6 +27,7 @@ struct ReaderConversationTurn: Identifiable, Codable {
     var generatedImages: [ChatGeneratedImage]? = nil
     var followUps: [ChatFollowUp]? = nil
     var guideContext: ChatGuideContext? = nil
+    var partialReply: String? = nil
     var isUnsent: Bool { status == "unsent" }
     var followUpSuggestions: [ChatFollowUp] {
         guard status == "completed", let answer, !answer.isEmpty else { return [] }
@@ -610,6 +611,9 @@ final class ReaderCloudTools {
             intent.action == "conversation" && intent.ownerID == ownerID && intent.path == conversationPath(bookID) ? intent : nil
         }
         let local = turns.filter { $0.isUnsent || $0.id == pending?.id }
+        let previews = Dictionary(turns.compactMap { turn in
+            turn.partialReply.map { _ in (turn.id, turn) }
+        }, uniquingKeysWith: { previous, _ in previous })
         var terminal: [String: Any]?
         let remote: [ReaderConversationTurn] = (value["turns"] as? [[String: Any]] ?? []).compactMap { turn in
             guard let id = turn["id"] as? String else { return nil }
@@ -622,11 +626,17 @@ final class ReaderCloudTools {
                 }
                 if ["completed", "failed", "cancelled"].contains(status) { terminal = turn }
             }
-            return ReaderConversationTurn(id: id, question: turn["text"] as? String ?? "", answer: answer?["summary"] as? String,
+            let question = turn["text"] as? String ?? ""
+            let version = turn["contentVersion"] as? String
+            let previous = previews[id]
+            let partialReply = status != "completed" && previous?.question == question && previous?.contentVersion == version
+                ? previous?.partialReply : nil
+            return ReaderConversationTurn(id: id, question: question, answer: answer?["summary"] as? String,
                 status: status, voice: Self.voiceReceipt(turn["voice"]), quote: Self.readTurnQuote(turn["quote"]),
-                replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: turn["contentVersion"] as? String,
+                replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: version,
                 sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(turn["images"] ?? answer?["images"]),
-                followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]))
+                followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]),
+                partialReply: partialReply)
         }
         let received = Set(remote.map(\.id))
         turns = remote + local.filter { !received.contains($0.id) }
@@ -1281,6 +1291,11 @@ final class ReaderCloudTools {
         let recovering = retry?.id == intent.id && retry?.preparing != true
         consent = nil; retry = intent; error = nil; generating = true; completedTranslation = nil; generationTerminalStatus = nil
         defer {
+            if intent.action == "conversation", !responseText.isEmpty,
+               let index = turns.firstIndex(where: { $0.id == intent.id && $0.status != "completed" }) {
+                turns[index].partialReply = responseText
+                responseText = ""
+            }
             generating = false; responseStatus = nil; queueDraftSave()
             Task { await self.sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
         }
@@ -1331,11 +1346,14 @@ final class ReaderCloudTools {
                 let status = value["status"] as? String ?? "failed"
                 let index = turns.firstIndex { $0.id == intent.id }
                 let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any] ?? [:]
+                let preview = responseText.isEmpty ? index.flatMap { turns[$0].partialReply } : responseText
+                let partialReply = status == "completed" ? nil : preview
                 let turn = ReaderConversationTurn(id: intent.id, question: value["text"] as? String ?? submitted["text"] as? String ?? "", answer: answer?["summary"] as? String, status: status,
                     voice: Self.voiceReceipt(value["voice"]) ?? index.flatMap { turns[$0].voice }, quote: Self.readTurnQuote(value["quote"]) ?? index.flatMap { turns[$0].quote },
                     replyTo: Self.readMessageReference(value["replyTo"]) ?? index.flatMap { turns[$0].replyTo },
                     contentVersion: value["contentVersion"] as? String ?? submitted["contentVersion"] as? String ?? index.flatMap { turns[$0].contentVersion },
-                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]))
+                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]),
+                    partialReply: partialReply)
                 if let index { turns[index] = turn } else { turns.append(turn) }
                 responseText = ""
                 if status == "running" { error = L("回答仍在处理中，可稍后重试查看本次结果。"); return }

@@ -90,6 +90,33 @@ final class IOSLibraryChatUITests: XCTestCase {
         capture("Chat · native Markdown direct answer")
     }
 
+    func testInterruptedPartialReplySurvivesRelaunchAndIsReplacedByTheFullReply() {
+        launch(["--ios-library-chat-partial"])
+        app.tabBars.buttons["松鼠 AI"].tap()
+        let input = app.descendants(matching: .any)["reader-question"]
+        require(input); input.tap(); input.typeText("Explain the lighthouse in this fixture.")
+        app.buttons["reader-question-send"].tap()
+        let retry = app.buttons["chat-retry-pending-send"]
+        require(retry)
+
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "--get317-reset" }
+        app.launch()
+        let tab = app.tabBars.buttons["松鼠 AI"]
+        require(tab); tab.tap()
+        require(retry)
+        let partial = app.staticTexts["The lighthouse is only the beginning."]
+        require(partial)
+        require(app.staticTexts["回答未完成 · 暂存片段"])
+        XCTAssertFalse(app.textViews.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-assistant-message-")).firstMatch.exists)
+
+        retry.tap()
+        let full = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成完整回答已恢复")).firstMatch
+        require(full)
+        XCTAssertFalse(partial.exists)
+        XCTAssertFalse(retry.exists)
+    }
+
     func testReturningToAppRecoversAnAlreadySavedReplyWithoutSendingAgain() {
         launch(["--ios-library-chat-reconnect"])
         app.tabBars.buttons["松鼠 AI"].tap()

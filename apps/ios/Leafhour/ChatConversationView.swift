@@ -1080,7 +1080,12 @@ private struct ChatTurnView: View {
                         .accessibilityIdentifier("chat-assistant-message-" + turn.id)
                         .accessibilityAction(named: Text(L("多选消息"))) { onSelect("assistant") }
                         .accessibilityAction(named: Text(L("分享消息"))) { onShare("assistant") }
-                } else if !responseText.isEmpty { ChatMarkdownView(source: responseText, marginalNote: marginalNote) }
+                } else if !responseText.isEmpty {
+                    ChatMarkdownView(source: responseText, marginalNote: marginalNote)
+                } else if let partialReply = turn.partialReply {
+                    Text(L("回答未完成 · 暂存片段")).font(.caption).foregroundStyle(.secondary)
+                    Text(partialReply).textSelection(.enabled).accessibilityIdentifier("chat-partial-reply-" + turn.id)
+                }
                 ForEach(turn.generatedImages ?? []) { image in
                     ChatGeneratedImageView(image: image, resolve: { try await resolveImage(image) })
                         .id((imageOwnerID ?? "") + image.id)
