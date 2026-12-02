@@ -174,10 +174,21 @@ struct DesktopReader: View {
     }
 
     @ViewBuilder private var openingPositionNotice: some View {
-        if library.readerPositionConflict != nil {
+        if let conflict = library.readerPositionConflict {
             HStack(spacing: 10) {
-                Label("Reading positions differ", systemImage: "arrow.triangle.2.circlepath")
-                    .foregroundStyle(palette.muted)
+                VStack(alignment: .leading, spacing: 3) {
+                    Label("Reading positions differ", systemImage: "arrow.triangle.2.circlepath")
+                    if let anchor = conflict.remoteAnchor, let location = session.readingPositionLocation(anchor) {
+                        let paragraph = location.paragraphNumber.map { String(localized: "Paragraph \($0)") }
+                        let detail = [location.chapterTitle, paragraph].compactMap { $0 }.joined(separator: " · ")
+                        Label {
+                            Text(verbatim: detail).lineLimit(1)
+                        } icon: { Image(systemName: "icloud") }
+                        .font(.caption)
+                        .accessibilityLabel("Cloud Position")
+                        .accessibilityValue(detail)
+                    }
+                }.foregroundStyle(palette.muted)
                 Spacer(minLength: 0)
                 if library.resolvingReaderPosition { ProgressView().controlSize(.small) }
                 Menu("Choose Position") {

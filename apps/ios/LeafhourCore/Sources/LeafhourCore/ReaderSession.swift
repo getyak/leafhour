@@ -46,6 +46,12 @@ public final class ReaderSession: Identifiable {
             chapterID: chapter.id, originalTitle: chapter.title, structure: publicCatalogPresentation?.sourceStructure,
             chapterIDs: book.chapters.map(\.id), language: language)
     }
+
+    public func readingPositionLocation(_ anchor: ReadingAnchor) -> (chapterTitle: String, paragraphNumber: Int?)? {
+        guard let chapter = book.chapters.first(where: { $0.id == anchor.chapterID }),
+              let index = chapter.passages.firstIndex(where: { $0.id == anchor.passageID }) else { return nil }
+        return (displayChapterTitle(chapter), chapter.passages.count > 1 ? index + 1 : nil)
+    }
     public let original: URL
     public let directory: URL
     private let library: any ReaderStateStore

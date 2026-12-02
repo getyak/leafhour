@@ -102,7 +102,11 @@ struct LeafhourRootScreen: View {
         }
         .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }
             .fullScreenCover(item: $model.reader, onDismiss: { Task { await model.reload(); await model.synchronize() } }) { session in
-                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in await model.resolveActivePosition(useDevice: useDevice) }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
+                let syncIssue = model.syncIssues[session.book.id]
+                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library,
+                    positionConflict: syncIssue?.positionConflict == true, cloudPosition: syncIssue?.remoteAnchor,
+                    resolvePosition: { useDevice in await model.resolveActivePosition(useDevice: useDevice) },
+                    conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
                     playback: model.listening, initialMode: model.readerSurfaceMode, opensContents: model.listeningOpensContents,
                     onReturnToShelf: { tab = 0; shelfReturnID = UUID() }, feedOwner: model.account?.id ?? "device")
             }
