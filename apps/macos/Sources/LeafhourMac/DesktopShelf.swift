@@ -58,7 +58,7 @@ struct DesktopShelf: View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Open " + entry.title)
+                                .accessibilityLabel(Text("Open \(entry.title)"))
                             }
                         }
                     }

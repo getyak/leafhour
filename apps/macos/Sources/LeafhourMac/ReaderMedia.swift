@@ -80,11 +80,11 @@ struct ListeningBar: View {
                 Button { listening.toggle(session) } label: {
                     Image(systemName: listening.phase == .playing ? "pause.fill" : "play.fill")
                         .frame(width: 22, height: 24)
-                }.accessibilityLabel(listening.phase == .playing ? "Pause playback" : "Resume playback")
+                }.accessibilityLabel(listening.phase == .playing ? String(localized: "Pause playback") : String(localized: "Resume playback"))
                 Button { listening.skip(1) } label: { Image(systemName: "forward.end.fill") }
                     .accessibilityLabel("Next passage")
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(listening.phase == .paused ? "Paused · Mac voice" : "Listening · Mac voice")
+                    Text(listening.phase == .paused ? String(localized: "Paused · Mac voice") : String(localized: "Listening · Mac voice"))
                         .font(.system(size: 11, weight: .semibold))
                     Text(listening.preview).lineLimit(1).font(bookFont(12)).foregroundStyle(palette.muted)
                 }.frame(maxWidth: .infinity, alignment: .leading)

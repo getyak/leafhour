@@ -129,7 +129,7 @@ struct DesktopReader: View {
                 .popover(isPresented: $showType) { TypographyPane(session: session) }
                 .help("Typography, themes and translation")
             Button { library.listening.toggle(session) } label: {
-                Label(library.listening.phase == .playing ? "Pause Listening" : "Listen",
+                Label(library.listening.phase == .playing ? String(localized: "Pause Listening") : String(localized: "Listen"),
                       systemImage: library.listening.phase == .playing ? "pause.circle" : "headphones")
             }.keyboardShortcut("l", modifiers: [.command, .option])
             Button { notes = DesktopNotesRequest(quote: nil) } label: {
@@ -400,7 +400,7 @@ private struct PassageRow: View {
                let url = session.readableResourceURL(path), let image = NSImage(contentsOf: url) {
                 Image(nsImage: image).resizable().scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: 450)
-                    .accessibilityLabel(passage.alternative ?? "Book illustration")
+                    .accessibilityLabel(passage.alternative ?? String(localized: "Book illustration"))
             } else {
                 let segments = ReadingLayers.segments(passage: passage, preferences: layerPreferences,
                                                       translation: session.translations[passage.id], showingSource: sourceExpanded)
@@ -413,7 +413,7 @@ private struct PassageRow: View {
                         prose(segment)
                     }
                     if preferences.viewMode == .translation, segments.first?.isTranslation == true {
-                        Button(sourceExpanded ? "Hide Original" : "Show Original") { sourceExpanded.toggle() }
+                        Button(sourceExpanded ? String(localized: "Hide Original") : String(localized: "Show Original")) { sourceExpanded.toggle() }
                             .buttonStyle(.link).font(.caption)
                     }
                 }
@@ -475,10 +475,10 @@ private struct PassageRow: View {
     }
 
     private func layerLabel(_ segment: ReadingLayerSegment) -> String {
-        if segment.translationMissing { return "Original · translation unavailable" }
-        if !segment.isTranslation { return "Original" }
-        let variant = preferences.translationVariant == .literal ? "Literal translation" : "Interpretive translation"
-        return segment.status == "draft" ? variant + " · draft" : variant
+        if segment.translationMissing { return String(localized: "Original · translation unavailable") }
+        if !segment.isTranslation { return String(localized: "Original") }
+        let variant = preferences.translationVariant == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
+        return segment.status == "draft" ? String(localized: "\(variant) · draft") : variant
     }
 }
 
