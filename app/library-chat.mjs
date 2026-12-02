@@ -310,6 +310,13 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       finally{if(loadInFlight===promise)loadInFlight=null;if(isCurrent(captured)){render();if(state.view().pending&&(poll||root.open))schedulePoll();}}
     })();loadInFlight=promise;render();return promise;
   }
+  function recoverActiveConversation(){
+    if(!root.open||loadInFlight||document.visibilityState==='hidden'||window.navigator?.onLine===false)return;
+    const {pending,retry,loadError}=state.view();
+    if(pending?.status==='stopping'||(!pending&&!retry?.uncertain&&!loadError))return;
+    clearPoll();
+    void load();
+  }
   let sending=null;
   async function send(){
     if(disposed||syncOwner()||!confirmedScope(state.view())){render();return;}const request=state.beginSend({preferenceWrites:preferenceCheckbox.checked,peopleWrites:peopleCheckbox.checked});if(!request)return;restingComposer?.rest();preferenceCheckbox.checked=false;peopleCheckbox.checked=false;root.dispatchEvent(new Event('reading-chat-send'));clearPoll();pollCount=0;pollStarted=Date.now();const captured=owner,bookId=selectedBook;render();messages.scrollTop=messages.scrollHeight;void load({poll:true});
@@ -366,6 +373,8 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   },true);
   function fitViewport(){fitChatViewport({window,document,root,frame,form,input,singleQuoteEntry});}
   if(window.visualViewport){listen(window.visualViewport,'resize',fitViewport);listen(window.visualViewport,'scroll',fitViewport);}fitViewport();
+  if(window.addEventListener)listen(window,'online',recoverActiveConversation);
+  listen(document,'visibilitychange',recoverActiveConversation);
   listen(input,'focus',()=>{restingComposer?.wake();fitViewport();});
   listen(closeButton,'click',close);listen(root,'cancel',event=>{event.preventDefault();close();});listen(root,'close',()=>{if(root.open||!viewOpen)return;forgetFollowedQuote();viewOpen=false;clearPoll();onViewChange(false);trigger?.setAttribute('aria-expanded','false');returnFocus();});
   listen(scopeChoice,'change',saveScope);
