@@ -419,10 +419,23 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 turn["guideContext"] = context
             }
             turn["contentVersion"] = body["contentVersion"]
+            turn["passageId"] = body["passageId"]
+            turn["scopeRevision"] = body["scopeRevision"]
+            turn["origin"] = "user"
             if let voice = body["voice"] { turn["voice"] = voice }
             if let reference = body["replyTo"] as? [String: String], let target = turns.first(where: { $0["id"] as? String == reference["turnId"] }) {
                 let text = reference["role"] == "assistant" ? (target["answer"] as? [String: Any])?["summary"] as? String : target["text"] as? String
                 turn["replyTo"] = ["turnId": reference["turnId"] ?? "", "role": reference["role"] ?? "", "text": text ?? ""]
+            }
+            if arguments.contains("--ios-library-chat-reconnect"), !isLocal {
+                let submissions = (records["submissions"] as? Int ?? 0) + 1
+                records["submissions"] = submissions
+                turn["answer"] = ["summary": submissions == 1 ? "换回应用后恢复的合成回答。" : "合成测试收到重复提交。"]
+                if let index = turns.firstIndex(where: { $0["id"] as? String == turn["id"] as? String }) { turns[index] = turn }
+                else { turns.append(turn) }
+                records["syntheticTurns"] = turns
+                persist(records, bookID: conversation)
+                return reply(["error": "合成测试：回答已保存，发送回执丢失。"], status: 503)
             }
             if !turns.contains(where: { $0["id"] as? String == turn["id"] as? String }) { turns.append(turn) }
             records["syntheticTurns"] = turns; persist(records, bookID: conversation)

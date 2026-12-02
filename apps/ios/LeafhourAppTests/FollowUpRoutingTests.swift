@@ -70,6 +70,62 @@ final class FollowUpRoutingTests: XCTestCase {
         try await exerciseInterruptedGlobalChat(rejection: .post)
     }
 
+    func testHistoryConfirmsTheExactCompletedRequestAndKeepsTheNextDraft() async throws {
+        try await verifyHistoryReceipt(returnedQuestion: "The submitted question", shouldConfirm: true)
+    }
+
+    func testHistoryWithTheSameIDAndDifferentQuestionDoesNotReplaceThePendingTurn() async throws {
+        try await verifyHistoryReceipt(returnedQuestion: "A different question", shouldConfirm: false)
+    }
+
+    private func verifyHistoryReceipt(returnedQuestion: String, shouldConfirm: Bool) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = try OfflineLibrary(root: root, scope: .account(try XCTUnwrap(UUID(uuidString: owner))))
+        let identity = ReaderCloudTools.libraryChatIdentity(ownerID: owner)
+        let id = "saved-while-offline"
+        let question = "The submitted question"
+        let body = try JSONSerialization.data(withJSONObject: [
+            "id": id, "text": question, "scopeRevision": 0, "contentVersion": identity.contentVersion,
+            "passageId": ReaderCloudTools.libraryChatPassage
+        ])
+        let retry = ReaderGenerationConsent(id: id, title: "Send", explanation: "", path: "/api/library/chat",
+            ownerID: owner, body: body, action: "conversation", passageID: ReaderCloudTools.libraryChatPassage)
+        let local = ReaderConversationTurn(id: id, question: question, answer: nil, status: "failed")
+        let saved = try JSONSerialization.data(withJSONObject: [
+            "question": "Keep the next draft", "retry": JSONSerialization.jsonObject(with: JSONEncoder().encode(retry)),
+            "turns": JSONSerialization.jsonObject(with: JSONEncoder().encode([local]))
+        ])
+        try await library.saveConversationDraft(saved, bookID: identity.bookID, ownerID: owner)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FollowUpRoutingURLProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://follow-up-routing.test")!,
+            credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "isolated-routing-token"),
+            configuration: configuration)
+        let probe = FollowUpRoutingProbe(owner: owner, historyExtra: [[
+            "id": id, "text": returnedQuestion, "origin": "user", "scopeRevision": 0, "contentVersion": identity.contentVersion,
+            "passageId": ReaderCloudTools.libraryChatPassage, "status": "completed", "answer": ["summary": "Saved reply"]
+        ]])
+        FollowUpRoutingURLProtocol.probe = probe
+        let tools = ReaderCloudTools()
+        await tools.restoreConversationDraft(identity: identity, library: library)
+        await tools.loadLibraryConversation(ownerID: owner, cloud: cloud)
+
+        XCTAssertTrue(probe.posts.isEmpty)
+        XCTAssertEqual(tools.question, "Keep the next draft")
+        XCTAssertEqual(tools.retry?.id, shouldConfirm ? nil : id)
+        let turn = try XCTUnwrap(tools.turns.first { $0.id == id })
+        XCTAssertEqual(turn.question, question)
+        XCTAssertEqual(turn.answer, shouldConfirm ? "Saved reply" : nil)
+        XCTAssertEqual(turn.status, shouldConfirm ? "completed" : "failed")
+        let persisted = await tools.flushConversationDraft()
+        XCTAssertTrue(persisted)
+        let reopened = ReaderCloudTools()
+        await reopened.restoreConversationDraft(identity: identity, library: library)
+        XCTAssertEqual(reopened.retry?.id, shouldConfirm ? nil : id)
+        XCTAssertEqual(reopened.question, "Keep the next draft")
+    }
+
     private func exerciseInterruptedGlobalChat(rejection: FollowUpRoutingProbe.Rejection? = nil) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -141,8 +197,9 @@ private final class FollowUpRoutingProbe: @unchecked Sendable {
     private let lock = NSLock()
     private var captured: [[String: Any]] = []
     private var rejection: Rejection?
-    init(owner: String, rejection: Rejection? = nil) {
-        self.owner = owner; self.rejection = rejection
+    private let historyExtra: [[String: Any]]
+    init(owner: String, rejection: Rejection? = nil, historyExtra: [[String: Any]] = []) {
+        self.owner = owner; self.rejection = rejection; self.historyExtra = historyExtra
     }
     var posts: [[String: Any]] { lock.lock(); defer { lock.unlock() }; return captured }
     func response(_ request: URLRequest, body: [String: Any]) throws -> (status: Int, json: [String: Any]) {
@@ -156,7 +213,7 @@ private final class FollowUpRoutingProbe: @unchecked Sendable {
         XCTAssertEqual(request.url!.path, "/api/library/chat")
         if request.httpMethod == "GET" {
             return (200, ["bookId": "leafhour-library-chat", "contentVersion": "library-chat-v1", "scope": ["mode": "library", "revision": 0], "available": true,
-                    "turns": [["id": "global-parent", "text": "What is a finite game?", "contentVersion": "library-chat-v1", "status": "completed", "answer": ["summary": "Finite games end with a winner."]]]])
+                    "turns": [["id": "global-parent", "text": "What is a finite game?", "contentVersion": "library-chat-v1", "status": "completed", "answer": ["summary": "Finite games end with a winner."]]] + historyExtra])
         }
         lock.lock(); defer { lock.unlock() }
         captured.append(body)
