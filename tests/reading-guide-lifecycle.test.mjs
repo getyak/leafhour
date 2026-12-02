@@ -18,8 +18,8 @@ test('provider transport failure and expired work never replay, even with explic
  await assert.rejects(service.ensure(user,input));assert.equal((await service.view(user,input)).state,'unknown');
  assert.equal((await createReadingGuideService(options).ensure(user,input,{retry:true})).state,'unknown');assert.equal(calls,1);
  let started;const began=new Promise(r=>started=r),other=createReadingGuideService({...options,generator:async()=>{started();return new Promise(()=>{});},timeoutMs:30});
- const pending=other.ensure(user,{...input,bookId:'book-expired'});await began;now+=31;
- assert.equal((await service.ensure(user,{...input,bookId:'book-expired'})).state,'unknown');await Promise.all([assert.rejects(pending),new Promise(r=>setTimeout(r,40))]);assert.equal(calls,1);
+ const expired=assert.rejects(other.ensure(user,{...input,bookId:'book-expired'}));await began;now+=31;
+ assert.equal((await service.ensure(user,{...input,bookId:'book-expired'})).state,'unknown');await Promise.all([expired,new Promise(r=>setTimeout(r,40))]);assert.equal(calls,1);
 });
 test('completed invalid output requires explicit retry while known safe quota errors do not auto replay',async t=>{
  let calls=0;const service=createReadingGuideService(await setup(t,{generator:async()=>{calls++;return calls===1?{}:output;}}));
