@@ -150,18 +150,24 @@ async function main(argv){
     throw Error('Reviewed literal decisions could not be read from '+reviewsPath+': '+error.message);
   }
   const result=await exportCopy({inventory,outDir:path.resolve(root,options.out),reviews});
-  await mkdir(path.join(root,'docs/copy'),{recursive:true});
-  await writeFile(path.join(root,'docs/copy/copy-inventory.json'),JSON.stringify(inventory,null,2)+'\n');
-  await writeFile(path.join(root,'docs/copy/copy-inventory.csv'),inventoryCsv(inventory));
-  await writeFile(path.join(root,'docs/copy/copy-candidates.csv'),candidatesCsv(inventory));
-  // Untracked execution receipt: the reproducible artifacts bind input bytes,
-  // so volatile run metadata (the executing commit) never touches them.
+  const reportDir=path.join(root,'docs/copy');
+  const reports=[
+    ['copy-candidates.csv',candidatesCsv(inventory)],
+    ['copy-inventory.csv',inventoryCsv(inventory)],
+    ['copy-inventory.json',JSON.stringify(inventory,null,2)+'\n']
+  ];
+  await mkdir(reportDir,{recursive:true});
+  for(const [name,content] of reports)await writeFile(path.join(reportDir,name),content);
+  const checksums=reports.map(([name,content])=>sha256(content)+'  '+name).join('\n')+'\n';
+  await writeFile(path.join(reportDir,'copy-inventory.sha256'),checksums);
+  // Keep the execution commit in the local receipt so unrelated commits do
+  // not change the report checksums.
   await writeFile(path.join(root,options.out,'export-receipt.json'),JSON.stringify({
     kind:'copy-export-execution-receipt',
     trackedArtifactsBind:'input-sha256',
     inputDigest:inventory.source.inputDigest,
     executingCommit:executionCommit(root),
-    note:'Untracked run metadata only. The checked-in inventory binds scanned file bytes and never claims to represent any commit.'
+    note:'Local run metadata. The tracked checksums identify reproducible reports built from the scanned input bytes.'
   },null,2)+'\n');
   console.log('Copy inventory: '+inventory.counts.catalogueKeys+' catalogue keys ('+inventory.counts.reviewedItems+' agent-reviewed / '+inventory.counts.unreviewedItems+' unreviewed), '+inventory.counts.localeValues+' locale values, '+inventory.counts.candidatesUnreviewed+' unreviewed literal candidates ('+inventory.counts.candidatesProtected+' protected source), '+inventory.counts.dynamicConsumers+' unresolved dynamic references.');
   console.log('Copy export: '+UI_LOCALES.map(locale=>locale+'='+result.counts.exportedLines[locale]+' lines').join(', ')+' in '+options.out+'/; '+result.counts.reviewedStaticItems+' explicitly reviewed static literal(s); manifest maps every line to its item.');

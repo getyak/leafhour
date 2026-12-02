@@ -1,12 +1,12 @@
 # Copy inventory and source-bound review evidence
 
-The inventory JSON and CSV files in this directory are generated evidence for [GET-202](https://linear.app/getyak/issue/GET-202). The review record and this guide are maintained source files. The inventory contains checked-in repository strings, including protected examples; it contains no private library or runtime data. Regenerate with:
+The JSON and CSV reports in this directory are generated evidence for [GET-202](https://linear.app/getyak/issue/GET-202). The source review records and the report checksum manifest are tracked in Git. The reports contain checked-in repository strings, including protected examples. Run the following command to regenerate them.
 
 ```sh
-node scripts/export-copy.mjs --root . --out build/copy
+npm run copy:export
 ```
 
-Two consecutive runs are byte-identical. The tracked artifacts carry **no timestamps and no git commit ids**: they bind the bytes of every scanned input file (paths + SHA256 + a combined `inputDigest`), so committing or squashing history can never change them. The executing commit of a run is recorded only in `build/copy/export-receipt.json`, which is untracked run metadata and never claims the scan represents any commit.
+Two runs with the same source are byte-identical. The inventory binds scanned file paths and SHA-256 hashes with a combined `inputDigest`. The exporter refreshes `copy-inventory.sha256` with the three report hashes. CI regenerates the reports, checks the manifest against Git and uploads the reports with the lint evidence. The local `build/copy/export-receipt.json` records the executing commit.
 
 ## What each file says
 
@@ -15,6 +15,7 @@ Two consecutive runs are byte-identical. The tracked artifacts carry **no timest
 | `copy-inventory.json` | the one source inventory: four-locale catalogue values with exact `file:line:column` source locations, consumer references, unresolved dynamic references, literal candidates with unique stable identities, parity state and coverage counts |
 | `copy-inventory.csv` | one row per catalogue key: `id, kind, file, line, surface, trigger, classification, decision, review, en, zh-Hans, zh-Hant, ja` |
 | `copy-candidates.csv` | hardcoded literal candidates (JS DOM assignments, CJK literals, HTML text and `aria-label`/`title`/`placeholder`/`alt` attributes) with `protected` labels and reasons |
+| `copy-inventory.sha256` | tracked SHA-256 checksums of all three generated reports |
 | `copy-reviewed.json` | the source-bound adjudication record for static literals (see below); three English navigation labels in the current supplement; empty in historical batch A |
 | `copy-ledger.json` | source-bound GET-218 catalogue decisions and separately tracked structural evidence; agent attribution, no human approval |
 | `../writing.md` | the writing standard these rows are reviewed against |

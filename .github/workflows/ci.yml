@@ -169,7 +169,7 @@ jobs:
       - name: Export and lint product copy with the real pinned CLIs
         run: |
           node scripts/export-copy.mjs --root . --out build/copy
-          git ls-files --error-unmatch docs/copy/copy-inventory.json docs/copy/copy-inventory.csv docs/copy/copy-candidates.csv
+          git ls-files --error-unmatch docs/copy/copy-inventory.sha256
           git diff --exit-code -- docs/copy
           node --input-type=module <<'JS'
           import {execFileSync} from 'node:child_process';
@@ -217,7 +217,7 @@ jobs:
         if: success() && env.GETYAK_LOCAL_EVIDENCE == '1'
         run: |
           for report in build/copy/lint-report.json build/copy/manifest.json .reader-runtime/manifest.json \
-                        docs/copy/copy-inventory.csv docs/copy/copy-candidates.csv; do
+                        docs/copy/copy-inventory.json docs/copy/copy-inventory.csv docs/copy/copy-candidates.csv; do
             test -f "$report" && test -s "$report" && test "$(realpath "$report")" = "$PWD/$report" || exit 1
           done
       - name: Preserve copy warnings, existing debt and source mappings
@@ -229,6 +229,7 @@ jobs:
             build/copy/lint-report.json
             build/copy/manifest.json
             .reader-runtime/manifest.json
+            docs/copy/copy-inventory.json
             docs/copy/copy-inventory.csv
             docs/copy/copy-candidates.csv
           if-no-files-found: warn

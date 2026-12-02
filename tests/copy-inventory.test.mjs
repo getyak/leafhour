@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,mkdir,readFile,readdir,rm} from 'node:fs/promises';
 import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -378,7 +379,16 @@ test('CLI requires an existing explicit review registry, including the default e
   const root=await fixture(t,four({'docs/copy/copy-reviewed.json':JSON.stringify({reviews:[]}),'docs/copy/copy-ledger.json':JSON.stringify({schemaVersion:1,catalogueReviews:[],structuralDecisions:[]})}));
   const run=(out,...args)=>spawnSync(process.execPath,[path.join(REPO_ROOT,'scripts/export-copy.mjs'),'--root',root,'--out',out,...args],{encoding:'utf8',env:{PATH:process.env.PATH,HOME:process.env.HOME}});
   assert.equal(run('valid-default').status,0,'an explicitly empty default registry is valid');
+  const reportDir=path.join(root,'docs/copy');
+  const checksums=await readFile(path.join(reportDir,'copy-inventory.sha256'),'utf8');
+  const expected=[];
+  for(const name of ['copy-candidates.csv','copy-inventory.csv','copy-inventory.json']){
+    const bytes=await readFile(path.join(reportDir,name));
+    expected.push(createHash('sha256').update(bytes).digest('hex')+'  '+name);
+  }
+  assert.equal(checksums,expected.join('\n')+'\n');
   assert.equal(run('valid-explicit','--reviews',path.join(root,'docs/copy/copy-reviewed.json')).status,0);
+  assert.equal(await readFile(path.join(reportDir,'copy-inventory.sha256'),'utf8'),checksums);
   for(const [out,args] of [['missing-explicit',['--reviews',path.join(root,'absent.json')]],['missing-argument',['--reviews']]]){
     const result=run(out,...args);
     assert.equal(result.status,1,result.stdout+result.stderr);
