@@ -17,6 +17,9 @@
 .reading-workspace .rw-outline{min-height:44px;padding:10px 15px;border:1px solid var(--line-control);border-radius:6px;background:transparent;color:var(--ink);font:13px/1.7 var(--sans)}
 .reading-workspace button:disabled{opacity:.55;cursor:default}
 .rw-guest,.rw-empty{padding:30px 0;color:var(--muted);font:15px/1.9 var(--sans)}
+.rw-calendar-source{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;color:var(--muted);font:13px/1.5 var(--sans)}
+.rw-calendar-source select{width:auto;max-width:64%;min-height:44px}
+.rw-calendar-source-unavailable{margin:0 0 12px}
 .rw-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line-hairline);padding:25px 0;gap:30px}
 .rw-stats>div{min-width:0}.rw-stat-label{display:block;font:12px/1.8 var(--sans);color:var(--muted);margin-bottom:12px}
 .rw-stats strong{display:block;font:clamp(22px,2.5vw,34px)/1.6 var(--serif);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:-.02em}
