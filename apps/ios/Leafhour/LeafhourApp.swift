@@ -659,21 +659,40 @@ final class LibraryModel {
         catch { if marker == contextID { message = error.localizedDescription } }
     }
     func resolveActivePosition(useDevice: Bool) async {
-        guard let current = reader, let library, let sync else { return }
+        guard let current = reader, let library, let sync,
+              let conflict = syncIssues[current.book.id], conflict.positionConflict,
+              let remote = conflict.remoteAnchor, let revision = conflict.remotePositionRevision,
+              current.packageVerificationError == nil else { return }
+        let choice = ReadingPositionRecovery(anchor: remote, activityAt: conflict.remoteActivityAt, revision: revision, origin: "remote")
         let marker = contextID
+        current.protectOpeningPosition()
+        let intent = current.openingIntentRevision
+        let navigation = current.navigationID
         let receipt = await current.flush()
-        guard marker == contextID, current.isCurrent(receipt) else { return }
+        guard marker == contextID, reader === current, current.isCurrent(receipt), current.openingIntentRevision == intent else { return }
         do {
-            try await sync.resolvePosition(current.book.id, useDevice: useDevice)
-            guard marker == contextID, reader === current else { return }
-            syncIssues[current.book.id] = try await library.cloudMetadata(current.book.id)
-            if !useDevice {
-                let state = try await library.state(current.book.id)
-                guard marker == contextID, reader === current else { return }
-                current.state = state
-                if let anchor = state.anchor, let index = current.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) { current.go(to: index, anchor: anchor) }
+            if !useDevice, let anchor = current.currentAnchor {
+                try await library.retainPositionRecovery(
+                    ReadingPositionRecovery(anchor: anchor, activityAt: current.state.lastActivityAt,
+                                            revision: conflict.positionRevision, origin: "device"), bookID: current.book.id)
+                guard marker == contextID, reader === current, current.isCurrent(receipt), current.openingIntentRevision == intent else { return }
             }
-        } catch { if marker == contextID { current.message = error.localizedDescription } }
+            try await sync.resolvePosition(current.book.id, useDevice: useDevice, expectedRemote: choice)
+            let metadata = try await library.cloudMetadata(current.book.id)
+            guard marker == contextID, reader === current else { return }
+            if !useDevice, !metadata.positionConflict,
+               metadata.positionRevision == revision, metadata.lastSyncedAnchor == remote {
+                if current.navigationID == navigation, current.openingIntentRevision == intent {
+                    current.resumeOpening(choice)
+                } else {
+                    // Preserve any navigation that happened while the choice was being verified.
+                    current.save()
+                }
+            }
+            syncIssues[current.book.id] = metadata
+        } catch {
+            if marker == contextID, reader === current { current.message = error.localizedDescription }
+        }
     }
     func upload(_ book: LocalBook) async {
         guard let account, let library, !busy, book.cloud == nil else { return }

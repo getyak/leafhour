@@ -81,6 +81,51 @@ final class CloudSyncTests: XCTestCase {
         let metadata = try await library.cloudMetadata(book.id)
         XCTAssertEqual(metadata.positionRevision, 4); XCTAssertEqual(metadata.lastSyncedAnchor, candidate.anchor); XCTAssertFalse(metadata.positionConflict)
     }
+    func testOpeningWithoutAnAcceptedPositionKeepsTheExistingChoice() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let token = UUID()
+        await sync.claimReadingBook(book.id, token: token, opening: true)
+        var conflict = CloudSyncMetadata()
+        conflict.positionRevision = 3
+        conflict.positionConflict = true
+        conflict.remoteAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
+        conflict.remotePositionRevision = 4
+        conflict.noteErrors = ["unrelated-note": "An unrelated pending save"]
+        try await library.saveCloudMetadata(conflict, bookID: book.id)
+        try await sync.finishOpening(book.id, token: token)
+        let retained = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(retained, conflict)
+    }
+    func testExplicitCloudChoiceRequiresTheSameDeferredRemotePosition() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        var local = ReaderState()
+        local.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one")
+        try await library.saveState(local, bookID: book.id)
+        let choice = ReadingPositionRecovery(anchor: ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2),
+                                             activityAt: nil, revision: 4, origin: "remote")
+        var metadata = CloudSyncMetadata()
+        metadata.positionRevision = 3
+        metadata.remoteAnchor = choice.anchor
+        metadata.remotePositionRevision = choice.revision
+        try await library.saveCloudMetadata(metadata, bookID: book.id)
+        var stale = choice; stale.revision -= 1
+        do {
+            try await sync.resolvePosition(book.id, useDevice: false, expectedRemote: stale)
+            XCTFail("A choice must still identify the saved remote candidate.")
+        } catch let error as CloudRequestError { XCTAssertEqual(error.status, 409) }
+        let retained = try await library.state(book.id)
+        XCTAssertEqual(retained, local)
+
+        try await sync.resolvePosition(book.id, useDevice: false, expectedRemote: choice)
+        let accepted = try await library.state(book.id)
+        let confirmed = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(accepted.anchor, choice.anchor)
+        XCTAssertEqual(confirmed.lastSyncedAnchor, choice.anchor)
+        XCTAssertEqual(confirmed.positionRevision, choice.revision)
+    }
+
     func testOpeningLookupKeepsNewerLocalInteractionAndRejectsExpiredOwnership() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         var state = ReaderState(); state.lastActivityAt = try XCTUnwrap(ReadingTimeDate.parse("2026-11-01T11:00:00Z"))

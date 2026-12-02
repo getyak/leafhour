@@ -772,16 +772,14 @@ public actor OfflineLibrary {
     }
     /// Patch the latest metadata atomically; never replace concurrent note/time acknowledgements.
     func acknowledgeOpeningPosition(_ bookID: String, token: UUID, accepted: ReadingPositionRecovery?) throws {
-        guard readingOwners[bookID] == token else { return }
+        guard readingOwners[bookID] == token, let accepted else { return }
         var metadata = try cloudMetadata(bookID)
-        if let accepted {
-            let state = try state(bookID)
-            guard state.anchor == accepted.anchor, metadata.positionRevision <= accepted.revision else { return }
-            metadata.positionRevision = accepted.revision; metadata.lastSyncedAnchor = accepted.anchor
-            metadata.lastSyncedActivityAt = accepted.activityAt
-            metadata.lastSyncedViewMode = state.preferences.viewMode.rawValue
-            metadata.lastSyncedTranslationVariant = state.preferences.translationVariant.rawValue
-        }
+        let state = try state(bookID)
+        guard state.anchor == accepted.anchor, metadata.positionRevision <= accepted.revision else { return }
+        metadata.positionRevision = accepted.revision; metadata.lastSyncedAnchor = accepted.anchor
+        metadata.lastSyncedActivityAt = accepted.activityAt
+        metadata.lastSyncedViewMode = state.preferences.viewMode.rawValue
+        metadata.lastSyncedTranslationVariant = state.preferences.translationVariant.rawValue
         if metadata.explicitDeviceChoice != true {
             metadata.positionConflict = false; metadata.remoteAnchor = nil
             metadata.remotePositionRevision = nil; metadata.remoteActivityAt = nil

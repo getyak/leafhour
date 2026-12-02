@@ -67,7 +67,7 @@ struct ReaderScreen: View {
     private let onReturnToShelf: (() -> Void)?
     private let returnToConversation: Bool
     var positionConflict = false
-    var resolvePosition: ((Bool) -> Void)? = nil
+    var resolvePosition: ((Bool) async -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -75,6 +75,7 @@ struct ReaderScreen: View {
     @ScaledMetric(relativeTo: .caption2) private var quietProgressHeight: CGFloat = 16
     @State private var chrome: ReaderChrome = .asleep
     @State private var returningToLibrary = false
+    @State private var resolvingPosition = false
     @State private var panel: ReaderPanel?
     @State private var surfaceMode = ReaderSurfaceMode.reading
     @State private var hasOpenedListening = false
@@ -144,7 +145,7 @@ struct ReaderScreen: View {
     private enum ChromeFocus: Hashable { case back, bookInformation, tools }
     @FocusState private var focusedControl: ChromeFocus?
     init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
-         positionConflict: Bool = false, resolvePosition: ((Bool) -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
+         positionConflict: Bool = false, resolvePosition: ((Bool) async -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
          returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
@@ -696,6 +697,27 @@ struct ReaderScreen: View {
                     do { try await Task.sleep(for: .seconds(10)) } catch { return }
                     if session.bookFeedReturnAnchor == anchor { session.bookFeedReturnAnchor = nil }
                 }
+        } else if positionConflict, let resolvePosition, surfaceMode == .reading, panel == nil, !fullScreenAI {
+            HStack(spacing: 8) {
+                Text(L("阅读位置不同")).font(.caption).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Menu {
+                    Button(L("从云端位置继续")) { resolveReadingPosition(false, using: resolvePosition) }
+                    Button(L("使用此设备的位置")) { resolveReadingPosition(true, using: resolvePosition) }
+                } label: {
+                    Group {
+                        if resolvingPosition {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Text(L("选择阅读位置")).font(.caption.weight(.semibold))
+                        }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .accessibilityLabel(L(resolvingPosition ? "正在同步书房…" : "选择阅读位置"))
+                .accessibilityIdentifier("reader-position-choice")
+                .disabled(resolvingPosition)
+            }.padding(.horizontal, 16).background(paper)
         } else if session.openingPositionUndo != nil {
             HStack(spacing: 8) {
                 Text(L("已从另一台设备继续")).font(.caption).foregroundStyle(.secondary)
@@ -711,6 +733,15 @@ struct ReaderScreen: View {
                 }
         }
     }
+    private func resolveReadingPosition(_ useDevice: Bool, using resolve: @escaping (Bool) async -> Void) {
+        guard !resolvingPosition else { return }
+        resolvingPosition = true
+        Task {
+            defer { resolvingPosition = false }
+            await resolve(useDevice)
+        }
+    }
+
     private func settleChrome() async {
         guard chrome != .asleep, surfaceMode == .reading else { return }
         do { try await Task.sleep(for: .seconds(6)) } catch { return }
