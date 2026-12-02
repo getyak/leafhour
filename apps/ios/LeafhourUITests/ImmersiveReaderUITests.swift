@@ -50,6 +50,34 @@ final class ImmersiveReaderUITests: XCTestCase {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).press(forDuration: 1.2)
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
     }
+    func testChooseCloudProgressWhileTheReaderIsOpen() throws {
+        open(extra: ["--reader-position-conflict"], title: "GET317 合成验收 · 双译")
+        let choice = app.buttons["reader-position-choice"]
+        require(choice, timeout: 8)
+        XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true)
+        choice.tap()
+        let cloud = app.buttons["从云端位置继续"]
+        require(cloud); cloud.tap()
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (self.reader.value as? String)?.contains("GET317 SYNTHETIC c2") == true && !choice.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed, app.debugDescription)
+    }
+
+    func testKeepCurrentDeviceProgressWhileTheReaderIsOpen() throws {
+        open(extra: ["--reader-position-conflict"], title: "GET317 合成验收 · 双译")
+        let choice = app.buttons["reader-position-choice"]
+        require(choice, timeout: 8)
+        XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true)
+        choice.tap()
+        let local = app.buttons["使用此设备的位置"]
+        require(local); local.tap()
+        let kept = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (self.reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true && !choice.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: 10), .completed, app.debugDescription)
+    }
+
     func testParagraphSelectionKeepsItsActionsAndCountWhileTurningPages() throws {
         open(extra: ["--reader-navigation-trace"])
         let readerFrame = reader.frame

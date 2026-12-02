@@ -167,6 +167,20 @@ enum VideoAcceptanceFixture {
                             bilingualState.bookmarks = [ReaderBookmark(sourceVersion: bilingual.sourceVersion, contentVersion: bilingual.cloud?.contentVersion,
                                 anchor: ReadingAnchor(chapterID: "c1", passageID: "c1-p1"), name: "开篇的书签")]
                         }
+                        if arguments.contains("--reader-position-conflict") {
+                            let device = ReadingAnchor(chapterID: "c1", passageID: "c1-p4")
+                            bilingualState.anchor = device
+                            bilingualState.lastActivityAt = Date()
+                            var metadata = CloudSyncMetadata()
+                            metadata.positionRevision = 2
+                            metadata.lastSyncedAnchor = device
+                            metadata.lastSyncedActivityAt = bilingualState.lastActivityAt
+                            metadata.positionConflict = true
+                            metadata.remoteAnchor = ReadingAnchor(chapterID: "c2", passageID: "c2-p4")
+                            metadata.remotePositionRevision = 2
+                            metadata.remoteActivityAt = Date().addingTimeInterval(-3600)
+                            try await library.saveCloudMetadata(metadata, bookID: bilingual.id)
+                        }
                         try await library.saveState(bilingualState, bookID: bilingual.id)
                         if bundleIdentifier == "org.leafhour.reader.voice.testing", arguments.contains("--get628-voice-recovery"),
                            let identity = bilingual.cloud {
@@ -743,7 +757,11 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     }
     private static func record(_ bookID: String) -> [String: Any] {
         if let data = try? Data(contentsOf: stateURL(bookID)), let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { return value }
-        return ["bookId": bookID, "contentVersion": "get317-v1", "comments": [], "questions": [], "position": [:]]
+        let position: [String: Any] = bookID == "get317-translated" && arguments.contains("--reader-position-conflict") ? [
+            "chapterId": "c2", "passageId": "c2-p4", "contentVersion": "get317-v1", "mode": "en", "variant": "literal",
+            "offset": 0, "revision": 2, "observedAt": ISO8601DateFormatter().string(from: Date().addingTimeInterval(-3600))
+        ] : [:]
+        return ["bookId": bookID, "contentVersion": "get317-v1", "comments": [], "questions": [], "position": position]
     }
     private static func persist(_ record: [String: Any], bookID: String) {
         if let data = try? JSONSerialization.data(withJSONObject: record, options: [.sortedKeys]) { try? data.write(to: stateURL(bookID), options: .atomic) }

@@ -555,22 +555,33 @@ public actor CloudBookSync {
         metadata.remoteActivityAt = nil
     }
 
-    public func resolvePosition(_ bookID: String, useDevice: Bool) async throws {
+    public func resolvePosition(_ bookID: String, useDevice: Bool, expectedRemote: ReadingPositionRecovery? = nil) async throws {
         // Recheck after suspension: another resolver may have acquired this book
         // while multiple callers were waiting for the previous worker.
         while let current = running[bookID] { try await current.task.value }
         let marker = UUID()
         let work = Task {
             defer { finishWork(bookID, marker: marker) }
-            guard try await performPositionResolution(bookID, useDevice: useDevice) else { return }
+            guard try await performPositionResolution(bookID, useDevice: useDevice, expectedRemote: expectedRemote) else { return }
             try await drainSynchronization(bookID, marker: marker, firstPull: nextSynchronization(bookID, marker: marker))
         }
         running[bookID] = Work(id: marker, task: work, activePull: nil)
         try await work.value
     }
-    private func performPositionResolution(_ bookID: String, useDevice: Bool) async throws -> Bool {
+    private func performPositionResolution(_ bookID: String, useDevice: Bool, expectedRemote: ReadingPositionRecovery?) async throws -> Bool {
         var metadata = try await library.cloudMetadata(bookID)
-        guard metadata.positionConflict, let revision = metadata.remotePositionRevision else { return true }
+        if let expectedRemote {
+            // Background sync can clear the notice while its exact remote candidate
+            // is still available. An explicit tap applies only to that candidate.
+            guard expectedRemote.revision >= metadata.positionRevision,
+                  metadata.remoteAnchor == expectedRemote.anchor, metadata.remotePositionRevision == expectedRemote.revision,
+                  metadata.remoteActivityAt == expectedRemote.activityAt else {
+                throw CloudRequestError(status: 409, message: "云端阅读位置已变化，请重新核对后选择。")
+            }
+        } else if !metadata.positionConflict {
+            return true
+        }
+        guard let revision = metadata.remotePositionRevision else { return true }
         if useDevice {
             guard try await library.state(bookID).anchor != nil else { throw CloudRequestError(status: 409, message: "此设备暂没有可同步的阅读位置，请选择云端位置。") }
             // Choosing this device is an explicit write, even if the user has
