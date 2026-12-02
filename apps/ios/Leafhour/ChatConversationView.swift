@@ -250,7 +250,7 @@ struct ChatConversationView: View {
     var sourceBook: LocalBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var expandedSourcesTurnID: String? = nil
-    var librarySourceAction: ((ChatAnswerSource) -> (() -> Void)?)? = nil
+    var librarySourceAction: ((ChatAnswerSource) -> ChatAnswerSourceAction?)? = nil
     var autoLoad = true
     let load: () async -> Void
     let send: () async -> Void
@@ -1040,9 +1040,13 @@ struct ChatAnswerSource {
         }.joined(separator: " · ")
     }
 
+    func matches(bookID: String, version: String) -> Bool {
+        layer == .original && self.bookID == bookID && self.version == version
+            && chapterID?.isEmpty == false && passageID?.isEmpty == false
+    }
+
     func destination(in book: LocalBook) -> (chapterIndex: Int, anchor: ReadingAnchor)? {
-        guard layer == .original, bookID == (book.cloud?.bookID ?? book.id),
-              version == (book.cloud?.contentVersion ?? book.sourceVersion),
+        guard matches(bookID: book.cloud?.bookID ?? book.id, version: book.cloud?.contentVersion ?? book.sourceVersion),
               let chapterID, let passageID,
               let chapterIndex = book.chapters.firstIndex(where: { $0.id == chapterID }),
               let passage = book.chapters[chapterIndex].passages.first(where: { $0.id == passageID }),
@@ -1053,12 +1057,19 @@ struct ChatAnswerSource {
     }
 }
 
+struct ChatAnswerSourceAction {
+    let title: String
+    let systemImage: String
+    var enabled = true
+    let open: () -> Void
+}
+
 private struct ChatAnswerSources: View {
     let references: [CloudJSON]
-    let action: (ChatAnswerSource) -> (() -> Void)?
+    let action: (ChatAnswerSource) -> ChatAnswerSourceAction?
     @State private var expanded: Bool
 
-    init(references: [CloudJSON], action: @escaping (ChatAnswerSource) -> (() -> Void)?,
+    init(references: [CloudJSON], action: @escaping (ChatAnswerSource) -> ChatAnswerSourceAction?,
          initiallyExpanded: Bool) {
         self.references = references
         self.action = action
@@ -1079,8 +1090,8 @@ private struct ChatAnswerSources: View {
                                     .font(.caption).foregroundStyle(.secondary)
                                 Text(verbatim: source.quote).font(.subheadline).textSelection(.enabled)
                                 if let jump = action(source) {
-                                    Button(L("在书中查看"), systemImage: "book", action: jump)
-                                        .font(.subheadline).frame(minHeight: 44)
+                                    Button(jump.title, systemImage: jump.systemImage, action: jump.open)
+                                        .font(.subheadline).frame(minHeight: 44).disabled(!jump.enabled)
                                 }
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -1121,11 +1132,13 @@ private struct ChatTurnView: View {
     var sourceBook: LocalBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var expandSources = false
-    var librarySourceAction: ((ChatAnswerSource) -> (() -> Void)?)? = nil
+    var librarySourceAction: ((ChatAnswerSource) -> ChatAnswerSourceAction?)? = nil
     @Binding var questionExpanded: Bool
-    private func sourceAction(_ source: ChatAnswerSource) -> (() -> Void)? {
+    private func sourceAction(_ source: ChatAnswerSource) -> ChatAnswerSourceAction? {
         if let sourceBook, let onOpenSource, let destination = source.destination(in: sourceBook) {
-            return { onOpenSource(destination.chapterIndex, destination.anchor, turn.id) }
+            return ChatAnswerSourceAction(title: L("在书中查看"), systemImage: "book") {
+                onOpenSource(destination.chapterIndex, destination.anchor, turn.id)
+            }
         }
         return librarySourceAction?(source)
     }

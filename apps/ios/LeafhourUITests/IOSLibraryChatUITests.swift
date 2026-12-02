@@ -113,6 +113,44 @@ final class IOSLibraryChatUITests: XCTestCase {
         require(quote)
     }
 
+    func testGlobalAnswerSourceCanDownloadTheMatchingEditionAndOpenTheParagraph() {
+        launch(["--global-chat-answer-source-download"])
+        app.buttons["library-companion"].tap()
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+        let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
+        require(quote)
+        let download = app.buttons["下载并查看原文"].firstMatch
+        require(download); download.tap()
+
+        require(reader)
+        XCTAssertTrue((reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true)
+        let back = app.buttons["返回对话"].firstMatch
+        if !back.isHittable { reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        require(back); back.tap()
+        XCTAssertTrue(reader.waitForNonExistence(timeout: 10))
+        require(quote)
+        require(app.buttons["在书中查看"].firstMatch)
+        XCTAssertFalse(download.exists)
+    }
+
+    func testCancellingAnAnswerSourceDownloadKeepsTheConversationAvailable() {
+        launch(["--global-chat-answer-source-slow", "--get317-slow-download"])
+        app.buttons["library-companion"].tap()
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+        let download = app.buttons["下载并查看原文"].firstMatch
+        require(download); download.tap()
+        let cancel = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@", "chat-source-download-cancel", "取消")).firstMatch
+        require(cancel); cancel.tap()
+
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(reader.exists)
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        require(app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."])
+        XCTAssertTrue(download.isEnabled)
+    }
+
     func testGlobalChatReturnSendsTheCurrentDraft() {
         launch(["--ios-library-chat-markdown"])
         app.buttons["library-companion"].tap()
