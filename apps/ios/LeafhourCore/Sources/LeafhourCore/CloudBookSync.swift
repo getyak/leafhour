@@ -207,6 +207,7 @@ public actor CloudBookSync {
         var activePull: Bool?
         var pendingPull: Bool?
     }
+    private struct PositionWriteRace: Error {}
     private var running: [String: Work] = [:]
     private var deferred: [String: Task<Void, Never>] = [:]
     private var readingBooks: [String: UUID] = [:]
@@ -302,11 +303,20 @@ public actor CloudBookSync {
         while let pull = next {
             // Failure ends this worker and reaches every waiter. Pending disk
             // edits stay in the outbox until a later explicit or scheduled retry.
-            guard try await performSynchronization(bookID, pull: pull) else { return }
+            guard try await synchronizeWithPositionRetry(bookID, pull: pull) else { return }
             next = nextSynchronization(bookID, marker: marker)
         }
     }
-    private func performSynchronization(_ bookID: String, pull: Bool, explicitDeviceResolution: Bool = false) async throws -> Bool {
+    private func synchronizeWithPositionRetry(_ bookID: String, pull: Bool, explicitDeviceResolution: Bool = false) async throws -> Bool {
+        do {
+            return try await performSynchronization(bookID, pull: pull, explicitDeviceResolution: explicitDeviceResolution, retryPositionWrite: true)
+        } catch is PositionWriteRace {
+            // The CAS write was rejected. Read a fresh account snapshot and apply
+            // the same position rules once, including newer activity on either device.
+            return try await performSynchronization(bookID, pull: pull, explicitDeviceResolution: explicitDeviceResolution, retryPositionWrite: false)
+        }
+    }
+    private func performSynchronization(_ bookID: String, pull: Bool, explicitDeviceResolution: Bool = false, retryPositionWrite: Bool) async throws -> Bool {
         let book = try await library.book(bookID)
         guard let identity = book.cloud else { return true }
         var metadata = try await library.cloudMetadata(bookID)
@@ -396,7 +406,7 @@ public actor CloudBookSync {
             }
             // Opening can acquire ownership while an older pull awaits a note
             // POST. Re-read as push before adopting any remote records/position.
-            if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false) }
+            if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false, retryPositionWrite: retryPositionWrite) }
             if openingBooks[bookID] == nil {
             let position = records["position"]
             let remoteRevision = Int(position["revision"].number ?? 0)
@@ -449,7 +459,8 @@ public actor CloudBookSync {
                         guard saved["revision"].number == Double(remoteRevision + 1), payload.filter({ $0.key != "baseRevision" }).allSatisfy({ saved[$0.key] == $0.value }) else { throw CloudRequestError(status: 502, message: "书房尚未确认阅读位置，本机记录仍保留。") }
                         metadata.positionRevision = remoteRevision + 1; metadata.lastSyncedAnchor = anchor; metadata.lastSyncedActivityAt = snapshot.lastActivityAt; metadata.lastSyncedViewMode = snapshot.preferences.viewMode.rawValue; metadata.lastSyncedTranslationVariant = snapshot.preferences.translationVariant.rawValue; metadata.positionConflict = false; metadata.explicitDeviceChoice = nil
                     } catch let error as CloudRequestError where error.status == 409 {
-                        metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
+                        if retryPositionWrite, canDrain { throw PositionWriteRace() }
+                        throw error
                     }
                 }
             } else if pull {
@@ -459,12 +470,12 @@ public actor CloudBookSync {
             }
             }
             // Pull is used only while no reader owns this book. Push never rewrites its live state.
-            if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false) }
+            if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false, retryPositionWrite: retryPositionWrite) }
             if pull && state != snapshot {
                 let saved = try await (explicitDeviceResolution
                     ? library.saveStateIfUnchanged(state, bookID: bookID, expected: snapshot)
                     : library.savePulledStateIfUnchanged(state, bookID: bookID, expected: snapshot))
-                if !saved, await library.hasReadingOwnership(bookID), !explicitDeviceResolution { return try await performSynchronization(bookID, pull: false) }
+                if !saved, await library.hasReadingOwnership(bookID), !explicitDeviceResolution { return try await performSynchronization(bookID, pull: false, retryPositionWrite: retryPositionWrite) }
                 guard saved else {
                     throw LibraryError.invalid("本机阅读记录刚有更新，已保留最新内容，请稍后重试同步。")
                 }
@@ -477,6 +488,8 @@ public actor CloudBookSync {
             metadata.lastError = issues.isEmpty ? nil : issues.joined(separator: " ")
             metadata = try await library.saveSynchronizationMetadata(metadata, bookID: bookID, preservePositionChoice: !explicitDeviceResolution)
             return canDrain
+        } catch let race as PositionWriteRace {
+            throw race
         } catch {
             metadata.lastError = error.localizedDescription
             _ = try? await library.saveSynchronizationMetadata(metadata, bookID: bookID, preservePositionChoice: !explicitDeviceResolution)
@@ -506,7 +519,7 @@ public actor CloudBookSync {
             // context until its CAS write succeeds so failed verification is retryable.
             metadata.positionRevision = revision; metadata.lastSyncedAnchor = nil; metadata.explicitDeviceChoice = true
             try await library.saveCloudMetadata(metadata, bookID: bookID)
-            return try await performSynchronization(bookID, pull: true, explicitDeviceResolution: true)
+            return try await synchronizeWithPositionRetry(bookID, pull: true, explicitDeviceResolution: true)
         } else {
             var state = try await library.state(bookID); state.anchor = metadata.remoteAnchor; state.lastActivityAt = metadata.remoteActivityAt
             metadata.lastSyncedAnchor = metadata.remoteAnchor; metadata.lastSyncedActivityAt = metadata.remoteActivityAt; metadata.positionRevision = revision; metadata.positionConflict = false; metadata.explicitDeviceChoice = nil; metadata.lastError = nil

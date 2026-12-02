@@ -5,7 +5,6 @@ import {mountReaderChatWorkspace,navigateReaderCitation,openAudioQuestion,openCh
 import {readerLoginUrl} from './reader-return.mjs';
 import {mountCompanionAnchor} from './reader-companion.mjs';
 import {mountLibraryChat} from './library-chat.mjs';
-import {readChatResponse} from './chat-stream.mjs';
 import {currentConsentRefusal} from './privacy-contract.mjs';
 
 export {readerConversationContext,readerInteractionBlocked};
@@ -30,11 +29,13 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
   const api=async(url,data,options={})=>{
     requireActive();
     const {onProgress,...requestOptions}=options;
+    const stream=onProgress?await import('./chat-stream.mjs'):null;
+    requireActive();
     const response=await request(url,{...requestOptions,...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{'Content-Type':'application/json','X-Reader-Owner':session?.user?.id||'guest',...(onProgress?{Accept:'application/x-ndjson'}:{})}});
     requireActive();
     if(response.headers.get('X-Reader-Session-Changed')==='1')sessionChanged();
     if((url.endsWith('/companion/messages')||url==='/api/library/reading-guide')&&response.ok){const identity=await request('/api/auth/session',{cache:'no-store'});requireActive();const current=await identity.json();requireActive();if(!identity.ok||(current.user?.id||'guest')!==(session?.user?.id||'guest'))sessionChanged();}
-    const value=await readChatResponse(response,{onProgress,isCurrent:()=>!disposed&&!options.signal?.aborted});requireActive();
+    const value=await (stream?stream.readChatResponse(response,{onProgress,isCurrent:()=>!disposed&&!options.signal?.aborted}):response.json());requireActive();
     if(!response.ok)throw Object.assign(Error(value.error||'对话暂时无法载入，请重试。'),{status:response.status,...billingErrorDetails(value),...(response.status===428&&currentConsentRefusal(value)&&value.scope==='readingAI'?{code:value.code,scope:value.scope,revision:value.revision}:{})});
     return value;
   };

@@ -516,6 +516,66 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(recovery.count, 1); XCTAssertEqual(recovery.first?.origin, "remote")
     }
 
+    func testPositionWriteRaceRefetchesBeforePublishingTheNewerDeviceCheckpoint() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let localAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 8)
+        var state = ReaderState()
+        state.anchor = localAnchor
+        state.lastActivityAt = try XCTUnwrap(ReadingRecency.date("2026-11-01T11:00:00Z"))
+        try await library.saveState(state, bookID: book.id)
+        let first = try records()
+        let concurrent = try records(position: .object([
+            "chapterId": .string("chapter-one"), "passageId": .string("passage-one"), "revision": .number(1),
+            "withinParagraph": .number(0.4), "observedAt": .string("2026-11-01T10:00:00Z")
+        ]))
+        var attempted: [Double?] = []
+        CloudMockProtocol.handler = { request in
+            guard request.httpMethod == "POST" else { return (200, attempted.isEmpty ? first : concurrent) }
+            let payload = try CloudJSON.decode(Self.body(request))
+            attempted.append(payload["baseRevision"].number)
+            if attempted.count == 1 { return (409, Data("{}".utf8)) }
+            return (200, try Self.progressReceipt(request, revision: 2))
+        }
+
+        try await sync.synchronize(book.id, pull: false)
+
+        let acknowledged = try await library.cloudMetadata(book.id)
+        let recovery = try await library.positionRecoveries(book.id)
+        XCTAssertEqual(attempted, [0, 1])
+        XCTAssertEqual(acknowledged.positionRevision, 2)
+        XCTAssertEqual(acknowledged.lastSyncedAnchor, localAnchor)
+        XCTAssertEqual(recovery.map(\.revision), [1])
+    }
+
+    func testRepeatedPositionWriteRaceSurfacesPendingSyncWithoutAcknowledgingTheDevice() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        var state = ReaderState()
+        state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 8)
+        try await library.saveState(state, bookID: book.id)
+        let sameRevision = try records()
+        var writes = 0
+        CloudMockProtocol.handler = { request in
+            guard request.httpMethod == "POST" else { return (200, sameRevision) }
+            writes += 1
+            return (409, Data("{}".utf8))
+        }
+
+        do {
+            try await sync.synchronize(book.id, pull: false)
+            XCTFail("A rejected write must not return a successful sync")
+        } catch let error as CloudRequestError {
+            XCTAssertEqual(error.status, 409)
+        }
+        let saved = try await library.state(book.id)
+        let acknowledged = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(writes, 2)
+        XCTAssertEqual(saved.anchor, state.anchor)
+        XCTAssertNil(acknowledged.lastSyncedAnchor)
+        XCTAssertNotNil(acknowledged.lastError)
+    }
+
     func testTranslationCacheRetainsManifestIntegrityAndPrivateState() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy())
         var state = ReaderState(); state.notes = [ReaderNote(anchor: ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one"), quote: "quiet page", body: "Keep this thought")]
