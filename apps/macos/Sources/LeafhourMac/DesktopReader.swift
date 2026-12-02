@@ -32,6 +32,7 @@ struct DesktopReader: View {
                 contents.frame(minWidth: 172, idealWidth: 216, maxWidth: 285)
             }
             VStack(spacing: 0) {
+                openingPositionNotice
                 if readPDF {
                     NativePDF(session: session)
                 } else {
@@ -162,6 +163,29 @@ struct DesktopReader: View {
         .foregroundStyle(palette.muted)
         .padding(.horizontal, 20).frame(height: 31)
         .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
+    }
+
+    @ViewBuilder private var openingPositionNotice: some View {
+        if let anchor = session.openingPositionUndo {
+            HStack(spacing: 10) {
+                Label("Continued from another device", systemImage: "arrow.triangle.2.circlepath")
+                    .foregroundStyle(palette.muted)
+                Spacer(minLength: 0)
+                Button("Use this Mac’s position", systemImage: "arrow.uturn.backward") {
+                    library.listening.stop()
+                    session.undoOpeningPosition()
+                }
+                .buttonStyle(.link)
+            }
+            .font(.callout)
+            .padding(.horizontal, 18).padding(.vertical, 9)
+            .background(palette.panel)
+            .overlay(alignment: .bottom) { Rectangle().fill(palette.line).frame(height: 1) }
+            .task(id: anchor.key) {
+                do { try await Task.sleep(for: .seconds(10)) } catch { return }
+                if session.openingPositionUndo == anchor { session.openingPositionUndo = nil }
+            }
+        }
     }
 
     private func attachPassage(_ anchor: ReadingAnchor) {

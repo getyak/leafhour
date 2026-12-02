@@ -247,6 +247,55 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(CloudBookSync.anchor(records["position"], book: book), anchor)
     }
 
+    func testCloudResumeOffersThePriorMacPosition() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let owner = try XCTUnwrap(UUID(uuidString: DesktopFlowProtocol.owner))
+        let storage = try OfflineLibrary(root: directory, scope: .account(owner))
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reconnect-fixture.invalid")!, configuration: configuration)
+        let account = try await cloud.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let listing = try await cloud.accountShelf(ownerID: account.id)
+        let remote = try XCTUnwrap(listing.books.first)
+        let copy = try await cloud.downloadReadingCopy(remote, ownerID: account.id)
+        let book = try await storage.importCloud(copy)
+        let deviceAnchor = ReadingAnchor(chapterID: "chapter-1", passageID: "passage-1")
+        let newerAnchor = ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2")
+        let deviceActivity = Date(timeIntervalSince1970: 1_790_000_000)
+        var state = try await storage.state(book.id)
+        state.anchor = deviceAnchor
+        state.lastActivityAt = deviceActivity
+        try await storage.saveState(state, bookID: book.id)
+        var metadata = CloudSyncMetadata()
+        metadata.lastSyncedAnchor = deviceAnchor
+        metadata.lastSyncedActivityAt = deviceActivity
+        try await storage.saveCloudMetadata(metadata, bookID: book.id)
+
+        let server = ReconnectingProgress()
+        server.save(.object(["chapterId": .string(newerAnchor.chapterID), "passageId": .string(newerAnchor.passageID),
+                             "observedAt": .string("2026-11-01T00:00:00.000Z"), "contentVersion": .string("v1")]))
+        server.reconnect()
+        DesktopFlowProtocol.reconnectingProgress = server
+        defer { DesktopFlowProtocol.reconnectingProgress = nil }
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        let entry = try XCTUnwrap(model.entries.first)
+        await model.open(entry)
+        let reader = try XCTUnwrap(model.reader)
+        for _ in 0..<100 where reader.openingPositionUndo == nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(reader.currentAnchor, newerAnchor)
+        XCTAssertEqual(reader.openingPositionUndo, deviceAnchor)
+        reader.undoOpeningPosition()
+        XCTAssertEqual(reader.currentAnchor, deviceAnchor)
+        XCTAssertNil(reader.openingPositionUndo)
+        try await model.closeReader()
+        let saved = try await storage.state(book.id)
+        XCTAssertEqual(saved.anchor, deviceAnchor)
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)

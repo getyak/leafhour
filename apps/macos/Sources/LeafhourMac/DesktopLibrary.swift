@@ -401,11 +401,21 @@ final class DesktopLibrary {
             Task {
                 let position = try? await openingSync.openingPosition(book.id, token: token, checkpoint: checkpoint)
                 guard self.reader === session else { return }
+                var accepted: ReadingPositionRecovery?
                 if let position, session.canResumeOpening(checkpoint, intent: intent) {
                     session.resumeOpening(position)
-                    _ = await session.flush()
-                    try? await openingSync.finishOpening(book.id, token: token, accepted: position)
-                } else { try? await openingSync.finishOpening(book.id, token: token) }
+                    let receipt = await session.flush()
+                    if self.reader === session, session.isCurrent(receipt),
+                       session.currentAnchor == position.anchor, session.state.lastActivityAt == position.activityAt {
+                        accepted = position
+                        if let anchor = checkpoint.anchor,
+                           anchor.chapterID != position.anchor.chapterID || anchor.passageID != position.anchor.passageID
+                           || abs(anchor.characterOffset - position.anchor.characterOffset) > 240 {
+                            session.openingPositionUndo = anchor
+                        }
+                    }
+                }
+                try? await openingSync.finishOpening(book.id, token: token, accepted: accepted)
             }
         }
     }
