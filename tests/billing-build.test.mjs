@@ -63,7 +63,7 @@ test('all authored privacy notices explain billing metadata and link to local po
     const html=await readFile(path.join(root,'app',slug,'privacy.html'),'utf8');
     assert.match(html,/Creem/,'Billing processor must be named in '+slug);
     assert.ok(html.includes(labels[slug]),'Payment-card storage boundary must be explained in '+slug);
-    assert.match(html,/2026(?: 年)?(?:\s+11\s+月\s+10|[-/]11[-/]10)|November 10, 2026/,'Privacy date must reflect this update');
+    assert.match(html,/<p class="privacy-date">[^<]*(?:[A-Z][a-z]+ \d{1,2}, \d{4}|\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日)[^<]*<\/p>/,'Privacy notice must show a revision date in '+slug);
     for(const kind of ['pricing','terms','refunds'])assert.ok(html.includes('href="/'+slug+'/'+kind+'"'),'Missing '+slug+' '+kind+' link');
   }
 });

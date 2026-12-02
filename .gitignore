@@ -12,22 +12,29 @@ content/
 supabase/.temp/
 *.pdf
 *.epub
+.reader-runtime/
+.copy-tools/
+
+# Browser automation and local verification artifacts
 playwright-report/
 test-results/
 .playwright-cli/
-__pycache__/
-
-
-.reader-runtime/
-.copy-tools/
+/.playwright-mcp/
+/output/
 
 # Native build output and local signing identity
 apps/ios/**/.build
 apps/ios/**/.swiftpm/
 apps/ios/**/xcuserdata/
 apps/ios/Config/Signing.local.xcconfig
+DerivedData/
+*.xcarchive/
+*.xcresult/
+*.ipa
 
-# Offline source-parser caches
+# Python environments and caches
+.venv/
+.pytest_cache/
 __pycache__/
 *.py[cod]
 
