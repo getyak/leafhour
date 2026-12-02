@@ -71,16 +71,25 @@ struct DesktopReader: View {
             session.recordReadingInteraction()
         }
         .onDisappear { session.setReadingVisible(false) }
-        .onChange(of: readingActive) { _, active in session.setReadingVisible(active) }
+        .onChange(of: readingActive) { _, active in
+            session.setReadingVisible(active)
+            if active { session.startAutomaticReadingTimeIfNeeded() }
+        }
         .onChange(of: showContents) { _, visible in if visible { drawer = nil } }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
             keyWindow = (event.object as? NSWindow)?.identifier?.rawValue == "reading-room"
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in keyWindow = false }
+        .task(id: readingActive) {
+            guard readingActive else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(1)) } catch { break }
+                session.tickReadingTime()
+            }
+        }
         .task {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(12)) } catch { break }
-                session.tickReadingTime()
                 library.listening.checkpoint()
             }
         }
