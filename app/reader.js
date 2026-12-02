@@ -270,7 +270,7 @@ function applyAppearance(){
 let fontLayoutSequence=0;
 for(const event of ['pointerdown','wheel','touchstart','keydown','reader:jump','reader:chapter','reader:page','reader:session-changed'])listen(document,event,()=>{fontLayoutSequence++;},{capture:true,passive:true});
 function adjustAppearance(patch){
-  const a=closeReading?.progressAnchor||anchor();Object.assign(state,normalizeAppearance({...state,...patch}));dispatchReaderEvent('reader:jump',{reason:'appearance'});applyAppearance();restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();persist();dispatchReaderEvent('reader:layout');
+  const a=reflowAnchor(true,true);Object.assign(state,normalizeAppearance({...state,...patch}));dispatchReaderEvent('reader:jump',{reason:'appearance'});applyAppearance();restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();persist();dispatchReaderEvent('reader:layout');
   if(patch.fontFamily==='kai'&&document.fonts?.load){
     const sequence=++fontLayoutSequence,generation=loadGeneration,chapter=state.chapterId;
     document.fonts.load('22px "Leafhour WenKai"','永').then(()=>document.fonts.ready).then(()=>requestAnimationFrame(()=>{
