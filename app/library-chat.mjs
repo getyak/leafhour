@@ -1,4 +1,4 @@
-import {fitChatViewport} from './reader-chat-workspace.mjs';
+import {alignChatHistoryRow,captureChatHistoryScroll,chatHistoryNearBottom,fitChatViewport,restoreChatHistoryScroll} from './reader-chat-workspace.mjs';
 import {creditActionLabel} from './credit-labels.mjs';
 import {t,getUiLocale,onUiLocaleChange,uiHref,bindUi,createUiMessage,uiReady} from './ui-locale.mjs';
 import {createLibraryChatState,CHAT_TEXT_LIMIT,chatFailureUncertain} from './library-chat-state.mjs';
@@ -177,18 +177,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     const signature=JSON.stringify([owner,selectedBook,sourceVersion,view.data?'ready':view.phase,view.turns,view.pending?.status,view.retry,view.data?.scope?.mode,signedIn(),available.length]);
     if(signature===historySignature){decorations?.refreshExcerpts?.(messages,identityBook);return;}
     historySignature=signature;
-    const scrollTop=messages.scrollTop,nearBottom=messages.scrollHeight-scrollTop-messages.clientHeight<90;
-    let historyAnchor;
-    if(!nearBottom&&root.open&&messages.clientHeight>0){
-      const top=messages.getBoundingClientRect().top+messages.clientTop;
-      for(const [key,{node:row}] of turnNodes){
-        const bounds=row.getBoundingClientRect();
-        if(bounds.bottom>top&&bounds.top<top+messages.clientHeight){
-          historyAnchor={key,offset:bounds.top-top};
-          break;
-        }
-      }
-    }
+    const scroll=captureChatHistoryScroll(messages,turnNodes,root.open);
     if(!signedIn()){
       const empty=emptyState('prompt','h.sign');const login=ui('button','library-chat-send','sts');live(login,'click',()=>handoffAuth());empty.append(login);showEmpty(empty);return;
     }
@@ -239,22 +228,10 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     const retained=new Set(desired);for(const child of [...messages.children])if(!retained.has(child))child.remove();for(const key of [...rowPaints.keys()])if(!retained.has(key))rowPaints.delete(key);
     desired.forEach((row,index)=>{if(messages.children[index]!==row)messages.insertBefore(row,messages.children[index]||null);});
     turnNodes.clear();for(const [key,value] of nextNodes)turnNodes.set(key,value);
-    if(nearBottom&&completedAnswer&&root.open){
-      // Align inside the log; scrollIntoView would also move the reader page.
-      messages.scrollTop+=completedAnswer.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;
-    }else if(nearBottom){
-      messages.scrollTop=messages.scrollHeight;
-    }else{
-      messages.scrollTop=scrollTop;
-      const row=historyAnchor&&nextNodes.get(historyAnchor.key)?.node;
-      if(row){
-        const top=messages.getBoundingClientRect().top+messages.clientTop;
-        messages.scrollTop+=row.getBoundingClientRect().top-top-historyAnchor.offset;
-      }
-    }
+    restoreChatHistoryScroll(messages,nextNodes,scroll,root.open&&completedAnswer);
     updateLatest();
   }
-  function updateLatest(){latestButton.hidden=!root.open||messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;}
+  function updateLatest(){latestButton.hidden=!root.open||chatHistoryNearBottom(messages);}
   for(const event of ['wheel','touchmove','keydown'])listen(messages,event,e=>{if(event!=='keydown'||['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))restComposer();});
   listen(messages,'pointerdown',event=>{if(!event.target.closest?.('button,a,summary,input,textarea,select'))restComposer();});listen(messages,'scroll',updateLatest);listen(latestButton,'click',()=>{messages.scrollTop=messages.scrollHeight;updateLatest();});
   listen(scopeIndicator,'click',()=>{menu.open=true;settings.open=true;scopeChoice.focus();});
@@ -290,7 +267,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
       if(quote.parts.some(part=>part.translationStatus==='draft'))quoteMeta.append(' · ',ui('span','','ds'));
       if(selectionOnly&&!characterEvidence)quoteMeta.append(' · ',ui('span','',boundedLabel(quote)));
     }else quoteMeta.replaceChildren(ui('span','','chat.scope.selection'));
-    renderContext(view,quote);renderMessages(view,list);if(targetMessageId){const target=[...messages.children].find(n=>n.getAttribute('data-message-id')===targetMessageId);if(target){messages.scrollTop+=target.getBoundingClientRect().top-messages.getBoundingClientRect().top-messages.clientTop;targetMessageId=null;}}paintComposer(view);
+    renderContext(view,quote);renderMessages(view,list);if(targetMessageId){const target=[...messages.children].find(n=>n.getAttribute('data-message-id')===targetMessageId);if(target){alignChatHistoryRow(messages,target);targetMessageId=null;}}paintComposer(view);
     input.style.setProperty('height','auto');input.style.setProperty('height',Math.min(128,Math.max(36,input.scrollHeight||36))+'px');
     const length=visibleDraft.length;count.classList.toggle('is-over-limit',length>CHAT_TEXT_LIMIT);input.setAttribute('aria-invalid',String(length>CHAT_TEXT_LIMIT));
     if(length>=1800)countMsg.set(length>CHAT_TEXT_LIMIT?'chat.count.over':'chat.count.left',{count:length>CHAT_TEXT_LIMIT?length-CHAT_TEXT_LIMIT:CHAT_TEXT_LIMIT-length});else countMsg.clear();

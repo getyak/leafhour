@@ -15,6 +15,36 @@ export function fitChatViewport({window,document,root,frame,form,input,singleQuo
   if(root.open&&document.activeElement===input)frame.scrollTop+=Math.max(0,form.getBoundingClientRect().bottom-Math.min(frame.getBoundingClientRect().bottom,viewport.offsetTop+viewport.height-8));
 }
 
+const chatHistoryTop=messages=>messages.getBoundingClientRect().top+messages.clientTop;
+export const chatHistoryNearBottom=messages=>messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;
+
+// Align inside the log so the reader page and its own scroll position stay put.
+export function alignChatHistoryRow(messages,row,offset=0){
+ messages.scrollTop+=row.getBoundingClientRect().top-chatHistoryTop(messages)-offset;
+}
+
+export function captureChatHistoryScroll(messages,turnNodes,isOpen){
+ const scrollTop=messages.scrollTop,nearBottom=chatHistoryNearBottom(messages);
+ if(nearBottom||!isOpen||messages.clientHeight<=0)return {scrollTop,nearBottom};
+ const top=chatHistoryTop(messages);
+ for(const [key,{node}] of turnNodes){
+  const bounds=node.getBoundingClientRect();
+  if(bounds.bottom>top&&bounds.top<top+messages.clientHeight)return {scrollTop,nearBottom,key,offset:bounds.top-top};
+ }
+ return {scrollTop,nearBottom};
+}
+
+export function restoreChatHistoryScroll(messages,turnNodes,previous,completedAnswer){
+ if(previous.nearBottom){
+  if(completedAnswer)alignChatHistoryRow(messages,completedAnswer);
+  else messages.scrollTop=messages.scrollHeight;
+  return;
+ }
+ messages.scrollTop=previous.scrollTop;
+ const row=turnNodes.get(previous.key)?.node;
+ if(row)alignChatHistoryRow(messages,row,previous.offset);
+}
+
 export function readerInteractionBlocked(document,target){
   return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
 }
