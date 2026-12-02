@@ -55,16 +55,26 @@ final class HarnessTransportTests: XCTestCase {
                 } else {
                     check = #"payload=$(/bin/cat)"#
                 }
+                let credentialCheck = switch engine {
+                case .claude: #"[ "$ANTHROPIC_API_KEY" = 'claude-fixture' ] && [ "$ANTHROPIC_BASE_URL" = 'https://claude.invalid' ] && [ -z "$OPENAI_API_KEY" ]"#
+                case .codex: #"[ "$OPENAI_API_KEY" = 'codex-fixture' ] && [ "$OPENAI_BASE_URL" = 'https://codex.invalid' ] && [ -z "$ANTHROPIC_API_KEY" ]"#
+                default: #"[ "$OPENAI_API_KEY" = 'codex-fixture' ] && [ "$ANTHROPIC_API_KEY" = 'claude-fixture' ]"#
+                }
                 let executable = try fixture("""
                 #!/bin/sh
                 case "$*" in *'A private fixture'*) exit 3 ;; esac
                 \(check)
+                \(credentialCheck) || exit 6
                 [ "$payload" = '\(secretMarker)' ] || exit 5
                 printf '%s\\n' '\(expected)'
                 """)
                 defer { try? FileManager.default.removeItem(at: executable.deletingLastPathComponent()) }
                 let reply = try await LocalHarness.reply(using: engine, executable: executable, model: "", prompt: secretMarker,
-                                                         environment: ["HOME": executable.deletingLastPathComponent().path]) { _ in }
+                                                         environment: [
+                                                            "HOME": executable.deletingLastPathComponent().path,
+                                                            "OPENAI_API_KEY": "codex-fixture", "OPENAI_BASE_URL": "https://codex.invalid",
+                                                            "ANTHROPIC_API_KEY": "claude-fixture", "ANTHROPIC_BASE_URL": "https://claude.invalid",
+                                                         ]) { _ in }
                 XCTAssertEqual(reply, "Grounded answer.")
             }
         }

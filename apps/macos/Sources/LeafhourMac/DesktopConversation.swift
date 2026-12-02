@@ -225,6 +225,7 @@ final class DesktopConversation {
                 value.answer = ""
                 value.error = error.localizedDescription
                 if let rejection = error as? CloudRequestError,
+                   rejection.billingOperationStatus == "not_started" ||
                    [400, 401, 403, 404, 412, 415, 422, 428].contains(rejection.status) {
                     value.request = nil
                 }
@@ -418,8 +419,8 @@ final class DesktopConversation {
                 try accept(receipt, turn: turn, version: session.book.cloud?.contentVersion ?? session.book.sourceVersion)
                 edit(id) { $0.error = nil }
             } catch let error as CloudRequestError where error.status == 404 {
-                // The server had not accepted the request when cancellation arrived.
-                edit(id) { $0.request = nil }
+                // The original request may still be awaiting admission on the server.
+                edit(id) { $0.error = "Leafhour couldn’t confirm the stop. Retry the same question to recover the result." }
             } catch {
                 if turns.first(where: { $0.id == id })?.terminalCloudFailure != true {
                     self.error = "Leafhour couldn’t confirm the stop. Retry the same question to recover the result."

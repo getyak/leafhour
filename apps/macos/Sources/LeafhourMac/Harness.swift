@@ -197,8 +197,13 @@ enum LocalHarness {
         // Finder launches without a login shell. Pass only CLI/runtime configuration and model credentials.
         let configKeys = Set(["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "CODEX_HOME",
                               "PI_CODING_AGENT_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"])
-        let providerPrefixes = ["ANTHROPIC_", "OPENAI_", "OPENROUTER_", "OPENCODE_API_KEY", "GOOGLE_API_KEY",
-                                "GEMINI_API_KEY", "MISTRAL_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY"]
+        let providerPrefixes: [String] = switch harness {
+        case .claude: ["ANTHROPIC_"]
+        case .codex: ["OPENAI_"]
+        case .pi, .opencode: ["ANTHROPIC_", "OPENAI_", "OPENROUTER_", "OPENCODE_API_KEY", "GOOGLE_API_KEY",
+                             "GEMINI_API_KEY", "MISTRAL_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY"]
+        case .leafhour: []
+        }
         var environment = inherited.filter { key, _ in
             configKeys.contains(key) || providerPrefixes.contains { key.hasPrefix($0) }
         }
