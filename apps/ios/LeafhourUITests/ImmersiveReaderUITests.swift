@@ -129,6 +129,27 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "reader-note-sync-status").count, 1)
     }
 
+    func testOriginalAccountNoteRevealsItsPassageWhileReadingATranslation() {
+        open(extra: ["--reader-account-notes"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: true, vertical: true)
+        wake()
+        let tools = app.buttons["reader-more"]
+        require(tools); tools.tap()
+        let records = app.buttons["我的记录"]
+        require(records); records.tap()
+        let note = app.staticTexts["这条笔记来自网页版。"]
+        require(note)
+
+        let source = app.buttons["回到原句"]
+        require(source); source.tap()
+        let revealed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let text = self.reader.value as? String ?? ""
+            return !note.exists && text.contains("GET317 SYNTHETIC c2 paragraph 4.")
+                && text.contains("收起") && text.contains("GET317 合成直译")
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [revealed], timeout: 10), .completed, app.debugDescription)
+    }
+
     func testParagraphSelectionKeepsItsActionsAndCountWhileTurningPages() throws {
         open(extra: ["--reader-navigation-trace"])
         let readerFrame = reader.frame

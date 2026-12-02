@@ -44,6 +44,7 @@ struct ReaderPanelView: View {
     var onPresent: (ReaderPanel) -> Void = { _ in }
     var onUserNavigate: () -> Void = {}
     var onPreparedConversation: () -> Bool = { false }
+    var onOriginalNoteJump: ((Int, ReadingAnchor) -> Void)? = nil
     var onOpenAnswerSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     private var isNoteEditor: Bool { if case .note = panel { return true }; return false }
@@ -59,9 +60,11 @@ struct ReaderPanelView: View {
                 case .search: BookSearchPanel(session: session, onJump: onJump)
                 case .preferences: ReaderPreferencesPanel(session: session, reading: reading)
                 case .appearance: ReaderAppearancePanel(session: session)
-                case .records: ReaderRecordsPanel(session: session, onJump: onJump, loadAccountNotes: loadAccountNotes)
+                case .records:
+                    ReaderRecordsPanel(session: session, onJump: onJump, loadAccountNotes: loadAccountNotes, onOriginalNoteJump: onOriginalNoteJump)
                 case .tools: ReaderMorePanel(session: session, speech: speech, tools: tools, cloud: cloud, library: library, loadAccountNotes: loadAccountNotes, reading: reading, onJump: onJump, onCompanion: onCompanion,
-                    onAutoPage: { onPresent(.autoPage) }, onShare: { onPresent(.share(nil)) }, onListen: { onPresent(.listening) }, onBookmarks: { onPresent(.bookmarks) }, onReadingGuide: { onPresent(.readingGuide) }, onTranslation: { onPresent(.pageTranslation) })
+                    onAutoPage: { onPresent(.autoPage) }, onShare: { onPresent(.share(nil)) }, onListen: { onPresent(.listening) }, onBookmarks: { onPresent(.bookmarks) }, onReadingGuide: { onPresent(.readingGuide) }, onTranslation: { onPresent(.pageTranslation) },
+                    onOriginalNoteJump: onOriginalNoteJump)
                 case .time: ReaderBookTimePanel(session: session, library: library, cloud: cloud)
                 case .listening: ReaderListeningPanel(session: session, speech: speech)
                 case .autoPage:
@@ -353,6 +356,7 @@ struct ReaderRecordsPanel: View {
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
     var loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil
+    var onOriginalNoteJump: ((Int, ReadingAnchor) -> Void)? = nil
     @State private var editing: SelectedQuote?
     @State private var preview: ReadingNotesPreview?
     @State private var accountStatus: AccountNotesStatus?
@@ -411,7 +415,12 @@ struct ReaderRecordsPanel: View {
                             .font(.subheadline).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                             .accessibilityLabel(L("修改于 \(note.modifiedAt.formatted(date: .abbreviated, time: .shortened))"))
                         Button {
-                            if let index = session.book.chapters.firstIndex(where: { $0.id == note.anchor.chapterID }) { onJump(index, note.anchor) }
+                            guard let index = session.book.chapters.firstIndex(where: { $0.id == note.anchor.chapterID }) else { return }
+                            if note.quoteOrigin == "original", let onOriginalNoteJump {
+                                onOriginalNoteJump(index, note.anchor)
+                            } else {
+                                onJump(index, note.anchor)
+                            }
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.uturn.backward").accessibilityHidden(true)
