@@ -13,6 +13,9 @@ struct DesktopReader: View {
     @State private var drawer: Drawer?
     @State private var showContents = false
     @State private var showType = false
+    @State private var showFind = false
+    @State private var findQuery = ""
+    @State private var notes: DesktopNotesRequest?
     @State private var pdfMode: Bool?
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
@@ -36,8 +39,9 @@ struct DesktopReader: View {
                     NativePDF(session: session)
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
-                                citedOriginal: conversation.citedOriginal,
-                                onAsk: attachPassage, onListen: { library.listening.play(session, passageID: $0.passageID) })
+                                conversation: conversation,
+                                onAsk: attachPassage, onListen: { library.listening.play(session, passageID: $0.passageID) },
+                                onNote: openNote)
                 }
                 if library.listening.phase != .stopped || library.listening.error != nil {
                     ListeningBar(session: session, listening: library.listening, palette: palette) { anchor in
@@ -62,11 +66,18 @@ struct DesktopReader: View {
         }
         .navigationTitle(title)
         .toolbar { toolbar }
+        .sheet(item: $notes) { request in
+            DesktopReadingNotes(session: session, initialQuote: request.quote, loadAccountNotes: {
+                try await library.readingNotes(for: session)
+            }) { anchor in
+                pdfMode = false
+                move(to: anchor)
+            }
+        }
         .disabled(library.working != nil)
         .onAppear {
             session.setReadingVisible(readingActive)
             session.startAutomaticReadingTimeIfNeeded()
-            session.recordReadingInteraction()
         }
         .onDisappear { session.setReadingVisible(false) }
         .onChange(of: readingActive) { _, active in session.setReadingVisible(active) }
@@ -100,13 +111,28 @@ struct DesktopReader: View {
             if session.book.kind == .pdf {
                 Toggle(isOn: originalPDF) { Label("Original PDF", systemImage: "doc.richtext") }.toggleStyle(.button)
             }
-            Button { showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
+            Button {
+                showType = false
+                showFind = true
+            } label: { Label("Find in Book", systemImage: "magnifyingglass") }
+                .keyboardShortcut("f", modifiers: .command)
+                .help("Find in Book (⌘F)")
+                .popover(isPresented: $showFind, arrowEdge: .bottom) {
+                    DesktopBookFind(book: session.book, query: $findQuery) { anchor in
+                        showFind = false
+                        move(to: anchor)
+                    }
+                }
+            Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
                 .popover(isPresented: $showType) { TypographyPane(session: session) }
                 .help("Typography, themes and translation")
             Button { library.listening.toggle(session) } label: {
                 Label(library.listening.phase == .playing ? "Pause Listening" : "Listen",
                       systemImage: library.listening.phase == .playing ? "pause.circle" : "headphones")
             }.keyboardShortcut("l", modifiers: [.command, .option])
+            Button { notes = DesktopNotesRequest(quote: nil) } label: {
+                Label("Reading Notes", systemImage: "note.text")
+            }.help("Reading Notes")
             Button {
                 drawer = drawer == .conversation ? nil : .conversation
                 if drawer != nil, session.book.cloud == nil, session.currentAnchor == nil {
@@ -126,7 +152,7 @@ struct DesktopReader: View {
                 List {
                     ForEach(Array(session.book.chapters.enumerated()), id: \.element.id) { index, chapter in
                         Button {
-                            session.go(to: index)
+                            navigate(to: index)
                         } label: {
                             Text(session.displayChapterTitle(chapter))
                                 .font(.system(size: 12, weight: index == session.chapterIndex ? .semibold : .regular))
@@ -146,7 +172,7 @@ struct DesktopReader: View {
 
     private var readerFooter: some View {
         HStack(spacing: 10) {
-            Button { session.go(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
+            Button { navigate(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
                 .disabled(session.chapterIndex == 0)
                 .accessibilityLabel("Previous chapter")
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
@@ -158,7 +184,7 @@ struct DesktopReader: View {
                     .buttonStyle(.link)
             }
             Spacer()
-            Button { session.go(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
+            Button { navigate(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
                 .accessibilityLabel("Next chapter")
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
@@ -176,10 +202,22 @@ struct DesktopReader: View {
         drawer = .conversation
     }
 
+    private func openNote(_ anchor: ReadingAnchor) {
+        guard let quote = DesktopReadingNotes.originalQuote(in: session, at: anchor) else { return }
+        session.protectOpeningPosition()
+        notes = DesktopNotesRequest(quote: quote)
+    }
+
     private func move(to anchor: ReadingAnchor, listening: Bool = false) {
         guard let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
         if listening, session.currentAnchor?.passageID == anchor.passageID { return }
+        navigate(to: index, anchor: anchor, userDriven: !listening)
+    }
+
+    private func navigate(to index: Int, anchor: ReadingAnchor? = nil, userDriven: Bool = true) {
+        guard session.book.chapters.indices.contains(index) else { return }
         session.go(to: index, anchor: anchor)
+        if userDriven { session.recordReadingInteraction() }
     }
 }
 
@@ -189,13 +227,17 @@ private struct ChapterPage: View {
     var title: String
     var author: String
     var classic: DesktopClassic?
-    var citedOriginal: ReadingAnchor?
+    let conversation: DesktopConversation
     var onAsk: (ReadingAnchor) -> Void
     var onListen: (ReadingAnchor) -> Void
+    var onNote: (ReadingAnchor) -> Void
     @State private var pendingRestore: UUID?
     @State private var laidOut = false
     @State private var lastTracked: String?
+    @State private var userScrolling = false
+    @State private var sourceRestore: DesktopSourceLine.Request?
     private let coordinateSpace = "LeafhourPage"
+    private var citedOriginal: ReadingAnchor? { conversation.citedOriginal }
 
     private var pagePassages: ArraySlice<Passage> {
         let passages = session.chapter.passages
@@ -213,7 +255,7 @@ private struct ChapterPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            trackingUserScroll(ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 15) {
                         Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
@@ -228,7 +270,8 @@ private struct ChapterPage: View {
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
                                    showCitedOriginal: citedOriginal?.passageID == passage.id,
-                                   ask: { onAsk(anchor) }, listen: { onListen(anchor) })
+                                   sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
+                                   ask: { onAsk(anchor) }, listen: { onListen(anchor) }, addNote: { onNote(anchor) })
                             .id(passage.id)
                             .background {
                                 GeometryReader { frame in
@@ -241,12 +284,16 @@ private struct ChapterPage: View {
                 .frame(maxWidth: 665)
                 .padding(.horizontal, 34).padding(.top, 43)
                 .frame(maxWidth: .infinity)
-            }
+                .coordinateSpace(name: DesktopSourceLine.contentSpace)
+            })
             .coordinateSpace(name: coordinateSpace)
             .onPreferenceChange(PassageBounds.self) { frames in
                 guard laidOut, pendingRestore == nil,
                       let visible = frames.filter({ $0.value.maxY > 20 }).min(by: { $0.value.minY < $1.value.minY }),
                       visible.key != lastTracked else { return }
+                // Geometry callbacks also report reflows. With scroll phases,
+                // only a gesture or its momentum owns checkpoints.
+                if #available(macOS 15, *), !userScrolling { return }
                 lastTracked = visible.key
                 session.protectOpeningPosition()
                 session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
@@ -256,6 +303,7 @@ private struct ChapterPage: View {
                 let revision = session.navigationID
                 pendingRestore = revision
                 let anchor = session.state.anchor
+                sourceRestore = nil
                 lastTracked = anchor?.passageID
                 await Task.yield()
                 guard !Task.isCancelled else { return }
@@ -268,11 +316,37 @@ private struct ChapterPage: View {
                         proxy.scrollTo(anchor.passageID, anchor: .top)
                     }
                 } else { proxy.scrollTo("chapter-heading", anchor: .top) }
+                // Mount the target row before reading its exact layout so the
+                // paragraph jump cannot overwrite the last source-line restore.
+                if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
+                   anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
+                   pagePassages.contains(where: { $0.id == anchor.passageID }),
+                   session.state.preferences.viewMode != .translation || citedOriginal == anchor {
+                    sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
+                }
                 do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
                 if pendingRestore == revision { pendingRestore = nil; laidOut = true }
             }
         }
         .foregroundStyle(palette.ink)
+    }
+
+    @ViewBuilder private func trackingUserScroll<Content: View>(_ view: Content) -> some View {
+        if #available(macOS 15, *) {
+            view.modifier(DesktopSourceLineScroller(request: sourceRestore) { request in
+                if sourceRestore == request { sourceRestore = nil }
+            })
+            .onScrollPhaseChange { _, phase in
+                userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
+                if phase == .interacting {
+                    sourceRestore = nil
+                    session.protectOpeningPosition()
+                    session.recordReadingInteraction()
+                }
+            }
+        } else {
+            view
+        }
     }
 }
 
@@ -288,8 +362,10 @@ private struct PassageRow: View {
     var passage: Passage
     var palette: ReadingPalette
     var showCitedOriginal: Bool
+    var sourceRestore: DesktopSourceLine.Request?
     var ask: () -> Void
     var listen: () -> Void
+    var addNote: () -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
     @State private var sourceExpanded = false
 
@@ -309,12 +385,7 @@ private struct PassageRow: View {
                             Text(layerLabel(segment)).font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(palette.muted)
                         }
-                        Text(rendered(segment))
-                            .font(passage.heading ? bookFont(preferences.fontSize + 3, weight: .semibold) : readingFont)
-                            .lineSpacing(preferences.lineSpacing)
-                            .kerning(0.06)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .textSelection(.enabled)
+                        prose(segment)
                     }
                     if preferences.viewMode == .translation, segments.first?.isTranslation == true {
                         Button(sourceExpanded ? "Hide Original" : "Show Original") { sourceExpanded.toggle() }
@@ -327,6 +398,7 @@ private struct PassageRow: View {
         .contextMenu {
             if !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Button("Ask About This Passage", systemImage: "bubble.left", action: ask)
+                Button("Add Note to This Passage", systemImage: "note.text", action: addNote)
                 Button("Listen from Here", systemImage: "headphones", action: listen)
                 Button("Copy Original", systemImage: "document.on.document") {
                     NSPasteboard.general.clearContents()
@@ -340,6 +412,26 @@ private struct PassageRow: View {
         var visible = preferences
         if showCitedOriginal { visible.viewMode = .source }
         return visible
+    }
+
+    @ViewBuilder private func prose(_ segment: ReadingLayerSegment) -> some View {
+        let display = rendered(segment)
+        if #available(macOS 15, *), let request = sourceRestore, !segment.isTranslation,
+           let fragments = DesktopSourceLine.fragments(original: passage.text, displayed: String(display.characters),
+                                                       scalarOffset: request.anchor.characterOffset) {
+            DesktopSourceLine.markLine(styled(DesktopSourceLine.markedText(fragments)), request: request)
+        } else {
+            styled(Text(display))
+        }
+    }
+
+    private func styled(_ text: Text) -> some View {
+        text
+            .font(passage.heading ? bookFont(preferences.fontSize + 3, weight: .semibold) : readingFont)
+            .lineSpacing(preferences.lineSpacing)
+            .kerning(0.06)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
     }
 
     private func rendered(_ segment: ReadingLayerSegment) -> AttributedString {
