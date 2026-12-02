@@ -126,7 +126,8 @@ struct DesktopReader: View {
                 .popover(isPresented: $showFind, arrowEdge: .bottom) {
                     DesktopBookFind(book: session.book, query: $findQuery) { anchor in
                         showFind = false
-                        move(to: anchor)
+                        if readPDF { move(to: anchor) }
+                        else { conversation.openSourceInReader(anchor) }
                     }
                 }
             Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
@@ -185,8 +186,8 @@ struct DesktopReader: View {
             Spacer()
             if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
             else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
-            if !readPDF, let source = conversation.citedOriginal, session.currentAnchor?.passageID == source.passageID {
-                Button("Show Translation") { conversation.showTranslationAtCitedPassage() }
+            if !readPDF, let source = conversation.revealedOriginal, session.currentAnchor?.passageID == source.passageID {
+                Button("Show Translation") { conversation.showTranslationAtSource() }
                     .buttonStyle(.link)
             }
             Spacer()
@@ -286,7 +287,7 @@ private struct ChapterPage: View {
     @State private var userScrolling = false
     @State private var sourceRestore: DesktopSourceLine.Request?
     private let coordinateSpace = "LeafhourPage"
-    private var citedOriginal: ReadingAnchor? { conversation.citedOriginal }
+    private var revealedOriginal: ReadingAnchor? { conversation.revealedOriginal }
 
     private var pagePassages: ArraySlice<Passage> {
         let passages = session.chapter.passages
@@ -318,7 +319,7 @@ private struct ChapterPage: View {
                     ForEach(pagePassages) { passage in
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
-                                   showCitedOriginal: citedOriginal?.passageID == passage.id,
+                                   revealsOriginal: revealedOriginal?.passageID == passage.id,
                                    sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
                                    ask: { onAsk(anchor) }, listen: { onListen(anchor) }, addNote: { onNote(anchor) })
                             .id(passage.id)
@@ -369,9 +370,12 @@ private struct ChapterPage: View {
                 // paragraph jump cannot overwrite the last source-line restore.
                 if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
                    anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
-                   pagePassages.contains(where: { $0.id == anchor.passageID }),
-                   session.state.preferences.viewMode != .translation || citedOriginal == anchor {
-                    sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
+                   let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
+                    let layers = ReadingLayers.segments(passage: passage, preferences: session.state.preferences,
+                                                        translation: session.translations[passage.id])
+                    if revealedOriginal == anchor || layers.contains(where: { !$0.isTranslation }) {
+                        sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
+                    }
                 }
                 do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
                 if pendingRestore == revision { pendingRestore = nil; laidOut = true }
@@ -410,7 +414,7 @@ private struct PassageRow: View {
     let session: ReaderSession
     var passage: Passage
     var palette: ReadingPalette
-    var showCitedOriginal: Bool
+    var revealsOriginal: Bool
     var sourceRestore: DesktopSourceLine.Request?
     var ask: () -> Void
     var listen: () -> Void
@@ -430,7 +434,7 @@ private struct PassageRow: View {
                                                       translation: session.translations[passage.id], showingSource: sourceExpanded)
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                        if showCitedOriginal || segment.translationMissing || segment.isTranslation || segments.count > 1 {
+                        if revealsOriginal || segment.translationMissing || segment.isTranslation || segments.count > 1 {
                             Text(layerLabel(segment)).font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(palette.muted)
                         }
@@ -459,7 +463,7 @@ private struct PassageRow: View {
 
     private var layerPreferences: ReaderPreferences {
         var visible = preferences
-        if showCitedOriginal { visible.viewMode = .source }
+        if revealsOriginal { visible.viewMode = .source }
         return visible
     }
 
@@ -467,8 +471,8 @@ private struct PassageRow: View {
         let display = rendered(segment)
         if #available(macOS 15, *), let request = sourceRestore, !segment.isTranslation,
            let fragments = DesktopSourceLine.fragments(original: passage.text, displayed: String(display.characters),
-                                                       scalarOffset: request.anchor.characterOffset) {
-            DesktopSourceLine.markLine(styled(DesktopSourceLine.markedText(fragments)), request: request)
+                                                       scalarOffset: request.anchor.characterOffset, markdown: session.book.rendersMarkdown) {
+            DesktopSourceLine.markLine(styled(DesktopSourceLine.markedText(fragments, displayed: display)), request: request)
         } else {
             styled(Text(display))
         }
