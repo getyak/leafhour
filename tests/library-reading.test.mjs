@@ -31,6 +31,29 @@ test('daily goal and explicit whole-book status survive refresh without inferrin
 test('private book summaries validate a saved position against real passages, never a fabricated projection',async t=>{
   const {dir,library,book}=await local(t);await library.saveProgress(owner,book.bookId,{chapterId:book.chapters[0].id,passageId:book.sections[0].paragraphs[0].id,offset:100,mode:'en',variant:'literal'});const file=path.join(dir,'source','users',digest(owner.id),'records',digest(book.bookId)+'.json'),records=JSON.parse(await readFile(file,'utf8'));records.position.passageId='a-removed-passage';await writeFile(file,JSON.stringify(records));assert.equal((await library.list(owner))[0].resume,null);
 });
+test('account progress retains a source scalar offset and validates it against the actual edition',async t=>{
+ const {dir,library}=await local(t);
+ const book=await library.importDocument(owner,{filename:'unicode.txt',bytes:Buffer.from('甲🚆乙')});
+ const section=book.sections[0],p=section.paragraphs[0];
+ const position={contentVersion:book.contentVersion,chapterId:section.chapterId,passageId:p.id,offset:0,withinParagraph:.5,mode:'en',variant:'literal'};
+ const saved=await library.saveProgress(owner,book.bookId,{...position,sourceCharacterOffset:2,baseRevision:0});
+ assert.equal(saved.sourceCharacterOffset,2);
+ assert.equal((await library.records(owner,book.bookId)).position.sourceCharacterOffset,2);
+ assert.equal((await library.list(owner)).find(row=>row.bookId===book.bookId).resume.sourceCharacterOffset,2);
+ for(const value of [4,-1,1.25,'2'])await assert.rejects(
+  library.saveProgress(owner,book.bookId,{...position,sourceCharacterOffset:value,baseRevision:1}),
+  error=>error.status===400
+ );
+ await assert.rejects(library.saveProgress(owner,book.bookId,{...position,contentVersion:undefined,sourceCharacterOffset:2,baseRevision:1}),error=>error.status===400);
+ assert.equal((await library.records(owner,book.bookId)).position.revision,1);
+ const backup=await library.exportLibrary(owner),entry=backup.books.find(row=>row.book.bookId===book.bookId);
+ const fresh=await createLibraryService({dataDir:path.join(dir,'valid-offset'),catalogDir:null,translator:null});
+ await fresh.restoreLibrary(other,backup);
+ assert.equal((await fresh.records(other,book.bookId)).position.sourceCharacterOffset,2);
+ entry.records.position.sourceCharacterOffset=4;
+ await assert.rejects(fresh.restoreLibrary(other,backup),error=>error.status===400);
+ assert.equal((await fresh.records(other,book.bookId)).position.sourceCharacterOffset,2);
+});
 test('independent hosted instances preserve concurrent sessions, a thought and a chapter mark',async()=>{
   const fixture=hostedFixture(),make=()=>createLibraryService({dataDir:'reading-hosted',catalogDir:null,translator:null,dataStore:createHostedStore(fixture)}),a=await make(),b=await make(),book=await a.importDocument(owner,{filename:'cloud.txt',bytes:Buffer.from('A first passage.\n\nA second passage.')});
   await Promise.all([a.saveReadingSession(owner,book.bookId,sessionFor(book,{id:'device-a'})),b.saveReadingSession(owner,book.bookId,sessionFor(book,{id:'device-b'})),a.addComment(owner,book.bookId,{id:'thought',passageId:book.sections[0].paragraphs[0].id,text:'This is my own understanding.'}),b.recordReadingMilestone(owner,book.bookId,{id:'chapter',type:'chapter_read',chapterId:book.chapters[0].id})]);
@@ -48,6 +71,9 @@ test('an invalid activity record in a later book refuses the complete restore be
 test('actual activity HTTP routes are private and guarded; authorized Agent reads never create activity',async t=>{
   const dir=await mkdtemp(path.join(tmpdir(),'page-by-page-http-'));const server=await createReaderServer({bookPath:path.join(dir,'absent-book.json'),recordsPath:path.join(dir,'records.json'),sendCode:null,translator:null});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(async()=>{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});});const base='http://127.0.0.1:'+server.address().port,login=await server.portal.auth.localSession(),user=login.user,headers={Cookie:'marginalia_session='+login.token,'X-Reader-Owner':user.id},post=(url,data,extra={})=>fetch(base+url,{method:'POST',headers:{...headers,Origin:base,'Content-Type':'application/json',...extra},body:JSON.stringify(data)}),book=await server.portal.library.importDocument(user,{filename:'book.txt',bytes:Buffer.from('A first source.\n\nA final source.')});
   assert.equal((await fetch(base+'/api/library/activity?month=2026-10&timeZone=UTC')).status,401);assert.equal((await post('/api/library/books/'+book.bookId+'/reading-sessions',sessionFor(book),{Origin:'https://outside.example'})).status,403);assert.equal((await post('/api/library/books/'+book.bookId+'/reading-sessions',sessionFor(book),{'X-Reader-Owner':'other'})).status,409);
+  const recordsURL=base+'/api/library/books/'+book.bookId+'/records';
+  assert.equal((await (await fetch(recordsURL,{headers})).json()).sourcePositionOffsets,true);
+  assert.equal((await (await fetch(recordsURL+'/export',{headers})).json()).sourcePositionOffsets,undefined);
   const saved=await post('/api/library/books/'+book.bookId+'/reading-sessions',sessionFor(book));assert.equal(saved.status,201);assert.equal((await saved.json()).durationSeconds,1200);const calendar=await fetch(base+'/api/library/activity?month=2026-10&timeZone=UTC',{headers});assert.equal(calendar.status,200);assert.equal((await calendar.json()).durationSeconds,1200);assert.equal((await fetch(base+'/api/library/activity?month=2026-99&timeZone=UTC',{headers})).status,400);
   const allowed=await server.portal.library.createGrant(user,{bookId:book.bookId,scopes:['activity']}),denied=await server.portal.library.createGrant(user,{bookId:book.bookId,scopes:['content']}),agentUrl=base+'/api/agent/activity?bookId='+book.bookId;assert.equal((await fetch(agentUrl,{headers:{Authorization:'Bearer '+denied.token}})).status,403);const before=(await server.portal.library.records(user,book.bookId)).readingSessions.length,read=await fetch(agentUrl,{headers:{Authorization:'Bearer '+allowed.token}});assert.equal(read.status,200);assert.equal((await read.json()).readingSessions[0].source,'reader_focus');assert.equal((await fetch(agentUrl,{method:'POST',headers:{Origin:base,Authorization:'Bearer '+allowed.token,'Content-Type':'application/json'},body:JSON.stringify({bookId:book.bookId})})).status,405);assert.equal((await server.portal.library.records(user,book.bookId)).readingSessions.length,before);
 });

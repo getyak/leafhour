@@ -974,10 +974,11 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(action==='original'&&req.method==='GET'){if(dataStore?.signedBlob){const file=await library.originalDownload(user,id);res.statusCode=302;res.setHeader('Location',file.url+'&download=original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin'));res.setHeader('Cache-Control','private, no-store');res.end();return true;}const file=await library.getOriginal(user,id);res.statusCode=200;res.setHeader('Content-Type','application/octet-stream');res.setHeader('Content-Disposition','attachment; filename="original.'+(['pdf','epub','txt','md'].includes(file.format)?file.format:'bin')+'"');res.setHeader('Cache-Control','private, no-store');res.setHeader('Content-Length',file.bytes.length);res.end(file.bytes);return true;}
       if(['records','records/export'].includes(action)&&req.method==='GET'){
         const records=await library.records(user,id);
+        const response=action==='records'?{...records,sourcePositionOffsets:true}:records;
         if(action==='records'&&url.searchParams.get('notebook')==='1'){
           res.setHeader('Cache-Control','private, no-store');
-          send(200,{...records,annotations:await chat.annotations.savedForNotebook(user,id)});
-        }else send(200,records);
+          send(200,{...response,annotations:await chat.annotations.savedForNotebook(user,id)});
+        }else send(200,response);
         return true;
       }
       if(['comments','questions'].includes(action)&&req.method==='POST'){send(201,await library.addComment(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']},action));return true;}

@@ -2,7 +2,7 @@ import {isTranslationTarget} from './translation-target.mjs';
 import {isTranslationSourceHint} from './source-language.mjs';
 import {validatePendingAnchors} from './source-revisions.mjs';
 import {normalizeAppearance,validateGlobalPreferencesMetadata} from './reading-preferences.mjs';
-import {validParagraphAnchor} from './paragraph-anchor.mjs';
+import {validParagraphAnchor,validSourceCharacterOffset} from './paragraph-anchor.mjs';
 import {normalizeReadingSession,normalizeReadingMilestone,normalizeReadingGoal} from './reading-session-record.mjs';
 import {isReadingTimeSource} from './reading-time-policy.mjs';
 import {validateReadingDraftBackup} from './reading-draft-store.mjs';
@@ -74,7 +74,15 @@ export function validateLibraryBackup(backup){
     if(entry.localReadingDrafts!==undefined){try{validateReadingDraftBackup(entry.localReadingDrafts,b);}catch{invalid(where,'本机阅读草稿无法对应原文或待确认提交');}}
     try{validatePendingAnchors(r,b);}catch{invalid(where,'待确认私人记录无法恢复');}
     if(Object.hasOwn(entry,'readerAnnotations'))validateAnnotationArchive(entry.readerAnnotations,b,{historical:true});
-    if(r.position!==null&&r.position!==undefined){const p=r.position;if(!object(p)||passageIds.get(p.passageId)!==p.chapterId||!validParagraphAnchor(p)||!['zh','en','parallel'].includes(p.mode)||!['literal','interpretive'].includes(p.variant)||p.contentVersion!==undefined&&p.contentVersion!==b.contentVersion||p.revision!==undefined&&(!Number.isInteger(p.revision)||p.revision<0)||p.updatedAt!==undefined&&!date(p.updatedAt))invalid(where,'阅读位置不完整');try{normalizeAppearance(p,true);}catch{invalid(where,'阅读排版设置不正确');}}
+    if(r.position!==null&&r.position!==undefined){
+      const p=r.position;
+      if(!object(p)||passageIds.get(p.passageId)!==p.chapterId||!validParagraphAnchor(p)||!['zh','en','parallel'].includes(p.mode)||!['literal','interpretive'].includes(p.variant)||p.contentVersion!==undefined&&p.contentVersion!==b.contentVersion||p.revision!==undefined&&(!Number.isInteger(p.revision)||p.revision<0)||p.updatedAt!==undefined&&!date(p.updatedAt))invalid(where,'阅读位置不完整');
+      if(p.sourceCharacterOffset!==undefined){
+        const original=b.sections.find(s=>s.chapterId===p.chapterId&&s.paragraphs.some(row=>row.id===p.passageId))?.paragraphs.find(row=>row.id===p.passageId)?.original;
+        if(p.contentVersion!==b.contentVersion||!validSourceCharacterOffset(p.sourceCharacterOffset,original))invalid(where,'阅读位置无法对应原文');
+      }
+      try{normalizeAppearance(p,true);}catch{invalid(where,'阅读排版设置不正确');}
+    }
   }
   return {books:backup.books.length,paragraphs,notes};
 }

@@ -209,6 +209,64 @@ final class CloudSyncTests: XCTestCase {
         try await checkLostProgressReceipt(webOffset: true, pull: false)
     }
 
+    func testNativeProgressUsesExactSourceCoordinatesWhenTheAccountSupportsThem() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 15)
+        var state = ReaderState()
+        state.anchor = anchor
+        try await library.saveState(state, bookID: book.id)
+        let first = try CloudJSON.decode(records()).object
+        let capable = try CloudJSON.encode(first.merging(["sourcePositionOffsets": .bool(true)], uniquingKeysWith: { _, new in new }))
+        var sent: CloudJSON = .null
+        CloudMockProtocol.handler = { request in
+            guard request.httpMethod == "POST" else { return (200, capable) }
+            sent = try CloudJSON.decode(Self.body(request))
+            return (200, try Self.progressReceipt(request, revision: 1))
+        }
+        try await sync.synchronize(book.id, pull: false)
+        XCTAssertEqual(sent["sourceCharacterOffset"].number, 15)
+        XCTAssertEqual(sent["withinParagraph"].number, 0.6)
+
+        let position = CloudJSON.object([
+            "chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID), "contentVersion": .string("version-one"),
+            "sourceCharacterOffset": .number(15), "withinParagraph": .number(0.4)
+        ])
+        XCTAssertEqual(CloudBookSync.anchor(position, book: book), anchor)
+        var foreign = position.object
+        foreign["contentVersion"] = .string("another-edition")
+        XCTAssertEqual(CloudBookSync.anchor(.object(foreign), book: book)?.characterOffset, 10)
+        var legacyBook = book
+        legacyBook.chapters[0].passages[0].text += "!"
+        var legacy = position.object
+        legacy.removeValue(forKey: "sourceCharacterOffset")
+        legacy["withinParagraph"] = .number(15.0 / 26)
+        XCTAssertEqual(CloudBookSync.anchor(.object(legacy), book: legacyBook)?.characterOffset, 15)
+    }
+
+    func testNativePositionOmitsExactCoordinatesForOlderServicesAndTranslation() async throws {
+        for supportsOffset in [false, true] {
+            let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+            let sync = CloudBookSync(client: client(), library: library)
+            var state = ReaderState()
+            state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
+            if supportsOffset { state.preferences.viewMode = .translation }
+            try await library.saveState(state, bookID: book.id)
+            var initial = try CloudJSON.decode(records()).object
+            if supportsOffset { initial["sourcePositionOffsets"] = .bool(true) }
+            let response = try CloudJSON.encode(initial)
+            CloudMockProtocol.handler = { request in
+                guard request.httpMethod == "POST" else { return (200, response) }
+                let position = try CloudJSON.decode(Self.body(request))
+                XCTAssertEqual(position["sourceCharacterOffset"], .null)
+                return (200, try Self.progressReceipt(request, revision: 1))
+            }
+            try await sync.synchronize(book.id, pull: false)
+            let metadata = try await library.cloudMetadata(book.id)
+            XCTAssertEqual(metadata.positionRevision, 1)
+        }
+    }
+
     private func checkLostProgressReceipt(webOffset: Bool, pull: Bool) async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy())
         let sync = CloudBookSync(client: client(), library: library)
