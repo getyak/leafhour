@@ -86,8 +86,11 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(tools); tools.tap()
         let records = app.buttons["我的记录"]
         require(records); records.tap()
-        require(app.staticTexts["这条笔记已保存在此设备。"])
-        require(app.staticTexts["这条笔记来自网页版。"])
+        let recent = app.staticTexts["这条笔记已保存在此设备。"]
+        let older = app.staticTexts["这条笔记来自网页版。"]
+        require(recent)
+        require(older)
+        XCTAssertLessThan(recent.frame.minY, older.frame.minY, "The newer saved note comes before older account history.")
         let status = app.descendants(matching: .any).matching(identifier: "reader-note-sync-status").firstMatch
         require(status)
         XCTAssertTrue(status.label.contains("已保存在此设备"), status.debugDescription)

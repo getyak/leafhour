@@ -393,7 +393,7 @@ struct ReaderRecordsPanel: View {
                 }
             }
             if !notes.isEmpty { Section {
-                ForEach(notes.reversed()) { note in
+                ForEach(notes.sorted { $0.modifiedAt > $1.modifiedAt }) { note in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(location(note.anchor)).font(.caption).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                         Text(note.body).textSelection(.enabled)
