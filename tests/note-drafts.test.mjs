@@ -61,6 +61,18 @@ test('only the exact authored note can confirm a submitted draft',()=>{
 test('old plain text drafts migrate while malformed cached pending submissions are ignored',()=>{
   const drafts=createNoteDrafts(null,{[key]:'Old draft'});assert.equal(drafts.text(key),'Old draft');const restored=createNoteDrafts({version:1,entries:{[key]:{text:'Current',pending:{id:1,text:'bad'}}}});assert.equal(restored.text(key),'Current');assert.equal(restored.pending(key),null);
 });
+test('an edit confirms the same command and revision even when its receipt includes the earlier quotation',()=>{
+  const drafts=createNoteDrafts();
+  drafts.edit(key,'Revised note');
+  const pending=drafts.begin(key,{passageId:'p1',contentVersion:'edition-a',editId:'change-1',baseRevision:3},()=> 'note-with-source');
+  drafts.finish(key);
+  const receipt={...pending,...quote,origin:'user',lastEditId:'change-1',revision:4};
+  assert.equal(drafts.reconcile(key,[{...receipt,lastEditId:'change-2'},{...receipt,revision:5}]),false);
+  assert.deepEqual(drafts.pending(key),pending);
+  assert.equal(drafts.reconcile(key,[receipt]),true);
+  assert.equal(drafts.pending(key),null);
+});
+
 test('an oversized paragraph quote cannot drop the retry identity after a committed response is lost',async t=>{
   const dir=await mkdtemp(path.join(tmpdir(),'marginalia-long-quote-'));t.after(()=>rm(dir,{recursive:true,force:true}));const library=await createLibraryService({dataDir:dir}),user={id:'quote-fixture'},original='word '.repeat(900),book=await library.importDocument(user,{filename:'long-quote.txt',bytes:Buffer.from(original)}),p=book.sections[0].paragraphs[0],draftId='comment:'+p.id;
   const drafts=createNoteDrafts();drafts.edit(draftId,'My thought');const submitted=drafts.begin(draftId,{passageId:p.id,quote:original,quoteLanguage:'en',quoteOrigin:'original'},()=> 'stable-note');await library.addComment(user,book.bookId,submitted);
