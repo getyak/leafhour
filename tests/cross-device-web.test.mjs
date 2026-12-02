@@ -82,7 +82,7 @@ test('cross-book drain rejects wrong receipts and changed source versions and ne
  }
 });
 test('the real visible-reader adoption offers a newer position while keeping the page and local drafts',async()=>{
- const fields=new Map(),local={passageId:'p1',pending:true,baseRevision:2},notes=[{id:'local-note',text:'Confirmed local thought',revision:1}],context={book:readingBook,records:{position:{revision:2},comments:notes},recordsUnavailable:false,recordsPositionUnresolved:false,progressSync:createProgressSync({revision:2,send:async()=>assert.fail('no automatic write')}),mergeLoadedReadingRecords,localStorage:{getItem:()=>JSON.stringify(local)},progressKey:'key',positionRecovery:{retain:()=>true},refreshPositionRecovery(){},clearTimeout(){},persistTimer:1,$:id=>{if(!fields.has(id))fields.set(id,{});return fields.get(id);},announceUi(){},READER_UI:'reader.b1.',dispatchReaderEvent(){},restoreAnchor:()=>assert.fail('no page jump'),renderPanel:()=>assert.fail('no editor replacement')};
+ const fields=new Map(),local={passageId:'p1',pending:true,baseRevision:2},notes=[{id:'local-note',text:'Confirmed local thought',revision:1}],context={book:readingBook,records:{position:{revision:2},comments:notes},recordsUnavailable:false,recordsPositionUnresolved:false,progressSync:createProgressSync({revision:2,send:async()=>assert.fail('no automatic write')}),mergeLoadedReadingRecords,localStorage:{getItem:()=>JSON.stringify(local)},progressKey:'key',positionRecovery:{retain:()=>true},refreshPositionRecovery(){},$:id=>{if(!fields.has(id))fields.set(id,{});return fields.get(id);},announceUi(){},READER_UI:'reader.b1.',dispatchReaderEvent(){},restoreAnchor:()=>assert.fail('no page jump'),renderPanel:()=>assert.fail('no editor replacement')};
  const host={current:()=>context,sync:context.progressSync,adopt:value=>{context.records=value;context.recordsUnavailable=false;},local:()=>local,retain:context.positionRecovery.retain,conflict:()=>{context.recordsPositionUnresolved=true;context.$('progress-notice').hidden=false;},updated(){}};
  adoptForegroundProgress(host,{revision:2,fresh:{bookId:readingBook.bookId,contentVersion:readingBook.contentVersion,position:{revision:3,passageId:'p2'},comments:[],questions:[]}});
  assert.equal(context.recordsPositionUnresolved,true);assert.equal(context.progressSync.paused,true);assert.equal(fields.get('progress-notice').hidden,false);assert.equal(context.records.comments[0].text,notes[0].text);
@@ -129,7 +129,22 @@ test('the real full hydration cannot resurrect a book removed by a newer account
 });
 test('a cold programmatic position save remains local until a real reading event exists',async()=>{
  const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8'),node=parse(source,{ecmaVersion:'latest',sourceType:'module'}).body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='persist');let cached,timers=0;
- const context={book:{},captureProgress:()=>({passageId:'p1'}),readerOwner:()=> 'a',selectedBookId:'book',cachePosition:value=>cached=value,clearTimeout(){},persistTimer:null,setTimeout:()=>timers++,recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false,progressSync:{save:()=>assert.fail('cold save cannot create recent reading')}};vm.createContext(context);vm.runInContext(source.slice(node.start,node.end),context);context.persist();assert.equal(cached.pending,false);assert.equal(timers,0);
+ const context={book:{},captureProgress:()=>({passageId:'p1'}),readerOwner:()=> 'a',selectedBookId:'book',cachePosition:value=>cached=value,progressAutosave:{cancel(){},schedule:()=>timers++},recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false,progressSync:{save:()=>assert.fail('cold save cannot create recent reading')}};vm.createContext(context);vm.runInContext(source.slice(node.start,node.end),context);context.persist();assert.equal(cached.pending,false);assert.equal(timers,0);
+});
+test('a guest reading checkpoint stays on the device and never queues an account write',async()=>{
+ const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8');
+ const node=parse(source,{ecmaVersion:'latest',sourceType:'module'}).body.find(value=>value.type==='FunctionDeclaration'&&value.id.name==='persist');
+ const checkpoint={passageId:'p1',observedAt:'2026-11-01T00:00:00Z'},cached=[],scheduled=[];
+ const context={book:{},captureProgress:()=>checkpoint,readerOwner:()=>null,selectedBookId:'book',
+  cachePosition:value=>cached.push(value),progressAutosave:{cancel(){},schedule:value=>scheduled.push(value)},
+  recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false};
+ vm.createContext(context);vm.runInContext(source.slice(node.start,node.end),context);
+
+ context.persist();
+
+ assert.equal(cached[0].passageId,'p1');
+ assert.equal(cached[0].pending,false);
+ assert.deepEqual(scheduled,[]);
 });
 test('a hydration started during a light refresh cannot later overwrite that refresh receipt',async()=>{
  const f=portalRefreshFixture(),node=parse(portalSource,{ecmaVersion:'latest',sourceType:'module'}).body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='hydrateLibrary');vm.runInContext(portalSource.slice(node.start,node.end),f.context);
@@ -165,7 +180,7 @@ test('an older full hydration never lowers a known shelf revision',async()=>{
 });
 test('a stationary trusted reading tap freezes a durable checkpoint without requiring scroll or a running timer',async()=>{
  const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8'),ast=parse(source,{ecmaVersion:'latest',sourceType:'module'}),persistNode=ast.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='persist'),start=source.indexOf("for(const type of ['pointerdown'"),end=source.indexOf('let progressRefreshLoad=',start),listeners=new Map();let saved;
- const progressActivity=activity.createReadingActivityCheckpoint({now:()=>Date.parse('2026-11-01T00:00:00Z')}),context={progressActivity,entryInteracted:false,restoringProgress:false,document:{hidden:false},listen:(_target,type,handler)=>listeners.set(type,handler),book:{},captureProgress:()=>({chapterId:'c',passageId:'p',observedAt:progressActivity.observedAt}),readerOwner:()=> 'a',selectedBookId:'book',cachePosition:value=>saved=value,clearTimeout(){},persistTimer:null,setTimeout:()=>1,recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false,progressSync:{save:async()=>{}}};
+ const progressActivity=activity.createReadingActivityCheckpoint({now:()=>Date.parse('2026-11-01T00:00:00Z')}),context={progressActivity,entryInteracted:false,restoringProgress:false,document:{hidden:false},listen:(_target,type,handler)=>listeners.set(type,handler),book:{},captureProgress:()=>({chapterId:'c',passageId:'p',observedAt:progressActivity.observedAt}),readerOwner:()=> 'a',selectedBookId:'book',cachePosition:value=>saved=value,progressAutosave:{cancel(){},schedule(){}},recordsUnavailable:false,recordsPositionUnresolved:false,deferredProgress:false,progressSync:{save:async()=>{}}};
  vm.createContext(context);vm.runInContext(source.slice(persistNode.start,persistNode.end)+'\n'+source.slice(start,end),context);const target={closest:selector=>selector.includes('#book-page')?target:null};listeners.get('pointerdown')({isTrusted:true,target});assert.equal(saved?.pending,true);assert.equal(saved.observedAt,'2026-11-01T00:00:00.000Z');
  const previous=saved;listeners.get('pointerdown')({isTrusted:false,target});assert.equal(saved,previous);
 });

@@ -118,6 +118,42 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(model.reader?.book.id, deviceBook.id)
     }
 
+    func testContinueReadingUsesCrossDeviceActivityAndIgnoresAnUntouchedLocalOpening() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://recency-fixture.invalid")!, configuration: configuration)
+        let libraryURL = directory.appendingPathComponent("library")
+        let model = DesktopLibrary(root: libraryURL, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+
+        let file = directory.appendingPathComponent("paper.txt")
+        try Data("A passage that was opened on this Mac.".utf8).write(to: file)
+        await model.importFile(file)
+        let untouched = try XCTUnwrap(model.reader, model.error ?? "")
+        XCTAssertNil(untouched.state.lastActivityAt)
+        try await model.closeReader()
+        XCTAssertEqual(model.recentEntry?.remote?.id, "fixture-novel")
+
+        let local = try XCTUnwrap(model.entries.first { $0.remote == nil })
+        await model.open(local)
+        let reader = try XCTUnwrap(model.reader, model.error ?? "")
+        reader.setReadingVisible(true)
+        reader.recordReadingInteraction()
+        try await model.closeReader()
+        XCTAssertEqual(model.recentEntry?.id, local.id)
+
+        let second = directory.appendingPathComponent("unread.txt")
+        try Data("An unread book opened after the real reading session.".utf8).write(to: second)
+        await model.importFile(second)
+        let unread = try XCTUnwrap(model.reader, model.error ?? "")
+        XCTAssertNil(unread.state.lastActivityAt)
+        try await model.closeReader()
+        XCTAssertEqual(model.recentEntry?.id, local.id)
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -129,14 +165,17 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
-    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "reader-fixture.invalid" }
+    override class func canInit(with request: URLRequest) -> Bool {
+        ["reader-fixture.invalid", "recency-fixture.invalid"].contains(request.url?.host ?? "")
+    }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         guard let url = request.url, let client else { return }
         var status = 200
         var headers = ["Content-Type": "application/json"]
         let user = #"{"id":"\#(Self.owner)","email":"reader@example.invalid"}"#
-        let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","source":{"format":"txt"},"visibility":"public"}"#
+        let activity = url.host == "recency-fixture.invalid" ? #","lastReadAt":"2026-10-10T10:00:00Z""# : ""
+        let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","source":{"format":"txt"},"visibility":"public"\#(activity)}"#
         let body: String
         switch url.path {
         case "/api/auth/password":

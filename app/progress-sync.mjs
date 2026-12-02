@@ -16,3 +16,22 @@ export function createProgressSync({revision=0,send,beforeSend=()=>{},onSaved=()
     }
   };
 }
+
+// Keep the latest already-captured position ready when this page is hidden.
+export function createProgressAutosave({send,setTimer=setTimeout,clearTimer=clearTimeout}){
+  let timer=null,position=null;
+  function cancel(){
+    if(timer!==null)clearTimer(timer);
+    timer=null;
+    position=null;
+  }
+  function flush(){
+    const checkpoint=position;
+    cancel();
+    if(checkpoint)return send(checkpoint);
+  }
+  return {
+    schedule(checkpoint){cancel();position=checkpoint;timer=setTimer(flush,450);},
+    cancel,flush
+  };
+}

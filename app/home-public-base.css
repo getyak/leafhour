@@ -56,8 +56,6 @@
 }
 .home-guides a:focus-visible {
   position: relative;
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
 }
 .home-guide-title {
   font: 400 21px/1.3 var(--serif);

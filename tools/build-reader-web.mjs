@@ -437,6 +437,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   'atmosphere-audio.mjs':{kind:'import-statement',importer:'reader-atmosphere.js'},
   'chat-book-upload.mjs':{kind:'dynamic-import',importer:'library-chat.mjs'},
   'library-chat-markdown.mjs':{kind:'dynamic-import',importer:'library-chat.mjs'},
+  'chat-stream.mjs':{kind:'dynamic-import',importers:['reader-conversation.mjs','owner-scope.mjs']},
   'reader-book-actions.mjs':{kind:'dynamic-import',importer:'reader-book-actions-bootstrap.mjs'},
   'person-return-controller.mjs':{kind:'dynamic-import',importer:'reader-conversation.mjs'},
   'reader-companion-loader.mjs':{kind:'dynamic-import',importer:'reader-conversation.mjs'},
@@ -525,7 +526,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry&&args.path!==selectionRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];

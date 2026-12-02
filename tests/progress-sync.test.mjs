@@ -25,3 +25,23 @@ test('a foreground remote update pauses unsent checkpoints and waits for an outs
  let release,calls=0;const sync=createProgressSync({revision:2,send:async value=>{calls++;return new Promise(resolve=>release=()=>resolve({...value,revision:3}));}});
  const first=sync.save({passageId:'local',observedAt:'2026-10-01T00:00:00Z'});await new Promise(setImmediate);assert.equal(sync.pending,1);sync.pause();const second=sync.save({passageId:'queued'});release();await sync.settle();await first;await second;assert.equal(calls,1);assert.equal(sync.paused,true);assert.equal(sync.pending,0);
 });
+test('leaving the reader flushes only the latest debounced checkpoint',async()=>{
+ const {createProgressAutosave}=await import('../app/progress-sync.mjs');
+ const timers=new Map(),sent=[];let serial=0;
+ const autosave=createProgressAutosave({
+  send:position=>sent.push(position.passageId),
+  setTimer:callback=>{timers.set(++serial,callback);return serial;},
+  clearTimer:id=>timers.delete(id)
+ });
+ autosave.schedule({passageId:'first'});
+ autosave.schedule({passageId:'newest'});
+ assert.equal(timers.size,1);
+ autosave.flush();
+ autosave.flush();
+ assert.deepEqual(sent,['newest']);
+ assert.equal(timers.size,0);
+ autosave.schedule({passageId:'conflict'});
+ autosave.cancel();
+ autosave.flush();
+ assert.deepEqual(sent,['newest']);
+});
