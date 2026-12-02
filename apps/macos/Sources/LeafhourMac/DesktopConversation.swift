@@ -26,7 +26,36 @@ struct DesktopSource: Identifiable, Codable, Equatable {
     let passageID: String
     let layer: String
     let quote: String
-    var id: String { bookID + ":" + passageID + ":" + layer + ":" + quote }
+    var chapterID: String?
+    var contentVersion: String?
+    var location: String?
+    var translationStatus: String?
+
+    var id: String {
+        [bookID, contentVersion ?? "", chapterID ?? "", passageID, layer, quote].joined(separator: ":")
+    }
+
+    var attribution: String {
+        let layerName: String?
+        switch layer {
+        case "original": layerName = "Original"
+        case "literal": layerName = "Literal Translation"
+        case "interpretive": layerName = "Interpretive Translation"
+        default: layerName = nil
+        }
+        let draft = layer != "original" && translationStatus == "draft" ? "Draft" : nil
+        return [location, layerName, draft].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    func destination(in book: LocalBook) -> ReadingAnchor? {
+        guard layer == "original", bookID == (book.cloud?.bookID ?? book.id),
+              contentVersion == (book.cloud?.contentVersion ?? book.sourceVersion),
+              !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let chapterID, let chapter = book.chapters.first(where: { $0.id == chapterID }),
+              let passage = chapter.passages.first(where: { $0.id == passageID }),
+              passage.resourcePath == nil, passage.text.range(of: quote, options: .literal) != nil else { return nil }
+        return ReadingAnchor(chapterID: chapterID, passageID: passageID)
+    }
 }
 
 struct DesktopTurn: Identifiable, Codable {
@@ -386,8 +415,14 @@ final class DesktopConversation {
     private static func sources(_ result: CloudJSON) -> [DesktopSource] {
         result["answer"]["sourceRefs"].array.compactMap { value in
             guard let bookID = value["bookId"].string, let passageID = value["passageId"].string,
-                  let layer = value["layer"].string, let quote = value["quote"].string else { return nil }
-            return DesktopSource(bookID: bookID, passageID: passageID, layer: layer, quote: quote)
+                  let layer = value["layer"].string, let quote = value["quote"].string,
+                  quote.utf8.count <= 24_576, !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            let titles = [value["bookTitle"], value["chapterTitle"]]
+                .filter { $0 != .null }.map(CloudShelfBook.title)
+            return DesktopSource(bookID: bookID, passageID: passageID, layer: layer, quote: quote,
+                                 chapterID: value["chapterId"].string, contentVersion: value["contentVersion"].string,
+                                 location: titles.isEmpty ? nil : titles.joined(separator: " · "),
+                                 translationStatus: value["translationStatus"].string)
         }
     }
 

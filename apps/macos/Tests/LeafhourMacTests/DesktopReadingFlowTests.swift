@@ -45,6 +45,15 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(reply.passageID, "passage-2")
         XCTAssertEqual(reply.answer, "The current carried them onward.", reply.error ?? "")
         XCTAssertEqual(reply.sources.first?.passageID, "passage-2")
+        let current = try XCTUnwrap(model.reader?.book)
+        let currentSource = try XCTUnwrap(reply.sources.first)
+        XCTAssertEqual(currentSource.location, "A Novel · The River")
+        XCTAssertEqual(currentSource.destination(in: current), ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2"))
+        XCTAssertEqual(reply.sources.count, 2)
+        XCTAssertNil(reply.sources.last?.destination(in: current), "An old answer can reuse the current passage ID")
+        let legacy = try JSONDecoder().decode(DesktopSource.self, from: Data(#"{"bookID":"fixture-novel","passageID":"passage-2","layer":"original","quote":"The river carried them onward."}"#.utf8))
+        XCTAssertEqual(legacy.quote, currentSource.quote)
+        XCTAssertNil(legacy.destination(in: current), "An archived excerpt without edition metadata stays readable")
         XCTAssertEqual(reply.followUps, ["How does the author describe the river?"])
         try await model.signOut()
         XCTAssertNil(model.reader)
@@ -323,7 +332,7 @@ private final class DesktopFlowProtocol: URLProtocol {
                     headers["Content-Type"] = "application/x-ndjson"
                     body = [
                         #"{"type":"progress","id":"\#(id)","sequence":1,"text":"The current"}"#,
-                        #"{"type":"result","turn":{"id":"\#(id)","status":"completed","contentVersion":"v1","answer":{"summary":"The current carried them onward.","sourceRefs":[{"bookId":"fixture-novel","passageId":"passage-2","layer":"original","quote":"The river carried them onward."}],"followUps":[{"text":"How does the author describe the river?"}]}}}"#
+                        #"{"type":"result","turn":{"id":"\#(id)","status":"completed","contentVersion":"v1","answer":{"summary":"The current carried them onward.","sourceRefs":[{"bookId":"fixture-novel","bookTitle":"A Novel","chapterId":"chapter-1","chapterTitle":"The River","contentVersion":"v1","passageId":"passage-2","layer":"original","quote":"The river carried them onward."},{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v0","passageId":"passage-2","layer":"original","quote":"The river carried them onward."}],"followUps":[{"text":"How does the author describe the river?"}]}}}"#
                     ].joined(separator: "\n") + "\n"
                 } else {
                     status = 400
