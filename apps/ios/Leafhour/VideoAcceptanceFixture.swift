@@ -138,12 +138,17 @@ enum VideoAcceptanceFixture {
                         let pdf = sources.appendingPathComponent("GET317 合成验收 · PDF.pdf")
                         let format = UIGraphicsPDFRendererFormat()
                         format.documentInfo = [kCGPDFContextTitle as String: "GET317 合成验收 · PDF", kCGPDFContextAuthor as String: "GET317 合成作者 PDF"]
-                        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 420, height: 595), format: format)
+                        let deepSearch = arguments.contains("--pdf-deep-search")
+                        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 420, height: deepSearch ? 1320 : 595), format: format)
                         try renderer.writePDF(to: pdf) { context in
                             for page in 1...3 {
                                 context.beginPage()
                                 let content = "GET317 SYNTHETIC PDF\nPage \(page) of 3\n\nThis page is invented acceptance material.\nNo user book was copied.\n\n" + (page == 3 ? "GET317_SYNTHETIC_PDF_LAST_PAGE" : "GET317_SYNTHETIC_PDF_PAGE_\(page)")
-                                (content as NSString).draw(in: CGRect(x: 36, y: 48, width: 348, height: 480), withAttributes: [.font: UIFont.systemFont(ofSize: 20), .foregroundColor: UIColor.black])
+                                let ink: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 20), .foregroundColor: UIColor.black]
+                                (content as NSString).draw(in: CGRect(x: 36, y: 48, width: 348, height: 480), withAttributes: ink)
+                                if deepSearch && page == 2 {
+                                    ("The violet lighthouse" as NSString).draw(at: CGPoint(x: 36, y: 1020), withAttributes: ink)
+                                }
                             }
                         }
                         _ = try await library.importFile(pdf)
