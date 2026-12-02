@@ -34,6 +34,7 @@ struct TextReadingView: UIViewRepresentable {
     var isReadingSurfaceActive = true
     var isSurfaceVisible = true
     var translatedPassageIDs: Set<String> = []
+    var originalRevealNavigationID: UUID? = nil
     var pageRequest: ReaderPageRequest? = nil
     var onPageRequestResult: ((UUID, ReaderPageRequestOutcome) -> Void)? = nil
     var onBookmark: ((ReadingAnchor) -> Void)? = nil
@@ -159,6 +160,10 @@ struct TextReadingView: UIViewRepresentable {
             }
             coordinator.renderedSize = view.bounds.size; coordinator.renderedInsets = column.insets
             let preferences = session.state.preferences
+            if coordinator.navigationID != session.navigationID, parent.originalRevealNavigationID == session.navigationID,
+               preferences.viewMode == .translation, let anchor, anchor.chapterID == session.chapter.id {
+                revealedSources.insert(anchor.passageID)
+            }
             let width = column.contentWidth
             var followingNewWindow = false
             if parent.followsSpeech, view.selectedRange.length == 0, let highlight = parent.speechHighlight,

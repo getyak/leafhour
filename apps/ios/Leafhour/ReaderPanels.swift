@@ -31,6 +31,7 @@ struct ReaderPanelView: View {
     @Bindable var tools: ReaderCloudTools
     let cloud: CloudLibraryClient?
     var library: OfflineLibrary? = nil
+    var loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil
     var reading: ReaderReadingContent? = nil
     var readingGuide: ReadingGuideController? = nil
     var activeBookmarkID: UUID? = nil
@@ -43,6 +44,7 @@ struct ReaderPanelView: View {
     var onPresent: (ReaderPanel) -> Void = { _ in }
     var onUserNavigate: () -> Void = {}
     var onPreparedConversation: () -> Bool = { false }
+    var onOriginalNoteJump: ((Int, ReadingAnchor) -> Void)? = nil
     var onOpenAnswerSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     private var isNoteEditor: Bool { if case .note = panel { return true }; return false }
@@ -58,9 +60,11 @@ struct ReaderPanelView: View {
                 case .search: BookSearchPanel(session: session, onJump: onJump)
                 case .preferences: ReaderPreferencesPanel(session: session, reading: reading)
                 case .appearance: ReaderAppearancePanel(session: session)
-                case .records: ReaderRecordsPanel(session: session, onJump: onJump)
-                case .tools: ReaderMorePanel(session: session, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, onJump: onJump, onCompanion: onCompanion,
-                    onAutoPage: { onPresent(.autoPage) }, onShare: { onPresent(.share(nil)) }, onListen: { onPresent(.listening) }, onBookmarks: { onPresent(.bookmarks) }, onReadingGuide: { onPresent(.readingGuide) }, onTranslation: { onPresent(.pageTranslation) })
+                case .records:
+                    ReaderRecordsPanel(session: session, onJump: onJump, loadAccountNotes: loadAccountNotes, onOriginalNoteJump: onOriginalNoteJump)
+                case .tools: ReaderMorePanel(session: session, speech: speech, tools: tools, cloud: cloud, library: library, loadAccountNotes: loadAccountNotes, reading: reading, onJump: onJump, onCompanion: onCompanion,
+                    onAutoPage: { onPresent(.autoPage) }, onShare: { onPresent(.share(nil)) }, onListen: { onPresent(.listening) }, onBookmarks: { onPresent(.bookmarks) }, onReadingGuide: { onPresent(.readingGuide) }, onTranslation: { onPresent(.pageTranslation) },
+                    onOriginalNoteJump: onOriginalNoteJump)
                 case .time: ReaderBookTimePanel(session: session, library: library, cloud: cloud)
                 case .listening: ReaderListeningPanel(session: session, speech: speech)
                 case .autoPage:
@@ -351,12 +355,32 @@ struct ReaderRecordsPanel: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
+    var loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil
+    var onOriginalNoteJump: ((Int, ReadingAnchor) -> Void)? = nil
     @State private var editing: SelectedQuote?
+    @State private var preview: ReadingNotesPreview?
+    @State private var accountStatus: AccountNotesStatus?
+    @State private var refreshID = UUID()
+    private enum AccountNotesStatus { case fetching, cached, unavailable }
+    private var notes: [ReaderNote] { preview?.notes ?? session.state.notes }
     var body: some View {
         let _ = interfaceLocale
         List {
-            if session.state.notes.isEmpty && session.state.drafts.isEmpty {
-                ContentUnavailableView(L("留下自己的想法"), systemImage: "square.and.pencil", description: Text(L("长按原文选字，再选择“记笔记”。草稿自动保存在本机。")))
+            if accountStatus == .cached || accountStatus == .unavailable {
+                HStack {
+                    Text(L(accountStatus == .cached ? "离线显示此前同步的笔记" : "暂时无法加载账号笔记"))
+                        .font(.callout).foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Button(L("重试")) { refreshID = UUID() }
+                        .buttonStyle(.borderless)
+                }
+            }
+            if notes.isEmpty && session.state.drafts.isEmpty {
+                if accountStatus == .fetching {
+                    ProgressView(L("正在读取笔记…"))
+                } else {
+                    ContentUnavailableView(L("留下自己的想法"), systemImage: "square.and.pencil", description: Text(L("长按原文选字，再选择“记笔记”。草稿自动保存在本机。")))
+                }
             }
             if !session.state.drafts.isEmpty {
                 Section(L("未完成草稿")) {
@@ -373,8 +397,8 @@ struct ReaderRecordsPanel: View {
                     }
                 }
             }
-            if !session.state.notes.isEmpty { Section {
-                ForEach(session.state.notes.reversed()) { note in
+            if !notes.isEmpty { Section {
+                ForEach(notes.reversed()) { note in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(location(note.anchor)).font(.caption).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                         Text(note.body).textSelection(.enabled)
@@ -383,7 +407,12 @@ struct ReaderRecordsPanel: View {
                             .font(.subheadline).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                             .accessibilityLabel(L("修改于 \(note.modifiedAt.formatted(date: .abbreviated, time: .shortened))"))
                         Button {
-                            if let index = session.book.chapters.firstIndex(where: { $0.id == note.anchor.chapterID }) { onJump(index, note.anchor) }
+                            guard let index = session.book.chapters.firstIndex(where: { $0.id == note.anchor.chapterID }) else { return }
+                            if note.quoteOrigin == "original", let onOriginalNoteJump {
+                                onOriginalNoteJump(index, note.anchor)
+                            } else {
+                                onJump(index, note.anchor)
+                            }
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.uturn.backward").accessibilityHidden(true)
@@ -394,11 +423,32 @@ struct ReaderRecordsPanel: View {
                 }
             } header: { Text(L("我的笔记")).foregroundStyle(Color.primary) } }
         }.accessibilityIdentifier("reader-records-list").navigationTitle(L("我的记录"))
+            .task(id: refreshID) { await refreshAccountNotes() }
+            .onChange(of: session.state.notes) { _, _ in
+                preview = nil
+                refreshID = UUID()
+            }
             .sheet(item: $editing) { quote in
                 NavigationStack { NoteEditorPanel(quote: quote, session: session) }
                     .presentationDetents([.large])
                     .presentationBackground(Color(uiColor: .systemBackground))
             }
+    }
+    private func refreshAccountNotes() async {
+        guard let loadAccountNotes, session.book.cloud != nil else { return }
+        accountStatus = .fetching
+        do {
+            let received = try await loadAccountNotes()
+            guard !Task.isCancelled else { return }
+            preview = received
+            accountStatus = received?.isCached == true ? .cached : nil
+        } catch is CancellationError {
+            return
+        } catch {
+            guard !Task.isCancelled else { return }
+            preview = nil
+            accountStatus = .unavailable
+        }
     }
     private func location(_ anchor: ReadingAnchor) -> String {
         guard let chapter = session.book.chapters.first(where: { $0.id == anchor.chapterID }) else { return L("原文位置暂不可用") }

@@ -32,6 +32,11 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
     public init() {}
 }
 
+public struct ReadingNotesPreview: Sendable {
+    public let notes: [ReaderNote]
+    public let isCached: Bool
+}
+
 public struct CloudReadingStartHint: Sendable {
     public var identity: CloudBookIdentity
     public var anchor: ReadingAnchor
@@ -339,46 +344,8 @@ public actor CloudBookSync {
             if metadata.explicitDeviceChoice != true { metadata.positionConflict = false }
             var state = try await library.state(bookID)
             let snapshot = state
-            var byID: [String: (String, String)] = [:]
-            for chapter in book.chapters { for passage in chapter.passages {
-                guard byID[passage.id] == nil else { throw CloudRequestError(status: 409, message: "离线段落标识重复，未上传记录。") }
-                byID[passage.id] = (chapter.id, passage.text)
-            } }
-            if pull {
-                metadata.noteConflict = false
-                let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
-                for (row, question) in rows {
-                    guard row["origin"].string == "user", let remoteID = row["id"].string,
-                          let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
-                    let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
-                    let existing = state.notes.firstIndex(where: { $0.id == id })
-                    let localChanged = existing.map { metadata.syncedNoteBodies[key] != nil && state.notes[$0].body != metadata.syncedNoteBodies[key] } ?? false
-                    if row["deletedAt"] != .null {
-                        if let existing { if localChanged { metadata.noteConflict = true } else { state.notes.remove(at: existing) } }
-                        metadata.syncedNotes[key] = remoteID
-                        continue
-                    }
-                    let quote = row["quote"].string ?? String(passage.1.prefix(200))
-                    var anchor = ReadingAnchor(chapterID: passage.0, passageID: passageID)
-                    if let existing {
-                        let local = state.notes[existing]
-                        // Cloud comments do not carry a character offset. The
-                        // same note/quote in this verified content version keeps
-                        // its local selection, including formatted Markdown text.
-                        if local.anchor.chapterID == passage.0, local.anchor.passageID == passageID, local.quote == quote,
-                           (0...passage.1.unicodeScalars.count).contains(local.anchor.characterOffset) {
-                            anchor = local.anchor
-                        }
-                    }
-                    let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text, modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string), quoteOrigin: row["quoteOrigin"].string == "translation" ? "translation" : nil, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
-                    if let existing {
-                        if localChanged && state.notes[existing].body != text { metadata.noteConflict = true }
-                        else { state.notes[existing] = remoteNote }
-                    } else { state.notes.append(remoteNote) }
-                    metadata.syncedNotes[key] = remoteID
-                    if !localChanged { metadata.syncedNoteBodies[key] = text }
-                }
-            }
+            let byID = try Self.syncPassages(book)
+            if pull { Self.mergeAuthoredNotes(records, identity: identity, passages: byID, notes: &state.notes, metadata: &metadata) }
             metadata.noteErrors = [:]
             for note in snapshot.notes where metadata.syncedNotes[note.id.uuidString] == nil {
                 let key = note.id.uuidString, id = key.lowercased()
@@ -496,6 +463,116 @@ public actor CloudBookSync {
             throw error
         }
     }
+    /// Project the account's latest authored notes without writing a live reader's
+    /// position, drafts or synchronization metadata.
+    public func readingNotes(_ bookID: String, token: UUID) async throws -> [ReaderNote] {
+        try await readingNotesPreview(bookID, token: token, useCacheOnFailure: false).notes
+    }
+
+    public func readingNotesPreview(_ bookID: String, token: UUID, useCacheOnFailure: Bool = true) async throws -> ReadingNotesPreview {
+        guard readingBooks[bookID] == token else { throw CancellationError() }
+        let book = try await library.book(bookID)
+        guard let identity = book.cloud else { throw CancellationError() }
+        let path = "/api/library/books/" + CloudJSON.component(identity.bookID) + "/records"
+        let records: CloudJSON
+        let isCached: Bool
+        do {
+            let fresh = try CloudJSON.decode(await client.data(path: path, ownerID: identity.ownerID, timeout: 15))
+            try Task.checkCancellation()
+            guard readingBooks[bookID] == token else { throw CancellationError() }
+            guard fresh["bookId"].string == identity.bookID, fresh["contentVersion"].string == identity.contentVersion else {
+                throw CloudRequestError(status: 409, message: "The notes belong to another edition.")
+            }
+            records = fresh
+            isCached = false
+        } catch {
+            try Task.checkCancellation()
+            guard useCacheOnFailure, Self.canUseCachedNotes(error),
+                  let cache = try? await library.cachedOpenReaderNotes(bookID, token: token, identity: identity) else { throw error }
+            records = cache.records
+            isCached = true
+        }
+        if !isCached {
+            let rows = Dictionary(uniqueKeysWithValues: ["comments", "questions"].map { key in
+                (key, CloudJSON.array(records[key].array.filter { Self.isAuthoredNote($0, identity: identity) }))
+            })
+            let cache = OfflineLibrary.OpenReaderNoteCache(identity: identity, records: .object(rows))
+            try? await library.cacheOpenReaderNotes(cache, bookID: bookID, token: token)
+        }
+        guard var snapshot = try await library.openReaderNoteSnapshot(bookID, token: token),
+              readingBooks[bookID] == token, !Task.isCancelled else { throw CancellationError() }
+        Self.mergeAuthoredNotes(records, identity: identity, passages: try Self.syncPassages(book),
+                                notes: &snapshot.notes, metadata: &snapshot.metadata)
+        return ReadingNotesPreview(notes: snapshot.notes, isCached: isCached)
+    }
+
+    private static func canUseCachedNotes(_ error: Error) -> Bool {
+        if let request = error as? CloudRequestError { return (500...599).contains(request.status) }
+        guard let network = error as? URLError else { return false }
+        return [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost,
+                .dnsLookupFailed, .internationalRoamingOff, .dataNotAllowed].contains(network.code)
+    }
+
+    private static func isAuthoredNote(_ row: CloudJSON, identity: CloudBookIdentity) -> Bool {
+        row["origin"].string == "user"
+            && (row["bookId"] == .null || row["bookId"].string == identity.bookID)
+            && (row["contentVersion"] == .null || row["contentVersion"].string == identity.contentVersion)
+    }
+
+    private static func syncPassages(_ book: LocalBook) throws -> [String: (String, String)] {
+        var byID: [String: (String, String)] = [:]
+        for chapter in book.chapters {
+            for passage in chapter.passages {
+                guard byID[passage.id] == nil else {
+                    throw CloudRequestError(status: 409, message: "离线段落标识重复，未上传记录。")
+                }
+                byID[passage.id] = (chapter.id, passage.text)
+            }
+        }
+        return byID
+    }
+
+    private static func mergeAuthoredNotes(_ records: CloudJSON, identity: CloudBookIdentity,
+                                           passages byID: [String: (String, String)],
+                                           notes: inout [ReaderNote], metadata: inout CloudSyncMetadata) {
+        metadata.noteConflict = false
+        let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
+        for (row, question) in rows {
+            guard isAuthoredNote(row, identity: identity), let remoteID = row["id"].string,
+                  let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
+            let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
+            let existing = notes.firstIndex(where: { $0.id == id })
+            let localChanged = existing.map { metadata.syncedNoteBodies[key] != nil && notes[$0].body != metadata.syncedNoteBodies[key] } ?? false
+            if row["deletedAt"] != .null {
+                if let existing { if localChanged { metadata.noteConflict = true } else { notes.remove(at: existing) } }
+                metadata.syncedNotes[key] = remoteID
+                continue
+            }
+            let quote = row["quote"].string ?? String(passage.1.prefix(200))
+            var anchor = ReadingAnchor(chapterID: passage.0, passageID: passageID)
+            if let existing {
+                let local = notes[existing]
+                // Cloud comments do not carry a character offset. The
+                // same note/quote in this verified content version keeps
+                // its local selection, including formatted Markdown text.
+                if local.anchor.chapterID == passage.0, local.anchor.passageID == passageID, local.quote == quote,
+                   (0...passage.1.unicodeScalars.count).contains(local.anchor.characterOffset) {
+                    anchor = local.anchor
+                }
+            }
+            let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+            let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text,
+                                        modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string),
+                                        quoteOrigin: origin, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
+            if let existing {
+                if localChanged && notes[existing].body != text { metadata.noteConflict = true }
+                else { notes[existing] = remoteNote }
+            } else { notes.append(remoteNote) }
+            metadata.syncedNotes[key] = remoteID
+            if !localChanged { metadata.syncedNoteBodies[key] = text }
+        }
+    }
+
     public func resolvePosition(_ bookID: String, useDevice: Bool) async throws {
         // Recheck after suspension: another resolver may have acquired this book
         // while multiple callers were waiting for the previous worker.

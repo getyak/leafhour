@@ -13,6 +13,9 @@ struct DesktopReader: View {
     @State private var drawer: Drawer?
     @State private var showContents = false
     @State private var showType = false
+    @State private var showFind = false
+    @State private var findQuery = ""
+    @State private var notes: DesktopNotesRequest?
     @State private var pdfMode: Bool?
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
@@ -36,7 +39,8 @@ struct DesktopReader: View {
                     NativePDF(session: session)
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
-                                onAsk: attachPassage, onListen: { library.listening.play(session, passageID: $0.passageID) })
+                                onAsk: attachPassage, onListen: { library.listening.play(session, passageID: $0.passageID) },
+                                onNote: openNote)
                 }
                 if library.listening.phase != .stopped || library.listening.error != nil {
                     ListeningBar(session: session, listening: library.listening, palette: palette) { anchor in
@@ -64,11 +68,18 @@ struct DesktopReader: View {
         }
         .navigationTitle(title)
         .toolbar { toolbar }
+        .sheet(item: $notes) { request in
+            DesktopReadingNotes(session: session, initialQuote: request.quote, loadAccountNotes: {
+                try await library.readingNotesPreview(for: session)
+            }) { anchor in
+                pdfMode = false
+                move(to: anchor)
+            }
+        }
         .disabled(library.working != nil)
         .onAppear {
             session.setReadingVisible(readingActive)
             session.startAutomaticReadingTimeIfNeeded()
-            session.recordReadingInteraction()
         }
         .onDisappear { session.setReadingVisible(false) }
         .onChange(of: readingActive) { _, active in session.setReadingVisible(active) }
@@ -102,13 +113,28 @@ struct DesktopReader: View {
             if session.book.kind == .pdf {
                 Toggle(isOn: originalPDF) { Label("Original PDF", systemImage: "doc.richtext") }.toggleStyle(.button)
             }
-            Button { showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
+            Button {
+                showType = false
+                showFind = true
+            } label: { Label("Find in Book", systemImage: "magnifyingglass") }
+                .keyboardShortcut("f", modifiers: .command)
+                .help("Find in Book (⌘F)")
+                .popover(isPresented: $showFind, arrowEdge: .bottom) {
+                    DesktopBookFind(book: session.book, query: $findQuery) { anchor in
+                        showFind = false
+                        move(to: anchor)
+                    }
+                }
+            Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
                 .popover(isPresented: $showType) { TypographyPane(session: session) }
                 .help("Typography, themes and translation")
             Button { library.listening.toggle(session) } label: {
                 Label(library.listening.phase == .playing ? "Pause Listening" : "Listen",
                       systemImage: library.listening.phase == .playing ? "pause.circle" : "headphones")
             }.keyboardShortcut("l", modifiers: [.command, .option])
+            Button { notes = DesktopNotesRequest(quote: nil) } label: {
+                Label("Reading Notes", systemImage: "note.text")
+            }.help("Reading Notes")
             Button {
                 drawer = drawer == .conversation ? nil : .conversation
                 if drawer != nil, session.book.cloud == nil, session.currentAnchor == nil {
@@ -128,7 +154,7 @@ struct DesktopReader: View {
                 List {
                     ForEach(Array(session.book.chapters.enumerated()), id: \.element.id) { index, chapter in
                         Button {
-                            session.go(to: index)
+                            navigate(to: index)
                         } label: {
                             Text(session.displayChapterTitle(chapter))
                                 .font(.system(size: 12, weight: index == session.chapterIndex ? .semibold : .regular))
@@ -148,7 +174,7 @@ struct DesktopReader: View {
 
     private var readerFooter: some View {
         HStack(spacing: 10) {
-            Button { session.go(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
+            Button { navigate(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
                 .disabled(session.chapterIndex == 0)
                 .accessibilityLabel("Previous chapter")
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
@@ -156,7 +182,7 @@ struct DesktopReader: View {
             if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
             else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
             Spacer()
-            Button { session.go(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
+            Button { navigate(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
                 .accessibilityLabel("Next chapter")
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
@@ -174,10 +200,22 @@ struct DesktopReader: View {
         drawer = .conversation
     }
 
+    private func openNote(_ anchor: ReadingAnchor) {
+        guard let quote = DesktopReadingNotes.originalQuote(in: session, at: anchor) else { return }
+        session.protectOpeningPosition()
+        notes = DesktopNotesRequest(quote: quote)
+    }
+
     private func move(to anchor: ReadingAnchor, listening: Bool = false) {
         guard let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
         if listening, session.currentAnchor?.passageID == anchor.passageID { return }
+        navigate(to: index, anchor: anchor, userDriven: !listening)
+    }
+
+    private func navigate(to index: Int, anchor: ReadingAnchor? = nil, userDriven: Bool = true) {
+        guard session.book.chapters.indices.contains(index) else { return }
         session.go(to: index, anchor: anchor)
+        if userDriven { session.recordReadingInteraction() }
     }
 }
 
@@ -189,9 +227,11 @@ private struct ChapterPage: View {
     var classic: DesktopClassic?
     var onAsk: (ReadingAnchor) -> Void
     var onListen: (ReadingAnchor) -> Void
+    var onNote: (ReadingAnchor) -> Void
     @State private var pendingRestore: UUID?
     @State private var laidOut = false
     @State private var lastTracked: String?
+    @State private var userScrolling = false
     private let coordinateSpace = "LeafhourPage"
 
     private var pagePassages: ArraySlice<Passage> {
@@ -210,7 +250,7 @@ private struct ChapterPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            trackingUserScroll(ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 15) {
                         Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
@@ -224,7 +264,7 @@ private struct ChapterPage: View {
                     ForEach(pagePassages) { passage in
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
-                                   ask: { onAsk(anchor) }, listen: { onListen(anchor) })
+                                   ask: { onAsk(anchor) }, listen: { onListen(anchor) }, addNote: { onNote(anchor) })
                             .id(passage.id)
                             .background {
                                 GeometryReader { frame in
@@ -237,12 +277,15 @@ private struct ChapterPage: View {
                 .frame(maxWidth: 665)
                 .padding(.horizontal, 34).padding(.top, 43)
                 .frame(maxWidth: .infinity)
-            }
+            })
             .coordinateSpace(name: coordinateSpace)
             .onPreferenceChange(PassageBounds.self) { frames in
                 guard laidOut, pendingRestore == nil,
                       let visible = frames.filter({ $0.value.maxY > 20 }).min(by: { $0.value.minY < $1.value.minY }),
                       visible.key != lastTracked else { return }
+                // Geometry callbacks also report reflows. With scroll phases,
+                // only a gesture or its momentum owns checkpoints.
+                if #available(macOS 15, *), !userScrolling { return }
                 lastTracked = visible.key
                 session.protectOpeningPosition()
                 session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
@@ -270,6 +313,20 @@ private struct ChapterPage: View {
         }
         .foregroundStyle(palette.ink)
     }
+
+    @ViewBuilder private func trackingUserScroll<Content: View>(_ view: Content) -> some View {
+        if #available(macOS 15, *) {
+            view.onScrollPhaseChange { _, phase in
+                userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
+                if phase == .interacting {
+                    session.protectOpeningPosition()
+                    session.recordReadingInteraction()
+                }
+            }
+        } else {
+            view
+        }
+    }
 }
 
 private struct PassageBounds: PreferenceKey {
@@ -285,6 +342,7 @@ private struct PassageRow: View {
     var palette: ReadingPalette
     var ask: () -> Void
     var listen: () -> Void
+    var addNote: () -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
     @State private var sourceExpanded = false
 
@@ -322,6 +380,7 @@ private struct PassageRow: View {
         .contextMenu {
             if !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Button("Ask About This Passage", systemImage: "bubble.left", action: ask)
+                Button("Add Note to This Passage", systemImage: "note.text", action: addNote)
                 Button("Listen from Here", systemImage: "headphones", action: listen)
                 Button("Copy Original", systemImage: "document.on.document") {
                     NSPasteboard.general.clearContents()

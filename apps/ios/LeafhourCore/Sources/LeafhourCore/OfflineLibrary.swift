@@ -745,6 +745,31 @@ public actor OfflineLibrary {
         guard Disk.fm.fileExists(atPath: url.path) else { return CloudSyncMetadata() }
         return try Disk.read(CloudSyncMetadata.self, from: url)
     }
+    func openReaderNoteSnapshot(_ bookID: String, token: UUID) throws -> (notes: [ReaderNote], metadata: CloudSyncMetadata)? {
+        guard readingOwners[bookID] == token else { return nil }
+        return (try state(bookID).notes, try cloudMetadata(bookID))
+    }
+    struct OpenReaderNoteCache: Codable, Sendable {
+        let identity: CloudBookIdentity
+        let records: CloudJSON
+    }
+    func cachedOpenReaderNotes(_ bookID: String, token: UUID, identity: CloudBookIdentity) throws -> OpenReaderNoteCache? {
+        guard let url = try openReaderNoteCacheURL(bookID, token: token, identity: identity),
+              Disk.fm.fileExists(atPath: url.path) else { return nil }
+        let cache = try Disk.read(OpenReaderNoteCache.self, from: url)
+        return cache.identity == identity ? cache : nil
+    }
+    func cacheOpenReaderNotes(_ cache: OpenReaderNoteCache, bookID: String, token: UUID) throws {
+        try Task.checkCancellation()
+        guard let url = try openReaderNoteCacheURL(bookID, token: token, identity: cache.identity) else { throw CancellationError() }
+        try Disk.write(cache, to: url)
+    }
+    private func openReaderNoteCacheURL(_ bookID: String, token: UUID, identity: CloudBookIdentity) throws -> URL? {
+        guard readingOwners[bookID] == token, let account = UUID(uuidString: identity.ownerID),
+              root.lastPathComponent == LibraryScope.account(account).folder,
+              try book(bookID).cloud == identity else { return nil }
+        return root.appendingPathComponent("states/" + bookID + "-account-notes.json")
+    }
     /// Patch the latest metadata atomically; never replace concurrent note/time acknowledgements.
     func acknowledgeOpeningPosition(_ bookID: String, token: UUID, accepted: ReadingPositionRecovery?) throws {
         guard readingOwners[bookID] == token else { return }
