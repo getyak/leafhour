@@ -609,7 +609,11 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   }
   if(!entryInteracted&&restoredPosition)progressActivity.restore(restoredPosition);
   reportReadingResume(restoredPosition,{explicitEntry,hadSaved:hadSaved||!!fresh.position,skipped});
-  if(!recordsPositionUnresolved){progressSync.adopt(fresh.position?.revision||0);if(deferredProgress&&!latestPositionDurable)persist();refreshRetainedReaderProgress();}
+  if(!recordsPositionUnresolved){
+    progressSync.adopt(fresh.position?.revision||0);
+    if(deferredProgress&&!latestPositionDurable)persist();
+    if(pendingPosition?.pending)refreshReaderProgress();
+  }
   if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();
   if(highlightEntry)await openSavedHighlight(highlightEntry);
 }
