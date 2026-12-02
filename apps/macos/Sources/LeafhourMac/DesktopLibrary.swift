@@ -437,11 +437,11 @@ final class DesktopLibrary {
         reader = nil
     }
 
-    func readingNotes(for session: ReaderSession) async throws -> [ReaderNote]? {
+    func readingNotesPreview(for session: ReaderSession) async throws -> ReadingNotesPreview? {
         guard let owner = account?.id, session.book.cloud?.ownerID == owner,
               reader === session, let sync, let token = readerToken else { return nil }
         let marker = scopeID
-        let notes = try await sync.readingNotes(session.book.id, token: token)
+        let notes = try await sync.readingNotesPreview(session.book.id, token: token)
         guard marker == scopeID, reader === session, readerToken == token, !Task.isCancelled else {
             throw CancellationError()
         }

@@ -42,6 +42,11 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
     }
 }
 
+public struct ReadingNotesPreview: Sendable {
+    public let notes: [ReaderNote]
+    public let isCached: Bool
+}
+
 public struct CloudReadingStartHint: Sendable {
     public var identity: CloudBookIdentity
     public var anchor: ReadingAnchor
@@ -498,21 +503,57 @@ public actor CloudBookSync {
     /// Project the account's latest authored notes without writing a live reader's
     /// position, drafts or synchronization metadata.
     public func readingNotes(_ bookID: String, token: UUID) async throws -> [ReaderNote] {
+        try await readingNotesPreview(bookID, token: token, useCacheOnFailure: false).notes
+    }
+
+    public func readingNotesPreview(_ bookID: String, token: UUID, useCacheOnFailure: Bool = true) async throws -> ReadingNotesPreview {
         guard readingBooks[bookID] == token else { throw CancellationError() }
         let book = try await library.book(bookID)
         guard let identity = book.cloud else { throw CancellationError() }
         let path = "/api/library/books/" + CloudJSON.component(identity.bookID) + "/records"
-        let records = try CloudJSON.decode(await client.data(path: path, ownerID: identity.ownerID, timeout: 15))
-        try Task.checkCancellation()
-        guard readingBooks[bookID] == token else { throw CancellationError() }
-        guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else {
-            throw CloudRequestError(status: 409, message: "The notes belong to another edition.")
+        let records: CloudJSON
+        let isCached: Bool
+        do {
+            let fresh = try CloudJSON.decode(await client.data(path: path, ownerID: identity.ownerID, timeout: 15))
+            try Task.checkCancellation()
+            guard readingBooks[bookID] == token else { throw CancellationError() }
+            guard fresh["bookId"].string == identity.bookID, fresh["contentVersion"].string == identity.contentVersion else {
+                throw CloudRequestError(status: 409, message: "The notes belong to another edition.")
+            }
+            records = fresh
+            isCached = false
+        } catch {
+            try Task.checkCancellation()
+            guard useCacheOnFailure, Self.canUseCachedNotes(error),
+                  let cache = try? await library.cachedOpenReaderNotes(bookID, token: token, identity: identity) else { throw error }
+            records = cache.records
+            isCached = true
+        }
+        if !isCached {
+            let rows = Dictionary(uniqueKeysWithValues: ["comments", "questions"].map { key in
+                (key, CloudJSON.array(records[key].array.filter { Self.isAuthoredNote($0, identity: identity) }))
+            })
+            let cache = OfflineLibrary.OpenReaderNoteCache(identity: identity, records: .object(rows))
+            try? await library.cacheOpenReaderNotes(cache, bookID: bookID, token: token)
         }
         guard var snapshot = try await library.openReaderNoteSnapshot(bookID, token: token),
-              readingBooks[bookID] == token else { throw CancellationError() }
+              readingBooks[bookID] == token, !Task.isCancelled else { throw CancellationError() }
         Self.mergeAuthoredNotes(records, identity: identity, passages: try Self.syncPassages(book),
                                 notes: &snapshot.notes, metadata: &snapshot.metadata)
-        return snapshot.notes
+        return ReadingNotesPreview(notes: snapshot.notes, isCached: isCached)
+    }
+
+    private static func canUseCachedNotes(_ error: Error) -> Bool {
+        if let request = error as? CloudRequestError { return (500...599).contains(request.status) }
+        guard let network = error as? URLError else { return false }
+        return [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost,
+                .dnsLookupFailed, .internationalRoamingOff, .dataNotAllowed].contains(network.code)
+    }
+
+    private static func isAuthoredNote(_ row: CloudJSON, identity: CloudBookIdentity) -> Bool {
+        row["origin"].string == "user"
+            && (row["bookId"] == .null || row["bookId"].string == identity.bookID)
+            && (row["contentVersion"] == .null || row["contentVersion"].string == identity.contentVersion)
     }
 
     private static func syncPassages(_ book: LocalBook) throws -> [String: (String, String)] {
@@ -534,10 +575,7 @@ public actor CloudBookSync {
         metadata.noteConflict = false
         let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
         for (row, question) in rows {
-            guard row["origin"].string == "user",
-                  row["bookId"] == .null || row["bookId"].string == identity.bookID,
-                  row["contentVersion"] == .null || row["contentVersion"].string == identity.contentVersion,
-                  let remoteID = row["id"].string,
+            guard isAuthoredNote(row, identity: identity), let remoteID = row["id"].string,
                   let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
             let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
             let existing = notes.firstIndex(where: { $0.id == id })
