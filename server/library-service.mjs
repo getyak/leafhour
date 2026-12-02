@@ -689,7 +689,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     if(i<0)throw fail('找不到当前段落',404);
     // A stale expected version is refused before any charged provider request.
     assertExpectedContentVersion(book,expectedContentVersion);
-    const {sourceLanguage,targetLanguage}=translationDirection(passages[i],requestOptions),selected=projectTranslation(passages[i],targetLanguage);
+    const {sourceLanguage,targetLanguage}=translationDirection(passages[i],requestOptions,book.sourceLanguage),selected=projectTranslation(passages[i],targetLanguage);
     if(!fillMissing)assertBatchPassage(selected,expectedContentVersion);
     if(hasCompleteTranslationPair(selected)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});reportTranslationDelivery('cached');return selected;}
     if(!translator)throw fail('翻译服务尚未配置，原文仍可继续阅读',503);

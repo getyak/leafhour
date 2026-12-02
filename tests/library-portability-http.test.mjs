@@ -15,6 +15,7 @@ test('large shelves expose active and archived books to the export picker withou
  const base='http://127.0.0.1:'+server.address().port,session=await server.portal.auth.localSession();
  const headers={Cookie:'marginalia_session='+session.token,'X-Reader-Owner':session.user.id};
  const library=server.portal.library,imported=[];
+ const initialIDs=(await library.list(session.user)).map(book=>book.bookId);
  for(let i=1;i<=58;i++)imported.push(await library.importDocument(session.user,{filename:`Fixture ${i}.txt`,bytes:Buffer.from(`This is export fixture ${i}.`)}));
  for(const [i,book]of imported.slice(0,21).entries())await library.archiveBook(session.user,book.bookId,{baseRevision:i});
  const endpoint='/api/library/export/manifest';
@@ -22,9 +23,10 @@ test('large shelves expose active and archived books to the export picker withou
  const selection=await fetch(base+endpoint+'?view=selection',{headers});
  assert.equal(selection.status,200);
  const manifest=await selection.json();
- assert.equal(manifest.books.length,122);
+ const expectedIDs=new Set([...initialIDs,...imported.map(book=>book.bookId)]);
+ assert.equal(manifest.books.length,expectedIDs.size);
  assert.equal(manifest.books.filter(row=>row.archived).length,21);
- assert.equal(new Set(manifest.books.map(row=>row.bookId)).size,122);
+ assert.deepEqual(new Set(manifest.books.map(row=>row.bookId)),expectedIDs);
  const oldest=imported[0];
  assert.deepEqual(manifest.books.find(row=>row.bookId===oldest.bookId),{bookId:oldest.bookId,contentVersion:oldest.contentVersion,title:oldest.title,visibility:'private',archived:true});
  assert.equal((await fetch(base+endpoint+'?view=selection')).status,401);

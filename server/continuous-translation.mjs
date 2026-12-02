@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {fail} from './document-import.mjs';
-import {projectTranslation,validateTranslationLanguage} from './translation-languages.mjs';
+import {isKnownChineseOriginal,projectTranslation,validateTranslationLanguage} from './translation-languages.mjs';
 import {hasCompleteTranslationPair} from './translation-batch.mjs';
 
 const key='translation/continuous/v1';
@@ -26,9 +26,10 @@ const plan=(book,chapterId,passageId)=>{
  if(first<0)throw fail('找不到可翻译的阅读位置',404);
  return rows.slice(first);
 };
-const classify=(passage,target,fillMissing=false)=>{
+const classify=(passage,target,bookLanguage,fillMissing=false)=>{
  const projected=projectTranslation(passage,target);
  if(hasCompleteTranslationPair(projected))return 'saved';
+ if(isKnownChineseOriginal(passage,target,bookLanguage))return 'protected';
  if(Object.values(projected.translations).some(value=>fillMissing
   ?value?.status==='reviewed'&&!value.text?.trim()
   :value?.text?.trim()||value?.status==='reviewed'))return 'protected';
@@ -43,7 +44,7 @@ export function createContinuousTranslation({store,library,generate,recover=asyn
   if(!library.translationAvailable)throw fail('翻译服务尚未配置',503);
   const targetLanguage=validateTranslationLanguage(input.targetLanguage),book=await library.getBook(user,bookId);
   if(input.contentVersion!==undefined&&input.contentVersion!==book.contentVersion)throw fail('原文版本已变化，请重新载入',409);
-  const rows=plan(book,input.chapterId,input.passageId),missing=rows.filter(row=>classify(row.passage,targetLanguage,!!input.passageId)==='missing').length,price=unitPrice();
+  const rows=plan(book,input.chapterId,input.passageId),missing=rows.filter(row=>classify(row.passage,targetLanguage,book.sourceLanguage,!!input.passageId)==='missing').length,price=unitPrice();
   return {bookId,contentVersion:book.contentVersion,chapterId:input.chapterId,...(input.passageId?{passageId:input.passageId}:{}),targetLanguage,total:rows.length,maxUnits:missing*price,price};
  }
  async function start(user,bookId,input){
@@ -132,7 +133,7 @@ export function createContinuousTranslation({store,library,generate,recover=asyn
    if(book.contentVersion!==contentVersion)return await block('source_changed');
    const entry=plan(book,claimed.chapterId,claimed.passageId)[cursor];
    if(!entry)return await settle(job=>{if(job.state==='running')job.state='done';});
-   const classification=classify(entry.passage,targetLanguage,!!claimed.passageId);
+   const classification=classify(entry.passage,targetLanguage,book.sourceLanguage,!!claimed.passageId);
    if(claimed.orphaned){
     const known=await recover(user,bookId,claimed.claim.requestId,claimed.price,classification==='saved');
     if(!known)return await reconcileLater();

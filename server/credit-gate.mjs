@@ -50,12 +50,12 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
   const expected=body.contentVersion||sourceQuote?.contentVersion;
   if(expected&&expected!==book.contentVersion)throw fail('原文版本已变化，请重新请求',409);
   if(typeof body.id!=='string'||!body.id||body.id.length>128)throw fail('请为这次请求保留唯一标识',400);
-  if(action==='translation'){
-   translationDirection(source,body);
+  const direction=action==='translation'?translationDirection(source,body,book.sourceLanguage):null;
+  if(direction){
    const i=rows.indexOf(source),context=rows.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original}));
    if([...source.original].length>4000||Buffer.byteLength(JSON.stringify(context))>24576)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);
   }
-  return {body,book,scope:{bookId:book.bookId,contentVersion:book.contentVersion,passageId,requestId:body.id,requestHash:hash(body),contextPolicy:action==='translation'&&body.fillMissing?'reading-fill-v1':'reading-v1',...(action==='translation'&&(body.sourceLanguage!==undefined||body.targetLanguage!==undefined)?translationDirection(source,body):{}),...(action==='conversation'?{}:{costLimitMicrousd:action==='translation'?15000:120000})}};
+  return {body,book,scope:{bookId:book.bookId,contentVersion:book.contentVersion,passageId,requestId:body.id,requestHash:hash(body),contextPolicy:action==='translation'&&body.fillMissing?'reading-fill-v1':'reading-v1',...(direction&&(body.sourceLanguage!==undefined||body.targetLanguage!==undefined)?direction:{}),...(action==='conversation'?{}:{costLimitMicrousd:action==='translation'?15000:120000})}};
  }
  async function cache(user,action,bookId,body){
   if(action==='translation'){const book=await library.getBook(user,bookId),p=projectTranslation(paragraphs(book).find(p=>p.id===body.passageId),body.targetLanguage??'zh');return hasCompleteTranslationPair(p)?p:null;}
