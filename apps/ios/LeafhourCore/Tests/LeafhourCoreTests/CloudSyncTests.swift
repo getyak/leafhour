@@ -837,6 +837,40 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(state.notes.map(\.body), ["A web thought"])
         XCTAssertEqual(fetches, 2, "The upgraded pull should run once after the push")
     }
+    func testSyncedOriginalNotesUseOnlyUniqueCurrentEditionSourcePoints() async throws {
+        let library = try library(owner)
+        var copy = try fixtureCopy()
+        let prefix = "甲🚆e\u{0301} "
+        copy.chapters[0].passages[0].text = prefix + "original quote. A repeat and another repeat."
+        let book = try await library.importCloud(copy)
+        let sync = CloudBookSync(client: client(), library: library)
+        func entry(_ id: String, quote: String, layer: String = "original", edition: CloudJSON = .string("version-one")) -> CloudJSON {
+            .object(["id": .string(id), "origin": .string("user"), "passageId": .string("passage-one"), "text": .string(id),
+                     "quote": .string(quote), "quoteOrigin": .string(layer), "contentVersion": edition])
+        }
+        let bytes = try records(notes: [
+            entry("unique", quote: "original quote"),
+            entry("ambiguous", quote: "repeat"),
+            entry("translated", quote: "original quote", layer: "translation"),
+            entry("legacy", quote: "original quote", edition: .null)
+        ])
+        CloudMockProtocol.handler = { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            return (200, bytes)
+        }
+        let token = UUID()
+        await sync.claimReadingBook(book.id, token: token)
+        let expected = ["unique": prefix.unicodeScalars.count, "ambiguous": 0, "translated": 0, "legacy": 0]
+        let preview = try await sync.readingNotesPreview(book.id, token: token)
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: preview.notes.map { ($0.body, $0.anchor.characterOffset) }), expected)
+        let whileReading = try await library.state(book.id)
+        XCTAssertTrue(whileReading.notes.isEmpty)
+        await sync.releaseReadingBook(book.id, token: token)
+        try await sync.synchronize(book.id)
+        let notes = try await library.state(book.id).notes
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: notes.map { ($0.body, $0.anchor.characterOffset) }), expected)
+    }
+
     func testPullPreservesVerifiedLocalNoteOffset() async throws {
         let library = try library(owner)
         var copy = try fixtureCopy()

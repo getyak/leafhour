@@ -405,7 +405,7 @@ public actor CloudBookSync {
             var pendingPosition = metadata.hasPendingPosition(snapshot, book: book)
             let checkpoint = snapshot.anchor.map { anchor in
                 Self.positionFields(anchor: anchor, identity: identity, preferences: snapshot.preferences,
-                                    count: byID[anchor.passageID]?.1.unicodeScalars.count ?? 0,
+                                    count: byID[anchor.passageID]?.text.unicodeScalars.count ?? 0,
                                     observedAt: snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt,
                                     supportsSourceOffset: records["sourcePositionOffsets"] == .bool(true))
             }
@@ -556,21 +556,23 @@ public actor CloudBookSync {
             && (row["contentVersion"] == .null || row["contentVersion"].string == identity.contentVersion)
     }
 
-    private static func syncPassages(_ book: LocalBook) throws -> [String: (String, String)] {
-        var byID: [String: (String, String)] = [:]
+    private typealias SyncPassages = [String: (chapterID: String, text: String, isTextual: Bool)]
+
+    private static func syncPassages(_ book: LocalBook) throws -> SyncPassages {
+        var byID: SyncPassages = [:]
         for chapter in book.chapters {
             for passage in chapter.passages {
                 guard byID[passage.id] == nil else {
                     throw CloudRequestError(status: 409, message: "离线段落标识重复，未上传记录。")
                 }
-                byID[passage.id] = (chapter.id, passage.text)
+                byID[passage.id] = (chapter.id, passage.text, book.kind != .pdf && passage.resourcePath == nil)
             }
         }
         return byID
     }
 
     private static func mergeAuthoredNotes(_ records: CloudJSON, identity: CloudBookIdentity,
-                                           passages byID: [String: (String, String)],
+                                           passages byID: SyncPassages,
                                            notes: inout [ReaderNote], metadata: inout CloudSyncMetadata) {
         metadata.noteConflict = false
         let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
@@ -585,19 +587,25 @@ public actor CloudBookSync {
                 metadata.syncedNotes[key] = remoteID
                 continue
             }
-            let quote = row["quote"].string ?? String(passage.1.prefix(200))
-            var anchor = ReadingAnchor(chapterID: passage.0, passageID: passageID)
+            let explicitQuote = row["quote"].string
+            let quote = explicitQuote ?? String(passage.text.prefix(200))
+            let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+            var anchor = ReadingAnchor(chapterID: passage.chapterID, passageID: passageID)
             if let existing {
                 let local = notes[existing]
                 // Cloud comments do not carry a character offset. The
                 // same note/quote in this verified content version keeps
                 // its local selection, including formatted Markdown text.
-                if local.anchor.chapterID == passage.0, local.anchor.passageID == passageID, local.quote == quote,
-                   (0...passage.1.unicodeScalars.count).contains(local.anchor.characterOffset) {
+                if local.anchor.chapterID == passage.chapterID, local.anchor.passageID == passageID, local.quote == quote,
+                   (0...passage.text.unicodeScalars.count).contains(local.anchor.characterOffset) {
                     anchor = local.anchor
                 }
             }
-            let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+            if anchor.characterOffset == 0, anchor.pageY == nil, anchor.resourceY == nil, passage.isTextual,
+               origin == "original", row["contentVersion"].string == identity.contentVersion, let explicitQuote,
+               let offset = SourceTextOffsets.uniqueScalarOffset(of: explicitQuote, in: passage.text) {
+                anchor.characterOffset = offset
+            }
             let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text,
                                         modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string),
                                         quoteOrigin: origin, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
