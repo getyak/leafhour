@@ -148,7 +148,7 @@ struct LeafhourRootScreen: View {
                 Task { await model.reload(); await model.synchronize() }
             }) { session in
                 let readingFromAnswer = model.readerOpensFromAnswer
-                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in await model.resolveActivePosition(useDevice: useDevice) }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
+                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, loadAccountNotes: { try await model.readingNotesPreview(for: session) }, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in await model.resolveActivePosition(useDevice: useDevice) }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
                     playback: model.listening, initialMode: model.readerSurfaceMode, opensContents: model.listeningOpensContents,
                     returnToConversation: readingFromAnswer,
                     onReturnToShelf: {

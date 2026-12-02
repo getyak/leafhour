@@ -95,6 +95,12 @@ enum VideoAcceptanceFixture {
             // Supplying both objects bypasses credential-store reads and writes.
             let model = LibraryModel(root: root.appendingPathComponent("library", isDirectory: true), cloud: cloud, credential: credential, monitorNetwork: false)
             if arguments.contains("--get317-gated-download") { observeReaderForDownloadGate(model) }
+            if arguments.contains("--reader-account-notes") {
+                observeReaderForAccountNotes(model)
+                NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+                    GET317Transport.interruptReaderAccountNotes()
+                }
+            }
             if arguments.contains("--quiet-ai-saved-answer") {
                 let tools = model.conversationTools(bookID: "get317-translated")
                 tools.quickTargetID = "quiet-target-7"
@@ -247,6 +253,18 @@ enum VideoAcceptanceFixture {
         // write its own bytes into this otherwise fixture-owned destination.
     }
 
+    @MainActor private static func observeReaderForAccountNotes(_ model: LibraryModel) {
+        withObservationTracking {
+            if model.reader?.book.cloud?.bookID == "get317-translated" {
+                GET317Transport.makeReaderAccountNotesAvailable()
+            }
+        } onChange: { [weak model] in
+            Task { @MainActor [weak model] in
+                guard let model else { return }
+                observeReaderForAccountNotes(model)
+            }
+        }
+    }
     @MainActor private static func observeReaderForDownloadGate(_ model: LibraryModel) {
         withObservationTracking {
             if let reader = model.reader, reader.book.cloud == nil {
@@ -278,6 +296,8 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private static var root: URL?
     private static var arguments: [String] = []
     private static var downloadGateOpen = true
+    private static var readerNotesAvailable = false
+    private static var readerNotesInterrupted = false
     private static var pendingDownloads: [ObjectIdentifier: PendingDownload] = [:]
     private static var syntheticVoices: [String: [String: Any]] = [:]
     private static var syntheticPins: Set<String> = []
@@ -289,9 +309,18 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         self.root = root; self.arguments = arguments
         downloadGateOpen = !arguments.contains("--get317-gated-download")
+        readerNotesAvailable = false; readerNotesInterrupted = false
         pendingDownloads.removeAll()
         syntheticVoices.removeAll()
         syntheticPins.removeAll(); syntheticShelfRevision = 0
+    }
+
+    static func makeReaderAccountNotesAvailable() {
+        lock.withLock { readerNotesAvailable = true }
+    }
+
+    static func interruptReaderAccountNotes() {
+        lock.withLock { if readerNotesAvailable { readerNotesInterrupted = true } }
     }
 
     // Intercept every URL in this dedicated session, including unexpected hosts.
@@ -598,7 +627,19 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             let deliberateDelay = arguments.contains("--global-chat-answer-source-slow") ? 5.0 : 2.0
             let delay: TimeInterval = arguments.contains("--get317-slow-download") && bookID == "get317-slow" ? deliberateDelay : 0.03
             return reply(chapter, delay: delay)
-        case "records": return reply(record(bookID))
+        case "records":
+            if bookID == "get317-translated", arguments.contains("--reader-account-notes"), readerNotesAvailable {
+                if readerNotesInterrupted { return reply(["error": "Synthetic records service unavailable"], status: 503) }
+                var snapshot = record(bookID)
+                var comments = snapshot["comments"] as? [[String: Any]] ?? []
+                comments.append(["id": "reader-web-note", "origin": "user", "clientPlatform": "web", "bookId": bookID,
+                                 "contentVersion": "get317-v1", "passageId": "c2-p4", "text": "这条笔记来自网页版。",
+                                 "quoteOrigin": "original", "quote": "GET317 SYNTHETIC c2 paragraph 4.",
+                                 "updatedAt": "2026-12-02T10:00:00Z"])
+                snapshot["comments"] = comments
+                return reply(snapshot)
+            }
+            return reply(record(bookID))
         case "progress":
             var records = record(bookID), saved = body
             let previous = records["position"] as? [String: Any] ?? [:]

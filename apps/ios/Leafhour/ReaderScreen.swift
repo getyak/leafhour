@@ -63,6 +63,7 @@ struct ReaderScreen: View {
     private let feedOwner: String
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
+    var loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil
     private let playback: ListeningPlayback?
     private let onReturnToShelf: (() -> Void)?
     private let returnToConversation: Bool
@@ -144,11 +145,12 @@ struct ReaderScreen: View {
     @State private var headerHeight: CGFloat = 44
     private enum ChromeFocus: Hashable { case back, bookInformation, tools }
     @FocusState private var focusedControl: ChromeFocus?
-    init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
+    init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil, loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil,
          positionConflict: Bool = false, resolvePosition: ((Bool) async -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
          returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
+        self.loadAccountNotes = loadAccountNotes
         self.positionConflict = positionConflict; self.resolvePosition = resolvePosition
         self.playback = playback; self.onReturnToShelf = onReturnToShelf
         self.returnToConversation = returnToConversation
@@ -185,7 +187,7 @@ struct ReaderScreen: View {
             followVisiblePage()
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
-            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
+            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, loadAccountNotes: loadAccountNotes, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
                 onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
                 autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation, onOpenAnswerSource: openAnswerSource)
                 .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))

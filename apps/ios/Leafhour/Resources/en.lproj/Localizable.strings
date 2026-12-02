@@ -606,6 +606,9 @@
 "我的消息" = "My message";
 "我的笔记" = "My notes";
 "我的笔记正文" = "My note text";
+"离线显示此前同步的笔记" = "Showing previously synced notes offline";
+"暂时无法加载账号笔记" = "Account notes are temporarily unavailable";
+"正在读取笔记…" = "Loading notes…";
 "我的记录" = "My records";
 "我的账号" = "My account";
 "我的阅读" = "My reading";

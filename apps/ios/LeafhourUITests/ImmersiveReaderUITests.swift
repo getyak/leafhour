@@ -50,6 +50,35 @@ final class ImmersiveReaderUITests: XCTestCase {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).press(forDuration: 1.2)
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
     }
+    func testAccountNotesAppearInTheReaderAndRemainAvailableOffline() {
+        open(extra: ["--reader-account-notes"], title: "GET317 合成验收 · 双译")
+        func openRecords() {
+            wake()
+            let tools = app.buttons["reader-more"]
+            require(tools); tools.tap()
+            let records = app.buttons["我的记录"]
+            require(records); records.tap()
+        }
+        let note = app.staticTexts["这条笔记来自网页版。"]
+        openRecords()
+        require(note)
+        let close = app.buttons["reader-tool-continue"]
+        require(close); close.tap()
+        require(reader)
+
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        openRecords()
+        require(app.staticTexts["离线显示此前同步的笔记"])
+        require(note)
+        let source = app.buttons["回到原句"]
+        require(source); source.tap()
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !note.exists && (self.reader.value as? String)?.contains("GET317 SYNTHETIC c2") == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed, app.debugDescription)
+    }
+
     func testChooseCloudProgressWhileTheReaderIsOpen() throws {
         open(extra: ["--reader-position-conflict"], title: "GET317 合成验收 · 双译")
         let choice = app.buttons["reader-position-choice"]
