@@ -68,11 +68,14 @@ struct DesktopTurn: Identifiable, Codable {
     var passageID: String
     var createdAt: Date?
     var answer = ""
+    var partialReply: String?
     var error: String?
     var sources: [DesktopSource] = []
     var followUps: [String] = []
     var request: Data?
     var terminalCloudFailure: Bool?
+
+    var replyText: String { answer.isEmpty ? partialReply ?? "" : answer }
 }
 
 @MainActor @Observable
@@ -112,6 +115,12 @@ final class DesktopConversation {
            let saved = try? JSONDecoder().decode(Archive.self, from: data), saved.version == session.book.sourceVersion {
             turns = saved.turns.map { stored in
                 var turn = stored
+                // Older archives stored streamed text in the answer field.
+                // A retained request means no final receipt was accepted.
+                if turn.request != nil && !turn.answer.isEmpty {
+                    turn.partialReply = turn.answer
+                    turn.answer = ""
+                }
                 if turn.answer.isEmpty && turn.error == nil { turn.error = String(localized: "The reply was interrupted. Retry to resume.") }
                 return turn
             }
@@ -231,6 +240,7 @@ final class DesktopConversation {
         case "completed":
             guard let answer = receipt["answer"]["summary"].string, !answer.isEmpty else { return nil }
             restored.answer = answer
+            restored.partialReply = nil
             restored.sources = sources(receipt)
             restored.followUps = followUps(receipt)
             restored.error = nil
@@ -353,7 +363,7 @@ final class DesktopConversation {
                     await self?.preview(text, id: turn.id)
                 }
                 try Task.checkCancellation()
-                edit(turn.id) { $0.answer = reply }
+                edit(turn.id) { $0.answer = reply; $0.partialReply = nil }
             }
         } catch is CancellationError {
             edit(turn.id) { $0.answer = ""; $0.error = String(localized: "Reply stopped.") }
@@ -514,6 +524,7 @@ final class DesktopConversation {
         }
         edit(turn.id) {
             $0.answer = answer
+            $0.partialReply = nil
             $0.createdAt = ReadingRecency.date(result["createdAt"].string) ?? $0.createdAt
             $0.sources = Self.sources(result)
             $0.followUps = Self.followUps(result)
@@ -540,8 +551,8 @@ final class DesktopConversation {
     }
 
     private func preview(_ text: String, id: String) {
-        guard activeID == id else { return }
-        edit(id) { $0.answer = text }
+        guard activeID == id, !text.isEmpty else { return }
+        edit(id) { $0.partialReply = text }
     }
 
     private func edit(_ id: String, _ update: (inout DesktopTurn) -> Void) {

@@ -113,12 +113,12 @@ struct ConversationPane: View {
 
     private var transcriptTail: TranscriptTail {
         let latest = conversation.turns.last
-        return TranscriptTail(id: latest?.id, answer: latest?.answer, error: latest?.error, activeID: conversation.activeID)
+        return TranscriptTail(id: latest?.id, replyText: latest?.replyText, error: latest?.error, activeID: conversation.activeID)
     }
 
     private struct TranscriptTail: Equatable {
         let id: String?
-        let answer: String?
+        let replyText: String?
         let error: String?
         let activeID: String?
     }
@@ -137,12 +137,15 @@ struct ConversationPane: View {
                 .background(palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
             Label(turn.engine.name, systemImage: turn.engine.icon)
                 .font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
-            if !turn.answer.isEmpty {
-                Text(answerText(turn.answer)).lineSpacing(5)
+            if !turn.replyText.isEmpty {
+                if turn.answer.isEmpty && conversation.activeID != turn.id {
+                    Text("Partial Reply").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
+                }
+                Text(answerText(turn.replyText)).lineSpacing(5)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
-            if conversation.activeID == turn.id, turn.answer.isEmpty {
+            if conversation.activeID == turn.id, turn.replyText.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("Waiting for a reply…").font(.caption)
@@ -155,7 +158,7 @@ struct ConversationPane: View {
                        : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
                     .buttonStyle(.link).disabled(conversation.activeID != nil)
             }
-            if !turn.sources.isEmpty {
+            if !turn.answer.isEmpty && !turn.sources.isEmpty {
                 DisclosureGroup("Answer Sources") {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(turn.sources) { source in
