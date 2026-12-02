@@ -14,10 +14,12 @@ export function createNoteDrafts(saved,legacy={}){
     if(!pending||!record||record.deletedAt||record.origin&&record.origin!=='user'
       ||pending.id!==record.id||pending.text!==record.text||pending.passageId!==record.passageId
       ||pending.bookId&&pending.bookId!==record.bookId
-      ||pending.contentVersion&&pending.contentVersion!==record.contentVersion
-      ||pending.quote!==(record.quote??undefined))return false;
-    if(typeof pending.quote==='string'&&['original','translation'].includes(pending.quoteOrigin)
-      &&pending.quoteOrigin!==record.quoteOrigin)return false;
+      ||pending.contentVersion&&pending.contentVersion!==record.contentVersion)return false;
+    if(pending.editId!==undefined){
+      // Editing changes the author's words; the receipt still carries the existing quotation.
+      if(record.lastEditId!==pending.editId||record.revision!==pending.baseRevision+1)return false;
+    }else if(pending.quote!==(record.quote??undefined)||typeof pending.quote==='string'
+      &&['original','translation'].includes(pending.quoteOrigin)&&pending.quoteOrigin!==record.quoteOrigin)return false;
     if(draft.text===pending.text)draft.text='';draft.pending=null;return true;
   };
   return {
