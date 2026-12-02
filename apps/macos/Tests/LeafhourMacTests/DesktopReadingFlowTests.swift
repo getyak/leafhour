@@ -71,24 +71,24 @@ final class DesktopReadingFlowTests: XCTestCase {
         citationReader.changePreferences(translationOnly)
         let destination = try XCTUnwrap(currentSource.destination(in: citationReader.book))
         conversation.openSourceInReader(destination)
-        XCTAssertNil(conversation.citedOriginal, "Without a translation, the original is already visible.")
+        XCTAssertNil(conversation.revealedOriginal, "Without a translation, the original is already visible.")
         let citedPassage = try XCTUnwrap(citationReader.chapter.passages.first { $0.id == destination.passageID })
         citationReader.updateTranslations([
             destination.passageID: ReadingTranslation(original: citedPassage.text, literal: "The current carried them onward.",
                                                       targetLanguage: citationReader.translationSettings.targetLanguage)
         ])
         conversation.openSourceInReader(destination)
-        XCTAssertEqual(conversation.citedOriginal, destination)
+        XCTAssertEqual(conversation.revealedOriginal, destination)
         XCTAssertEqual(citationReader.currentAnchor, destination)
         XCTAssertEqual(citationReader.state.preferences, translationOnly)
-        conversation.showTranslationAtCitedPassage()
-        XCTAssertNil(conversation.citedOriginal)
+        conversation.showTranslationAtSource()
+        XCTAssertNil(conversation.revealedOriginal)
         XCTAssertEqual(citationReader.currentAnchor, destination)
         XCTAssertEqual(citationReader.state.preferences, translationOnly)
         conversation.openSourceInReader(destination)
         let other = ReadingAnchor(chapterID: citationReader.chapter.id, passageID: "passage-1")
         citationReader.go(to: citationReader.chapterIndex, anchor: other)
-        XCTAssertNil(conversation.citedOriginal, "A later navigation supersedes the citation presentation.")
+        XCTAssertNil(conversation.revealedOriginal, "A later navigation supersedes the citation presentation.")
 
         try await model.signOut()
         XCTAssertNil(model.reader)
@@ -330,6 +330,10 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 0))
         XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: "Translated passage", scalarOffset: 3))
         XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: "甲🚆é乙", scalarOffset: 3))
+        let markdown = "甲🚆**灯火**"
+        XCTAssertEqual(DesktopSourceLine.fragments(original: markdown, displayed: "甲🚆灯火", scalarOffset: 4, markdown: true)?.focus, "灯")
+        XCTAssertNil(DesktopSourceLine.fragments(original: markdown, displayed: "甲🚆灯火", scalarOffset: 3, markdown: true))
+        XCTAssertNil(DesktopSourceLine.fragments(original: markdown, displayed: "甲🚆灯塔", scalarOffset: 4, markdown: true))
     }
 
     func testMacTextLayoutReportsTheMarkedLineBelowTheParagraphStart() async throws {
@@ -363,20 +367,34 @@ final class DesktopReadingFlowTests: XCTestCase {
     }
 
     func testMacReaderOpensAtTheSavedLineInsideOneLongPassage() async throws {
+        try await verifyMacOriginalLine(markdown: false)
+    }
+
+    func testMacFindOpensTheOriginalLineInFormattedSourceFromTranslation() async throws {
+        try await verifyMacOriginalLine(markdown: true)
+    }
+
+    private func verifyMacOriginalLine(markdown: Bool) async throws {
         guard #available(macOS 15, *) else { throw XCTSkip("Source line restore requires macOS 15 or later") }
         let root = try testDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let source = root.appendingPathComponent("source-position.txt")
+        let source = root.appendingPathComponent(markdown ? "source-position.md" : "source-position.txt")
         let prefix = String(repeating: "They followed the lanterns 🚆 along the north bank toward the bridge. ", count: 38)
         let suffix = String(repeating: "Downstream the water was still and the cottages were quiet. ", count: 38)
-        try Data((prefix + "SAVED ORIGINAL LINE. " + suffix).utf8).write(to: source)
+        let quote = "SAVED ORIGINAL LINE."
+        let printed = markdown ? "**" + quote + "** " : quote + " "
+        try Data((prefix + printed + suffix).utf8).write(to: source)
         let store = try OfflineLibrary(root: root.appendingPathComponent("offline"), scope: .device)
         let book = try await store.importFile(source)
         let session = ReaderSession(book: book, state: try await store.state(book.id), original: source,
                                     directory: try await store.bookDirectory(book.id), library: store)
-        let passage = try XCTUnwrap(session.chapter.passages.first)
-        let point = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id, characterOffset: prefix.unicodeScalars.count)
-        session.go(to: 0, anchor: point)
+        let found = try await BookSearch.matches(in: book.chapters, query: quote, markdown: book.rendersMarkdown)
+        let hit = try XCTUnwrap(found.first)
+        let chapter = session.book.chapters[hit.chapterIndex]
+        let passage = try XCTUnwrap(chapter.passages.first { $0.id == hit.anchor.passageID })
+        let point = hit.anchor
+        XCTAssertEqual(point.characterOffset, prefix.unicodeScalars.count + (markdown ? 2 : 0))
+        session.go(to: hit.chapterIndex, anchor: point)
         let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!)
         let library = DesktopLibrary(root: root.appendingPathComponent("desktop"), cloud: cloud)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-source-line-" + UUID().uuidString))
@@ -402,8 +420,9 @@ final class DesktopReadingFlowTests: XCTestCase {
 
         let sourceQuote = DesktopSource(bookID: book.id, passageID: passage.id, layer: "original", quote: "SAVED ORIGINAL LINE.",
                                         chapterID: session.chapter.id, contentVersion: book.sourceVersion)
-        let originalDestination = try XCTUnwrap(sourceQuote.destination(in: book))
-        XCTAssertEqual(originalDestination, point)
+        let citation = try XCTUnwrap(sourceQuote.destination(in: book))
+        XCTAssertEqual(citation, point)
+        let originalDestination = markdown ? hit.anchor : citation
         var translated = session.state.preferences
         translated.viewMode = .translation
         translated.translationVariant = .literal
@@ -412,21 +431,21 @@ final class DesktopReadingFlowTests: XCTestCase {
                                             targetLanguage: session.translationSettings.targetLanguage)
         ])
         session.changePreferences(translated)
-        session.go(to: 0, anchor: ReadingAnchor(chapterID: point.chapterID, passageID: point.passageID))
+        session.go(to: hit.chapterIndex, anchor: ReadingAnchor(chapterID: point.chapterID, passageID: point.passageID))
         for _ in 0..<60 where viewport >= 100 {
             try await Task.sleep(for: .milliseconds(35))
             viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
         }
         XCTAssertLessThan(viewport, 100, "The short translated passage uses its own layout.")
         conversation.openSourceInReader(originalDestination)
-        XCTAssertEqual(conversation.citedOriginal, originalDestination)
+        XCTAssertEqual(conversation.revealedOriginal, originalDestination)
         for _ in 0..<60 where viewport < 500 {
             try await Task.sleep(for: .milliseconds(35))
             viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
         }
-        XCTAssertGreaterThan(viewport, 500, "The original Agent quote must scroll into view in Translation mode.")
+        XCTAssertGreaterThan(viewport, 500, "The original line must scroll into view in Translation mode.")
         XCTAssertEqual(session.state.preferences, translated)
-        conversation.showTranslationAtCitedPassage()
+        conversation.showTranslationAtSource()
         for _ in 0..<60 where viewport >= 100 {
             try await Task.sleep(for: .milliseconds(35))
             viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0

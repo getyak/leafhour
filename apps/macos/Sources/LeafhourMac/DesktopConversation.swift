@@ -128,7 +128,7 @@ final class DesktopConversation {
         return passage(for: attachment.passageID)?.passage.text
     }
 
-    var citedOriginal: ReadingAnchor? {
+    var revealedOriginal: ReadingAnchor? {
         let preferences = session.state.preferences
         guard preferences.viewMode == .translation,
               let sourceVisit, sourceVisit.navigationID == session.navigationID,
@@ -144,8 +144,8 @@ final class DesktopConversation {
         sourceVisit = (anchor, session.navigationID)
     }
 
-    func showTranslationAtCitedPassage() {
-        guard let anchor = citedOriginal else { return }
+    func showTranslationAtSource() {
+        guard let anchor = revealedOriginal else { return }
         sourceVisit = nil
         guard session.currentAnchor?.passageID == anchor.passageID else { return }
         // Original and translated text have no shared character coordinate.

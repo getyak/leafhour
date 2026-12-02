@@ -16,22 +16,43 @@ enum DesktopSourceLine {
         let suffix: String
     }
 
-    static func fragments(original: String, displayed: String, scalarOffset: Int) -> Fragments? {
-        guard scalarOffset > 0, original.utf8.elementsEqual(displayed.utf8) else { return nil }
+    static func fragments(original: String, displayed: String, scalarOffset: Int, markdown: Bool = false) -> Fragments? {
+        guard scalarOffset > 0, !displayed.isEmpty else { return nil }
         let offsets = SourceTextOffsets(original)
         guard scalarOffset <= offsets.scalarCount else { return nil }
-        let position = min(offsets.utf16Offset(forScalarOffset: scalarOffset), offsets.utf16Count - 1)
-        let range = (original as NSString).rangeOfComposedCharacterSequence(at: position)
-        let start = String.Index(utf16Offset: range.location, in: original)
-        let end = String.Index(utf16Offset: NSMaxRange(range), in: original)
-        return Fragments(prefix: String(original[..<start]), focus: String(original[start..<end]), suffix: String(original[end...]))
+        let sourceOffset = offsets.utf16Offset(forScalarOffset: scalarOffset)
+        let displayOffset: Int
+        if original.utf8.elementsEqual(displayed.utf8) {
+            displayOffset = sourceOffset
+        } else if markdown {
+            let projection = MarkdownDocument(source: original)
+            // The Markdown projection can append a paragraph separator that
+            // the inline reader does not render. All visible text must agree.
+            let matching = projection.text.utf8.elementsEqual(displayed.utf8)
+                || (projection.text.last == "\n" && projection.text.dropLast().utf8.elementsEqual(displayed.utf8))
+            guard matching else { return nil }
+            displayOffset = projection.displayedUTF16Offset(forSourceUTF16Offset: sourceOffset)
+            // A position inside markup has no displayed character of its own.
+            guard projection.sourceUTF16Offset(at: displayOffset) == sourceOffset else { return nil }
+        } else {
+            return nil
+        }
+        let text = displayed as NSString
+        let position = min(displayOffset, text.length - 1)
+        let range = text.rangeOfComposedCharacterSequence(at: position)
+        let start = String.Index(utf16Offset: range.location, in: displayed)
+        let end = String.Index(utf16Offset: NSMaxRange(range), in: displayed)
+        return Fragments(prefix: String(displayed[..<start]), focus: String(displayed[start..<end]), suffix: String(displayed[end...]))
     }
 
     @available(macOS 15, *)
-    static func markedText(_ fragments: Fragments) -> Text {
-        let prefix = Text(verbatim: fragments.prefix)
-        let focus = Text(verbatim: fragments.focus).customAttribute(SourceMarker())
-        let suffix = Text(verbatim: fragments.suffix)
+    static func markedText(_ fragments: Fragments, displayed: AttributedString? = nil) -> Text {
+        let text = displayed ?? AttributedString(fragments.prefix + fragments.focus + fragments.suffix)
+        let start = text.characters.index(text.startIndex, offsetBy: fragments.prefix.count)
+        let end = text.characters.index(start, offsetBy: fragments.focus.count)
+        let prefix = Text(AttributedString(text[..<start]))
+        let focus = Text(AttributedString(text[start..<end])).customAttribute(SourceMarker())
+        let suffix = Text(AttributedString(text[end...]))
         return Text("\(prefix)\(focus)\(suffix)")
     }
 
