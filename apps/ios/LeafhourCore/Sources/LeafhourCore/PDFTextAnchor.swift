@@ -19,6 +19,13 @@ public enum PDFTextAnchor {
         return located
     }
 
+    public static func locate(_ anchor: ReadingAnchor, chapter: BookChapter, at index: Int, in original: URL) -> ReadingAnchor? {
+        guard anchor.chapterID == chapter.id,
+              let passage = chapter.passages.first(where: { $0.id == anchor.passageID }),
+              let document = PDFDocument(url: original), let page = document.page(at: index) else { return nil }
+        return locate(anchor, source: passage.text, on: page)
+    }
+
     public static func make(selection: PDFSelection, page: PDFPage, chapterID: String, passageID: String) -> ReadingAnchor? {
         guard selection.numberOfTextRanges(on: page) == 1, let content = page.string else { return nil }
         let range = selection.range(at: 0, on: page)

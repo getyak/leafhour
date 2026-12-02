@@ -191,7 +191,12 @@ struct BookSearchPanel: View {
                         ForEach(results) { result in
                             Button {
                                 guard request == self.request else { return }
-                                onJump(result.chapterIndex, result.anchor)
+                                let anchor = result.anchor
+                                let chapterIndex = result.chapterIndex
+                                if session.book.kind == .pdf, session.state.preferences.viewMode == .source,
+                                   let exact = PDFTextAnchor.locate(anchor, chapter: session.book.chapters[chapterIndex], at: chapterIndex, in: session.original) {
+                                    onJump(chapterIndex, exact)
+                                } else { onJump(chapterIndex, anchor) }
                             } label: {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(session.book.chapters[result.chapterIndex].title).font(.caption).foregroundStyle(.secondary)

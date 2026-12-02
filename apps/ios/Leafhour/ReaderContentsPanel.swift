@@ -1,6 +1,5 @@
 import SwiftUI
 import LeafhourCore
-import PDFKit
 
 struct ReaderContentsPanel: View {
     @Environment(\.locale) private var interfaceLocale
@@ -203,11 +202,11 @@ struct ReaderContentsPanel: View {
             .accessibilityIdentifier("reader-contents-hit-" + anchor.key)
     }
     private func jumpToSource(_ anchor: ReadingAnchor, chapterIndex: Int) {
-        guard session.book.chapters.indices.contains(chapterIndex), session.book.chapters[chapterIndex].id == anchor.chapterID,
-              let passage = session.book.chapters[chapterIndex].passages.first(where: { $0.id == anchor.passageID }) else { return }
+        guard session.book.chapters.indices.contains(chapterIndex) else { return }
+        let chapter = session.book.chapters[chapterIndex]
+        guard chapter.id == anchor.chapterID, chapter.passages.contains(where: { $0.id == anchor.passageID }) else { return }
         guard isPDF, session.state.preferences.viewMode == .source else { onJump(chapterIndex, anchor); return }
-        guard let page = PDFDocument(url: session.original)?.page(at: chapterIndex),
-              let exact = PDFTextAnchor.locate(anchor, source: passage.text, on: page) else {
+        guard let exact = PDFTextAnchor.locate(anchor, chapter: chapter, at: chapterIndex, in: session.original) else {
             locationError = L("这页的文字层暂不能精确定位；可点击章节标题打开原页。"); return
         }
         onJump(chapterIndex, exact)

@@ -353,6 +353,35 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 10), .completed)
     }
 
+    func testWholeBookSearchRevealsTheMatchingLineOfATallPDFPage() throws {
+        open(extra: ["--pdf-deep-search"], title: "GET317 合成验收 · PDF")
+        configureUnifiedReader(translated: false, vertical: true)
+        wake()
+        let more = app.buttons["reader-more"]
+        require(more); more.tap()
+        let searchTool = app.buttons["搜索原文"]
+        require(searchTool); searchTool.tap()
+        require(app.navigationBars["书内搜索"])
+
+        let marker = "violet lighthouse"
+        let search = app.searchFields.firstMatch
+        require(search); search.tap(); search.typeText(marker)
+        let match = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", marker)).firstMatch
+        require(match); match.tap()
+        XCTAssertTrue(app.navigationBars["书内搜索"].waitForNonExistence(timeout: 8))
+        require(reader)
+
+        let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let image = XCUIScreen.main.screenshot().image.cgImage else { return false }
+            let recognition = VNRecognizeTextRequest()
+            guard (try? VNImageRequestHandler(cgImage: image).perform([recognition])) != nil else { return false }
+            return recognition.results?.contains {
+                $0.boundingBox.midY > 0.5 && $0.topCandidates(1).first?.string.contains(marker) == true
+            } == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 10), .completed, "The matching line must be visible in the upper half of the PDF reader.")
+    }
+
     private func configureUnifiedReader(translated: Bool, vertical: Bool) {
         wake(); app.buttons["reader-typography"].tap()
         let categories = app.segmentedControls["reading-style-categories"]; require(categories); categories.buttons["阅读"].tap()
