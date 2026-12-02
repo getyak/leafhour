@@ -486,6 +486,19 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 let text = reference["role"] == "assistant" ? (target["answer"] as? [String: Any])?["summary"] as? String : target["text"] as? String
                 turn["replyTo"] = ["turnId": reference["turnId"] ?? "", "role": reference["role"] ?? "", "text": text ?? ""]
             }
+            if arguments.contains("--ios-library-chat-partial"), !isLocal {
+                guard let id = body["id"] as? String, !id.isEmpty else { return reply(["error": "Missing fixture request ID"], status: 400) }
+                if let previous = records["syntheticPartialRequestID"] as? String {
+                    guard previous == id else { return reply(["error": "Retry used a different request ID"], status: 409) }
+                    turn["answer"] = ["summary": "合成完整回答已恢复。"]
+                } else {
+                    records["syntheticPartialRequestID"] = id
+                    persist(records, bookID: conversation)
+                    let progress: [String: Any] = ["type": "progress", "id": id, "sequence": 1, "text": "The lighthouse is only the beginning."]
+                    let chunk = ((try? JSONSerialization.data(withJSONObject: progress)) ?? Data()) + Data([10])
+                    return Response(status: 200, data: Data(), delay: 0.03, mimeType: "application/x-ndjson", chunks: [chunk], chunkInterval: 0.4)
+                }
+            }
             if arguments.contains("--ios-library-chat-reconnect"), !isLocal {
                 let submissions = (records["submissions"] as? Int ?? 0) + 1
                 records["submissions"] = submissions
