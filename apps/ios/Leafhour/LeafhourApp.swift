@@ -98,10 +98,14 @@ final class LibraryModel {
     @ObservationIgnored private var listeningRestoreTask: Task<Void, Never>?
     var shelfBookFeed: ShelfBookFeedRequest?
     var shelfBookFeedContinuation: ShelfBookFeedRequest?
+    private(set) var readerOpensFromAnswer = false
     var reader: ReaderSession? {
         didSet {
             guard oldValue !== reader else { return }
-            if oldValue != nil && reader == nil { readingJournalRevision &+= 1 }
+            if oldValue != nil && reader == nil {
+                readerOpensFromAnswer = false
+                readingJournalRevision &+= 1
+            }
             if let oldValue, !listening.retains(oldValue) { openingMaintenance?.cancel() }
             releaseUnusedReadingOwnerships()
         }
@@ -470,8 +474,17 @@ final class LibraryModel {
         }
     }
     func download(_ remote: CloudShelfBook, openAfter: Bool = true, refresh: Bool = false, holdBusy: Bool = false) async {
+        await download(remote, openAfter: openAfter, refresh: refresh, holdBusy: holdBusy, destination: nil)
+    }
+    private func download(_ remote: CloudShelfBook, openAfter: Bool, refresh: Bool, holdBusy: Bool,
+                          destination: ReaderOpeningDestination?) async {
         guard !busy || holdBusy, let account, let library, let sync else { return }
-        if !refresh, let existing = books.first(where: { $0.cloud?.bookID == remote.id && $0.cloud?.contentVersion == remote.contentVersion }) { if openAfter && reader == nil && openingBookID == nil { await open(existing) }; return }
+        if !refresh, let existing = books.first(where: {
+            $0.cloud?.ownerID == account.id && $0.cloud?.bookID == remote.id && $0.cloud?.contentVersion == remote.contentVersion
+        }) {
+            if openAfter && reader == nil && openingBookID == nil { await open(existing, destination: destination) }
+            return
+        }
         let marker = contextID, operation = UUID()
         downloadOperationID = operation
         busy = true; activeBookID = remote.id; activityProgress = nil; activityCanCancel = true
@@ -507,7 +520,7 @@ final class LibraryModel {
                 if openAfter {
                     // Opening owns its deferred record sync. Never put /records
                     // between an atomically published source and its first page.
-                    if !Task.isCancelled && reader == nil && openingBookID == nil { await open(book) }
+                    if !Task.isCancelled && reader == nil && openingBookID == nil { await open(book, destination: destination) }
                 } else if !Task.isCancelled {
                     // Upload migration needs the existing remote records before
                     // merging, but the local shelf entry is already readable.
@@ -862,18 +875,34 @@ final class LibraryModel {
         return marker == contextID && reader?.book.id == book.id && reader?.currentAnchor == source.anchor
     }
 
-    func downloadedBook(for source: ChatAnswerSource) -> LocalBook? {
-        guard let owner = account?.id, let sourceID = source.bookID else { return nil }
-        return books.first { book in
-            book.cloud?.ownerID == owner && book.cloud?.bookID == sourceID && source.destination(in: book) != nil
+    enum AnswerSourceAccess {
+        case downloaded(LocalBook)
+        case downloadable(CloudShelfBook)
+    }
+
+    func answerSourceAccess(_ source: ChatAnswerSource) -> AnswerSourceAccess? {
+        guard let owner = account?.id else { return nil }
+        let copies = books.filter { book in
+            guard let identity = book.cloud, identity.ownerID == owner else { return false }
+            return source.matches(bookID: identity.bookID, version: identity.contentVersion)
         }
+        if !copies.isEmpty {
+            return copies.first { source.destination(in: $0) != nil }.map(AnswerSourceAccess.downloaded)
+        }
+        return cloudBooks.first { source.matches(bookID: $0.id, version: $0.contentVersion) }.map(AnswerSourceAccess.downloadable)
     }
 
     func openAnswerSource(_ source: ChatAnswerSource) async -> Bool {
-        guard reader == nil, let book = downloadedBook(for: source), let target = source.destination(in: book) else { return false }
+        guard reader == nil, !busy, let access = answerSourceAccess(source) else { return false }
         let marker = contextID
-        await open(book, destination: .answer(source))
-        return marker == contextID && reader?.book.id == book.id && reader?.currentAnchor == target.anchor
+        switch access {
+        case .downloaded(let book):
+            await open(book, destination: .answer(source))
+        case .downloadable(let remote):
+            await download(remote, openAfter: true, refresh: false, holdBusy: false, destination: .answer(source))
+        }
+        guard marker == contextID, readerOpensFromAnswer, let openedBook = reader?.book else { return false }
+        return source.destination(in: openedBook) != nil
     }
 
     private enum ReaderOpeningDestination {
@@ -882,6 +911,10 @@ final class LibraryModel {
 
         var continuesShelfFeed: Bool {
             if case .bookFeed = self { return true }
+            return false
+        }
+        var opensFromAnswer: Bool {
+            if case .answer = self { return true }
             return false
         }
 
@@ -920,6 +953,7 @@ final class LibraryModel {
                 listening.speech?.userNavigated()
             }
             configurePublicCatalogPresentation(retained)
+            readerOpensFromAnswer = destination?.opensFromAnswer == true
             reader = retained
             return
         }
@@ -954,6 +988,7 @@ final class LibraryModel {
             if let destination, !destination.go(in: session) { return }
             configurePublicCatalogPresentation(session)
             let openingIntent = session.openingIntentRevision
+            readerOpensFromAnswer = destination?.opensFromAnswer == true
             reader = session
             if let sync { readerOwnerships[book.id] = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
             presented = true

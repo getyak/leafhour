@@ -399,8 +399,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             let conversation = isLocal ? "local-conversation-" + ((body["localBook"] as? [String: Any])?["bookId"] as? String ?? "missing") : "account-conversation"
             var records = record(conversation)
             var turns = records["syntheticTurns"] as? [[String: Any]] ?? []
-            if !isLocal, turns.isEmpty, arguments.contains("--global-chat-answer-source") {
-                turns = [answerWithSource()]
+            if !isLocal, turns.isEmpty {
+                if arguments.contains("--global-chat-answer-source-slow") { turns = [answerWithSource(bookID: "get317-slow")] }
+                else if arguments.contains("--global-chat-answer-source-download") { turns = [answerWithSource(bookID: "get317-cloud")] }
+                else if arguments.contains("--global-chat-answer-source") { turns = [answerWithSource()] }
             }
             if method == "GET" {
                 return reply(["available": true, "bookId": ReaderCloudTools.libraryChatID, "contentVersion": ReaderCloudTools.libraryChatVersion,
@@ -579,7 +581,8 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         case "reading-manifest": return reply(manifest(bookID))
         case "chapters":
             guard components.count == 6, let chapter = chapter(bookID, id: components[5]) else { return reply(["error": "Unknown synthetic chapter"], status: 404) }
-            let delay: TimeInterval = arguments.contains("--get317-slow-download") && bookID == "get317-slow" ? 2 : 0.03
+            let deliberateDelay = arguments.contains("--global-chat-answer-source-slow") ? 5.0 : 2.0
+            let delay: TimeInterval = arguments.contains("--get317-slow-download") && bookID == "get317-slow" ? deliberateDelay : 0.03
             return reply(chapter, delay: delay)
         case "records": return reply(record(bookID))
         case "progress":
@@ -683,9 +686,9 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             "interpretive": ["text": "【GET317 合成意译样本 · 非真实书籍译文】\n\n" + String(repeating: "这里的河流和果园都只是测试场景，读者可以在原文与已保存样本之间来回核对。", count: 24) + "\n\nGET317_INTERPRETIVE_END", "status": "draft"]
         ]
     }
-    private static func answerWithSource() -> [String: Any] {
+    private static func answerWithSource(bookID: String = "get317-translated") -> [String: Any] {
         let source: [String: Any] = [
-            "bookId": "get317-translated", "bookTitle": "GET317 合成验收 · 双译", "contentVersion": "get317-v1",
+            "bookId": bookID, "bookTitle": shelf.first { $0["bookId"] as? String == bookID }?["title"] ?? "", "contentVersion": "get317-v1",
             "chapterId": "c2", "chapterTitle": "GET317 合成第 2 章", "passageId": "c2-p3",
             "layer": "original", "quote": "GET317 SYNTHETIC c2 paragraph 3."
         ]
