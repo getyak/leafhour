@@ -977,7 +977,16 @@ final class ImmersiveReaderUITests: XCTestCase {
     }
 
     func testAnswerSourceOpensTheCitedPassageInTheReader() {
+        verifyReturningFromCitedPassage(readsTranslation: false)
+    }
+
+    func testAnswerSourceRevealsTheOriginalWhileReadingATranslation() {
+        verifyReturningFromCitedPassage(readsTranslation: true)
+    }
+
+    private func verifyReturningFromCitedPassage(readsTranslation: Bool) {
         open(extra: ["--chat-answer-source"], title: "GET317 合成验收 · 双译")
+        if readsTranslation { configureUnifiedReader(translated: true, vertical: true) }
         wake()
         let companion = app.buttons["reader-ai"]
         require(companion); companion.tap()
@@ -993,7 +1002,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(jump); jump.tap()
 
         let anchored = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in
-            !jump.exists && (reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true
+            let text = reader.value as? String ?? ""
+            return !jump.exists && text.contains("CLOUD_ORCHARD_c2_3")
+                && (!readsTranslation || (text.contains("收起") && text.contains("GET317 合成直译")))
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [anchored], timeout: 10), .completed, app.debugDescription)
         capture("answer-source-target")

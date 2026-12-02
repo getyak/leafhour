@@ -14,7 +14,8 @@ final class ReaderGuideContextTests: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let file = root.appendingPathComponent("citation.txt")
-        try Data("The exact source stays beside the answer.".utf8).write(to: file)
+        let prefix = "Earlier, the 🚲 passed a café. "
+        try Data((prefix + "The exact source stays beside the answer. By the river, they waited by the river.").utf8).write(to: file)
         let library = try OfflineLibrary(root: root, scope: .device)
         var book = try await library.importFile(file)
         book.cloud = CloudBookIdentity(ownerID: owner, bookID: "cloud-book", contentVersion: "v1", sourceFormat: "txt")
@@ -29,7 +30,11 @@ final class ReaderGuideContextTests: XCTestCase {
         XCTAssertEqual(source.quote, "The exact source")
         let destination = try XCTUnwrap(source.destination(in: book))
         XCTAssertEqual(destination.chapterIndex, 0)
-        XCTAssertEqual(destination.anchor, ReadingAnchor(chapterID: chapter.id, passageID: passage.id))
+        XCTAssertEqual(destination.anchor, ReadingAnchor(chapterID: chapter.id, passageID: passage.id,
+                                                         characterOffset: prefix.unicodeScalars.count))
+        let repeated = ref.merging(["quote": .string("the river")]) { _, replacement in replacement }
+        XCTAssertEqual(ChatAnswerSource(.object(repeated))?.destination(in: book)?.anchor,
+                       ReadingAnchor(chapterID: chapter.id, passageID: passage.id))
 
         for (key, value) in [("bookId", "other-book"), ("contentVersion", "v2"), ("quote", "Different text"), ("layer", "literal")] {
             let changed = ref.merging([key: .string(value)]) { _, replacement in replacement }

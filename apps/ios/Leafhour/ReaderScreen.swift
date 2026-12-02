@@ -160,6 +160,7 @@ struct ReaderScreen: View {
         _hasOpenedListening = State(initialValue: initialMode == .listening)
         _panel = State(initialValue: opensContents ? .contents : nil)
         _tools = State(initialValue: conversationTools ?? ReaderCloudTools())
+        _originalRevealNavigationID = State(initialValue: returnToConversation ? session.navigationID : nil)
     }
     private var hasPDFText: Bool { session.chapter.passages.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
     private var needsPDFSourceFallback: Bool { session.book.kind == .pdf && session.state.preferences.viewMode != .source && !hasPDFText }
@@ -1290,7 +1291,9 @@ struct ReaderScreen: View {
         reading.suspendForUserNavigation()
         readingNavigationID = UUID()
         speech.userNavigated()
+        let previous = session.navigationID
         session.go(to: index, anchor: anchor)
+        if session.navigationID != previous { originalRevealNavigationID = session.navigationID }
         fullScreenAI = false
         panel = nil
     }

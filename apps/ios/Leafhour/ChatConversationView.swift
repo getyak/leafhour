@@ -1051,9 +1051,8 @@ struct ChatAnswerSource {
               let chapterIndex = book.chapters.firstIndex(where: { $0.id == chapterID }),
               let passage = book.chapters[chapterIndex].passages.first(where: { $0.id == passageID }),
               passage.resourcePath == nil, passage.text.range(of: quote, options: .literal) != nil else { return nil }
-        // Both reading layers share the paragraph ID. Their character offsets
-        // differ, so open at the paragraph boundary in the current reading mode.
-        return (chapterIndex, ReadingAnchor(chapterID: chapterID, passageID: passageID))
+        let offset = SourceTextOffsets.uniqueScalarOffset(of: quote, in: passage.text) ?? 0
+        return (chapterIndex, ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: offset))
     }
 }
 
