@@ -45,3 +45,18 @@ test('leaving the reader flushes only the latest debounced checkpoint',async()=>
  autosave.flush();
  assert.deepEqual(sent,['newest']);
 });
+
+test('an exact source checkpoint stays pending when the save receipt omits or changes it',async()=>{
+  const receipts=[{revision:4},{revision:4,sourceCharacterOffset:21},{revision:4,sourceCharacterOffset:20}];
+  const saved=[],errors=[];
+  const sync=createProgressSync({revision:3,send:async()=>receipts.shift(),onSaved:value=>saved.push(value),onFailure:error=>errors.push(error)});
+  const checkpoint={passageId:'p1',sourceCharacterOffset:20};
+  for(let attempt=0;attempt<2;attempt++){
+    await assert.rejects(sync.save(checkpoint));
+    assert.equal(sync.revision,3);
+  }
+  assert.equal(errors.length,2);
+  assert.deepEqual(saved,[]);
+  assert.equal((await sync.save(checkpoint)).sourceCharacterOffset,20);
+  assert.equal(sync.revision,4);
+});

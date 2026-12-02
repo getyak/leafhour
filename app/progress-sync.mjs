@@ -10,7 +10,16 @@ export function createProgressSync({revision=0,send,beforeSend=()=>{},onSaved=()
       const work=queue.catch(()=>{}).then(async()=>{
         if(paused||submittedGeneration!==generation)return null;
         const request={...position,baseRevision:currentRevision};beforeSend(request);
-        try{const result=await send(request);if(submittedGeneration!==generation)return null;if(Number.isInteger(result.revision))currentRevision=result.revision;onSaved(result,request);return result;}
+        try{
+          const result=await send(request);
+          if(submittedGeneration!==generation)return null;
+          if(request.sourceCharacterOffset!==undefined&&result.sourceCharacterOffset!==request.sourceCharacterOffset){
+            throw Error('Original reading position is unconfirmed');
+          }
+          if(Number.isInteger(result.revision))currentRevision=result.revision;
+          onSaved(result,request);
+          return result;
+        }
         catch(error){if(submittedGeneration!==generation)return null;if(error.status===409){paused=true;onConflict(error);}else onFailure(error);throw error;}
       }).finally(()=>{pending--;});queue=work;return work;
     }

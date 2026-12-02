@@ -83,6 +83,27 @@ test('a native source coordinate restores the original line or column after refl
  assert.equal(attachOriginalReadingPoint(text,outside,nodeText.textContent,'en'),outside);
 });
 
+test('Web checkpoints count Unicode scalars in the displayed original only',async()=>{
+ const {attachOriginalReadingPoint,originalSourceCharacterOffset}=await import('../app/reader-page-inputs.mjs');
+ let displayed='甲🚆乙 words';
+ const original={
+  lang:'zh',dataset:{readingLayer:'original'},closest:()=>null,
+  get textContent(){return displayed;},getBoundingClientRect:()=>({height:100})
+ };
+ const text={querySelector:()=>({querySelectorAll:()=>[original]})};
+ const checkpoint={passageId:'p1',offset:30,sourceCharacterOffset:2};
+ const shown=attachOriginalReadingPoint(text,checkpoint,displayed,'en');
+ assert.equal(shown.readingLayer.textPoint.offset,3);
+ assert.equal(originalSourceCharacterOffset(text,shown,displayed),2);
+ const insideSurrogate={...shown,readingLayer:{...shown.readingLayer,textPoint:{offset:2,sample:displayed}}};
+ assert.equal(originalSourceCharacterOffset(text,insideSurrogate,displayed),1);
+ const translated={...shown,readingLayer:{...shown.readingLayer,kind:'translation'}};
+ assert.equal(originalSourceCharacterOffset(text,translated,displayed),undefined);
+ const source=displayed;
+ displayed='Different rendering';
+ assert.equal(originalSourceCharacterOffset(text,shown,source),undefined);
+});
+
 test('a visible text position restores the same words when a passage wraps differently',async()=>{
  const {capturePagedReadingLayerAnchor,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
  const source={textContent:'first four then the next words'};
