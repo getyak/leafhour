@@ -22,7 +22,7 @@ body.has-reader-chat .reader-dock{--dock-right:calc(var(--reader-chat-width) + 2
 
 /* One paper surface: the mounted audio owner and the original AI trigger. */
 .reader-dock{display:flex;flex-direction:column;align-items:stretch;width:360px;border-color:var(--line);border-radius:18px;padding:0;gap:0;box-shadow:0 8px 28px #17231b12}
-.reader-dock-toolbar{display:flex;align-items:center;justify-content:space-evenly;gap:0;padding:3px 5px;min-height:52px}
+.reader-dock-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;gap:0 2px;padding:3px 5px;min-height:52px}
 .reader-dock [hidden].reader-dock-toolbar,.reader-dock [hidden].reader-dock-expand{display:none}
 .reader-dock[data-compact=true]{width:max-content;border-radius:50%;box-shadow:0 3px 12px #17231b0d}
 .reader-dock-expand{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--muted);background:transparent;cursor:pointer}
@@ -31,10 +31,8 @@ body.has-reader-chat .reader-dock{--dock-right:calc(var(--reader-chat-width) + 2
 @media(forced-colors:active){
  .reader-dock-expand::before{content:'⋯';width:auto;height:auto;background:none;box-shadow:none;font:20px/1 var(--interface)}
 }
-.reader-dock-toolbar>.reader-dock-settings,.reader-dock-toolbar>.reading-tools-chat-slot{flex:1}
-.reader-dock .reader-dock-settings,.reader-dock .library-chat-trigger{padding:8px 7px;min-height:44px;font:12px/1.4 var(--interface);gap:6px;white-space:nowrap}
+.reader-dock .reader-dock-settings,.reader-dock .library-chat-trigger{padding:8px 7px;min-width:44px;min-height:44px;font:12px/1.4 var(--interface);gap:6px;white-space:nowrap}
 .reader-dock .library-chat-trigger{width:100%}
-.reader-dock #reader-dock-translate{white-space:normal;overflow-wrap:anywhere}
 .reader-dock[data-audio=true] .reader-dock-toolbar{border-top:1px solid var(--line)}
 .reader-dock .audio-player{position:static;inset:auto;transform:none;translate:none;width:100%;max-width:none;border:0;border-radius:18px 18px 0 0;padding:12px 16px;background:transparent;box-shadow:none;animation:none}
 .audio-player-main{display:contents}
@@ -118,7 +116,6 @@ body.has-margin-note #reader-dock #reader-lookup-actions:not([hidden]){
  color:var(--ink);
 }
 #reader-dock #reader-lookup-actions button:focus-visible{
- outline:2px solid var(--focus-ring);
  outline-offset:-2px;
 }
 

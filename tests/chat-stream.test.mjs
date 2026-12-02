@@ -24,3 +24,19 @@ test('identity change stops progress before subsequent chunks can render',async(
  const rows=[{type:'progress',id:'q',sequence:1,text:'One'},{type:'progress',id:'q',sequence:2,text:'Two'},{type:'result',turn:{id:'q',status:'completed'}}];
  await assert.rejects(decode(response(rows.map(JSON.stringify).join('\n')+'\n'),{isCurrent:()=>current,onProgress:()=>{count++;current=false;}}));assert.equal(count,1);
 });
+
+test('a saved long answer remains readable after streaming its preview', async()=>{
+ const summary='A detailed reading of the original. '.repeat(6000);
+ const preview={type:'progress',id:'long',sequence:1,text:summary.slice(0,12000)};
+ const receipt={type:'result',turn:{id:'long',status:'completed',answer:{summary}}};
+ const chunks=[JSON.stringify(preview)+'\n',JSON.stringify(receipt).slice(0,200000),JSON.stringify(receipt).slice(200000)+'\n'];
+ const stream=new ReadableStream({start(controller){
+  const encoder=new TextEncoder();
+  for(const chunk of chunks)controller.enqueue(encoder.encode(chunk));
+  controller.close();
+ }});
+ const seen=[];
+ const saved=await decode(new Response(stream,{headers:{'Content-Type':'application/x-ndjson'}}),{onProgress:frame=>seen.push(frame.text)});
+ assert.deepEqual(seen,[preview.text]);
+ assert.equal(saved.answer.summary,summary);
+});

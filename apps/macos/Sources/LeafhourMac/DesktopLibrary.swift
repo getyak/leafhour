@@ -52,6 +52,7 @@ final class DesktopLibrary {
     var localBooks: [LocalBook] = []
     var shelf: CloudShelfSnapshot?
     var recentID: String?
+    private var localReadingActivity: [String: Date] = [:]
     var status: String?
     var error: String?
     private(set) var working: String? = "Opening library…"
@@ -177,6 +178,7 @@ final class DesktopLibrary {
         shelf = nil
         localBooks = []
         recentID = nil
+        localReadingActivity = [:]
         status = nil
         error = nil
         download = nil
@@ -200,10 +202,15 @@ final class DesktopLibrary {
         let marker = scopeID, owner = account?.id
         let books = try await library.books()
         let opened = try await library.lastOpenedBook()
+        var activity: [String: Date] = [:]
+        for book in books {
+            if let observedAt = try? await library.state(book.id).lastActivityAt { activity[book.id] = observedAt }
+        }
         let cached = try await library.cloudView("shelf")
         guard marker == scopeID, owner == account?.id else { return }
         localBooks = books
         recentID = opened
+        localReadingActivity = activity
         if let owner, let cached, shelf == nil {
             shelf = try CloudShelfSnapshot(cacheData: cached, ownerID: owner)
         }
@@ -282,9 +289,14 @@ final class DesktopLibrary {
     }
 
     var recentEntry: ShelfEntry? {
-        entries.first { $0.id == recentID || $0.local?.id == recentID }
-            ?? entries.filter { $0.remote?.activityAt != nil }
-                .max { ($0.remote?.activityAt ?? .distantPast) < ($1.remote?.activityAt ?? .distantPast) }
+        let available = entries
+        let lastOpened = available.first { $0.id == recentID || $0.local?.id == recentID }
+        let candidates = available.map { entry in
+            let localActivity = entry.local.flatMap { localReadingActivity[$0.id] }
+            return ReadingRecency.Candidate(id: entry.id, activityAt: ReadingRecency.maximum([entry.remote?.activityAt, localActivity]))
+        }
+        guard let newest = ReadingRecency.latest(candidates) else { return lastOpened }
+        return available.first { $0.id == newest.id }
     }
 
     var readerClassic: DesktopClassic? {
@@ -365,6 +377,7 @@ final class DesktopLibrary {
         guard timeSaved, session.isCurrent(receipt) else {
             throw LibraryError.invalid(session.saveError ?? "Your place hasn’t been saved. Try returning to the library again.")
         }
+        localReadingActivity[session.book.id] = session.state.lastActivityAt
         await conversation?.stop()
         if let token = readerToken, let sync { await sync.releaseReadingBook(session.book.id, token: token) }
         readerToken = nil
