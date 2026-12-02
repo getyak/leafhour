@@ -9,7 +9,7 @@ struct DesktopNotesRequest: Identifiable {
 struct DesktopReadingNotes: View {
     let session: ReaderSession
     let loadAccountNotes: () async throws -> ReadingNotesPreview?
-    let onJump: (ReadingAnchor) -> Void
+    let onJump: (ReaderNote) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var editing: SelectedQuote?
     @State private var accountNotes: ReadingNotesPreview?
@@ -18,7 +18,7 @@ struct DesktopReadingNotes: View {
     @State private var refreshID = UUID()
 
     init(session: ReaderSession, initialQuote: SelectedQuote?, loadAccountNotes: @escaping () async throws -> ReadingNotesPreview?,
-         onJump: @escaping (ReadingAnchor) -> Void) {
+         onJump: @escaping (ReaderNote) -> Void) {
         self.session = session
         self.loadAccountNotes = loadAccountNotes
         self.onJump = onJump
@@ -136,7 +136,7 @@ struct DesktopReadingNotes: View {
                                     }
                                     if let location = location(note.anchor) {
                                         Button {
-                                            onJump(note.anchor)
+                                            onJump(note)
                                             dismiss()
                                         } label: { Label(location, systemImage: "arrow.turn.down.right") }
                                         .buttonStyle(.borderless)

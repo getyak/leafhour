@@ -59,7 +59,6 @@ struct DesktopReader: View {
 
             if drawer == .conversation {
                 ConversationPane(conversation: conversation, palette: palette, isActive: windowActive) { anchor in
-                    pdfMode = false
                     conversation.openSourceInReader(anchor)
                 } close: { drawer = nil }
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
@@ -71,9 +70,8 @@ struct DesktopReader: View {
         .sheet(item: $notes) { request in
             DesktopReadingNotes(session: session, initialQuote: request.quote, loadAccountNotes: {
                 try await library.readingNotesPreview(for: session)
-            }) { anchor in
-                pdfMode = false
-                move(to: anchor)
+            }) { note in
+                openSavedNoteSource(note)
             }
         }
         .disabled(library.working != nil)
@@ -256,6 +254,15 @@ struct DesktopReader: View {
         guard let quote = DesktopReadingNotes.originalQuote(in: session, at: anchor) else { return }
         session.protectOpeningPosition()
         notes = DesktopNotesRequest(quote: quote)
+    }
+
+    func openSavedNoteSource(_ note: ReaderNote) {
+        if note.quoteOrigin == "original" {
+            conversation.openSourceInReader(note.anchor)
+        } else {
+            pdfMode = false
+            move(to: note.anchor)
+        }
     }
 
     private func move(to anchor: ReadingAnchor, listening: Bool = false) {
