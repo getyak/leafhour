@@ -23,10 +23,15 @@ struct LeafhourMacApp: App {
 struct DesktopRoom: View {
     let library: DesktopLibrary
     @Environment(\.colorScheme) private var appearance
+    @Environment(\.scenePhase) private var scenePhase
     @State private var signIn = false
     @State private var importer = false
     @State private var shelfPage: ShelfPage? = .library
     @State private var split: NavigationSplitViewVisibility = .all
+
+    private var isLibraryInForeground: Bool {
+        scenePhase == .active && library.reader == nil && shelfPage != .classics
+    }
 
     var body: some View {
         Group {
@@ -49,6 +54,9 @@ struct DesktopRoom: View {
                         .navigationTitle(shelfPage == .classics ? "Classics" : "My Library")
                 }
             }
+        }
+        .onChange(of: isLibraryInForeground) { _, visible in
+            if visible { Task { await library.refresh() } }
         }
         .sheet(isPresented: $signIn) { DesktopSignIn(library: library) }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.epub, .pdf, .plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in

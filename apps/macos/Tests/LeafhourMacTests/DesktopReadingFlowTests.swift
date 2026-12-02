@@ -154,6 +154,43 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(model.recentEntry?.id, local.id)
     }
 
+    func testOverlappingShelfRefreshesShareTheAccountRequest() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        let lock = NSLock()
+        var requests = 0
+        let requested = expectation(description: "Cloud shelf refresh started")
+        let release = DispatchSemaphore(value: 0)
+        DesktopFlowProtocol.onShelfRequest = {
+            let count = lock.withLock { requests += 1; return requests }
+            guard count == 2 else { return nil }
+            requested.fulfill()
+            return release
+        }
+        defer { DesktopFlowProtocol.onShelfRequest = nil }
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+
+        let first = Task { await model.refresh() }
+        await fulfillment(of: [requested], timeout: 3)
+        let joined = expectation(description: "Second refresh entered the model")
+        let second = Task {
+            joined.fulfill()
+            await model.refresh()
+        }
+        await fulfillment(of: [joined], timeout: 3)
+        release.signal()
+        await first.value
+        await second.value
+
+        XCTAssertEqual(lock.withLock { requests }, 2)
+        XCTAssertEqual(model.shelf?.books.first?.id, "fixture-novel")
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -163,6 +200,7 @@ final class DesktopReadingFlowTests: XCTestCase {
 
 private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
+    static var onShelfRequest: (() -> DispatchSemaphore?)?
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
@@ -183,6 +221,7 @@ private final class DesktopFlowProtocol: URLProtocol {
             headers["Set-Cookie"] = "marginalia_session=isolated-fixture; Path=/; Secure; HttpOnly"
             body = #"{"user":\#(user)}"#
         case "/api/library":
+            if let release = Self.onShelfRequest?() { _ = release.wait(timeout: .now() + 5) }
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
             XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
             body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#

@@ -66,6 +66,7 @@ final class DesktopLibrary {
     @ObservationIgnored private var sync: CloudBookSync?
     @ObservationIgnored private var readerToken: UUID?
     @ObservationIgnored private var scopeID = UUID()
+    @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
     @ObservationIgnored private var didStart = false
 
     init(root: URL = URL.applicationSupportDirectory.appendingPathComponent("Leafhour", isDirectory: true),
@@ -168,6 +169,8 @@ final class DesktopLibrary {
         let previousReader = reader, previousConversation = conversation
         let previousSync = sync, previousToken = readerToken
         scopeID = UUID()
+        shelfRefresh?.cancel()
+        shelfRefresh = nil
         listening.stop()
         reader = nil
         conversation = nil
@@ -218,17 +221,27 @@ final class DesktopLibrary {
 
     func refresh() async {
         guard let owner = account?.id, let library else { return }
-        let marker = scopeID
-        do {
-            let value = try await cloud.accountShelf(ownerID: owner)
-            guard marker == scopeID, owner == account?.id else { return }
-            shelf = value
-            status = nil
-            try await library.cacheCloudView("shelf", data: value.cacheData())
-        } catch {
-            guard marker == scopeID, owner == account?.id else { return }
-            status = "Couldn’t refresh the cloud library. \(error.localizedDescription)"
+        if let shelfRefresh {
+            await shelfRefresh.value
+            return
         }
+        let marker = scopeID
+        let refresh = Task { [weak self] in
+            guard let self else { return }
+            defer { if marker == scopeID { shelfRefresh = nil } }
+            do {
+                let value = try await cloud.accountShelf(ownerID: owner)
+                guard marker == scopeID, owner == account?.id else { return }
+                shelf = value
+                status = nil
+                try await library.cacheCloudView("shelf", data: value.cacheData())
+            } catch {
+                guard marker == scopeID, owner == account?.id else { return }
+                status = "Couldn’t refresh the cloud library. \(error.localizedDescription)"
+            }
+        }
+        shelfRefresh = refresh
+        await refresh.value
     }
 
     func importFile(_ url: URL) async {
