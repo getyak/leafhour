@@ -13,6 +13,8 @@ struct DesktopReader: View {
     @State private var drawer: Drawer?
     @State private var showContents = false
     @State private var showType = false
+    @State private var showFind = false
+    @State private var findQuery = ""
     @State private var pdfMode: Bool?
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
@@ -101,7 +103,19 @@ struct DesktopReader: View {
             if session.book.kind == .pdf {
                 Toggle(isOn: originalPDF) { Label("Original PDF", systemImage: "doc.richtext") }.toggleStyle(.button)
             }
-            Button { showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
+            Button {
+                showType = false
+                showFind = true
+            } label: { Label("Find in Book", systemImage: "magnifyingglass") }
+                .keyboardShortcut("f", modifiers: .command)
+                .help("Find in Book (⌘F)")
+                .popover(isPresented: $showFind, arrowEdge: .bottom) {
+                    DesktopBookFind(book: session.book, query: $findQuery) { anchor in
+                        showFind = false
+                        move(to: anchor)
+                    }
+                }
+            Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
                 .popover(isPresented: $showType) { TypographyPane(session: session) }
                 .help("Typography, themes and translation")
             Button { library.listening.toggle(session) } label: {
