@@ -2,6 +2,7 @@
 const text=value=>typeof value==='string'?value:'';
 const date=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))?value:'';
 const rows=value=>Array.isArray(value)?value:[];
+const linkableId=value=>/^[A-Za-z0-9_-]{1,128}$/.test(value);
 export function collectNotebookEntries(book,records){
   if(!book?.bookId||records?.bookId!==book.bookId)return [];
   const entries=[],title=typeof book.title==='string'?book.title:book.title?.zh||book.title?.en||book.bookId;
@@ -13,7 +14,10 @@ export function collectNotebookEntries(book,records){
     const params=new URLSearchParams({book:book.bookId});
     if(sourceAvailable){
       params.set('passage',passageId);
-      if(kind==='comment'||kind==='question')params.set('note',kind);
+      if(kind==='comment'||kind==='question'){
+        params.set('note',kind);
+        if(record.contentVersion&&linkableId(record.id))params.set('noteId',record.id);
+      }
       if(version)params.set('contentVersion',version);
       if(kind==='annotation'&&['original','literal','interpretive'].includes(record.variant)){
         params.set('layer',record.variant);
@@ -25,7 +29,7 @@ export function collectNotebookEntries(book,records){
         if(version&&record.targetLanguage)params.set('targetLanguage',record.targetLanguage);
       }
       const first=record.parts?.[0];
-      if(kind==='highlight'&&version&&/^[A-Za-z0-9_-]{1,128}$/.test(record.id)){
+      if(kind==='highlight'&&version&&linkableId(record.id)){
         const layer=first?.language==='en'?'original':first?.language==='zh'&&['literal','interpretive'].includes(first.variant)?first.variant:null;
         if(layer){params.set('layer',layer);params.set('highlight',record.id);if(first.targetLanguage)params.set('targetLanguage',first.targetLanguage);}
       }
