@@ -173,6 +173,12 @@ enum VideoAcceptanceFixture {
                             bilingualState.bookmarks = [ReaderBookmark(sourceVersion: bilingual.sourceVersion, contentVersion: bilingual.cloud?.contentVersion,
                                 anchor: ReadingAnchor(chapterID: "c1", passageID: "c1-p1"), name: "开篇的书签")]
                         }
+                        if arguments.contains("--reader-note-sync-status") {
+                            bilingualState.notes.append(ReaderNote(
+                                anchor: ReadingAnchor(chapterID: "c1", passageID: "c1-p1"),
+                                quote: "GET317 SYNTHETIC c1 paragraph 1.", body: "这条笔记已保存在此设备。",
+                                quoteOrigin: "original"))
+                        }
                         try await library.saveState(bilingualState, bookID: bilingual.id)
                         if bundleIdentifier == "org.leafhour.reader.voice.testing", arguments.contains("--get628-voice-recovery"),
                            let identity = bilingual.cloud {
@@ -614,6 +620,9 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             records["position"] = saved; persist(records, bookID: bookID)
             return reply(saved)
         case "comments":
+            if bookID == "get317-translated", arguments.contains("--reader-note-sync-status") {
+                return reply(["error": "Synthetic note upload unavailable"], status: 503)
+            }
             var records = record(bookID)
             var comments = records["comments"] as? [[String: Any]] ?? []
             if let existing = comments.first(where: { $0["id"] as? String == body["id"] as? String }) {

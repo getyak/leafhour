@@ -33,8 +33,12 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
 }
 
 public struct ReadingNotesPreview: Sendable {
+    public enum Availability: Equatable, Sendable { case current, cached, unavailable }
+    public enum SyncStatus: Equatable, Sendable { case pending, notConfirmed }
     public let notes: [ReaderNote]
-    public let isCached: Bool
+    public let availability: Availability
+    public let syncStatus: [UUID: SyncStatus]
+    public var isCached: Bool { availability == .cached }
 }
 
 public struct CloudReadingStartHint: Sendable {
@@ -355,9 +359,7 @@ public actor CloudBookSync {
                     metadata.noteErrors[key] = "这条笔记超过云端 2000 字元上限，完整内容仍保存在设备，可从书籍详情导出。"
                     continue
                 }
-                var payload: [String: CloudJSON] = ["id": .string(id), "passageId": .string(note.anchor.passageID), "contentVersion": .string(identity.contentVersion), "text": .string(note.body), "quoteOrigin": .string(note.quoteOrigin == "translation" ? "translation" : "original"), "quoteLanguage": .string(note.quoteOrigin == "translation" ? "zh" : "en"), "origin": .string("user")]
-                if (note.quote as NSString).length <= 4000 { payload["quote"] = .string(note.quote) }
-                if let variant = note.quoteVariant, ["literal", "interpretive"].contains(variant) { payload["quoteVariant"] = .string(variant) }
+                let payload = Self.noteSubmission(note, identity: identity)
                 do {
                     if let existing = existingComments[note.id] {
                         guard existing.count == 1, let record = existing.first,
@@ -488,7 +490,7 @@ public actor CloudBookSync {
         guard let identity = book.cloud else { throw CancellationError() }
         let path = "/api/library/books/" + CloudJSON.component(identity.bookID) + "/records"
         let records: CloudJSON
-        let isCached: Bool
+        let availability: ReadingNotesPreview.Availability
         do {
             let fresh = try CloudJSON.decode(await client.data(path: path, ownerID: identity.ownerID, timeout: 15))
             try Task.checkCancellation()
@@ -497,15 +499,19 @@ public actor CloudBookSync {
                 throw CloudRequestError(status: 409, message: "The notes belong to another edition.")
             }
             records = fresh
-            isCached = false
+            availability = .current
         } catch {
             try Task.checkCancellation()
-            guard useCacheOnFailure, Self.canUseCachedNotes(error),
-                  let cache = try? await library.cachedOpenReaderNotes(bookID, token: token, identity: identity) else { throw error }
-            records = cache.records
-            isCached = true
+            guard useCacheOnFailure, Self.canUseCachedNotes(error) else { throw error }
+            if let cache = try? await library.cachedOpenReaderNotes(bookID, token: token, identity: identity) {
+                records = cache.records
+                availability = .cached
+            } else {
+                records = .object([:])
+                availability = .unavailable
+            }
         }
-        if !isCached {
+        if availability == .current {
             let rows = Dictionary(uniqueKeysWithValues: ["comments", "questions"].map { key in
                 (key, CloudJSON.array(records[key].array.filter { Self.isAuthoredNote($0, identity: identity) }))
             })
@@ -514,9 +520,10 @@ public actor CloudBookSync {
         }
         guard var snapshot = try await library.openReaderNoteSnapshot(bookID, token: token),
               readingBooks[bookID] == token, !Task.isCancelled else { throw CancellationError() }
+        let localStatus = Self.noteSyncStatus(snapshot.notes, metadata: snapshot.metadata, records: records, identity: identity)
         Self.mergeAuthoredNotes(records, identity: identity, passages: try Self.syncPassages(book),
                                 notes: &snapshot.notes, metadata: &snapshot.metadata)
-        return ReadingNotesPreview(notes: snapshot.notes, isCached: isCached)
+        return ReadingNotesPreview(notes: snapshot.notes, availability: availability, syncStatus: localStatus)
     }
 
     private static func canUseCachedNotes(_ error: Error) -> Bool {
@@ -603,6 +610,32 @@ public actor CloudBookSync {
             if let id = row["id"].string.flatMap(UUID.init(uuidString:)) { comments[id, default: []].append(row) }
         }
         return comments
+    }
+
+    private static func noteSubmission(_ note: ReaderNote, identity: CloudBookIdentity) -> [String: CloudJSON] {
+        let translated = note.quoteOrigin == "translation"
+        var payload: [String: CloudJSON] = [
+            "id": .string(note.id.uuidString.lowercased()), "passageId": .string(note.anchor.passageID),
+            "contentVersion": .string(identity.contentVersion), "text": .string(note.body), "origin": .string("user"),
+            "quoteOrigin": .string(translated ? "translation" : "original"), "quoteLanguage": .string(translated ? "zh" : "en")
+        ]
+        if (note.quote as NSString).length <= 4000 { payload["quote"] = .string(note.quote) }
+        if let variant = note.quoteVariant, ["literal", "interpretive"].contains(variant) { payload["quoteVariant"] = .string(variant) }
+        return payload
+    }
+
+    private static func noteSyncStatus(_ notes: [ReaderNote], metadata: CloudSyncMetadata, records: CloudJSON,
+                                       identity: CloudBookIdentity) -> [UUID: ReadingNotesPreview.SyncStatus] {
+        let pending = notes.filter { metadata.syncedNotes[$0.id.uuidString] == nil }
+        guard !pending.isEmpty else { return [:] }
+        let comments = commentsByUUID(records)
+        var status: [UUID: ReadingNotesPreview.SyncStatus] = [:]
+        for note in pending {
+            if let matches = comments[note.id], matches.count == 1, let record = matches.first,
+               matchesNoteReceipt(record, submitted: noteSubmission(note, identity: identity), identity: identity) { continue }
+            status[note.id] = metadata.noteErrors[note.id.uuidString] == nil ? .pending : .notConfirmed
+        }
+        return status
     }
 
     private static func matchesNoteReceipt(_ record: CloudJSON, submitted: [String: CloudJSON], identity: CloudBookIdentity) -> Bool {
