@@ -1,5 +1,13 @@
 export function validParagraphAnchor(position){
-  return !!position&&Number.isFinite(position.offset)&&Math.abs(position.offset)<=4000&&(position.withinParagraph===undefined||Number.isFinite(position.withinParagraph)&&position.withinParagraph>=0&&position.withinParagraph<=1);
+  return !!position&&Number.isFinite(position.offset)&&Math.abs(position.offset)<=4000
+    &&(position.withinParagraph===undefined||Number.isFinite(position.withinParagraph)&&position.withinParagraph>=0&&position.withinParagraph<=1)
+    &&(position.sourceCharacterOffset===undefined||Number.isSafeInteger(position.sourceCharacterOffset)&&position.sourceCharacterOffset>=0);
+}
+export function validSourceCharacterOffset(offset,original){
+  if(!Number.isSafeInteger(offset)||offset<0||typeof original!=='string'||!original.length||offset>original.length)return false;
+  let length=0;
+  for(const _ of original)if(++length>=offset)return true;
+  return false;
 }
 export function captureParagraphAnchor({top,height},threshold){
   const anchor={offset:Math.max(-4000,Math.min(4000,top))};

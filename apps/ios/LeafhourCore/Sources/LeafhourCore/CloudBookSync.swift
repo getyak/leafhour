@@ -401,7 +401,8 @@ public actor CloudBookSync {
             let checkpoint = snapshot.anchor.map { anchor in
                 Self.positionFields(anchor: anchor, identity: identity, preferences: snapshot.preferences,
                                     count: byID[anchor.passageID]?.1.unicodeScalars.count ?? 0,
-                                    observedAt: snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt)
+                                    observedAt: snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt,
+                                    supportsSourceOffset: records["sourcePositionOffsets"] == .bool(true))
             }
             let confirmedPosition = pendingPosition && checkpoint.map { fields in
                 fields["observedAt"] != nil && Self.matchesPositionReceipt(position, fields: fields, baseRevision: metadata.positionRevision)
@@ -572,7 +573,7 @@ public actor CloudBookSync {
     }
 
     private static func positionFields(anchor: ReadingAnchor, identity: CloudBookIdentity, preferences: ReaderPreferences,
-                                       count: Int, observedAt: Date?) -> [String: CloudJSON] {
+                                       count: Int, observedAt: Date?, supportsSourceOffset: Bool) -> [String: CloudJSON] {
         var fields: [String: CloudJSON] = [
             "chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID),
             "contentVersion": .string(identity.contentVersion), "offset": .number(0),
@@ -580,6 +581,13 @@ public actor CloudBookSync {
             "mode": .string(preferences.viewMode.webMode), "variant": .string(preferences.translationVariant.rawValue)
         ]
         if let observedAt { fields["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+        // A translated position has a passage boundary but no corresponding
+        // author-text character. Only publish a coordinate actually known here.
+        if supportsSourceOffset, count > 0, (0...count).contains(anchor.characterOffset),
+           anchor.resourceY == nil, anchor.pageY == nil,
+           preferences.viewMode == .source || (preferences.viewMode == .parallel && anchor.characterOffset > 0) {
+            fields["sourceCharacterOffset"] = .number(Double(anchor.characterOffset))
+        }
         return fields
     }
 
@@ -640,8 +648,16 @@ public actor CloudBookSync {
     public static func anchor(_ value: CloudJSON, book: LocalBook) -> ReadingAnchor? {
         guard let chapterID = value["chapterId"].string, let passageID = value["passageId"].string,
               let passage = book.chapters.first(where: { $0.id == chapterID })?.passages.first(where: { $0.id == passageID }) else { return nil }
-        let ratio = min(1, max(0, value["withinParagraph"].number ?? 0))
-        return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(Double(passage.text.unicodeScalars.count) * ratio))
+        let count = passage.text.unicodeScalars.count
+        if passage.resourcePath == nil, let version = value["contentVersion"].string, version == (book.cloud?.contentVersion ?? book.sourceVersion),
+           let offset = value["sourceCharacterOffset"].number, (0...Double(count)).contains(offset), offset.rounded() == offset {
+            return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(offset))
+        }
+        let fallback = value["withinParagraph"].number ?? 0
+        let ratio = fallback.isFinite ? min(1, max(0, fallback)) : 0
+        // Multiplying an old native fraction can fall one floating-point step below its source integer.
+        let projected = min(Double(count), (Double(count) * ratio).nextUp)
+        return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(projected))
     }
     private static func date(_ string: String?) -> Date {
         guard let string else { return .distantPast }

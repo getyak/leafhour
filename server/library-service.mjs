@@ -31,7 +31,7 @@ import {validateCurrentReadingChatQuote,normalizeReadingChatQuote} from '../app/
 import {saveHighlight,findHighlight,mergeHighlights,highlightKey} from '../app/highlights.mjs';
 import {inferSourceLanguage} from '../app/source-language.mjs';
 import {bookReadingLanguages} from '../app/book-reading-languages.mjs';
-import {validParagraphAnchor} from '../app/paragraph-anchor.mjs';
+import {validParagraphAnchor,validSourceCharacterOffset} from '../app/paragraph-anchor.mjs';
 import {applyPersonalRecordEdit} from '../app/personal-records.mjs';
 import {isReadingTimeSource} from '../app/reading-time-policy.mjs';
 import {translationRequestOptions,assertExpectedContentVersion,assertBatchPassage,assertGenerationSource,mergeGeneratedTranslations,hasCompleteTranslationPair} from './translation-batch.mjs';
@@ -672,10 +672,19 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     if(input.contentVersion!==undefined&&input.contentVersion!==book.contentVersion)throw fail('阅读位置的原文版本已更新，现有位置仍保留',409);
     const observed=input.observedAt===undefined?Date.now():readingTimestamp(input.observedAt);if(!Number.isFinite(observed)||observed>Date.now()+300000)throw fail('阅读活动时间不正确');
     if(!passage||passage.chapterId!==input.chapterId||!validParagraphAnchor(input)||!['zh','en','parallel'].includes(input.mode)||!['literal','interpretive'].includes(input.variant))throw fail('阅读位置无法对应原文');
+    if(input.sourceCharacterOffset!==undefined){
+      if(input.contentVersion!==book.contentVersion)throw fail('阅读位置无法对应原文');
+      // A private manifest contains IDs only. Verify against its one immutable
+      // source chapter, then fence that same snapshot before committing below.
+      const original=source.snapshot
+        ? allPassages(await chapterReads.chapter(user,id,source.snapshot,input.chapterId)).find(row=>row.id===input.passageId)?.original
+        : passage.original;
+      if(!validSourceCharacterOffset(input.sourceCharacterOffset,original))throw fail('阅读位置无法对应原文');
+    }
     let appearance;try{appearance=normalizeAppearance(input,true);}catch{throw fail('阅读设置不正确');}
     if(input.baseRevision!==undefined&&(!Number.isInteger(input.baseRevision)||input.baseRevision<0))throw fail('阅读位置版本不正确');
     const chapter=book.chapters.find(row=>row.id===input.chapterId),chapterTitle=typeof chapter?.title==='string'?chapter.title:chapter?.title?.zh||chapter?.title?.en;
-    const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),mode:input.mode,variant:input.variant,...appearance};
+    const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),...(input.sourceCharacterOffset!==undefined?{sourceCharacterOffset:input.sourceCharacterOffset}:{}),mode:input.mode,variant:input.variant,...appearance};
     return mutate(recordFile(user,id),emptyRecords(book),async data=>{await assertRecordSource(user,id,source);const revision=data.position?.revision||0;if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);data.position={...position,revision:revision+1,updatedAt:new Date().toISOString()};guardRecordSize(data);return data.position;});
   }
   function reportTranslationDelivery(outcome){
