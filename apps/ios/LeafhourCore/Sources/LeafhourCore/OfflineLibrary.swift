@@ -745,6 +745,10 @@ public actor OfflineLibrary {
         guard Disk.fm.fileExists(atPath: url.path) else { return CloudSyncMetadata() }
         return try Disk.read(CloudSyncMetadata.self, from: url)
     }
+    func openReaderNoteSnapshot(_ bookID: String, token: UUID) throws -> (notes: [ReaderNote], metadata: CloudSyncMetadata)? {
+        guard readingOwners[bookID] == token else { return nil }
+        return (try state(bookID).notes, try cloudMetadata(bookID))
+    }
     /// Patch the latest metadata atomically; never replace concurrent note/time acknowledgements.
     func acknowledgeOpeningPosition(_ bookID: String, token: UUID, accepted: ReadingPositionRecovery?) throws {
         guard readingOwners[bookID] == token else { return }
