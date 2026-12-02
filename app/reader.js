@@ -164,7 +164,7 @@ function prepareOfflineFallback(opening,local,remote){
 listen(document,'reader:ready',refreshPositionRecovery);
 const progressSync=createProgressSync({
   send:({localSequence,localWriterId,...position})=>api('/api/progress',position,{keepalive:true,promptConsent:false}),
-  beforeSend:position=>{if(position.localSequence===progressSequence)cachePosition({...position,pending:true});},
+  beforeSend:position=>{if(position.localWriterId===localWriterId&&position.localSequence===progressSequence)cachePosition({...position,pending:true});},
   onSaved:(saved,submitted)=>{confirmedPosition={...submitted,...saved};try{const cached=JSON.parse(localStorage.getItem(progressKey)||'null'),next=acknowledgePosition(cached,saved,submitted);if(next){const durable=cachePosition({...next,chapterLabel:resumeSummary(book,next)?.label},{track:false});if(latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence)latestPositionDurable=durable;}}catch{}positionChanged();},
   onConflict:()=>{$('progress-notice').hidden=false;announceUi(READER_UI+'progressConflict');positionChanged();},
   onFailure:error=>{announceUi(latestPositionDurable?READER_UI+'progressLocal':READER_UI+'progressMemory');positionChanged();}
@@ -609,25 +609,32 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   }
   if(!entryInteracted&&restoredPosition)progressActivity.restore(restoredPosition);
   reportReadingResume(restoredPosition,{explicitEntry,hadSaved:hadSaved||!!fresh.position,skipped});
-  if(!recordsPositionUnresolved){progressSync.adopt(fresh.position?.revision||0);if(deferredProgress)persist();}
+  if(!recordsPositionUnresolved){progressSync.adopt(fresh.position?.revision||0);if(deferredProgress&&!latestPositionDurable)persist();refreshRetainedReaderProgress();}
   if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();
   if(highlightEntry)await openSavedHighlight(highlightEntry);
 }
 for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{if(!event.isTrusted)return;entryInteracted=true;if(!document.hidden&&!restoringProgress&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}},{capture:true,passive:true});
 let progressRefreshLoad=null;
-listen(document,'reader:identity-confirmed',()=>{
+function refreshReaderProgress(){
  if(readerDisposed||document.hidden||!readerOwner()||recordsPending||readerOffline.isOffline())return;
  progressRefreshLoad??=import('./reader-progress-refresh.mjs').then(({createReaderProgressRefresh})=>createReaderProgressRefresh({
   current:()=>({owner:readerOwner(),epoch:readerEpoch,recordsGeneration:recordsImportGeneration,book,records,ready:!readerDisposed&&!document.hidden&&!recordsPending&&!recordsImportBusy&&!recordsUnavailable&&!readerOffline.isOffline()}),
   sync:progressSync,read:()=>api('/api/records'),
   adopt:value=>{records=value;recordsUnavailable=false;},
   local:()=>JSON.parse(localStorage.getItem(progressKey)||'null'),
+  retry:position=>{if(!readerDisposed&&!document.hidden&&!recordsPositionUnresolved&&!progressAutosave.pending)return progressSync.save(position).catch(()=>{});},
   retain:value=>{positionRecovery.retain(value);refreshPositionRecovery();},
   conflict:changed=>{recordsPositionUnresolved=true;progressAutosave.cancel();$('progress-notice').hidden=false;announceUi(READER_UI+(changed?'savedSourceFailed':'savedPositionReady'));},
   updated:()=>dispatchReaderEvent('reader:records-updated')
  }));
  void progressRefreshLoad.then(controller=>controller.refresh()).catch(()=>{progressRefreshLoad=null;});
-});
+}
+function refreshRetainedReaderProgress(){
+ if(!readerOwner()||recordsPositionUnresolved)return;
+ try{if(JSON.parse(localStorage.getItem(progressKey)||'null')?.pending===true)refreshReaderProgress();}catch{}
+}
+listen(document,'reader:identity-confirmed',refreshReaderProgress);
+listen(document,'reader:ready',refreshRetainedReaderProgress);
 listen($('continuous-reading'),'change',event=>{
   const a=closeReading?.progressAnchor||anchor();if(a&&paragraphMap.has(a.passageId))state.chapterId=paragraphMap.get(a.passageId).chapterId;continuous=event.target.checked;document.body.dataset.continuous=String(continuous);try{localStorage.setItem(readerStorageKey('marginalia-continuous-v1'),String(continuous));}catch{}
   closePanel();dismissTools();renderChapter();restoreAnchor(a);queueReadingFlow();persist();

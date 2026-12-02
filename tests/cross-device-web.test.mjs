@@ -92,6 +92,26 @@ test('the deferred reader coordinator fences an owner change while its progress 
  const controller=createReaderProgressRefresh({current:()=>current,sync:createProgressSync({revision:2,send:async()=>assert.fail('no automatic write')}),read:()=>new Promise(resolve=>finish=resolve),adopt:()=>updates++,local:()=>null,retain:()=>assert.fail('stale owner must not touch recovery'),conflict:()=>assert.fail('stale owner must not publish UI'),updated:()=>updates++});
  const pending=controller.refresh();await new Promise(setImmediate);current.owner='b';finish({bookId:readingBook.bookId,contentVersion:readingBook.contentVersion,position:{revision:3}});await pending;assert.equal(updates,0);
 });
+test('the foreground reader retries the exact durable checkpoint after a failed save',async()=>{
+ const checkpoint={chapterId:'ch01',passageId:'p1',contentVersion:readingBook.contentVersion,offset:-40,withinParagraph:.4,mode:'en',variant:'literal',observedAt:'2026-11-02T03:04:05.123Z',baseRevision:2,localWriterId:'original-tab',localSequence:8,pending:true};
+ let local=checkpoint,remoteRevision=2;
+ const attempts=[],conflicts=[];
+ const sync=createProgressSync({revision:2,send:async position=>{attempts.push(position);if(attempts.length===1)throw Object.assign(Error('Network unavailable'),{status:503});return {revision:3};}});
+ await assert.rejects(sync.save(checkpoint),/Network unavailable/);
+ const controller=createReaderProgressRefresh({
+  current:()=>({owner:'a',epoch:1,book:readingBook,records:{position:{revision:2}},ready:true}),
+  read:async()=>({bookId:readingBook.bookId,contentVersion:readingBook.contentVersion,position:{revision:remoteRevision}}),
+  sync,adopt(){},local:()=>local,retry:position=>sync.save(position),retain(){},conflict:value=>conflicts.push(value),updated(){}
+ });
+ // Device and edition conflicts keep their existing choice flow.
+ local={...checkpoint,contentVersion:'a different edition'};await controller.refresh();assert.equal(attempts.length,1);
+ local={...checkpoint,pending:false};await controller.refresh();assert.equal(attempts.length,1);
+ local=checkpoint;await Promise.all([controller.refresh(),controller.refresh()]);
+ assert.deepEqual(attempts,[checkpoint,checkpoint]);
+ assert.equal(sync.revision,3);
+ remoteRevision=4;await controller.refresh();
+ assert.deepEqual(conflicts,[false]);assert.equal(attempts.length,2);
+});
 test('optional personal pin state round trips in backups while old backups remain valid and malformed flags reject',async()=>{
  const backup={kind:'marginalia-library',schemaVersion:1,books:[{book:structuredClone(readingBook),records:readingRecords(),shelf:{order:[readingBook.bookId],pinned:true}}]};
  assert.equal(validateLibraryBackup(backup).books,1);const restored=await readLibraryArchive(await createLibraryArchive(backup));assert.equal(restored.backup.books[0].shelf.pinned,true);
