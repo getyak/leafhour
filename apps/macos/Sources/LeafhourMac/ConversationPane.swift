@@ -67,7 +67,7 @@ struct ConversationPane: View {
                         .font(.system(size: 13)).foregroundStyle(palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button("What is the main idea here?") {
-                        conversation.draft = "What is the main idea in this passage?"
+                        conversation.draft = String(localized: "What is the main idea in this passage?")
                         focused = true
                     }.buttonStyle(.link)
                 }
@@ -150,7 +150,9 @@ struct ConversationPane: View {
             }
             if let error = turn.error {
                 Text(error).font(.caption).foregroundStyle(palette.muted).textSelection(.enabled)
-                Button((turn.terminalCloudFailure == true ? "Ask again with " : "Retry with ") + turn.engine.name) { conversation.retry(turn) }
+                Button(turn.terminalCloudFailure == true
+                       ? String(localized: "Ask again with \(turn.engine.name)")
+                       : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
                     .buttonStyle(.link).disabled(conversation.activeID != nil)
             }
             if !turn.sources.isEmpty {

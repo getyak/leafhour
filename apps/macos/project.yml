@@ -12,6 +12,8 @@ targets:
     platform: macOS
     sources:
       - Sources/LeafhourMac
+      - path: Resources
+        buildPhase: resources
       - path: ../../app/brand-assets/reading-window.webp
         buildPhase: resources
       - path: ../../app/book-covers/alice-320.webp

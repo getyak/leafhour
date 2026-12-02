@@ -131,7 +131,7 @@ final class DesktopLibrary {
 
     func signIn(email: String, password: String, code: String? = nil) async throws {
         guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
-        working = "Signing in…"
+        working = String(localized: "Signing in…")
         defer { working = nil }
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let user: CloudAccount
@@ -152,7 +152,7 @@ final class DesktopLibrary {
 
     func signOut() async throws {
         guard working == nil else { return }
-        working = "Signing out…"
+        working = String(localized: "Signing out…")
         defer { working = nil }
         try await closeReader()
         if persist { try DesktopCredential.write(nil) }
@@ -237,7 +237,7 @@ final class DesktopLibrary {
                 try await library.cacheCloudView("shelf", data: value.cacheData())
             } catch {
                 guard marker == scopeID, owner == account?.id else { return }
-                status = "Couldn’t refresh the cloud library. \(error.localizedDescription)"
+                status = String(localized: "Couldn’t refresh the cloud library. \(error.localizedDescription)")
             }
         }
         shelfRefresh = refresh
@@ -246,7 +246,7 @@ final class DesktopLibrary {
 
     func importFile(_ url: URL) async {
         guard working == nil, let library else { return }
-        working = "Importing book…"
+        working = String(localized: "Importing book…")
         defer { working = nil }
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
@@ -259,7 +259,7 @@ final class DesktopLibrary {
 
     func open(_ entry: ShelfEntry) async {
         guard working == nil, let library else { return }
-        working = "Opening book…"
+        working = String(localized: "Opening book…")
         defer { working = nil; download = nil }
         do {
             if let classic = entry.classic {
@@ -273,7 +273,7 @@ final class DesktopLibrary {
                 try await openLocal(local)
             } else if let remote = entry.remote, let owner = account?.id {
                 do {
-                    working = "Downloading \(remote.title)…"
+                    working = String(localized: "Downloading \(remote.title)…")
                     let copy = try await cloud.downloadReadingCopy(remote, ownerID: owner) { [weak self] progress in
                         await self?.recordDownload(progress)
                     }
@@ -289,7 +289,7 @@ final class DesktopLibrary {
                 catch {
                     if let local = entry.local {
                         try await openLocal(local)
-                        status = "The current edition could not be downloaded. Opened your saved copy."
+                        status = String(localized: "The current edition could not be downloaded. Opened your saved copy.")
                     } else { throw error }
                 }
             }
@@ -400,7 +400,7 @@ final class DesktopLibrary {
 
     func returnToShelf() async {
         guard working == nil else { return }
-        working = "Saving reading position…"
+        working = String(localized: "Saving reading position…")
         defer { working = nil }
         do { try await closeReader() }
         catch { self.error = error.localizedDescription }

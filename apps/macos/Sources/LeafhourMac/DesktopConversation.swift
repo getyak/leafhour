@@ -79,7 +79,7 @@ final class DesktopConversation {
            let saved = try? JSONDecoder().decode(Archive.self, from: data), saved.version == session.book.sourceVersion {
             turns = saved.turns.map { stored in
                 var turn = stored
-                if turn.answer.isEmpty && turn.error == nil { turn.error = "The reply was interrupted. Retry to resume." }
+                if turn.answer.isEmpty && turn.error == nil { turn.error = String(localized: "The reply was interrupted. Retry to resume.") }
                 return turn
             }
             draft = saved.draft
@@ -97,8 +97,8 @@ final class DesktopConversation {
     }
 
     var unavailableReason: String? {
-        if settings.selected == .leafhour { return ownerID == nil ? "Sign in to use Leafhour AI, or choose a local engine." : nil }
-        return settings.executable(for: settings.selected) == nil ? "Set up \(settings.selected.name) in Settings → AI Engines." : nil
+        if settings.selected == .leafhour { return ownerID == nil ? String(localized: "Sign in to use Leafhour AI, or choose a local engine.") : nil }
+        return settings.executable(for: settings.selected) == nil ? String(localized: "Set up \(settings.selected.name) in Settings → AI Engines.") : nil
     }
 
     var attachedText: String? {
@@ -201,7 +201,7 @@ final class DesktopConversation {
         let anchor = attachment ?? session.currentAnchor
         guard !question.isEmpty else { return }
         guard let passageID = anchor?.passageID ?? session.chapter.passages.first?.id else {
-            error = "Open a passage with text first."
+            error = String(localized: "Open a passage with text first.")
             return
         }
         let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID, createdAt: Date())
@@ -254,7 +254,7 @@ final class DesktopConversation {
     }
 
     func persist() {
-        let failure = "The conversation couldn’t be saved on this Mac."
+        let failure = String(localized: "The conversation couldn’t be saved on this Mac.")
         do {
             try save()
             if error == failure { error = nil }
@@ -298,7 +298,7 @@ final class DesktopConversation {
                 edit(turn.id) { $0.answer = reply }
             }
         } catch is CancellationError {
-            edit(turn.id) { $0.answer = ""; $0.error = "Reply stopped." }
+            edit(turn.id) { $0.answer = ""; $0.error = String(localized: "Reply stopped.") }
         } catch {
             edit(turn.id) { value in
                 value.answer = ""

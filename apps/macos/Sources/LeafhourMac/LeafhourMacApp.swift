@@ -51,7 +51,7 @@ struct DesktopRoom: View {
                     .safeAreaInset(edge: .bottom) { accountButton }
                 } detail: {
                     DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
-                        .navigationTitle(shelfPage == .classics ? "Classics" : "My Library")
+                        .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
                 }
             }
         }
@@ -85,7 +85,7 @@ struct DesktopRoom: View {
                         }
                     }
                 } label: {
-                    Label(account.email ?? "Leafhour account", systemImage: "person.crop.circle")
+                    Label(account.email ?? String(localized: "Leafhour account"), systemImage: "person.crop.circle")
                         .lineLimit(1)
                 }
                 .menuStyle(.borderlessButton)
@@ -145,15 +145,15 @@ private struct DesktopSignIn: View {
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).disabled(working)
                 Spacer()
                 if useCode {
-                    Button(codeSent ? "Resend Code" : "Send Code", action: sendCode)
+                    Button(codeSent ? String(localized: "Resend Code") : String(localized: "Send Code"), action: sendCode)
                         .disabled(working || email.isEmpty)
                 }
-                Button(working ? "Connecting…" : "Sign In", action: submit)
+                Button(working ? String(localized: "Connecting…") : String(localized: "Sign In"), action: submit)
                     .buttonStyle(DesktopActionStyle(palette: palette))
                     .disabled(working || email.isEmpty || (useCode ? code.isEmpty : password.isEmpty))
                     .keyboardShortcut(.defaultAction)
             }
-            Button(useCode ? "Use Password" : "Use an Email Code") {
+            Button(useCode ? String(localized: "Use Password") : String(localized: "Use an Email Code")) {
                 useCode.toggle()
                 error = nil
                 focus = email.isEmpty ? .email : (useCode ? .code : .password)
