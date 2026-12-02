@@ -232,6 +232,7 @@ private struct ChapterPage: View {
     @State private var laidOut = false
     @State private var lastTracked: String?
     @State private var userScrolling = false
+    @State private var sourceRestore: DesktopSourceLine.Request?
     private let coordinateSpace = "LeafhourPage"
 
     private var pagePassages: ArraySlice<Passage> {
@@ -264,6 +265,7 @@ private struct ChapterPage: View {
                     ForEach(pagePassages) { passage in
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
+                                   sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
                                    ask: { onAsk(anchor) }, listen: { onListen(anchor) }, addNote: { onNote(anchor) })
                             .id(passage.id)
                             .background {
@@ -277,6 +279,7 @@ private struct ChapterPage: View {
                 .frame(maxWidth: 665)
                 .padding(.horizontal, 34).padding(.top, 43)
                 .frame(maxWidth: .infinity)
+                .coordinateSpace(name: DesktopSourceLine.contentSpace)
             })
             .coordinateSpace(name: coordinateSpace)
             .onPreferenceChange(PassageBounds.self) { frames in
@@ -295,6 +298,7 @@ private struct ChapterPage: View {
                 let revision = session.navigationID
                 pendingRestore = revision
                 let anchor = session.state.anchor
+                sourceRestore = nil
                 lastTracked = anchor?.passageID
                 await Task.yield()
                 guard !Task.isCancelled else { return }
@@ -307,6 +311,14 @@ private struct ChapterPage: View {
                         proxy.scrollTo(anchor.passageID, anchor: .top)
                     }
                 } else { proxy.scrollTo("chapter-heading", anchor: .top) }
+                // Mount the target row before reading its exact layout so the
+                // paragraph jump cannot overwrite the last source-line restore.
+                if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
+                   anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
+                   pagePassages.contains(where: { $0.id == anchor.passageID }),
+                   session.state.preferences.viewMode != .translation {
+                    sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
+                }
                 do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
                 if pendingRestore == revision { pendingRestore = nil; laidOut = true }
             }
@@ -316,9 +328,13 @@ private struct ChapterPage: View {
 
     @ViewBuilder private func trackingUserScroll<Content: View>(_ view: Content) -> some View {
         if #available(macOS 15, *) {
-            view.onScrollPhaseChange { _, phase in
+            view.modifier(DesktopSourceLineScroller(request: sourceRestore) { request in
+                if sourceRestore == request { sourceRestore = nil }
+            })
+            .onScrollPhaseChange { _, phase in
                 userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
                 if phase == .interacting {
+                    sourceRestore = nil
                     session.protectOpeningPosition()
                     session.recordReadingInteraction()
                 }
@@ -340,6 +356,7 @@ private struct PassageRow: View {
     let session: ReaderSession
     var passage: Passage
     var palette: ReadingPalette
+    var sourceRestore: DesktopSourceLine.Request?
     var ask: () -> Void
     var listen: () -> Void
     var addNote: () -> Void
@@ -362,12 +379,7 @@ private struct PassageRow: View {
                             Text(layerLabel(segment)).font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(palette.muted)
                         }
-                        Text(rendered(segment))
-                            .font(passage.heading ? bookFont(preferences.fontSize + 3, weight: .semibold) : readingFont)
-                            .lineSpacing(preferences.lineSpacing)
-                            .kerning(0.06)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .textSelection(.enabled)
+                        prose(segment)
                     }
                     if preferences.viewMode == .translation, segments.first?.isTranslation == true {
                         Button(sourceExpanded ? "Hide Original" : "Show Original") { sourceExpanded.toggle() }
@@ -388,6 +400,26 @@ private struct PassageRow: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder private func prose(_ segment: ReadingLayerSegment) -> some View {
+        let display = rendered(segment)
+        if #available(macOS 15, *), let request = sourceRestore, !segment.isTranslation,
+           let fragments = DesktopSourceLine.fragments(original: passage.text, displayed: String(display.characters),
+                                                       scalarOffset: request.anchor.characterOffset) {
+            DesktopSourceLine.markLine(styled(DesktopSourceLine.markedText(fragments)), request: request)
+        } else {
+            styled(Text(display))
+        }
+    }
+
+    private func styled(_ text: Text) -> some View {
+        text
+            .font(passage.heading ? bookFont(preferences.fontSize + 3, weight: .semibold) : readingFont)
+            .lineSpacing(preferences.lineSpacing)
+            .kerning(0.06)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
     }
 
     private func rendered(_ segment: ReadingLayerSegment) -> AttributedString {
