@@ -30,6 +30,16 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
     public var remotePositionRevision: Int?
     public var lastError: String?
     public init() {}
+
+    fileprivate func hasPendingPosition(_ state: ReaderState, book: LocalBook) -> Bool {
+        let changedPreferences = state.preferences.viewMode.rawValue != (lastSyncedViewMode ?? "source")
+            || state.preferences.translationVariant.rawValue != (lastSyncedTranslationVariant ?? "literal")
+        // An untouched first-page hint has no observed reading event.
+        let untouchedStart = state.lastActivityAt == nil && lastSyncedAnchor == nil
+            && book.readingStartAnchor != nil && state.anchor == book.readingStartAnchor && !positionConflict
+        let changedAnchor = state.anchor != lastSyncedAnchor && !untouchedStart
+        return changedAnchor || changedPreferences || state.lastActivityAt != lastSyncedActivityAt
+    }
 }
 
 public struct CloudReadingStartHint: Sendable {
@@ -268,6 +278,15 @@ public actor CloudBookSync {
             do { try await Task.sleep(for: .seconds(2)); try Task.checkCancellation(); try await self?.synchronize(bookID, pull: false) } catch {}
         }
     }
+    /// Discovers edits that survived a restart without the in-memory scheduler.
+    public func hasPendingChanges(_ book: LocalBook) async throws -> Bool {
+        guard book.cloud != nil else { return false }
+        let state = try await library.state(book.id)
+        let metadata = try await library.cloudMetadata(book.id)
+        if state.anchor != nil, metadata.hasPendingPosition(state, book: book) { return true }
+        if state.notes.contains(where: { metadata.syncedNotes[$0.id.uuidString] == nil }) { return true }
+        return try await !library.readingTimeLedger(bookID: book.id).pending.isEmpty
+    }
     public func synchronize(_ bookID: String, pull: Bool = true) async throws {
         if var current = running[bookID] {
             // A push represents a new disk checkpoint. Merge checkpoints arriving
@@ -412,11 +431,7 @@ public actor CloudBookSync {
             let remoteRevision = Int(position["revision"].number ?? 0)
             let remoteAnchor = Self.anchor(position, book: book)
             let remoteActivity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
-            let pendingPreferences = snapshot.preferences.viewMode.rawValue != (metadata.lastSyncedViewMode ?? "source") || snapshot.preferences.translationVariant.rawValue != (metadata.lastSyncedTranslationVariant ?? "literal")
-            // A newly restored first-page hint has no observed reading event.
-            let untouchedStart = snapshot.lastActivityAt == nil && metadata.lastSyncedAnchor == nil && book.readingStartAnchor != nil && snapshot.anchor == book.readingStartAnchor && !metadata.positionConflict
-            let changedAnchor = snapshot.anchor != metadata.lastSyncedAnchor && !untouchedStart
-            var pendingPosition = changedAnchor || pendingPreferences || snapshot.lastActivityAt != metadata.lastSyncedActivityAt
+            var pendingPosition = metadata.hasPendingPosition(snapshot, book: book)
             var deferredRemote = false
             if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
                 if pendingPosition, snapshot.anchor != nil, let localActivity = snapshot.lastActivityAt, let remoteActivity, localActivity > remoteActivity {
