@@ -90,6 +90,29 @@ final class IOSLibraryChatUITests: XCTestCase {
         capture("Chat · native Markdown direct answer")
     }
 
+    func testGlobalAnswerSourceOpensTheDownloadedBookAndReturnsToChat() {
+        launch(["--global-chat-answer-source"])
+        app.buttons["library-companion"].tap()
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+
+        let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
+        require(quote)
+        let jump = app.buttons["在书中查看"].firstMatch
+        require(jump); jump.tap()
+        require(reader)
+        XCTAssertTrue((reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true)
+
+        let returnButton = app.buttons["返回对话"].firstMatch
+        if !returnButton.isHittable {
+            reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        require(returnButton); returnButton.tap()
+        XCTAssertTrue(reader.waitForNonExistence(timeout: 10))
+        require(app.navigationBars["松鼠 AI"])
+        require(quote)
+    }
+
     func testGlobalChatReturnSendsTheCurrentDraft() {
         launch(["--ios-library-chat-markdown"])
         app.buttons["library-companion"].tap()

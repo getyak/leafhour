@@ -858,18 +858,63 @@ final class LibraryModel {
     func openBookFeedSource(_ source: BookFeedSource, book: LocalBook) async -> Bool {
         let marker = contextID
         guard openingBookID == nil else { return false }
-        await open(book, fromBookFeed: source)
+        await open(book, destination: .bookFeed(source))
         return marker == contextID && reader?.book.id == book.id && reader?.currentAnchor == source.anchor
     }
 
-    func open(_ book: LocalBook, fromBookFeed source: BookFeedSource? = nil) async {
+    func downloadedBook(for source: ChatAnswerSource) -> LocalBook? {
+        guard let owner = account?.id, let sourceID = source.bookID else { return nil }
+        return books.first { book in
+            book.cloud?.ownerID == owner && book.cloud?.bookID == sourceID && source.destination(in: book) != nil
+        }
+    }
+
+    func openAnswerSource(_ source: ChatAnswerSource) async -> Bool {
+        guard reader == nil, let book = downloadedBook(for: source), let target = source.destination(in: book) else { return false }
+        let marker = contextID
+        await open(book, destination: .answer(source))
+        return marker == contextID && reader?.book.id == book.id && reader?.currentAnchor == target.anchor
+    }
+
+    private enum ReaderOpeningDestination {
+        case bookFeed(BookFeedSource)
+        case answer(ChatAnswerSource)
+
+        var continuesShelfFeed: Bool {
+            if case .bookFeed = self { return true }
+            return false
+        }
+
+        func canOpen(_ book: LocalBook) -> Bool {
+            switch self {
+            case .bookFeed(let source): BookFeedCatalog.entry(for: book)?.source == source
+            case .answer(let source): source.destination(in: book) != nil
+            }
+        }
+
+        @MainActor func go(in session: ReaderSession) -> Bool {
+            switch self {
+            case .bookFeed(let source): return session.followBookFeedSource(source)
+            case .answer(let source):
+                guard let target = source.destination(in: session.book) else { return false }
+                session.go(to: target.chapterIndex, anchor: target.anchor)
+                return true
+            }
+        }
+    }
+
+    func open(_ book: LocalBook) async {
+        await open(book, destination: nil)
+    }
+
+    private func open(_ book: LocalBook, destination: ReaderOpeningDestination?) async {
         guard let library, openingBookID == nil, shelfBookFeed == nil,
-              shelfBookFeedContinuation == nil || source != nil else { return }
+              shelfBookFeedContinuation == nil || destination?.continuesShelfFeed == true else { return }
         guard !migratingBookIDs.contains(book.id) else { message = L("正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"); return }
         readerSurfaceMode = .reading; listeningOpensContents = false
         if let retained = listening.session, retained.book.id == book.id, retained.book.sourceVersion == book.sourceVersion {
-            if let source {
-                guard retained.book.cloud == book.cloud, retained.followBookFeedSource(source) else { return }
+            if let destination {
+                guard retained.book.cloud == book.cloud, destination.go(in: retained) else { return }
                 // Keep narration playing at its own position after an explicit
                 // reading jump from the shelf.
                 listening.speech?.userNavigated()
@@ -895,9 +940,9 @@ final class LibraryModel {
             let opening = try await library.readingOpening(book.id), verified = opening.book
             guard marker == contextID else { return }
             guard verified.cloud?.ownerID == nil || verified.cloud?.ownerID == account?.id else { throw LibraryError.invalid(L("这本书不属于当前账号。")) }
-            if let source {
+            if let destination {
                 guard verified.sourceVersion == book.sourceVersion, verified.cloud == book.cloud,
-                      BookFeedCatalog.entry(for: verified)?.source == source else { return }
+                      destination.canOpen(verified) else { return }
             }
             syncIssues[book.id] = try await library.cloudMetadata(book.id)
             try await library.setLastOpenedBook(book.id)
@@ -906,7 +951,7 @@ final class LibraryModel {
             guard marker == contextID, !Task.isCancelled else { return }
             let session = ReaderSession(book: verified, state: opening.state, original: opening.original, directory: opening.directory,
                                         library: store, preferencesStore: library, preparation: opening.preparation)
-            if let source, !session.followBookFeedSource(source) { return }
+            if let destination, !destination.go(in: session) { return }
             configurePublicCatalogPresentation(session)
             let openingIntent = session.openingIntentRevision
             reader = session
@@ -941,7 +986,7 @@ final class LibraryModel {
                       await self.cloud.activeAccount()?.id == identity.ownerID else { return }
                 var accepted: ReadingPositionRecovery?
                 do {
-                    if source == nil, let position = try await sync.openingPosition(book.id, token: token, checkpoint: opening.state),
+                    if destination == nil, let position = try await sync.openingPosition(book.id, token: token, checkpoint: opening.state),
                        !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)),
                        session.canResumeOpening(opening.state, intent: openingIntent) {
                         let deviceAnchor = session.currentAnchor

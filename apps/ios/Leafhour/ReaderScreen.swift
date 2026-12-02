@@ -65,6 +65,7 @@ struct ReaderScreen: View {
     var library: OfflineLibrary? = nil
     private let playback: ListeningPlayback?
     private let onReturnToShelf: (() -> Void)?
+    private let returnToConversation: Bool
     var positionConflict = false
     var resolvePosition: ((Bool) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
@@ -145,10 +146,11 @@ struct ReaderScreen: View {
     init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
          positionConflict: Bool = false, resolvePosition: ((Bool) -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
-         onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
+         returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
         self.positionConflict = positionConflict; self.resolvePosition = resolvePosition
         self.playback = playback; self.onReturnToShelf = onReturnToShelf
+        self.returnToConversation = returnToConversation
         self.feedOwner = feedOwner
         _speech = State(initialValue: playback?.speech(for: session) ?? ReaderSpeech())
         _surfaceMode = State(initialValue: initialMode)
@@ -860,7 +862,7 @@ struct ReaderScreen: View {
                 .foregroundStyle(Color.leafInk)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(returningToLibrary)
-            .accessibilityLabel(returningToLibrary ? L("正在保存阅读记录") : L("返回书房"))
+            .accessibilityLabel(returningToLibrary ? L("正在保存阅读记录") : returnToConversation ? L("返回对话") : L("返回书房"))
             .focused($focusedControl, equals: .back)
             .accessibilityHidden(chrome != .top && chrome != .tools)
     }

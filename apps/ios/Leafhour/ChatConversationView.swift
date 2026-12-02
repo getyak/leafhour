@@ -250,6 +250,7 @@ struct ChatConversationView: View {
     var sourceBook: LocalBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var expandedSourcesTurnID: String? = nil
+    var librarySourceAction: ((ChatAnswerSource) -> (() -> Void)?)? = nil
     var autoLoad = true
     let load: () async -> Void
     let send: () async -> Void
@@ -424,7 +425,7 @@ struct ChatConversationView: View {
             },
             onShare: { role in presentShare(ids: [turn.id + ":" + role]) },
             sourceBook: sourceBook, onOpenSource: onOpenSource,
-            expandSources: turn.id == expandedSourcesTurnID,
+            expandSources: turn.id == expandedSourcesTurnID, librarySourceAction: librarySourceAction,
             questionExpanded: Binding(get: { expandedQuestions.contains(turn.id) }, set: { expanded in
                 if expanded { scrollPosition.pauseFollowing(); expandedQuestions.insert(turn.id) } else { expandedQuestions.remove(turn.id) }
             }))
@@ -1017,7 +1018,7 @@ struct ChatAnswerSource {
     let layer: Layer
     let location: String
     let isDraft: Bool
-    private let bookID: String?
+    let bookID: String?
     private let version: String?
     private let chapterID: String?
     private let passageID: String?
@@ -1054,15 +1055,13 @@ struct ChatAnswerSource {
 
 private struct ChatAnswerSources: View {
     let references: [CloudJSON]
-    let book: LocalBook?
-    let onOpenSource: ((Int, ReadingAnchor) -> Void)?
+    let action: (ChatAnswerSource) -> (() -> Void)?
     @State private var expanded: Bool
 
-    init(references: [CloudJSON], book: LocalBook?, onOpenSource: ((Int, ReadingAnchor) -> Void)?,
+    init(references: [CloudJSON], action: @escaping (ChatAnswerSource) -> (() -> Void)?,
          initiallyExpanded: Bool) {
         self.references = references
-        self.book = book
-        self.onOpenSource = onOpenSource
+        self.action = action
         _expanded = State(initialValue: initiallyExpanded)
     }
 
@@ -1079,10 +1078,9 @@ private struct ChatAnswerSources: View {
                                     .filter { !$0.isEmpty }.joined(separator: " · "))
                                     .font(.caption).foregroundStyle(.secondary)
                                 Text(verbatim: source.quote).font(.subheadline).textSelection(.enabled)
-                                if let book, let onOpenSource, let target = source.destination(in: book) {
-                                    Button(L("在书中查看"), systemImage: "book") {
-                                        onOpenSource(target.chapterIndex, target.anchor)
-                                    }.font(.subheadline).frame(minHeight: 44)
+                                if let jump = action(source) {
+                                    Button(L("在书中查看"), systemImage: "book", action: jump)
+                                        .font(.subheadline).frame(minHeight: 44)
                                 }
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -1123,7 +1121,14 @@ private struct ChatTurnView: View {
     var sourceBook: LocalBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var expandSources = false
+    var librarySourceAction: ((ChatAnswerSource) -> (() -> Void)?)? = nil
     @Binding var questionExpanded: Bool
+    private func sourceAction(_ source: ChatAnswerSource) -> (() -> Void)? {
+        if let sourceBook, let onOpenSource, let destination = source.destination(in: sourceBook) {
+            return { onOpenSource(destination.chapterIndex, destination.anchor, turn.id) }
+        }
+        return librarySourceAction?(source)
+    }
     private var foldsQuestion: Bool { turn.question.count > 240 }
     private var shownQuestion: String {
         foldsQuestion && !questionExpanded ? String(turn.question.prefix(96)).trimmingCharacters(in: .whitespacesAndNewlines) + "…" : turn.question
@@ -1187,8 +1192,7 @@ private struct ChatTurnView: View {
                 if turn.answer?.isEmpty == false {
                     reactionBadge(role: "assistant")
                     if turn.status == "completed" {
-                        ChatAnswerSources(references: turn.sourceRefs ?? [], book: sourceBook,
-                                          onOpenSource: onOpenSource.map { open in { open($0, $1, turn.id) } },
+                        ChatAnswerSources(references: turn.sourceRefs ?? [], action: sourceAction,
                                           initiallyExpanded: expandSources)
                         ChatFollowUpButtons(items: turn.followUpSuggestions, enabled: followUpsEnabled, compact: marginalNote, onSend: onFollowUp)
                     }
