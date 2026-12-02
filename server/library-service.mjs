@@ -681,11 +681,23 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
         : passage.original;
       if(!validSourceCharacterOffset(input.sourceCharacterOffset,original))throw fail('阅读位置无法对应原文');
     }
-    let appearance;try{appearance=normalizeAppearance(input,true);}catch{throw fail('阅读设置不正确');}
+    let appearancePatch;
+    try{
+      const supplied=normalizeAppearance(input,true);
+      appearancePatch=Object.fromEntries(Object.entries(supplied).filter(([key])=>input[key]!==undefined));
+    }catch{throw fail('阅读设置不正确');}
     if(input.baseRevision!==undefined&&(!Number.isInteger(input.baseRevision)||input.baseRevision<0))throw fail('阅读位置版本不正确');
     const chapter=book.chapters.find(row=>row.id===input.chapterId),chapterTitle=typeof chapter?.title==='string'?chapter.title:chapter?.title?.zh||chapter?.title?.en;
-    const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),...(input.sourceCharacterOffset!==undefined?{sourceCharacterOffset:input.sourceCharacterOffset}:{}),mode:input.mode,variant:input.variant,...appearance};
-    return mutate(recordFile(user,id),emptyRecords(book),async data=>{await assertRecordSource(user,id,source);const revision=data.position?.revision||0;if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);data.position={...position,revision:revision+1,updatedAt:new Date().toISOString()};guardRecordSize(data);return data.position;});
+    const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),...(input.sourceCharacterOffset!==undefined?{sourceCharacterOffset:input.sourceCharacterOffset}:{}),mode:input.mode,variant:input.variant,...appearancePatch};
+    return mutate(recordFile(user,id),emptyRecords(book),async data=>{
+      await assertRecordSource(user,id,source);
+      const revision=data.position?.revision||0;
+      if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);
+      const previousAppearance=normalizeAppearance(data.position||{});
+      data.position={...previousAppearance,...position,revision:revision+1,updatedAt:new Date().toISOString()};
+      guardRecordSize(data);
+      return data.position;
+    });
   }
   function reportTranslationDelivery(outcome){
     if(!outcome||!onTranslationDelivery)return;

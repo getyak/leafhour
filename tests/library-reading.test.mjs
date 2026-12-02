@@ -54,6 +54,26 @@ test('account progress retains a source scalar offset and validates it against t
  await assert.rejects(fresh.restoreLibrary(other,backup),error=>error.status===400);
  assert.equal((await fresh.records(other,book.bookId)).position.sourceCharacterOffset,2);
 });
+test('native reading checkpoints preserve the Web appearance fields they omit',async t=>{
+ const {library,book}=await local(t),section=book.sections[0];
+ const passage=section.paragraphs[0],next=section.paragraphs[1];
+ const position={contentVersion:book.contentVersion,chapterId:section.chapterId,passageId:passage.id,offset:20,mode:'en',variant:'interpretive'};
+ const appearance={font:28,theme:'night',indent:true,pageLayout:'spread',lineHeight:2.2};
+ const web=await library.saveProgress(owner,book.bookId,{...position,...appearance,baseRevision:0});
+ const native=await library.saveProgress(owner,book.bookId,{
+  ...position,passageId:next.id,offset:0,withinParagraph:.5,sourceCharacterOffset:4,variant:'literal',baseRevision:web.revision
+ });
+ assert.equal(native.passageId,next.id);
+ assert.equal(native.sourceCharacterOffset,4);
+ assert.equal(native.variant,'literal');
+ for(const [field,value]of Object.entries(appearance))assert.equal(native[field],value);
+ const themed=await library.saveProgress(owner,book.bookId,{...position,theme:'warm',baseRevision:native.revision});
+ assert.equal(themed.theme,'warm');
+ assert.equal(themed.font,28);
+ await assert.rejects(library.saveProgress(owner,book.bookId,{...position,font:200,baseRevision:themed.revision}),error=>error.status===400);
+ await assert.rejects(library.saveProgress(owner,book.bookId,{...position,font:24,baseRevision:web.revision}),error=>error.status===409);
+ assert.deepEqual((await library.records(owner,book.bookId)).position,themed);
+});
 test('independent hosted instances preserve concurrent sessions, a thought and a chapter mark',async()=>{
   const fixture=hostedFixture(),make=()=>createLibraryService({dataDir:'reading-hosted',catalogDir:null,translator:null,dataStore:createHostedStore(fixture)}),a=await make(),b=await make(),book=await a.importDocument(owner,{filename:'cloud.txt',bytes:Buffer.from('A first passage.\n\nA second passage.')});
   await Promise.all([a.saveReadingSession(owner,book.bookId,sessionFor(book,{id:'device-a'})),b.saveReadingSession(owner,book.bookId,sessionFor(book,{id:'device-b'})),a.addComment(owner,book.bookId,{id:'thought',passageId:book.sections[0].paragraphs[0].id,text:'This is my own understanding.'}),b.recordReadingMilestone(owner,book.bookId,{id:'chapter',type:'chapter_read',chapterId:book.chapters[0].id})]);
