@@ -68,7 +68,6 @@ struct DesktopReader: View {
         .onAppear {
             session.setReadingVisible(readingActive)
             session.startAutomaticReadingTimeIfNeeded()
-            session.recordReadingInteraction()
         }
         .onDisappear { session.setReadingVisible(false) }
         .onChange(of: readingActive) { _, active in session.setReadingVisible(active) }
@@ -128,7 +127,7 @@ struct DesktopReader: View {
                 List {
                     ForEach(Array(session.book.chapters.enumerated()), id: \.element.id) { index, chapter in
                         Button {
-                            session.go(to: index)
+                            navigate(to: index)
                         } label: {
                             Text(session.displayChapterTitle(chapter))
                                 .font(.system(size: 12, weight: index == session.chapterIndex ? .semibold : .regular))
@@ -148,7 +147,7 @@ struct DesktopReader: View {
 
     private var readerFooter: some View {
         HStack(spacing: 10) {
-            Button { session.go(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
+            Button { navigate(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
                 .disabled(session.chapterIndex == 0)
                 .accessibilityLabel("Previous chapter")
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
@@ -156,7 +155,7 @@ struct DesktopReader: View {
             if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
             else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
             Spacer()
-            Button { session.go(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
+            Button { navigate(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
                 .accessibilityLabel("Next chapter")
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
@@ -177,7 +176,13 @@ struct DesktopReader: View {
     private func move(to anchor: ReadingAnchor, listening: Bool = false) {
         guard let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
         if listening, session.currentAnchor?.passageID == anchor.passageID { return }
+        navigate(to: index, anchor: anchor, userDriven: !listening)
+    }
+
+    private func navigate(to index: Int, anchor: ReadingAnchor? = nil, userDriven: Bool = true) {
+        guard session.book.chapters.indices.contains(index) else { return }
         session.go(to: index, anchor: anchor)
+        if userDriven { session.recordReadingInteraction() }
     }
 }
 
@@ -192,6 +197,7 @@ private struct ChapterPage: View {
     @State private var pendingRestore: UUID?
     @State private var laidOut = false
     @State private var lastTracked: String?
+    @State private var userScrolling = false
     private let coordinateSpace = "LeafhourPage"
 
     private var pagePassages: ArraySlice<Passage> {
@@ -210,7 +216,7 @@ private struct ChapterPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            trackingUserScroll(ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 15) {
                         Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
@@ -237,12 +243,15 @@ private struct ChapterPage: View {
                 .frame(maxWidth: 665)
                 .padding(.horizontal, 34).padding(.top, 43)
                 .frame(maxWidth: .infinity)
-            }
+            })
             .coordinateSpace(name: coordinateSpace)
             .onPreferenceChange(PassageBounds.self) { frames in
                 guard laidOut, pendingRestore == nil,
                       let visible = frames.filter({ $0.value.maxY > 20 }).min(by: { $0.value.minY < $1.value.minY }),
                       visible.key != lastTracked else { return }
+                // Geometry callbacks also report reflows. With scroll phases,
+                // only a gesture or its momentum owns checkpoints.
+                if #available(macOS 15, *), !userScrolling { return }
                 lastTracked = visible.key
                 session.protectOpeningPosition()
                 session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
@@ -269,6 +278,20 @@ private struct ChapterPage: View {
             }
         }
         .foregroundStyle(palette.ink)
+    }
+
+    @ViewBuilder private func trackingUserScroll<Content: View>(_ view: Content) -> some View {
+        if #available(macOS 15, *) {
+            view.onScrollPhaseChange { _, phase in
+                userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
+                if phase == .interacting {
+                    session.protectOpeningPosition()
+                    session.recordReadingInteraction()
+                }
+            }
+        } else {
+            view
+        }
     }
 }
 
