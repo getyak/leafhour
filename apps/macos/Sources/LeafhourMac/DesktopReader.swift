@@ -69,7 +69,9 @@ struct DesktopReader: View {
         .navigationTitle(title)
         .toolbar { toolbar }
         .sheet(item: $notes) { request in
-            DesktopReadingNotes(session: session, initialQuote: request.quote) { anchor in
+            DesktopReadingNotes(session: session, initialQuote: request.quote, loadAccountNotes: {
+                try await library.readingNotes(for: session)
+            }) { anchor in
                 pdfMode = false
                 move(to: anchor)
             }

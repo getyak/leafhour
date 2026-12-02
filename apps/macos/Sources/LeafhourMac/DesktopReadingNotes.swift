@@ -8,12 +8,19 @@ struct DesktopNotesRequest: Identifiable {
 
 struct DesktopReadingNotes: View {
     let session: ReaderSession
+    let loadAccountNotes: () async throws -> [ReaderNote]?
     let onJump: (ReadingAnchor) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var editing: SelectedQuote?
+    @State private var accountNotes: [ReaderNote]?
+    @State private var loadingAccount = false
+    @State private var accountUnavailable = false
+    @State private var refreshID = UUID()
 
-    init(session: ReaderSession, initialQuote: SelectedQuote?, onJump: @escaping (ReadingAnchor) -> Void) {
+    init(session: ReaderSession, initialQuote: SelectedQuote?, loadAccountNotes: @escaping () async throws -> [ReaderNote]?,
+         onJump: @escaping (ReadingAnchor) -> Void) {
         self.session = session
+        self.loadAccountNotes = loadAccountNotes
         self.onJump = onJump
         _editing = State(initialValue: initialQuote)
     }
@@ -48,14 +55,18 @@ struct DesktopReadingNotes: View {
         session.state.drafts.values.filter { !$0.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .sorted { $0.id < $1.id }
     }
+    private var savedNotes: [ReaderNote] { accountNotes ?? session.state.notes }
 
     var body: some View {
         Group {
             if let editing {
-                DesktopNoteEditor(quote: editing, session: session) { self.editing = nil }
+                DesktopNoteEditor(quote: editing, session: session) {
+                    accountNotes = nil
+                    self.editing = nil
+                }
                     .id(editing.id)
             } else {
-                records
+                records.task(id: refreshID) { await refreshAccountNotes() }
             }
         }
         .frame(width: 520, height: 465)
@@ -73,9 +84,20 @@ struct DesktopReadingNotes: View {
                     }
                 }.disabled(currentQuote == nil)
             }
-            if drafts.isEmpty && session.state.notes.isEmpty {
-                ContentUnavailableView("No Reading Notes", systemImage: "note.text")
-                    .frame(maxHeight: .infinity)
+            if accountUnavailable {
+                HStack {
+                    Text("Account notes are temporarily unavailable.").font(.callout).foregroundStyle(.secondary)
+                    Button("Retry") { refreshID = UUID() }
+                }
+            }
+            if drafts.isEmpty && savedNotes.isEmpty {
+                Group {
+                    if loadingAccount {
+                        ProgressView("Loading account notes…")
+                    } else if !accountUnavailable {
+                        ContentUnavailableView("No Reading Notes", systemImage: "note.text")
+                    }
+                }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
@@ -91,9 +113,9 @@ struct DesktopReadingNotes: View {
                                 }
                             }
                         }
-                        if !session.state.notes.isEmpty {
+                        if !savedNotes.isEmpty {
                             sectionTitle("Saved")
-                            ForEach(session.state.notes.sorted { $0.modifiedAt > $1.modifiedAt }) { note in
+                            ForEach(savedNotes.sorted { $0.modifiedAt > $1.modifiedAt }) { note in
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(note.body).textSelection(.enabled)
                                     if !note.quote.isEmpty {
@@ -130,6 +152,22 @@ struct DesktopReadingNotes: View {
                 .accessibilityAddTraits(.isHeader)
             Divider()
         }
+    }
+
+    private func refreshAccountNotes() async {
+        guard session.book.cloud != nil else { return }
+        loadingAccount = true
+        accountUnavailable = false
+        do {
+            let received = try await loadAccountNotes()
+            guard !Task.isCancelled else { return }
+            accountNotes = received
+        } catch is CancellationError { return }
+        catch {
+            guard !Task.isCancelled else { return }
+            accountUnavailable = true
+        }
+        loadingAccount = false
     }
 
     private func location(_ anchor: ReadingAnchor) -> String? {
