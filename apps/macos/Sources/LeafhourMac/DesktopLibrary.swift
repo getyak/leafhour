@@ -6,6 +6,11 @@ enum DesktopClassic: String, CaseIterable, Identifiable {
     case alice, meditations, walden
     var id: String { rawValue }
     var resourceName: String { "leafhour-classic-" + id }
+    func firstProse(in chapter: BookChapter) -> Passage? {
+        // The prepared edition begins each body section with the navigation
+        // heading and the publisher's original heading, followed by the prose.
+        chapter.passages.dropFirst(2).first { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
     var title: String {
         switch self {
         case .alice: "Alice’s Adventures in Wonderland"
@@ -284,9 +289,10 @@ final class DesktopLibrary {
             if let openingSync { await openingSync.releaseReadingBook(book.id, token: token) }
             throw error
         }
-        if classic != nil, opening.state.anchor == nil, session.book.chapters.count > 1 {
+        if let classic, opening.state.anchor == nil, session.book.chapters.count > 1 {
             let chapter = session.book.chapters[1]
-            session.go(to: 1, anchor: chapter.passages.first.map { ReadingAnchor(chapterID: chapter.id, passageID: $0.id) })
+            let start = classic.firstProse(in: chapter) ?? chapter.passages.first
+            session.go(to: 1, anchor: start.map { ReadingAnchor(chapterID: chapter.id, passageID: $0.id) })
         }
         recentID = book.id
         readerToken = token

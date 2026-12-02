@@ -35,7 +35,7 @@ struct DesktopReader: View {
                 if readPDF {
                     NativePDF(session: session)
                 } else {
-                    ChapterPage(session: session, palette: palette, title: title, author: author,
+                    ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
                                 onAsk: attachPassage, onListen: { library.listening.play(session, passageID: $0.passageID) })
                 }
                 if library.listening.phase != .stopped || library.listening.error != nil {
@@ -72,6 +72,7 @@ struct DesktopReader: View {
         }
         .onDisappear { session.setReadingVisible(false) }
         .onChange(of: readingActive) { _, active in session.setReadingVisible(active) }
+        .onChange(of: showContents) { _, visible in if visible { drawer = nil } }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
             keyWindow = (event.object as? NSWindow)?.identifier?.rawValue == "reading-room"
         }
@@ -153,7 +154,7 @@ struct DesktopReader: View {
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
             Spacer()
             if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
-            else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) chapters").monospacedDigit() }
+            else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
             Spacer()
             Button { session.go(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
@@ -185,12 +186,27 @@ private struct ChapterPage: View {
     var palette: ReadingPalette
     var title: String
     var author: String
+    var classic: DesktopClassic?
     var onAsk: (ReadingAnchor) -> Void
     var onListen: (ReadingAnchor) -> Void
     @State private var pendingRestore: UUID?
     @State private var laidOut = false
     @State private var lastTracked: String?
     private let coordinateSpace = "LeafhourPage"
+
+    private var pagePassages: ArraySlice<Passage> {
+        let passages = session.chapter.passages
+        guard let heading = passages.first, heading.heading,
+              MarkdownDocument(source: heading.text).text.trimmingCharacters(in: .whitespacesAndNewlines) == session.chapter.title else {
+            return passages[...]
+        }
+        // The chapter header already displays an identical source heading.
+        let body = passages.dropFirst()
+        if body.first?.text.trimmingCharacters(in: .whitespacesAndNewlines) == session.chapter.title {
+            return body.dropFirst()
+        }
+        return body
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -205,7 +221,7 @@ private struct ChapterPage: View {
                     }
                     .padding(.bottom, 17)
                     .id("chapter-heading")
-                    ForEach(session.chapter.passages) { passage in
+                    ForEach(pagePassages) { passage in
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
                                    ask: { onAsk(anchor) }, listen: { onListen(anchor) })
@@ -240,9 +256,9 @@ private struct ChapterPage: View {
                 await Task.yield()
                 guard !Task.isCancelled else { return }
                 if let anchor, anchor.chapterID == session.chapter.id, session.chapter.passages.contains(where: { $0.id == anchor.passageID }) {
-                    if (anchor.passageID == session.chapter.passages.first?.id
-                        || (session.chapter.passages.first?.heading == true && anchor.passageID == session.chapter.passages.dropFirst().first?.id)),
-                        anchor.characterOffset == 0 {
+                    let firstProse = session.chapterIndex == 1 ? classic?.firstProse(in: session.chapter)?.id : nil
+                    let atStart = anchor.passageID == pagePassages.first?.id || anchor.passageID == firstProse
+                    if !pagePassages.contains(where: { $0.id == anchor.passageID }) || (atStart && anchor.characterOffset == 0) {
                         proxy.scrollTo("chapter-heading", anchor: .top)
                     } else {
                         proxy.scrollTo(anchor.passageID, anchor: .top)
@@ -317,10 +333,6 @@ private struct PassageRow: View {
 
     private func rendered(_ segment: ReadingLayerSegment) -> AttributedString {
         guard session.book.rendersMarkdown, !segment.isTranslation else { return AttributedString(segment.text) }
-        if passage.heading {
-            let rendered = MarkdownDocument(source: segment.text).text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if rendered == session.chapter.title { return AttributedString() }
-        }
         let markdown = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
         return (try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(markdown)
