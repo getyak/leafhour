@@ -220,7 +220,7 @@ final class DesktopLibrary {
     }
 
     func refresh() async {
-        guard let owner = account?.id, let library else { return }
+        guard let owner = account?.id, let library, let sync else { return }
         if let shelfRefresh {
             await shelfRefresh.value
             return
@@ -235,6 +235,7 @@ final class DesktopLibrary {
                 shelf = value
                 status = nil
                 try await library.cacheCloudView("shelf", data: value.cacheData())
+                try await retryPendingReadingChanges(owner: owner, marker: marker, library: library, sync: sync)
             } catch {
                 guard marker == scopeID, owner == account?.id else { return }
                 status = "Couldn’t refresh the cloud library. \(error.localizedDescription)"
@@ -242,6 +243,34 @@ final class DesktopLibrary {
         }
         shelfRefresh = refresh
         await refresh.value
+    }
+
+    private func retryPendingReadingChanges(owner: String, marker: UUID, library: OfflineLibrary, sync: CloudBookSync) async throws {
+        var refreshedRecords = false
+        var syncProblem: String?
+        for book in localBooks where book.cloud?.ownerID == owner {
+            guard marker == scopeID, !Task.isCancelled else { return }
+            do {
+                guard try await sync.hasPendingChanges(book), marker == scopeID, !Task.isCancelled else { continue }
+                try await sync.synchronize(book.id)
+                refreshedRecords = true
+                let metadata = try await library.cloudMetadata(book.id)
+                syncProblem = syncProblem ?? metadata.lastError
+            } catch {
+                syncProblem = syncProblem ?? error.localizedDescription
+            }
+        }
+        guard marker == scopeID, !Task.isCancelled else { return }
+        if refreshedRecords {
+            if reader == nil { try await loadDisk() }
+            guard marker == scopeID, !Task.isCancelled else { return }
+            let updated = try await cloud.accountShelf(ownerID: owner)
+            guard marker == scopeID, !Task.isCancelled else { return }
+            shelf = updated
+            try await library.cacheCloudView("shelf", data: updated.cacheData())
+        }
+        guard marker == scopeID, !Task.isCancelled, let syncProblem else { return }
+        status = "Some reading changes haven’t synced. " + syncProblem
     }
 
     func importFile(_ url: URL) async {
@@ -372,11 +401,21 @@ final class DesktopLibrary {
             Task {
                 let position = try? await openingSync.openingPosition(book.id, token: token, checkpoint: checkpoint)
                 guard self.reader === session else { return }
+                var accepted: ReadingPositionRecovery?
                 if let position, session.canResumeOpening(checkpoint, intent: intent) {
                     session.resumeOpening(position)
-                    _ = await session.flush()
-                    try? await openingSync.finishOpening(book.id, token: token, accepted: position)
-                } else { try? await openingSync.finishOpening(book.id, token: token) }
+                    let receipt = await session.flush()
+                    if self.reader === session, session.isCurrent(receipt),
+                       session.currentAnchor == position.anchor, session.state.lastActivityAt == position.activityAt {
+                        accepted = position
+                        if let anchor = checkpoint.anchor,
+                           anchor.chapterID != position.anchor.chapterID || anchor.passageID != position.anchor.passageID
+                           || abs(anchor.characterOffset - position.anchor.characterOffset) > 240 {
+                            session.openingPositionUndo = anchor
+                        }
+                    }
+                }
+                try? await openingSync.finishOpening(book.id, token: token, accepted: accepted)
             }
         }
     }
