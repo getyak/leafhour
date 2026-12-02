@@ -117,9 +117,21 @@ test('choosing the remote position preserves the local candidate before replacin
  const {context,local,remote,storage}=choiceContext();await context.choose(true);
  assert.equal(context.restored.passageId,'p1');assert.equal(JSON.parse(storage.getItem('position')).pending,false);assert.deepEqual(context.positionRecovery.backup().positions[0],{bookId:'book',local,remote});
 });
-test('choosing the local position restores that candidate and submits against the freshly confirmed remote revision',async()=>{
- const {context,storage}=choiceContext();context.state.chapterId='one';await context.choose(false);
- assert.equal(context.restored.passageId,'p2');assert.equal(context.state.chapterId,'two');assert.equal(JSON.parse(storage.getItem('position')).baseRevision,2);assert.equal(context.recordsPositionUnresolved,false);
+test('keep reading here saves the visible position and preserves the earlier offline candidate',async()=>{
+ const {context,storage,local,remote}=choiceContext();
+ const visible={...position('p1'),offset:-210},now=Date.parse('2026-12-03T00:00:00Z');
+ context.state.chapterId='one';
+ context.progressActivity=createReadingActivityCheckpoint({now:()=>now});
+ context.captureProgress=()=>({...visible,observedAt:context.progressActivity.observedAt,baseRevision:context.progressSync.revision});
+ let scheduled;
+ context.progressAutosave.schedule=value=>{scheduled=value;};
+ await context.choose(false,{isTrusted:true});
+ assert.equal(context.restored,undefined);
+ assert.equal(context.state.chapterId,'one');
+ assert.deepEqual(scheduled,{...visible,observedAt:new Date(now).toISOString(),baseRevision:2});
+ assert.equal(JSON.parse(storage.getItem('position')).passageId,visible.passageId);
+ assert.deepEqual(context.positionRecovery.backup().positions[0],{bookId:'book',local,remote});
+ assert.equal(context.recordsPositionUnresolved,false);
 });
 test('an unmapped original-source position remains recoverable after explicitly choosing the remote position',async()=>{
  const {context,local}=choiceContext({unmapped:true});await context.choose(true);
