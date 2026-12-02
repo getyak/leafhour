@@ -63,6 +63,33 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(legacy.quote, currentSource.quote)
         XCTAssertNil(legacy.destination(in: current), "An archived excerpt without edition metadata stays readable")
         XCTAssertEqual(reply.followUps, ["How does the author describe the river?"])
+
+        let citationReader = conversation.session
+        var translationOnly = citationReader.state.preferences
+        translationOnly.viewMode = .translation
+        translationOnly.translationVariant = .literal
+        citationReader.changePreferences(translationOnly)
+        let destination = try XCTUnwrap(currentSource.destination(in: citationReader.book))
+        conversation.openSourceInReader(destination)
+        XCTAssertNil(conversation.citedOriginal, "Without a translation, the original is already visible.")
+        let citedPassage = try XCTUnwrap(citationReader.chapter.passages.first { $0.id == destination.passageID })
+        citationReader.updateTranslations([
+            destination.passageID: ReadingTranslation(original: citedPassage.text, literal: "The current carried them onward.",
+                                                      targetLanguage: citationReader.translationSettings.targetLanguage)
+        ])
+        conversation.openSourceInReader(destination)
+        XCTAssertEqual(conversation.citedOriginal, destination)
+        XCTAssertEqual(citationReader.currentAnchor, destination)
+        XCTAssertEqual(citationReader.state.preferences, translationOnly)
+        conversation.showTranslationAtCitedPassage()
+        XCTAssertNil(conversation.citedOriginal)
+        XCTAssertEqual(citationReader.currentAnchor, destination)
+        XCTAssertEqual(citationReader.state.preferences, translationOnly)
+        conversation.openSourceInReader(destination)
+        let other = ReadingAnchor(chapterID: citationReader.chapter.id, passageID: "passage-1")
+        citationReader.go(to: citationReader.chapterIndex, anchor: other)
+        XCTAssertNil(conversation.citedOriginal, "A later navigation supersedes the citation presentation.")
+
         try await model.signOut()
         XCTAssertNil(model.reader)
         XCTAssertNil(model.account)
@@ -577,6 +604,40 @@ final class DesktopReadingFlowTests: XCTestCase {
         }
         XCTAssertGreaterThan(viewport, 500, "Opening must advance the viewport inside the saved passage.")
         XCTAssertEqual(session.currentAnchor, point, "The restore must retain the original text coordinate.")
+
+        let sourceQuote = DesktopSource(bookID: book.id, passageID: passage.id, layer: "original", quote: "SAVED ORIGINAL LINE.",
+                                        chapterID: session.chapter.id, contentVersion: book.sourceVersion)
+        let originalDestination = try XCTUnwrap(sourceQuote.destination(in: book))
+        XCTAssertEqual(originalDestination, point)
+        var translated = session.state.preferences
+        translated.viewMode = .translation
+        translated.translationVariant = .literal
+        session.updateTranslations([
+            passage.id: ReadingTranslation(original: passage.text, literal: "The saved line in translation.",
+                                            targetLanguage: session.translationSettings.targetLanguage)
+        ])
+        session.changePreferences(translated)
+        session.go(to: 0, anchor: ReadingAnchor(chapterID: point.chapterID, passageID: point.passageID))
+        for _ in 0..<60 where viewport >= 100 {
+            try await Task.sleep(for: .milliseconds(35))
+            viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
+        }
+        XCTAssertLessThan(viewport, 100, "The short translated passage uses its own layout.")
+        conversation.openSourceInReader(originalDestination)
+        XCTAssertEqual(conversation.citedOriginal, originalDestination)
+        for _ in 0..<60 where viewport < 500 {
+            try await Task.sleep(for: .milliseconds(35))
+            viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
+        }
+        XCTAssertGreaterThan(viewport, 500, "The original Agent quote must scroll into view in Translation mode.")
+        XCTAssertEqual(session.state.preferences, translated)
+        conversation.showTranslationAtCitedPassage()
+        for _ in 0..<60 where viewport >= 100 {
+            try await Task.sleep(for: .milliseconds(35))
+            viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
+        }
+        XCTAssertLessThan(viewport, 100, "Show Translation restores the translated passage.")
+        XCTAssertEqual(session.state.preferences, translated)
     }
 
     private static func scrollView(in view: NSView) -> NSScrollView? {
