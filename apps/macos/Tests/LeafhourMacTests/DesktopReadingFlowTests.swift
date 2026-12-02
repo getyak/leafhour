@@ -263,6 +263,40 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(reopened.draft, conversation.draft)
     }
 
+    func testAnInterruptedCloudReplyKeepsTheStreamedTextWithoutConfirmingAnAnswer() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://partial-reply-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        await model.open(try XCTUnwrap(model.entries.first))
+        let conversation = try XCTUnwrap(model.conversation)
+        conversation.attachment = ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2")
+        conversation.draft = "What moved the travelers?"
+        conversation.send()
+        for _ in 0..<100 where conversation.activeID != nil { try await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertNil(conversation.activeID)
+        let stopped = try XCTUnwrap(conversation.turns.first)
+        XCTAssertEqual(stopped.error, "The fixture cut the connection.")
+        XCTAssertEqual(stopped.answer, "")
+        XCTAssertEqual(stopped.replyText, "The current")
+        XCTAssertTrue(stopped.sources.isEmpty)
+        XCTAssertTrue(stopped.followUps.isEmpty)
+        XCTAssertNotNil(stopped.request)
+
+        let archive = conversation.session.directory.appendingPathComponent("macos-reading-conversation.json")
+        let saved = try String(contentsOf: archive, encoding: .utf8)
+        XCTAssertTrue(saved.contains("The current"), "The streamed text must survive closing the reading window.")
+        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id)
+        XCTAssertEqual(reopened.turns.first?.answer, "")
+        XCTAssertEqual(reopened.turns.first?.replyText, "The current")
+        XCTAssertNotNil(reopened.turns.first?.error)
+        XCTAssertEqual(reopened.turns.first?.request, stopped.request)
+    }
+
     func testConversationRecoversOnlyTheMatchingSubmittedQuestionAndKeepsTheNextDraft() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -282,18 +316,26 @@ final class DesktopReadingFlowTests: XCTestCase {
             return DesktopTurn(id: id, engine: .leafhour, question: text, passageID: "passage-1",
                                error: "The connection dropped.", request: request)
         }
-        let matching = try pending("matching", text: "Will this arrive?")
+        var matching = try pending("matching", text: "Will this arrive?")
+        matching.answer = "Preview stored by an earlier Mac build."
+        matching.error = nil
         let changedText = try pending("different-text", text: "My original question")
         let changedScope = try pending("different-scope", text: "Will this arrive?", scope: 3)
         let cancelled = try pending("cancelled", text: "Can I stop this?")
         conversation.turns = [matching, changedText, changedScope, cancelled]
         conversation.draft = "An unsent follow-up."
+        conversation.persist()
 
-        await conversation.updateScope()
+        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id)
+        XCTAssertEqual(reopened.turns.first?.answer, "")
+        XCTAssertEqual(reopened.turns.first?.replyText, matching.answer)
+        XCTAssertNotNil(reopened.turns.first?.error)
+        await reopened.updateScope()
 
-        let byID = Dictionary(uniqueKeysWithValues: conversation.turns.map { ($0.id, $0) })
+        let byID = Dictionary(uniqueKeysWithValues: reopened.turns.map { ($0.id, $0) })
         XCTAssertEqual(byID.count, 4)
         XCTAssertEqual(byID[matching.id]?.answer, "The saved answer arrived.")
+        XCTAssertNil(byID[matching.id]?.partialReply)
         XCTAssertNil(byID[matching.id]?.request)
         XCTAssertNil(byID[matching.id]?.error)
         XCTAssertEqual(byID[changedText.id]?.request, changedText.request)
@@ -301,7 +343,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(byID[changedScope.id]?.request, changedScope.request)
         XCTAssertTrue(byID[cancelled.id]?.terminalCloudFailure == true)
         XCTAssertNil(byID[cancelled.id]?.request)
-        XCTAssertEqual(conversation.draft, "An unsent follow-up.")
+        XCTAssertEqual(reopened.draft, "An unsent follow-up.")
     }
 
     private func testDirectory() throws -> URL {
@@ -317,7 +359,8 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
-        ["reader-fixture.invalid", "recency-fixture.invalid", "history-fixture.invalid", "receipt-fixture.invalid"].contains(request.url?.host ?? "")
+        ["reader-fixture.invalid", "recency-fixture.invalid", "history-fixture.invalid", "receipt-fixture.invalid",
+         "partial-reply-fixture.invalid"].contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -377,10 +420,11 @@ private final class DesktopFlowProtocol: URLProtocol {
                     XCTAssertEqual(decoded["text"].string, "What moved the travelers?")
                     XCTAssertEqual(request.value(forHTTPHeaderField: "Accept"), "application/x-ndjson")
                     headers["Content-Type"] = "application/x-ndjson"
-                    body = [
-                        #"{"type":"progress","id":"\#(id)","sequence":1,"text":"The current"}"#,
-                        #"{"type":"result","turn":{"id":"\#(id)","status":"completed","contentVersion":"v1","answer":{"summary":"The current carried them onward.","sourceRefs":[{"bookId":"fixture-novel","passageId":"passage-2","layer":"original","quote":"The river carried them onward."}],"followUps":[{"text":"How does the author describe the river?"}]}}}"#
-                    ].joined(separator: "\n") + "\n"
+                    let progress = #"{"type":"progress","id":"\#(id)","sequence":1,"text":"The current"}"#
+                    let finish = url.host == "partial-reply-fixture.invalid"
+                        ? #"{"type":"error","status":503,"error":"The fixture cut the connection."}"#
+                        : #"{"type":"result","turn":{"id":"\#(id)","status":"completed","contentVersion":"v1","answer":{"summary":"The current carried them onward.","sourceRefs":[{"bookId":"fixture-novel","passageId":"passage-2","layer":"original","quote":"The river carried them onward."}],"followUps":[{"text":"How does the author describe the river?"}]}}}"#
+                    body = [progress, finish].joined(separator: "\n") + "\n"
                 } else {
                     status = 400
                     body = #"{"error":"Expected a reading question body"}"#
