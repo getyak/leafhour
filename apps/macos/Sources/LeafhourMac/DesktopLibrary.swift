@@ -46,7 +46,7 @@ struct ShelfEntry: Identifiable {
 final class DesktopLibrary {
     let cloud: CloudLibraryClient
     let listening = DesktopListening()
-    var account: CloudAccount?
+    private(set) var account: CloudAccount?
     var reader: ReaderSession?
     var conversation: DesktopConversation?
     var localBooks: [LocalBook] = []
@@ -54,7 +54,7 @@ final class DesktopLibrary {
     var recentID: String?
     var status: String?
     var error: String?
-    var working: String?
+    private(set) var working: String? = "Opening library…"
     var download: Double?
     let agentSettings: AgentSettings
     let covers: CloudCoverCache
@@ -64,6 +64,7 @@ final class DesktopLibrary {
     @ObservationIgnored private var library: OfflineLibrary?
     @ObservationIgnored private var sync: CloudBookSync?
     @ObservationIgnored private var readerToken: UUID?
+    @ObservationIgnored private var scopeID = UUID()
     @ObservationIgnored private var didStart = false
 
     init(root: URL = URL.applicationSupportDirectory.appendingPathComponent("Leafhour", isDirectory: true),
@@ -79,7 +80,6 @@ final class DesktopLibrary {
             catch { self.status = error.localizedDescription }
         }
         self.cloud = cloud ?? CloudLibraryClient(credential: credential)
-        self.account = credential?.account
     }
 
     var entries: [ShelfEntry] {
@@ -100,19 +100,31 @@ final class DesktopLibrary {
     func start() async {
         guard !didStart else { return }
         didStart = true
-        do {
-            try setScope(account)
-            try await loadDisk()
-            if account != nil {
-                if let restored = try await cloud.restore() { account = restored; await refresh() }
-                else {
-                    try? DesktopCredential.write(nil)
-                    try setScope(nil)
-                    try await loadDisk()
-                    status = "Your session expired. Sign in to reconnect your library."
-                }
+        var selectedAccount: CloudAccount?
+        var verified = false
+        var notice = status
+        if let saved = await cloud.savedCredential() {
+            do {
+                selectedAccount = try await cloud.restore()
+                verified = selectedAccount != nil
+            } catch let error as CloudRequestError where error.status == 401 || error.status == 403 {
+                await cloud.signOut()
+            } catch {
+                selectedAccount = saved.account
+                notice = "Couldn’t verify the session. Showing the saved library."
             }
+            if selectedAccount == nil {
+                if persist { try? DesktopCredential.write(nil) }
+                notice = "Your session expired. Sign in to reconnect your library."
+            }
+        }
+        do {
+            try await setScope(selectedAccount)
+            try await loadDisk()
+            status = notice
         } catch { status = error.localizedDescription }
+        working = nil
+        if verified { await refresh() }
     }
 
     func signIn(email: String, password: String, code: String? = nil) async throws {
@@ -125,7 +137,7 @@ final class DesktopLibrary {
         else { user = try await cloud.signIn(email: email, password: password) }
         do {
             if persist { try DesktopCredential.write(await cloud.savedCredential()) }
-            try setScope(user)
+            try await setScope(user)
         } catch {
             await cloud.signOut()
             if persist { try? DesktopCredential.write(nil) }
@@ -141,14 +153,37 @@ final class DesktopLibrary {
         working = "Signing out…"
         defer { working = nil }
         try await closeReader()
-        listening.stop()
         if persist { try DesktopCredential.write(nil) }
-        try setScope(nil)
+        do { try await setScope(nil) }
+        catch {
+            await cloud.signOut()
+            throw error
+        }
         await cloud.signOut()
         try await loadDisk()
     }
 
-    private func setScope(_ user: CloudAccount?) throws {
+    private func setScope(_ user: CloudAccount?) async throws {
+        let previousReader = reader, previousConversation = conversation
+        let previousSync = sync, previousToken = readerToken
+        scopeID = UUID()
+        listening.stop()
+        reader = nil
+        conversation = nil
+        readerToken = nil
+        library = nil
+        sync = nil
+        account = nil
+        shelf = nil
+        localBooks = []
+        recentID = nil
+        status = nil
+        error = nil
+        download = nil
+        await previousConversation?.stop()
+        if let reader = previousReader, let sync = previousSync, let token = previousToken {
+            await sync.releaseReadingBook(reader.book.id, token: token)
+        }
         let scope: LibraryScope
         if let user {
             guard let id = UUID(uuidString: user.id) else { throw LibraryError.invalid("The account ID is invalid.") }
@@ -158,18 +193,15 @@ final class DesktopLibrary {
         self.library = library
         sync = user == nil ? nil : CloudBookSync(client: cloud, library: library)
         account = user
-        shelf = nil
-        localBooks = []
-        recentID = nil
     }
 
     private func loadDisk() async throws {
         guard let library else { return }
-        let owner = account?.id
+        let marker = scopeID, owner = account?.id
         let books = try await library.books()
         let opened = try await library.lastOpenedBook()
         let cached = try await library.cloudView("shelf")
-        guard owner == account?.id else { return }
+        guard marker == scopeID, owner == account?.id else { return }
         localBooks = books
         recentID = opened
         if let owner, let cached, shelf == nil {
@@ -179,14 +211,15 @@ final class DesktopLibrary {
 
     func refresh() async {
         guard let owner = account?.id, let library else { return }
+        let marker = scopeID
         do {
             let value = try await cloud.accountShelf(ownerID: owner)
-            guard owner == account?.id else { return }
+            guard marker == scopeID, owner == account?.id else { return }
             shelf = value
             status = nil
             try await library.cacheCloudView("shelf", data: value.cacheData())
         } catch {
-            guard owner == account?.id else { return }
+            guard marker == scopeID, owner == account?.id else { return }
             status = "Couldn’t refresh the cloud library. \(error.localizedDescription)"
         }
     }
@@ -262,11 +295,17 @@ final class DesktopLibrary {
     private func openLocal(_ book: LocalBook, classic: DesktopClassic? = nil) async throws {
         guard let library else { return }
         if reader?.book.id == book.id, reader?.book.sourceVersion == book.sourceVersion { return }
+        let marker = scopeID, owner = account?.id
+        func checkScope() throws {
+            try Task.checkCancellation()
+            guard marker == scopeID, owner == account?.id else { throw CancellationError() }
+        }
         try await closeReader()
+        try checkScope()
         let opening = try await library.readingOpening(book.id)
         try await library.verifyReadingOpening(opening)
-        try Task.checkCancellation()
-        guard opening.book.cloud?.ownerID == nil || opening.book.cloud?.ownerID == account?.id else {
+        try checkScope()
+        guard opening.book.cloud?.ownerID == nil || opening.book.cloud?.ownerID == owner else {
             throw LibraryError.invalid("This book belongs to a different account.")
         }
         guard !opening.book.chapters.isEmpty else { throw LibraryError.invalid("This book does not have readable chapters.") }
@@ -282,13 +321,17 @@ final class DesktopLibrary {
                                     directory: opening.directory, library: store, preferencesStore: library,
                                     preparation: opening.preparation)
         session.completePackageVerification()
-        session.updateTranslations((try? await library.readingTranslations(bookID: book.id, targetLanguage: session.translationSettings.targetLanguage)) ?? [:])
-        session.setPublicCatalogPresentation(shelf?.books.first { $0.id == opening.book.cloud?.bookID })
-        do { try await library.setLastOpenedBook(book.id) }
-        catch {
+        do {
+            try checkScope()
+            session.updateTranslations((try? await library.readingTranslations(bookID: book.id, targetLanguage: session.translationSettings.targetLanguage)) ?? [:])
+            try checkScope()
+            try await library.setLastOpenedBook(book.id)
+            try checkScope()
+        } catch {
             if let openingSync { await openingSync.releaseReadingBook(book.id, token: token) }
             throw error
         }
+        session.setPublicCatalogPresentation(shelf?.books.first { $0.id == opening.book.cloud?.bookID })
         if let classic, opening.state.anchor == nil, session.book.chapters.count > 1 {
             let chapter = session.book.chapters[1]
             let start = classic.firstProse(in: chapter) ?? chapter.passages.first
@@ -297,7 +340,7 @@ final class DesktopLibrary {
         recentID = book.id
         readerToken = token
         reader = session
-        conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: account?.id)
+        conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: owner)
         if let openingSync {
             let checkpoint = session.state
             let intent = session.openingIntentRevision

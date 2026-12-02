@@ -72,6 +72,52 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertNotNil(model.recentEntry)
     }
 
+    func testRejectedSavedSessionKeepsCachedAccountBooksClosedAndRestoresDeviceShelf() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let privateFile = directory.appendingPathComponent("private-book.md")
+        let deviceFile = directory.appendingPathComponent("device-book.md")
+        try Data("# Private book\n\nAn account-only paragraph.".utf8).write(to: privateFile)
+        try Data("# Device book\n\nAn offline paragraph.".utf8).write(to: deviceFile)
+        let owner = try XCTUnwrap(UUID(uuidString: DesktopFlowProtocol.owner))
+        let privateLibrary = try OfflineLibrary(root: directory, scope: .account(owner))
+        let deviceLibrary = try OfflineLibrary(root: directory, scope: .device)
+        let cachedBook = try await privateLibrary.importFile(privateFile)
+        let deviceBook = try await deviceLibrary.importFile(deviceFile)
+        let account = CloudAccount(id: DesktopFlowProtocol.owner, email: "reader@example.invalid", displayName: nil)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!,
+                                       credential: CloudCredential(account: account, token: "expired-fixture"),
+                                       configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        let startup = Task { await model.start() }
+        var verifying = false
+        for _ in 0..<100 {
+            if DesktopFlowProtocol.expiredRestoreStarted.wait(timeout: .now()) == .success {
+                verifying = true
+                break
+            }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(verifying)
+        XCTAssertFalse(model.entries.contains { $0.local?.id == cachedBook.id })
+        await model.open(ShelfEntry(id: cachedBook.id, local: cachedBook, remote: nil))
+        XCTAssertNil(model.reader)
+        DesktopFlowProtocol.finishExpiredRestore.signal()
+        await startup.value
+
+        let signedIn = await cloud.activeAccount()
+        XCTAssertNil(signedIn)
+        XCTAssertNil(model.account)
+        XCTAssertNil(model.reader)
+        XCTAssertNil(model.conversation)
+        XCTAssertEqual(model.entries.compactMap(\.local?.id), [deviceBook.id])
+        let deviceEntry = try XCTUnwrap(model.entries.first)
+        await model.open(deviceEntry)
+        XCTAssertEqual(model.reader?.book.id, deviceBook.id)
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -81,6 +127,8 @@ final class DesktopReadingFlowTests: XCTestCase {
 
 private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
+    static let expiredRestoreStarted = DispatchSemaphore(value: 0)
+    static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "reader-fixture.invalid" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -109,7 +157,14 @@ private final class DesktopFlowProtocol: URLProtocol {
         case "/api/library/books/fixture-novel/records":
             body = #"{"bookId":"fixture-novel","contentVersion":"v1","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
         case "/api/auth/session":
-            body = #"{"user":\#(user),"billing":{"enabled":false}}"#
+            if request.value(forHTTPHeaderField: "Cookie") == "marginalia_session=expired-fixture" {
+                Self.expiredRestoreStarted.signal()
+                _ = Self.finishExpiredRestore.wait(timeout: .now() + 5)
+                status = 401
+                body = #"{"error":"Expired session"}"#
+            } else {
+                body = #"{"user":\#(user),"billing":{"enabled":false}}"#
+            }
         case "/api/account/privacy":
             body = #"{"revision":"2026-11-10","stateVersion":1,"grants":{"readingAI":true,"speech":false,"transcription":false}}"#
         case "/api/library/books/fixture-novel/chat":
