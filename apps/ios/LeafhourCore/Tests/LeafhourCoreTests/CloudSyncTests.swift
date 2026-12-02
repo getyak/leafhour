@@ -196,6 +196,63 @@ final class CloudSyncTests: XCTestCase {
         let metadata = try await library.cloudMetadata(book.id)
         XCTAssertEqual(metadata.lastSyncedActivityAt, state.lastActivityAt)
     }
+
+    func testLostProgressReceiptConfirmsExactCheckpointWithoutRewritingIt() async throws {
+        try await checkLostProgressReceipt(webOffset: false, pull: false)
+    }
+
+    func testPullConfirmsExactCheckpointWithoutDiscardingDeviceAnchorDetails() async throws {
+        try await checkLostProgressReceipt(webOffset: false, pull: true)
+    }
+
+    func testSimilarRemoteProgressWithDifferentOffsetRemainsDeferred() async throws {
+        try await checkLostProgressReceipt(webOffset: true, pull: false)
+    }
+
+    private func checkLostProgressReceipt(webOffset: Bool, pull: Bool) async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 3, pageY: 24)
+        var state = ReaderState()
+        state.anchor = anchor
+        state.preferences.viewMode = .parallel
+        state.lastActivityAt = Date(timeIntervalSince1970: 1_793_491_200)
+        try await library.saveState(state, bookID: book.id)
+        let empty = try records()
+        var receipt: Data?, writes = 0
+        CloudMockProtocol.handler = { request in
+            guard request.httpMethod == "POST" else { return (200, receipt ?? empty) }
+            writes += 1
+            var position = try CloudJSON.decode(Self.progressReceipt(request, revision: 1)).object
+            if webOffset { position["offset"] = .number(128) }
+            receipt = try self.records(position: .object(position))
+            throw URLError(.networkConnectionLost)
+        }
+
+        do {
+            try await sync.synchronize(book.id, pull: false)
+            XCTFail("The first write's response was lost")
+        } catch { XCTAssertEqual((error as? URLError)?.code, .networkConnectionLost) }
+        let unacknowledged = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(unacknowledged.positionRevision, 0)
+        XCTAssertNil(unacknowledged.lastSyncedAnchor)
+        XCTAssertNotNil(unacknowledged.lastError)
+
+        // Use a new worker to exercise recovery after an app reconnect/restart.
+        let reconnected = CloudBookSync(client: client(), library: library)
+        try await reconnected.synchronize(book.id, pull: pull)
+        if pull { try await reconnected.synchronize(book.id, pull: true) }
+        let after = try await library.state(book.id)
+        let metadata = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(after, state)
+        XCTAssertFalse(metadata.positionConflict)
+        XCTAssertEqual(metadata.positionRevision, webOffset ? 0 : 1)
+        XCTAssertEqual(metadata.lastSyncedAnchor, webOffset ? nil : anchor)
+        XCTAssertEqual(metadata.lastSyncedActivityAt, webOffset ? nil : state.lastActivityAt)
+        XCTAssertEqual(metadata.lastSyncedViewMode, webOffset ? nil : "parallel")
+        XCTAssertEqual(metadata.remotePositionRevision, webOffset ? 1 : nil)
+    }
     func testPushDetectsRemoteOnlyPositionChangeWithoutJumpingLiveState() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         var state = ReaderState(); state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one")
