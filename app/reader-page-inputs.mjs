@@ -10,10 +10,10 @@ const requestedLayers=(passage,mode)=>{
 const withReadingLayer=(anchor,node,position,textPoint)=>({...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,position,...(textPoint?{textPoint}:{})}});
 const readingTextSample=(text,offset)=>text.slice(Math.max(0,offset-12),offset+12);
 
-function textPointRect(node,offset){
+function textPointRect(node,offset,length=1){
   const document=node.ownerDocument;
   if(!document?.createRange||!document.createTreeWalker)return null;
-  const range=textRange(document,node,offset,offset+1);
+  const range=textRange(document,node,offset,offset+length);
   const rects=[...(range?.getClientRects?.()||[])];
   return rects.find(rect=>rect.width>0&&rect.height>0)||rects[0];
 }
@@ -36,11 +36,30 @@ function restoreTextPoint(node,point){
   if(!point||!Number.isSafeInteger(point.offset)||point.offset<0||!node.ownerDocument?.createRange)return null;
   const text=node.textContent;
   if(point.offset>=text.length||readingTextSample(text,point.offset)!==point.sample)return null;
-  return textPointRect(node,point.offset);
+  return textPointRect(node,point.offset,text.codePointAt(point.offset)>0xFFFF?2:1);
 }
 const sameReadingLayer=(node,layer)=>layer&&node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
   (layer.kind==='original'||node.dataset.variant===layer.variant);
 const matchingLayer=(passage,layer)=>layer&&readingLayers(passage).find(node=>sameReadingLayer(node,layer)&&node.getBoundingClientRect().height>0);
+
+export function attachOriginalReadingPoint(text,anchor,original,mode){
+  const offset=anchor?.sourceCharacterOffset;
+  if(anchor?.readingLayer||!Number.isSafeInteger(offset)||offset<0||typeof original!=='string'||!original.length)return anchor;
+  const node=requestedLayers(scrollPassage(text,anchor),mode)
+    .find(layer=>layer.dataset.readingLayer==='original'&&layer.textContent===original);
+  if(!node)return anchor;
+  let scalar=0,utf16=0,last=0;
+  for(const character of original){
+    if(scalar===offset)break;
+    last=utf16;
+    utf16+=character.length;
+    scalar++;
+  }
+  if(scalar!==offset)return anchor;
+  if(utf16===original.length)utf16=last;
+  return withReadingLayer(anchor,node,{offset:anchor.offset,withinParagraph:anchor.withinParagraph},
+    {offset:utf16,sample:readingTextSample(original,utf16)});
+}
 
 function captureScrollTextPoint(node,threshold,preferred){
   // A wider scroll line can start on the previous paper page.

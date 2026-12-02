@@ -26,7 +26,7 @@ import {mountBookIntroduction,mountChapterEntry,mountContentsDialog} from './rea
 import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
 import {mountReaderBookActionsBootstrap} from './reader-book-actions-bootstrap.mjs';
 import {mountParallelSettings,applyParallelAppearance,createParallelPair} from './parallel-reading.mjs';
-import {mountReaderPagination,captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget} from './reader-pagination.mjs';
+import {mountReaderPagination,captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget,attachOriginalReadingPoint} from './reader-pagination.mjs';
 import {mountReaderImmersion} from './reader-immersion.mjs';
 import {mountReaderTools} from './reader-tools.mjs';
 import {mountReaderConversation,readerInteractionBlocked} from './reader-conversation.mjs';
@@ -220,6 +220,9 @@ function anchor(){
   return node?{passageId:node.dataset.id,...captureParagraphAnchor(node.getBoundingClientRect(),threshold)}:null;
 }
 function restoreAnchor(a){
+  if(a?.contentVersion&&a.contentVersion===book?.contentVersion){
+    a=attachOriginalReadingPoint(chapterText,a,paragraphMap.get(a.passageId)?.original,state.mode);
+  }
   if(pagination.active){pagination.restore(a);return;}
   if(!a)return;const {node,position}=scrollAnchorTarget(chapterText,a),threshold=readingThreshold();if(!node)return;
   // Make room below an end-of-chapter anchor before the browser clamps scrolling.

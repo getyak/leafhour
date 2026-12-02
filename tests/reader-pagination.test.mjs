@@ -55,6 +55,34 @@ test('a right-column reading position takes precedence when both fragments of th
  assert.equal(capturePagedReadingLayerAnchor(text,viewport,paper,'parallel').readingLayer.position.withinParagraph,180/680);
 });
 
+test('a native source coordinate restores the original line or column after reflow',async()=>{
+ const {attachOriginalReadingPoint,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
+ const nodeText={textContent:'A🚆B more source text.'};
+ const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,width,height});
+ let geometryAt=offset=>rect(0,offset===3?160:40,8,16);
+ const original={
+  ownerDocument:{
+   createTreeWalker(){let read=false;return {nextNode(){if(read)return null;read=true;return nodeText;}};},
+   createRange(){let offset;return {setStart(_node,value){offset=value;},setEnd(){},getClientRects(){return [geometryAt(offset)];}};}
+  },
+  get textContent(){return nodeText.textContent;},
+  lang:'en',dataset:{readingLayer:'original'},closest:()=>null,getBoundingClientRect:()=>rect(0,40,420,400),
+  getClientRects:()=>[rect(0,40,420,300),rect(540,30,420,100)]
+ };
+ const passage={querySelectorAll:()=>[original],getClientRects:original.getClientRects};
+ const text={querySelector:()=>passage},viewport={getBoundingClientRect:()=>rect(0,20,500,600),scrollLeft:0};
+ const saved={passageId:'p1',offset:0,withinParagraph:.05,sourceCharacterOffset:2};
+ const positioned=attachOriginalReadingPoint(text,saved,nodeText.textContent,'en');
+ assert.equal(positioned.readingLayer.textPoint.offset,3,'scalar after emoji maps into UTF-16 at B');
+ assert.equal(scrollAnchorTarget(text,positioned).position.withinParagraph,.3);
+ geometryAt=offset=>offset===3?rect(548,160,8,16):rect(0,40,8,16);
+ assert.equal(pageRestorePoint(passage,viewport,positioned,()=>({step:540,count:2})).left,540);
+ assert.equal(attachOriginalReadingPoint(text,saved,nodeText.textContent,'zh'),saved);
+ assert.equal(attachOriginalReadingPoint(text,saved,'An altered source.','en'),saved);
+ const outside={...saved,sourceCharacterOffset:500};
+ assert.equal(attachOriginalReadingPoint(text,outside,nodeText.textContent,'en'),outside);
+});
+
 test('a visible text position restores the same words when a passage wraps differently',async()=>{
  const {capturePagedReadingLayerAnchor,pageRestorePoint}=await import('../app/reader-page-inputs.mjs');
  const source={textContent:'first four then the next words'};

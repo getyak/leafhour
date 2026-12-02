@@ -27,7 +27,8 @@ export function resolveReaderOpening({book,query=new URLSearchParams(),remote=nu
   const entry=requestedEntry?{chapterId:requestedEntry.chapterId,passageId:requestedEntry.passageId,offset:requestedEntry.offset,withinParagraph:undefined,preferences:entryViewPreferences(requestedEntry)}:sampleEntry?{chapterId:sampleEntry.chapterId,passageId:sampleEntry.passageId,offset:sampleEntry.offset,withinParagraph:undefined,preferences:{mode:sampleEntry.mode,variant:sampleEntry.variant}}:null;
   const view=openingReadingView({saved:position,account,sourceOnly}),preferences={...view,...(entry?entry.preferences:{})};
   if(entry){
-    const opening={...(position||{}),...state,...preferences,chapterId:entry.chapterId,passageId:entry.passageId,offset:entry.offset,withinParagraph:undefined,contentVersion:book.contentVersion};
+    const opening={...(position||{}),...state,...preferences,chapterId:entry.chapterId,passageId:entry.passageId,offset:entry.offset,withinParagraph:undefined,
+      sourceCharacterOffset:undefined,readingLayer:undefined,contentVersion:book.contentVersion};
     return {chapterId:entry.chapterId,saved:position,chosen,requestedEntry,sampleEntry,preferences,position:opening};
   }
   return {chapterId:position?.chapterId||state.chapterId||book.readingStart?.chapterId||book.chapters[0]?.id,saved:position,chosen,requestedEntry:null,sampleEntry:null,preferences,position};
