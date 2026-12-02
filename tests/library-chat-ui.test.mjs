@@ -42,6 +42,12 @@ function setup(t,{handler,storageEntries,billing=false,accountDefault=false,navi
  return {root,chat,doc,calls,external,viewport,all,bookReads:()=>bookReads,find:cls=>all().find(n=>n.className.split(' ').includes(cls)),input:()=>doc.getElementById('library-chat-input'),setTurns:v=>turns=v,setOwner:v=>owner=v,setPassage:v=>passage=v,complete:()=>{turns=turns.map(turn=>turn.status==='completed'?turn:({...turn,status:'completed',answer:{summary:'真实回答',sourceRefs:[]}}));}};
 }
 function type(el,text){el.value=text;el.dispatchEvent(new Event('input'));}
+function assertSourceNavigation(call,reference,trigger){
+ assert.deepEqual(call.slice(0,3),reference);
+ assert.equal(call.length,4);
+ assert.ok(call[3]===trigger,'the original source control is available to restore focus');
+}
+
 
 test('the reader shows one loading status above a usable draft and reveals retry only on failure',async t=>{
  let fail;
@@ -253,7 +259,7 @@ test('one quiet disclosure reveals ordered lookup objects, empty results and dir
  const detail=plain(evidence);for(const text of ['Book One','Chapter One','infinite play','public context','An exact source sentence.','已返回 2 段','未找到匹配内容','还有后续内容'])assert.ok(detail.includes(text),text);
  const source=s.all().find(n=>n.className==='library-chat-source-link'&&n.parentElement?.tagName==='BLOCKQUOTE');assert.ok(source);
  const url=new URL(source.href,'https://leafhour.example');assert.equal(url.searchParams.get('contentVersion'),'v1');assert.equal(url.searchParams.get('layer'),'original');
- type(s.input(),'Retained draft');const click=new Event('click',{cancelable:true});source.dispatchEvent(click);assert.equal(click.defaultPrevented,true);assert.deepEqual(navigations.at(-1),['one','p1',ref]);
+ type(s.input(),'Retained draft');const click=new Event('click',{cancelable:true});source.dispatchEvent(click);assert.equal(click.defaultPrevented,true);assertSourceNavigation(navigations.at(-1),['one','p1',ref],source);
  s.chat.open();await flush();assert.equal(s.input().value,'Retained draft');assert.equal(s.calls.filter(c=>c.payload).length,0);
 });
 
@@ -271,7 +277,8 @@ test('a scoped original answer exposes its verified quote directly while preserv
  assert.ok(plain(audit).includes(ref.quote));
  assert.equal(audit.children.flatMap(item=>item.children).some(item=>item.children.some(child=>child.tagName==='A')),false);
  direct.click();
- assert.deepEqual(moves,[['one','p1',{...ref,start:2,end:5}]]);
+ assert.equal(moves.length,1);
+ assertSourceNavigation(moves[0],['one','p1',{...ref,start:2,end:5}],direct);
  assert.equal(s.root.open,false);
  assert.equal(s.calls.filter(call=>call.payload).length,0);
 });
@@ -286,7 +293,8 @@ test('a scoped answer without verified sources can return to the submitted origi
  assert.equal(direct.textContent,uiText('chat.returnToOriginalSelection'));
  assert.equal(s.find('library-chat-evidence'),undefined);
  direct.click();
- assert.deepEqual(moves,[['one','p1',{bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'Source',start:8,end:14}]]);
+ assert.equal(moves.length,1);
+ assertSourceNavigation(moves[0],['one','p1',{bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'Source',start:8,end:14}],direct);
 });
 
 test('legacy editions and nonunique or unattributed citations stay in the full evidence disclosure',async t=>{
@@ -679,7 +687,8 @@ test('verified excerpt answers link directly from each quoted passage',async t=>
  assert.equal(modified.defaultPrevented,false);
  assert.deepEqual(navigated,[]);
  links[1].click();
- assert.deepEqual(navigated,[['one','p2',sourceRefs[1]]]);
+ assert.equal(navigated.length,1);
+ assertSourceNavigation(navigated[0],['one','p2',sourceRefs[1]],links[1]);
  assert.equal(s.root.open,false);
 });
 

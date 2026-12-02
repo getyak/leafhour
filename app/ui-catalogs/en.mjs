@@ -2654,6 +2654,7 @@ export default Object.freeze({
   "reader.location.underMinute": "Under 1 min left",
   "reader.lookup.label": "Citation lookup",
   "reader.lookup.back": "Back to where I was",
+  "reader.lookup.backToAnswer": "Back to answer",
   "reader.lookup.stay": "Keep reading here",
   "reader.character.index": "Characters so far",
   "reader.character.priorScope": "Before this paragraph",

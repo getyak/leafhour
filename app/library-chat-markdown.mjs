@@ -262,7 +262,7 @@ function renderChatEvidence(options){
  if(direct){
   const action=ui('button','library-chat-source-link library-chat-text-button library-chat-passage-action',direct.label);
   action.type='button';
-  live(action,'click',()=>navigateSource(bookId,direct.reference.passageId,direct.reference));
+  live(action,'click',()=>navigateSource(bookId,direct.reference.passageId,direct.reference,action));
   parent.append(action);
  }
  if(!turn.answer?.sourceRefs?.length&&!turn.activity?.length)return;

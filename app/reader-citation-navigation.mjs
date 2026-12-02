@@ -7,7 +7,22 @@ function matchingQuote(passage,{layer,quote,start,end}){
  return Number.isSafeInteger(start)&&start>=0&&end===start+quote.length&&value.slice(start,end)===quote?start:-1;
 }
 
-export function navigateReaderCitation({targetBook,passageId,reference,bookId,getReader,workspace,chat,document,isCurrent,onError,lookupOrigin=workspace?.lookupOrigin}){
+
+function restoreAnswerFocus(dialog,document,trigger,messageId){
+ const answer=[...dialog.querySelectorAll('[data-message-id]')].find(row=>row.getAttribute('data-message-id')===messageId);
+ const href=trigger.getAttribute('href');
+ const target=trigger.isConnected?trigger:href&&answer&&[...answer.querySelectorAll('a[href]')].find(link=>link.getAttribute('href')===href);
+ if(target){
+  const disclosure=target.closest('details');
+  if(disclosure)disclosure.open=true;
+  target.focus();
+ }
+ if(answer&&document.activeElement!==target){
+  answer.tabIndex=-1;
+  answer.focus();
+ }
+}
+export function navigateReaderCitation({targetBook,passageId,reference,bookId,getReader,workspace,chat,document,isCurrent,onError,lookupOrigin=workspace?.lookupOrigin,trigger}){
  const reader=getReader(),book=reader?.getBook?.(),{layer,quote,contentVersion}=reference,precise=reference.start!==undefined||reference.end!==undefined;
  if(!isCurrent()||targetBook!==bookId||book?.bookId!==bookId)return false;
  pendingVisits.get(document)?.abort();
@@ -23,7 +38,17 @@ export function navigateReaderCitation({targetBook,passageId,reference,bookId,ge
   if(!passage.unloaded&&start<0)return reject();
   if(!origin&&(start<0||reader.isQuoteVisible?.({parts:[{...part,start,end:start+quote.length}]})!==true))return false;
  }
- const deferred=precise&&passage.unloaded,dialog=deferred?document.getElementById?.('reader-conversation'):null,abort=new AbortController();
+ const deferred=precise&&passage.unloaded,dialog=document.getElementById?.('reader-conversation'),abort=new AbortController();
+ const messageId=trigger?.closest?.('[data-message-id]')?.getAttribute('data-message-id');
+ let returnToAnswer=reader.getLookup?.()?.returnToAnswer;
+ if(messageId&&dialog?.open&&dialog.contains(trigger)&&chat?.open){
+  returnToAnswer=()=>{
+   if(!current()||dialog.open)return false;
+   chat.open({bookId,messageId,focusComposerForMessage:false});
+   if(dialog.open)restoreAnswerFocus(dialog,document,trigger,messageId);
+   return dialog.open;
+  };
+ }
  let focusAtStart,pending=deferred?new AbortController():null;
  if(pending){
   pendingVisits.set(document,pending);
@@ -52,7 +77,7 @@ export function navigateReaderCitation({targetBook,passageId,reference,bookId,ge
   }
   return true;
  };
- const visit=()=>reader.goToPassage(passageId,{validate,...(origin?{lookup:{origin,layer},part}:{})});
+ const visit=()=>reader.goToPassage(passageId,{validate,...(origin?{lookup:{origin,layer,returnToAnswer},part}:{})});
  const activeRequest=()=>current()&&!movedWhileLoading&&(!pending||!pending.signal.aborted&&dialog?.open!==false);
  const navigation=deferred?Promise.resolve(reader.ensurePassages?.([passageId])).then(()=>{
   if(!activeRequest()||!validate())return false;

@@ -2653,6 +2653,7 @@ export default Object.freeze({
   "reader.location.underMinute": "残り1分未満",
   "reader.lookup.label": "引用の確認",
   "reader.lookup.back": "元の読書位置へ",
+  "reader.lookup.backToAnswer": "回答に戻る",
   "reader.lookup.stay": "ここから読み続ける",
   "reader.character.index": "ここまでの登場人物",
   "reader.character.priorScope": "この段落より前",

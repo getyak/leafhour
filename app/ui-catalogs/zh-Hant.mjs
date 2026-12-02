@@ -2653,6 +2653,7 @@ export default Object.freeze({
   "reader.location.underMinute": "剩不到 1 分鐘",
   "reader.lookup.label": "引文檢視",
   "reader.lookup.back": "回到原位",
+  "reader.lookup.backToAnswer": "回到回答",
   "reader.lookup.stay": "在這裡繼續讀",
   "reader.character.index": "讀到這裡的人物",
   "reader.character.priorScope": "目前段落之前",
