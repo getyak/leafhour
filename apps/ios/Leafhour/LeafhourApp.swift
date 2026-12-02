@@ -637,6 +637,16 @@ final class LibraryModel {
             }
         }
     }
+    func readingNotesPreview(for session: ReaderSession) async throws -> ReadingNotesPreview? {
+        guard reader === session, let owner = account?.id, session.book.cloud?.ownerID == owner,
+              let ownership = readerOwnerships[session.book.id] else { return nil }
+        let marker = contextID
+        let preview = try await ownership.sync.readingNotesPreview(ownership.bookID, token: ownership.token)
+        guard contextID == marker, reader === session, readerOwnerships[session.book.id]?.token == ownership.token,
+              !Task.isCancelled else { throw CancellationError() }
+        return preview
+    }
+
     func resolvePosition(_ book: LocalBook, useDevice: Bool) async {
         guard reader == nil, openingBookID == nil, let sync else { return }
         let marker = contextID
