@@ -932,7 +932,10 @@ final class ImmersiveReaderUITests: XCTestCase {
         let companion = app.buttons["reader-ai"]
         require(companion); companion.tap()
 
+        let history = app.scrollViews["reader-conversation-history"].firstMatch
+        require(history)
         let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        if !sources.isHittable { history.swipeDown() }
         require(sources); sources.tap()
         let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
         require(quote)
@@ -944,6 +947,16 @@ final class ImmersiveReaderUITests: XCTestCase {
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [anchored], timeout: 10), .completed, app.debugDescription)
         capture("answer-source-target")
+
+        let backToAnswer = app.buttons["reader-back-to-answer"]
+        require(backToAnswer); backToAnswer.tap()
+        require(quote)
+        XCTAssertTrue(quote.isHittable, "The earlier answer reopens with its own evidence expanded")
+        require(jump); jump.tap()
+        let keepReading = app.buttons["reader-keep-source"]
+        require(keepReading); keepReading.tap()
+        XCTAssertFalse(backToAnswer.exists)
+        XCTAssertTrue((reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true)
     }
 
     func testDraggingExcerptToAIOpensChatWithoutSubmitting() {
