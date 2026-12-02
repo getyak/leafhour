@@ -106,8 +106,9 @@ public enum ReadingJournal {
             }
         }
         if value["platforms"] != .null {
-            for platform in ["web", "ios"] {
+            for platform in ["web", "ios", "macos"] {
                 let projection = value["platforms"][platform]
+                if platform == "macos", projection == .null { continue }
                 guard projection["platforms"] == .null else { throw LibraryError.invalid("阅读记录来源暂时无法核对。") }
                 try validateMonth(projection, month: month, calendar: calendar)
             }
@@ -132,7 +133,7 @@ public enum ReadingJournal {
                     let anchor: ReadingAnchor? = row["chapterId"].string.flatMap { chapter in
                         passageID.map { ReadingAnchor(chapterID: chapter, passageID: $0) }
                     }
-                    return Note(id: id, bookID: bookID, title: CloudShelfBook.title(entry["book"]["title"]), text: text, quote: quote, attribution: attribution, quoteAttribution: q == "original" ? "作者原文" : q == "translation" ? "译文引用" : "引用 · 来源未标注", date: ReadingRecency.date(row["updatedAt"].string ?? row["createdAt"].string), anchor: anchor, passageID: row["passageId"].string ?? row["parts"].array.first?["passageId"].string, contentVersion: row["contentVersion"].string ?? entry["records"]["contentVersion"].string ?? entry["book"]["contentVersion"].string, kind: kind, platform: ["web", "ios"].contains(row["clientPlatform"].string ?? "") ? row["clientPlatform"].string : nil, deviceLocal: false)
+                    return Note(id: id, bookID: bookID, title: CloudShelfBook.title(entry["book"]["title"]), text: text, quote: quote, attribution: attribution, quoteAttribution: q == "original" ? "作者原文" : q == "translation" ? "译文引用" : "引用 · 来源未标注", date: ReadingRecency.date(row["updatedAt"].string ?? row["createdAt"].string), anchor: anchor, passageID: row["passageId"].string ?? row["parts"].array.first?["passageId"].string, contentVersion: row["contentVersion"].string ?? entry["records"]["contentVersion"].string ?? entry["book"]["contentVersion"].string, kind: kind, platform: ["web", "ios", "macos"].contains(row["clientPlatform"].string ?? "") ? row["clientPlatform"].string : nil, deviceLocal: false)
                 }
             }
         }.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }

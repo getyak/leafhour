@@ -248,6 +248,9 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     if(await remoteMcp.handle({req,res,url,send}))return true;
     const presenceReceivedAt=url.pathname==='/api/library/daily-reading/presence'?Date.now():null;
     const entryPath=canonicalUiEntryPath(url.pathname),internalEntry=entryPath!==null&&entryPath!==url.pathname,p=entryPath||url.pathname,documentUrl=new URL(url);if(entryPath)documentUrl.pathname=entryPath;if(internalEntry)res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
+    const clientPlatform=req.headers['x-leafhour-client-platform'];
+    const macClient=clientPlatform==='ios'&&req.headers['x-leafhour-native-platform']==='macos';
+    const recordPlatform=macClient?'macos':clientPlatform;
     if((p==='/library.html'||p==='/read.html')&&['GET','HEAD'].includes(req.method)){res.statusCode=308;res.setHeader('Location',p.slice(0,-5)+url.search);res.end();return true;}
     if(p==='/api/webhooks/creem')return billingRoutes.webhook({req,send});
     const beta=p.match(/^\/(?:(en|zh-hans|zh-hant|ja)\/)?beta$/);
@@ -737,7 +740,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         res.write(JSON.stringify(value)+'\n');
       };
       try{
-        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:req.headers['x-leafhour-client-platform'],...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
+        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:recordPlatform,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
         if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'library',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'library-chat-failed:'+result.id});
         if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
       }catch(error){
@@ -916,7 +919,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
           res.write(JSON.stringify(value)+'\n');
         };
         try{
-          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:req.headers['x-leafhour-client-platform'],...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
+          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:recordPlatform,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
           if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'reader',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'chat-failed:'+result.id});
           if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
         }catch(error){
@@ -981,13 +984,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         }else send(200,response);
         return true;
       }
-      if(['comments','questions'].includes(action)&&req.method==='POST'){send(201,await library.addComment(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']},action));return true;}
+      if(['comments','questions'].includes(action)&&req.method==='POST'){send(201,await library.addComment(user,id,{...body,clientPlatform:body.clientPlatform??recordPlatform},action));return true;}
       const editRecord=action?.match(/^(comments|questions)\/([^/]+)\/edit$/);if(editRecord&&req.method==='POST'){send(200,await library.editComment(user,id,decodePersonalRecordId(editRecord[2]),body,editRecord[1]));return true;}
-      if(action==='highlights'&&req.method==='POST'){send(201,await library.addHighlight(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}
+      if(action==='highlights'&&req.method==='POST'){send(201,await library.addHighlight(user,id,{...body,clientPlatform:body.clientPlatform??recordPlatform}));return true;}
       const removeHighlight=action?.match(/^highlights\/([A-Za-z0-9_-]{1,128})\/remove$/);if(removeHighlight&&req.method==='POST'){send(200,await library.removeHighlight(user,id,removeHighlight[1]));return true;}
       if(action==='progress'&&req.method==='POST'){send(200,await library.saveProgress(user,id,body));return true;}
-      if(action==='reading-sessions'&&req.method==='POST'){send(201,await library.saveReadingSession(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}
-      if(action==='reading-milestones'&&req.method==='POST'){send(201,await library.recordReadingMilestone(user,id,{...body,clientPlatform:body.clientPlatform??req.headers['x-leafhour-client-platform']}));return true;}
+      if(action==='reading-sessions'&&req.method==='POST'){send(201,await library.saveReadingSession(user,id,{...body,clientPlatform:body.clientPlatform??clientPlatform},{macClient}));return true;}
+      if(action==='reading-milestones'&&req.method==='POST'){send(201,await library.recordReadingMilestone(user,id,{...body,clientPlatform:body.clientPlatform??recordPlatform}));return true;}
       if(action==='reading-goal'&&req.method==='POST'){send(200,await library.setReadingGoal(user,id,body));return true;}
       // Legacy callers send only passageId and stay compatible; batch callers
       // may pin the optional expected content version.

@@ -12,7 +12,7 @@ import {resolveVerifiedSource} from './verified-source.mjs';
 import {createChapterReadStore} from './chapter-read-store.mjs';
 import {createNativeReadingCopy} from './native-reading-copy.mjs';
 import {accountBookMetadata,shelfWithPins} from './account-shelf.mjs';
-import {readingTimestamp} from '../app/reading-session-record.mjs';
+import {readingTimestamp,READING_RECORD_PLATFORMS} from '../app/reading-session-record.mjs';
 import {renderPdfEvidence} from './pdf-source-evidence.mjs';
 import {epubSourceEvidence} from './epub-import.mjs';
 import {buildSourceRevision,migrateSourceNotes} from './source-revisions.mjs';
@@ -559,9 +559,22 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
 
   const guardRecordSize=data=>{if(dataStore&&Buffer.byteLength(JSON.stringify(data))>3500000)throw Object.assign(fail('阅读记录已超过云端单书容量，请保留导出备份并在本机继续',413),{code:'PERSONAL_RECORD_CAPACITY'});};
-  async function saveReadingSession(user,id,input){
-    requireUser(user);const source=await recordSource(user,id),book=source.book,next=normalizeReadingSession(input,book);
-    return mutate(recordFile(user,id),emptyRecords(book),async raw=>{await assertRecordSource(user,id,source);const data=readingDefaults(raw),index=data.readingSessions.findIndex(s=>s.id===next.id),previous=index>=0?data.readingSessions[index]:null;if(!previous&&data.readingSessions.length>=10000)throw fail('阅读时段较多，请保留导出备份',413);const merged=mergeReadingSession(previous,next),saved=merged===previous?previous:{...merged,recordedAt:new Date().toISOString()};if(index>=0)data.readingSessions[index]=saved;else data.readingSessions.push(saved);guardRecordSize(data);return saved;});
+  async function saveReadingSession(user,id,input,{macClient=false}={}){
+    requireUser(user);
+    const source=await recordSource(user,id),book=source.book,submitted=normalizeReadingSession(input,book);
+    return mutate(recordFile(user,id),emptyRecords(book),async raw=>{
+      await assertRecordSource(user,id,source);
+      const data=readingDefaults(raw),index=data.readingSessions.findIndex(s=>s.id===submitted.id);
+      const previous=index>=0?data.readingSessions[index]:null;
+      if(!previous&&data.readingSessions.length>=10000)throw fail('阅读时段较多，请保留导出备份',413);
+      // A session already started with the legacy native label keeps that label.
+      const next=macClient&&submitted.clientPlatform==='ios'&&previous?.clientPlatform!=='ios'?{...submitted,clientPlatform:'macos'}:submitted;
+      const merged=mergeReadingSession(previous,next),saved=merged===previous?previous:{...merged,recordedAt:new Date().toISOString()};
+      if(index>=0)data.readingSessions[index]=saved;
+      else data.readingSessions.push(saved);
+      guardRecordSize(data);
+      return saved;
+    });
   }
   async function recordReadingMilestone(user,id,input){
     requireUser(user);const source=await recordSource(user,id),book=source.book,mark=normalizeReadingMilestone(input,book);
@@ -615,7 +628,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function addHighlight(user,id,input){
     requireUser(user);const book=await getBook(user,id);
     return mutate(recordFile(user,id),emptyRecords(book),raw=>{
-      if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))throw fail('记录来源不正确');
+      if(input.clientPlatform!==undefined&&!READING_RECORD_PLATFORMS.includes(input.clientPlatform))throw fail('记录来源不正确');
       const data=readingDefaults(raw),existed=data.highlights.some(row=>row.id===input.id),saved=saveHighlight(data.highlights,input,book);
       if(!existed&&input.clientPlatform)saved.clientPlatform=input.clientPlatform;
       guardRecordSize(data);return saved;
@@ -654,7 +667,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     requireUser(user);const book=await getBook(user,id);
     if(!['comments','questions'].includes(type)||typeof input?.id!=='string'||!input.id||input.id.length>128||typeof input.text!=='string'||!input.text.trim()||type==='comments'&&input.text.length>2000||!allPassages(book).some(p=>p.id===input.passageId)||input.origin&&input.origin!=='user'||input.contentVersion&&input.contentVersion!==book.contentVersion)throw fail('记录无法对应当前原文');
     const createdAt=new Date().toISOString(),record={id:input.id,bookId:id,contentVersion:book.contentVersion,passageId:input.passageId,text:input.text,origin:'user',createdAt,updatedAt:createdAt,revision:0,...(type==='questions'?{status:'open'}:{})};
-    if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))throw fail('记录来源不正确');
+    if(input.clientPlatform!==undefined&&!READING_RECORD_PLATFORMS.includes(input.clientPlatform))throw fail('记录来源不正确');
     if(input.clientPlatform)record.clientPlatform=input.clientPlatform;
     if(typeof input.quote==='string'&&input.quote.length<=4000){record.quote=input.quote;record.quoteLanguage=input.quoteLanguage==='en'?'en':'zh';if(['original','translation'].includes(input.quoteOrigin))record.quoteOrigin=input.quoteOrigin;if(input.quoteOrigin==='translation'&&['literal','interpretive'].includes(input.quoteVariant))record.quoteVariant=input.quoteVariant;}
     return mutate(recordFile(user,id),emptyRecords(book),data=>{const old=data[type].find(r=>r.id===record.id);if(old){if(old.passageId!==record.passageId||old.text!==record.text)throw fail('记录标识冲突',409);return old;}if(type==='comments'&&data[type].length>=10000)throw fail('请先导出记录',413);data[type].push(record);guardRecordSize(data);return record;});

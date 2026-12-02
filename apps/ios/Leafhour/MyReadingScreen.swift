@@ -183,7 +183,7 @@ struct MyReadingScreen: View {
     private var notesReady: Bool {
         switch effectiveScope {
         case .all: journal.hasCompleteDeviceNotes && (model.account == nil || model.notebookState.hasSnapshot)
-        case .account: model.notebookState.hasSnapshot
+        case .account, .macOS: model.notebookState.hasSnapshot
         case .device: journal.hasCompleteDeviceNotes && (model.account == nil || model.notebookState.hasSnapshot)
         }
     }

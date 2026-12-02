@@ -57,6 +57,18 @@ final class JournalUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "journal-bookmark-")).firstMatch.waitForExistence(timeout: 10))
         snapshot("GET459-ios-source")
     }
+    func testMacSourceShowsSyncedNotesAndTimeWithoutPhoneBookmarks() {
+        launch(["--journal-mac"])
+        let scope = app.buttons["journal-scope"]
+        scope.tap(); app.buttons["macOS"].tap()
+        XCTAssertTrue(app.staticTexts["在 Mac 上记下的想法。"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["慢下来，才开始看见生活里真正重要的东西。"].exists)
+        let phoneBookmark = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "journal-bookmark-")).firstMatch
+        XCTAssertFalse(phoneBookmark.exists)
+        let total = app.staticTexts["journal-week-duration"]
+        let ready = NSPredicate(format: "label CONTAINS %@", "3 小时 24 分")
+        expectation(for: ready, evaluatedWith: total); waitForExpectations(timeout: 15)
+    }
     func testOverviewOpensADayAndCalendarNavigatesMonths() {
         launch()
         let total = app.staticTexts["journal-week-duration"]
