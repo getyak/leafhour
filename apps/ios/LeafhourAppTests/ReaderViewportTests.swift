@@ -78,6 +78,29 @@ final class ReaderViewportTests: XCTestCase {
         try await assertTextAnchorRemainsReadable(topInset: 120)
     }
 
+    func testWebSourceCheckpointRestoresAVisibleLineInsideALongOriginalPassage() async throws {
+        let marker = "SYNCED_WEB_SOURCE_LINE"
+        let prefix = String(repeating: "They followed the lanterns 🚆 along the north bank toward the bridge. ", count: 38)
+        let suffix = String(repeating: "Downstream the water was still and the cottages were quiet. ", count: 38)
+        let session = try await session(filename: "synthetic-web-source.txt") { url in
+            try Data((prefix + marker + ". " + suffix).utf8).write(to: url)
+        }
+        let passage = try XCTUnwrap(session.chapter.passages.first { $0.text.contains(marker) })
+        let sourceRange = try XCTUnwrap(passage.text.range(of: marker))
+        let beforeMarker = passage.text[..<sourceRange.lowerBound]
+        let characterOffset = beforeMarker.unicodeScalars.count
+        XCTAssertGreaterThan(characterOffset, 1000)
+        XCTAssertGreaterThan(beforeMarker.utf16.count, characterOffset)
+        let checkpoint = CloudJSON.object([
+            "chapterId": .string(session.chapter.id), "passageId": .string(passage.id),
+            "contentVersion": .string(session.book.sourceVersion), "sourceCharacterOffset": .number(Double(characterOffset)),
+            "withinParagraph": .number(0.04), "mode": .string("en")
+        ])
+        let anchor = try XCTUnwrap(CloudBookSync.anchor(checkpoint, book: session.book))
+        XCTAssertEqual(anchor.characterOffset, characterOffset)
+        try await assertReadableTextAnchor(session: session, anchor: anchor, marker: marker, topInset: 64)
+    }
+
     private func assertTextAnchorRemainsReadable(topInset: CGFloat, file: StaticString = #filePath, line: UInt = #line) async throws {
         let marker = "VIEWPORT_MIDDLE_ANCHOR_30"
         let paragraphs = (1...60).map { index in
@@ -88,6 +111,11 @@ final class ReaderViewportTests: XCTestCase {
         }
         let passage = try XCTUnwrap(session.chapter.passages.first { $0.text.hasPrefix(marker) }, file: file, line: line)
         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id, characterOffset: 0)
+        try await assertReadableTextAnchor(session: session, anchor: anchor, marker: marker, topInset: topInset, file: file, line: line)
+    }
+
+    private func assertReadableTextAnchor(session: ReaderSession, anchor: ReadingAnchor, marker: String, topInset: CGFloat,
+                                          file: StaticString = #filePath, line: UInt = #line) async throws {
         session.go(to: 0, anchor: anchor)
         let saved = await session.flush()
         XCTAssertTrue(session.isCurrent(saved), "The fixture must begin with a durable middle-passage anchor", file: file, line: line)
@@ -124,7 +152,7 @@ final class ReaderViewportTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(viewportRect.minY, readableTop - 1, "Restoring a source anchor must not put it behind the top chrome (inset \(topInset))", file: file, line: line)
         XCTAssertLessThan(viewportRect.maxY, viewport.bounds.maxY - insets.bottom, "The anchor must also lie inside the readable viewport", file: file, line: line)
         XCTAssertTrue(coordinator.checkpointVisible(), file: file, line: line)
-        XCTAssertEqual(session.currentAnchor?.passageID, passage.id, "A checkpoint after restore must retain the visible source passage", file: file, line: line)
+        XCTAssertEqual(session.currentAnchor?.passageID, anchor.passageID, "A checkpoint after restore must retain the visible source passage", file: file, line: line)
         _ = await session.flush()
     }
 
