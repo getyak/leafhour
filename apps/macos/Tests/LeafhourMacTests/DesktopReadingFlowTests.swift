@@ -1,4 +1,6 @@
+import AppKit
 import Foundation
+import SwiftUI
 import LeafhourCore
 import XCTest
 @testable import LeafhourMac
@@ -451,6 +453,91 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertTrue(byID[cancelled.id]?.terminalCloudFailure == true)
         XCTAssertNil(byID[cancelled.id]?.request)
         XCTAssertEqual(conversation.draft, "An unsent follow-up.")
+    }
+
+    func testSourceLocationMarksTheDisplayedGraphemeWithoutChangingTheOriginalText() throws {
+        let original = "甲🚆e\u{0301}乙"
+        let point = try XCTUnwrap(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 3))
+        XCTAssertEqual(point.focus, "e\u{0301}")
+        XCTAssertEqual(point.prefix + point.focus + point.suffix, original)
+        XCTAssertEqual(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 5)?.focus, "乙")
+        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 6))
+        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 0))
+        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: "Translated passage", scalarOffset: 3))
+        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: "甲🚆é乙", scalarOffset: 3))
+    }
+
+    func testMacTextLayoutReportsTheMarkedLineBelowTheParagraphStart() async throws {
+        guard #available(macOS 15, *) else { throw XCTSkip("Native text layout preferences require macOS 15 or later") }
+        let prefix = String(repeating: "They followed the train along the north bank. ", count: 22)
+        let source = prefix + "SAVED ORIGINAL LINE. It was still raining."
+        let fragments = try XCTUnwrap(DesktopSourceLine.fragments(original: source, displayed: source,
+                                                                  scalarOffset: prefix.unicodeScalars.count))
+        let request = DesktopSourceLine.Request(navigationID: UUID(), anchor: ReadingAnchor(chapterID: "one", passageID: "p",
+                                                                                           characterOffset: prefix.unicodeScalars.count))
+        let loaded = expectation(description: "Native layout supplies the marked line")
+        loaded.assertForOverFulfill = false
+        let content = DesktopSourceLine.markLine(DesktopSourceLine.markedText(fragments)
+            .font(.system(size: 20)).fixedSize(horizontal: false, vertical: true).textSelection(.enabled), request: request)
+            .frame(width: 390)
+            .coordinateSpace(name: DesktopSourceLine.contentSpace)
+            .onPreferenceChange(DesktopSourceLine.LinePosition.self) { position in
+                guard let position, position.request == request else { return }
+                XCTAssertGreaterThan(position.y, 200)
+                loaded.fulfill()
+            }
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 400, height: 500), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: content)
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+        await fulfillment(of: [loaded], timeout: 3)
+    }
+
+    func testMacReaderOpensAtTheSavedLineInsideOneLongPassage() async throws {
+        guard #available(macOS 15, *) else { throw XCTSkip("Source line restore requires macOS 15 or later") }
+        let root = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("source-position.txt")
+        let prefix = String(repeating: "They followed the lanterns 🚆 along the north bank toward the bridge. ", count: 38)
+        let suffix = String(repeating: "Downstream the water was still and the cottages were quiet. ", count: 38)
+        try Data((prefix + "SAVED ORIGINAL LINE. " + suffix).utf8).write(to: source)
+        let store = try OfflineLibrary(root: root.appendingPathComponent("offline"), scope: .device)
+        let book = try await store.importFile(source)
+        let session = ReaderSession(book: book, state: try await store.state(book.id), original: source,
+                                    directory: try await store.bookDirectory(book.id), library: store)
+        let passage = try XCTUnwrap(session.chapter.passages.first)
+        let point = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id, characterOffset: prefix.unicodeScalars.count)
+        session.go(to: 0, anchor: point)
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!)
+        let library = DesktopLibrary(root: root.appendingPathComponent("desktop"), cloud: cloud)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-source-line-" + UUID().uuidString))
+        let conversation = DesktopConversation(session: session, cloud: cloud, settings: AgentSettings(defaults: defaults), ownerID: nil)
+        let reader = DesktopReader(library: library, session: session, conversation: conversation)
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 850, height: 640), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: reader)
+        window.contentView = host
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+
+        var viewport: CGFloat = 0
+        for _ in 0..<60 where viewport < 500 {
+            try await Task.sleep(for: .milliseconds(35))
+            viewport = Self.scrollView(in: host)?.documentVisibleRect.minY ?? 0
+        }
+        XCTAssertGreaterThan(viewport, 500, "Opening must advance the viewport inside the saved passage.")
+        XCTAssertEqual(session.currentAnchor, point, "The restore must retain the original text coordinate.")
+    }
+
+    private static func scrollView(in view: NSView) -> NSScrollView? {
+        (view as? NSScrollView) ?? view.subviews.lazy.compactMap { Self.scrollView(in: $0) }.first
     }
 
     private func testDirectory() throws -> URL {
