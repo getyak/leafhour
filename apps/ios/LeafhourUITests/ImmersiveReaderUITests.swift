@@ -307,8 +307,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         let startY = min(ceiling - 12, frame.maxY - 12) - frame.minY
         XCTAssertGreaterThan(startY, 20, "An exposed strip of transcript must remain available for scrolling")
         let origin = transcript.coordinate(withNormalizedOffset: .zero)
-        origin.withOffset(CGVector(dx: frame.width * 0.5, dy: startY)).press(forDuration: 0.01,
-            thenDragTo: origin.withOffset(CGVector(dx: frame.width * 0.5, dy: 8)), withVelocity: .fast, thenHoldForDuration: 0)
+        // A swipe in the gutter cannot become native text selection when the simulator is busy.
+        origin.withOffset(CGVector(dx: 8, dy: startY)).press(forDuration: 0.01,
+            thenDragTo: origin.withOffset(CGVector(dx: 8, dy: 8)), withVelocity: .fast, thenHoldForDuration: 0)
     }
     func testReadingGuideShowsThreeDirectFollowUpsAndKeepsThemAfterAnAnswer() {
         open(title: "GET317 合成验收 · 双译")

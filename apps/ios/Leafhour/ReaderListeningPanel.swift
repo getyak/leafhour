@@ -61,6 +61,7 @@ struct ReaderListeningPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @State private var sheet: ListeningSheet?
@@ -127,7 +128,7 @@ struct ReaderListeningPanel: View {
     private var playerContent: some View {
         VStack(spacing: 0) {
             navigationHeader
-            transcript.padding(.horizontal, typeSize.isAccessibilitySize ? 20 : 30)
+            transcript
         }
         .overlay(alignment: .bottom) {
             paper.frame(height: 8).ignoresSafeArea(edges: .bottom)
@@ -174,7 +175,9 @@ struct ReaderListeningPanel: View {
                 }.buttonStyle(.plain).accessibilityLabel(L("收起播放控制"))
                     .accessibilityIdentifier("reader-listening-hide")
                 transport.padding(.horizontal, 8)
-                commonBar.padding(.horizontal, 2).padding(.bottom, 4)
+                if verticalSizeClass != .compact {
+                    commonBar.padding(.horizontal, 2).padding(.bottom, 4)
+                }
             } else {
                 HStack(spacing: 12) {
                     speedButton.frame(width: 54, height: 48)
@@ -281,6 +284,12 @@ struct ReaderListeningPanel: View {
             if hasComparison { comparisonToggle }
             Menu {
                 Button(L("声音与语速"), systemImage: "waveform") { sheet = .settings }
+                if verticalSizeClass == .compact {
+                    Button(L("目录"), systemImage: "list.bullet", action: openContents)
+                        .accessibilityIdentifier("reader-contents")
+                    Button(L("外观"), systemImage: "circle.lefthalf.filled") { sheet = .appearance }
+                    Button(L("排版"), systemImage: "textformat.size") { sheet = .typography }
+                }
                 if speech.highlight != nil, let onAskSentence {
                     Button(L("问这一句"), systemImage: "text.bubble", action: onAskSentence)
                         .accessibilityIdentifier("reader-listening-ask-sentence")
@@ -356,15 +365,16 @@ struct ReaderListeningPanel: View {
     }
     private var commonBar: some View {
         ReaderBottomBar(paper: paper, mode: .listening, framed: false, chapterAccessibilityValue: session.displayChapterTitle(chapter),
-            onContents: {
-                VideoAcceptanceFixture.traceReaderNavigation("listening-bar.contents")
-                if let onContents { onContents() } else { sheet = .contents }
-            },
+            onContents: openContents,
             onRead: returnToReading, onListen: wakeNavigation,
             onAppearance: { sheet = .appearance }, onTypography: { sheet = .typography },
             onInteraction: wakeNavigation,
             onFocusChange: { focused in controlsFocused = focused; if focused { wakeNavigation() } },
             controlsVisible: controls.navigationVisible)
+    }
+    private func openContents() {
+        VideoAcceptanceFixture.traceReaderNavigation("listening-bar.contents")
+        if let onContents { onContents() } else { sheet = .contents }
     }
     private var transcript: some View {
         ScrollViewReader { proxy in
@@ -419,7 +429,8 @@ struct ReaderListeningPanel: View {
                     if heights != paragraphHeights { paragraphHeights = heights }
                 }
                 .background(ListeningScrollIntentObserver(onBrowse: pauseFollowing))
-                .scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600).frame(maxWidth: .infinity)
+                .scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600)
+                .padding(.horizontal, typeSize.isAccessibilitySize ? 20 : 30).frame(maxWidth: .infinity)
             }.clipped().contentShape(Rectangle()).scrollIndicators(.hidden).scrollPosition(id: $visiblePassageID, anchor: .center)
                 .accessibilityIdentifier("reader-listening-transcript")
                 .simultaneousGesture(TapGesture().onEnded { wakeNavigation() })
