@@ -193,9 +193,9 @@ struct ConversationPane: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(palette.paper, in: outline)
+        .background(palette.accent.opacity(0.045), in: outline)
         .overlay {
-            outline.strokeBorder(palette.line)
+            outline.strokeBorder(palette.accent.opacity(0.15))
                 .allowsHitTesting(false)
         }
     }
@@ -231,42 +231,46 @@ struct ConversationPane: View {
             .help(quote)
     }
 
-    private func replyFooter(_ turn: DesktopTurn) -> some View {
+    @ViewBuilder private func replyFooter(_ turn: DesktopTurn) -> some View {
         let active = conversation.activeID == turn.id
-        return HStack(spacing: 5) {
-            Text(verbatim: turn.engine.name).font(.system(size: 11, weight: .medium))
-            if active && turn.replyText.isEmpty {
-                ProgressView().controlSize(.small).accessibilityHidden(true)
-                Text("Waiting for a reply…").font(.caption)
-            }
-            Spacer(minLength: 0)
-            if turn.error == nil, active || !turn.answer.isEmpty {
-                let listening = conversation.listeningAnswerID == turn.id
-                iconButton(listening ? "Stop Listening to Answer" : "Listen to Answer",
-                           symbol: listening ? "stop.circle" : "speaker.wave.2") {
-                    conversation.toggleAnswerAudio(turnID: turn.id, begin: beginAnswerAudio)
+        let waiting = active && turn.replyText.isEmpty
+        let canListen = turn.error == nil && (active || !turn.answer.isEmpty)
+        let hasSources = !turn.answer.isEmpty && !turn.sources.isEmpty
+        if waiting || canListen || hasSources {
+            HStack(spacing: 2) {
+                if waiting {
+                    ProgressView().controlSize(.small).accessibilityHidden(true)
+                    Text("Waiting for a reply…").font(.caption)
+                        .padding(.trailing, 4)
                 }
-                if !active {
-                    iconButton("Copy Answer", symbol: "document.on.document") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(turn.answer, forType: .string)
+                if canListen {
+                    let listening = conversation.listeningAnswerID == turn.id
+                    iconButton(listening ? "Stop Listening to Answer" : "Listen to Answer",
+                               symbol: listening ? "stop.circle" : "speaker.wave.2") {
+                        conversation.toggleAnswerAudio(turnID: turn.id, begin: beginAnswerAudio)
                     }
-                    if !turn.followUps.isEmpty { followUpsButton(turn) }
-                }
-            }
-            if !turn.answer.isEmpty && !turn.sources.isEmpty {
-                let expanded = expandedSourceTurns.contains(turn.id)
-                iconButton("Answer Sources", symbol: "text.quote") {
-                    if expanded {
-                        expandedSourceTurns.remove(turn.id)
-                    } else {
-                        expandedSourceTurns.insert(turn.id)
+                    if !active {
+                        iconButton("Copy Answer", symbol: "document.on.document") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(turn.answer, forType: .string)
+                        }
+                        if !turn.followUps.isEmpty { followUpsButton(turn) }
                     }
                 }
-                .accessibilityAddTraits(expanded ? .isSelected : [])
+                if hasSources {
+                    let expanded = expandedSourceTurns.contains(turn.id)
+                    iconButton("Answer Sources", symbol: "text.quote") {
+                        if expanded {
+                            expandedSourceTurns.remove(turn.id)
+                        } else {
+                            expandedSourceTurns.insert(turn.id)
+                        }
+                    }
+                    .accessibilityAddTraits(expanded ? .isSelected : [])
+                }
             }
+            .foregroundStyle(palette.muted)
         }
-        .foregroundStyle(palette.muted)
     }
 
     private func followUpsButton(_ turn: DesktopTurn) -> some View {
