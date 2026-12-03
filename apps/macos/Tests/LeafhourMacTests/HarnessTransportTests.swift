@@ -102,6 +102,64 @@ final class HarnessTransportTests: XCTestCase {
         } catch is CancellationError { }
     }
 
+    @MainActor
+    func testReadingEngineBecomesSelectableOnlyAfterAConnectionReply() async throws {
+        let executable = try fixture("""
+        #!/bin/sh
+        [ "$(/bin/cat)" = 'Leafhour connection test. Reply with OK.' ] || exit 9
+        printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}'
+        """)
+        defer { try? FileManager.default.removeItem(at: executable.deletingLastPathComponent()) }
+        let suite = "leafhour-connected-engine-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(Harness.codex.rawValue, forKey: "readingEngine")
+        defaults.set([Harness.codex.id: executable.path], forKey: "enginePaths")
+        let settings = AgentSettings(defaults: defaults)
+        XCTAssertNotNil(settings.executable(for: .codex))
+        XCTAssertEqual(settings.availableEngines, [.leafhour])
+        XCTAssertEqual(settings.selected, .leafhour)
+        settings.selected = .codex
+        XCTAssertEqual(settings.selected, .leafhour)
+
+        await settings.connect(.codex)
+        XCTAssertEqual(settings.availableEngines, [.leafhour, .codex])
+        XCTAssertEqual(settings.selected, .leafhour)
+        settings.selected = .codex
+        let restored = AgentSettings(defaults: defaults)
+        XCTAssertEqual(restored.selected, .codex)
+        XCTAssertEqual(restored.availableEngines, [.leafhour, .codex])
+        restored.models[Harness.codex.id] = "different-model"
+        XCTAssertEqual(restored.selected, .leafhour)
+        XCTAssertEqual(restored.availableEngines, [.leafhour])
+
+        await restored.connect(.codex)
+        try Data("#!/bin/sh\nexit 1\n".utf8).write(to: executable)
+        XCTAssertEqual(restored.availableEngines, [.leafhour])
+        let changed = AgentSettings(defaults: defaults)
+        XCTAssertEqual(changed.availableEngines, [.leafhour])
+        XCTAssertNil(changed.connected(.codex))
+    }
+
+    @MainActor
+    func testIncompatibleCLIStaysOutOfReaderOptionsAndShowsAnExplanationInSettings() async throws {
+        let executable = try fixture("""
+        #!/bin/sh
+        printf '%s\n' "Unknown option: --no-mcp" >&2
+        exit 1
+        """)
+        defer { try? FileManager.default.removeItem(at: executable.deletingLastPathComponent()) }
+        let suite = "leafhour-incompatible-engine-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AgentSettings(defaults: defaults)
+        settings.paths[Harness.pi.id] = executable.path
+        await settings.connect(.pi)
+        XCTAssertEqual(settings.availableEngines, [.leafhour])
+        XCTAssertNotNil(settings.connectionErrors[.pi])
+        XCTAssertFalse(settings.checking.contains(.pi))
+    }
+
     private func fixture(_ script: String) throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)

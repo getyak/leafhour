@@ -93,6 +93,39 @@ final class DesktopConversationRetryTests: XCTestCase {
         XCTAssertEqual(interrupted.sentence?.text, selected)
     }
 
+    func testRejectedLocalConnectionLeavesTheTurnAndCannotBeRetriedUntilConnected() async throws {
+        let (conversation, root) = try await makeConversation()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let executable = root.appendingPathComponent("fixture-codex")
+        try Data("""
+        #!/bin/sh
+        if [ "$(/bin/cat)" = 'Leafhour connection test. Reply with OK.' ]; then
+            printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}'
+            exit 0
+        fi
+        printf '%s\n' 'Error: 401 unauthorized' >&2
+        exit 1
+        """.utf8).write(to: executable)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: executable.path)
+        conversation.settings.paths[Harness.codex.id] = executable.path
+        await conversation.settings.connect(.codex)
+        conversation.settings.selected = .codex
+        conversation.draft = "A local reading question."
+        conversation.send()
+        try await waitForReply(conversation)
+
+        let failure = try XCTUnwrap(conversation.turns.first)
+        XCTAssertEqual(failure.engine, .codex)
+        XCTAssertEqual(failure.question, "A local reading question.")
+        XCTAssertNotNil(failure.error)
+        XCTAssertEqual(conversation.settings.selected, .leafhour)
+        XCTAssertEqual(conversation.settings.availableEngines, [.leafhour])
+        XCTAssertFalse(conversation.canRetry(failure))
+        conversation.retry(failure)
+        XCTAssertNil(conversation.activeID)
+        XCTAssertEqual(conversation.turns.first?.error, failure.error)
+    }
+
     private func makeConversation(source: String = "A sentence worth reading.") async throws -> (DesktopConversation, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)

@@ -9,6 +9,7 @@ struct ConversationPane: View {
     var beginAnswerAudio: () -> Void = {}
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Bool
     @State private var reviewSharing = false
     @State private var showEngineOptions = false
@@ -32,7 +33,16 @@ struct ConversationPane: View {
             }
         }
         .foregroundStyle(palette.ink)
-        .task(id: isActive) { if isActive { await conversation.updateScope() } }
+        .task(id: isActive) {
+            if isActive {
+                conversation.settings.refreshConnections()
+                await conversation.updateScope()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, isActive { conversation.settings.refreshConnections() }
+        }
+        .onChange(of: conversation.settings.availableEngines) { _, _ in conversation.settings.refreshConnections() }
         .onChange(of: isActive) { _, active in if !active { conversation.flushComposer() } }
         .onChange(of: conversation.attachedSentence, initial: true) { _, sentence in
             if sentence != nil { focused = true }
@@ -168,10 +178,12 @@ struct ConversationPane: View {
             }
             if let error = turn.error {
                 Text(error).font(.callout).foregroundStyle(palette.muted).textSelection(.enabled)
-                Button(turn.terminalCloudFailure == true
-                       ? String(localized: "Ask again with \(turn.engine.name)")
-                       : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
-                    .buttonStyle(.link).font(.callout).disabled(conversation.activeID != nil)
+                if conversation.canRetry(turn) {
+                    Button(turn.terminalCloudFailure == true
+                           ? String(localized: "Ask again with \(turn.engine.name)")
+                           : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
+                        .buttonStyle(.link).font(.callout).disabled(conversation.activeID != nil)
+                }
             }
             replyFooter(turn)
             if !turn.answer.isEmpty, !turn.sources.isEmpty, expandedSourceTurns.contains(turn.id) {
@@ -352,7 +364,7 @@ struct ConversationPane: View {
                 Button("Review") { reviewSharing = true }
                     .buttonStyle(.link)
                     .disabled(conversation.savingReadingAIConsent)
-            } else if conversation.unavailableReason != nil, conversation.settings.selected != .leafhour {
+            } else if conversation.unavailableReason != nil {
                 SettingsLink { Text("Settings") }.buttonStyle(.link)
             }
         }
@@ -361,10 +373,13 @@ struct ConversationPane: View {
     }
 
     private var engineMenu: some View {
-        Button { showEngineOptions.toggle() } label: {
+        let engines = conversation.settings.availableEngines
+        let canSwitch = engines.count > 1
+        return Button { showEngineOptions.toggle() } label: {
             HStack(spacing: 5) {
                 Text(verbatim: conversation.settings.selected.name).font(.system(size: 11, weight: .medium))
-                Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold))
+                Image(systemName: canSwitch ? "chevron.down" : "info.circle")
+                    .font(.system(size: canSwitch ? 8 : 11, weight: .medium))
             }
             .foregroundStyle(palette.muted)
             .padding(.horizontal, 5)
@@ -377,24 +392,26 @@ struct ConversationPane: View {
         .help("Reading engine")
         .popover(isPresented: $showEngineOptions, arrowEdge: .top) {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Harness.allCases) { engine in
-                    let selected = engine == conversation.settings.selected
-                    Button {
-                        conversation.settings.selected = engine
-                        showEngineOptions = false
-                    } label: {
-                        HStack {
-                            Label(engine.name, systemImage: engine.icon)
-                            Spacer()
-                            if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+                if canSwitch {
+                    ForEach(engines) { engine in
+                        let selected = engine == conversation.settings.selected
+                        Button {
+                            conversation.settings.selected = engine
+                            showEngineOptions = false
+                        } label: {
+                            HStack {
+                                Label(engine.name, systemImage: engine.icon)
+                                Spacer()
+                                if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+                            }
+                            .frame(minHeight: 22)
+                            .contentShape(Rectangle())
                         }
-                        .frame(minHeight: 22)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    Divider()
                 }
-                Divider()
                 Text(sharingDetails)
                     .font(.caption)
                     .foregroundStyle(.secondary)
