@@ -57,13 +57,15 @@ test('platform previews keep the actual captures and a localized link to the Ali
   assert.equal([...platforms.matchAll(/name="home-platform"/g)].length,3);
   assert.equal([...platforms.matchAll(/\bchecked\b/g)].length,1);
   for(const [platform,asset] of [
-   ['web','web-translation.webp'],['ios','ios-listening.webp'],['macos','macos-alice-reader.webp']
+   ['web','web-translation.webp'],['ios','ios-listening.webp'],['macos','reading-room-900.webp']
   ]){
    assert.ok(platforms.includes('for="preview-'+platform+'"'));
    assert.ok(platforms.includes('platform-preview-'+platform+'"'));
    const image='/brand-assets/product/'+asset;
-   assert.ok(platforms.includes('href="'+image+'"'));
-   assert.ok(platforms.includes('src="'+image+'"'));
+   const suffix=platform==='macos'?'\\?v=[a-f0-9]{12}':'';
+   const urlPattern=image.replace(/\./g,'\\.')+suffix;
+   assert.match(platforms,new RegExp('href="'+urlPattern+'"'));
+   assert.match(platforms,new RegExp('src="'+urlPattern+'"'));
    assert.ok(readFileSync(new URL('../app'+image,import.meta.url)).length>0);
   }
   assert.ok(platforms.includes('href="/'+({'zh-Hans':'zh-hans','zh-Hant':'zh-hant'}[locale]||locale)+'/beta#macos"'));

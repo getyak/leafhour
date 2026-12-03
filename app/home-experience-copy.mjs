@@ -217,7 +217,7 @@ export const experienceStrings=[
   ["放大 iPhone 截图：英文原文和听书控制", "Enlarge the iPhone screenshot showing the English original and playback controls", "放大 iPhone 截圖：英文原文和聽書控制", "英語の原文と再生コントロールを表示した iPhone のスクリーンショットを拡大"],
   ["在 Mac 上，专心读。", "Settle into the native Mac reader.", "在 Mac 上，專心讀。", "Mac で、読書に集中。"],
   ["原生阅读窗口把正文放在中央，目录、搜索和字号设置就在工具栏里。", "The native reader puts the text in the centre, with contents, search and text size in the toolbar.", "原生閱讀視窗把正文放在中央，目錄、搜尋和字級設定就在工具列裡。", "ネイティブの読書画面は本文を中央に置き、ツールバーから目次、検索、文字サイズを開けます。"],
-  ["查看 Mac 构建说明", "View Mac build instructions", "查看 Mac 建置說明", "Mac 版のビルド手順を見る"],
+  ["获取 macOS 版", "Get Leafhour for Mac", "取得 macOS 版", "Mac 版を入手"],
   ["放大 macOS 截图：原生阅读窗口里的《爱丽丝梦游仙境》", "Enlarge the macOS screenshot showing Alice in the native reader", "放大 macOS 截圖：原生閱讀視窗裡的《愛麗絲夢遊仙境》", "ネイティブの読書画面でアリスを表示した macOS のスクリーンショットを拡大"],
   [
     "打开 Web 书房",
