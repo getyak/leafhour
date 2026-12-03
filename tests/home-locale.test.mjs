@@ -174,14 +174,14 @@ test('first-paint owned home anchors carry the authored language even with denie
 });
 
 
-test('public home navigation includes the iPhone section alongside localized Agent and pricing links',async()=>{
+test('public home navigation includes the platform previews alongside localized Agent and pricing links',async()=>{
  const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8');
  for(const locale of homeLocales){
   const html=homeDocument(source,locale.code),header=html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0];
   const slug=locale.code==='en'?'en':locale.route.slice(1);
   assert.ok(header.includes('href="/'+slug+'/mcp"'));
   assert.ok(header.includes('href="/'+slug+'/pricing"'));
-  assert.match(header,/href="#platforms">iPhone<\/a>/);
+  assert.match(header,/href="#platforms">(?:Platforms|各端体验|各端體驗|対応プラットフォーム)<\/a>/);
   assert.doesNotMatch(header,/github\.com/);
  }
 });

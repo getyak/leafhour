@@ -10,7 +10,7 @@ test('English website demonstrates a Chinese original with an English interpreta
  assert.equal(entry.code,'en');assert.equal(sampleSource(entry).bookId,'gutenberg-tao-te-ching-zh');
  assert.match(html,/<p class="sample-original" lang="zh-Hant">道可道，非常道。名可名，非常名。<\/p>/);
  assert.ok(html.includes(entry.text));assert.match(html,/sample-footer[\s\S]*?book=gutenberg-tao-te-ching-zh/);
- assert.doesNotMatch(html,/src="\/brand-assets\/product\/(?:web-reader|web-translation|ios-listening)/);
+ assert.doesNotMatch(html.split('<section class="experience-platforms"')[0],/src="\/brand-assets\/product\/(?:web-reader|web-translation|ios-listening)/);
  assert.match(html,/English interpretation/);assert.match(html,/AI draft/);
  assert.match(html,/<div id="featured-books" class="book-grid"><a[^>]*book=gutenberg-tao-te-ching-zh/);
  assert.match(html,/English editions with opening audio/);
@@ -19,7 +19,7 @@ test('English website demonstrates a Chinese original with an English interpreta
   if(url.searchParams.has('layer'))assert.ok(url.searchParams.get('passage'),'an explicit layer is a passage citation, never a book-only entry');
  }
 });
-test('excerpt actions preserve the exact source passage and decorative examples have no keyboard links',()=>{
+test('excerpt actions preserve the exact source passage in each locale',()=>{
  for(const locale of ['en','ja','zh-Hans','zh-Hant']){
   const entry=sampleForLocale(locale),url=new URL(sampleSourceUrl(entry),'http://localhost');
   assert.equal(url.searchParams.get('passage'),sampleSource(entry).passageId);
@@ -32,8 +32,6 @@ test('excerpt actions preserve the exact source passage and decorative examples 
   assert.equal(citation.searchParams.get('passage'),sampleSource(entry).passageId);
   assert.equal(citation.searchParams.get('ui'),locale);
  }
- const html=homeDocument(source,'en'),figure=html.match(/<figure class="platform-illustration" aria-hidden="true">([\s\S]*?)<\/figure>/)?.[1];
- assert.ok(figure);assert.doesNotMatch(figure,/<a\b|<button\b/);
 });
 test('Japanese and Chinese websites keep the actual English source and demonstrate their own target language',()=>{
  for(const locale of ['ja','zh-Hans','zh-Hant']){
@@ -42,7 +40,7 @@ test('Japanese and Chinese websites keep the actual English source and demonstra
   assert.ok(html.includes(entry.text));assert.ok(html.includes('lang="'+locale+'">'+entry.text));
  }
  const japanese=homeDocument(source,'ja');
- assert.doesNotMatch(japanese,/src="\/brand-assets\/product\/(?:web-reader|web-translation|ios-listening)/);
+ assert.doesNotMatch(japanese.split('<section class="experience-platforms"')[0],/src="\/brand-assets\/product\/(?:web-reader|web-translation|ios-listening)/);
 });
 test('public homepage localization does not rewrite original catalog books or sample translations',()=>{
  const data=readFileSync(new URL('../catalog/world/tao-te-ching-zh.json',import.meta.url),'utf8');
@@ -50,4 +48,27 @@ test('public homepage localization does not rewrite original catalog books or sa
  assert.ok(original.startsWith(sampleSource(sampleForLocale('en')).text));
  for(const locale of ['en','ja','zh-Hans','zh-Hant'])homeDocument(source,locale);
  assert.equal(readFileSync(new URL('../catalog/world/tao-te-ching-zh.json',import.meta.url),'utf8'),data);
+});
+
+test('platform previews keep the actual captures and a localized link to the Alice excerpt',()=>{
+ for(const locale of ['en','ja','zh-Hans','zh-Hant']){
+  const html=homeDocument(source,locale);
+  const platforms=html.match(/<section class="experience-platforms"[\s\S]*?<\/section>/)[0];
+  assert.equal([...platforms.matchAll(/name="home-platform"/g)].length,3);
+  assert.equal([...platforms.matchAll(/\bchecked\b/g)].length,1);
+  for(const [platform,asset] of [
+   ['web','web-translation.webp'],['ios','ios-listening.webp'],['macos','reading-room-900.webp']
+  ]){
+   assert.ok(platforms.includes('for="preview-'+platform+'"'));
+   assert.ok(platforms.includes('platform-preview-'+platform+'"'));
+   const image='/brand-assets/product/'+asset;
+   const suffix=platform==='macos'?'\\?v=[a-f0-9]{12}':'';
+   const urlPattern=image.replace(/\./g,'\\.')+suffix;
+   assert.match(platforms,new RegExp('href="'+urlPattern+'"'));
+   assert.match(platforms,new RegExp('src="'+urlPattern+'"'));
+   assert.ok(readFileSync(new URL('../app'+image,import.meta.url)).length>0);
+  }
+  assert.ok(platforms.includes('href="/'+({'zh-Hans':'zh-hans','zh-Hant':'zh-hant'}[locale]||locale)+'/beta#macos"'));
+  assert.ok(platforms.includes('book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original&amp;ui='+locale));
+ }
 });

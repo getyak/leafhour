@@ -246,12 +246,12 @@ test('account changes between reconciliation reloads cannot return the former ac
 });
 
 
-test('public pricing and policies share discoverable Agent, pricing and iPhone navigation with a native mobile menu',()=>{
+test('public pricing and policies share discoverable Agent, pricing and platform navigation with a native mobile menu',()=>{
  for(const [locale,slug]of [['en','en'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['ja','ja']])for(const kind of ['pricing','terms','refunds']){
   const html=pages.commercePage({kind,locale}),header=html.match(/<header[^>]*>[\s\S]*?<\/header>/)[0];
   assert.ok(header.includes('href="/'+slug+'/mcp"'));
   assert.ok(header.includes('href="/'+slug+'/pricing"'));
-  assert.ok(header.includes('href="/'+slug+'#platforms">iPhone</a>'));
+  assert.match(header,new RegExp('href="/'+slug+'#platforms">(?:Platforms|各端体验|各端體驗|対応プラットフォーム)</a>'));
   assert.doesNotMatch(header,/github\.com/);
   const accountName=header.match(/id="account-button"[^>]*aria-label="([^"]+)"/)[1];
   const compactLabel=header.match(/class="commerce-account-compact"[^>]*>([^<]+)<\/span>/)[1];

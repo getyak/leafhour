@@ -1,5 +1,5 @@
 const slugs={en:'en','zh-Hans':'zh-hans','zh-Hant':'zh-hant',ja:'ja'};
-const labels={en:{beta:'Join the beta',method:'How to read',agent:'Agent access',pricing:'Pricing',main:'Main navigation',close:'Close menu',open:'Open navigation menu',balance:'Points',appearance:'Appearance',language:'Language'},'zh-Hans':{beta:'加入内测',method:'阅读的方法',agent:'Agent 接入',pricing:'价格',main:'主导航',close:'关闭菜单',open:'打开导航菜单',balance:'阅读点',appearance:'页面外观',language:'切换界面语言'},'zh-Hant':{beta:'加入內測',method:'閱讀的方法',agent:'Agent 接入',pricing:'價格',main:'主導覽',close:'關閉選單',open:'開啟導覽選單',balance:'閱讀點',appearance:'頁面外觀',language:'語言'},ja:{beta:'ベータ版に参加',method:'読み方',agent:'Agent 接続',pricing:'料金',main:'メインナビゲーション',close:'閉じる',open:'ナビゲーションメニューを開く',balance:'ポイント',appearance:'外観',language:'表示言語'}};
+const labels={en:{platforms:'Platforms',beta:'Join the beta',method:'How to read',agent:'Agent access',pricing:'Pricing',main:'Main navigation',close:'Close menu',open:'Open navigation menu',balance:'Points',appearance:'Appearance',language:'Language'},'zh-Hans':{platforms:'各端体验',beta:'加入内测',method:'阅读的方法',agent:'Agent 接入',pricing:'价格',main:'主导航',close:'关闭菜单',open:'打开导航菜单',balance:'阅读点',appearance:'页面外观',language:'切换界面语言'},'zh-Hant':{platforms:'各端體驗',beta:'加入內測',method:'閱讀的方法',agent:'Agent 接入',pricing:'價格',main:'主導覽',close:'關閉選單',open:'開啟導覽選單',balance:'閱讀點',appearance:'頁面外觀',language:'語言'},ja:{platforms:'対応プラットフォーム',beta:'ベータ版に参加',method:'読み方',agent:'Agent 接続',pricing:'料金',main:'メインナビゲーション',close:'閉じる',open:'ナビゲーションメニューを開く',balance:'ポイント',appearance:'外観',language:'表示言語'}};
 export const publicNavigationCopy=locale=>labels[locale]||labels.en;
 export function publicPageHref(page,locale='en'){
  if(!['mcp','pricing','beta'].includes(page))throw new TypeError('Unknown public destination');
@@ -8,10 +8,10 @@ export function publicPageHref(page,locale='en'){
 export const navigationGlobe='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>';
 export function publicNavigation({locale='en',methodHref='#how',current=null}={}){
  const c=publicNavigationCopy(locale);
- const iphoneHref=methodHref.replace(/#how$/,'#platforms');
+ const platformHref=methodHref.replace(/#how$/,'#platforms');
  const platform=current==='beta'
   ?`<a class="home-nav" data-ui="nav.beta" href="${publicPageHref('beta',locale)}" aria-current="page">${c.beta}</a>`
-  :`<a class="home-nav" href="${iphoneHref}">iPhone</a>`;
+  :`<a class="home-nav" href="${platformHref}">${c.platforms}</a>`;
  return `<nav class="home-navigation" data-ui-aria-label="nav.main" aria-label="${c.main}"><a class="home-nav" data-ui="nav.method" href="${methodHref}">${c.method}</a><a class="home-nav" data-ui="nav.agent" data-public-page="mcp" href="${publicPageHref('mcp',locale)}"${current==='mcp'?' aria-current="page"':''}>${c.agent}</a><a class="home-nav" data-ui="nav.pricing" data-public-page="pricing" href="${publicPageHref('pricing',locale)}"${current==='pricing'?' aria-current="page"':''}>${c.pricing}</a>${platform}</nav>`;
 }
 const documentCopy={
