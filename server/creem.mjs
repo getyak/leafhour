@@ -13,9 +13,10 @@ export function safeCreemCheckoutUrl(value){
   return url.href;
 }
 
-export function safeCreemPortalUrl(value){
+export function safeCreemPortalUrl(value,mode='live'){
   let url;try{url=new URL(value);}catch{invalid('unsafe_portal_url',502);}
-  if(url.protocol!=='https:'||url.username||url.password||url.port||!['creem.io','www.creem.io'].includes(url.hostname)||!url.pathname.startsWith('/my-orders/'))invalid('unsafe_portal_url',502);
+  const portalPath=url.pathname.startsWith('/my-orders/')||mode==='test'&&/^\/test\/my-orders\/login\/[A-Za-z0-9._-]+$/.test(url.pathname);
+  if(url.protocol!=='https:'||url.username||url.password||url.port||!['creem.io','www.creem.io'].includes(url.hostname)||!portalPath)invalid('unsafe_portal_url',502);
   return url.href;
 }
 
@@ -72,7 +73,7 @@ export function createCreemClient({env={},fetcher=globalThis.fetch}={}){
     async retrieveCheckout({checkoutId}){if(typeof checkoutId!=='string'||!/^ch(?:k)?_[a-zA-Z0-9_-]+$/.test(checkoutId))invalid('invalid_input');return request('/v1/checkouts?checkout_id='+encodeURIComponent(checkoutId));},
     async retrieveSubscription({subscriptionId}){if(typeof subscriptionId!=='string'||!/^sub_[a-zA-Z0-9_-]+$/.test(subscriptionId))invalid('invalid_input');return request('/v1/subscriptions?subscription_id='+encodeURIComponent(subscriptionId));},
     async retrieveTransaction({transactionId}){if(typeof transactionId!=='string'||!/^(?:tran|txn|tx)_[a-zA-Z0-9_-]+$/.test(transactionId))invalid('invalid_input');return request('/v1/transactions?transaction_id='+encodeURIComponent(transactionId));},
-    async createPortal({customerId}){if(typeof customerId!=='string'||!/^cust_[a-zA-Z0-9_-]+$/.test(customerId))invalid('invalid_input');const response=await request('/v1/customers/billing',{body:{customer_id:customerId}});return {portalUrl:safeCreemPortalUrl(response.customer_portal_link)};},
+    async createPortal({customerId}){if(typeof customerId!=='string'||!/^cust_[a-zA-Z0-9_-]+$/.test(customerId))invalid('invalid_input');const response=await request('/v1/customers/billing',{body:{customer_id:customerId}});return {portalUrl:safeCreemPortalUrl(response.customer_portal_link,mode)};},
     verifyWebhook({rawBody,signature}){
       verifyCreemSignature(rawBody,signature,secret);
       let parsed;try{parsed=JSON.parse(Buffer.from(rawBody).toString('utf8'));}catch{invalid('invalid_webhook');}

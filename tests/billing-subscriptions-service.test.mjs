@@ -19,7 +19,7 @@ async function fixture({products={},env={}}={}){
   if(parsed.pathname==='/v1/checkouts')return Response.json(checkout);
   if(parsed.pathname==='/v1/subscriptions')return Response.json(subscription);
   if(parsed.pathname==='/v1/transactions')return Response.json(transactions.get(parsed.searchParams.get('transaction_id'))||{});
-  if(parsed.pathname==='/v1/customers/billing')return Response.json({customer_portal_link:'https://creem.io/my-orders/login/synthetic'});
+  if(parsed.pathname==='/v1/customers/billing')return Response.json({customer_portal_link:'https://creem.io/test/my-orders/login/synthetic'});
   throw Error('Unexpected supplier request');
  }});
  const service=createBillingService({store,creem,enabled:true,clock:()=>Date.parse(date),publicOrigin:'https://leafhour.example'});
@@ -92,7 +92,7 @@ test('paid reconciliation atomically respects supplier full refund or chargeback
  }
 });
 test('portal customer identity comes only from an owner-bound subscription',async()=>{
- const f=await fixture();await f.complete();assert.deepEqual(await f.service.portal({ownerId,subscriptionId:'sub_synthetic'}),{portalUrl:'https://creem.io/my-orders/login/synthetic'});
+ const f=await fixture();await f.complete();assert.deepEqual(await f.service.portal({ownerId,subscriptionId:'sub_synthetic'}),{portalUrl:'https://creem.io/test/my-orders/login/synthetic'});
  const before=f.calls.length;await assert.rejects(f.service.portal({ownerId:'foreign-owner',subscriptionId:'sub_synthetic'}),{status:404});assert.equal(f.calls.length,before);assert.deepEqual(await f.service.subscriptions({ownerId:'foreign-owner'}),{subscriptions:[]});
 });
 test('concurrent monthly intents across service instances cannot create two supplier subscriptions',async()=>{

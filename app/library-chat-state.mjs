@@ -207,7 +207,7 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
       if(error?.status===412)state.scopeUnconfirmed=true;
       const pending=state.pending,local=state.turns.find(t=>t.id===pending.id);if(error?.status===422&&pending.payload.quote&&state.quoteRevision===pending.quoteRevision)quoteRejectedRevision=pending.quoteRevision;state.pending=null;restore(pending.text,pending.payload.selectionOnly);state.retry={payload:pending.payload,draftText:pending.draftText,quoteRevision:pending.quoteRevision,partial:uncertain?local?.partial:undefined,uncertain,checked:!uncertain};if(uncertain)persistPending(state.retry);else clearPending(pending.payload);
       putTurn({...local,status:uncertain?'running':'failed',...(!uncertain&&error?.preSubmit===true?{failureCode:'not_submitted'}:!uncertain&&error?.status>=400&&error.status<500?{failureCode:'request_rejected'}:{}),error:error?.message});
-      state.notice={id:uncertain?'cs.interrupted':error?.status===422?'chat.quote.changed':'cs.noAnswer'};return true;
+      state.notice={id:uncertain?'cs.interrupted':error?.status===402?'credit.funds':error?.status===422?'chat.quote.changed':'cs.noAnswer'};return true;
     },
     beginCancel(){if(!state.pending||state.pending.status==='stopping')return null;loadSequence++;state.phase=state.data?'ready':'idle';const request=ticket({operation:++operation,id:state.pending.id});state.pending={...state.pending,status:'stopping'};return request;},
     resolveCancel(request,turn){if(!current(request)||request.operation!==operation||request.id!==state.pending?.id||!matches(turn,state.pending.payload)||!['completed','failed','cancelled'].includes(turn.status))return false;finish(turn);return true;},
