@@ -1,4 +1,5 @@
 import AppKit
+import LeafhourCore
 import SwiftUI
 
 struct ReadingPalette {
@@ -17,12 +18,22 @@ struct ReadingPalette {
                            muted: Color(hex: 0x6f6252), accent: Color(hex: 0x775535), line: Color(hex: 0xded4bf))
 
     init(theme: String, appearance: ColorScheme) {
-        switch theme {
-        case "night": self = .dark
-        case "warm": self = .warm
-        case "paper": self = .light
-        default: self = appearance == .dark ? .dark : .light
+        switch DesktopPaper(theme: theme) {
+        case .night: self = .dark
+        case .warm: self = .warm
+        case .paper: self = .light
+        case .sage: self = Self(0xe7eee1, 0xf0f4eb, 0x29372c, 0x506357, 0x385942, 0xcbd8cb)
+        case .mist: self = Self(0xe7eff4, 0xf1f6f8, 0x24343d, 0x526571, 0x365a70, 0xcbd9e0)
+        case .sand: self = Self(0xf0e0c2, 0xf6ead3, 0x3b3025, 0x69583d, 0x765127, 0xdcc9a8)
+        case .rose: self = Self(0xfaebe0, 0xfcf3eb, 0x402e29, 0x74574d, 0x894f3f, 0xead4c8)
+        case .dusk: self = Self(0x2b333d, 0x333c47, 0xeef0f2, 0xb6c4cf, 0xbdd1e6, 0x4a5867)
+        case .system: self = appearance == .dark ? .dark : .light
         }
+    }
+
+    private init(_ paper: UInt32, _ panel: UInt32, _ ink: UInt32, _ muted: UInt32, _ accent: UInt32, _ line: UInt32) {
+        self.init(paper: Color(hex: paper), panel: Color(hex: panel), ink: Color(hex: ink), muted: Color(hex: muted),
+                  accent: Color(hex: accent), line: Color(hex: line))
     }
 
     private init(paper: Color, panel: Color, ink: Color, muted: Color, accent: Color, line: Color) {
@@ -35,6 +46,40 @@ struct ReadingPalette {
     }
 }
 
+enum DesktopPaper: String, CaseIterable {
+    case warm, paper, sage, mist, sand, rose, dusk, night, system
+
+    init(theme: String) {
+        switch theme {
+        case "white": self = .paper
+        case "leaf": self = .sage
+        default: self = Self(rawValue: theme) ?? .system
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .warm: "Sepia"
+        case .paper: "Paper White"
+        case .sage: "Sage"
+        case .mist: "Mist"
+        case .sand: "Sand"
+        case .rose: "Apricot"
+        case .dusk: "Dusk"
+        case .night: "Night"
+        case .system: "System"
+        }
+    }
+
+    func colorScheme(following system: ColorScheme) -> ColorScheme {
+        switch self {
+        case .system: system
+        case .dusk, .night: .dark
+        default: .light
+        }
+    }
+}
+
 extension Color {
     fileprivate init(hex: UInt32) {
         self.init(red: Double(hex >> 16) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
@@ -43,6 +88,20 @@ extension Color {
 
 func bookFont(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
     .system(size: size, weight: weight, design: .serif)
+}
+
+func desktopReadingFont(_ style: ReaderFontStyle, size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
+    if style == .kai, let kai = NSFont(name: weight == .regular ? "STKaitiSC-Regular" : "STKaitiSC-Bold", size: size) {
+        return kai
+    }
+    let base = NSFont.systemFont(ofSize: size, weight: weight)
+    let design: NSFontDescriptor.SystemDesign
+    switch style {
+    case .serif, .kai: design = .serif
+    case .sans: design = .default
+    case .rounded: design = .rounded
+    }
+    return base.fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: size) } ?? base
 }
 
 func desktopImage(_ name: String) -> NSImage? {
