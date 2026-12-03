@@ -381,3 +381,15 @@ test('trial actions require a loaded account with an explicit trial state',async
  await client.loadAccount();await client.ensureTrial();await assert.rejects(client.claimTrial(),{code:'BILLING_ACCOUNT_UNKNOWN'});
  assert.ok(!requests.includes('/api/billing/trial'));assert.doesNotMatch(helper('renderBillingAccount')(client.snapshot()),/data-billing-action="trial"/);
 });
+
+test('the billing browser opens the verified sandbox login only when the catalog is in test mode',async()=>{
+ const url='https://creem.io/test/my-orders/login/synthetic-sandbox-token';
+ const safe=helper('safePortalUrl');
+ assert.equal(safe(url,'test'),url);
+ assert.equal(safe(url,'live'),null);
+ assert.equal(safe('https://creem.io/test/my-orders/login/','test'),null);
+ const client=helper('createBillingClient')({fetcher:async path=>response(path==='/api/billing/catalog'?{...liveCatalog,mode:'test'}:path==='/api/billing/portal'?{portalUrl:url}:session('A'))});
+ await client.refreshSession();
+ await client.loadCatalog();
+ assert.equal((await client.portal('sub_test')).portalUrl,url);
+});

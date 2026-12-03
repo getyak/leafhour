@@ -81,7 +81,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
   const context=node('details','library-chat-context'),contextSummary=node('summary'),contextLabel=node('span'),contextChapter=node('span','library-chat-context-chapter'),contextHint=node('span','library-chat-context-hint');
   contextLabel.append(ui('span','','chat.location'),contextChapter);contextSummary.append(contextLabel,contextHint);const contextBody=node('div','library-chat-context-body');context.append(contextSummary,contextBody);
   const messages=node('div','library-chat-messages');messages.setAttribute('role','log');uiAttr(messages,'aria-label','title');messages.setAttribute('aria-live','polite');messages.setAttribute('aria-relevant','additions text');
-  const statusBar=node('div','library-chat-status-row'),status=node('p','library-chat-status');status.id='library-chat-status';status.setAttribute('role','status');const refreshButton=button('','library-chat-text-button');statusBar.append(status,refreshButton);
+  const statusBar=node('div','library-chat-status-row'),status=node('p','library-chat-status');status.id='library-chat-status';status.setAttribute('role','status');const refreshButton=button('','library-chat-text-button');let billingLink=null;statusBar.append(status,refreshButton);
   const scopeRow=node('div','library-chat-scope-row'),scopeLabel=ui('label','','scope.allowed'),scopeChoice=node('select','library-chat-scope-choice');scopeChoice.id='library-chat-scope';scopeLabel.htmlFor=scopeChoice.id;
   for(const [value,id]of [['book','scope.currentBook'],['library','scope.library']]){const option=ui('option','',id);option.value=value;scopeChoice.append(option);}scopeRow.append(scopeLabel,scopeChoice);
   const form=node('form','library-chat-composer'),inputLabel=ui('label','sr-only','placeholder'),input=node('textarea');input.id='library-chat-input';inputLabel.htmlFor=input.id;input.rows=2;uiAttr(input,'placeholder','h.cmp');input.setAttribute('aria-describedby','library-chat-status library-chat-count');
@@ -290,10 +290,12 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
     const scope=confirmedScope(view);uiAttr(input,'placeholder',accountChat()?'chat.askAnything':selectionOnly?(quote?.purpose==='character-evidence'?'reader.character.askPlaceholder':'reader.selection.explainPrompt'):scope?.mode==='library'?'h.bk':'h.cmp');scopeChoice.value=view.scopePending?.mode||scope?.mode||'book';scopeChoice.disabled=scopeHidden||!scope||view.phase!=='ready'||!!view.scopePending||view.scopeUnconfirmed||!!view.pending||!!view.retry?.uncertain;scopeRow.hidden=scopeHidden;scopeIndicator.hidden=scopeHidden||readerLoading&&!scope;
     const scopeId=view.scopeUnconfirmed||!scope?'s.scope':scope.mode==='library'?'scope.library':'scope.currentBook';scopeIndicator.setAttribute('data-ui',scopeId);scopeIndicator.textContent=t(scopeId);scopeIndicator.disabled=scopeChoice.disabled;
     paintHint();
+    const shortfall=view.notice?.id==='credit.funds';
+    if(decorations)billingLink=decorations.updateBillingLink(billingLink,shortfall&&!price.hidden,statusBar,ui,sourceHref);
     if(!signedIn()||!selectedBook)statusMsg.clear();
     else if(view.pending)statusMsg.set(view.pending.status==='stopping'?'s.stop':'s.bg');
     else if(view.loadError)statusMsg.set(view.loadError.id,view.loadError.params,true);
-    else if(view.notice&&!(view.notice.id==='cs.noAnswer'&&view.turns.at(-1)?.status==='failed'))statusMsg.set(view.notice.id,view.notice.params);
+    else if(view.notice&&!(view.notice.id==='cs.noAnswer'&&view.turns.at(-1)?.status==='failed'))statusMsg.set(view.notice.id,view.notice.params,shortfall);
     else if(view.data?.available===false)statusMsg.set('s.un');
     else if(view.phase==='loading')statusMsg.set('s.load');
     else if(!confirmedScope(view))statusMsg.set('s.scope');

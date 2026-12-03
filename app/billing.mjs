@@ -41,8 +41,12 @@ export function catalogAvailability(catalog,productKey=monthlyKey){
 export function safeCheckoutUrl(value){
  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname==='creem.io'||u.hostname.endsWith('.creem.io'))?u.href:null;}catch{return null;}
 }
-export function safePortalUrl(value){
- try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['creem.io','www.creem.io'].includes(u.hostname)&&u.pathname.startsWith('/my-orders/')?u.href:null;}catch{return null;}
+export function safePortalUrl(value,mode='live'){
+ try{
+  const url=new URL(value);
+  const portalPath=url.pathname.startsWith('/my-orders/')||mode==='test'&&/^\/test\/my-orders\/login\/[A-Za-z0-9._-]+$/.test(url.pathname);
+  return url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&['creem.io','www.creem.io'].includes(url.hostname)&&portalPath?url.href:null;
+ }catch{return null;}
 }
 const monthlyKey='reading_monthly_100';
 const currentPlan=key=>['reading_monthly_100','reading_yearly_1200'].includes(key);
@@ -138,7 +142,7 @@ export function createBillingClient({fetcher=globalThis.fetch?.bind(globalThis),
   },
   async portal(subscriptionId){
    if(typeof subscriptionId!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(subscriptionId))throw problem('BILLING_INVALID_SUBSCRIPTION',400);
-   const ticket=revision,data=await protectedRequest('/api/billing/portal',{method:'POST',body:{subscriptionId}});if(ticket!==revision)throw problem('BILLING_ACCOUNT_CHANGED');const portalUrl=safePortalUrl(data?.portalUrl);if(!portalUrl)throw problem('BILLING_INVALID_PORTAL',502);return {...data,portalUrl};
+   const ticket=revision,data=await protectedRequest('/api/billing/portal',{method:'POST',body:{subscriptionId}});if(ticket!==revision)throw problem('BILLING_ACCOUNT_CHANGED');const portalUrl=safePortalUrl(data?.portalUrl,state.catalog?.mode);if(!portalUrl)throw problem('BILLING_INVALID_PORTAL',502);return {...data,portalUrl};
   },
   async pollOrder(id){
    if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(id))throw problem('BILLING_INVALID_ORDER',400);

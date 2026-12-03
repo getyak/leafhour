@@ -965,3 +965,22 @@ test('uncertain recap recovery presents the same frozen source scope and questio
  assert.deepEqual(s.calls.find(call=>call.payload?.id===payload.id)?.payload,payload);
  assert.equal(s.input().value,newer);
 });
+
+test('a paid 402 offers billing in a separate tab while the question stays in the composer',async t=>{
+ const s=setup(t,{billing:true,handler:async(_url,payload)=>{
+  if(payload)throw Object.assign(Error('not enough points'),{status:402,billingOperation:{status:'not_started'}});
+  return response([]);
+ }});
+ s.chat.open();await flush();
+ assert.equal(s.find('library-chat-billing'),undefined);
+ type(s.input(),'Explain this source.');
+ s.find('library-chat-composer').dispatchEvent(new Event('submit',{cancelable:true}));await flush();
+ const link=s.find('library-chat-billing');
+ assert.equal(link.hidden,false);
+ assert.equal(link.target,'_blank');
+ assert.equal(link.rel,'noopener');
+ assert.equal(new URL(link.href,'https://leafhour.invalid').pathname,'/billing');
+ assert.equal(s.input().value,'Explain this source.');
+ assert.equal(s.root.open,true);
+ assert.equal(s.calls.filter(call=>call.payload).length,1);
+});
