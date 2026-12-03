@@ -150,6 +150,11 @@ const strings=[
   ['先读几页','Read a few pages','先讀幾頁','まず数頁読む'],
   ['</a>。</p>','</a>.</p>','</a>。</p>','</a>。</p>'],
   // Sign-in dialog
+  ['网页登录二维码','Sign-in QR code','網頁登入 QR 碼','ログイン用 QR コード'],
+  ['核对码','Confirmation code','確認碼','確認コード'],
+  ['其他登录方式','Other sign-in methods','其他登入方式','別のログイン方法'],
+  ['获取新二维码','Get a new QR code','取得新的 QR 碼','新しい QR コードを取得'],
+  ['用 iPhone 扫码登录','Scan with iPhone','用 iPhone 掃碼登入','iPhone で読み取る'],
   ['回到你的书房','Welcome back to your reading room','回到你的書房','書斎へようこそ'],
   ['从上次停下的地方继续。','Continue where you left off.','從上次停下的地方繼續。','前回の続きから読み進めます。'],
   ['验证你的邮箱','Verify your email','驗證你的郵箱','メールアドレスを確認'],
