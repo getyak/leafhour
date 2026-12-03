@@ -156,6 +156,10 @@ struct ListeningBar: View {
     var ask: (() -> Void)?
     var showTranslation: Binding<Bool>?
 
+    private var locateTitle: LocalizedStringKey {
+        listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             if let error = listening.error {
@@ -198,15 +202,15 @@ struct ListeningBar: View {
                     Toggle("Listening Translation", isOn: showTranslation)
                         .toggleStyle(.button)
                         .font(.caption)
-                        .help("Show the translation of the spoken paragraph")
+                        .help("Show the original and translation of the spoken paragraph")
                 }
                 Button(action: locate) {
                     ViewThatFits {
-                        Label("Locate Spoken Sentence", systemImage: "location.circle").fixedSize()
+                        Label(locateTitle, systemImage: "location.circle").fixedSize()
                         Image(systemName: "location.circle")
                     }.font(.caption.weight(.medium)).frame(minHeight: 32)
                 }
-                .accessibilityLabel("Locate Spoken Sentence")
+                .accessibilityLabel(Text(locateTitle))
                 .help("Return to Listening")
                 options
             }

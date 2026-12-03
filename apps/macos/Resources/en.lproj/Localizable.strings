@@ -15,5 +15,6 @@
 "Copy Selection" = "Copy Selection";
 "Selection Actions" = "Selection Actions";
 "Listening Translation" = "Listening Translation";
-"Show the translation of the spoken paragraph" = "Show the translation of the spoken paragraph";
+"Show the original and translation of the spoken paragraph" = "Show the original and translation of the spoken paragraph";
 "Locate Spoken Sentence" = "Locate Spoken Sentence";
+"Locate Playback" = "Locate Playback";

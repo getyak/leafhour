@@ -738,9 +738,21 @@ final class DesktopReadingFlowTests: XCTestCase {
         let originalFrame = original.convert(original.bounds, to: host)
         let translatedFrame = translated.convert(translated.bounds, to: host)
         XCTAssertTrue(host.isFlipped ? originalFrame.midY < translatedFrame.midY : originalFrame.midY > translatedFrame.midY)
+        XCTAssertNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 0, effectiveRange: nil))
         XCTAssertNotNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
         XCTAssertNil(translated.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
+        XCTAssertEqual(library.listening.anchor?.characterOffset, 4)
         XCTAssertEqual(reader.state.preferences.viewMode, .source)
+    }
+
+    func testOnlineClipHighlightsOnlyItsVerifiedTranslationLayer() throws {
+        let translated = "码头的灯亮了。夜班船靠岸。"
+        let range = (translated as NSString).range(of: "夜班船靠岸。")
+        let clip = DesktopSpokenClip(source: translated, variant: .interpretive, sourceRange: range)
+        let narration = DesktopNarrationText(translated, usesMarkdown: false)
+        XCTAssertEqual(clip.displayRange(in: narration, source: translated, variant: .interpretive), range)
+        XCTAssertNil(clip.displayRange(in: narration, source: translated, variant: nil))
+        XCTAssertNil(clip.displayRange(in: narration, source: translated + " ", variant: .interpretive))
     }
 
     func testSelectedOriginalUsesTheSecondOccurrenceAndTheExactStartingOffset() throws {

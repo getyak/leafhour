@@ -10,6 +10,21 @@ struct DesktopSpokenSentence: Equatable, Identifiable {
     var id: Int { sourceOffset }
 }
 
+/// A natural narration clip has block-level timing in one verified text layer.
+struct DesktopSpokenClip: Equatable {
+    let source: String
+    let variant: ReaderTranslationVariant?
+    let sourceRange: NSRange
+
+    func displayRange(in narration: DesktopNarrationText, source actual: String, variant: ReaderTranslationVariant?) -> NSRange? {
+        guard self.variant == variant, source.utf8.elementsEqual(actual.utf8) else { return nil }
+        let start = narration.displayOffset(sourceRange.location)
+        let end = narration.displayOffset(NSMaxRange(sourceRange))
+        guard end > start else { return nil }
+        return NSRange(location: start, length: end - start)
+    }
+}
+
 /// The player speaks the readable text and saves offsets in the unchanged source.
 struct DesktopNarrationText {
     let text: String
@@ -72,5 +87,13 @@ struct DesktopNarrationText {
         sentences.first { NSLocationInRange(displayOffset, $0.displayRange) }
             ?? sentences.last { $0.displayRange.location <= displayOffset }
             ?? sentences.first
+    }
+
+    func spokenSentence(at displayOffset: Int, startingAt start: Int) -> DesktopSpokenSentence? {
+        guard let sentence = sentence(at: displayOffset) else { return nil }
+        guard start > sentence.displayRange.location, NSLocationInRange(start, sentence.displayRange) else { return sentence }
+        let range = NSRange(location: start, length: NSMaxRange(sentence.displayRange) - start)
+        return DesktopSpokenSentence(text: (text as NSString).substring(with: range), quote: sentence.quote,
+                                     displayRange: range, sourceOffset: sentence.sourceOffset)
     }
 }

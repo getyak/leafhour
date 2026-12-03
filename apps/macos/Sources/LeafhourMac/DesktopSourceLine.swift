@@ -9,6 +9,7 @@ enum DesktopSourceLine {
         let navigationID: UUID
         let anchor: ReadingAnchor
         var followIfOffscreen = false
+        var translatedUTF16Offset: Int?
     }
 
     struct Position: Equatable, Sendable {

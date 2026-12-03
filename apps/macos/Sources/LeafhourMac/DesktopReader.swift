@@ -18,6 +18,7 @@ struct DesktopReader: View {
     @State private var notes: DesktopNotesRequest?
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
+    @State private var listeningLocateRevision: UUID?
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
         Binding(get: { readPDF }, set: { pdfMode = $0 })
@@ -44,7 +45,7 @@ struct DesktopReader: View {
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
                                 conversation: conversation, listening: library.listening,
-                                showListeningTranslation: showListeningTranslation,
+                                showListeningTranslation: showListeningTranslation, listeningLocateRevision: listeningLocateRevision,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
@@ -301,6 +302,7 @@ struct DesktopReader: View {
         library.listening.followAlong = true
         if let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) {
             navigate(to: index, anchor: anchor, userDriven: false)
+            listeningLocateRevision = session.navigationID
         }
     }
 
@@ -344,6 +346,7 @@ private struct ChapterPage: View {
     let conversation: DesktopConversation
     let listening: DesktopListening
     var showListeningTranslation: Bool
+    var listeningLocateRevision: UUID?
     var onAsk: (ReadingAnchor) -> Void
     var onAskSentence: (ReadingAnchor, String) -> Void
     var onListen: (ReadingAnchor, Int?) -> Void
@@ -358,6 +361,17 @@ private struct ChapterPage: View {
     static let coordinateSpace = "LeafhourPage"
     private var revealedOriginal: ReadingAnchor? { conversation.revealedOriginal }
     private var spokenAnchor: ReadingAnchor? { listening.reader === session ? listening.anchor : nil }
+
+    private struct SpokenPosition: Equatable {
+        let anchor: ReadingAnchor
+        let translatedUTF16Offset: Int?
+    }
+
+    private var spokenPosition: SpokenPosition? {
+        guard let anchor = spokenAnchor else { return nil }
+        let translatedOffset = listening.spokenClip.flatMap { $0.variant == nil ? nil : $0.sourceRange.location }
+        return SpokenPosition(anchor: anchor, translatedUTF16Offset: translatedOffset)
+    }
 
     private var pagePassages: ArraySlice<Passage> {
         let passages = session.chapter.passages
@@ -392,6 +406,8 @@ private struct ChapterPage: View {
                                    revealsOriginal: revealedOriginal?.passageID == passage.id,
                                    sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
                                    spokenSentence: spokenAnchor?.passageID == passage.id ? listening.sentence : nil,
+                                   spokenClip: spokenAnchor?.passageID == passage.id ? listening.spokenClip : nil,
+                                   listeningHere: spokenAnchor?.passageID == passage.id,
                                    speaking: listening.phase == .playing,
                                    showListeningTranslation: showListeningTranslation,
                                    onSelect: {
@@ -401,7 +417,7 @@ private struct ChapterPage: View {
                                        let offset = SourceTextOffsets(passage.text).scalarOffset(forUTF16Offset: sentence.sourceOffset)
                                        onAskSentence(ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID,
                                                                    characterOffset: offset), sentence.quote)
-                                   }, listen: { onListen(anchor, $0?.sourceOffset) }, addNote: { onNote(anchor) })
+                                   }, listen: { onListen(anchor, $0) }, addNote: { onNote(anchor) })
                             .id(passage.id)
                             .background {
                                 GeometryReader { frame in
@@ -418,15 +434,17 @@ private struct ChapterPage: View {
             })
             .coordinateSpace(name: Self.coordinateSpace)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
-            .onChange(of: spokenAnchor) { _, anchor in
-                guard !userScrolling, pendingRestore == nil, listening.followAlong, let anchor,
-                      anchor.chapterID == session.chapter.id else { return }
+            .onChange(of: spokenPosition) { _, position in
+                guard !userScrolling, pendingRestore == nil, listening.followAlong, let position,
+                      position.anchor.chapterID == session.chapter.id else { return }
+                let anchor = position.anchor
                 let frames = passageFrames
                 let frame = frames[anchor.passageID]
                 let visible = frame.map { $0.maxY > 30 && $0.minY < viewportHeight - 48 } == true
                 if !visible { proxy.scrollTo(anchor.passageID, anchor: .center) }
                 if #available(macOS 15, *) {
-                    sourceRestore = DesktopSourceLine.Request(navigationID: UUID(), anchor: anchor, followIfOffscreen: true)
+                    sourceRestore = DesktopSourceLine.Request(navigationID: UUID(), anchor: anchor, followIfOffscreen: true,
+                                                              translatedUTF16Offset: position.translatedUTF16Offset)
                 }
             }
             .onPreferenceChange(PassageBounds.self) { frames in
@@ -461,7 +479,11 @@ private struct ChapterPage: View {
                 } else { proxy.scrollTo("chapter-heading", anchor: .top) }
                 // Mount the target row before reading its exact layout so the
                 // paragraph jump cannot overwrite the last source-line restore.
-                if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
+                if #available(macOS 15, *), !userScrolling, listeningLocateRevision == revision,
+                   let position = spokenPosition, position.anchor.chapterID == session.chapter.id {
+                    sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: position.anchor,
+                                                              translatedUTF16Offset: position.translatedUTF16Offset)
+                } else if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
                    anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
                    let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
                     let layers = ReadingLayers.segments(passage: passage, preferences: session.state.preferences,
@@ -512,12 +534,14 @@ private struct PassageRow: View {
     var revealsOriginal: Bool
     var sourceRestore: DesktopSourceLine.Request?
     var spokenSentence: DesktopSpokenSentence?
+    var spokenClip: DesktopSpokenClip?
+    var listeningHere: Bool
     var speaking: Bool
     var showListeningTranslation: Bool
     var onSelect: () -> Void
     var ask: () -> Void
     var askSentence: (DesktopSpokenSentence) -> Void
-    var listen: (DesktopSpokenSentence?) -> Void
+    var listen: (Int?) -> Void
     var addNote: () -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
     @State private var sourceExpanded = false
@@ -540,7 +564,7 @@ private struct PassageRow: View {
                         }
                         prose(segment)
                     }
-                    if preferences.viewMode == .translation, segments.first?.isTranslation == true, spokenSentence == nil {
+                    if preferences.viewMode == .translation, segments.first?.isTranslation == true, !listeningHere {
                         Button(sourceExpanded ? String(localized: "Hide Original") : String(localized: "Show Original")) { sourceExpanded.toggle() }
                             .buttonStyle(.link).font(.caption)
                     }
@@ -560,9 +584,10 @@ private struct PassageRow: View {
     private var layers: [ReadingLayerSegment] {
         var visible = preferences
         if revealsOriginal { visible.viewMode = .source }
-        if spokenSentence != nil {
-            visible.viewMode = showListeningTranslation ? .parallel : .source
+        if listeningHere {
+            visible.viewMode = showListeningTranslation ? .parallel : (spokenClip?.variant == nil ? .source : .translation)
             visible.parallelOrder = .sourceFirst
+            if let variant = spokenClip?.variant { visible.translationVariant = variant }
         }
         return ReadingLayers.segments(passage: passage, preferences: visible,
                                       translation: session.translations[passage.id], showingSource: sourceExpanded)
@@ -572,12 +597,21 @@ private struct PassageRow: View {
         let narration = DesktopNarrationText(segment.text, usesMarkdown: session.book.rendersMarkdown && !segment.isTranslation)
         let document = DesktopProseDocument(narration: narration, font: readingFont, lineSpacing: preferences.lineSpacing,
                                              color: NSColor(palette.ink))
-        let request = segment.isTranslation ? nil : sourceRestore
-        let sourceOffset = request.map { SourceTextOffsets(passage.text).utf16Offset(forScalarOffset: $0.anchor.characterOffset) }
+        let request = sourceRestore.flatMap { ($0.translatedUTF16Offset != nil) == segment.isTranslation ? $0 : nil }
+        let sourceOffset = request.map {
+            $0.translatedUTF16Offset ?? SourceTextOffsets(passage.text).utf16Offset(forScalarOffset: $0.anchor.characterOffset)
+        }
         let displayOffset = sourceOffset.map { min(narration.displayOffset($0), max(0, document.text.length - 1)) }
+        let variant = segment.isTranslation ? (spokenClip?.variant ?? preferences.translationVariant) : nil
+        let range = spokenClip?.displayRange(in: narration, source: segment.text, variant: variant)
+            ?? (segment.isTranslation ? nil : spokenSentence?.displayRange)
+        let highlight = range.flatMap {
+            let visible = NSIntersectionRange($0, NSRange(location: 0, length: document.text.length))
+            return visible.length > 0 ? visible : nil
+        }
         return SelectablePassageProse(
             document: document, narration: narration, original: segment.isTranslation ? nil : passage.text,
-            highlight: segment.isTranslation ? nil : spokenSentence?.displayRange,
+            highlight: highlight,
             highlightColor: NSColor(palette.accent).withAlphaComponent(speaking ? 0.19 : 0.10),
             palette: palette, sourceRestore: request, displayOffset: displayOffset,
             onSelect: onSelect, listen: listen, ask: ask, askSelection: askSentence
@@ -600,7 +634,7 @@ private struct PassageRow: View {
     private func layerLabel(_ segment: ReadingLayerSegment) -> String {
         if segment.translationMissing { return String(localized: "Original · translation unavailable") }
         if !segment.isTranslation { return String(localized: "Original") }
-        let variant = preferences.translationVariant == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
+        let variant = (spokenClip?.variant ?? preferences.translationVariant) == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
         return segment.status == "draft" ? String(localized: "\(variant) · draft") : variant
     }
 }
@@ -615,7 +649,7 @@ private struct SelectablePassageProse: View {
     var sourceRestore: DesktopSourceLine.Request?
     var displayOffset: Int?
     var onSelect: () -> Void
-    var listen: (DesktopSpokenSentence?) -> Void
+    var listen: (Int?) -> Void
     var ask: () -> Void
     var askSelection: (DesktopSpokenSentence) -> Void
     @State private var selection: DesktopProseSelection?
@@ -662,10 +696,10 @@ private struct SelectablePassageProse: View {
         let selected = original.flatMap { narration.sourceSelection(range, in: $0) }
         HStack(spacing: 1) {
             if let selected {
-                action("Listen from Selection", image: "play.fill") { listen(selected) }
+                action("Listen from Selection", image: "play.fill") { listen(selected.sourceOffset) }
                 action("Ask about Selection", image: "bubble.left") { askSelection(selected) }
             } else if original == nil {
-                action("Listen to Original", image: "play.fill") { listen(nil) }
+                action("Listen to Original", image: "play.fill") { listen(0) }
                 action("Ask About This Passage", image: "bubble.left", perform: ask)
             }
             action("Copy Selection", image: "document.on.document") {
